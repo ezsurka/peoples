@@ -11,6 +11,7 @@ categories=set(re.findall(r"(\w+):'",Path('site/atlas.js').read_text().split('co
 categories.update(read('extraLabels'))
 types=Counter();sites=defaultdict(set);years=defaultdict(set);totals={}
 by_source=Counter()
+footnoted={}
 lookup={}
 dates=Counter()
 def split(arr):
@@ -34,7 +35,11 @@ for p in ps:
             assert abs(sum(counts.values())-10000)<=(1 if kind=='shares' else 40)
         else:
             assert values[1]==max(counts.values())<=n
-            assert sum(counts.values())==n or m=='X' or kind=='manylang'
+            if t==1920 and s.startswith('v') and len(r)==8:
+                assert m=='N' and sum(counts.values())==r[7]!=n and r[5]>0
+                footnoted[i]=r
+            else:
+                assert sum(counts.values())==n or m=='X' or kind=='manylang'
         assert totals.setdefault((i,t),n)==n
         assert s in ext or re.fullmatch(r"ksh(0[1-9]|1[0-9]|20)",s) or s in tk or s in pp or s.startswith('v') and len(s)==3 or s in ('h80','h90','h00','h10','h20','h30','h41','hr','at','bg','bk')
         if s in ext or s in tk or s.startswith('v') or s in ('bk','bg','h00','h20','h30','h41'):assert r[5]>0
@@ -51,6 +56,11 @@ check('M5700001',1910,'L',60808,hu=50704,ro=7562)
 check('M5700001',1920,'N',83542,hu=41583,ro=28274)
 check('M5700001',1992,'N',328602,ro=248572,hu=74871)
 check('M5700001',1992,'L',328602,ro=251697,hu=74591)
+assert len(footnoted)==27
+assert footnoted['M4203032'][7]==2488
+check('M4203032',1920,'N',2487,hu=1902,ro=275,jw=202,ot=109)
+check('M4203002',1920,'N',556,hu=529,ro=15,jw=9,ot=3)
+print('1920 published discrepancies',len(footnoted),'villages',sum(r[3] for r in footnoted.values()),'residents')
 from hungary_1900 import read_rows
 assert {k:r for k,p in lookup.items() for r in p[5] if r[2]=='h00'}==dict(read_rows())
 check('M2400002',1900,'L',102991,hu=98197,de=3174,sk=157,ro=308,rt=4,hr=42,sr=836,ot=273)
@@ -232,10 +242,10 @@ for p in ps:
             fills[t]+=1
 assert fills=={1880:12388,1890:12459,1900:3907,1910:13467,1920:2953,1930:2939,1941:23},fills
 linked=[(p,r) for p in ps if p[6] in unit_ids for r in p[5]]
-assert len(linked)==162105+len(interwar)+3+len(new_cities)
+assert len(linked)==162105+len(interwar)+3+len(new_cities)+len(footnoted)
 v1920=lambda r: r[0]==1920 and r[1]=='N' and r[2].startswith('v')
-assert sum(v1920(r) for p in ps for r in p[5])==3913
-assert sum(v1920(r) for p,r in linked)==3908
+assert sum(v1920(r) for p in ps for r in p[5])==3940
+assert sum(v1920(r) for p,r in linked)==3935
 assert sum(r[2].startswith('v') and r[0]==1992 and r[1]=='N' for p,r in linked)==3961
 assert sum(r[0]==1992 for p,r in linked if r[1]=='N')==3971
 assert all(p[6] in unit_ids for p in [lookup['M5700001'],lookup['M2700001']])
@@ -301,6 +311,23 @@ print('Spatial index',len(targets),'assignments',len(parents),'nested choices',l
 # Official units stay separate from the census and from the historical reference.
 official=read('official');tiles=official['tiles'];links=official['links']
 ro=read('roCodes')
+communes=read('communes')
+oldunits=set()
+for k,g in communes.items():
+    record,=[r for r in lookup[k][5] if r[2]=='RC1956']
+    assert k in g['villages'] and record[3]==sum(n for u,n in g['villages'].values())
+    assert set(g['units'])=={u for u,n in g['villages'].values()}
+    assert oldunits.isdisjoint(g['units']) and g['page']>0
+    assert all(tiles[u][6] in g['villages'] for u in g['units'])
+    oldunits.update(g['units'])
+    assert all(links[i][g['source']][0]==u and n>0 for i,(u,n) in g['villages'].items())
+    assert g['rings'] and all(len(r)>=8 and len(r)%2==0 and r[:2]==r[-2:] for group in g['rings'] for r in group)
+assert len(communes)==49 and len(oldunits)==102
+assert communes['M4203032']['villages']=={
+    'M4203032':['URO21_142239',3190],'M4203002':['URO21_142239',753],
+    'M4203027':['URO21_180037',1659],'M4203028':['URO21_180037',648]}
+print('Wider 1956 returns',len(communes),'across',len(oldunits),'municipalities')
+
 assert len(tiles)==26567 and len(links)==58736
 assert set(links)<=lookup.keys() and set(tiles).isdisjoint(lookup)
 assert len(ro)==len(set(ro.values()))==3181
@@ -373,6 +400,7 @@ assert not set(children).intersection(comparisons)
 assert len(children)==len(set(children))
 assert all(0<=v<=100 for members in comparisons.values() for v in members.values())
 for unit,names,totals in [
+    ('URO21_142239',{'Nușfalău','Bilghez'},[2092,2337,2645,3059,3043]),
     ('URO21_157969',{'Ohaba Lungă','Dubești','Ohaba Română','Ierșnic'},[2492,2714,2822,3167,2855]),
     ('URO21_156767',{'Dumbrava','Răchita','Bucovăț'},[1995,2183,4223,4413,4005])
 ]:

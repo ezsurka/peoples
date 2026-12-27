@@ -111,7 +111,7 @@ The 1910 counts and boundaries are from [GISta](https://www.gistory.hu/g/en/gist
 | Albac | 25 | 5,719 | 5,715 Romanian, 3 Hungarian, 1 other |
 | Câmpeni | 12 | 4,996 | 4,912 Romanian, 41 Hungarian, 28 Roma, 8 German, 4 other, 3 Jewish |
 
-The default blended map covers **47 of 50 census years**, with 369,076 contributing entries across 221,402 area-year combinations. The historical reference covers 37 census years. Original ID links cover 34 of them. The 2004, 2009 and 2014 censuses have no area fills in this release. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
+The default blended map covers **47 of 50 census years**, with 369,103 contributing entries across 221,406 area-year combinations. The historical reference covers 37 census years. Original ID links cover 34 of them. The 2004, 2009 and 2014 censuses have no area fills in this release. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
 
 **Solid green-gray lines** show modern national borders from the 2025 edition of Large Scale International Boundaries on both census and regional maps. **Oak dashes** mark historical land borders. The date appears beside the dashed sample. Modern lines take precedence when a stretch is shared. Coastlines always follow the modern basemap. Where tracks nearly coincide, a display mask omits dashes within 2.75 screen pixels or 0.0225 projected degrees of the modern path, whichever is wider. To avoid apparent changes along generalized rivers, the renderer also suppresses segments identical to those in the final 2019 CShapes snapshot when the sampled path stays within 0.1 projected degrees of a modern outline. These are cartographic tolerances. Small border changes can disappear and differences in survey or resolution can remain visible.
 
@@ -247,7 +247,7 @@ The mapped returns come from public Population Statistics transcriptions. Nation
 
 The atlas takes its design cue from the institute’s [1992 sheet](https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/images/Cpage_ROM.jpg). The institute also published a [1495 reconstruction](https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/images/map_001_ROM.jpg), [1910 language map](https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/images/map_002_ROM.jpg), [1992 ethnic map](https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/images/map_003_ROM.jpg) and [historical commentary](https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/001_session_e.html). The new charts and symbols are calculated from the tables. The printable sheet uses Varga’s regional scope. The interactive map includes surrounding Romania where records exist.
 
-Varga’s letters **a** and **n** indicate mother tongue and nationality. The atlas retains both when published. It excludes county and commune subtotals from the village series, most former component settlements, uncertain parenthetical returns and rows that fail numerical checks. Detailed columns can be subsets of Other. The parser subtracts these from the parent category, leaves unpublished details in the balance and respects the author’s separate 1850 Székely and Saxon counts. Some small 2002 cells in the compilation are reconstructed by the author. A missing category can mean it was never separately published.
+Varga’s letters **a** and **n** indicate mother tongue and nationality. The atlas retains both when published. It excludes county and commune subtotals from the village series, most former component settlements, uncertain parenthetical returns and unexplained discrepancies. Detailed columns can be subsets of Other. The parser subtracts these from the parent category, leaves unpublished details in the balance and respects the author’s separate 1850 Székely and Saxon counts. Some small 2002 cells in the compilation are reconstructed by the author. A missing category can mean it was never separately published.
 
 The cross-check matched 4,640 Varga nationality returns to the [1992 local table](https://pop-stat.mashke.org/romania-ethnic-loc1992.htm). All paired population totals agreed. After combining the published subgroups for comparison, Romanian and Hungarian counts agreed. The German total differed in two places. The comparison is between two compilations of the same underlying census. It cannot establish the accuracy of the original enumeration.
 
@@ -258,13 +258,33 @@ The cross-check matched 4,640 Varga nationality returns to the [1992 local table
 
 The atlas follows [Varga, Bihor County, page 74](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=74). In 22 additional matches the Hungarian historical name and the 1910 total agreed with GISta even when a modern name lookup failed. The source package lists those matches in `crosswalk.tsv`.
 
+#### Nușfalău and Bilghez
+
+[Open Nușfalău in 1920](https://peoples-of-europe.vercel.app/#nusfalau-1920-areas). The [Sălaj volume, pp. 81–83](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/sjetn02.pdf#page=82) lists Nușfalău with a 1920 population of 2,487. Footnote (a) says the nationality counts add to 2,488. The 311 people in the main Other column include the 202 in the Jewish subcolumn. The importer previously dropped the entire row when the sum differed by one, leaving Bilghez alone.
+
+| Area on the 2021 map | 1910 mother tongue | 1920 nationality | 1930 nationality |
+| --- | ---: | ---: | ---: |
+| Nușfalău village | 2,507 | 2,487 | 2,759 |
+| Bilghez | 552 | 556 | 640 |
+| **Two villages** | **3,059** | **3,043** | **3,399** |
+
+The 1920 counts for the two villages are 2,431 Hungarian, 290 Romanian, 211 Jewish and 112 other. The atlas retains all printed counts. The percentages and sector proportions use 3,044, their sum. The disk area, count bar height and population field use 3,043, the sum of the printed populations. The connected dates ask different questions. Source tables can describe identities differently from current usage.
+
+The same check restores **27 village entries covering 34,009 people** in Alba, Cluj, Hunedoara, Maramureș, Sălaj and Satu Mare. Each has a numbered locality, a unique adjacent source match, a printed footnote confirming the sum, and a 1910 population and main language counts that agree with the historical register. The data audit checks the two totals separately and the viewer flags the discrepancy. A difference alone never authorizes adjusting a group's count.
+
+#### Romanian commune splits
+
+The [1956 nationality table](https://pop-stat.mashke.org/romania-ethnic-comm1956.htm) uses a 1992 commune geography. At Nușfalău its 6,250 residents comprise Nușfalău (3,190), Bilghez (753), Boghiș (1,659) and Bozieș (648). [Boghiș and Bozieș became a separate commune in 2005](https://primariaboghis.ro/wp-content/uploads/2022/02/Strategie-Boghis_2021_final.pdf#page=4). The village totals give 3,943 residents in the area that corresponds to present-day Nușfalău. The 1956 table supplies the nationality breakdown only for the larger commune. Select **View the 1956 commune** to see a separate history for all four villages. Its 1920 population is 4,870 and its 1910 population is 4,933.
+
+The atlas verifies 49 such wider returns comprising 211 villages in 102 present-day municipalities. Each requires a matching 1956 total, a full list of village populations adding to it, unique location matches, and the complete village sets and seats of each constituent municipality. The 1956 outline is the union of the 2021 GISCO polygons, a geographic approximation. Counts for the villages remain separate in years where the source has finer detail. Wider histories combine contemporaneous returns for the documented member villages or their successor municipalities. A striped bar marks partial coverage. Other communes may still have undetected changes of territory.
+
 #### Checking Transylvania between 1910 and 1920
 
-Select **Historical reference** to reproduce this comparison. Of **3,913 mapped localities** with a 1920 nationality return in [Varga’s county volumes](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002.htm), **3,908** link to a 1910 GISta settlement. Of these, 3,871 shared an identifier before this review and 37 were linked during the review. The atlas places linked years at a common point, so coincident markers alone cannot confirm a match. The [locality comparison](https://peoples-of-europe.vercel.app/transylvania-1910-1920.csv) includes census totals, match notes and a link to each printed table. It also appears in the source archive as `work/Transylvania-1910-1920.csv`.
+Select **Historical reference** to reproduce this comparison. Of **3,940 mapped localities** with a 1920 nationality return in [Varga’s county volumes](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002.htm), **3,935** link to a 1910 GISta settlement. Of these, 3,871 originally shared an identifier, 37 were linked during the name review and 27 come from the restored footnoted rows. The atlas places linked years at a common point, so coincident markers alone cannot confirm a match. The [locality comparison](https://peoples-of-europe.vercel.app/transylvania-1910-1920.csv) includes census totals, match notes and a link to each printed table. It also appears in the source archive as `work/Transylvania-1910-1920.csv`.
 
-- For 3,897 links, Varga’s **1910** population and Romanian, Hungarian and German language counts all agree with GISta’s 1910 figures. These two transcriptions share an underlying census.
+- For 3,924 links, Varga’s **1910** population and Romanian, Hungarian and German language counts all agree with GISta’s 1910 figures. These two transcriptions share an underlying census.
 - Nine links have different 1910 population totals. Border adjustments explain some differences, for example [Borș in Bihor](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=29). Two more lack a separate 1910 comparison in the matched entry.
-- Five places lack a direct historical match. Zorile and Rovinița Mică became separate settlements after 1910. Teceu Mic, Lunca la Tisa and Bocicoiu Mare cover parts of municipalities divided by the new border. Geographic pooling includes all five by location. Across Transylvania all 3,913 returns contribute to 3,910 geographic areas. The 1910 outline can extend across a later border.
+- Five places lack a direct historical match. Zorile and Rovinița Mică became separate settlements after 1910. Teceu Mic, Lunca la Tisa and Bocicoiu Mare cover parts of municipalities divided by the new border. Geographic pooling includes all five by location. Across Transylvania all 3,940 returns contribute to 3,937 geographic areas. The 1910 outline can extend across a later border.
 
 [Cluj-Napoca, page 2](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cjetn02.pdf#page=2) illustrates the change of question. In 1910, 50,704 of 60,808 people reported Hungarian as their mother tongue. In 1920, 41,583 of 83,542 were recorded as Hungarian by nationality. The same 1910 outline is available for both. In 1992, **3,961 of 5,228** mapped Varga nationality returns have a direct link. Geographic grouping includes **5,225** of those 5,228 mapped returns.
 
@@ -340,7 +360,7 @@ Coverage remains partial. In particular, gaps remain in the Austrian half of the
 
 ## Coverage by date
 
-The census layer has **514,233 observations**, **425,821 place-year pairs** and **114,059 place or reporting-unit identifiers**. Of these, 60,691 have at least two years. Different questions in the same year yield more than one observation. Some regions have records at multiple geographic levels, so summing the map can count people more than once.
+The census layer has **514,260 observations**, **425,848 place-year pairs** and **114,059 place or reporting-unit identifiers**. Of these, 60,691 have at least two years. Different questions in the same year yield more than one observation. Some regions have records at multiple geographic levels, so summing the map can count people more than once.
 
 Counts below apply to the default local layer and automatic measure before hiding overlapping symbols. The single-year view can recover a return superseded by a later one in the same window.
 
@@ -356,7 +376,7 @@ Counts below apply to the default local layer and automatic measure before hidin
 | 1905–1910 | 1907 | 68 |
 | 1910–1915 | 1910 | 30,836 |
 | 1915–1920 | 1919 | 107 |
-| 1920–1925 | 1920, 1921, 1922 | 19,251 |
+| 1920–1925 | 1920, 1921, 1922 | 19,278 |
 | 1925–1930 | 1925, 1926, 1928 | 359 |
 | 1930–1935 | 1930, 1931, 1934 | 16,587 |
 | 1935–1940 | 1935 | 372 |
@@ -385,7 +405,7 @@ Counts below apply to the default local layer and automatic measure before hidin
 | 1890–1900 | 1890 | 12,459 |
 | 1900–1910 | 1900, 1907 | 21,200 |
 | 1910–1920 | 1910, 1919 | 30,943 |
-| 1920–1930 | 1920, 1921, 1922, 1925, 1926, 1928 | 19,591 |
+| 1920–1930 | 1920, 1921, 1922, 1925, 1926, 1928 | 19,618 |
 | 1930–1940 | 1930, 1931, 1934, 1935 | 16,593 |
 | 1940–1950 | 1941, 1948, 1949 | 14,708 |
 | 1950–1960 | 1950, 1953, 1956 | 9,195 |
@@ -413,7 +433,7 @@ The original links column counts the earlier ID-based geography before the offic
 | 1907 | 68 | 0 | 68 | 0 | 0 | 0 | 68 | 68 |
 | 1910 | 31,065 | 0 | 16,254 | 14,811 | 0 | 25,123 | 30,826 | 24,980 |
 | 1919 | 107 | 107 | 0 | 0 | 0 | 0 | 7 | 5 |
-| 1920 | 10,042 | 3,913 | 6,129 | 0 | 0 | 10,017 | 10,042 | 7,282 |
+| 1920 | 10,069 | 3,940 | 6,129 | 0 | 0 | 10,044 | 10,069 | 7,286 |
 | 1921 | 9,039 | 5,281 | 3,758 | 0 | 0 | 4,559 | 7,902 | 4,911 |
 | 1922 | 170 | 170 | 0 | 0 | 0 | 0 | 170 | 112 |
 | 1925 | 295 | 295 | 0 | 0 | 0 | 0 | 295 | 295 |

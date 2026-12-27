@@ -39,7 +39,7 @@ with sync_playwright() as pw:
         assert '1910 GISta outline for 1920 data' in p.inner_text('#detail')
         assert ev("""()=>{
             const rows=all.filter(a=>a.r[2].startsWith('v')&&a.r[0]===1920);
-            return rows.length===3913 && rows.filter(borrowed).length===3908 &&
+            return rows.length===3940 && rows.filter(borrowed).length===3935 &&
               !rows.find(a=>a.p[6]==='RO662134').outline
         }""")
         assert ev("""()=>{

@@ -12,6 +12,7 @@ function geometryID(tile){
 }
 function comparisonID(tile){
   if(!officialFirst&&!tile.p.swiss)return;
+  if(tile.outline.group)return tile.outline.unit;
   const k=geometryID(tile);
   return comparisonOwner.get(k)||(db.comparisons[k]?k:undefined)
 }
@@ -76,13 +77,18 @@ function syncTile(){
   // The chosen village may disappear in a merger, or belong to a different
   // same-named unit in a later year. Keep the chosen footprint until a click.
   if(comparison?.selected!==selected||comparison?.austrianView!==austrianView)comparison=null;
+  const wider=widerByVillage.get(selected[6])||widerByUnit.get(comparison?.id);
+  if(wider&&tileByID.has(wider.unit)){
+    visibleTile=tileByID.get(wider.unit);
+    if(comparison?.id!==wider.unit)comparison=widerHistory(wider)
+  }
   if(!comparison&&visibleTile){
     const id=comparisonID(visibleTile);
-    if(id)comparison=comparisonHistory(id)
+    if(id)comparison=visibleTile.outline.group?widerHistory(visibleTile.outline):comparisonHistory(id)
   }
   if(!comparison)return;
   const {id,profile}=comparison,r=choose(profile,year);
-  if(visibleTile&&comparisonID(visibleTile)!==id)visibleTile=null;
+  if(!comparison.outline.group&&visibleTile&&comparisonID(visibleTile)!==id)visibleTile=null;
   selectedTile=profile.areas.get(r)||null;
   if(!selectedTile)return;
   // Leave the map's own object untouched. A current whole-unit return already
@@ -95,6 +101,7 @@ function syncTile(){
 }
 function comparisonLabel(a){
   const g=comparison.outline;
+  if(g.group)return '1992 commune · '+g.group.units.length+' GISCO outlines from 2021';
   const ref=g.year?g.year+' '+g.source:'Modern cadastre';
   const proxy=visibleTile?.outline.year===null&&g.year?'Modern cadastre · ':'';
   const units=a.units?(a.partial?a.units+' of '+a.partial:a.units)+' '+(a.units===1&&!a.partial?'tile':'tiles')+' · ':'';

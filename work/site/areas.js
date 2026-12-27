@@ -108,7 +108,7 @@ function areaPlan(rows){
     const p=seat?.p||anchorFor(id);
     if(parts.length===1&&p===parts[0].p&&!g.large){output.push(parts[0]);continue}
     const r=mergeArea(parts),v=key?new Map(pairs(r[4])).get(key)||0:0;
-    output.push({p,r,parts,large:g.large,lead:r[4][0],value:v/shareBase(r[2],r[3]),outline:local||referenceFor(p,r)})
+    output.push({p,r,parts,large:g.large,lead:r[4][0],value:v/shareBase(r),outline:local||referenceFor(p,r)})
   }
   return output
 }
@@ -132,7 +132,7 @@ function planDisplay(){
 const mapSelection=()=>visibleTile?.p||selected;
 function areaProfile(tile){
   if(comparison&&tile===selectedTile)return comparison.profile;
-  if(!tile)return selected;
+  if(!tile)return mapStyle==='pie'?villageProfile(selected):selected;
   if(tile.profile)return tile.profile;
   const p=tile.p,id=p[6],parents=familyOf.get(id);
   if(!parents)return p;
@@ -162,6 +162,7 @@ function areaProfile(tile){
   return result
 }
 function assignmentNote(p,tile){
+  if(tile.wider)return 'Village or municipality on the larger commune footprint';
   if(tile.origins)return comparisonNote(p,tile);
   const k=p[6],name=db.spatial.named[k];
   if(tile.outline.unit){
@@ -176,7 +177,7 @@ function assignmentNote(p,tile){
 }
 function areaNotes(tile){
   const {r,parts,large}=tile;
-  const text=tile.origins?'Each smaller tile goes to the larger outline it overlaps most. Percentages show how much of each tile lies inside this outline.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
+  const text=tile.wider?'These entries belong to the larger commune in the 1956 table.':tile.origins?'Each smaller tile goes to the larger outline it overlaps most. Percentages show how much of each tile lies inside this outline.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
   const weighting=sharesOnly(r[2])&&parts.length>1?' Published shares are weighted by population.':'';
   return `<details id="members"><summary>`+esc(areaSubtitle(tile))+` · View sources</summary>
     <p class="small">`+text+weighting+` This is a geographic estimate. The census may cover a different area.</p>

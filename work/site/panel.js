@@ -14,10 +14,10 @@ function measureActions(entries,other,history){
   }
   return `<div class="measureActions">${more}${change}</div>`
 }
-function distribution(entries,total,m,src,other=null,history=null){
+function distribution(entries,total,m,src,other=null,history=null,denominator=total){
   const share=sharesOnly(src),grid=m==='E',multi=multiple(m,src),rows=entries.slice(0,showMore?entries.length:4);
   const rowCount=history?Math.min(4,Math.max(...history.map(r=>r[4].length/2))):0;
-  const base=share?entries.reduce((a,d)=>a+d[1],0):total;
+  const base=share?entries.reduce((a,d)=>a+d[1],0):denominator;
   let u=0,stops=entries.map(([k,v])=>{
     let a=u;u+=360*v/base;return `${color(k)} ${a}deg ${u}deg`
   });
@@ -27,7 +27,7 @@ function distribution(entries,total,m,src,other=null,history=null){
   ${mapStyle==='area'&&!multi?'<div class="mixLine">'+bar(entries,src)+'</div>':''}
   ${share?'<p class="small">'+(declaration(src)?'Shares use valid declarations. Population includes all residents.':'The source gives rounded shares and total population only.')+'</p>':''}
   ${multi?'<p class="small">People could give multiple answers. The percentages may exceed 100% in total.</p>':''}
-  <div class="shares" ${rowCount?`style="--share-rows:${rowCount}"`:''}>${rows.map(([k,v])=>`<div class="share"><span class="key">${dot(k)}${esc(label(k,m))}</span><span>${grid||share?'':fmt(v)}</span><strong>${groupPct(v,total,src)}</strong></div>`).join('')}</div>
+  <div class="shares" ${rowCount?`style="--share-rows:${rowCount}"`:''}>${rows.map(([k,v])=>`<div class="share"><span class="key">${dot(k)}${esc(label(k,m))}</span><span>${grid||share?'':fmt(v)}</span><strong>${groupPct(v,denominator,src)}</strong></div>`).join('')}</div>
   ${measureActions(entries,other,history)}`
 }
 // A place has one fixed stack, built from its full history across measures.
@@ -42,7 +42,7 @@ function stackOrder(series){
 }
 const stackOrders=new WeakMap();
 function placeOrder(p){
-  if(!stackOrders.has(p))stackOrders.set(p,stackOrder(p[5].map(r=>[shareBase(r[2],r[3]),pairs(r[4])])));
+  if(!stackOrders.has(p))stackOrders.set(p,stackOrder(p[5].map(r=>[shareBase(r),pairs(r[4])])));
   return stackOrders.get(p)
 }
 function stackParts(order,items){
@@ -121,7 +121,7 @@ function detail(){
    }else out=head(title,name,sub,reg+' · '+coords(p.x,p[4]));
    if(r){
     let [t,m,s,total,counts]=r;
-    out+=`<div class="subrow"><h3>${question(r)}</h3><span class="stamp">${t}</span></div>${distribution(pairs(counts),total,m,s,other,p[5])}`;
+    out+=`<div class="subrow"><h3>${question(r)}</h3><span class="stamp">${t}</span></div>${distribution(pairs(counts),total,m,s,other,p[5],groupTotal(r))}`;
     const outline=selectedTile?.outline||boundaryFor(p,r);
     if(mapStyle==='area'&&outline){
       const label=geometryNote(outline,r);
@@ -140,7 +140,7 @@ function detail(){
    }
    const same=mapStyle==='area'?[]:p.nearby.filter(a=>a!==p&&a.x===p.x&&a.y===p.y&&choose(a,year));
    if(same.length)out+=`<p class="small">Same mapped coordinates · ${same.map(a=>`<button class="link" data-place="${esc(a[6])}">${esc(a[0])} (${fmt(choose(a,year)[3])})</button>`).join(' · ')}</p>`;
-   out+=histChart(p);
+   out+=histChart(p)+communeDetails(p,r);
    if(r)out+=selectedTile?.parts?areaNotes(selectedTile):sourceLine(selectedTile?.p||p,r)
  }
  $('detail').innerHTML=out;
@@ -148,6 +148,9 @@ function detail(){
  if($('center'))$('center').onclick=()=>{cx=mode==='c'?selected.x:pin[0];cy=mode==='c'?selected.y:merc(pin[1]);z=Math.max(z,mode==='c'?250:68);free();requestMap(true)};
  if($('more'))$('more').onclick=()=>{showMore=!showMore;detail()};
  if($('number'))for(const id of ['number','percent'])$(id).onclick=()=>{chartType=id==='number'?'people':'share';detail()};
+ if($('smaller'))$('smaller').onclick=()=>select(visibleTile.p,false);
+ const broader=$('detail').querySelector('[data-commune]');
+ if(broader)broader.onclick=()=>{requestedStyle='area';basis='auto';selected=byID.get(broader.dataset.commune);comparison=null;selectDate(1956)};
  if($('playPlace'))$('playPlace').onclick=playPlace;
  if($('other'))$('other').onclick=()=>{let m=(selectedTile?.r||choose(p,year))[1];setBasis(m==='N'||m==='X'?'lang':'eth')};
  if($('notes'))$('notes').onclick=$('record').onclick=()=>recordNotes(selectedTile?.p||p,selectedTile?.r||choose(p,year),selectedTile?.outline);
@@ -159,7 +162,7 @@ function detail(){
  };
  for(const b of $('detail').querySelectorAll('[data-notes]'))b.onclick=()=>{
    const part=selectedTile.parts.find(a=>a.p[6]===b.dataset.notes);
-   recordNotes(part.p,part.r,selectedTile.origins?comparisonOutline(selectedTile.origins.get(part.p)):selectedTile.outline)
+   recordNotes(part.p,part.r,selectedTile.wider?part.outline:selectedTile.origins?comparisonOutline(selectedTile.origins.get(part.p)):selectedTile.outline)
  };
  if($('plot')){
    let arr=fullHistory(p),msg=$('chartNote').innerHTML;
@@ -168,7 +171,7 @@ function detail(){
      const describe=(k,v)=>{
        const number=sharesOnly(r[2])?'':fmt(v)+' · ';
        const multipleNote=multiple(r[1],r[2])?' of residents · '+pct(v,responseTotal(r[4]))+' of responses':'';
-       $('chartNote').innerHTML=`<strong>${r[0]} · ${fmt(r[3])}</strong> · ${question(r)}<br>${dot(k)} ${esc(label(k,r[1]))} · ${number}${groupPct(v,r[3],r[2])}${multipleNote}`
+       $('chartNote').innerHTML=`<strong>${r[0]} · ${fmt(r[3])}</strong> · ${question(r)}<br>${dot(k)} ${esc(label(k,r[1]))} · ${number}${groupPct(v,groupTotal(r),r[2])}${multipleNote}`
      };
      b.onmouseenter=b.onfocus=()=>describe(r[4][0],r[4][1]);
      const values=new Map(pairs(r[4]));

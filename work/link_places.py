@@ -116,6 +116,65 @@ def main():
         del places[k]
     print('Checked place links',len(links),'from 5 to 10 km',sum(5<=v<=10 for v in distances.values()))
 
+    write_comparison(places,distances)
+    for key,content in [('census',list(places.values())),('detail',contours)]:
+        (root/(key+'.json')).write_text(json.dumps(content,ensure_ascii=False,separators=(',',':')))
+
+
+
+def restore_footnoted_returns(places):
+    """Use both numbers only when the author confirms the discrepancy in this village."""
+    ids=defaultdict(set)
+    for k,p in places.items():
+        for r in p[5]:
+            if r[2].startswith('v') and len(r[2])==3 and r[0]!=1920:
+                ids[r[2],norm(r[6])].add((r[5],k))
+    recovered=set()
+    for file in sorted(Path('pdf').glob('??.txt')):
+        source='v'+file.stem
+        village=None
+        pending={}
+        for page,block in enumerate(file.read_text().split('\f'),1):
+            for line in block.splitlines():
+                t=' '.join(line.split())
+                title=re.match(r'^\d+\.\s+([^0-9].*)',t)
+                if title or re.match('^(Municipiul|Ora[șş]ul|Comuna) ',t) or t.lower() in ('összesen','megye összesen'):
+                    village=re.split(' [–-] ',title[1])[0] if title else None
+                    pending.clear()
+                if not village:
+                    continue
+                m=re.fullmatch(r'1920n (\d+)\(([a-z])\) ((?:\d+|[-.])(?: (?:\d+|[-.]))+)',t)
+                if m:
+                    # Only these rows have an explicit Jewish subset of Other
+                    # followed by unreported columns. Never infer a correction.
+                    vals=m[3].split()
+                    if len(vals)<6 or set(vals[5:])!={'.'} or '.' in vals[:5]:continue
+                    ro,hu,de,ot,jw=[0 if x=='-' else int(x) for x in vals[:5]]
+                    pop=int(m[1])
+                    subtotal=ro+hu+de+ot
+                    if not pop or not subtotal or pop==subtotal or jw>ot:continue
+                    keys={k for pn,k in ids[source,norm(village)] if abs(pn-page)<=1}
+                    if len(keys)!=1:continue
+                    key,=keys
+                    groups=Counter(ro=ro,hu=hu,de=de,ot=ot-jw,jw=jw)
+                    parts=[v for k,n in groups.most_common() if n for v in (k,n)]
+                    name=village.translate(str.maketrans('ŞşŢţ','ȘșȚț'))
+                    pending[m[2]]=(key,[1920,'N',source,pop,parts,page,name,subtotal])
+                note=re.fullmatch(r'\(([a-z])\) A nemzetiségi részadatok összege (\d+)(?: fő)?\.',t)
+                if not note or note[1] not in pending:continue
+                k,row=pending.pop(note[1])
+                assert int(note[2])==row[7] and k not in recovered
+                old=places[k][5]
+                assert not any(v[0]==1920 for v in old), k
+                old.append(row)
+                old.sort(key=lambda r:(r[0],r[1]=='L'))
+                recovered.add(k)
+    print('Varga 1920 footnoted village counts',len(recovered))
+    assert len(recovered)==27 and 'M4203032' in recovered
+
+
+def write_comparison(places,distances):
+    restore_footnoted_returns(places)
     returns={p[6]:r for p in places.values()for r in p[5] if r[0]==1920 and r[2].startswith('v')}
     printed=comparison_rows()
     methods=Counter()
@@ -145,13 +204,11 @@ def main():
         report.append([r[6],alias,k if h else '',p[3],p[4],h[3] if h else '',earlier[0] if earlier else '',r[3],round(distances[k],2) if k in distances else '',method,
                        'https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/'+county+'etn02.pdf#page='+str(r[5])])
     print('Transylvania',len(report),'1920 records',len(report)-len(exclusions),'matched',methods)
-    assert len(report)==3913 and all(k in returns for k in exclusions)
+    assert len(report)==3940 and all(k in returns for k in exclusions)
     with open('Transylvania-1910-1920.csv','w',encoding='utf-8-sig',newline='') as stream:
         writer=csv.writer(stream)
         writer.writerow(['locality_1920','historical_name','GISta_1910_ID','longitude','latitude','GISta_1910_population','Varga_1910_population','Varga_1920_population','new_link_distance_km','comparison','Varga_PDF'])
         writer.writerows(sorted(report))
-    for key,content in [('census',list(places.values())),('detail',contours)]:
-        (root/(key+'.json')).write_text(json.dumps(content,ensure_ascii=False,separators=(',',':')))
 
 
 if __name__=='__main__':

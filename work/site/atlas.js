@@ -34,7 +34,13 @@ const measure={L:'Mother tongue',U:'Language of daily use',N:'Ethnicity / nation
 const multiple=(m,s)=>m==='X'||db.ext[s]?.[4]==='manylang';
 const declaration=s=>db.ext[s]?.[4]==='shares';
 const sharesOnly=s=>declaration(s)||db.ext[s]?.[4]==='rounded';
-const shareBase=(s,total)=>sharesOnly(s)?10000:total;
+// Varga explicitly footnotes a few 1920 returns with two different totals.
+const groupTotal=r=>r[0]===1920&&r[2].startsWith('v')?responseTotal(r[4]):r[3];
+const shareBase=r=>sharesOnly(r[2])?10000:groupTotal(r);
+function reportedTotals(r){
+  const n=groupTotal(r);
+  return n===r[3]?'':'Varga’s group counts sum to '+fmt(n)+'. Percentages use that sum. The population total is '+fmt(r[3])+'.'
+}
 // The area of a symbol and the height of a count bar use residents.
 // Their colored parts divide the published responses or reported shares.
 function responseTotal(values){
@@ -47,6 +53,8 @@ const rankingWeight=(v,r)=>sharesOnly(r[2])?v/10000*r[3]:v;
 const question=r=>r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]];
 function cautions(p,r){
   const [t,,s]=r,cn=s.replace(/^\+/,'').slice(0,2);
+  if(t===1920&&reportedTotals(r))return reportedTotals(r);
+  if(s==='RC1956'&&widerNote(p,r))return widerNote(p,r);
   if(s==='h41')return 'Provisional city return. The 1910 outline approximates the city limits in 1941.';
   if(s.startsWith('ksh')&&t===1970)return 'KSH’s 1970 regional figures conflict. Other includes Croatian and Serbian speakers. See Notes for the checks.';
   if(s.startsWith('ksh')&&s!=='ksh01')return 'County total. Individual villages can have different proportions.';
@@ -113,6 +121,7 @@ const merc=lat=>-180/Math.PI*Math.asinh(Math.tan(clamp(lat,-85,85)*Math.PI/180))
 const latAt=y=>-180/Math.PI*Math.atan(Math.sinh(y*Math.PI/180));
 const featured={
  'ohaba-lunga-1910':['Ohaba Lungă · 1910','timis',1910,'c','M4601016'],
+ 'nusfalau-1920':['Nușfalău · 1920','nusfalau',1920,'c','M4203032'],
  'dumbrava-1920':['Dumbrava · 1920','timis',1920,'c','M4604020'],
  'mako-2001':['Makó · 2001','mako',2001,'c','M4505000'],
  'transylvania-1910':['Transylvania · 1910','trans',1910,'c','M5700001'],
@@ -160,6 +169,7 @@ function jump(k){
  $('inspector').scrollTop=0;go(area);changeYear(y)
 }
 const regions={
+ nusfalau:['Nușfalău & Boghiș',22.48,47.08,22.94,47.32],
  timis:['Ohaba Lungă & Dumbrava',21.84,45.72,22.26,46.01],mako:['Makó',20.17,46.04,20.78,46.4],
  gurani:['Gurani',22.503,46.562,22.72,46.697],
  burgenland:['Burgenland',15.96,46.79,17.13,48.15],carinthia:['Carinthia',12.61,46.33,15.10,47.13],vienna:['Vienna',16.15,48.11,16.58,48.34],
@@ -266,7 +276,7 @@ function loadData(raw){
   detailDistricts=new Set(db.detailDistricts);selected=byID.get('M5700001');
   pin=[selected[3],selected[4],selected[0]];
   $('jump').innerHTML='<optgroup label="Featured maps">'+Object.entries(featured).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><optgroup label="Regions · keep year">'+Object.entries(regions).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><option value="free" disabled>Custom view</option>';
-  buildPaths();indexLocations();indexComparisons();indexCoverage();prepareGrid();
+  buildPaths();indexLocations();indexCommunes();indexComparisons();indexCoverage();prepareGrid();
 }
 function updateRecords(){
   all=[];ranked={};let types=new Set();
@@ -286,7 +296,7 @@ function updateRecords(){
       let counts=r[4],lead=counts[0],value=0;
       for(let j=0;j<counts.length;j+=2){
         ranked[counts[j]]=(ranked[counts[j]]||0)+rankingWeight(counts[j+1],r);
-        if(counts[j]===key)value=counts[j+1]/shareBase(r[2],r[3]);
+        if(counts[j]===key)value=counts[j+1]/shareBase(r);
       }
       if(p.swiss){
         const [x,y]=db.swiss[r[7]];
