@@ -1,0 +1,85 @@
+from_id	to_id	place	match
+HU3043000	M0905108	Velemér	name
+HU3047400	M0906022	Nemesmedves	name
+HU3048853	M0806019	Lengyel	name
+HU3051038	M0701019	Iván	name
+HU3052647	M0707007	Fertőboz	name
+HU3055271	M1003008	Béb	name
+HU3055839	M0702002	Árpás	name
+HU717718	M4109019	Méhtelek	name
+HU718671	M3715012	Kokad	name
+HU718718	M4813010	Klárafalva	name
+HU720807	M2802017	Filkeháza	name
+HU721068	M2403002	Fábiánsebestyén	name
+HU721472	M3800001	Debrecen	historical city name
+HU723031	M3001001	Abod	name
+PL7531173	M1203012	Jabłonka	name
+PL7532247	M1203001	Lipnica Wielka	name
+RO662653	M4814017	Vizejdia	Varga and GISta language counts
+RO663207	M4710024	Vărădia	Varga and GISta language counts
+RO664163	M5507004	Uricani	Varga and GISta language counts
+RO665230	M4807010	Teremia Mică	Varga and GISta language counts
+RO665231	M4807004	Teremia Mare	Varga and GISta language counts
+RO665448	M5505028	Tătărăștii de Criș	Varga and GISta language counts
+RO666531	M5201002	Șoimeni	Varga and GISta language counts
+RO666995	M4810010	Sânmartinu Sârbesc	Varga and GISta language counts
+RO667067	M5510043	Sâncrai	Varga and GISta language counts
+RO667222	M3717029	Sighiștel	Varga and GISta language counts
+RO669678	M6104005	Preluca Veche	Varga and GISta language counts
+RO669931	M6204003	Ponorel	Varga and GISta language counts
+RO671182	M4810013	Peciu Nou	Varga and GISta language counts
+RO671316	M4803011	Partoș	Varga tm p. 15, 264 residents excluded
+RO671387	M5702006	Păniceni	Varga and GISta language counts
+RO671633	M5504038	Ostrov	Varga and GISta language counts
+RO672521	M4905013	Nandra	Varga and GISta language counts
+RO674329	M4814007	Lunga	Varga and GISta language counts
+RO674644	M4803014	Livezile	Varga and GISta language counts
+RO675176	M3701029	Josani	Varga and GISta language counts
+RO675223	M4814018	Jimbolia	name
+RO675474	M4905011	Iștihaza	Varga and GISta language counts
+RO676204	M3709002	Hidișelu de Jos	Varga and GISta language counts
+RO676233	M4905017	Herepea	Varga and GISta language counts
+RO676843	M4814003	Grabăț	Varga and GISta language counts
+RO677135	M4810012	Giulvăz	Varga and GISta language counts
+RO677324	M4903012	Ghirbom	Varga and GISta language counts
+RO678222	M6104011	Fânațe	Varga and GISta language counts
+RO678447	M4905016	Fărău	Varga and GISta language counts
+RO679347	M4810011	Diniaș	Varga and GISta language counts
+RO680045	M4905012	Cuci	Varga and GISta language counts
+RO680990	M4814005	Comloșu Mic	name
+RO681499	M4905015	Cisteiu de Mureș	Varga and GISta language counts
+RO681883	M3717016	Câmpani	Varga and GISta language counts
+RO683988	M4205031	Bozna	Varga and GISta language counts
+RO684421	M4903011	Bogatu-Român	Varga and GISta language counts
+RO684903	M4905014	Bichiș	Varga and GISta language counts
+RO685279	M3716005	Batăr	Varga and GISta language counts
+RO685402	M5506008	Bărăștii Iliei	Varga and GISta language counts
+RS3196973	M2305005	Kula	name
+RS784136	M4700002	Vršac	name
+RS784588	M4803008	Veliki Gaj	name
+RS784661	M4803003	Velika Greda	name
+RS785252	M4805014	Sutjeska	name
+RS785281	M4805013	Šurjan	name
+RS786837	M4710016	Potporanj	name
+RS787598	M4814011	Novi Kozarci	name
+RS788019	M4710013	Mesić	name
+RS788139	M4710011	Markovac	name
+RS788224	M4710008	Mali Žam	name
+RS788838	M4710012	Kuštilj	name
+RS789124	M4805006	Krajišnik	name
+RS789346	M4803005	Konak	name
+RS790063	M4803004	Hajdučica	name
+RS791450	M4605027	Dobričevo	name
+RS791900	M4813002	Čoka	name
+RS792101	M4805007	Busenje	name
+RS792937	M4814014	Banatsko Veliko Selo	name
+RS792951	M4605010	Banatska Subotica	name
+SK3057525	M1805048	Sokolníky	name
+SK3059282	M1306000	Kremnica	name
+SK3059703	M2008019	Jasenica	name
+SK3060112	M1203011	Hladovka	name
+SK723131	M2801011	Vyšný Lánec	name
+SK723633	M3406030	Sejkov	name
+SK724599	M2806026	Jablonov nad Turnou	name
+SK725129	M3406005	Bežovce	name
+SK725162	M3405001	Baškovce	name

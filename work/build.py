@@ -35,9 +35,9 @@ if '--web' in sys.argv:
  logo=html.split('<div class="brand">')[1].split('</svg>')[0].strip().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#174e50" stroke-width="1.3" ')+'</svg>'
  (root/'favicon.svg').write_text(logo)
  html=html.replace('</head>','<link rel="icon" type="image/svg+xml" href="/favicon.svg"></head>')
- for origin,dest in [('../Research-notes.md','research-notes.md'),('licenses/hegdata-GPL-3.txt','hegdata-GPL-3.txt'),('licenses/hegdata-readme.md','hegdata-readme.md'),('heg.py','heg-conversion.py.txt')]:
+ for origin,dest in [('../Research-notes.md','research-notes.md'),('Transylvania-1910-1920.csv','transylvania-1910-1920.csv'),('licenses/hegdata-GPL-3.txt','hegdata-GPL-3.txt'),('licenses/hegdata-readme.md','hegdata-readme.md'),('heg.py','heg-conversion.py.txt')]:
   shutil.copyfile(origin,root/dest)
- code=code.replace('<h3>Reuse</h3>', '<p><a href="/research-notes.md" target="_blank" rel="noopener">Research notes and coverage</a></p><h3>Reuse</h3><p>HEG adaptation · <a href="/hegdata-GPL-3.txt">License</a> · <a href="/hegdata-readme.md">Documentation</a> · <a href="/heg-conversion.py.txt" download>Conversion code</a></p>')
+ code=code.replace('<h3>Reuse</h3>', '<p><a href="/research-notes.md" target="_blank" rel="noopener">Research notes and coverage</a> · <a href="/transylvania-1910-1920.csv" download>Transylvania 1910–1920 matches (CSV)</a></p><h3>Reuse</h3><p>HEG adaptation · <a href="/hegdata-GPL-3.txt">License</a> · <a href="/hegdata-readme.md">Documentation</a> · <a href="/heg-conversion.py.txt" download>Conversion code</a></p>')
  packed=''
  f=root/'index.html'
  print(len(files),'compressed assets,',len(compressed),'bytes')

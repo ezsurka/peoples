@@ -107,7 +107,10 @@ async function boot(){
  relief=new Image();
  relief.src=URL.createObjectURL(new Blob([new Uint8Array(flat,12+n+b+m)],{type:'image/webp'}));
  loadData(obj);ready=true;attach();resize();updateRecords();
- const loadFeatured=()=>{let k=location.hash.slice(1);if(Object.hasOwn(featured,k))jump(k)};
+ const loadFeatured=()=>{
+   const hash=location.hash.slice(1),k=hash.replace(/-areas$/,'');
+   if(Object.hasOwn(featured,k)){requestedStyle=k===hash?'pie':'area';jump(k)}
+ };
  loadFeatured();window.addEventListener('hashchange',loadFeatured);
  await Promise.all([relief.decode(),document.fonts.ready]);legend();timeUI();dirty=true;paint();$('loading').hidden=true
 }

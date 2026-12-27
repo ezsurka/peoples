@@ -1,7 +1,22 @@
 function coords(x,y){return `${Math.abs(y).toFixed(3)}°${y<0?'S':'N'}  ${Math.abs(x).toFixed(3)}°${x<0?'W':'E'}`}
 function bar(arr,src){return `<span class="line">${arr.map(([k,v])=>`<b style="background:${color(k)};flex:${v}" title="${esc(label(k))} · ${sharesOnly(src)?groupPct(v,0,src):fmt(v)}"></b>`).join('')}</span>`}
-function distribution(entries,total,m,src){
+function measureActions(entries,other,history){
+  const canExpand=entries.length>4;
+  const more=canExpand?`<button class="more link" id="more" aria-expanded="${showMore}">${showMore?'Show fewer':'Show all '+entries.length+' groups'} ${icon(showMore?'up':'arrow')}</button>`:'';
+  if(!history)return more;
+  const hasActions=history.some(r=>r[4].length>8)||new Set(history.map(r=>r[0])).size<history.length;
+  if(!hasActions)return '';
+  let change='';
+  if(other){
+    const full='View '+question(other).toLowerCase();
+    const text=other[1]==='N'?'View ethnicity':other[1]==='X'?'View affiliations':full.length>19?'View language':full;
+    change=`<button id="other" class="link" aria-label="${esc(full)}" title="${esc(full)}">${esc(text)} ${icon('right')}</button>`
+  }
+  return `<div class="measureActions">${more}${change}</div>`
+}
+function distribution(entries,total,m,src,other=null,history=null){
   const share=sharesOnly(src),grid=m==='E',multi=multiple(m,src),rows=entries.slice(0,showMore?entries.length:4);
+  const rowCount=history?Math.min(4,Math.max(...history.map(r=>r[4].length/2))):0;
   const base=share?entries.reduce((a,d)=>a+d[1],0):total;
   let u=0,stops=entries.map(([k,v])=>{
     let a=u;u+=360*v/base;return `${color(k)} ${a}deg ${u}deg`
@@ -11,14 +26,14 @@ function distribution(entries,total,m,src){
   return `<div class="dist">${ring}<div class="num">${num}</div></div>
   ${share?'<p class="small">'+(declaration(src)?'Shares use valid declarations. The disk area uses all residents.':'The source gives rounded shares and total population only.')+'</p>':''}
   ${multi?'<p class="small">People could give multiple answers. The percentages may exceed 100% in total.</p>':''}
-  <div class="shares">${rows.map(([k,v])=>`<div class="share"><span class="key">${dot(k)}${esc(label(k,m))}</span><span>${grid||share?'':fmt(v)}</span><strong>${groupPct(v,total,src)}</strong></div>`).join('')}</div>
-  ${entries.length>4?`<button class="more link" id="more">${showMore?'Show fewer':'Show all '+entries.length+' groups'} ${icon(showMore?'up':'arrow')}</button>`:''}`
+  <div class="shares" ${rowCount?`style="--share-rows:${rowCount}"`:''}>${rows.map(([k,v])=>`<div class="share"><span class="key">${dot(k)}${esc(label(k,m))}</span><span>${grid||share?'':fmt(v)}</span><strong>${groupPct(v,total,src)}</strong></div>`).join('')}</div>
+  ${measureActions(entries,other,history)}`
 }
 // A place has one fixed stack, built from its full history across measures.
 // Rank by each group's peak share, with unallocated categories at the top.
 // Individual returns retain their source ranking for map symbols and tables.
 function stackOrder(series){
-  const peak=new Map(),rest=new Set(['na','ot','su','ou','nc','ud','unlang','noans','refuse','admin']);
+  const peak=new Map(),rest=new Set(['nonch','na','ot','su','ou','nc','ud','unlang','noans','refuse','admin']);
   for(const [total,items] of series)for(const [k,n] of items){
     peak.set(k,Math.max(peak.get(k)||0,n/total))
   }
@@ -85,21 +100,26 @@ function detail(){
     <p class="info">Circle area is proportional to the recorded population. Zoom in to separate nearby villages.</p>`;
  }else{
    const r=choose(p,year),other=p[5].find(x=>r&&x[0]===r[0]&&x!==r);
-   let title=r?noteBySrc(r[2]):'Selected place',name=formatPlace(p),sub=p[1]?(name===p[1]?p[0]:p[1]):'';
+   let title=r?noteBySrc(r[2]):'Selected place',name=formatPlace(p),sub=p.swiss&&name!==p[0]?p[0]:p[1]?(name===p[1]?p[0]:p[1]):'';
    const reg=r? db.ext[r[2]]?.[1]||(r[2][0]==='b'?'Hungary':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?county[r[2].slice(1)]+' County · Romania':r[2]==='hr'?'Croatia-Slavonia':r[2]==='at'?p[2]+' · Cisleithania':r[2][0]==='h'?p[2]+' County · Hungary':continents[r[2].slice(0,2)]):(p[2]||'');
    out=head(title,name,sub,reg+' · '+coords(p.x,p[4]));
    if(r){
     let [t,m,s,total,counts]=r;
-    out+=`<div class="subrow"><h3>${question(r)}</h3><span class="stamp">${t}</span></div>${distribution(pairs(counts),total,m,s)}`;
+    out+=`<div class="subrow"><h3>${question(r)}</h3><span class="stamp">${t}</span></div>${distribution(pairs(counts),total,m,s,other,p[5])}`;
+    const outline=boundaryFor(p,r);
+    if(mapStyle==='area'&&outline){
+      const label=geometryNote(outline,r);
+      if(label)out+=`<p class="outlineText" title="The local boundary may have changed."><span class="outlineCue">${esc(label)}</span></p>`;
+      else out+=`<p class="outlineText">${t} outline · ${esc(outline.source)}</p>`
+    }
     let warning=cautions(p,r);
     if(warning)out+=`<p class="caution">${esc(warning)}</p>`;
     else if(/sum of [0-9]+ city parts/.test(r[6]||''))out+=`<p class="small">${esc(r[6].split(' · ').at(-1).replace('sum of','Sum of'))}. The area covered can change between censuses.</p>`;
-    if(other)out+=`<button id="other" class="switch">View ${question(other).toLowerCase()} ${icon('right')}</button>`;
    }else{
     let best=nearest(year,p[5].map(x=>x[0]));
     out+=`<h3>No matching record · ${periodTitle()}</h3><p class="info">This place has no record in the current map and measure. The chart below shows available returns.</p><button class="switch" data-y="${best}">Show ${best} ${icon('right')}</button>`;
    }
-   const same=p.nearby.filter(a=>a!==p&&choose(a,year));
+   const same=p.nearby.filter(a=>a!==p&&a.x===p.x&&a.y===p.y&&choose(a,year));
    if(same.length)out+=`<p class="small">Same mapped coordinates · ${same.map(a=>`<button class="link" data-place="${esc(a[6])}">${esc(a[0])} (${fmt(choose(a,year)[3])})</button>`).join(' · ')}</p>`;
    out+=histChart(p);
    if(r)out+=sourceLine(p,r)

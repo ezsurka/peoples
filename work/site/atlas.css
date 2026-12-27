@@ -469,3 +469,32 @@ dialog{max-height:91dvh}
   #carto .credits{display:none}
   #samples{font-size:12px}
 }
+
+.outlineCue{color:#604669;display:inline-flex;align-items:center;gap:6px}
+.outlineCue:before{content:'';display:inline-block;width:19px;border-top:2px dotted currentColor}
+.outlineText{display:flex;align-items:center;font-size:13px;color:var(--muted);line-height:1.35;margin:10px 0 0}
+.outlineText .outlineCue{font-weight:600}
+#hint .outlineCue:before{margin-right:5px}
+@container(max-width:590px){
+  #carto:has(.outlineCue) .credits{display:none}
+}
+@container(max-width:360px){
+  #carto:has(.outlineCue){flex-wrap:wrap;max-width:170px;justify-content:flex-end;gap:4px 8px}
+}
+
+/* Keep the history controls at the same height when a question disappears. */
+#detail{container-type:inline-size}
+#detail .shares[style]{grid-template-rows:repeat(var(--share-rows),minmax(17.4px,auto))}
+.measureActions{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:30px;margin-top:6px}
+.measureActions .link{margin:0;align-self:stretch;white-space:nowrap;gap:4px;line-height:1.2}
+.measureActions .link:hover{text-decoration:underline;text-underline-offset:3px}
+.measureActions .link svg{width:15px;height:15px}
+.measureActions #other{margin-left:auto}
+.measureActions+.outlineText{margin-top:4px;min-height:19px}
+@container(max-width:292px){
+  .measureActions .link{font-size:13px;gap:2px}
+  .measureActions .link i{display:none}
+}
+@container(max-width:242px){
+  .measureActions{flex-wrap:wrap}
+}

@@ -46,6 +46,7 @@ def check(i,t,m,n,**kw):
     r=next(r for r in lookup[i][5] if r[0]==t and r[1]==m)
     assert r[3]==n and split(r[4]).items()>=kw.items(),(i,r)
 check('M5700001',1910,'L',60808,hu=50704,ro=7562)
+check('M5700001',1920,'N',83542,hu=41583,ro=28274)
 check('M5700001',1992,'N',328602,ro=248572,hu=74871)
 check('M5700001',1992,'L',328602,ro=251697,hu=74591)
 check('M2700001',1949,'L',1057912,hu=1046927)
@@ -99,9 +100,35 @@ for s in ('wPL21X','wPL21L'):
 assert all(by_source[c] and read('tableTitles')[c] for c in ext if c.startswith('w'))
 assert all(url.startswith('https://') and area and unit and by_source[k] for k,(_,area,unit,url,*rest) in ext.items())
 assert all(lookup[i][5][0][2]=='at'for i in read('detailDistricts'))
+swiss=read('swiss')
+chdates=sorted({r[0] for p in ps for r in p[5] if r[2].startswith('wCH')})
+assert len(chdates)==13 and len(swiss)==4455
+for t,n,total in zip(chdates,[3190,3188,3165,3157,3136,3121,3107,3101,3095,3072,3028,3021,2896],
+        [2846102,2917754,3315443,3753293,3880320,4066400,4265703,4714992,5429061,6269783,6365960,6873687,7288010]):
+    rows=[r for p in ps if p[6].startswith('CH') for r in p[5] if r[0]==t]
+    assert len(rows)==len(set(r[7] for r in rows))==n and sum(r[3] for r in rows)==total
+    assert all(str(r[7]) in swiss for r in rows)
+check('CH3786',1880,'L',757,roh=354,de=316)
+check('CH3786',2000,'L',3069,roh=511,de=1886)
+check('CH261',1910,'L',190733,de=172634)
+check('CH5192',2000,'L',26560,it=20998)
+for x,y,h,parts in swiss.values():
+    assert 5.85<x<10.6 and 45.7<y<47.9 and h>0 and parts
+    for polygon in parts:
+        for ring in polygon:
+            assert len(ring)>=8 and len(ring)%2==0 and ring[:2]==ring[-2:]
+def window_count(t,width):
+    dates=range(t,t+width)
+    ids=set().union(*(sites.get(y,set()) for y in dates))
+    ch=[y for y in chdates if y in dates]
+    if len(ch)>1:
+        ids={k for k in ids if not k.startswith('CH') or k in sites[ch[-1]]}
+    if 1910 in dates:
+        ids.difference_update(read('detailDistricts'))
+    return len(ids)
 print('New tables',len(set(item[3] for item in ext.values())), 'new observations',sum(by_source[k] for k in ext))
 for width in [5,10]:
-    print('Window counts',width,[(t,len(set().union(*(sites.get(y,set()) for y in range(t,t+width))))-(len(read('detailDistricts')) if t==1910 else 0)) for t in sorted(set(y//width*width for y in sites))])
+    print('Window counts',width,[(t,window_count(t,width)) for t in sorted(set(y//width*width for y in sites))])
 keys,mixes=read('heg')
 assert not mixes[0] and all(998<=sum(v[1::2])<=1003 and max(v[::2])<len(keys) for v in mixes[1:])
 grid=memoryview((root/'heg.bin').read_bytes()).cast('I')
@@ -164,6 +191,18 @@ for p in ps:
             assert p[6] in unit_ids,p[6]
             fills[t]+=1
 assert fills=={1880:12388,1890:12459,1910:13467},fills
+linked=[(p,r) for p in ps if p[6] in unit_ids for r in p[5]]
+assert len(linked)==158195
+v1920=lambda r: r[0]==1920 and r[1]=='N' and r[2].startswith('v')
+assert sum(v1920(r) for p in ps for r in p[5])==3913
+assert sum(v1920(r) for p,r in linked)==3908
+assert sum(r[2].startswith('v') and r[0]==1992 and r[1]=='N' for p,r in linked)==3961
+assert sum(r[0]==1992 for p,r in linked if r[1]=='N')==3971
+assert all(p[6] in unit_ids for p in [lookup['M5700001'],lookup['M2700001']])
+mapped_dates={r[0] for _,r in linked}|set(chdates)
+print('GISta linked observations',len(linked),'plus Swiss',sum(by_source['wCH'+str(t)] for t in chdates))
+print('All matched dates',len(mapped_dates),sorted(mapped_dates))
+print('Local geometry by year',sorted(Counter(t for p in ps if p[6] in unit_ids or p[6].startswith('CH') for t in set(r[0] for r in p[5])).items()))
 print('Historical border snapshots',len(dated),'area matches including district alternatives',dict(sorted(fills.items())))
 print('Mapped IDs',len(ps),'multi-year',sum(len(v)>1 for v in years.values()),'unique coordinates',len(set((p[3],p[4]) for p in ps)))
 print('Observations',sum(types.values()),'measures',types,'dates',len(sites))

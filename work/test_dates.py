@@ -17,7 +17,7 @@ with sync_playwright() as pw:
             p.click('#period');p.click('#single');p.click('#period')
         if mode=='estimates':p.click('#est')
         ticks=p.evaluate("mode==='c'?steps.map(t=>grouped?rangeLabel(t):String(t)):Array.from({length:135},(_,i)=>String(1886+i))")
-        assert len(ticks)=={'windows':26,'decades':16,'exact':48,'estimates':135}[mode]
+        assert len(ticks)=={'windows':27,'decades':16,'exact':50,'estimates':135}[mode]
         p.press('#year','Home')
         for j,t in enumerate(ticks):
             if j:p.press('#year','ArrowRight')
@@ -38,6 +38,7 @@ with sync_playwright() as pw:
                     if(grouped!==(width!==1)||grouped&&firstYear(year)!==start)return false;
                     for(let y=start;y<start+width;y++)for(let q of byYear[y]||[]){
                         if(skip.has(q[6])&&y===1910)continue;
+                        if(q.swiss&&[...swissYears].some(t=>t>y&&t<start+width))continue;
                         expected.set(q[6],q[5].find(r=>r[0]===y));
                     }
                     if(expected.size!==all.length||new Set(all.map(a=>a.p[6])).size!==all.length)return false;
