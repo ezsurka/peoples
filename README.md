@@ -13,6 +13,7 @@ The 116 South Tyrolean municipal outlines come from the [2021 Eurostat GISCO loc
 - The default **5-year window** combines local census dates from the first year up to the start of the second. In **1990–1995** a place can show a 1990, 1991, 1992 or 1994 record. The latest matching year wins. Open the date beside the play button to choose **Single year**, **5 years** or **10 years**, adjust by one year or reset the alignment. A decade such as 1900–1910 covers 1900 through 1909. Clicking a history bar or playing a place history opens individual years.
 - [Hungary · 1900](https://peoples-of-europe.vercel.app/#hungary-1900-areas) opens the decade with Szeged selected. The [source notes](Research-notes.md#hungary-in-1900) describe 3,907 new returns, the [row transcription](work/hungary-1900.csv) and the borrowed 1910 outlines.
 - [Hungary · 1920](https://peoples-of-europe.vercel.app/#hungary-1920-areas) and [Hungary · 1930](https://peoples-of-europe.vercel.app/#hungary-1930-areas) open on Makó. The [interwar source notes](Research-notes.md#hungary-in-1920-and-1930) explain coverage and link to both scans.
+- [Hungary · 1941](https://peoples-of-europe.vercel.app/#hungary-1941-areas) opens Szeged’s provisional city returns. [Hungary · 1960 to 1990](https://peoples-of-europe.vercel.app/#hungary-1960-areas) opens Békés County. See [the coverage notes](Research-notes.md#hungarian-counties-and-capital) for the 1970 grouping and national totals.
 - Try **Western Balkans · 1991** and select Sarajevo. Compare **Galicia · 1900** and **Czech lands · 1910** for the Austrian language tables. **Map layers → Austrian lands** switches between detail with district fallback and the original district view.
 
 - In the region menu choose **Transylvania · 1992** or **Austria-Hungary · 1910**. The featured maps set the date and view. The ordinary region entries keep the current year.
@@ -28,7 +29,7 @@ The 116 South Tyrolean municipal outlines come from the [2021 Eurostat GISCO loc
 - Try [Transylvania in 1910](https://peoples-of-europe.vercel.app/#transylvania-1910-areas) and [Transylvania in 1920](https://peoples-of-europe.vercel.app/#transylvania-1920-areas). Of 3,913 mapped 1920 returns, 3,908 have a direct 1910 match. All 3,913 enter a geographic total by location. See [the locality comparison](work/Transylvania-1910-1920.csv) for the source pages. For 1992, **View mother tongue** appears beside **Show all groups** in Cluj. The chart stays in place when that option disappears. The CSV includes `outline_year`, `outline_source` and `outline_reused`.
 - Solid green-gray borders show the modern map. Oak dashes show historical differences on 31 December of the date in the map key. In a window this is the latest census year on file in that interval. Look at individual years when dates straddle a change of borders. From 2020 onward the atlas uses modern outlines alone. Choose **Map layers → National borders** for modern only or to hide both.
 - To inspect the modern border along the Ipoly, search for **Balassagyarmat** and zoom in. Every stored inland boundary vertex is drawn at close zoom. Rivers and historical outlines come from coarser sources, so these lines can diverge.
-- **Regional estimates** shows cartographic evidence for any year from 1886 to 2020. A cell can span several communities. **Regional history** gives 12 separate territory series, with historical returns and estimates as early as 1495.
+- **Regional estimates** shows cartographic evidence for any year from 1886 to 2020. A cell can span several communities. **Regional history** gives 14 separate territory series, with historical returns and estimates as early as 1495.
 - **Export** offers a high-resolution map PNG, a dedicated Transylvania print map, a place or grid history, and a CSV of census records inside the viewport. The latter includes small places hidden by decluttering.
 - **Sources → Coverage** lists places and measures by year. Selecting a year in the table fits its coverage. Open a place’s notes to follow the source back to its row or page. Read [Research notes](Research-notes.md) before comparing different sources.
 
@@ -45,6 +46,8 @@ Use the following fragments with the HTML file. The same addresses work on a sta
 - `index.html#hungary-1900-areas`
 - `index.html#hungary-1920-areas`
 - `index.html#hungary-1930-areas`
+- `index.html#hungary-1941-areas`
+- `index.html#hungary-1960-areas`
 - `index.html#galicia-1900-areas`
 - `index.html#bohemia-1910-areas`
 - `index.html#transylvania-1910-areas`
@@ -140,6 +143,7 @@ python3 test_local_time.py ../index.html
 python3 test_official.py ../index.html
 python3 test_hungary.py ../index.html
 python3 test_interwar.py ../index.html
+python3 test_counties.py ../index.html
 python3 test_comparisons.py ../index.html
 python3 test_time_motion.py ../index.html
 python3 test_matching.py
@@ -151,14 +155,14 @@ The desktop and touch checks cover historical-name searches, chart controls, sou
 
 ### Optional raw-data refresh
 
-The 263 raw downloads total about 5.32 GB. The package includes the processed layers. Work in a fresh copy since a refresh rewrites intermediate tables and output files. Unpacking the global World Polygons data uses about 6 GB of extra space at its peak.
+The 286 raw downloads total about 5.36 GB. The package includes the processed layers. Work in a fresh copy since a refresh rewrites intermediate tables and output files. Unpacking the global World Polygons data uses about 6 GB of extra space at its peak.
 
 1. Install Poppler’s `pdftotext` and MDB Tools’ `mdb-export`. Create a Python environment, then install `requirements.txt` from the work folder. The pinned versions record the build environment.
 2. Read `sources.tsv` and `inputs-sha256.tsv`. Place the downloaded files at those relative paths, or run `python3 prepare.py --download` for sequential public downloads. For a cached run, use `python3 prepare.py`.
 3. Changed files stop the build by default. Some sites regularly update their data or their HTML. Compare the table layout and definitions before using `--allow-changed`. The hegdata commit is `1a692c71a86f679f7985705cf61f77bd1c482b4e`. A GitHub archive for a pinned commit can differ in directory name and checksum from a branch archive.
 4. Check the row counts and warnings. Review `skipped.tsv` and the new table definitions if a source changes, then repeat the browser tests.
 
-The scripts are specific to the source editions. The import order is `census.py`, `add_tk.py`, `regions.py`, `budapest.py`, `expand.py`, `augment.py`, `swiss.py`, `modern.py`, `geo.py`, `link_places.py`, `local_areas.py`, `boundary_detail.py`, `south_tyrol.py`, `spatial.py`, `romania_2021.py`, `official_areas.py`, `hungary_1900.py`, `hungary_interwar.py`, `compare_areas.py`, `heg.py`, `terrain.py`, `audit.py` and `build.py`. The Budapest import uses `buds.py` for table 5 extraction and reconciles each set of suburban counts with table 5/a. The crosswalk in `crosswalk.tsv` is checked against the Varga and GISta inputs. The second pass in `link_places.py` verifies the reviewed links in `place-links.tsv` within 10 km and generates `Transylvania-1910-1920.csv`. Run it once on freshly imported data. The documented observation counts are for this snapshot.
+The scripts are specific to the source editions. The import order is `census.py`, `add_tk.py`, `regions.py`, `budapest.py`, `expand.py`, `augment.py`, `swiss.py`, `modern.py`, `geo.py`, `link_places.py`, `local_areas.py`, `boundary_detail.py`, `south_tyrol.py`, `spatial.py`, `romania_2021.py`, `official_areas.py`, `hungary_1900.py`, `hungary_interwar.py`, `compare_areas.py`, `hungary_counties.py`, `hungary_1941.py`, `heg.py`, `terrain.py`, `audit.py` and `build.py`. The Budapest import uses `buds.py` for table 5 extraction and reconciles each set of suburban counts with table 5/a. The crosswalk in `crosswalk.tsv` is checked against the Varga and GISta inputs. The second pass in `link_places.py` verifies the reviewed links in `place-links.tsv` within 10 km and generates `Transylvania-1910-1920.csv`. Run it once on freshly imported data. The documented observation counts are for this snapshot.
 
 ### Data layout
 
@@ -172,8 +176,10 @@ The scripts are specific to the source editions. The import order is `census.py`
 - Swiss observations also carry the index of the historical municipal outline and its official center in `swiss.json`. The renderer uses the census date to select both.
 - `hungary_1900.py` validates the bundled `hungary-1900.csv` against `MO_NEP_1900` in `hu.accdb` when refreshing raw data. The scan is linked for review and is unnecessary for rebuilding. The `h00` record stores a PDF page, local names and any register discrepancy, then the printed page number. The standalone audit checks every language row and eight printed county totals.
 - `hungary_interwar.py` reads [the verified transcription](work/hungary-interwar.csv) of 5,892 returns. After the five core observation fields, `h20` and `h30` store PDF page, 1910 settlement name, printed page and table number. The audit checks the counts, printed subtotals where supplied, unique year and settlement keys, source pages and reference geometries. The archival PDFs are optional for review.
+- `hungary_counties.py` checks 21 KSH tables, joins 19 county polygons from [Eurostat GISCO NUTS 3, 2010](https://gisco-services.ec.europa.eu/distribution/v2/nuts/geojson/NUTS_RG_01M_2010_3035_LEVL_3.geojson) and uses the existing 2021 capital outline. © EuroGeographics for the administrative boundaries. It adds national tables to Regional history.
+- `hungary_1941.py` validates the [city transcription](work/hungary-cities-1941.csv) against 24 group totals. It keeps existing records with matching population and adds only the missing city and question combinations. Each `h41` record stores the source PDF page, period name and printed pages.
 - `romania_2021.py` completes the two 2021 census questions and generates `roCodes.json`. `official_areas.py` matches official units by census source and place, using the Romanian commune crosswalk, Polish TERYT codes, Austrian GKZ identifiers, documented Romanian village membership, names and coordinates. `official.json` contains the dated units and the reason for each assignment. The sites and their original records remain individually accessible. See [the methods and coverage table](Research-notes.md#official-local-boundaries).
-- `localAreas.json` holds Galician, Czech, Austrian judicial and South Tyrolean municipal polygons. `local_areas.py` adds the 75 rows documented in `galicia-supplement.csv` after the earlier `expanded-tables.csv` stage. Run the supplement only on the fresh import.
+- `localAreas.json` holds Galician, Czech, Austrian judicial and South Tyrolean municipal polygons, plus Hungarian counties. `local_areas.py` adds the 75 rows documented in `galicia-supplement.csv` after the earlier `expanded-tables.csv` stage. Run the supplement only on the fresh import.
 - `south_tyrol.py` checks the 1971 and 1981 ASTAT declaration counts from `south-tyrol-1971-1981.csv` against district totals and joins separate resident totals and GISCO polygons by ISTAT code.
 - `boundary_detail.py` restores detailed boundary segments where display simplification changes point membership. It checks all placements against the original settlement shapefile. `spatial.py` applies ID, full-name and spatial matching in order and stores the reason and distance for each name match. `spatial.json` holds alternative targets, larger parent options and reference positions for outlines without a census row. `site/areas.js` chooses the resolution and sums compatible entries for the current year, question and window before painting. CSV exports identify the outline and contributing IDs. Modern Czech approximations leave `outline_year` empty.
 - `regions.json` contains independent archival totals. `heg.json` stores the group vocabulary and rounded weight vectors. `heg.bin` contains changes by year, with a record count followed by pairs of cell-index deltas and vector IDs as unsigned little-endian 32-bit integers. Zero indicates no coverage.

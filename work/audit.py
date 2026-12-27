@@ -36,8 +36,8 @@ for p in ps:
             assert values[1]==max(counts.values())<=n
             assert sum(counts.values())==n or m=='X' or kind=='manylang'
         assert totals.setdefault((i,t),n)==n
-        assert s in ext or s in tk or s in pp or s.startswith('v') and len(s)==3 or s in ('h80','h90','h00','h10','h20','h30','hr','at','bg','bk')
-        if s in ext or s in tk or s.startswith('v') or s in ('bk','bg','h00','h20','h30'):assert r[5]>0
+        assert s in ext or re.fullmatch(r"ksh(0[1-9]|1[0-9]|20)",s) or s in tk or s in pp or s.startswith('v') and len(s)==3 or s in ('h80','h90','h00','h10','h20','h30','h41','hr','at','bg','bk')
+        if s in ext or s in tk or s.startswith('v') or s in ('bk','bg','h00','h20','h30','h41'):assert r[5]>0
         by_source[s]+=1
         sites[t].add(i);years[i].add(t);types[m]+=1;dates[t,m]+=1;seen.add((t,m))
 for name,file,note,series in regions:
@@ -75,6 +75,14 @@ check('M2400002',1930,'L',135071,hu=133054,bss=20)
 check('M0200001',1920,'L',39109,hu=38278)
 check('M0200001',1930,'L',40714,hu=40133)
 print('Hungary 1920 and 1930',by_source['h20'],by_source['h30'],'checked census returns')
+from hungary_1941 import additions
+new_cities=additions(lookup)
+assert {(k,r[1]):r for k,p in lookup.items() for r in p[5] if r[2]=='h41'}==new_cities
+check('M2400002',1941,'L',136752,hu=135048,yh=4)
+check('M2400002',1941,'N',136752,hu=135605,jw=61)
+check('M2700001',1941,'L',1164963,hu=1130050)
+check('M2700001',1941,'N',1164963,hu=1142171)
+print('Hungary 1941',len(new_cities),'new returns, 19 population cross-checks and 2 sets of column totals')
 check('M2700001',1949,'L',1057912,hu=1046927)
 check('M1900001',1930,'N',123844,hu=18890)
 check('M3407000',2001,'L',115568,hu=8123)
@@ -219,12 +227,12 @@ for id,areas in read('prov'):
 fills=Counter()
 for p in ps:
     for t,m,s,*rest in p[5]:
-        if s in {'h80','h90','h00','h10','h20','h30','hr','at'}:
+        if s in {'h80','h90','h00','h10','h20','h30','h41','hr','at'}:
             assert p[6] in unit_ids,p[6]
             fills[t]+=1
-assert fills=={1880:12388,1890:12459,1900:3907,1910:13467,1920:2953,1930:2939},fills
+assert fills=={1880:12388,1890:12459,1900:3907,1910:13467,1920:2953,1930:2939,1941:23},fills
 linked=[(p,r) for p in ps if p[6] in unit_ids for r in p[5]]
-assert len(linked)==162105+len(interwar)
+assert len(linked)==162105+len(interwar)+3+len(new_cities)
 v1920=lambda r: r[0]==1920 and r[1]=='N' and r[2].startswith('v')
 assert sum(v1920(r) for p in ps for r in p[5])==3913
 assert sum(v1920(r) for p,r in linked)==3908
@@ -233,13 +241,15 @@ assert sum(r[0]==1992 for p,r in linked if r[1]=='N')==3971
 assert all(p[6] in unit_ids for p in [lookup['M5700001'],lookup['M2700001']])
 local=read('localAreas')
 local_ids=set()
-for layer,n in [('galicia',5321),('courts',32),('czech',8441),('tyrol',116)]:
+for layer,n in [('galicia',5321),('courts',32),('czech',8441),('tyrol',116),('counties',19)]:
     units=local[layer]
     assert len(units)==n and not (set(units)&(local_ids|unit_ids))
     for k,polygons in units.items():
         assert k in lookup and polygons and not k.startswith('CH')
         expected=1900 if layer=='galicia' else 1910
-        if layer=='tyrol':
+        if layer=='counties':
+            assert {r[0] for r in lookup[k][5]}=={1960,1970,1980,1990}
+        elif layer=='tyrol':
             assert {r[0] for r in lookup[k][5] if r[2].startswith('wIT')}=={1971,1981,1991,2001,2011,2024}
         else:
             assert any(r[0]==expected and r[1]=='U' for r in lookup[k][5])
@@ -255,7 +265,7 @@ for r in supplement:
     k=r['atlas_id']
     assert k in local['galicia']
     assert lookup[k][5][0][3]==int(r['population_1900'])
-assert len(local_ids)==13910
+assert len(local_ids)==13910+19
 spatial=read('spatial')
 targets=spatial['targets']
 parents=spatial['parents']
@@ -324,8 +334,23 @@ assert len(pietroasa)==7 and sum(pietroasa.values())==3209
 assert pietroasa['M3717018']==618 and pietroasa['M3717015']==518
 print('Official boundary layers',len(tiles),'polygons',len(links),'locations',sorted(Counter((a[4],a[3]) for a in tiles.values()).items()))
 
+from hungary_counties import COLS, UNITS
+for col,(t,m) in COLS.items():
+    expected={1960:9961044,1970:10300996,1980:10709463,1990:10374823}[t]
+    county=[(k,r) for k,p in lookup.items() for r in p[5] if r[2].startswith('ksh') and r[:2]==[t,m]]
+    assert len(county)==len(set(k for k,r in county))==20
+    assert sum(r[3] for k,r in county)==expected
+    for k,r in county:
+        assert r[5]==col and (k=='M2700001' if r[2]=='ksh01' else k=='KHU'+UNITS[int(r[2][3:])-1])
+        if t==1970:assert 'k70' in r[4] and 'hr' not in r[4] and 'sr' not in r[4]
+check('KHU332',1970,'L',438971,ro=8409,sk=11111)
+check('M2700001',1970,'L',2001083,hu=1984324)
+check('KHU331',1960,'L',589744,hu=573994)
+check('KHU331',1960,'N',589744,hu=583235)
+assert [len(r[3]) for r in regions[-2:]]==[10,5]
+print('Hungary 1960–1990',20,'units per column,',len(COLS),'checked national population totals')
 other=[r for k in local_ids for r in lookup[k][5]]
-print('Additional Austrian, Galician and South Tyrolean geography',len(local_ids),'records',len(other))
+print('Additional Austrian, Galician, South Tyrolean and Hungarian geography',len(local_ids),'records',len(other))
 mapped_dates={r[0] for _,r in linked}|set(chdates)|{r[0] for r in other}
 print('GISta linked observations',len(linked),'plus Swiss',sum(by_source['wCH'+str(t)] for t in chdates))
 print('All matched dates',len(mapped_dates),sorted(mapped_dates))

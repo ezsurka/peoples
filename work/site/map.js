@@ -8,6 +8,8 @@ const oakInk=getComputedStyle(document.documentElement).getPropertyValue('--oak'
 const outlines=new Map(),officialOutlines=new Map();
 let officialFirst=true;
 function officialFor(p,r){
+  // The KSH city return is the entire capital after the 1950 enlargement.
+  if(r?.[2]==='ksh01')return officialOutlines.get('UHU21_13578');
   if(!officialFirst||!p||!r)return null;
   const target=db.official.links[p[6]]?.[r[2]];
   return target&&officialOutlines.get(target[0])
@@ -52,6 +54,7 @@ function geometryNote(g,r){
 }
 function geometryDetails(g,r){
   if(!g)return '';
+  if(g.year===2010&&r[2].startsWith('ksh'))return 'Eurostat GISCO · NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.';
   if(g.unit)return g.year+' '+(g.co==='LV'?'Latvian State Land Service':'Eurostat GISCO')+' · '+g.co+' '+g.code+'. The totals cover the available returns in this unit. Historical boundaries and settlement coverage may differ.';
   if(g.year===null)return 'The shape groups modern ČÚZK cadastral areas according to the 1910 municipality. It approximates the historical unit. Later censuses can cover a larger or smaller territory.';
   const source=g.source==='Galicia'? 'Ostafin et al. · Galicia cadastre':g.source;
@@ -91,7 +94,7 @@ function buildPaths(){
   }
   // The cadastral concordance groups present-day parcels by 1910 unit.
   // Leave their survey year unset and identify them as modern proxies.
-  for(const [type,year,source] of [['czech',null,'ČÚZK · modern cadastre grouped by 1910 unit'],['galicia',1910,'Galicia'],['courts',1910,'GISta'],['tyrol',2021,'GISCO']]){
+  for(const [type,year,source] of [['czech',null,'ČÚZK · modern cadastre grouped by 1910 unit'],['galicia',1910,'Galicia'],['courts',1910,'GISta'],['tyrol',2021,'GISCO'],['counties',2010,'GISCO']]){
     for(const [id,pieces] of Object.entries(db.localAreas[type])){
       attachBoundary(id,year,source,pieces.map(rings=>polygon(rings,id)))
     }
