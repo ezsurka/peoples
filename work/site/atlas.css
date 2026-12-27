@@ -581,3 +581,24 @@ nav{gap:clamp(14px,1.42vw,24px)}
 #track.once #year{pointer-events:none}
 
 #lauCredit{position:absolute;bottom:88px;left:20px;max-width:calc(100% - 40px);font-size:11.5px;line-height:1.2;background:#fffdf2e8;padding:2px 6px;border-radius:4px;pointer-events:none}
+
+/* One segment per nonempty census window. Align the slider thumb with its center. */
+.windows #track{margin-left:0;cursor:ew-resize}
+.windows #rail{display:none}
+.windows #year{left:calc(50% / var(--count) - 10px);width:calc(100% - 100% / var(--count) + 20px)}
+.windows #ticks .interval{width:calc(100% / var(--count));font-variant-numeric:tabular-nums}
+.windows #ticks .interval:before{width:calc(100% - clamp(2px,8%,5px));height:10px;border-radius:3px;box-shadow:none;margin:-1px auto 9px;background:#ccd5cc}
+.windows #ticks .interval.done:before{background:#397370}
+.windows #ticks .interval.current:before{background:var(--accent);height:14px;margin:-3px auto 7px}
+.windows #track:focus-within .interval.current:before{outline:2px solid #347e9f;outline-offset:2px}
+.windows #ticks .interval{top:29px;font-size:13px}
+.windows #ticks .interval b{position:absolute;top:18px;left:50%;transform:translateX(-50%);line-height:15px;font-weight:inherit}
+.windows #ticks .interval b.above{top:-23px}
+@media(max-width:680px){
+  .windows #track{width:100%;margin:0;height:45px}
+  .windows #ticks .interval{top:18px;font-size:12px}
+  .windows #ticks .interval b{top:14px;line-height:13px}
+  .windows #ticks .interval b.above{top:-17px}
+}
+#ground,#labelInk{pointer-events:none;transform-origin:0 0}
+#symbols{position:absolute;inset:0}

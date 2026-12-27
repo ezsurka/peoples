@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     page=load(1440,940)
     ev=page.evaluate
     def sync():
-        page.wait_for_function('!drawId && !dirty')
+        page.wait_for_function('!motion && !drawId && !dirty')
     def click(id):
         page.click('#'+id);sync()
     def scale():

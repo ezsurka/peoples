@@ -210,8 +210,9 @@ function requestMap(background=false){
 function resize(){
   let rect=$('map').getBoundingClientRect();
   W=rect.width;H=rect.height;dpr=Math.max(1,Math.min(window.devicePixelRatio||1,3));
-  for(let el of [$('ground'),$('symbols')]){el.width=Math.round(W*dpr);el.height=Math.round(H*dpr)}
-  bg=$('ground').getContext('2d');fg=$('symbols').getContext('2d');
+  contextView=null;
+  for(let el of [$('ground'),$('labelInk')]){el.width=Math.round(W*dpr);el.height=Math.round(H*dpr)}
+  bg=$('ground').getContext('2d');fg=$('labelInk').getContext('2d');
   if(regions[activeArea])go(activeArea);else requestMap(true);
   legend();timeUI()
 }
@@ -237,10 +238,13 @@ function fit(){
   for(const a of mapped){let p=a.p;l=Math.min(l,p.x);r=Math.max(r,p.x);u=Math.min(u,p.y);b=Math.max(b,p.y)}
   if(mapped.length){free();fitBounds(l-.18,u-.2,r+.18,b+.2);$('locText').textContent='All records'}
 }
-function zoom(f,x=W/2,y=H/2){
-  let prev=z;z=clamp(z*f,Math.max(3,Math.min(W/103,H/90)),maxZoom);
-  cx+=(x-W/2)*(1/prev-1/z);cy+=(y-H/2)*(1/prev-1/z);
-  free();requestMap(true)
+function zoom(f,x=W/2,y=H/2,direct=false){
+  const prev=z,next=clamp(z*f,Math.max(3,Math.min(W/103,H/90)),maxZoom);
+  if(next===prev)return;
+  if(!dirty&&!sliding)beginMotion(direct);
+  z=next;cx+=(x-W/2)*(1/prev-1/z);cy+=(y-H/2)*(1/prev-1/z);
+  if(activeArea!=='free')free();
+  if(!motion)requestMap(true)
 }
 const intersects=t=>t.a<mapArea.r&&t.c>mapArea.l&&t.b<mapArea.b&&t.d>mapArea.t;
 // Stroke the two line sets once on their own transparent surface. A wider
@@ -530,7 +534,7 @@ function drawNames(){
 const panCanvas=document.createElement('canvas');
 panCanvas.setAttribute('aria-hidden','true');
 panCanvas.style.cssText='pointer-events:none;display:none;transform-origin:0 0';
-$('symbols').before(panCanvas);
+$('labelInk').before(panCanvas);
 let panLayer=null,sliding=false,panTimer=0,detailTimer=0;
 function viewport(mx=0,my=0){
   return {l:cx-(W/2+mx)/z,r:cx+(W/2+mx)/z,b:cy+(H/2+my)/z,t:cy-(H/2+my)/z}
@@ -560,7 +564,7 @@ function preparePan(){
     panCanvas.style.height=panCanvas.height/ratio+'px';
     const c=panCanvas.getContext('2d',{alpha:false});
     const marks=scene(c,px,py,(px+1)/ratio,(py+1)/ratio,origin);
-    panLayer={cx,cy,px,py,origin,ratio,marks,areas:areaHits,
+    panLayer={...viewNow(),px,py,origin,ratio,marks,areas:areaHits,
       labelX:panLayer?.labelX??cx,labelY:panLayer?.labelY??cy}
   }finally{
     dpr=density;mapArea=frame;areaHits=regions;borderCanvas=borders
@@ -571,24 +575,28 @@ function warmPan(){
   // On large or high-DPI screens, prioritize the native view and defer
   // drawing the extra margin until the user finishes zooming or scrubbing.
   panTimer=setTimeout(()=>{
-    if(!sliding&&!dirty&&mode==='c'&&!playTimer)preparePan()
+    if(!motion&&!sliding&&!dirty&&mode==='c'&&!playTimer)preparePan()
   },235)
 }
 function showPan(){
   let v=panLayer;
-  if(Math.abs(cx-v.cx)*z>W||Math.abs(cy-v.cy)*z>H){
-    preparePan();v=panLayer
-  }
-  const dx=(v.cx-cx)*z,dy=(v.cy-cy)*z;
+  const outside=Math.abs(cx-v.x)*z>W||Math.abs(cy-v.y)*z>H;
+  if(outside&&!sliding){preparePan();v=panLayer}
+  const dx=(v.x-cx)*z,dy=(v.y-cy)*z;
   const x0=Math.round(v.px-dx*v.ratio),y0=Math.round(v.py-dy*v.ratio);
   if(sliding){
     if(panCanvas.style.display!=='block')panCanvas.style.display='block';
-    panCanvas.style.transform='translate3d('+(-x0/v.ratio)+'px,'+(-y0/v.ratio)+'px,0)';
-    const x=Math.round((v.labelX-cx)*z*dpr)/dpr,y=Math.round((v.labelY-cy)*z*dpr)/dpr;
+    if(outside){
+      bg.canvas.style.visibility='hidden';
+      showContext(viewNow())
+    }
+    panCanvas.style.transform='translate3d('+(dx-v.px/v.ratio)+'px,'+(dy-v.py/v.ratio)+'px,0)';
+    const x=(v.labelX-cx)*z,y=(v.labelY-cy)*z;
     fg.canvas.style.transform='translate3d('+x+'px,'+y+'px,0)';
     return
   }
-  panCanvas.style.display='none';
+  panCanvas.style.display='none';contextCanvas.style.display='none';
+  bg.canvas.style.visibility='';
   const w=bg.canvas.width,h=bg.canvas.height;
   bg.resetTransform();
   bg.drawImage(panCanvas,x0,y0,w*v.ratio/dpr,h*v.ratio/dpr,0,0,w,h);
@@ -604,7 +612,7 @@ function showPan(){
     // After a drag, restore native density without delaying selection or
     // blocking the start of the next gesture. The geographic index is live.
     detailTimer=setTimeout(()=>{
-      if(!dirty&&!sliding&&panLayer===v&&!playTimer)scene(bg,0,0,0,0,v.origin)
+      if(!motion&&!dirty&&!sliding&&panLayer===v&&!playTimer)scene(bg,0,0,0,0,v.origin)
     },220)
   }
   v.labelX=cx;v.labelY=cy
@@ -621,19 +629,24 @@ function finishSlide(){
 function paint(){
   mapArea=viewport();
   if(dirty){
+    endMotion();clearTimeout(contextTimer);
+    bg.canvas.style.visibility='';contextCanvas.style.display='none';
     sliding=false;panLayer=null;clearTimeout(panTimer);clearTimeout(detailTimer);
     panCanvas.style.display='none';
     if(mode==='c'&&bg.canvas===$('ground')){
-      if(bufferScale()===dpr)preparePan();
+      if(!settling&&bufferScale()===dpr)preparePan();
       else warmPan()
     }
-    dirty=false;refreshLegend()
+    settling=false;dirty=false;refreshLegend()
   }
   if(panLayer){
     showPan();
     if(sliding)return
   }else hit=scene(bg,0,0,0,0,null);
-  if(bg.canvas===$('ground')&&viewSignature()!==coverageKey)timeUI();
+  if(bg.canvas===$('ground')){
+    if(viewSignature()!==coverageKey)timeUI();
+    scheduleContext()
+  }
   areaKey();
   const c=fg;c.canvas.style.transform='';c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
   labelHits=[];
@@ -694,19 +707,21 @@ function events(){
  };
  canvas.onpointermove=e=>{
    let p=pt(e);
-   if(!drag||!pointers.has(e.pointerId)){if(e.pointerType!=='touch')tooltip(...p);return}
+   if(!drag||!pointers.has(e.pointerId)){if(!motion&&e.pointerType!=='touch')tooltip(...p);return}
    const [x,y]=p,old=pointers.get(e.pointerId);
    if(pointers.size===2){
      const other=Array.from(pointers.entries()).find(([id])=>id!==e.pointerId)[1];
      let ratio=Math.hypot(x-other[0],y-other[1])/Math.max(1,Math.hypot(old[0]-other[0],old[1]-other[1]));
-     zoom(ratio,other[0],other[1]);drag.pan=true
+     if(sliding){sliding=false;fg.canvas.style.transform=''}
+     zoom(ratio,other[0],other[1],true);drag.pan=true
    }else if(drag.pan||Math.hypot(x-drag.start[0],y-drag.start[1])>3){
      let prev=drag.pan?old:drag.start;drag.pan=true;
-     if(!panLayer&&!dirty&&mode==='c')preparePan();
+     if((motion||!panLayer)&&!dirty)beginMotion(true);
      cx=clamp(cx+(prev[0]-x)/z,-24,65);cy=clamp(cy+(prev[1]-y)/z,-113,-34);
      if(activeArea!=='free')free();
+     if(motion){pointers.set(e.pointerId,p);return}
      if(panLayer&&!dirty){
-       if(!sliding)clearTimeout(legendTimer);
+       if(!sliding){clearTimeout(legendTimer);clearTimeout(contextTimer);clearTimeout(detailTimer)}
        sliding=true;requestMap()
      }else requestMap(true)
    }
@@ -716,6 +731,9 @@ function events(){
    if(!drag)return;
    let [x,y]=pt(e);
    if(!drag.pan){
+    if(motion){
+      endMotion();dirty=true;settling=true;paint()
+    }
     stop();
     if(mode==='c'){
       let a=at(x,y);
@@ -724,10 +742,10 @@ function events(){
       pin=[cx+(x-W/2)/z,latAt(cy+(y-H/2)/z),''];showMore=false;reveal()
     }
    }
-   pointers.delete(e.pointerId);if(!pointers.size){drag=null;finishSlide()}
+   pointers.delete(e.pointerId);if(!pointers.size){drag=null;if(motion)settleMotion();else finishSlide()}
  };
  canvas.onlostpointercapture=canvas.onpointercancel=e=>{
-   if(pointers.delete(e.pointerId)&&!pointers.size){drag=null;finishSlide()}
+   if(pointers.delete(e.pointerId)&&!pointers.size){drag=null;if(motion)settleMotion();else finishSlide()}
  };
  canvas.onpointerleave=()=>{$('hint').hidden=true};
  canvas.ondblclick=e=>{if(mode==='c'&&!at(...pt(e)))zoom(1.8,...pt(e))};
@@ -738,7 +756,7 @@ function events(){
    else if(e.key.startsWith('Arrow')){
      cx+=(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0)*90/z;
      cy+=(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0)*90/z;
-     free();requestMap(!panLayer);refreshLegend()
+     free();requestMap(!!motion||!panLayer);refreshLegend()
    }else return;e.preventDefault()
  }
 }

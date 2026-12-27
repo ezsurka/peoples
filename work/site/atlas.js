@@ -358,6 +358,26 @@ function autoplay(){
   $('play').innerHTML=icon('pause');$('play').title='Pause';$('play').setAttribute('aria-label','Pause timeline');
   playTimer=setInterval(()=>advance(1,true),mode==='e'?450:1700)
 }
+function intervalTicks(width,current,pos){
+  const n=steps.length,cell=width/n;
+  const min=innerWidth<=680?32:37;
+  const rows=cell>=min?1:2,stride=Math.max(1,Math.ceil(min/(rows*cell)));
+  const taken=[[],[]],labels=new Map();
+  // Keep the selected window readable first. Stagger dense rows without
+  // changing segment widths, dates or the hit positions on the slider.
+  function place(i){
+    const x=(i+.5)*cell;
+    const center=clamp(x,min/2-3,width-min/2+3);
+    const row=rows===1?0:Math.floor(i/stride)%2;
+    if(taken[row].some(at=>Math.abs(center-at)<min-1))return;
+    taken[row].push(center);
+    labels.set(i,`<b class="${row?'above':''}" style="margin-left:${center-x}px">${firstYear(steps[i])}</b>`)
+  }
+  if(current>=0)place(current);
+  for(let i=0;i<n;i+=stride)if(i!==current)place(i);
+  if(n&&!labels.has(n-1))place(n-1);
+  return steps.map((t,i)=>`<span class="interval ${i===current?'current':i<pos?'done':''}" style="left:${100*(i+.5)/n}%" aria-label="${rangeLabel(t)}">${labels.get(i)||''}</span>`).join('')
+}
 function timeUI(){
   let isC=mode==='c',win=isC&&grouped;
   refreshCoverage();
@@ -383,9 +403,11 @@ function timeUI(){
   $('yearLabel').textContent=periodTitle();$('timeKind').textContent=isC?(win?windowSize+'-year window':'Single year'):'Estimate year';
   $('year').max=Math.max(0,limit);$('year').value=Math.floor(pos);$('year').setAttribute('aria-valuetext',periodTitle());
   $('track').style.setProperty('--value',(limit===0?50:100*pos/span)+'%');
-  const step=Math.max(1,Math.ceil((limit*37)/Math.max(1,$('track').clientWidth)));
-  let ticks='';
-  for(let i=0;i<=limit;i++){
+  const width=Math.max(1,$('track').clientWidth);
+  $('track').style.setProperty('--count',Math.max(1,steps.length));
+  const step=Math.max(1,Math.ceil(limit*37/width));
+  let ticks=win?intervalTicks(width,j,pos):'';
+  for(let i=0;!win&&i<=limit;i++){
     const t=stepDate(steps[i]);
     let active=i===j,on=isC?i%step===0:t%(step<=10?10:step<=20?20:50)===0;
     if(!isC&&!active&&i%2!==0&&i!==limit&&!on)continue;

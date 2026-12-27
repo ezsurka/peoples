@@ -35,7 +35,13 @@ function attach(){
  $('dialog').onclick=e=>{if(e.target===$('dialog')){const a=e.target.getBoundingClientRect();if(e.clientX<a.left||e.clientY<a.top||e.clientX>a.right||e.clientY>a.bottom)$('dialog').close()}};
  $('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('play').onclick=autoplay;
  $('year').oninput=e=>{const t=steps[+e.target.value];if(t!=null)changeYear(t)};
- $('track').onclick=()=>{if(steps.length===1&&timelineIndex<0)changeYear(steps[0])};
+ $('track').onclick=e=>{
+   if(steps.length===1&&timelineIndex<0)changeYear(steps[0]);
+   else if(steps.length&&e.target===$('track')&&mode==='c'&&grouped){
+     const first=e.clientX<$('track').getBoundingClientRect().left+$('track').clientWidth/2;
+     changeYear(first?steps[0]:steps.at(-1))
+   }
+ };
  $('year').onkeydown=e=>{
    if(['ArrowRight','ArrowUp','ArrowLeft','ArrowDown'].includes(e.key)){
      e.preventDefault();advance(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)
@@ -44,9 +50,10 @@ function attach(){
  $('year').onpointermove=e=>{
    let box=$('track').getBoundingClientRect();
    let frac=clamp((e.clientX-box.left)/box.width,0,1);
-   const max=steps.length-1,j=Math.round(max*frac);if(max<=0)return;
-   $('peek').textContent=mode==='c'&&grouped?rangeLabel(steps[j]):steps[j];
-   $('peek').style.left=(j/max*100)+'%';$('peek').hidden=e.pointerType==='touch'||e.buttons>0;
+   const max=steps.length-1,win=mode==='c'&&grouped;
+   const j=win?Math.min(max,Math.floor(steps.length*frac)):Math.round(max*frac);if(max<=0)return;
+   $('peek').textContent=win?rangeLabel(steps[j]):steps[j];
+   $('peek').style.left=(win?clamp((j+.5)/steps.length*box.width,34,box.width-34)+'px':j/max*100+'%');$('peek').hidden=e.pointerType==='touch'||e.buttons>0;
  };
  $('year').onpointerleave=$('year').onpointerdown=()=>$('peek').hidden=true;
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closePops()});let last=0;

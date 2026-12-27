@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         page.wait_for_selector('#loading',state='hidden',timeout=90000)
         ev=page.evaluate
         def sync():
-            page.wait_for_function('!drawId&&!dirty&&!sliding')
+            page.wait_for_function('!motion&&!drawId&&!dirty&&!sliding')
         def click(s):
             (page.tap if mobile else page.click)(s)
             sync()

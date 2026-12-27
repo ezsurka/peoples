@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-27T18:54:04Z",
+    "title": "Smoother zooming and timeline bars",
+    "note": "Zoom with the wheel, pinch or use the map controls. The map reuses the visible scene during the gesture and restores fine detail when you stop. Bars mark five- and ten-year windows by their start year. The full range stays on the left. Dots mark single years.",
+    "map": "empire-1910-areas"
+  },
+  {
     "at": "2026-12-27T18:34:24Z",
     "title": "Local timelines and smoother panning",
     "note": "The timeline now skips dates without data in the visible map. Dragging reuses the map in both pie and blended views. South Tyrol adds 1971 and 1981 language declarations for all 116 municipalities, with 2021 outlines across six surveys.",
