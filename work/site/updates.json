@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-27T20:48:25Z",
+    "title": "Hungarian settlements in 1920 and 1930",
+    "note": "Explore 5,892 additional mother-tongue returns from the two Hungarian censuses. Open Makó, step between the two dates and follow the source link to each scanned page. The map uses 1910 settlement outlines where boundaries have changed.",
+    "map": "hungary-1920-areas"
+  },
+  {
     "at": "2026-12-27T20:19:16Z",
     "title": "Compare the same area across censuses",
     "note": "Select Ohaba Lungă or Dumbrava in Blended areas. A dark outline shows the area compared across years. Village fills keep their local colors. Open View sources to see which tiles contributed. Pie charts now change size and proportions smoothly, and bars show the colors of multiple responses.",

@@ -38,9 +38,9 @@ if '--web' in sys.argv:
  html=html.replace('"bundle"',f'''"bundle" data-bytes="{len(compressed)}" data-manifest='{json.dumps(files,separators=(',',':'))}' ''')
  icons.publish(root)
  html=html.replace('</head>',icons.browser_tags()+'\n</head>')
- for origin,dest in [('../Research-notes.md','research-notes.md'),('hungary-1900.csv','hungary-1900.csv'),('Transylvania-1910-1920.csv','transylvania-1910-1920.csv'),('licenses/hegdata-GPL-3.txt','hegdata-GPL-3.txt'),('licenses/hegdata-readme.md','hegdata-readme.md'),('heg.py','heg-conversion.py.txt')]:
+ for origin,dest in [('../Research-notes.md','research-notes.md'),('hungary-1900.csv','hungary-1900.csv'),('hungary-interwar.csv','hungary-interwar.csv'),('Transylvania-1910-1920.csv','transylvania-1910-1920.csv'),('licenses/hegdata-GPL-3.txt','hegdata-GPL-3.txt'),('licenses/hegdata-readme.md','hegdata-readme.md'),('heg.py','heg-conversion.py.txt')]:
   shutil.copyfile(origin,root/dest)
- code=code.replace('<h3>Reuse</h3>', '<p><a href="/research-notes.md" target="_blank" rel="noopener">Research notes and coverage</a> · <a href="/hungary-1900.csv" download>Hungary 1900 census rows (CSV)</a> · <a href="/transylvania-1910-1920.csv" download>Transylvania 1910–1920 matches (CSV)</a></p><h3>Reuse</h3><p>HEG adaptation · <a href="/hegdata-GPL-3.txt">License</a> · <a href="/hegdata-readme.md">Documentation</a> · <a href="/heg-conversion.py.txt" download>Conversion code</a></p>')
+ code=code.replace('<h3>Reuse</h3>', '<p><a href="/research-notes.md" target="_blank" rel="noopener">Research notes and coverage</a> · <a href="/hungary-1900.csv" download>Hungary 1900 census rows (CSV)</a> · <a href="/hungary-interwar.csv" download>Hungary 1920 and 1930 census rows (CSV)</a> · <a href="/transylvania-1910-1920.csv" download>Transylvania 1910–1920 matches (CSV)</a></p><h3>Reuse</h3><p>HEG adaptation · <a href="/hegdata-GPL-3.txt">License</a> · <a href="/hegdata-readme.md">Documentation</a> · <a href="/heg-conversion.py.txt" download>Conversion code</a></p>')
  packed=''
  f=root/'index.html'
  print(len(files),'compressed assets,',len(compressed),'bytes')

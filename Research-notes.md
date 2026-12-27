@@ -111,7 +111,7 @@ The 1910 counts and boundaries are from [GISta](https://www.gistory.hu/g/en/gist
 | Albac | 25 | 5,719 | 5,715 Romanian, 3 Hungarian, 1 other |
 | Câmpeni | 12 | 4,996 | 4,912 Romanian, 41 Hungarian, 28 Roma, 8 German, 4 other, 3 Jewish |
 
-The default blended map covers **47 of 50 census years**, with 363,097 contributing entries across 215,423 area-year combinations. The historical reference covers 37 census years. Original ID links cover 34 of them. The 2004, 2009 and 2014 censuses have no area fills in this release. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
+The default blended map covers **47 of 50 census years**, with 368,989 contributing entries across 221,315 area-year combinations. The historical reference covers 37 census years. Original ID links cover 34 of them. The 2004, 2009 and 2014 censuses have no area fills in this release. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
 
 **Solid green-gray lines** show modern national borders from the 2025 edition of Large Scale International Boundaries on both census and regional maps. **Oak dashes** mark historical land borders. The date appears beside the dashed sample. Modern lines take precedence when a stretch is shared. Coastlines always follow the modern basemap. Where tracks nearly coincide, a display mask omits dashes within 2.75 screen pixels or 0.0225 projected degrees of the modern path, whichever is wider. To avoid apparent changes along generalized rivers, the renderer also suppresses segments identical to those in the final 2019 CShapes snapshot when the sampled path stays within 0.1 projected degrees of a modern outline. These are cartographic tolerances. Small border changes can disappear and differences in survey or resolution can remain visible.
 
@@ -120,6 +120,7 @@ The default blended map covers **47 of 50 census years**, with 363,097 contribut
 | Collection | Returned unit | Use in the atlas |
 |---|---|---|
 | [Hungarian census, 1900](#hungary-in-1900) | Settlement | Eight mother-tongue columns linked to GISta identifiers. |
+| [Hungarian censuses, 1920 and 1930](#hungary-in-1920-and-1930) | Settlement | Original mother-tongue counts with a 1910 reference outline. |
 | [GISta Hungarorum, OTKA K 111766](https://www.gistory.hu/g/en/gistory/otka) | Settlement, political commune or district | Hungarian mother tongue in 1880, 1890 and 1910. Croatia-Slavonia and Cisleithania in 1910. The archive documents its original statistical publications, joins and geographic accuracy. |
 | [Árpád E. Varga, Erdély etnikai és felekezeti statisztikája](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002.htm) | Numbered locality in 16 county volumes | 1850–2002, with different available years by locality. The 1992 print map uses 5,228 nationality returns. Its city charts also use the historical and newer census series. |
 | [László Gyurgyík and László Sebők, Slovakia](https://kisebbsegkutato.tk.elte.hu/szlovakia-etnikai-felekezeti-adatai-1870-2021) | Locality or municipality | The [eight regional files](https://kisebbsegkutato.tk.elte.hu/szlovakia-etnikai-felekezeti-1870-2021) extend the historical series and add parallel language and nationality questions. [Question and category notes](https://kisebbsegkutato.tk.elte.hu/uploads/files/olvasoszoba/szketnikaidb/2_Nepszamlalasok.pdf). |
@@ -174,6 +175,24 @@ The [GISta database](https://www.gistory.hu/docs/8_/8_MO_1865_1910_settlement.ac
 - **Independent checks.** All eight columns and total population reconcile with the county totals for Fejér (p. 99), Somogy (119), Tolna (133), Veszprém (159), Heves (191), Jász-Nagykun-Szolnok (193), Békés (279) and Hajdú (299). Székesfehérvár and Debrecen have separate city returns. In 15 register rows the printed total differs, including Szeged (102,991 in the census on p. 187 and 100,291 in the register). The printed population and its matching language counts are retained. The [1910 statistical yearbook](https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSDDiXZrw7ZueXYg4oCTIMOaaiBmb2x5YW0vTVNFMl8xOTEwLnBkZg%3D%3D#page=14) also gives 102,991 for Szeged in 1900.
 - **Reading the CSV.** `register_row` counts positive population rows from one in `MO_NEP_1900` export order. `register_id` uses the revised code if present. `register_name` and `register_total` refer to that register, so they can repeat. `locality` uses the historical label or a register spelling, with separate names for split components. Sum **population** and the eight columns only. `atlas_id` links to the map. Twenty identifier corrections address shifted codes, duplicated codes and historical names. For example, Németürög became [Rácváros in 1903](https://archivum.pecsiegyhazmegye.hu/images/1981_20200115_0001.pdf), distinct from Magyarürög. Szászfa is M2806029 in GISta’s name variants.
 - **Boundaries.** The 1900 figures use 1910 settlement polygons as a geographic reference. Twenty-one map units combine two or more printed entries. Győr, Győrsziget and Révfalupataház total 37,543 on the Győr outline. Sárvár, Tizenháromváros and Vármellék total 5,292 on Sárvár’s. Some places had no separate return in 1900. Seventeen GISta points inside the modern Hungarian outline remain without a 1900 observation, including Tatabánya and Fonyód. No adjacent year supplies their counts.
+
+### Hungary in 1920 and 1930
+
+[Explore 1920](https://peoples-of-europe.vercel.app/#hungary-1920-areas) · [Explore 1930](https://peoples-of-europe.vercel.app/#hungary-1930-areas) · [Download all 5,892 transcriptions](https://peoples-of-europe.vercel.app/hungary-interwar.csv)
+
+The Royal Hungarian Central Statistical Office asked about mother tongue. These returns cover the population present at each census. Someone who could speak Hungarian could report a different mother tongue. The separate column on knowledge of Hungarian is excluded.
+
+| Census and KSH Library volume | Source pages | Additional settlements | Population in these rows |
+| --- | --- | ---: | ---: |
+| [1920, MSK 69](https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wNjkucGRm) | [Table 1](https://web.archive.org/web/20241125192535id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wNjkucGRm#page=25), columns 23–30 and [city table 7a](https://web.archive.org/web/20241125192535id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wNjkucGRm#page=18), columns 10–17 | 2,953 | 5,957,010 |
+| [1930, MSK 83](https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wODMucGRm) | [Table 2](https://web.archive.org/web/20250910004353id_/https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wODMucGRm#page=67), columns 24–31 and [city table 11](https://web.archive.org/web/20250910004353id_/https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wODMucGRm#page=26), columns 10–17 | 2,939 | 6,369,736 |
+
+The two editions yield 3,214 distinct historical settlement IDs, including 2,678 with a reading for both years. The figures here exclude the existing Budapest and suburban series. They do not represent national totals. Some settlements lie outside present-day Hungary. The outlines and reference names come from GISta’s 1910 settlement register. A changed municipal extent, name or border can affect comparisons. The map uses whole returns and flags partial comparison areas.
+
+- The scan transcription pairs each population row with its eight language counts on the facing page. The eight values must sum to the printed total. A total alone cannot identify a settlement. Name, geographic neighbors, row order and historical population sequences distinguish similar names, administrative summaries and city districts. The 1920 scan repeats a spread at PDF page 36. It contributes no extra rows.
+- Of the 5,832 machine-read rows, 5,025 also match both the printed male and female subtotals added together and the corresponding total in the [1930 retrospective population table](https://web.archive.org/web/20250910004353id_/https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wODMucGRm#page=33). Another 607 match the sex subtotals and 200 match the retrospective table. That table uses 1930 geography. A disagreement can be real. The two original language tables supply all language counts. Sixty further entries were transcribed manually, including ten cities in each census checked against the separate population tables. Inconclusive matches were left out. A transcription or historical link can still be wrong even when totals agree.
+- The CSV includes the original PDF and printed page numbers, check columns, and the 1910 reference name. A blank language column means this edition had no separate category. `rt` identifies Ruthenian in 1920 and `bss` covers Bunjevci, Šokci and related groups in 1930. Zero means no people in that column. The eight published columns keep the narrower historical categories separate. The [1920 Makó row](https://web.archive.org/web/20241125192535id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wNjkucGRm#page=90) totals 37,141 and the [1930 Makó row](https://web.archive.org/web/20250910004353id_/https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wODMucGRm#page=110) totals 35,824. [Székesfehérvár’s 1920 city return](https://web.archive.org/web/20241125192535id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wNjkucGRm#page=18) gives 39,109. Its district is a separate reporting unit.
+- The linked files are archival copies of the KSH scans. SHA-256 for MSK 69 is `0c6b57a5d4834191af6284a4b6b28fadb7afbf1e1d1383347c419481b4495b14`. MSK 83 is `0c09f191f00b704fb4faaa366caae50b17188a7467a74cd157d9f88522d39dbf`.
 
 ### Yugoslavia and the Balkans
 
@@ -297,7 +316,7 @@ Coverage remains partial. In particular, gaps remain in the Austrian half of the
 
 ## Coverage by date
 
-The census layer has **508,182 observations**, **419,842 place-year pairs** and **114,040 place or reporting-unit identifiers**. Of these, 60,669 have at least two years. Different questions in the same year yield more than one observation. Some regions have records at multiple geographic levels, so summing the map can count people more than once.
+The census layer has **514,074 observations**, **425,734 place-year pairs** and **114,040 place or reporting-unit identifiers**. Of these, 60,672 have at least two years. Different questions in the same year yield more than one observation. Some regions have records at multiple geographic levels, so summing the map can count people more than once.
 
 Counts below apply to the default local layer and automatic measure before hiding overlapping symbols. The single-year view can recover a return superseded by a later one in the same window.
 
@@ -313,9 +332,9 @@ Counts below apply to the default local layer and automatic measure before hidin
 | 1905–1910 | 1907 | 68 |
 | 1910–1915 | 1910 | 30,836 |
 | 1915–1920 | 1919 | 107 |
-| 1920–1925 | 1920, 1921, 1922 | 16,298 |
+| 1920–1925 | 1920, 1921, 1922 | 19,251 |
 | 1925–1930 | 1925, 1926, 1928 | 359 |
-| 1930–1935 | 1930, 1931, 1934 | 13,648 |
+| 1930–1935 | 1930, 1931, 1934 | 16,587 |
 | 1935–1940 | 1935 | 372 |
 | 1940–1945 | 1941 | 8,570 |
 | 1945–1950 | 1948, 1949 | 6,397 |
@@ -342,8 +361,8 @@ Counts below apply to the default local layer and automatic measure before hidin
 | 1890–1900 | 1890 | 12,459 |
 | 1900–1910 | 1900, 1907 | 21,200 |
 | 1910–1920 | 1910, 1919 | 30,943 |
-| 1920–1930 | 1920, 1921, 1922, 1925, 1926, 1928 | 16,638 |
-| 1930–1940 | 1930, 1931, 1934, 1935 | 13,654 |
+| 1920–1930 | 1920, 1921, 1922, 1925, 1926, 1928 | 19,591 |
+| 1930–1940 | 1930, 1931, 1934, 1935 | 16,593 |
 | 1940–1950 | 1941, 1948, 1949 | 14,697 |
 | 1950–1960 | 1950, 1953, 1956 | 9,195 |
 | 1960–1970 | 1960, 1961, 1966 | 31,524 |
@@ -370,13 +389,13 @@ The original links column counts the earlier ID-based geography before the offic
 | 1907 | 68 | 0 | 68 | 0 | 0 | 0 | 68 | 68 |
 | 1910 | 31,065 | 0 | 16,254 | 14,811 | 0 | 25,123 | 30,826 | 24,980 |
 | 1919 | 107 | 107 | 0 | 0 | 0 | 0 | 7 | 5 |
-| 1920 | 7,089 | 3,913 | 3,176 | 0 | 0 | 7,064 | 7,089 | 4,329 |
+| 1920 | 10,042 | 3,913 | 6,129 | 0 | 0 | 10,017 | 10,042 | 7,282 |
 | 1921 | 9,039 | 5,281 | 3,758 | 0 | 0 | 4,559 | 7,902 | 4,911 |
 | 1922 | 170 | 170 | 0 | 0 | 0 | 0 | 170 | 112 |
 | 1925 | 295 | 295 | 0 | 0 | 0 | 0 | 295 | 295 |
 | 1926 | 15 | 15 | 0 | 0 | 0 | 0 | 15 | 15 |
 | 1928 | 49 | 0 | 49 | 0 | 0 | 0 | 49 | 49 |
-| 1930 | 13,031 | 9,886 | 7,158 | 0 | 0 | 10,886 | 13,030 | 9,584 |
+| 1930 | 15,970 | 9,886 | 10,097 | 0 | 0 | 13,825 | 15,969 | 12,523 |
 | 1931 | 440 | 0 | 440 | 0 | 0 | 431 | 440 | 58 |
 | 1934 | 177 | 177 | 0 | 0 | 0 | 0 | 177 | 115 |
 | 1935 | 372 | 372 | 0 | 0 | 0 | 0 | 372 | 372 |
