@@ -57,6 +57,7 @@
       <div class="row"><h3>Map layers</h3><button data-close aria-label="Close settings"><i data-i="close"></i></button></div>
       <label id="basisRow">Census measure<select id="basis" aria-label="Census measure"></select></label>
       <label id="austriaRow">Austrian lands · 1910<select id="austria"><option value="local">Local returns where available</option><option value="district">Districts only</option></select></label>
+      <label id="referenceRow">Area boundaries<select id="reference"><option value="official">Official local units first</option><option value="historic">Historical reference</option></select></label>
       <label>National borders<select id="borders"><option value="auto">Modern + historical</option><option value="modern">Modern only</option><option value="off">Hide borders</option></select></label>
       <small id="borderExplain"></small>
       <label id="sizeRow">Circle scale <output id="sizeValue" for="size">100%</output><input id="size" type="range" min="25" max="200" value="100" step="5"></label>
@@ -80,7 +81,7 @@
     <div id="legend" class="float"><button id="legToggle" aria-expanded="false"><i data-i="legend"></i><span>Legend</span><i data-i="up"></i></button><div id="keys"></div></div>
     <div class="float pop" id="keyPopup" hidden>
       <div class="row"><h3>Map legend</h3><button data-close aria-label="Close legend"><i data-i="close"></i></button></div>
-      <p id="keyInfo"></p><small>© EuroGeographics for the administrative boundaries</small><div id="samples" role="img"></div><button class="reset" id="clearKey">Show all groups</button><div id="allKeys"></div>
+      <p id="keyInfo"></p><small>© EuroGeographics for the administrative boundaries. Latvia · State Land Service via geoBoundaries.</small><div id="samples" role="img"></div><button class="reset" id="clearKey">Show all groups</button><div id="allKeys"></div>
     </div>
   </div>
  </section>

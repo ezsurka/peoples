@@ -5,7 +5,23 @@ const modernInk=getComputedStyle(document.documentElement).getPropertyValue('--m
 const oakInk=getComputedStyle(document.documentElement).getPropertyValue('--oak').trim();
 // Link geometry to the reporting unit, independent of the census publisher.
 // For a reference area with several editions, ties favor the earlier map.
-const outlines=new Map();
+const outlines=new Map(),officialOutlines=new Map();
+let officialFirst=true;
+function officialFor(p,r){
+  if(!officialFirst||!p||!r)return null;
+  const target=db.official.links[p[6]]?.[r[2]];
+  return target&&officialOutlines.get(target[0])
+}
+function indexOfficial(){
+  for(const [unit,[name,x,y,year,co,code,seat,parts]] of Object.entries(db.official.tiles)){
+    const p=[name,'',co,x,y,[],unit,''];
+    Object.assign(p,{x,y:merc(y),nearby:[]});anchors.set(unit,p);
+    const source=co==='LV'?'VZD':'GISCO';
+    const g={unit,year,co,code,seat,source,paths:parts.map(rings=>polygon(rings,unit))};
+    outlines.set(unit,new Map([[year,g]]));officialOutlines.set(unit,g)
+  }
+  delete db.official.tiles
+}
 function attachBoundary(id,year,source,paths){
   if(!outlines.has(id))outlines.set(id,new Map());
   const dates=outlines.get(id);
@@ -13,6 +29,9 @@ function attachBoundary(id,year,source,paths){
   dates.get(year).paths.push(...paths)
 }
 function boundaryFor(p,r){
+  return officialFor(p,r)||referenceFor(p,r)
+}
+function referenceFor(p,r){
   const dates=outlines.get(p[6]);
   if(!dates||!r)return null;
   if(dates.has(r[0]))return dates.get(r[0]);
@@ -33,6 +52,7 @@ function geometryNote(g,r){
 }
 function geometryDetails(g,r){
   if(!g)return '';
+  if(g.unit)return g.year+' '+(g.co==='LV'?'Latvian State Land Service':'Eurostat GISCO')+' · '+g.co+' '+g.code+'. The totals cover the available returns in this unit. Historical boundaries and settlement coverage may differ.';
   if(g.year===null)return 'The shape groups modern ČÚZK cadastral areas according to the 1910 municipality. It approximates the historical unit. Later censuses can cover a larger or smaller territory.';
   const source=g.source==='Galicia'? 'Ostafin et al. · Galicia cadastre':g.source;
   return source+' · '+g.year+' local outline. '+(g.year===r[0]?'The boundary and census refer to the same year.':'The shape may differ from the area counted in '+r[0]+'. Only the geometry is reused.')
@@ -76,7 +96,7 @@ function buildPaths(){
       attachBoundary(id,year,source,pieces.map(rings=>polygon(rings,id)))
     }
   }
-  delete db.localAreas;
+  delete db.localAreas;indexOfficial();
   const dated=new Map();
   for(const p of places)if(p.swiss){
     for(const r of p[5]){
@@ -299,9 +319,13 @@ function fillAreas(c){
   }
 }
 function areaKey(){
-  $('lauCredit').hidden=!(mode==='c'&&(mapStyle==='area'?
-    areaHits.some(({a})=>a.outline.source==='GISCO'):
-    selected&&$('local').checked&&z>140&&selectedBoundary()?.source==='GISCO'));
+  const shown=source=>mode==='c'&&(mapStyle==='area'?
+    areaHits.some(({a})=>a.outline.source===source):
+    selected&&$('local').checked&&z>140&&selectedBoundary()?.source===source);
+  const credit=[shown('GISCO')?'© EuroGeographics for the administrative boundaries':'',
+    shown('VZD')?'Latvia · VZD via geoBoundaries, CC BY 4.0':''].filter(Boolean).join(' · ');
+  $('lauCredit').hidden=!credit;
+  if($('lauCredit').textContent!==credit)$('lauCredit').textContent=credit;
   // The key describes only the boundaries actually visible in this viewport.
   const refs=new Set();
   for(const {a} of areaHits)if(borrowed(a))refs.add(a.outline.year);
@@ -311,6 +335,8 @@ function areaKey(){
   if(reusedKey!==next){reusedKey=next;borderKey()}
 }
 function selectedBoundary(r=choose(selected,year)){
+  const local=officialFor(selected,r);
+  if(local)return local;
   const id=selected[6];
   return boundaryFor(db.spatial.named[id]?anchorFor(db.spatial.targets[id]):selected,r)
 }

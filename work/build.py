@@ -15,7 +15,7 @@ for family in ('sans-3','serif-4'):
   ranges='U+0100-024F,U+0300-036F,U+1E00-1EFF,U+20A0-20AB,U+2C60-2C7F,U+A720-A7FF' if typ=='latin-ext' else 'U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212'
   fonts+='@font-face{font-family:"'+label+'";src:url(data:font/woff2;base64,'+base64.b64encode(file.read_bytes()).decode()+') format("woff2");font-weight:200 900;font-display:swap;unicode-range:'+ranges+'}\n'
 css=(src/'atlas.css').read_text().replace('/*FONTS*/',fonts)
-data={f.stem:json.loads(f.read_text()) for f in sorted(built.glob('*.json')) if f.stem!='land'}
+data={f.stem:json.loads(f.read_text()) for f in sorted(built.glob('*.json')) if f.stem not in ('land','roCodes')}
 data['licenses']='\n'.join(f.read_text() for f in sorted(Path('fonts').glob('*.LICENSE')))
 string=json.dumps(data,ensure_ascii=False,separators=(',',':')).encode('utf-8')
 binary=(built/'heg.bin').read_bytes()

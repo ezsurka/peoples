@@ -1,0 +1,88 @@
+"""Verify the administrative reference, pooling and switch to historic boundaries."""
+from pathlib import Path
+import sys
+from playwright.sync_api import sync_playwright
+
+target=sys.argv[1] if len(sys.argv)>1 else '../index.html'
+url=target if target.startswith('http') else Path(target).resolve().as_uri()
+with sync_playwright() as pw:
+    browser=pw.chromium.launch()
+    for width,height in [(1360,905),(390,844)]:
+        mobile=width<500
+        p=browser.new_page(viewport={'width':width,'height':height},is_mobile=mobile,has_touch=mobile)
+        errors=[]
+        p.on('pageerror',lambda e:errors.append(str(e)))
+        if url.startswith('file:'):p.context.set_offline(True)
+        p.goto(url+'#romania-2021-areas',timeout=90000)
+        p.wait_for_selector('#loading',state='hidden',timeout=90000)
+        p.context.set_offline(True)
+        ev=p.evaluate
+        def sync():
+            p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding')
+        def click(s):
+            (p.tap if mobile else p.click)(s)
+            sync()
+        def choose(s,k):
+            p.select_option(s,k)
+            sync()
+        def layer(s,k):
+            click('#layers');choose(s,k);click('#layers')
+        sync()
+        assert ev("officialFirst&&mapStyle==='area'&&selectedTile.outline.unit==='URO21_179132'")
+        assert ev("areaHits.length>1500&&hit.every(a=>a.area)&&!document.querySelector('.donut')")
+        for country,label,n,total,m in [('RO','romania',3181,19053815,'N'),('PL','poland',2477,38036118,'X')]:
+            if country=='PL':choose('#jump','poland-2021')
+            click('#period');click('#single')
+            if p.is_visible('#periodPopup'):click('#period')
+            for measure in (m,'L'):
+                if measure=='L':layer('#basis','lang')
+                res=ev("""co=>{
+                  const units=mapped.filter(a=>a.outline.co===co);
+                  return [year,units.length,new Set(units.map(a=>a.outline.unit)).size,
+                    units.reduce((s,a)=>s+a.r[3],0),[...new Set(units.map(a=>a.r[1]))],
+                    units.every(a=>a.outline.year===2021&&a.outline.source==='GISCO'&&!a.parts)]
+                }""",country)
+                assert res==[2021,n,n,total,[measure],True],res
+            print(width,label,'official units, both questions, population verified',flush=True)
+        choose('#jump','gurani-2011')
+        assert ev("""selectedTile?.outline.unit==='URO21_30336'&&selectedTile.parts.length===7&&
+          selectedTile.r[3]===3209&&tileByPlace.get(byID.get('M3717015'))===selectedTile&&
+          new Map(pairs(selectedTile.r[4])).get('ro')===2911""")
+        assert 'Pietroasa' in p.inner_text('#detail h2') and '2021 GISCO' in p.inner_text('#detail')
+        click('#members summary')
+        assert 'Gurani' in p.inner_text('#members') and 'Cociuba Mică' in p.inner_text('#members')
+        layer('#reference','historic')
+        assert ev("""!officialFirst&&selectedTile?.p[6]==='M3717018'&&selectedTile.r[3]===618&&
+          selectedTile.outline.source==='GISta'&&tileByID.get('M3717015').r[3]===518""")
+        layer('#reference','official')
+        assert ev("selectedTile?.r[3]===3209")
+        click('#pies')
+        assert ev("selected[6]==='M3717018'&&choose(selected,year)[3]===618")
+        click('#areas')
+        choose('#jump','apuseni-1966')
+        assert ev("""[['RO679640','URO21_8229',12,2199],['RO678612','URO21_2130',15,3037]].every(([k,g,n,v])=>{
+          let a=tileByPlace.get(byID.get(k));return a.outline.unit===g&&a.parts.length===n&&a.r[3]===v
+        })""")
+        assert ev("document.body.scrollWidth<=innerWidth+1")
+        print(width,'Pietroasa, Gurani, Cociuba Mică, Apuseni and reference switch verified',flush=True)
+        if not mobile:
+            result=ev("""()=>{
+              let dates=0,allAreas=0,assigned=0;
+              const regions=new Set();
+              for(const t of years){
+                const observations=byYear[t].map(p=>{const r=p[5].find(r=>r[0]===t);return {p,r,outline:boundaryFor(p,r)}})
+                  .filter(({p,r})=>!actualDistrict(p,r));
+                const a=areaPlan(observations),rows=a.flatMap(q=>q.parts||[q]);
+                if(new Set(a.map(q=>q.p)).size!==a.length||new Set(a.map(q=>q.outline)).size!==a.length||
+                   new Set(rows.map(q=>q.p)).size!==rows.length)throw Error('Repeated area or entry in '+t);
+                if(a.length)dates++;
+                for(const tile of a)if(tile.outline.unit)regions.add(tile.outline.co);
+                allAreas+=a.length;assigned+=rows.length
+              }
+              return [dates,allAreas,assigned,regions.size]
+            }""")
+            assert result==[47,211516,359190,16],result
+            print('Distinct areas and contributors across all dates',result,flush=True)
+        assert not errors,errors
+        p.close()
+    browser.close()

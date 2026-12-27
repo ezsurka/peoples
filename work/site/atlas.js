@@ -109,6 +109,7 @@ const featured={
  'adriatic-1910':['Adriatic · 1910','adria',1910,'c','IT3165185'],
  'greece-1928':['Greece · 1928','greece',1928,'c','GR734077'],
  'poland-1921':['Poland · 1921','pol1921',1921,'c','PL7531926'],
+ 'romania-2021':['Romania · 2021','romania',2021,'c','RO683506'],
  'poland-2021':['Poland · 2021','poland',2021,'c','PL7531754'],
  'ukraine-2001':['Ukraine · 2001','ukraine',2001,'c','UA703448'],
  'austria-2001':['Austria · 2001','austria',2001,'c','M0708000'],
@@ -267,7 +268,7 @@ function updateRecords(){
   }else{
     $('austriaRow').hidden=true;$('basisRow').hidden=true;topYear='N';drawGrid();
   }
-  for(const id of ['sizeRow','altRow','localRow'])$(id).hidden=mode!=='c';
+  for(const id of ['sizeRow','altRow','localRow','referenceRow'])$(id).hidden=mode!=='c';
   $('cens').setAttribute('aria-pressed',mode==='c');$('est').setAttribute('aria-pressed',mode==='e');
   borderYear=mode==='c'?shownYears().at(-1):year;
   updateStyle();
@@ -284,7 +285,10 @@ function updateStyle(){
   $('display').hidden=mode!=='c';
   for(const button of $('display').children)button.setAttribute('aria-pressed',button.dataset.view===mapStyle);
   $('areaExplain').hidden=mode!=='c';
-  $('areaExplain').textContent='Blended areas use linked boundaries, then names within 10 km, then coordinates. A lone entry uses the larger of two nested outlines. Purple dots mark borrowed or approximate outlines. Switch to Pie charts for individual records.';
+  $('areaExplain').textContent=(officialFirst?
+    'Use official local units before borrowing a historical outline. Local returns in the same unit are combined. ':
+    'Use historical reference maps, matching by linked ID, name within 10 km and then location. ')+
+    'Purple dots mark borrowed outlines. Pie charts show individual records.';
   $('sizeRow').hidden=mode!=='c'||mapStyle==='area';
   $('noData').querySelector('span').textContent=mapStyle==='area'?'No mapped areas in this view.':'No census records in this view.';
   $('showArea').hidden=mapped.length===0

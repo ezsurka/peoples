@@ -32,11 +32,11 @@ with sync_playwright() as pw:
         # Check a narrow rectangle contained in a polygon far from the marker.
         # Also test a hole and a rectangle inside the bounding box only.
         assert ev("""()=>{
-          const a=tileByID.get('M3717018'),x=22.608,y=merc(46.632);
+          const p=byID.get('M3717018'),a=tileByPlace.get(p)||tileByID.get(p[6]),x=22.608,y=merc(46.632);
           const rect={l:x-.003,t:y-.003,r:x+.003,b:y+.003};
           const f=polygon([[0,0,50000,0,0,50000,0,0],[10000,10000,10000,20000,20000,20000,20000,10000,10000,10000]],'test');
           const overlap=(l,t,r,b)=>touchesFrame(f,{l,t,r,b});
-          return !inFrame(a.p.x,a.p.y,rect)&&a.outline.paths.some(o=>touchesFrame(o,rect))&&
+          return !inFrame(p.x,p.y,rect)&&a.outline.paths.some(o=>touchesFrame(o,rect))&&
             !overlap(1.2,1.3,1.8,1.7)&&!overlap(4,4,4.5,4.5)&&overlap(1.5,1.2,2.1,1.5)&&overlap(-.1,2.9,5.1,3)
         }""")
         def walk():

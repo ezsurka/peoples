@@ -32,6 +32,8 @@ with sync_playwright() as pw:
                 return [y('.measureActions'),y('#plot')]
             }""")
         sync()
+        click('#layers');p.select_option('#reference','historic');click('#layers')
+        assert ev('!officialFirst')
         assert ev("mapStyle==='area'&&grouped&&areaHits.length>3000&&selected[6]==='M5700001'")
         assert '1910 outlines' in p.inner_text('#carto')
         assert '1910 GISta outline for 1920 data' in p.inner_text('#detail')

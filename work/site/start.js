@@ -26,6 +26,11 @@ function attach(){
  };
  $('earlier').onclick=()=>shiftWindow(-1);$('later').onclick=()=>shiftWindow(1);
  $('austria').onchange=e=>{austrianView=e.target.value;stop();updateRecords()};
+ $('reference').onchange=e=>{
+   stop();
+   if(selectedTile?.parts&&!selected?.[5].length)selected=selectedTile.parts[0].p;
+   officialFirst=e.target.value==='official';updateRecords()
+ };
  $('basis').onchange=e=>setBasis(e.target.value);
  $('jump').onchange=e=>jump(e.target.value);
  $('plus').onclick=()=>zoom(1.6);$('minus').onclick=()=>zoom(1/1.6);

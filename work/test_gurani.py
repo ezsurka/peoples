@@ -23,6 +23,8 @@ with sync_playwright() as pw:
             (p.tap if mobile else p.click)(s)
             sync()
         sync()
+        click('#layers');p.select_option('#reference','historic');click('#layers')
+        assert ev('!officialFirst')
         assert ev("selected[6]==='M3717018' && mapStyle==='pie' && choose(selected,year)[3]===618")
         click('#areas')
         assert ev("selectedTile?.p===selected&&selectedTile.r[3]===618&&hit.every(a=>a.area)")

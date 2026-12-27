@@ -15,6 +15,15 @@ function indexLocations(){
   // in the parent district to make the same resolution choice as the map.
   for(const p of places){
     if(p.swiss)continue;
+    const refs=db.official.links[p[6]];
+    if(refs)for(const unit of new Set(Object.values(refs).map(ref=>ref[0]))){
+      if(!families.has(unit))families.set(unit,[]);
+      families.get(unit).push(p);
+      for(const k of [unit,p[6]]){
+        if(!familyOf.has(k))familyOf.set(k,new Set());
+        familyOf.get(k).add(unit)
+      }
+    }
     const id=p[6],fine=targets[id]||id,parent=parents[id]||fine;
     if(!outlines.has(fine))continue;
     if(!families.has(parent))families.set(parent,[]);
@@ -45,9 +54,17 @@ function areaQuestion(r){
 function areaPriority(r){return ['N','X','L','U'].indexOf(r[1])}
 function placement(p,r,outline){
   // Use one resolution rule for the visible dates, the map and its histories.
+  if(outline?.unit)return {fine:outline.unit,visit:outline.unit,native:true};
   const id=p[6],native=outline&&(outline.year===r[0]||r[0]===1910||r[2].startsWith('wIT')||['h80','h90'].includes(r[2]));
   const fine=native?id:db.spatial.targets[id]||id;
   if(!outlines.has(fine))return null;
+  if(officialFirst&&!native){
+    // Border slivers can contain a pin from another country's census.
+    // A village outside its local layer cannot repopulate an old polygon
+    // whose seat is already being counted in a modern unit.
+    if(fine.startsWith('H')&&/^\+(BA|SI)/.test(r[2]))return null;
+    if(id!==fine&&officialFor(anchorFor(fine),r))return null
+  }
   const parent=native?null:db.spatial.parents[id];
   return {fine,parent,visit:parent||fine,native}
 }
@@ -86,10 +103,12 @@ function areaPlan(rows){
   }
   const output=[];
   for(const [id,g] of units){
-    const p=anchorFor(id),parts=g.parts;
+    const local=officialOutlines.get(id),parts=g.parts;
+    const seat=local?.seat&&parts.find(a=>a.p[6]===local.seat);
+    const p=seat?.p||anchorFor(id);
     if(parts.length===1&&p===parts[0].p&&!g.large){output.push(parts[0]);continue}
     const r=mergeArea(parts),v=key?new Map(pairs(r[4])).get(key)||0:0;
-    output.push({p,r,parts,large:g.large,lead:r[4][0],value:v/shareBase(r[2],r[3]),outline:boundaryFor(p,r)})
+    output.push({p,r,parts,large:g.large,lead:r[4][0],value:v/shareBase(r[2],r[3]),outline:local||referenceFor(p,r)})
   }
   return output
 }
@@ -103,6 +122,7 @@ function planDisplay(){
     mapped=areaPlan(all).sort((a,b)=>b.r[3]-a.r[3]);
     for(const a of mapped){
       tileByID.set(a.p[6],a);
+      if(a.outline.unit)tileByID.set(a.outline.unit,a);
       if(a.parts)for(const part of a.parts)tileByPlace.set(part.p,a)
     }
   }
@@ -130,7 +150,7 @@ function areaProfile(tile){
   }
   const rows=[];
   for(const group of series.values()){
-    const item=areaPlan(group).find(a=>a.p===p);
+    const item=areaPlan(group).find(a=>a.p===p||p[6]===a.outline?.unit);
     if(item)rows.push(item)
   }
   // Use the identical object for the current column, including windows in
@@ -145,6 +165,11 @@ function areaProfile(tile){
 }
 function assignmentNote(p,tile){
   const k=p[6],name=db.spatial.named[k];
+  if(tile.outline.unit){
+    const why=Object.values(db.official.links[k]||{}).find(link=>link[0]===tile.outline.unit)?.[1];
+    const how={parent:'2011 village census · commune',inside:'Inside the boundary',exact:'Exact name',accent:'Name matches without accents'};
+    return (how[why]||why+' code')+' · '+tile.outline.co+' '+tile.outline.code
+  }
   if(tile.large)return 'Single return in the larger area';
   if(k===tile.p[6])return 'Linked boundary';
   if(!name)return 'Inside the boundary';

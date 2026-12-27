@@ -65,11 +65,13 @@ function censusCoverage(v){
       const [x,y]=db.swiss[r[7]];
       return inFrame(x,merc(y),v)
     }
-    const a=placement(p,r,boundaryFor(p,r));
+    const g=boundaryFor(p,r);
+    if(g?.unit)return touches(g);
+    const a=placement(p,r,g);
     if(!a)return false;
-    const fine=touches(boundaryFor(anchorFor(a.fine),r));
+    const fine=touches(referenceFor(anchorFor(a.fine),r));
     if(!a.parent)return fine;
-    const outer=touches(boundaryFor(anchorFor(a.parent),r));
+    const outer=touches(referenceFor(anchorFor(a.parent),r));
     if(outer===fine)return fine;
     const multiple=families.get(a.parent).some(q=>{
       if(q===p)return false;
@@ -97,12 +99,12 @@ function censusCoverage(v){
       return
     }
     for(const entry of outlineCells.get(cell)||[]){
-      if(visited.has(entry))continue;
+      if(!officialFirst&&entry.g.unit||visited.has(entry))continue;
       visited.add(entry);
       if(!touches(entry.g))continue;
       visit(byID.get(entry.id));
       for(const k of familyOf.get(entry.id)||[]){
-        if(visited.has(k))continue;
+        if(!officialFirst&&officialOutlines.has(k)||visited.has(k))continue;
         visited.add(k);
         for(const q of families.get(k))visit(q)
       }
@@ -134,7 +136,7 @@ function gridCoverage(v){
   return dates
 }
 function viewSignature(){
-  return [mode,mapStyle,basis,austrianView,grouped,windowSize,offsetYear,cx,cy,z,W,H].join('/')
+  return [mode,mapStyle,basis,austrianView,officialFirst,grouped,windowSize,offsetYear,cx,cy,z,W,H].join('/')
 }
 function refreshCoverage(){
   const signature=viewSignature();

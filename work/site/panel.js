@@ -117,7 +117,7 @@ function detail(){
     if(mapStyle==='area'&&outline){
       const label=geometryNote(outline,r);
       if(label)out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}"><span class="outlineCue">${esc(label)}</span></p>`;
-      else out+=`<p class="outlineText">${t} outline · ${esc(outline.source)}</p>`
+      else out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}">${t} outline · ${esc(outline.source)}</p>`
     }
     if(mapStyle==='area'&&!selectedTile)out+='<p class="small">This record has no area fill. Switch to Pie charts for its location.</p>';
     let warning=cautions(p,r);

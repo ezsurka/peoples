@@ -27,6 +27,8 @@ with sync_playwright() as pw:
             with p.expect_download() as downloaded:click(s)
             with open(downloaded.value.path(),encoding='utf-8-sig') as file:return list(csv.DictReader(file))
         sync()
+        click('#layers');p.select_option('#reference','historic');click('#layers')
+        assert ev('!officialFirst')
         assert ev("year===1966&&mapStyle==='area'&&selectedTile.p[6]==='M6204004'")
         ev("""()=>{window.piesDrawn=0;const disk=drawDisk;drawDisk=(...args)=>{piesDrawn++;disk(...args)}}""")
         inside="""()=>{

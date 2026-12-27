@@ -35,13 +35,52 @@ When both questions exist, **View mother tongue** sits to the right of **Show al
 
 **Dotted purple edges** mark outlines from a different year or a modern cadastral approximation. Blended areas combine the entries assigned to a reference outline. Areas without a usable boundary or return remain blank. Switch to Pie charts for individual records.
 
+### Official local boundaries
+
+**Map layers → Area boundaries → Official local units first** keeps outlines supplied with the census. When a map needs an outline from another source, the atlas checks for a suitable official local unit before borrowing a historical one. **Historical reference** restores the earlier reconstruction. The green-gray national borders stay visible in both modes unless switched off separately.
+
+[Eurostat GISCO](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units) supplies [2011](https://gisco-services.ec.europa.eu/distribution/v2/lau/shp/LAU_RG_01M_2011_3035.shp.zip) and [2021](https://gisco-services.ec.europa.eu/distribution/v2/lau/shp/LAU_RG_01M_2021_3035.shp.zip) Local Administrative Units at 1:1 million. © EuroGeographics for the administrative boundaries. For Latvia the atlas uses towns and parishes from the [State Land Service](https://data.gov.lv/dati/lv/dataset/administrativo-teritoriju-karte/resource/85aab9e3-a65a-42c0-ab8f-be249f96c58d) via [geoBoundaries](https://www.geoboundaries.org/api/current/gbOpen/LVA/ADM2/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The atlas projects and simplifies the geometry for display. It uses the original input polygons to check membership.
+
+The additional official layers link **58,736 locations to 26,567 units** in 16 countries. The table counts distinct outlines per edition with one or more linked observations. Countries can have different administrative levels, coverage and dates. The table does not imply that all of a country's residents are represented. For example, the Greek series places a historical return at its administrative center, so the colored area is only a geographic reference. Bulgaria uses finer 2011 units for the early series and municipalities for the 2021 census.
+
+| Country | Boundary year | Linked outlines |
+|---|---:|---:|
+| Albania | 2021 | 59 |
+| Austria | 2011 | 303 |
+| Bulgaria | 2011 | 4,236 |
+| Bulgaria | 2021 | 260 |
+| Croatia | 2021 | 555 |
+| Czechia | 2021 | 6,176 |
+| Estonia | 2011 | 219 |
+| Estonia | 2021 | 79 |
+| Greece | 2021 | 93 |
+| Hungary | 2021 | 3,078 |
+| Latvia | 2021 | 581 |
+| Lithuania | 2011 | 522 |
+| North Macedonia | 2011 | 1,514 |
+| Poland | 2021 | 2,477 |
+| Romania | 2021 | 3,181 |
+| Serbia | 2021 | 169 |
+| Slovakia | 2021 | 2,853 |
+| Slovenia | 2021 | 212 |
+
+#### Verification and limitations
+
+- [Romania in 2021](https://peoples-of-europe.vercel.app/#romania-2021-areas) covers all **3,181** reporting units. The [ethnicity table](https://pop-stat.mashke.org/romania-ethnic-comm2021.htm) and the [mother tongue table](https://pop-stat.mashke.org/romania-lang-comm2021.htm) each reconcile to **19,053,815 residents**. County, unit name and population link the data to SIRUTA codes from [ISPMN’s census map](https://ispmn.gov.ro/maps_2022/index.html) and its [geographic data](https://ispmn.gov.ro/maps_2022/data/uat_merged_simp02.json). Two spelling or seat variations are recorded in `romania_2021.py`. Three observations previously attached to namesakes were separated from the other village’s history. The import adds 72 ethnicity and 87 language observations. The atlas retains suppressed balances and unknown responses.
+- [Poland in 2021](https://peoples-of-europe.vercel.app/#poland-2021-areas) includes **2,477** gminas and **38,036,118 residents** for both questions. The territorial part of the [GUS code](https://stat.gov.pl/en/regional-statistics/classification-of-territorial-and-statistical-units/the-coding-system-for-territorial-and-statistical-units-kts/kts-units-and-their-symbols/) identifies the boundary. Multiple responses mean that adding group counts can exceed the population. The denominator remains the number of residents.
+- For Romania the [2011 village table](https://pop-stat.mashke.org/romania-ethnic-loc2011.htm) supplies an additional 10,311 parent links. A unique name and resident count must agree, the parent and county must identify a single administrative unit, and the marker must be inside or within 2.5 km of it. Earlier observations at the same place can use that assignment. For example, all seven villages of Pietroasa in Bihor total 3,209 in 2011, including 618 in Gurani and 518 in Cociuba Mică. A generalized boundary alone places Cociuba Mică in the neighboring unit.
+- The [1966 Apuseni map](https://peoples-of-europe.vercel.app/#apuseni-1966-areas) groups 12 returns in Vadu Moților (2,199 people, including Dealu Frumos) and 15 in Albac (3,037 people, including După Pleșe) using the official reference. The example below uses the older boundaries. The different areas explain why the same census produces different local sums.
+- Administrative codes take priority. For a point outside the matching named official unit, a name match must lie within 2.5 km of the edge and 10 km of the reference point. Other points must belong to a single polygon. An administrative unit may include several places without returns in this atlas. A filled polygon represents the known contributions, and area comparisons can cross changes of geography.
+
 ### How geographic totals work
 
 1. A census with boundaries for its own reporting units keeps them. For Swiss municipalities the map uses the outline and center for that census. The 1880 and 1890 Hungarian tables are explicitly keyed to 1910 settlements.
-2. A place with a linked local boundary keeps it even if the point appears in a neighboring unit. For unlinked entries the atlas checks full current and historical names within 10 km of the reporting location. An exact match has priority over an accent-insensitive match. Among homonyms it prefers containment and then distance. Only remaining entries use coordinates alone, with holes and detached parts included. A district seat is matched at district level. Names are evidence of continuity, and different settlements can share a name.
+2. When borrowing a boundary, the official units above take priority by default. In the historical reference, a place with a linked local boundary keeps it even if the point appears in a neighboring unit. For unlinked entries the atlas checks full current and historical names within 10 km of the reporting location. An exact match has priority over an accent-insensitive match. Among homonyms it prefers containment and then distance. Only remaining entries use coordinates alone, with holes and detached parts included. A district seat is matched at district level. Names are evidence of continuity, and different settlements can share a name.
 3. Where reference layers nest, a lone mapped return uses the larger outline. Separate returns in different subdivisions use the finer outlines. A point enters one total. A larger area can show the remaining entries outside the smaller filled units. To avoid assigning a boundary sliver to an unrelated district, both polygons must cover the matched reference point and the district must cover at least 90% of the smaller shape. This is a cartographic tolerance. District seats that stand for whole districts use district geography.
 4. The atlas sums the population and each category for the same census year and question before calculating the shares and color. The timeline retains the latest matching return for a location, then the latest matching date for each area. Published district totals are kept separate from their local breakdowns. Ethnicity, language and multiple-response questions stay separate. If the source provides only percentages, the map weights them by resident population and leaves the category headcounts empty.
 5. The side panel lists the input locations and links to the original returns. The bars apply the same procedure to the available dates. Counts are totals of mapped entries. They can omit unlocated settlements, cross modern borders or include territory beyond the polygon, especially where a coordinate represents a whole commune. A point inside an outline cannot establish that the census covered exactly that land.
+
+#### Examples with Historical reference selected
 
 [Gurani in 2011](https://peoples-of-europe.vercel.app/#gurani-2011-areas) has 618 residents and neighboring Cociuba Mică has 518. The original boundary separates the two markers. A simplified edge had moved across Gurani’s marker. The atlas now restores source vertices near affected points and verifies all 14,883 point-to-polygon assignments against the full GISta settlement layer. The map uses the original area links for both villages. Compare their 1910, 1966, 1992, 2002 and 2011 bars.
 
@@ -53,7 +92,7 @@ When both questions exist, **View mother tongue** sits to the right of **Show al
 | Albac | 25 | 5,719 | 5,715 Romanian, 3 Hungarian, 1 other |
 | Câmpeni | 12 | 4,996 | 4,912 Romanian, 41 Hungarian, 28 Roma, 8 German, 4 other, 3 Jewish |
 
-The blended map now covers **37 census years**. Direct ID links cover 34 of them. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
+The default blended map covers **47 of 50 census years**, with 359,190 contributing entries across 211,516 area-year combinations. The historical reference covers 37 census years. Original ID links cover 34 of them. The 2004, 2009 and 2014 censuses have no area fills in this release. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
 
 **Solid green-gray lines** show modern national borders from the 2025 edition of Large Scale International Boundaries on both census and regional maps. **Oak dashes** mark historical land borders. The date appears beside the dashed sample. Modern lines take precedence when a stretch is shared. Coastlines always follow the modern basemap. Where tracks nearly coincide, a display mask omits dashes within 2.75 screen pixels or 0.0225 projected degrees of the modern path, whichever is wider. To avoid apparent changes along generalized rivers, the renderer also suppresses segments identical to those in the final 2019 CShapes snapshot when the sampled path stays within 0.1 projected degrees of a modern outline. These are cartographic tolerances. Small border changes can disappear and differences in survey or resolution can remain visible.
 
@@ -145,7 +184,7 @@ The atlas follows [Varga, Bihor County, page 74](https://www.kia.hu/kiakonyvtar/
 
 #### Checking Transylvania between 1910 and 1920
 
-Of **3,913 mapped localities** with a 1920 nationality return in [Varga’s county volumes](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002.htm), **3,908** link to a 1910 GISta settlement. Of these, 3,871 shared an identifier before this review and 37 were linked during the review. The atlas places linked years at a common point, so coincident markers alone cannot confirm a match. The [locality comparison](https://peoples-of-europe.vercel.app/transylvania-1910-1920.csv) includes census totals, match notes and a link to each printed table. It also appears in the source archive as `work/Transylvania-1910-1920.csv`.
+Select **Historical reference** to reproduce this comparison. Of **3,913 mapped localities** with a 1920 nationality return in [Varga’s county volumes](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002.htm), **3,908** link to a 1910 GISta settlement. Of these, 3,871 shared an identifier before this review and 37 were linked during the review. The atlas places linked years at a common point, so coincident markers alone cannot confirm a match. The [locality comparison](https://peoples-of-europe.vercel.app/transylvania-1910-1920.csv) includes census totals, match notes and a link to each printed table. It also appears in the source archive as `work/Transylvania-1910-1920.csv`.
 
 - For 3,897 links, Varga’s **1910** population and Romanian, Hungarian and German language counts all agree with GISta’s 1910 figures. These two transcriptions share an underlying census.
 - Nine links have different 1910 population totals. Border adjustments explain some differences, for example [Borș in Bihor](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=29). Two more lack a separate 1910 comparison in the matched entry.
@@ -169,7 +208,7 @@ An earlier expansion added **72,561 observations**. The Swiss series adds a furt
 
 #### Romania, Hungary and the lower Danube
 
-- In Romania the importer checks the county and, for villages, the parent commune. It adds 435 settlement returns in 1992, including Bucharest, and links 3,094 municipal or commune records from the [2021 mother-tongue table](https://pop-stat.mashke.org/romania-lang-comm2021.htm). For [1992](https://pop-stat.mashke.org/romania-lang-comm1992.htm) and [2011](https://pop-stat.mashke.org/romania-lang-comm2011.htm) the extra language series is restricted to matched places with the same population. A commune can include several settlements. The 2021 national census [ethnocultural tables](https://www.recensamantromania.ro/rezultate-rpl-2021/rezultate-definitive-caracteristici-etno-culturale/) describe the measures and missing information. An unknown response stays separate.
+- In Romania the importer checks the county and, for villages, the parent commune. It adds 435 settlement returns in 1992, including Bucharest, and links 3,181 municipal or commune records from the [2021 mother-tongue table](https://pop-stat.mashke.org/romania-lang-comm2021.htm). For [1992](https://pop-stat.mashke.org/romania-lang-comm1992.htm) and [2011](https://pop-stat.mashke.org/romania-lang-comm2011.htm) the extra language series is restricted to matched places with the same population. A commune can include several settlements. The 2021 national census [ethnocultural tables](https://www.recensamantromania.ro/rezultate-rpl-2021/rezultate-definitive-caracteristici-etno-culturale/) describe the measures and missing information. An unknown response stays separate.
 - For Hungary there are 3,079 additional paired municipal records in each of [2001](https://pop-stat.mashke.org/hungary-lang-loc2001mt.htm), [2011](https://pop-stat.mashke.org/hungary-lang-loc2011mt.htm) and [2022](https://pop-stat.mashke.org/hungary-lang-loc2022mt.htm). They use the full population as denominator. Multiple mother tongues are allowed. The subtotal for domestic minority languages is excluded from the group breakdown. The first two dates combine Romani and Boyash. Compare the [Hungarian Central Statistical Office census database](https://nepszamlalas2022.ksh.hu/en/). The [Slovak 2011 language table](https://pop-stat.mashke.org/slovakia-lang-loc2011.htm) supplies 111 additional matches. The [1953 Vojvodina table](https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-vojvodina.htm) adds 36 historical communes.
 - Moldova has 1,412 [2004 local returns](https://pop-stat.mashke.org/moldova-ethnic-loc2004.htm), plus 116 settlements from the [separate Transnistrian enumeration](https://pop-stat.mashke.org/pmr-ethnic-loc2004.htm). The [2014 nationality](https://pop-stat.mashke.org/moldova-ethnic-comm2014.htm) and [mother-tongue](https://pop-stat.mashke.org/moldova-lang-comm2014mt.htm) returns use larger reporting units. The [2024 nationality](https://pop-stat.mashke.org/moldova-ethnic-comm2024.htm) and [mother-tongue](https://pop-stat.mashke.org/moldova-lang-comm2024mt.htm) tables have 858 mapped places apiece. The source distinguishes Romanian and Moldovan answers. Coverage varies with the territory enumerated.
 
@@ -225,7 +264,7 @@ Coverage remains partial. In particular, gaps remain in the Austrian half of the
 
 ## Coverage by date
 
-The census layer has **504,116 observations**, **415,863 place-year pairs** and **113,965 place or reporting-unit identifiers**. Of these, 60,667 have at least two years. Different questions in the same year yield more than one observation. Some regions have records at multiple geographic levels, so summing the map can count people more than once.
+The census layer has **504,275 observations**, **415,935 place-year pairs** and **114,040 place or reporting-unit identifiers**. Of these, 60,667 have at least two years. Different questions in the same year yield more than one observation. Some regions have records at multiple geographic levels, so summing the map can count people more than once.
 
 Counts below apply to the default local layer and automatic measure before hiding overlapping symbols. The single-year view can recover a return superseded by a later one in the same window.
 
@@ -259,7 +298,7 @@ Counts below apply to the default local layer and automatic measure before hidin
 | 2000–2005 | 2000, 2001, 2002, 2003, 2004 | 71,469 |
 | 2005–2010 | 2009 | 181 |
 | 2010–2015 | 2011, 2013, 2014 | 48,029 |
-| 2020–2025 | 2021, 2022, 2023, 2024 | 31,253 |
+| 2020–2025 | 2021, 2022, 2023, 2024 | 31,325 |
 
 ### Standard 10-year windows
 
@@ -280,64 +319,64 @@ Counts below apply to the default local layer and automatic measure before hidin
 | 1990–2000 | 1990, 1991, 1992, 1994 | 34,061 |
 | 2000–2010 | 2000, 2001, 2002, 2003, 2004, 2009 | 71,650 |
 | 2010–2020 | 2011, 2013, 2014 | 48,029 |
-| 2020–2030 | 2021, 2022, 2023, 2024 | 31,253 |
+| 2020–2030 | 2021, 2022, 2023, 2024 | 31,325 |
 
 ### Individual censuses on file
 
 The inventory includes all 370 original Austrian political districts in 1910, including 229 that the default local view replaces. The language column includes reported mother tongues, home languages, Greek returns and the South Tyrol declaration series. Multiple affiliations are recorded in Hungary and Poland. Geographic coverage varies within each year.
 
-The direct links column counts source units with their own linked outline. The final two columns show how many records contribute to the default exact-year map after the geographic grouping, and how many areas receive a color. Each place contributes at most once. Location totals count all available sources for the year, including both Austrian levels in 1910.
+The original links column counts the earlier ID-based geography before the official crosswalk or spatial grouping. The final two columns show how many records contribute to the default exact-year map after the geographic grouping, and how many areas receive a color. Each place contributes at most once. Location totals count all available sources for the year, including both Austrian levels in 1910.
 
-| Year | Places or units | Nationality or ethnicity | Mother tongue or language | Daily language | Multiple affiliations | Direct links | Mapped entries in fills | Filled areas |
+| Year | Places or units | Nationality or ethnicity | Mother tongue or language | Daily language | Multiple affiliations | Original links | Mapped entries in fills | Filled areas |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1850 | 2,581 | 2,581 | 0 | 0 | 0 | 2,543 | 2,581 | 2,544 |
+| 1850 | 2,581 | 2,581 | 0 | 0 | 0 | 2,543 | 2,581 | 730 |
 | 1880 | 15,578 | 0 | 15,578 | 0 | 0 | 15,578 | 15,578 | 15,578 |
 | 1888 | 3,188 | 0 | 3,188 | 0 | 0 | 3,188 | 3,188 | 3,188 |
 | 1890 | 12,459 | 0 | 12,459 | 0 | 0 | 12,459 | 12,459 | 12,459 |
-| 1900 | 17,225 | 0 | 11,479 | 5,746 | 0 | 16,695 | 17,225 | 16,845 |
-| 1907 | 68 | 0 | 68 | 0 | 0 | 0 | 0 | 0 |
+| 1900 | 17,225 | 0 | 11,479 | 5,746 | 0 | 16,695 | 17,225 | 12,975 |
+| 1907 | 68 | 0 | 68 | 0 | 0 | 0 | 68 | 68 |
 | 1910 | 31,065 | 0 | 16,254 | 14,811 | 0 | 25,123 | 30,826 | 24,980 |
-| 1919 | 107 | 107 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 1920 | 7,089 | 3,913 | 3,176 | 0 | 0 | 7,064 | 7,070 | 7,067 |
-| 1921 | 9,039 | 5,281 | 3,758 | 0 | 0 | 4,559 | 5,430 | 4,755 |
-| 1922 | 170 | 170 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 1925 | 295 | 295 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 1926 | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 1928 | 49 | 0 | 49 | 0 | 0 | 0 | 0 | 0 |
-| 1930 | 13,031 | 9,886 | 7,158 | 0 | 0 | 10,886 | 11,036 | 10,904 |
-| 1931 | 440 | 0 | 440 | 0 | 0 | 431 | 440 | 437 |
-| 1934 | 177 | 177 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 1935 | 372 | 372 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 1941 | 8,570 | 5,439 | 6,255 | 0 | 0 | 8,445 | 8,569 | 8,454 |
-| 1948 | 6,373 | 6,325 | 48 | 0 | 0 | 856 | 3,381 | 1,122 |
+| 1919 | 107 | 107 | 0 | 0 | 0 | 0 | 7 | 5 |
+| 1920 | 7,089 | 3,913 | 3,176 | 0 | 0 | 7,064 | 7,089 | 4,329 |
+| 1921 | 9,039 | 5,281 | 3,758 | 0 | 0 | 4,559 | 7,902 | 4,911 |
+| 1922 | 170 | 170 | 0 | 0 | 0 | 0 | 170 | 112 |
+| 1925 | 295 | 295 | 0 | 0 | 0 | 0 | 295 | 295 |
+| 1926 | 15 | 15 | 0 | 0 | 0 | 0 | 15 | 15 |
+| 1928 | 49 | 0 | 49 | 0 | 0 | 0 | 49 | 49 |
+| 1930 | 13,031 | 9,886 | 7,158 | 0 | 0 | 10,886 | 13,030 | 9,584 |
+| 1931 | 440 | 0 | 440 | 0 | 0 | 431 | 440 | 58 |
+| 1934 | 177 | 177 | 0 | 0 | 0 | 0 | 177 | 115 |
+| 1935 | 372 | 372 | 0 | 0 | 0 | 0 | 372 | 372 |
+| 1941 | 8,570 | 5,439 | 6,255 | 0 | 0 | 8,445 | 8,570 | 5,447 |
+| 1948 | 6,373 | 6,325 | 48 | 0 | 0 | 856 | 5,644 | 1,601 |
 | 1949 | 24 | 0 | 24 | 0 | 0 | 20 | 24 | 20 |
 | 1950 | 3,101 | 0 | 3,101 | 0 | 0 | 3,101 | 3,101 | 3,101 |
-| 1953 | 3,299 | 3,299 | 0 | 0 | 0 | 624 | 1,381 | 863 |
-| 1956 | 2,795 | 2,795 | 83 | 0 | 0 | 1,013 | 1,109 | 1,039 |
+| 1953 | 3,299 | 3,299 | 0 | 0 | 0 | 624 | 2,893 | 991 |
+| 1956 | 2,795 | 2,795 | 83 | 0 | 0 | 1,013 | 2,795 | 2,795 |
 | 1960 | 3,096 | 0 | 3,096 | 0 | 0 | 3,096 | 3,096 | 3,096 |
-| 1961 | 21,465 | 21,465 | 0 | 0 | 0 | 898 | 11,575 | 1,174 |
-| 1966 | 6,963 | 6,963 | 5,252 | 0 | 0 | 3,970 | 5,318 | 3,995 |
-| 1970 | 6,045 | 2,972 | 3,073 | 0 | 0 | 5,962 | 6,045 | 6,008 |
-| 1971 | 21,470 | 21,354 | 116 | 0 | 0 | 1,013 | 11,645 | 1,288 |
-| 1977 | 6,975 | 6,975 | 0 | 0 | 0 | 3,975 | 5,330 | 3,999 |
-| 1980 | 5,659 | 2,630 | 3,029 | 0 | 0 | 5,575 | 5,659 | 5,623 |
-| 1981 | 20,279 | 20,163 | 116 | 0 | 0 | 956 | 10,867 | 1,257 |
-| 1989 | 500 | 500 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 1961 | 21,465 | 21,465 | 0 | 0 | 0 | 898 | 16,429 | 2,380 |
+| 1966 | 6,963 | 6,963 | 5,252 | 0 | 0 | 3,970 | 6,963 | 2,893 |
+| 1970 | 6,045 | 2,972 | 3,073 | 0 | 0 | 5,962 | 6,045 | 5,798 |
+| 1971 | 21,470 | 21,354 | 116 | 0 | 0 | 1,013 | 16,505 | 2,491 |
+| 1977 | 6,975 | 6,975 | 0 | 0 | 0 | 3,975 | 6,975 | 2,893 |
+| 1980 | 5,659 | 2,630 | 3,029 | 0 | 0 | 5,575 | 5,659 | 5,602 |
+| 1981 | 20,279 | 20,163 | 116 | 0 | 0 | 956 | 15,552 | 2,461 |
+| 1989 | 500 | 500 | 0 | 0 | 0 | 0 | 500 | 499 |
 | 1990 | 3,022 | 0 | 3,022 | 0 | 0 | 3,022 | 3,022 | 3,022 |
-| 1991 | 17,987 | 17,660 | 9,883 | 0 | 0 | 3,684 | 9,465 | 3,992 |
-| 1992 | 12,947 | 12,947 | 253 | 0 | 0 | 3,971 | 5,490 | 3,998 |
-| 1994 | 1,413 | 1,413 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 2000 | 7,259 | 4,363 | 2,952 | 0 | 0 | 2,896 | 2,896 | 2,896 |
-| 2001 | 42,552 | 9,341 | 35,620 | 405 | 3,079 | 10,305 | 17,181 | 13,854 |
-| 2002 | 19,382 | 19,342 | 18,571 | 0 | 0 | 4,251 | 6,160 | 4,476 |
+| 1991 | 17,987 | 17,660 | 9,883 | 0 | 0 | 3,684 | 13,980 | 4,919 |
+| 1992 | 12,947 | 12,947 | 253 | 0 | 0 | 3,971 | 12,947 | 3,041 |
+| 1994 | 1,413 | 1,413 | 0 | 0 | 0 | 0 | 1,413 | 1,404 |
+| 2000 | 7,259 | 4,363 | 2,952 | 0 | 0 | 2,896 | 7,259 | 3,652 |
+| 2001 | 42,552 | 9,341 | 35,620 | 405 | 3,079 | 10,305 | 17,243 | 15,641 |
+| 2002 | 19,382 | 19,342 | 18,571 | 0 | 0 | 4,251 | 19,377 | 5,574 |
 | 2003 | 748 | 748 | 0 | 0 | 0 | 0 | 89 | 1 |
 | 2004 | 1,528 | 1,528 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 2009 | 181 | 181 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 2011 | 44,108 | 40,841 | 16,384 | 0 | 3,079 | 14,270 | 21,873 | 15,543 |
+| 2011 | 44,108 | 40,841 | 16,384 | 0 | 3,079 | 14,270 | 42,562 | 21,138 |
 | 2013 | 3,084 | 3,048 | 1,845 | 0 | 0 | 0 | 42 | 10 |
 | 2014 | 837 | 835 | 837 | 0 | 0 | 0 | 0 | 0 |
-| 2021 | 22,017 | 19,504 | 14,586 | 0 | 2,477 | 8,350 | 11,031 | 9,392 |
-| 2022 | 6,759 | 3,680 | 6,732 | 0 | 3,079 | 2,749 | 3,527 | 3,222 |
+| 2021 | 22,089 | 19,576 | 14,673 | 0 | 2,477 | 8,350 | 22,079 | 17,865 |
+| 2022 | 6,759 | 3,680 | 6,732 | 0 | 3,079 | 2,749 | 6,759 | 3,241 |
 | 2023 | 581 | 540 | 553 | 0 | 0 | 0 | 80 | 1 |
 | 2024 | 1,896 | 1,780 | 974 | 0 | 0 | 116 | 116 | 116 |
 

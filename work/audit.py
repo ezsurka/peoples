@@ -200,7 +200,7 @@ for p in ps:
             fills[t]+=1
 assert fills=={1880:12388,1890:12459,1910:13467},fills
 linked=[(p,r) for p in ps if p[6] in unit_ids for r in p[5]]
-assert len(linked)==158195
+assert len(linked)==158198
 v1920=lambda r: r[0]==1920 and r[1]=='N' and r[2].startswith('v')
 assert sum(v1920(r) for p in ps for r in p[5])==3913
 assert sum(v1920(r) for p,r in linked)==3908
@@ -263,6 +263,42 @@ for area,count,total,nationalities in [
         if question=='N':assert groups==nationalities
 print('Spatial index',len(targets),'assignments',len(parents),'nested choices',len(spatial['anchors']),'additional anchors')
 
+
+# Official units stay separate from the census and from the historical reference.
+official=read('official');tiles=official['tiles'];links=official['links']
+ro=read('roCodes')
+assert len(tiles)==26567 and len(links)==58736
+assert set(links)<=lookup.keys() and set(tiles).isdisjoint(lookup)
+assert len(ro)==len(set(ro.values()))==3181
+assert set(ro)=={k for k in sites[2021] for r in lookup[k][5] if r[2] in ('RO2021','wRO2021N','wRO2021L')}
+assert set(ro).isdisjoint(('RO673167','RO682416','RO673397'))
+assert {ro[k] for k in ('ROU17334','RO682413','ROU38063')}=={'17334','15313','38063'}
+for uid,(name,x,y,t,co,code,seat,parts) in tiles.items():
+    assert uid=='U'+co+str(t)[2:]+'_'+code and t in (2011,2021)
+    assert name and -28<x<69 and 29<y<76
+    assert not seat or any(link[0]==uid for link in links[seat].values())
+    assert parts and all(rings and all(len(r)>=8 and len(r)%2==0 and r[:2]==r[-2:] for r in rings) for rings in parts)
+reached=set()
+for k,refs in links.items():
+    assert set(refs)<={r[2] for r in lookup[k][5]}
+    for s,(uid,how) in refs.items():
+        assert how in ('SIRUTA','TERYT','GKZ','parent','exact','accent','inside')
+        if k in ro:assert uid=='URO21_'+ro[k] and how=='SIRUTA'
+        reached.add(uid)
+assert reached==tiles.keys()
+for co,questions,n,total in [('RO','NL',3181,19053815),('PL','XL',2477,38036118)]:
+    for m in questions:
+        records=[(links[k][r[2]][0],r[3]) for k in sites[2021] for r in lookup[k][5]
+                 if r[:2]==[2021,m] and (k in ro if co=='RO' else r[2]=='wPL21'+m)]
+        assert len(records)==len(set(uid for uid,_ in records))==n
+        assert all(uid.startswith('U'+co+'21_') for uid,_ in records)
+        assert sum(count for _,count in records)==total
+        print('Local units',co,2021,m,n,total)
+pietroasa={k:r[3] for k in sites[2011] for r in lookup[k][5] if r[:2]==[2011,'N'] and
+           links.get(k,{}).get(r[2],[None])[0]=='URO21_30336'}
+assert len(pietroasa)==7 and sum(pietroasa.values())==3209
+assert pietroasa['M3717018']==618 and pietroasa['M3717015']==518
+print('Official boundary layers',len(tiles),'polygons',len(links),'locations',sorted(Counter((a[4],a[3]) for a in tiles.values()).items()))
 
 other=[r for k in local_ids for r in lookup[k][5]]
 print('Additional Austrian, Galician and South Tyrolean geography',len(local_ids),'records',len(other))
