@@ -1,5 +1,5 @@
 // Census entries keep their original IDs. A second index groups point locations
-// by the polygons that cover them, including outlines without a matching return.
+// by linked ID, nearby name or containment, including unobserved outlines.
 const anchors=new Map(), families=new Map(), familyOf=new Map();
 let mapped=[], areaPaintOrder=[], selectedTile=null, tileByPlace=new Map(), tileByID=new Map();
 const anchorFor=id=>byID.get(id)||anchors.get(id);
@@ -141,11 +141,18 @@ function areaProfile(tile){
   tile.profile=result;
   return result
 }
+function assignmentNote(p,tile){
+  const k=p[6],name=db.spatial.named[k];
+  if(tile.large)return 'Single return in the larger area';
+  if(k===tile.p[6])return 'Linked boundary';
+  if(!name)return 'Inside the boundary';
+  return (name[0]==='exact'?'Exact name':'Name matches without accents')+' · '+name[1].toLocaleString('en-US',{maximumFractionDigits:2})+' km between map points'
+}
 function areaNotes(tile){
   const {r,parts,large}=tile;
-  const text=large?'Only one mapped entry falls inside the larger outline.':parts.length===1?'One mapped entry falls inside this outline.':'The total combines the mapped locations inside this outline.';
+  const text=large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
   const weighting=sharesOnly(r[2])&&parts.length>1?' Published shares are weighted by population.':'';
   return `<details id="members"><summary>`+esc(areaSubtitle(tile))+` · View sources</summary>
     <p class="small">`+text+weighting+` This is a geographic estimate. The census may cover a different area.</p>
-    <div class="componentList">`+parts.map(({p:q,r:v})=>`<div><button class="link" data-village="${esc(q[6])}" title="See this entry in Pie charts">${esc(q[0])}</button><span>${fmt(v[3])}</span><button class="componentSource" data-notes="${esc(q[6])}" title="View census source" aria-label="Source for ${esc(q[0])}">${icon('book')}</button></div>`).join('')+`</div></details>`
+    <div class="componentList">`+parts.map(({p:q,r:v})=>`<div><button class="link" data-village="${esc(q[6])}" title="See this entry in Pie charts">${esc(q[0])}<small>${esc(assignmentNote(q,tile))}</small></button><span>${fmt(v[3])}</span><button class="componentSource" data-notes="${esc(q[6])}" title="View census source" aria-label="Source for ${esc(q[0])}">${icon('book')}</button></div>`).join('')+`</div></details>`
 }

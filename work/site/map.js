@@ -218,7 +218,7 @@ function go(k){
   if(!regions[k])return;
   activeArea=k;
   let [n,l,b,r,t]=regions[k];
-  fitBounds(l,merc(t),r,merc(b),k==='apuseni'?3600:1500);
+  fitBounds(l,merc(t),r,merc(b),k==='gurani'?maxZoom:k==='apuseni'?3600:1500);
   $('jump').value=k;$('locText').textContent=W<600?({basin:'Basin',empire:'Empire',trans:'Transylvania',cluj:'Cluj',bohemia:'Czech lands',ukr:'Transcarpathia',bih:'Bosnia & Herz.',southeast:'Balkans',macedonia:'N. Macedonia',croatia:'Croatia',balkan:'Balkans'}[k]||n):n
 }
 function fitBounds(l,u,r,b,limit=1500){
@@ -374,7 +374,9 @@ function ground(c=bg,px=0,py=0,retained=null){
       stroke(f.p,'#fffdf4',4.4);stroke(f.p,'#123e3d',2.1)
     }
   }else if(mode==='c'&&selected&&$('local').checked){
-    const r=choose(selected,year),g=boundaryFor(selected,r);
+    const r=choose(selected,year),id=selected[6];
+    const linked=db.spatial.named[id]?anchorFor(db.spatial.targets[id]):selected;
+    const g=boundaryFor(linked,r);
     if(g&&z>140)for(const f of g.paths)if(intersects(f)){
       c.fillStyle='#244e5030';c.fill(f.p,'evenodd');
       if(g.year!==r[0])stroke(f.p,referenceInk,1.55,[.4,3.4]);else stroke(f.p,'#13494e',1.65)

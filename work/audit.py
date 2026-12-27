@@ -45,6 +45,8 @@ for name,file,note,series in regions:
 def check(i,t,m,n,**kw):
     r=next(r for r in lookup[i][5] if r[0]==t and r[1]==m)
     assert r[3]==n and split(r[4]).items()>=kw.items(),(i,r)
+check('M3717018',2011,'N',618,ro=560,rm=40,na=17,ot=1)
+check('M3717015',2011,'N',518,ro=313,rm=191,na=14)
 check('M5700001',1910,'L',60808,hu=50704,ro=7562)
 check('M5700001',1920,'N',83542,hu=41583,ro=28274)
 check('M5700001',1992,'N',328602,ro=248572,hu=74871)
@@ -234,6 +236,10 @@ assert set(parents)<=lookup.keys() and set(parents.values())<=valid
 assert set(spatial['anchors'])==(set(targets.values())|set(parents.values()))-lookup.keys()
 assert all(k!=v for k,v in targets.items())
 assert all(targets.get(k,k)!=v for k,v in parents.items())
+# Point-in-polygon fallback cannot redirect a documented settlement into
+# a neighbouring settlement even where the map is simplified.
+assert not set(targets)&(local_ids|{k for k in unit_ids if k.startswith(('M','H'))})
+assert 'M3717018' in unit_ids and 'M3717015' in unit_ids
 assert targets['RO679640']==targets['RO678612']=='M6204004'
 assert parents['M0905031']==parents['M0905100']=='A104022'
 for area,count,total,nationalities in [

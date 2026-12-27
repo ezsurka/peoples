@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-27T18:13:22Z",
+    "title": "Gurani and nearby place names",
+    "note": "Gurani and Cociuba Mică now have separate fills. Blended areas keep linked outlines and match full place names within 10 km before using coordinates. Select View sources in a combined area to see how each entry was matched.",
+    "map": "gurani-2011-areas"
+  },
+  {
     "at": "2026-12-27T17:27:19Z",
     "title": "Combined village counts in blended areas",
     "note": "Select a 1966 Apuseni area to see the villages behind its total. Blended areas now use finer boundaries when separate returns support them. Pie charts are a separate view. Panning is faster on dense maps. This release adds 75 Galician returns, Galician and Czech outlines, and a cream background for the browser compass.",

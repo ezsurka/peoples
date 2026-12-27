@@ -574,3 +574,4 @@ nav{gap:clamp(14px,1.42vw,24px)}
 .componentList .link{margin:0;text-align:left;justify-self:start}
 .componentSource{width:29px;height:29px}
 .componentSource svg{width:15px;height:15px}
+.componentList [data-village] small {display:block;color:var(--muted);font-size:11.5px;line-height:1.3;font-weight:400;white-space:normal}

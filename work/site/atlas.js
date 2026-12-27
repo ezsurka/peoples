@@ -92,6 +92,7 @@ const latAt=y=>-180/Math.PI*Math.atan(Math.sinh(y*Math.PI/180));
 const featured={
  'transylvania-1910':['Transylvania · 1910','trans',1910,'c','M5700001'],
  'transylvania-1920':['Transylvania · 1920','trans',1920,'c','M5700001'],
+ 'gurani-2011':['Gurani · 2011','gurani',2011,'c','M3717018'],
  'apuseni-1966':['Apuseni · 1966','apuseni',1966,'c','M6204004'],
  'basin-1910':['Carpathian Basin · 1910','basin',1910,'c','M2700001'],
  'transylvania-1992':['Transylvania · 1992','trans',1992,'c','M5700001'],
@@ -127,6 +128,7 @@ function jump(k){
  $('inspector').scrollTop=0;go(area);changeYear(y)
 }
 const regions={
+ gurani:['Gurani',22.503,46.562,22.72,46.697],
  burgenland:['Burgenland',15.96,46.79,17.13,48.15],carinthia:['Carinthia',12.61,46.33,15.10,47.13],vienna:['Vienna',16.15,48.11,16.58,48.34],
  estonia:['Estonia',21.74,57.5,28.28,59.86],latvia:['Latvia',20.85,55.64,28.34,58.15],lithuania:['Lithuania',20.9,53.79,26.86,56.48],belarus:['Belarus',23.12,51.25,32.85,56.25],
  poland:['Poland',14.08,48.87,24.24,54.95],pol1921:['Interwar Poland',18.43,49.34,28.22,55.41],switzerland:['Switzerland',5.88,45.78,10.52,47.82],tyrol:['South Tyrol',10.34,46.19,12.58,47.13],italy:['Italy',6.58,36.57,18.65,47.13],
@@ -278,7 +280,7 @@ function updateStyle(){
   $('display').hidden=mode!=='c';
   for(const button of $('display').children)button.setAttribute('aria-pressed',button.dataset.view===mapStyle);
   $('areaExplain').hidden=mode!=='c';
-  $('areaExplain').textContent='Blended areas combine census entries inside each outline. A lone entry uses the larger of two nested outlines. Purple dots mark borrowed or approximate outlines. Switch to Pie charts for individual records.';
+  $('areaExplain').textContent='Blended areas use linked boundaries, then names within 10 km, then coordinates. A lone entry uses the larger of two nested outlines. Purple dots mark borrowed or approximate outlines. Switch to Pie charts for individual records.';
   $('sizeRow').hidden=mode!=='c'||mapStyle==='area';
   $('noData').querySelector('span').textContent=mapStyle==='area'?'No mapped areas in this view.':'No census records in this view.';
   $('showArea').hidden=mapped.length===0
@@ -397,7 +399,7 @@ function legend(){
   $('allKeys').innerHTML=list.map(item).join('');
   $('keyInfo').textContent=mode==='e'?'Color blends the HEG map evidence in each grid cell. Choose a group to view its estimated share.':(
     (shownYears().length===1&&year===1910?'Mother tongue in Hungary and Croatia-Slavonia. The Austrian lands report language of daily use. ':topYear==='L'?(all.some(a=>a.r[1]==='U')?'The Austrian series reports everyday language. Other series use their census language question. ':'Reported language. '):all.some(a=>a.r[1]==='L')?'Ethnicity or nationality where available. Other places show language. ':'Ethnicity or nationality. ')+
-    (key?'Darker colors show a larger share. ':mapStyle==='area'?'Colors combine counts inside each boundary. Dots mark reused or approximate outlines. Blank areas have no mapped total. ':'Slices show the share of each group. ')+
+    (key?'Darker colors show a larger share. ':mapStyle==='area'?'Colors combine counts assigned to each area. Dots mark reused or approximate outlines. Blank areas have no mapped total. ':'Slices show the share of each group. ')+
     (!$('sizeRow').hidden?'Circle area is proportional to population. ':'')+
     (all.some(a=>declaration(a.r[2]))?'South Tyrol shows shares of valid language group declarations. ':'')+
     (all.some(a=>multiple(a.r[1],a.r[2]))?(mapStyle==='area'?'Multiple responses blend by answer count.':'For multiple responses, circles show the leading answer.'):''));

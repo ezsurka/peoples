@@ -29,15 +29,17 @@ When both questions exist, **View mother tongue** sits to the right of **Show al
 
 **Blended areas** fill an entire reference outline with a color weighted by the recorded group counts. Each red, green and blue channel is the weighted mean of the corresponding sRGB channel in the legend, rounded to the nearest integer. The calculation includes Other, unknown and nonresponse categories when present. Different compositions can yield the same color. The fill gives no information about population density or where groups lived inside the unit. Select a place for its exact counts, question and observation year. Select a group in the legend to highlight its share.
 
-**Dotted purple edges** mark outlines from a different year or a modern cadastral approximation. Blended areas combine mapped locations inside a reference outline. Areas without a usable boundary or return remain blank. Switch to Pie charts for individual records.
+**Dotted purple edges** mark outlines from a different year or a modern cadastral approximation. Blended areas combine the entries assigned to a reference outline. Areas without a usable boundary or return remain blank. Switch to Pie charts for individual records.
 
 ### How geographic totals work
 
 1. A census with boundaries for its own reporting units keeps them. For Swiss municipalities the map uses the outline and center for that census. The 1880 and 1890 Hungarian tables are explicitly keyed to 1910 settlements.
-2. Where the source lacks an outline, the atlas checks the mapped coordinate against the historical geometry, including interior holes and detached parts. It uses the same projected vertices as the display. A different name does not prevent inclusion. On a shared edge, an existing identifier breaks ties within a level, then the smaller area and a stable identifier. The closest dated outline for an established place remains available if there is no spatial match.
-3. Where reference layers nest, a lone mapped return uses the larger outline. Separate returns in different subdivisions use the finer outlines. A point enters one total. A larger area can show the remaining entries outside the smaller filled units. To avoid assigning a boundary sliver to an unrelated district, both polygons must cover the point and the district must cover at least 90% of the smaller shape. This is a cartographic tolerance. District seats that stand for whole districts use district geography.
+2. A place with a linked local boundary keeps it even if the point appears in a neighboring unit. For unlinked entries the atlas checks full current and historical names within 10 km of the reporting location. An exact match has priority over an accent-insensitive match. Among homonyms it prefers containment and then distance. Only remaining entries use coordinates alone, with holes and detached parts included. A district seat is matched at district level. Names are evidence of continuity, and different settlements can share a name.
+3. Where reference layers nest, a lone mapped return uses the larger outline. Separate returns in different subdivisions use the finer outlines. A point enters one total. A larger area can show the remaining entries outside the smaller filled units. To avoid assigning a boundary sliver to an unrelated district, both polygons must cover the matched reference point and the district must cover at least 90% of the smaller shape. This is a cartographic tolerance. District seats that stand for whole districts use district geography.
 4. The atlas sums the population and each category for the same census year and question before calculating the shares and color. The timeline retains the latest matching return for a location, then the latest matching date for each area. Published district totals are kept separate from their local breakdowns. Ethnicity, language and multiple-response questions stay separate. If the source provides only percentages, the map weights them by resident population and leaves the category headcounts empty.
 5. The side panel lists the input locations and links to the original returns. The bars apply the same procedure to the available dates. Counts are totals of mapped entries. They can omit unlocated settlements, cross modern borders or include territory beyond the polygon, especially where a coordinate represents a whole commune. A point inside an outline cannot establish that the census covered exactly that land.
+
+[Gurani in 2011](https://peoples-of-europe.vercel.app/#gurani-2011-areas) has 618 residents and neighboring Cociuba Mică has 518. The original boundary separates the two markers. A simplified edge had moved across Gurani’s marker. The atlas now restores source vertices near affected points and verifies all 14,883 point-to-polygon assignments against the full GISta settlement layer. The map uses the original area links for both villages. Compare their 1910, 1966, 1992, 2002 and 2011 bars.
 
 [The 1966 Apuseni example](https://peoples-of-europe.vercel.app/#apuseni-1966-areas) uses the [Alba County returns compiled by Árpád E. Varga](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/abetn02.pdf) with [GISta](https://www.gistory.hu/g/en/gistory/otka) settlement outlines. Dealu Frumos and După Pleșe contribute 329 and 283 people, respectively, to Vadu Moților. Albac has no individual 1966 row in the atlas. Its outline can still take the 25 mapped entries inside it.
 
@@ -282,50 +284,50 @@ The direct links column counts source units with their own linked outline. The f
 | 1880 | 15,578 | 0 | 15,578 | 0 | 0 | 15,578 | 15,578 | 15,578 |
 | 1888 | 3,188 | 0 | 3,188 | 0 | 0 | 3,188 | 3,188 | 3,188 |
 | 1890 | 12,459 | 0 | 12,459 | 0 | 0 | 12,459 | 12,459 | 12,459 |
-| 1900 | 17,225 | 0 | 11,479 | 5,746 | 0 | 16,695 | 17,225 | 16,843 |
+| 1900 | 17,225 | 0 | 11,479 | 5,746 | 0 | 16,695 | 17,225 | 16,845 |
 | 1907 | 68 | 0 | 68 | 0 | 0 | 0 | 0 | 0 |
 | 1910 | 31,065 | 0 | 16,254 | 14,811 | 0 | 25,097 | 30,826 | 24,954 |
 | 1919 | 107 | 107 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 1920 | 7,089 | 3,913 | 3,176 | 0 | 0 | 7,064 | 7,070 | 7,066 |
-| 1921 | 9,039 | 5,281 | 3,758 | 0 | 0 | 4,559 | 5,430 | 4,754 |
+| 1920 | 7,089 | 3,913 | 3,176 | 0 | 0 | 7,064 | 7,070 | 7,067 |
+| 1921 | 9,039 | 5,281 | 3,758 | 0 | 0 | 4,559 | 5,430 | 4,755 |
 | 1922 | 170 | 170 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 1925 | 295 | 295 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 1926 | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 1928 | 49 | 0 | 49 | 0 | 0 | 0 | 0 | 0 |
-| 1930 | 13,031 | 9,886 | 7,158 | 0 | 0 | 10,886 | 11,036 | 10,903 |
+| 1930 | 13,031 | 9,886 | 7,158 | 0 | 0 | 10,886 | 11,036 | 10,904 |
 | 1931 | 440 | 0 | 440 | 0 | 0 | 431 | 440 | 437 |
 | 1934 | 177 | 177 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 1935 | 372 | 372 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 1941 | 8,570 | 5,439 | 6,255 | 0 | 0 | 8,445 | 8,569 | 8,453 |
-| 1948 | 6,373 | 6,325 | 48 | 0 | 0 | 856 | 3,381 | 1,121 |
+| 1941 | 8,570 | 5,439 | 6,255 | 0 | 0 | 8,445 | 8,569 | 8,454 |
+| 1948 | 6,373 | 6,325 | 48 | 0 | 0 | 856 | 3,381 | 1,122 |
 | 1949 | 24 | 0 | 24 | 0 | 0 | 20 | 24 | 20 |
 | 1950 | 3,101 | 0 | 3,101 | 0 | 0 | 3,101 | 3,101 | 3,101 |
-| 1953 | 3,299 | 3,299 | 0 | 0 | 0 | 624 | 1,381 | 862 |
+| 1953 | 3,299 | 3,299 | 0 | 0 | 0 | 624 | 1,381 | 863 |
 | 1956 | 2,795 | 2,795 | 83 | 0 | 0 | 1,013 | 1,109 | 1,039 |
 | 1960 | 3,096 | 0 | 3,096 | 0 | 0 | 3,096 | 3,096 | 3,096 |
-| 1961 | 21,465 | 21,465 | 0 | 0 | 0 | 898 | 11,575 | 1,173 |
-| 1966 | 6,963 | 6,963 | 5,252 | 0 | 0 | 3,970 | 5,318 | 3,994 |
+| 1961 | 21,465 | 21,465 | 0 | 0 | 0 | 898 | 11,575 | 1,174 |
+| 1966 | 6,963 | 6,963 | 5,252 | 0 | 0 | 3,970 | 5,318 | 3,995 |
 | 1970 | 6,045 | 2,972 | 3,073 | 0 | 0 | 5,962 | 6,045 | 6,008 |
-| 1971 | 21,354 | 21,354 | 0 | 0 | 0 | 897 | 11,529 | 1,171 |
-| 1977 | 6,975 | 6,975 | 0 | 0 | 0 | 3,975 | 5,330 | 3,998 |
+| 1971 | 21,354 | 21,354 | 0 | 0 | 0 | 897 | 11,529 | 1,172 |
+| 1977 | 6,975 | 6,975 | 0 | 0 | 0 | 3,975 | 5,330 | 3,999 |
 | 1980 | 5,659 | 2,630 | 3,029 | 0 | 0 | 5,575 | 5,659 | 5,623 |
-| 1981 | 20,163 | 20,163 | 0 | 0 | 0 | 840 | 10,751 | 1,140 |
+| 1981 | 20,163 | 20,163 | 0 | 0 | 0 | 840 | 10,751 | 1,141 |
 | 1989 | 500 | 500 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 1990 | 3,022 | 0 | 3,022 | 0 | 0 | 3,022 | 3,022 | 3,022 |
-| 1991 | 17,987 | 17,660 | 9,883 | 0 | 0 | 3,568 | 9,464 | 3,886 |
-| 1992 | 12,947 | 12,947 | 253 | 0 | 0 | 3,971 | 5,490 | 3,997 |
+| 1991 | 17,987 | 17,660 | 9,883 | 0 | 0 | 3,568 | 9,464 | 3,887 |
+| 1992 | 12,947 | 12,947 | 253 | 0 | 0 | 3,971 | 5,490 | 3,998 |
 | 1994 | 1,413 | 1,413 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 2000 | 7,259 | 4,363 | 2,952 | 0 | 0 | 2,896 | 2,896 | 2,896 |
-| 2001 | 42,552 | 9,341 | 35,620 | 405 | 3,079 | 10,189 | 17,178 | 13,735 |
-| 2002 | 19,382 | 19,342 | 18,571 | 0 | 0 | 4,251 | 6,160 | 4,473 |
+| 2001 | 42,552 | 9,341 | 35,620 | 405 | 3,079 | 10,189 | 17,178 | 13,747 |
+| 2002 | 19,382 | 19,342 | 18,571 | 0 | 0 | 4,251 | 6,160 | 4,476 |
 | 2003 | 748 | 748 | 0 | 0 | 0 | 0 | 89 | 1 |
 | 2004 | 1,528 | 1,528 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 2009 | 181 | 181 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 2011 | 44,108 | 40,841 | 16,384 | 0 | 3,079 | 14,154 | 21,872 | 15,424 |
+| 2011 | 44,108 | 40,841 | 16,384 | 0 | 3,079 | 14,154 | 21,872 | 15,438 |
 | 2013 | 3,084 | 3,048 | 1,845 | 0 | 0 | 0 | 42 | 10 |
 | 2014 | 837 | 835 | 837 | 0 | 0 | 0 | 0 | 0 |
-| 2021 | 22,017 | 19,504 | 14,586 | 0 | 2,477 | 8,350 | 11,032 | 9,393 |
-| 2022 | 6,759 | 3,680 | 6,732 | 0 | 3,079 | 2,749 | 3,527 | 3,213 |
+| 2021 | 22,017 | 19,504 | 14,586 | 0 | 2,477 | 8,350 | 11,031 | 9,392 |
+| 2022 | 6,759 | 3,680 | 6,732 | 0 | 3,079 | 2,749 | 3,527 | 3,222 |
 | 2023 | 581 | 540 | 553 | 0 | 0 | 0 | 80 | 1 |
 | 2024 | 1,896 | 1,780 | 974 | 0 | 0 | 0 | 115 | 11 |
 
