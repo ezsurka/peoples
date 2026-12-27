@@ -1,0 +1,503 @@
+{
+  "+AL2011L": {
+    "ambiguous or missing": 167,
+    "kept": 206
+  },
+  "+AL2011N": {
+    "ambiguous or missing": 167,
+    "kept": 206
+  },
+  "+BA1921L": {
+    "ambiguous or missing": 1456,
+    "kept": 790,
+    "nonunique": 24
+  },
+  "+BA1948N": {
+    "ambiguous or missing": 399,
+    "kept": 479,
+    "nonunique": 10
+  },
+  "+BA1953N": {
+    "ambiguous or missing": 157,
+    "kept": 266
+  },
+  "+BA1961N": {
+    "ambiguous or missing": 2596,
+    "kept": 3343,
+    "nonunique": 139
+  },
+  "+BA1971N": {
+    "ambiguous or missing": 2479,
+    "kept": 3269,
+    "nonunique": 124
+  },
+  "+BA1981N": {
+    "ambiguous or missing": 2609,
+    "kept": 3086,
+    "nonunique": 155
+  },
+  "+BA1991N": {
+    "ambiguous or missing": 2515,
+    "kept": 3154,
+    "nonunique": 123
+  },
+  "+BA2013L": {
+    "ambiguous or missing": 1102,
+    "conflict": 9,
+    "kept": 1845,
+    "nonunique": 52
+  },
+  "+BA2013N": {
+    "ambiguous or missing": 2474,
+    "conflict": 2,
+    "kept": 460,
+    "nonunique": 184,
+    "overlap": 2475
+  },
+  "+BG1926N": {
+    "kept": 15
+  },
+  "+BG1956N": {
+    "kept": 44
+  },
+  "+BG2011N": {
+    "ambiguous or missing": 199,
+    "kept": 4778,
+    "nonunique": 12
+  },
+  "+BG2021N": {
+    "kept": 261
+  },
+  "+Boh10": {
+    "group or low confidence": 1183,
+    "kept": 5969
+  },
+  "+CZ2021L": {
+    "ambiguous or missing": 148,
+    "kept": 6100,
+    "nonunique": 6
+  },
+  "+GR1907L": {
+    "kept": 68
+  },
+  "+GR1920L": {
+    "kept": 19
+  },
+  "+GR1928L": {
+    "kept": 49
+  },
+  "+Gal00": {
+    "kept": 5535
+  },
+  "+HR1921L": {
+    "ambiguous or missing": 124,
+    "kept": 424,
+    "nonunique": 2
+  },
+  "+HR1948N": {
+    "ambiguous or missing": 321,
+    "kept": 2077,
+    "nonunique": 4
+  },
+  "+HR1953N": {
+    "ambiguous or missing": 69,
+    "kept": 661
+  },
+  "+HR1961N": {
+    "ambiguous or missing": 891,
+    "kept": 5815,
+    "nonunique": 37
+  },
+  "+HR1971N": {
+    "ambiguous or missing": 872,
+    "kept": 5758,
+    "nonunique": 36
+  },
+  "+HR1981N": {
+    "ambiguous or missing": 1191,
+    "kept": 5345,
+    "nonunique": 80
+  },
+  "+HR1991L": {
+    "ambiguous or missing": 654,
+    "kept": 5936,
+    "nonunique": 38
+  },
+  "+HR1991N": {
+    "ambiguous or missing": 656,
+    "kept": 5932,
+    "nonunique": 40
+  },
+  "+HR2001N": {
+    "ambiguous or missing": 130,
+    "kept": 415
+  },
+  "+HR2011L": {
+    "ambiguous or missing": 148,
+    "conflict": 1,
+    "kept": 3809,
+    "nonunique": 12
+  },
+  "+HR2011N": {
+    "ambiguous or missing": 148,
+    "conflict": 1,
+    "kept": 380,
+    "nonunique": 12,
+    "overlap": 3429
+  },
+  "+HR2021N": {
+    "ambiguous or missing": 134,
+    "kept": 421
+  },
+  "+ME1921L": {
+    "ambiguous or missing": 101,
+    "kept": 31,
+    "nonunique": 2
+  },
+  "+ME1948N": {
+    "ambiguous or missing": 64,
+    "kept": 85
+  },
+  "+ME1953N": {
+    "ambiguous or missing": 84,
+    "kept": 1
+  },
+  "+ME1961N": {
+    "ambiguous or missing": 464,
+    "kept": 777,
+    "nonunique": 18
+  },
+  "+ME1971N": {
+    "ambiguous or missing": 462,
+    "kept": 779,
+    "nonunique": 18
+  },
+  "+ME1981N": {
+    "ambiguous or missing": 456,
+    "kept": 758,
+    "nonunique": 18
+  },
+  "+ME1991N": {
+    "ambiguous or missing": 458,
+    "kept": 751,
+    "nonunique": 16
+  },
+  "+ME2003N": {
+    "ambiguous or missing": 464,
+    "kept": 748,
+    "nonunique": 16
+  },
+  "+ME2011L": {
+    "ambiguous or missing": 451,
+    "kept": 705,
+    "nonunique": 10
+  },
+  "+ME2011N": {
+    "ambiguous or missing": 449,
+    "kept": 704,
+    "nonunique": 10
+  },
+  "+ME2023L": {
+    "ambiguous or missing": 328,
+    "conflict": 1,
+    "kept": 553,
+    "nonunique": 8
+  },
+  "+ME2023N": {
+    "ambiguous or missing": 327,
+    "kept": 540,
+    "nonunique": 4
+  },
+  "+MK1921L": {
+    "ambiguous or missing": 138,
+    "kept": 221
+  },
+  "+MK1948N": {
+    "ambiguous or missing": 100,
+    "kept": 648,
+    "nonunique": 8
+  },
+  "+MK1953N": {
+    "ambiguous or missing": 37,
+    "kept": 196
+  },
+  "+MK1961N": {
+    "ambiguous or missing": 268,
+    "kept": 1437,
+    "nonunique": 36
+  },
+  "+MK1971N": {
+    "ambiguous or missing": 244,
+    "kept": 1433,
+    "nonunique": 18
+  },
+  "+MK1981N": {
+    "ambiguous or missing": 235,
+    "kept": 1408,
+    "nonunique": 22
+  },
+  "+MK1991N": {
+    "ambiguous or missing": 201,
+    "kept": 1318,
+    "nonunique": 16
+  },
+  "+MK1994N": {
+    "ambiguous or missing": 203,
+    "kept": 1413,
+    "nonunique": 16
+  },
+  "+MK2002L": {
+    "ambiguous or missing": 196,
+    "kept": 1426,
+    "nonunique": 20
+  },
+  "+MK2002N": {
+    "ambiguous or missing": 196,
+    "kept": 1426,
+    "nonunique": 20
+  },
+  "+MK2021N": {
+    "ambiguous or missing": 173,
+    "kept": 1380,
+    "nonunique": 14
+  },
+  "+Mor10": {
+    "group or low confidence": 290,
+    "kept": 2472
+  },
+  "+RS1921L": {
+    "ambiguous or missing": 452,
+    "kept": 1124,
+    "nonunique": 16,
+    "overlap": 3
+  },
+  "+RS1948N": {
+    "ambiguous or missing": 428,
+    "kept": 1526,
+    "nonunique": 18,
+    "overlap": 4
+  },
+  "+RS1953N": {
+    "ambiguous or missing": 369,
+    "kept": 1288,
+    "nonunique": 18,
+    "overlap": 4
+  },
+  "+RS1961N": {
+    "ambiguous or missing": 927,
+    "conflict": 1,
+    "kept": 3247,
+    "nonunique": 69,
+    "overlap": 396
+  },
+  "+RS1971N": {
+    "ambiguous or missing": 909,
+    "kept": 3266,
+    "nonunique": 67,
+    "overlap": 398
+  },
+  "+RS1981N": {
+    "ambiguous or missing": 1143,
+    "kept": 3460,
+    "nonunique": 69,
+    "overlap": 39
+  },
+  "+RS1991L": {
+    "ambiguous or missing": 936,
+    "conflict": 6,
+    "kept": 3664,
+    "nonunique": 61
+  },
+  "+RS1991N": {
+    "ambiguous or missing": 1143,
+    "conflict": 1,
+    "kept": 3081,
+    "nonunique": 65,
+    "overlap": 376
+  },
+  "+RS2002L": {
+    "ambiguous or missing": 941,
+    "conflict": 1,
+    "kept": 3691,
+    "nonunique": 63
+  },
+  "+RS2002N": {
+    "ambiguous or missing": 943,
+    "conflict": 1,
+    "kept": 508,
+    "nonunique": 65,
+    "overlap": 3180
+  },
+  "+RS2011L": {
+    "ambiguous or missing": 928,
+    "conflict": 1,
+    "kept": 3661,
+    "nonunique": 55
+  },
+  "+RS2011N": {
+    "ambiguous or missing": 908,
+    "conflict": 1,
+    "kept": 555,
+    "nonunique": 55,
+    "overlap": 3065
+  },
+  "+RS2022L": {
+    "ambiguous or missing": 918,
+    "conflict": 1,
+    "kept": 3653,
+    "nonunique": 53
+  },
+  "+RS2022N": {
+    "ambiguous or missing": 919,
+    "conflict": 1,
+    "kept": 550,
+    "nonunique": 53,
+    "overlap": 3104
+  },
+  "+SI1921L": {
+    "ambiguous or missing": 301,
+    "kept": 563,
+    "nonunique": 19,
+    "overlap": 1
+  },
+  "+SI1948N": {
+    "ambiguous or missing": 281,
+    "kept": 817,
+    "nonunique": 12
+  },
+  "+SI1953N": {
+    "ambiguous or missing": 66,
+    "kept": 311
+  },
+  "+SI1961N": {
+    "ambiguous or missing": 571,
+    "kept": 5236,
+    "nonunique": 69,
+    "overlap": 154
+  },
+  "+SI1971N": {
+    "ambiguous or missing": 544,
+    "kept": 5239,
+    "nonunique": 64,
+    "overlap": 154
+  },
+  "+SI1981N": {
+    "ambiguous or missing": 821,
+    "conflict": 2,
+    "kept": 4908,
+    "nonunique": 54,
+    "overlap": 146
+  },
+  "+SI2002L": {
+    "ambiguous or missing": 59,
+    "kept": 133
+  },
+  "+SI2002N": {
+    "ambiguous or missing": 47,
+    "kept": 98
+  },
+  "+XK1921L": {
+    "ambiguous or missing": 78,
+    "kept": 83
+  },
+  "+XK1948N": {
+    "ambiguous or missing": 57,
+    "kept": 176,
+    "nonunique": 2
+  },
+  "+XK1953N": {
+    "ambiguous or missing": 62,
+    "kept": 140
+  },
+  "+XK1961N": {
+    "ambiguous or missing": 351,
+    "kept": 1023,
+    "nonunique": 63
+  },
+  "+XK1971N": {
+    "ambiguous or missing": 350,
+    "kept": 1024,
+    "nonunique": 61
+  },
+  "+XK1981N": {
+    "ambiguous or missing": 396,
+    "kept": 986,
+    "nonunique": 63
+  },
+  "+XK2011L": {
+    "ambiguous or missing": 313,
+    "kept": 888,
+    "nonunique": 54
+  },
+  "+XK2011N": {
+    "ambiguous or missing": 313,
+    "kept": 888,
+    "nonunique": 54
+  },
+  "+XK2024N": {
+    "ambiguous or missing": 344,
+    "kept": 922,
+    "nonunique": 50
+  },
+  "+buko00M": {
+    "kept": 136
+  },
+  "+buko00S": {},
+  "+cari10M": {
+    "kept": 10
+  },
+  "+cari10S": {
+    "kept": 1695
+  },
+  "+carn10M": {
+    "kept": 21
+  },
+  "+carn10S": {
+    "kept": 1079
+  },
+  "+dalm10M": {
+    "kept": 5
+  },
+  "+dalm10S": {
+    "kept": 533
+  },
+  "+litt10M": {
+    "kept": 53
+  },
+  "+litt10S": {
+    "kept": 672
+  },
+  "+loweaust10M": {
+    "kept": 15
+  },
+  "+loweaust10S": {
+    "kept": 3
+  },
+  "+lower-austria10C": {
+    "kept": 10
+  },
+  "+salzburg10C": {
+    "kept": 8
+  },
+  "+styr10M": {
+    "kept": 226
+  },
+  "+styr10S": {
+    "kept": 1036
+  },
+  "+styria10C": {
+    "kept": 7
+  },
+  "+tyrol-vorarlberg10C": {
+    "kept": 4
+  },
+  "+tyrovora10M": {
+    "kept": 214
+  },
+  "+tyrovora10S": {
+    "kept": 406
+  },
+  "+upper-austria10C": {
+    "kept": 3
+  }
+}

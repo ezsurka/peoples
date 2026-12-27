@@ -1,0 +1,112 @@
+# Peoples of Europe
+
+Open the [live atlas](https://peoples-of-europe.vercel.app) or open **index.html** from the offline release in a recent browser. The atlas is a static website in one file. It needs no server, accounts, API keys, analytics or remote tiles. The source links need internet access. DecompressionStream, Canvas 2D and a modern JavaScript engine are required.
+
+## Explore
+
+- The default **5-year window** combines local census dates from the first year up to the start of the second. In **1990–1995** a place can show a 1990, 1991, 1992 or 1994 record. The latest matching year wins. Open the date beside the play button to choose **Single year**, **5 years** or **10 years**, adjust by one year or reset the alignment. A decade such as 1900–1910 covers 1900 through 1909. Clicking a history bar or playing a place history opens individual years.
+- Try **Western Balkans · 1991** and select Sarajevo. Compare **Galicia · 1900** and **Czech lands · 1910** for the Austrian language tables. **Map layers → Austrian lands** switches between detail with district fallback and the original district view.
+
+- In the region menu choose **Transylvania · 1992** or **Austria-Hungary · 1910**. The featured maps set the date and view. The ordinary region entries keep the current year.
+- Drag to pan, zoom with the wheel or pinch, and select any symbol. At close zoom the atlas shows small villages and early Hungarian boundaries. Search without accents or use a historical name such as Kolozsvár, Nagyvárad or Pozsony.
+- Scroll on the timeline, drag the year, or use the arrow keys. The large play button advances across the full timeline. The small one in **Through time** follows the selected place. The bars are ordered by available censuses and spaced equally. A missing year remains missing. Each place uses a fixed stacking order in the chart, based on the highest share recorded for each group across that place’s history. Hover over a band to see its value. Click a bar to choose that exact census. For example, switch to **%** in Cluj-Napoca and follow the red and gold bands from 1910 to 1992.
+- In **Map layers**, switch measures where both are available. The layer selector also controls historical names, relief, reference outlines, and symbol size. Select a group in the legend to highlight its share.
+- **Pie charts** scale circle area by recorded population. Four times the population gives twice the radius. Open **Legend** for examples at the current zoom, or use **Map layers → Circle scale** to shrink all circles together. The ring around a selected place is a separate locator. For overlapping affiliations the symbol shows the leading affiliation. Select the place for all percentages.
+- **Blended areas** is available for GISta returns from 1880, 1890 and 1910. Each area uses the group colors weighted by their reported counts. Click an area to inspect it. The shapes use 1910 geography. Other units and dates use pie charts. The view switch appears when the date contains matched areas. A group filter overrides the colors temporarily. Select the same group again to clear the filter.
+- Solid green-gray borders show the modern map. Oak dashes show historical differences on 31 December of the date in the map key. In a window this is the latest census year on file in that interval. Look at individual years when dates straddle a change of borders. From 2020 onward the atlas uses modern outlines alone. Choose **Map layers → National borders** for modern only or to hide both.
+- To inspect the modern border along the Ipoly, search for **Balassagyarmat** and zoom in. Every stored inland boundary vertex is drawn at close zoom. Rivers and historical outlines come from coarser sources, so these lines can diverge.
+- **Regional estimates** shows cartographic evidence for any year from 1886 to 2020. A cell can span several communities. **Regional history** gives 12 separate territory series, with historical returns and estimates as early as 1495.
+- **Export** offers a high-resolution map PNG, a dedicated Transylvania print map, a place or grid history, and a CSV of census records inside the viewport. The latter includes small places hidden by decluttering.
+- **Sources → Coverage** lists places and measures by year. Selecting a year in the table fits its coverage. Open a place’s notes to follow the source back to its row or page. Read [Research notes](Research-notes.md) before comparing different sources.
+
+## Open a featured view
+
+Use the following fragments with the HTML file. The same addresses work on a static host.
+
+- `index.html#transylvania-1992`
+- `index.html#empire-1910`
+- `index.html#budapest-1949`
+- `index.html#slovakia-1930`
+- `index.html#vojvodina-1921`
+- `index.html#balkans-1990`
+- `index.html#yugoslavia-1961`
+- `index.html#balkans-2010`
+- `index.html#balkans-2020`
+- `index.html#galicia-1900`
+- `index.html#bohemia-1910`
+- `index.html#adriatic-1910`
+- `index.html#greece-1928`
+- `index.html#poland-1921`
+- `index.html#poland-2021`
+- `index.html#ukraine-2001`
+- `index.html#tyrol-2024`
+- `index.html#austria-2001`
+- `index.html#carinthia-2001`
+- `index.html#baltic-2021`
+- `index.html#latvia-1935`
+- `index.html#europe-1910`
+
+For a private local web server, run `python3 -m http.server 8090 --bind 127.0.0.1` from the directory containing index.html. The single HTML file is the only file a static host needs. Review source terms before publishing or distributing the data.
+
+## Hosted version
+
+Run the following from the repository root to verify the processed data and build the hosted version. The website loads compressed map data in cacheable parts. The downloadable single file contains the same records, cartography and controls.
+
+```sh
+(cd work && python3 audit.py && python3 build.py --web ../public)
+python3 -m http.server 8090 --bind 127.0.0.1 --directory public
+```
+
+Only `public/` is served. The root `vercel.json` supplies the build for a source-based deployment. This release was uploaded as a static build. Changing the private GitHub repository by itself does not update that deployment.
+
+## Rebuild the offline website
+
+From this directory, the following commands use only the processed data, embedded fonts and Python standard library. The source package was prepared with Python 3.12.3 on little-endian Linux.
+
+```sh
+cd work
+python3 audit.py
+python3 build.py ../index.html
+```
+
+The build joins the HTML, CSS and JavaScript in `site/` to a gzip bundle of the data in `built/` and font files in `fonts/`. The standalone HTML uses no external script imports. To preview changes without overwriting the packaged site, pass another output filename.
+
+### Tests
+
+The Playwright tests use a locally installed Chromium build. They disable the browser network for the map itself.
+
+```sh
+python3 -m pip install playwright
+python3 -m playwright install chromium
+python3 test_atlas.py ../index.html
+python3 test_styles.py ../index.html
+python3 test_windows.py ../index.html
+python3 test_dates.py ../index.html
+```
+
+The desktop and touch checks cover historical-name searches, chart controls, source dialogs, census measures, panning, wheel and keyboard input, playback, PNG downloads and CSV contents. The timeline check steps through 26 five-year windows, 16 decades, 48 census dates and 135 model years. The audit checks row uniqueness, counts, source keys, same-year denominators, example localities, regional sums and grid decoding. These checks do not certify every geocode or the original enumerators’ methods.
+
+### Optional raw-data refresh
+
+The 256 raw downloads total about 5.04 GB. The package includes the processed layers. Work in a fresh copy since a refresh rewrites intermediate tables and output files. Unpacking the global World Polygons data uses about 6 GB of extra space at its peak.
+
+1. Install Poppler’s `pdftotext` and MDB Tools’ `mdb-export`. Create a Python environment, then install `requirements.txt` from the work folder. The pinned versions record the build environment.
+2. Read `sources.tsv` and `inputs-sha256.tsv`. Place the downloaded files at those relative paths, or run `python3 prepare.py --download` for sequential public downloads. For a cached run, use `python3 prepare.py`.
+3. Changed files stop the build by default. Some sites regularly update their data or their HTML. Compare the table layout and definitions before using `--allow-changed`. The hegdata commit is `1a692c71a86f679f7985705cf61f77bd1c482b4e`. A GitHub archive for a pinned commit can differ in directory name and checksum from a branch archive.
+4. Check the row counts and warnings. Review `skipped.tsv` and the new table definitions if a source changes, then repeat the browser tests.
+
+The scripts are specific to the source editions. The import order is `census.py`, `add_tk.py`, `regions.py`, `budapest.py`, `expand.py`, `augment.py`, `modern.py`, `geo.py`, `heg.py`, `terrain.py`, `audit.py` and `build.py`. The Budapest import uses `buds.py` for table 5 extraction and reconciles each set of suburban counts with table 5/a. The crosswalk in `crosswalk.tsv` is checked against the Varga and GISta inputs. The documented observation counts are for this snapshot.
+
+### Data layout
+
+- `census.json` contains arrays of display name, other name, geographic context, longitude, latitude, observations, atlas identifier and optional GeoNames identifier. The other name can also identify the municipality that absorbed a place.
+- An observation is year, measure, source key, population, alternating group codes and counts, and optionally the PDF page, scan image, TK row or HTML line and a short label. Measure codes are N for nationality or ethnicity, L for mother tongue or reported language, U for daily language and X for overlapping affiliations. Labels and source keys resolve in `site/atlas.js`, `poplinks.json`, `tklinks.json`, `extraLabels.json` and `ext.json`.
+- For `shares` (South Tyrol) and `rounded` (Latvia 1989), the values in the group array are hundredths of a percentage point. They can differ slightly from 10,000 in total because of published rounding. The area of the disk uses resident population. The atlas does not impute category headcounts. CSV exports leave those count cells empty. For `manylang`, multiple responses to the language question are allowed. The single-color symbol identifies the leading group.
+- `additional-tables.csv` contains the newest import by table, year and measure, including selected skip counts. `tableTitles.json` names these tables. The last fields in their `ext.json` entries contain an explanatory note and optionally an additional population source. The build uses the same records for every window size.
+- `ext.json` maps the additional source keys to collection, geographic area, reporting unit, source URL and table family. `detailDistricts.json` identifies districts hidden by the 1910 local layer. `crosscheck.json` contains expansion import counters and selected skip reasons. These counters do not include every filtered raw row. `expanded-tables.csv` summarizes retained observations with source URLs and date by unit.
+- `regions.json` contains independent archival totals. `heg.json` stores the group vocabulary and rounded weight vectors. `heg.bin` contains changes by year, with a record count followed by pairs of cell-index deltas and vector IDs as unsigned little-endian 32-bit integers. Zero indicates no coverage.
+- `modern.bin` stores the modern national borders and matching shoreline from [World Polygons 11.4](https://data.geodata.state.gov/) by the U.S. Department of State. A four-byte `LSIB` header precedes the line records. Each has a one-byte rank (0 for shorelines, 1–3 for national lines), a little-endian 32-bit vertex count and pairs of zigzag-encoded base-128 coordinate deltas from a per-line origin of (0, 0). The coordinate unit is 0.00001 projected degrees. `modernInfo.json` stores the frame, coordinate scale, point counts by country and label offsets. See `modern.py` and `site/modern.js` for processing and zoom-dependent display.
+- The other vector layers use integers representing projected angular coordinates multiplied by 10,000. The background relief is calculated from ETOPO1. See `geo.py`, `terrain.py` and `site/map.js` for projection and rendering.
+- `borders.json` stores the first and last year of each line, its coordinates, and optional indices of segments that trace a modern boundary. The 1850 and 1880 state lines derive from [HistoGIS](https://github.com/acdh-oeaw/histogis-data/tree/60c7453a5ebbf276fe7af3f975f6db2b519c1f08), Austrian Academy of Sciences, CC BY 4.0. The remaining lines derive from CShapes 2.0, CC BY-NC-SA 4.0. `detail.json` and `prov.json` preserve the inner rings of GISta polygons. See the research notes for how the display treats overlap.
+- Keep the data attribution, font licenses and the license supplied for hegdata with their respective materials. The data sources have separate terms. The atlas includes noncommercial geographic layers.
+

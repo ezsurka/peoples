@@ -1,0 +1,294 @@
+# Peoples of Europe
+## Research notes and coverage
+
+The atlas answers two different questions. **Censuses** shows what a particular enumeration or published compilation recorded at a place. **Regional estimates** shows how historical maps classified the surrounding area. A counted share of people and a share of map evidence can differ considerably, even for the same year.
+
+## Five- and ten-year windows
+
+The default timeline combines nearby enumerations. **1990–1995** includes every available year from January 1990 up to January 1995. The right edge belongs to the next window. This interval has 31,040 mapped places or units from 1990, 1991, 1992 and 1994. Each place appears once, using its latest eligible observation. An earlier return remains available in the place history. In the automatic setting, ethnicity or nationality takes priority if a place has two questions in the same year. Filtering by language or ethnicity selects the latest return for that measure.
+
+Open the date beside the play button to choose **Single year**, **5 years** or **10 years**. The default is five. The decade **1900–1910** includes 1900 through 1909. A census taken in 1910 belongs to the next interval. Shift the window by one year to compare 1905 and 1910 together. Reset returns to the nearest standard interval represented among the current dates. For example, shift **1975–1980** twice to the right for a comparison of the 1977, 1980 and 1981 censuses. Arrows on the main timeline move between nonempty windows. Empty periods are skipped and tick spacing is uniform. Presets reset the standard window alignment. Clicking a history bar or playing a place history selects individual census years.
+
+The dates beneath the window refer to the full collection, including places outside the visible map. Open the date menu for a full list when only a count fits. Hover over a symbol or choose it to see its date and question. Place CSVs preserve every original observation. The current-area CSV takes one record per mapped unit whose center falls in the view, including small symbols hidden at this scale. The dashed border layer uses 31 December of the last available census year in the window through 2019. For instance, 1990–1995 shows the 1994 border reference alongside a 1991 return for Sarajevo. Use single years around frontier changes.
+
+The atlas makes no estimates between census dates in this view. Blank space indicates missing coverage. A lightly printed context name can still appear in a blank area.
+
+For a first comparison, choose **Transylvania · 1992** from the region menu. Select Cluj-Napoca and switch from nationality to mother tongue. The 1992 return identifies 74,871 of 328,602 people as Hungarian by nationality and 74,591 by mother tongue. In 1910 the Hungarian census counted 50,704 Hungarian mother-tongue speakers in a population of 60,808. The comparison shows how a choice of question affects the result. See [Varga, Cluj County, page 2](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cjetn02.pdf#page=2) and [GISta Hungarorum](https://www.gistory.hu/g/en/gistory/otka).
+
+### Tracking changes in a place
+
+**Through time** uses the same bottom-to-top order in every bar for a place. A group keeps its position relative to the others when the majority changes, when switching questions and when switching between counts and percentages. Order is based on the largest share each category ever reaches in the full place history. Unallocated categories generally sit at the top. Categories with no reported count have no height. Hover over a colored band to read its own value. Click the bar to open the year.
+
+**Count** uses one vertical scale for the entire history. **%** gives each census equal height. Gray count bars indicate total population where responses overlap or only percentages are published. Multiple-response answers can total more than 100%, so those years have no stacked percentage bar. The table for the selected year displays the reported percentages separately. An underline marks a language question. The side table lists the largest groups in the current record first.
+
+## Reading the map
+
+**Pie charts** divide each circle by the group shares in a return. At a fixed zoom and circle scale, the radius is a common factor times the square root of the recorded population. A town of 40,000 occupies four times the disk area of one of 10,000. Districts use the same scale. The selection ring and dashed district ring sit outside the disk. Very small symbols can fall below a pixel, and wider views suppress some crowded points. Zoom in to separate them, or reduce **Map layers → Circle scale** to see places covered by large city circles. Open the legend for a size key.
+
+**Blended areas** fill an entire reporting unit with a color weighted by the recorded group counts. Each red, green and blue channel is the weighted mean of the corresponding sRGB channel in the legend, rounded to the nearest integer. The calculation includes Other, unknown and nonresponse categories when present. Different compositions can yield the same color. The fill gives no information about population density or where groups lived inside the unit. Select a place for its exact counts, question and observation year. Select a group in the legend to highlight its share.
+
+Area fills require a GISta table and a matching boundary identifier. The shapes represent 1910 geography for 12,388 Hungarian returns in 1880, 12,459 in 1890 and 12,541 in 1910. In 1910 the default map also fills 556 Croatian-Slavonian political communes and 141 Austrian political districts, giving **13,238 matched units**. The all-district alternative raises this to 13,467. Pie charts show local Austrian records without matching polygons and all other unmatched returns. The map uses pie charts alone for dates without matched areas. No boundaries are inferred between census points.
+
+**Solid green-gray lines** show modern national borders from the 2025 edition of Large Scale International Boundaries on both census and regional maps. **Oak dashes** mark historical land borders. The date appears beside the dashed sample. Modern lines take precedence when a stretch is shared. Coastlines always follow the modern basemap. Where tracks nearly coincide, a display mask omits dashes within 2.75 screen pixels or 0.0225 projected degrees of the modern path, whichever is wider. To avoid apparent changes along generalized rivers, the renderer also suppresses segments identical to those in the final 2019 CShapes snapshot when the sampled path stays within 0.1 projected degrees of a modern outline. These are cartographic tolerances. Small border changes can disappear and differences in survey or resolution can remain visible.
+
+## What the sources support
+
+| Collection | Returned unit | Use in the atlas |
+|---|---|---|
+| [GISta Hungarorum, OTKA K 111766](https://www.gistory.hu/g/en/gistory/otka) | Settlement, political commune or district | Hungarian mother tongue in 1880, 1890 and 1910. Croatia-Slavonia and Cisleithania in 1910. The archive documents its original statistical publications, joins and geographic accuracy. |
+| [Árpád E. Varga, Erdély etnikai és felekezeti statisztikája](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002.htm) | Numbered locality in 16 county volumes | 1850–2002, with different available years by locality. The 1992 print map uses 5,228 nationality returns. Its city charts also use the historical and newer census series. |
+| [László Gyurgyík and László Sebők, Slovakia](https://kisebbsegkutato.tk.elte.hu/szlovakia-etnikai-felekezeti-adatai-1870-2021) | Locality or municipality | The [eight regional files](https://kisebbsegkutato.tk.elte.hu/szlovakia-etnikai-felekezeti-1870-2021) extend the historical series and add parallel language and nationality questions. [Question and category notes](https://kisebbsegkutato.tk.elte.hu/uploads/files/olvasoszoba/szketnikaidb/2_Nepszamlalasok.pdf). |
+| László Sebők, [Transcarpathia](https://kisebbsegkutato.tk.elte.hu/sebok-laszlo-karpatalja-statisztikaja-1870-2001), [Vojvodina](https://kisebbsegkutato.tk.elte.hu/sebok-laszlo-vajdasag-1870-2011) and [Prekmurje](https://kisebbsegkutato.tk.elte.hu/muravidek-szlovenia-etnikai-es-felekezeti-statisztikaja) | Locality | Together with Slovakia, these studies supplied 31,485 additional records. The entry for each place links to its source row. These HTML tables can be large downloads. |
+| [Ella Kalmár, A „statisztikai” Nagy-Budapest](https://real-j.mtak.hu/12916/1/EPA02120_TBM_30.pdf#page=308) | Budapest and adjoining municipalities | Tables 5 and 5/a. The map adds mother-tongue counts in 1900, 1920, 1930, 1941 and 1949. The 23 municipalities present in 1949 joined Budapest in 1950. Earlier years have fewer independent units. |
+| [Károly Kocsis, Budapest és régiója etnikai térszerkezetének átalakulása](https://hungarian-geography.hu/konyvtar/kiadv/FE1994/FE19943-4_299-324.pdf#page=20) | Enlarged Budapest | Table 3 supplies the post-expansion returns in 1960, 1970, 1980 and 1990. Regional history includes this geography back to 1880. Separate studies can use different populations. In 1900 the map follows Kalmár’s Budapest line of 732,322, while Kocsis’s Table 1 gives 703,448 on its old-city line. |
+| [Population Statistics of Eastern Europe and former USSR](https://pop-stat.mashke.org/) | Settlement, local authority or commune | Secondary table transcriptions extend coverage to more parts of Romania, Slovakia, Czechia, Hungary, Croatia, Serbia and Bosnia and Herzegovina. The links also cover Slovenia, Montenegro, North Macedonia, Kosovo, Albania, Bulgaria, Greece, Moldova, Polish territories, Belarus and the Baltic states. Coverage varies by year and unit. |
+| [Historical Ethnic Geography](https://github.com/carl-mc/hegdata) | Five arc-minute grid cell | The baseline series compiled by Carl Müller-Crepon, Guy Schvitz and Lars-Erik Cederman draws on 73 maps. A selected year between 1886 and 2020 retrieves the applicable period. The source models regional geography and may miss urban or minority diversity. |
+| [Geographical Research Institute map series](https://hungarian-geography.hu/konyvtar/kiadv/etnika/indexMAPe.html) | Historical territories and modern equivalents | Károly Kocsis and collaborators supplied the visual reference and eight supporting tables. Regional history contains 12 series and 149 observations including Greater Budapest. The 1495 entries are historical reconstructions. |
+
+### Local returns in the Austrian lands
+
+The [Austrian statistical commission’s 1900 volumes](https://europeanpeoplesatlas.org/sources/austria-1900/) and [1910 volumes](https://europeanpeoplesatlas.org/sources/austria-1910/) report *Umgangssprache*, the language of everyday use. The local transcriptions and Czech cadastral matching files are by **Peoples of Europe (europeanpeoplesatlas.org)**, a separate project, adapted here under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The atlas uses original count columns, filters and matches rows, computes representative coordinates and distinguishes the denominator used for each layer.
+
+| Census and area | Mapped local records | Evidence and selection |
+|---|---:|---|
+| 1900 Galicia | 5,535 | [Municipality table](https://europeanpeoplesatlas.org/data/census/galicia-1900.csv). Mainly matched to the 1910 cadastral geography of [Ostafin, Troll, Ślusarek et al. (2021), version 3](https://doi.org/10.7910/DVN/PXDP41), CC BY. Uses municipal and judicial district names with spatial checks. Remaining matches use GeoNames. |
+| 1900 Bukovina | 136 | [Municipality table](https://europeanpeoplesatlas.org/data/census/bukovina-1900.csv). Polish and Magyar counts in the footnotes are subgroups of Other. For Chernivtsi the 8,896 in that category include 8,601 Polish and 37 Magyar, leaving 258 other. |
+| 1910 Bohemia | 5,969 | Cadastral concordance v4, [part 1](https://files.europeanpeoplesatlas.org/datasets/bohemia-1910-part1of2.zip) and [part 2](https://files.europeanpeoplesatlas.org/datasets/bohemia-1910-part2of2.zip). Present-day cadastral areas © ČÚZK. |
+| 1910 Moravia | 2,472 | [Cadastral concordance v10](https://files.europeanpeoplesatlas.org/datasets/moravia-1910.zip), cadastral areas © ČÚZK. Both Czech series keep individual municipalities. Groups of several municipalities and suggested matches are excluded. Prague and Brno use the published city totals and known city seats. |
+| 1910 Carinthia and Carniola | 1,705 and 1,100 | [Carinthia](https://europeanpeoplesatlas.org/data/census/carinthia-1910.csv) and [Carniola](https://europeanpeoplesatlas.org/data/census/carniola-1910.csv). Localities are preferred within a municipality. Where a municipal row is used, its child settlements are excluded. |
+| 1910 Adriatic | 725 and 538 | [Austrian Littoral](https://europeanpeoplesatlas.org/data/census/littoral-1910.csv) and [Dalmatia](https://europeanpeoplesatlas.org/data/census/dalmatia-1910.csv). Serbo-Croatian and Italian with Ladin remain combined when printed together. |
+| 1910 Styria, Tyrol and Vorarlberg, Lower Austria | 1,262, 620 and 18 | [Styria](https://europeanpeoplesatlas.org/data/census/styria-1910.csv), [Tyrol and Vorarlberg](https://europeanpeoplesatlas.org/data/census/tyrol-vorarlberg-1910.csv) and [Lower Austria](https://europeanpeoplesatlas.org/data/census/lower-austria-1910.csv). The transcriptions cover selected parts at local resolution. |
+
+For the 1900 municipal series, separate manor estates and municipal subdivisions are left out. A remainder without a reported language is retained. The 1910 local series use total population with foreigners shown separately. The Czech group is displayed as the historical combined Czech, Moravian and Slovak category. Bohemian and Moravian matches pass the source’s arithmetic checks. Outside the two city exceptions, only individual municipalities with assigned A, B or C matches enter the map. The largest assigned cadastral part supplies a point unless a single nearby name match connects to an existing place. Old names and positions can be imperfect, particularly in areas with changed settlement patterns.
+
+Another 32 records represent judicial districts in the Alpine lands. These use [GISta court geography](https://www.gistory.hu/docs/3_OMM_Shp/) and the same transcriptions, including [Upper Austria](https://europeanpeoplesatlas.org/data/census/upper-austria-1910.csv) and [Salzburg](https://europeanpeoplesatlas.org/data/census/salzburg-1910.csv). Each retained set covers every judicial district in the larger unit and reconciles to the GISta total after excluding foreigners. The [1910 Bosnia and Herzegovina settlement table](https://europeanpeoplesatlas.org/sources/bosnia-1910/) records religious affiliation. The atlas leaves it out of the language and nationality map.
+
+### Reading the 1910 map
+
+**27,679 mapped units** appear in the default 1910 view before symbol thinning. It combines 12,541 historical Hungarian settlements, 556 political communes in Croatia-Slavonia, 14,409 Austrian settlements or municipalities, 32 judicial districts and 141 political districts. **Map layers → Austrian lands → Districts only** restores all 370 political districts in place of local coverage. Dashed symbols mark districts. A city name on a dashed symbol can identify a much larger reporting area. The GISta Austrian percentages refer to citizens in that table. The other Austrian layer uses the full population including foreigners. Changing the layer can change the denominator even where the place name looks identical.
+
+The map hides each political district that contains smaller mapped returns. Gaps within such a district remain blank. The 1900 Galicia and Bukovina counts stay in 1900. Their [1910 village volumes were never published](https://europeanpeoplesatlas.org/sources/austria-1900/). Coverage in Austrian Silesia and much of present-day Austria is still at district level. Hungary and Croatia-Slavonia report mother tongue. The 1880 table keeps the category for people unable to speak. Historical Hungary here describes the contemporary administrative unit. A language count cannot establish nationality.
+
+The Hungarian files are the [Access database](https://www.gistory.hu/docs/8_/8_MO_1865_1910_settlement.accdb) and the [1890 workbook](https://www.gistory.hu/docs/8_/8_MO_1890%20telepules_horvat_nelkul_etnika_vallas.xls). The other 1910 sources are the [Croatia-Slavonia database](https://www.gistory.hu/docs/13_HOR_1910_settlement.accdb) and the [Austrian district workbook](https://www.gistory.hu/docs/15_/15_OMM-1910_3%20feladat.xlsx). The atlas groups the 1880 and 1890 Hungarian rows by GISta’s 1910 identifiers. Mergers can therefore change the area represented by a time series. The 1900 layer is particularly incomplete for present-day Hungary. The [TK description of its national database](https://kisebbsegkutato.tk.elte.hu/kereses-a-nepszamlalasi-adatokban) and the [1900 printed volume](https://en.mandadb.hu/tetel/105870/A_nepesseg_altalanos_leirasa_kozsegenkint) remain research leads. The linked search service for historical present-day Hungary was unavailable during preparation.
+
+### Yugoslavia and the Balkans
+
+The mapped returns come from public Population Statistics transcriptions. National statistical offices and federal volumes below document the original units and questions. The source archive includes the URL manifest, checksums and retained counts. In the atlas, each new table entry links to its country table or source file. The methods panel gives a source line or scan number when available.
+
+| Years | Tables | What is mapped |
+|---|---|---|
+| 1921, 1948, 1953 | [1921 language](https://pop-stat.mashke.org/yugoslavia-lang-oldcomm1921.htm), [1948 nationality](https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm), [1953 Croatia](https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-croatia.htm) and companion tables | 3,236 historical communes in 1921, 5,808 local committee returns in 1948 and 2,863 additional communes in 1953. A locality and the authority bearing its name can cover different populations. |
+| 1961, 1971, 1981 | Settlement tables for [1961](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm), [1971](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1971.htm) and [1981](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1981.htm) | 20,878, 20,768 and 19,951 additional returns across Bosnia and Herzegovina, Croatia, Kosovo, Montenegro, North Macedonia, Serbia and Slovenia. The earlier TK series has priority in a same-place, same-year overlap. |
+| 1991 | [Bosnia and Herzegovina](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991-bosnia.htm), [Croatia](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991-croatia.htm), [Macedonia](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991-macedonia.htm), [Serbia and Montenegro](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991.htm) | Separate nationality returns and, where available, language tables. Kosovo’s 1991 returns and estimated population rows are excluded. In several Yugoslav censuses **Muslim** is a nationality response. The category changes in meaning over time. |
+| 1994–2024 | [North Macedonia 2021](https://makstat.stat.gov.mk/PXWeb/pxweb/en/MakStat/MakStat__Popisi__Popis2021__NaselenieVkupno__PodatociNaselenie/T1503P21.px/), [Montenegro 2023](https://monstat.org/eng/novosti.php?id=4012), [Kosovo 2024](https://pop-stat.mashke.org/kosovo-ethnic-loc2024.htm), [Bosnia and Herzegovina census maps](https://popis.gov.ba/) | Settlement data for several census waves. The database distinguishes unreported values, withheld counts and administrative records where the original columns allow. The 2013 Bosnian language supplement covers the Federation only. |
+| 1926, 1956, 2011, 2021 | [Bulgarian settlement table](https://pop-stat.mashke.org/bulgaria-ethnic-loc2011.htm), [NSI 2021 municipal results](https://www.nsi.bg/index.php/infostat/2025) | 15 and 44 town returns for the two early years, 4,778 settlement returns in 2011 and 261 municipalities in 2021. |
+| 1907, 1920, 1928 and 2011 | Greek language tables for [1907](https://pop-stat.mashke.org/greece-lang1907.htm), [1920](https://pop-stat.mashke.org/greece-lang1920.htm) and [1928](https://pop-stat.mashke.org/greece-lang1928.htm), and [Albanian communes](https://pop-stat.mashke.org/albania-ethnic-comm2011.htm) | 68, 19 and 49 selected Greek municipalities. Only municipality entries are used. Points use the identified seat or a Greek administrative name match. Albania has 206 communes with separate ethnicity and language returns. |
+
+**Checks against the printed volumes.** Banovići and Banovići Selo are separate places. Population, Serb and Muslim nationality counts for both were compared with the federal settlement publications. Each pair of values below follows the order of the two names. The checks are repeated on the processed records by `audit.py`.
+
+| Census scan | Population | Serb | Muslim nationality column |
+|---|---:|---:|---:|
+| [1961, PDF page 49](https://publikacije.stat.gov.rs/G1961/Pdf/G19614001.pdf#page=49) | 5,105 / 1,372 | 2,201 / 40 | 1,103 / 1,299 |
+| [1971, PDF page 38](https://publikacije.stat.gov.rs/G1971/Pdf/G19714001.pdf#page=38) | 5,456 / 1,936 | 2,063 / 26 | 2,147 / 1,897 |
+| [1981, PDF page 64](https://publikacije.stat.gov.rs/G1981/Pdf/G19814001.pdf#page=64) | 6,834 / 2,267 | 1,989 / 21 | 2,250 / 2,142 |
+
+**Participation matters.** Census boycotts affected [Macedonia in 1991 and parts of 1994](https://iwpr.net/global-voices/macedonia-albanian-census-fears), [the Preševo valley](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991.htm), [southern Serbia in 2011](https://www.stat.gov.rs/en-us/vesti/20240222-uporedni-pregled-br-stanovnika-i-domacinstava/?a=0&s=09), [Albania](https://pop-stat.mashke.org/albania-ethnic-comm2011.htm) and [Kosovo in 2011](https://pop-stat.mashke.org/kosovo-ethnic-loc2011.htm). Northern Kosovo had [partial coverage in 2024](https://pop-stat.mashke.org/kosovo-ethnic-loc2024.htm). The atlas retains enumerated counts and excludes separate population estimates. The corresponding records have warnings. For example, a comparison of Čegrane’s [1991](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991-macedonia.htm) and [1994](https://pop-stat.mashke.org/macedonia-ethnic-loc1994.htm) populations would greatly overstate growth.
+
+**How the matches work.** Source sections identify the reporting country or historical territory. Name variants are checked against GeoNames, using administrative hierarchy, nearby reference towns and the spatial distribution of other matched entries in the same administrative block where available. Rows with ambiguous repeated matches in one table are excluded. Different territories can share the same modern name. A small number of coordinates coincide. Modern seats are locators, and historic municipal boundaries can differ substantially. Where a source splits the same urban settlement into explicitly named parts, the atlas can sum those rows and records the number of components. A city series can therefore refer to different extents, especially in Belgrade, Sarajevo and Skopje. Source clipping, renaming, suppressed cells and missing coordinates leave gaps. No group share was estimated from a neighbouring village.
+
+### Transylvania and the reference sheet
+
+The atlas takes its design cue from the institute’s [1992 sheet](https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/images/Cpage_ROM.jpg). The institute also published a [1495 reconstruction](https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/images/map_001_ROM.jpg), [1910 language map](https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/images/map_002_ROM.jpg), [1992 ethnic map](https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/images/map_003_ROM.jpg) and [historical commentary](https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/001_session_e.html). The new charts and symbols are calculated from the tables. The printable sheet uses Varga’s regional scope. The interactive map includes surrounding Romania where records exist.
+
+Varga’s letters **a** and **n** indicate mother tongue and nationality. The atlas retains both when published. It excludes county and commune subtotals from the village series, most former component settlements, uncertain parenthetical returns and rows that fail numerical checks. Detailed columns can be subsets of Other. The parser subtracts these from the parent category, leaves unpublished details in the balance and respects the author’s separate 1850 Székely and Saxon counts. Some small 2002 cells in the compilation are reconstructed by the author. A missing category can mean it was never separately published.
+
+The cross-check matched 4,640 Varga nationality returns to the [1992 local table](https://pop-stat.mashke.org/romania-ethnic-loc1992.htm). All paired population totals agreed. After combining the published subgroups for comparison, Romanian and Hungarian counts agreed. The German total differed in two places. The comparison is between two compilations of the same underlying census. It cannot establish the accuracy of the original enumeration.
+
+| Place | Population | German and Roma in Varga | German and Roma in the second table |
+|---|---:|---|---|
+| Diosig | 6,237 | 13 and 875 | 15 and 873 |
+| Mihai Bravu, Bihor | 1,160 | 2 and 0 | 0 and 2 |
+
+The atlas follows [Varga, Bihor County, page 74](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=74). In 22 additional matches the Hungarian historical name and the 1910 total agreed with GISta even when a modern name lookup failed. The source package lists those matches in `crosswalk.tsv`.
+
+### Other comparability limits
+
+- The compilation for Slovakia groups several categories in some years. Examples include Czechoslovak nationality between the wars and the combined Ruthenian and Ukrainian category in later years. Entries for city subdivisions and special adjustment rows are excluded.
+- For Transcarpathia, [Sebők’s notes](https://kisebbsegkutato.tk.elte.hu/uploads/files/olvasoszoba/sebok_karpatalja/Ismertetok%2C_magyarazatok%2C_forrasok(1).pdf#page=10) describe incomplete publication and estimated nationality counts. The 1989 and 2001 nationality reconstructions are omitted. The 2001 mother-tongue figures are retained.
+- Prekmurje’s 1900 local table includes Slovene speakers in Other. In 1921 and 1931 some Yugoslav categories combine languages. Modern Hungary allows overlapping affiliations. In those returns the disk shows the leading affiliation. Circle size and the percentages in the detail panel use the number of people. Percentages can sum to more than 100%. Gray bars in these years show the total population.
+- Romanian commune returns for 1930, 1956, 1966 and 1977 use a 1992 geography. A series can move between a settlement and a larger commune. In 1956 some communes and their localities coexist. Check the reporting unit above each name before comparing. Summing the map can count people twice.
+- Older censuses used different language, citizenship and nationality rules. Migration, coercion, war, genocide, changed frontiers and classification can all contribute to apparent changes. The map alone cannot identify the cause of a change or an individual’s identity.
+
+### Additional settlement and municipal data
+
+The latest import adds **72,561 observations** and **40,417 mapped identifiers**. The source package lists every input URL and digest. See `work/additional-tables.csv` for the 68 new table and measure combinations, their direct links, retained counts and import exclusions. Earlier local table imports are in `work/expanded-tables.csv`. Source links in the atlas open the appropriate report or workbook. Notes identify the page, worksheet row or HTML line.
+
+#### Romania, Hungary and the lower Danube
+
+- In Romania the importer checks the county and, for villages, the parent commune. It adds 435 settlement returns in 1992, including Bucharest, and links 3,094 municipal or commune records from the [2021 mother-tongue table](https://pop-stat.mashke.org/romania-lang-comm2021.htm). For [1992](https://pop-stat.mashke.org/romania-lang-comm1992.htm) and [2011](https://pop-stat.mashke.org/romania-lang-comm2011.htm) the extra language series is restricted to matched places with the same population. A commune can include several settlements. The 2021 national census [ethnocultural tables](https://www.recensamantromania.ro/rezultate-rpl-2021/rezultate-definitive-caracteristici-etno-culturale/) describe the measures and missing information. An unknown response stays separate.
+- For Hungary there are 3,079 additional paired municipal records in each of [2001](https://pop-stat.mashke.org/hungary-lang-loc2001mt.htm), [2011](https://pop-stat.mashke.org/hungary-lang-loc2011mt.htm) and [2022](https://pop-stat.mashke.org/hungary-lang-loc2022mt.htm). They use the full population as denominator. Multiple mother tongues are allowed. The subtotal for domestic minority languages is excluded from the group breakdown. The first two dates combine Romani and Boyash. Compare the [Hungarian Central Statistical Office census database](https://nepszamlalas2022.ksh.hu/en/). The [Slovak 2011 language table](https://pop-stat.mashke.org/slovakia-lang-loc2011.htm) supplies 111 additional matches. The [1953 Vojvodina table](https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-vojvodina.htm) adds 36 historical communes.
+- Moldova has 1,412 [2004 local returns](https://pop-stat.mashke.org/moldova-ethnic-loc2004.htm), plus 116 settlements from the [separate Transnistrian enumeration](https://pop-stat.mashke.org/pmr-ethnic-loc2004.htm). The [2014 nationality](https://pop-stat.mashke.org/moldova-ethnic-comm2014.htm) and [mother-tongue](https://pop-stat.mashke.org/moldova-lang-comm2014mt.htm) returns use larger reporting units. The [2024 nationality](https://pop-stat.mashke.org/moldova-ethnic-comm2024.htm) and [mother-tongue](https://pop-stat.mashke.org/moldova-lang-comm2024mt.htm) tables have 858 mapped places apiece. The source distinguishes Romanian and Moldovan answers. Coverage varies with the territory enumerated.
+
+#### Poland, Ukraine and Belarus
+
+- The [December 1919 count](https://pop-stat.mashke.org/polish-belarus-ethnic-comm1919.htm) contributes 107 matched eastern towns or communes. A further 1,445 come from ten sections of the [1921 Polish gazetteer transcription](https://pop-stat.mashke.org/poland-census-1921-ethnic/total.htm), including [Warsaw](https://pop-stat.mashke.org/poland-census-1921-ethnic/warszawskie.htm), [Lublin](https://pop-stat.mashke.org/poland-census-1921-ethnic/lubelskie.htm) and [Volhynia](https://pop-stat.mashke.org/poland-census-1921-ethnic/wolynskie.htm). The marker locates the town or an identifiable commune seat. The capital uses its total once. Nested totals, conflicting locations and unresolved names are omitted. The 1921 question is nationality. Polish, Ruthenian, Jewish and local identities are retained as named in the published tables. A historical commune’s population cannot be assigned to each village in it.
+- In the [2002 table](https://pop-stat.mashke.org/poland-ethnic-comm2002.htm) the headings disagree on column order. The atlas combines the disclosed Silesian and German cells, retaining only 758 matched rows with published group detail. For 2021 the official [Statistics Poland census release](https://stat.gov.pl/spisy-powszechne/nsp-2021/nsp-2021-wyniki-ostateczne/tablice-z-ostatecznymi-danymi-w-zakresie-przynaleznosci-narodowo-etnicznej-jezyka-uzywanego-w-domu-oraz-przynaleznosci-do-wyznania-religijnego%2C10%2C1.html) covers **all 2,477 municipalities**. Table 5 in both the [national and ethnic identity workbook](https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/6536/10/1/1/przynaleznosc_narodowo-etniczna_-_dane_nsp_2021_dla_kraju_i_jednostek_podzialu_terytorialnego_v2.xlsx) and the [language used at home workbook](https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/6536/10/1/1/jezyk_uzywany_w_domu_-_dane_nsp_2021_dla_kraju_i_jednostek_podzialu_terytorialnego.xlsx) gives a population total of **38,036,118** across those places. Declared groups with fewer than ten respondents are not individually published. The non-Polish subtotal overlaps specific answers and is excluded. More than one response was possible. The two questions must be considered separately. The geographic lookup uses the municipal code and name, including renamed places such as [Słupsk / Redzikowo](https://powiat.slupsk.pl/strona/zmiana-nazwy-gminy-slupsk).
+- [Datatowel’s Ukrainian census interface](https://datatowel.in.ua/langlomerator) supplies [geocoded 2001 settlement rows](https://datatowel.in.ua/wp-content/pages/metro-ranges/lsetls.js). Of 29,793 rows, 29,186 enter this layer. Twelve failed the value and location checks. A further 595 were reserved for existing local coverage or had duplicate or ambiguous matches. The file groups languages besides Ukrainian and Russian into one category. Any remaining difference from total population stays undetailed. The atlas prioritizes the more detailed Transcarpathia series. It links Lviv’s 2001 count to the earlier Galicia entry. Coordinates can be supplied by the table itself even where a modern gazetteer name is unresolved. Use Ukrainian or Latin names in search.
+- The [2009 Belarus table](https://pop-stat.mashke.org/belarus-ethnic-comm2009.htm) supplies 181 urban returns matched within their regions. The Russian-language source labels are preserved for some smaller groups. Rural council totals remain outside this layer.
+
+#### Austria in 2001
+
+Table 5 in the nine Statistics Austria volumes of *Volkszählung 2001, Hauptergebnisse I* reports language of everyday use. These figures cover all residents, including foreign citizens. A German and non-German pair is counted in the non-German column. Croatian and Burgenland Croatian remain separate, as do the Slovene and Windisch responses. This differs from the 1910 question and classification.
+
+- [Burgenland](https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Burgenland.pdf) has 171 municipal units and [Carinthia](https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Kaernten.pdf) has 132. The importer checks all group totals against each parent district. It uses the two statutory cities once per province and excludes overlapping administrative totals.
+- [Vienna](https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Wien.pdf) is shown with 23 city districts. The other six volumes have 79 political districts and statutory cities in total. See [Lower Austria](https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Niederoesterreich.pdf), [Upper Austria](https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Oberoesterreich.pdf), [Salzburg](https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Salzburg.pdf), [Styria](https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Steiermark.pdf), [Tyrol](https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Tirol.pdf) and [Vorarlberg](https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Vorarlberg.pdf). Dashed circles identify district-level tables. Former districts are located at their historical seats, including [Wien-Umgebung at Klosterneuburg](https://www.lrh-noe.at/images/pdf/2005/2005-8_-_bh_wu_auenstelle_schwechat.pdf#page=6).
+- All 405 entries reconcile with the nine province totals by category and cover 8,032,926 residents. Matched historical names in Burgenland, Carinthia and Graz allow a comparison by place. A modern municipality may extend beyond the earlier reporting unit.
+
+#### South Tyrol, Italy
+
+All **116 municipalities** have four returns. The percentages concern Italian, German and Ladin language group declarations. Eligibility differs from the resident population. These declarations describe affiliation. They do not measure everyday language use or the mother tongue of every resident. The 1910 Austrian census used a different question and sometimes combined categories.
+
+| Cycle | Valid declarations by group | Resident population for disk area |
+|---|---|---:|
+| 1991 | [ASTAT Statistical Yearbook 2004](https://assets-eu-01.kc-usercontent.com/b5376750-8076-01cf-17d2-d343e29778a7/f7150a31-56ce-4c62-8e82-f2b7def6f6b1/JB2004.pdf), table 3.19, PDF pp. 110–112 | 440,508, table 3.3, pp. 81–83 |
+| 2001 | [ISTAT / ASTAT bilingual census volume](https://www.istat.it/it/files/2013/01/Volume-Bolzano-bilingue-completo-per-on-line.pdf), table 2.2, PDF pp. 37–39 | 462,999, census sections |
+| 2011 | Same volume, checked against the later survey | 504,643, census sections |
+| 2024 | [ASTAT 2024 release](https://astat.provincia.bz.it/it/pubblicazioni/risultati-censimento-linguistico-2024), [table 2](https://assets-eu-01.kc-usercontent.com/b5376750-8076-01cf-17d2-d343e29778a7/775f53cb-b8b9-4c2b-b3f8-cd625a72b610/pressnote_1160211_mit56_2024.pdf), PDF pp. 7–8 | 537,533, 1 January 2024 |
+
+The two publications with 2001 data agree for every municipality, as do the two with 2011 data. The population calculation sums variable P1 from the Trentino–Alto Adige region in the [ISTAT 2001 and 2011 census sections](https://www.istat.it/notizia/basi-territoriali-e-variabili-censuarie/) by municipal code. The [2024 ISTAT population series](https://demo.istat.it/data/posas/POSAS_2024_it_021_Bolzano-Bozen.zip) uses the all-age row. The 2024 survey’s eligibility date was 30 September 2023. Only the percentages are used for slices and the percentage chart. The CSV group count is blank. The atlas does not multiply percentages by the full population to estimate group counts.
+
+#### Baltic states
+
+- Estonia has town and commune matches in [1922](https://pop-stat.mashke.org/estonia-ethnic-comm1922.htm) and [1934](https://pop-stat.mashke.org/estonia-ethnic-comm1934.htm). For [2000](https://pop-stat.mashke.org/estonia-ethnic-loc2000.htm), [2011](https://pop-stat.mashke.org/estonia-ethnic-loc2011.htm) and [2021](https://pop-stat.mashke.org/estonia-ethnic-loc2021.htm), the source distinguishes Estonian from all other residents together for most villages. A companion table replaces the two categories with [more detailed affiliations](https://pop-stat.mashke.org/estonia-ethnic-comm2021.htm) in towns where the name and population agree. The map also retains available [town language returns](https://pop-stat.mashke.org/estonia-lang-comm2021.htm). See [Statistics Estonia’s confidentiality methods](https://rahvaloendus.ee/en/census-2021/methodology-and-quality/ensuring-the-confidentiality-of-statistical-outputs). Small adjusted counts can fail to sum exactly. Only balanced records enter the exclusive-count layer.
+- Latvia has parish and town returns from [1925](https://pop-stat.mashke.org/latvia-ethnic-comm1925.htm), [1930](https://pop-stat.mashke.org/latvia-ethnic-comm1930.htm), [1935](https://pop-stat.mashke.org/latvia-ethnic-comm1935.htm), [1989](https://pop-stat.mashke.org/latvia-ethnic-comm1989.htm), [2000](https://pop-stat.mashke.org/latvia-ethnic-comm2000.htm), [2011](https://pop-stat.mashke.org/latvia-ethnic-comm2011.htm) and [2021](https://pop-stat.mashke.org/latvia-ethnic-comm2021.htm). The 1989 source gives rounded shares and total population. Group counts stay blank. The [2011 language table](https://pop-stat.mashke.org/latvia-lang-comm2011.htm) reports the language most often spoken at home. Its HTML title gives an inconsistent date. The totals agree with [Latvia’s official 2011 census, PDF p. 110](https://stat.gov.lv/system/files/publication/2017-08/Nr%2012%20Latvijas%202011.gada%20Tautas%20skaitisanas%20rezultati_Results%20of%20the%202011%20Population%20and%20housing%20census%20in%20Latvia%20%2815_00%29_LV_EN.pdf#page=110), including 1,164,894 Latvian and 698,757 Russian.
+- The [2021 Lithuanian eldership table](https://pop-stat.mashke.org/lithuania-ethnic-comm2021.htm) contributes 525 locations. Its two categories come from a [sample survey](https://osp.stat.gov.lt/2021-gyventoju-ir-bustu-surasymo-rezultatai/tautybe-gimtoji-kalba-ir-tikyba) and are subject to confidentiality adjustments. The map identifies them as estimates.
+
+#### Boundaries of this research
+
+Coverage remains partial. In particular, gaps remain in the Austrian half of the monarchy, historic Poland, Ottoman and post-Ottoman Balkan territories and Italy beyond South Tyrol. Many other European areas currently have only the regional estimates. Administrative membership, religion, surnames, citizenship or modern linguistic geography are not used to fill missing historical ethnicity counts. A neighboring record within a window can reflect a different year and census question. Always compare the year, source, denominator and unit before drawing a conclusion.
+
+## Coverage by date
+
+The census layer has **463,532 observations**, **375,279 place-year pairs** and **110,725 place or reporting-unit identifiers**. Of these, 57,533 have at least two years. Different questions in the same year yield more than one observation. Some regions have records at multiple geographic levels, so summing the map can count people more than once.
+
+Counts below apply to the default local layer and automatic measure before hiding overlapping symbols. The single-year view can recover a return superseded by a later one in the same window.
+
+### Standard 5-year windows
+
+| Window | Actual census years | Mapped units |
+|---|---|---:|
+| 1850–1855 | 1850 | 2,581 |
+| 1880–1885 | 1880 | 12,388 |
+| 1890–1895 | 1890 | 12,459 |
+| 1900–1905 | 1900 | 13,985 |
+| 1905–1910 | 1907 | 68 |
+| 1910–1915 | 1910 | 27,679 |
+| 1915–1920 | 1919 | 107 |
+| 1920–1925 | 1920, 1921, 1922 | 13,162 |
+| 1925–1930 | 1925, 1926, 1928 | 359 |
+| 1930–1935 | 1930, 1931, 1934 | 10,527 |
+| 1935–1940 | 1935 | 372 |
+| 1940–1945 | 1941 | 5,463 |
+| 1945–1950 | 1948, 1949 | 6,397 |
+| 1950–1955 | 1953 | 3,299 |
+| 1955–1960 | 1956 | 2,795 |
+| 1960–1965 | 1960, 1961 | 21,466 |
+| 1965–1970 | 1966 | 6,963 |
+| 1970–1975 | 1970, 1971 | 24,327 |
+| 1975–1980 | 1977 | 6,975 |
+| 1980–1985 | 1980, 1981 | 22,794 |
+| 1985–1990 | 1989 | 500 |
+| 1990–1995 | 1990, 1991, 1992, 1994 | 31,040 |
+| 2000–2005 | 2000, 2001, 2002, 2003, 2004 | 68,573 |
+| 2005–2010 | 2009 | 181 |
+| 2010–2015 | 2011, 2013, 2014 | 48,029 |
+| 2020–2025 | 2021, 2022, 2023, 2024 | 31,253 |
+
+### Standard 10-year windows
+
+| Window | Actual census years | Mapped units |
+|---|---|---:|
+| 1850–1860 | 1850 | 2,581 |
+| 1880–1890 | 1880 | 12,388 |
+| 1890–1900 | 1890 | 12,459 |
+| 1900–1910 | 1900, 1907 | 14,053 |
+| 1910–1920 | 1910, 1919 | 27,786 |
+| 1920–1930 | 1920, 1921, 1922, 1925, 1926, 1928 | 13,502 |
+| 1930–1940 | 1930, 1931, 1934, 1935 | 10,533 |
+| 1940–1950 | 1941, 1948, 1949 | 11,590 |
+| 1950–1960 | 1953, 1956 | 6,094 |
+| 1960–1970 | 1960, 1961, 1966 | 28,429 |
+| 1970–1980 | 1970, 1971, 1977 | 31,302 |
+| 1980–1990 | 1980, 1981, 1989 | 23,294 |
+| 1990–2000 | 1990, 1991, 1992, 1994 | 31,040 |
+| 2000–2010 | 2000, 2001, 2002, 2003, 2004, 2009 | 68,754 |
+| 2010–2020 | 2011, 2013, 2014 | 48,029 |
+| 2020–2030 | 2021, 2022, 2023, 2024 | 31,253 |
+
+### Individual censuses on file
+
+The inventory includes all 370 original Austrian political districts in 1910, including 229 that the default local view replaces. The language column includes reported mother tongues, home languages, Greek returns and the South Tyrol declaration series. Multiple affiliations are recorded in Hungary and Poland. Geographic coverage varies within each year.
+
+| Year | Places or units | Nationality or ethnicity | Mother tongue or language | Daily language | Multiple affiliations |
+|---:|---:|---:|---:|---:|---:|
+| 1850 | 2,581 | 2,581 | 0 | 0 | 0 |
+| 1880 | 12,388 | 0 | 12,388 | 0 | 0 |
+| 1890 | 12,459 | 0 | 12,459 | 0 | 0 |
+| 1900 | 13,985 | 0 | 8,314 | 5,671 | 0 |
+| 1907 | 68 | 0 | 68 | 0 | 0 |
+| 1910 | 27,908 | 0 | 13,097 | 14,811 | 0 |
+| 1919 | 107 | 107 | 0 | 0 | 0 |
+| 1920 | 3,953 | 3,913 | 40 | 0 | 0 |
+| 1921 | 9,039 | 5,281 | 3,758 | 0 | 0 |
+| 1922 | 170 | 170 | 0 | 0 | 0 |
+| 1925 | 295 | 295 | 0 | 0 | 0 |
+| 1926 | 15 | 15 | 0 | 0 | 0 |
+| 1928 | 49 | 0 | 49 | 0 | 0 |
+| 1930 | 9,910 | 9,886 | 4,037 | 0 | 0 |
+| 1931 | 440 | 0 | 440 | 0 | 0 |
+| 1934 | 177 | 177 | 0 | 0 | 0 |
+| 1935 | 372 | 372 | 0 | 0 | 0 |
+| 1941 | 5,463 | 5,439 | 3,148 | 0 | 0 |
+| 1948 | 6,373 | 6,325 | 48 | 0 | 0 |
+| 1949 | 24 | 0 | 24 | 0 | 0 |
+| 1953 | 3,299 | 3,299 | 0 | 0 | 0 |
+| 1956 | 2,795 | 2,795 | 83 | 0 | 0 |
+| 1960 | 1 | 0 | 1 | 0 | 0 |
+| 1961 | 21,465 | 21,465 | 0 | 0 | 0 |
+| 1966 | 6,963 | 6,963 | 5,252 | 0 | 0 |
+| 1970 | 2,973 | 2,972 | 1 | 0 | 0 |
+| 1971 | 21,354 | 21,354 | 0 | 0 | 0 |
+| 1977 | 6,975 | 6,975 | 0 | 0 | 0 |
+| 1980 | 2,631 | 2,630 | 1 | 0 | 0 |
+| 1981 | 20,163 | 20,163 | 0 | 0 | 0 |
+| 1989 | 500 | 500 | 0 | 0 | 0 |
+| 1990 | 1 | 0 | 1 | 0 | 0 |
+| 1991 | 17,987 | 17,660 | 9,883 | 0 | 0 |
+| 1992 | 12,947 | 12,947 | 253 | 0 | 0 |
+| 1994 | 1,413 | 1,413 | 0 | 0 | 0 |
+| 2000 | 4,363 | 4,363 | 56 | 0 | 0 |
+| 2001 | 42,552 | 9,341 | 35,620 | 405 | 3,079 |
+| 2002 | 19,382 | 19,342 | 18,571 | 0 | 0 |
+| 2003 | 748 | 748 | 0 | 0 | 0 |
+| 2004 | 1,528 | 1,528 | 0 | 0 | 0 |
+| 2009 | 181 | 181 | 0 | 0 | 0 |
+| 2011 | 44,108 | 40,841 | 16,384 | 0 | 3,079 |
+| 2013 | 3,084 | 3,048 | 1,845 | 0 | 0 |
+| 2014 | 837 | 835 | 837 | 0 | 0 |
+| 2021 | 22,017 | 19,504 | 14,586 | 0 | 2,477 |
+| 2022 | 6,759 | 3,680 | 6,732 | 0 | 3,079 |
+| 2023 | 581 | 540 | 553 | 0 | 0 |
+| 2024 | 1,896 | 1,780 | 974 | 0 | 0 |
+
+## Cartography and sources for reuse
+
+- [HistoGIS, Austrian Academy of Sciences](https://github.com/acdh-oeaw/histogis-data/tree/60c7453a5ebbf276fe7af3f975f6db2b519c1f08) supplies dated boundaries for 1850 and 1880. The atlas uses the state series for Europe, the German states and the German Empire, including Antonia Dückelmann and Peter Paul Marckhgott-Sanabria’s [Europe State Borders 1880](https://histogis.acdh.oeaw.ac.at/shapes/source/detail/153). The source classification of political units is retained. The atlas selects polygons valid on 31 December, intersects the edges of neighboring units, simplifies the shared land borders and projects their coordinates. Adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- [CShapes 2.0](https://icr.ethz.ch/data/cshapes/) supplies year-end international outlines for 1886–2019. The atlas uses the Gleditsch and Ward dates and extracts simplified shared land borders. From 2020 onward the atlas shows only the modern reference. Schvitz, Rüegger, Girardin, Cederman, Weidmann and Gleditsch (2022). The adapted boundaries retain [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+- [GISta Hungarorum](https://www.gistory.hu/g/en/gistory/otka) provides the early settlement and district geography under CC BY-NC. The source reports positional differences of roughly 0.5–1 km. [GeoNames](https://www.geonames.org/about.html) provides place names and point coordinates under CC BY 4.0. Matching uses the name, county, parent municipality, historical identifiers, proximity or corroborating population. Automated matches and present-day coordinates require local checking. Some gazetteer entries share coordinates.
+- The U.S. Department of State supplies [Large Scale International Boundaries (LSIB) 11.4](https://catalog.data.gov/dataset/large-scale-international-boundaries) in the [World Polygons 11.4 download](https://data.geodata.state.gov/) of 24 February 2025. The atlas uses the full land lines inside its frame, projected and rounded to 0.00001 projected degrees. The 1,735,242 stored land-border points include 54,506 on Hungary’s perimeter, counting shared line endpoints. The earlier simplified Natural Earth outline of Hungary had 522 points. Greater point density lets the map show more bends. Positional accuracy varies by source region. Line weights and disputed alignments follow the source’s conventions.
+- The renderer skips offscreen sections and reduces visible land lines to within 0.36 physical pixels at overview scales. At 1,800 screen pixels per projected degree and above it draws every stored point. The matching [World Polygons shoreline](https://data.geodata.state.gov/waf/iso/worldpolygons.xml) derives from [USGS Global Islands](https://doi.org/10.5066/P91ZCSGM). The offline map simplifies the shoreline, retaining finer detail around the Balkans and omitting very small islands.
+- [Natural Earth](https://www.naturalearthdata.com/) provides 1:10 million rivers, lakes, modern internal divisions and city context. Relief is derived from [NOAA ETOPO1](https://doi.org/10.7289/V5C8276M) by Amante and Eakins (2009). The projection is spherical Mercator. At close zoom the coarser rivers and historical boundaries can diverge from the detailed modern outlines.
+- [HEG package snapshot](https://github.com/carl-mc/hegdata/tree/1a692c71a86f679f7985705cf61f77bd1c482b4e) accompanies Müller-Crepon, Schvitz and Cederman, *“Right-Peopling” the State*. This atlas uses the baseline period rasters, rounded to 0.1 percentage point. Combined weights can differ slightly from 100%. There are 8,379 overlapping cell-year assignments along the country rasters. The later nonempty assignment in the merged series wins. The source package identifies GPL-3. See also the [separate ETH HEG collection](https://icr.ethz.ch/data/heg/).
+- For current definitions, consult the official census documentation for [Romania](https://www.recensamantromania.ro/rezultate-rpl-2021/rezultate-definitive-caracteristici-etno-culturale-demografice/), [Hungary](https://nepszamlalas2022.ksh.hu/media/HCSO_census_2022_english.pdf), [Slovakia](https://www.scitanie.sk/storage/app/media/dokumenty/SODB_Narodna_analyticka_sprava.pdf), [Czechia](https://csu.gov.cz/explanatory-notes-the-census-2021-results) and [Serbia](https://popis2022.stat.gov.rs/en-US/5-vestisaopstenja/news-events/20230428-konacnirezpopisa).
+
+Keep the source credits with exports. Some sources restrict reuse to noncommercial work. The research package records original file links and checksums, and includes the font licenses. Check the relevant compilation terms before public redistribution or commercial use.

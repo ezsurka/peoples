@@ -1,0 +1,50 @@
+"""Walk all four timelines via the real range input in an offline Chromium tab."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import sys
+with sync_playwright() as pw:
+    b=pw.chromium.launch()
+    p=b.new_page(viewport={'width':1280,'height':800})
+    errors=[]
+    p.on('pageerror',lambda err:errors.append(str(err)))
+    p.context.set_offline(True)
+    p.goto(Path(sys.argv[1] if len(sys.argv)>1 else '../index.html').resolve().as_uri())
+    p.wait_for_selector('#loading',state='hidden')
+    for mode in ('windows','decades','exact','estimates'):
+        if mode=='decades':
+            p.click('#period');p.click('#ten');p.click('#period')
+        if mode=='exact':
+            p.click('#period');p.click('#single');p.click('#period')
+        if mode=='estimates':p.click('#est')
+        ticks=p.evaluate("mode==='c'?steps.map(t=>grouped?rangeLabel(t):String(t)):Array.from({length:135},(_,i)=>String(1886+i))")
+        assert len(ticks)=={'windows':26,'decades':16,'exact':48,'estimates':135}[mode]
+        p.press('#year','Home')
+        for j,t in enumerate(ticks):
+            if j:p.press('#year','ArrowRight')
+            assert p.inner_text('#yearLabel')==t,(t,p.inner_text('#yearLabel'))
+            assert p.evaluate("mode==='c'?all.length>0:cellIndex.some(v=>v>0)")
+            assert p.evaluate("""()=>{
+                const y=mode==='c'?shownYears().at(-1):year,old=y<=2019;
+                return borderYear===y&&borderMode===(old?'both':'modern')&&
+                    $('carto').querySelector('.modernLine')?.textContent==='Modern'&&
+                    (old?$('carto').querySelector('.oakLine')?.textContent===String(y):!$('carto').querySelector('.oakLine'))
+            }"""),t
+            if mode=='estimates':
+                assert p.evaluate("""()=>{const v=cellHistory(pin[0],pin[1]).find(x=>x[0]<=year&&x[1]>=year);
+                    return v&&JSON.stringify(v[2])===JSON.stringify(gridInfo(pin[0],pin[1]))}""")
+            else:
+                assert p.evaluate("""width=>{let expected=new Map(),skip=new Set(db.detailDistricts);
+                    const start=Math.floor(year/width)*width;
+                    if(grouped!==(width!==1)||grouped&&firstYear(year)!==start)return false;
+                    for(let y=start;y<start+width;y++)for(let q of byYear[y]||[]){
+                        if(skip.has(q[6])&&y===1910)continue;
+                        expected.set(q[6],q[5].find(r=>r[0]===y));
+                    }
+                    if(expected.size!==all.length||new Set(all.map(a=>a.p[6])).size!==all.length)return false;
+                    return all.every(a=>a.r===expected.get(a.p[6])&&!!question(a.r)&&!!noteBySrc(a.r[2])&&
+                        source(a.r)[1].startsWith('https://')&&!source(a.r)[0].includes('undefined'))
+                }""",{'windows':5,'decades':10,'exact':1}[mode]),t
+        print('Checked',len(ticks),mode,flush=True)
+    assert not errors,errors
+    b.close()
+

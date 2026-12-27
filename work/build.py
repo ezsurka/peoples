@@ -1,0 +1,49 @@
+"""Rebuild the standalone HTML from the atlas sources and compact data."""
+import sys,base64,gzip,struct,json,hashlib,shutil
+from pathlib import Path
+src=Path('site');built=Path('built')
+code='\n'.join((src/f).read_text() for f in ('atlas.js','modern.js','map.js','panel.js','extras.js','sheet.js','start.js'))
+html=(src/'template.html').read_text()
+fonts=''
+for family in ('sans-3','serif-4'):
+ for typ in ('latin','latin-ext'):
+  file=next(Path('fonts/package/files').glob('*'+family+'-'+typ+'-wght-normal.woff2'))
+  label='Source Sans' if family=='sans-3' else 'Source Serif'
+  ranges='U+0100-024F,U+0300-036F,U+1E00-1EFF,U+20A0-20AB,U+2C60-2C7F,U+A720-A7FF' if typ=='latin-ext' else 'U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212'
+  fonts+='@font-face{font-family:"'+label+'";src:url(data:font/woff2;base64,'+base64.b64encode(file.read_bytes()).decode()+') format("woff2");font-weight:200 900;font-display:swap;unicode-range:'+ranges+'}\n'
+css=(src/'atlas.css').read_text().replace('/*FONTS*/',fonts)
+data={f.stem:json.loads(f.read_text()) for f in sorted(built.glob('*.json')) if f.stem!='land'}
+data['licenses']='\n'.join(f.read_text() for f in sorted(Path('fonts').glob('*.LICENSE')))
+string=json.dumps(data,ensure_ascii=False,separators=(',',':')).encode('utf-8')
+binary=(built/'heg.bin').read_bytes()
+modern=(built/'modern.bin').read_bytes()
+payload=struct.pack('<III',len(string),len(binary),len(modern))+string+binary+modern+(built/'relief.webp').read_bytes()
+compressed=gzip.compress(payload,compresslevel=7,mtime=0)
+if '--web' in sys.argv:
+ # Only this directory goes to the public host. Fingerprinted parts can be
+ # cached across visits and retried individually on slow mobile connections.
+ root=Path(sys.argv[2]) if len(sys.argv)>2 else Path('../public')
+ (root/'assets').mkdir(parents=True,exist_ok=True)
+ files=[]
+ size=768*1024
+ for j in range(0,len(compressed),size):
+  chunk=compressed[j:j+size]
+  file='assets/'+hashlib.sha256(chunk).hexdigest()[:24]+'.bin'
+  (root/file).write_bytes(chunk)
+  files.append(file)
+ html=html.replace('"bundle"',f'''"bundle" data-bytes="{len(compressed)}" data-manifest='{json.dumps(files,separators=(',',':'))}' ''')
+ logo=html.split('<div class="brand">')[1].split('</svg>')[0].strip().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#174e50" stroke-width="1.3" ')+'</svg>'
+ (root/'favicon.svg').write_text(logo)
+ html=html.replace('</head>','<link rel="icon" type="image/svg+xml" href="/favicon.svg"></head>')
+ for origin,dest in [('../Research-notes.md','research-notes.md'),('licenses/hegdata-GPL-3.txt','hegdata-GPL-3.txt'),('licenses/hegdata-readme.md','hegdata-readme.md'),('heg.py','heg-conversion.py.txt')]:
+  shutil.copyfile(origin,root/dest)
+ code=code.replace('<h3>Reuse</h3>', '<p><a href="/research-notes.md" target="_blank" rel="noopener">Research notes and coverage</a></p><h3>Reuse</h3><p>HEG adaptation · <a href="/hegdata-GPL-3.txt">License</a> · <a href="/hegdata-readme.md">Documentation</a> · <a href="/heg-conversion.py.txt" download>Conversion code</a></p>')
+ packed=''
+ f=root/'index.html'
+ print(len(files),'compressed assets,',len(compressed),'bytes')
+else:
+ packed=base64.b64encode(compressed).decode()
+ f=Path(sys.argv[1]) if len(sys.argv)>1 else Path('../index.html')
+out=html.replace('/*DATA*/',packed).replace('/*STYLE*/',css).replace('/*CODE*/',code)
+f.write_text(out)
+print(f.stat().st_size,'bytes')

@@ -1,0 +1,179 @@
+"""Verify the processed atlas with Python 3.10+ and the standard library only."""
+import csv, json, statistics, re, sys, struct
+from collections import Counter, defaultdict
+from pathlib import Path
+root=Path('built')
+def read(n):return json.loads((root/(n+'.json')).read_text())
+ps=read('census');ext=read('ext')
+pp=read('poplinks');tk=read('tklinks')
+regions=read('regions')
+categories=set(re.findall(r"(\w+):'",Path('site/atlas.js').read_text().split('const labels={')[1].split('};')[0]))
+categories.update(read('extraLabels'))
+types=Counter();sites=defaultdict(set);years=defaultdict(set);totals={}
+by_source=Counter()
+lookup={}
+dates=Counter()
+def split(arr):
+    assert len(arr)%2==0 and set(arr[::2])<=categories,set(arr[::2])-categories
+    assert len(set(arr[::2]))==len(arr)//2 and all(type(n)==int and n>0 for n in arr[1::2])
+    return dict(zip(arr[::2],arr[1::2]))
+for p in ps:
+    name,alias,reg,x,y,rows,i,g=p
+    assert i not in lookup and name and rows and -28<=x<=69 and 29<=y<=76,i
+    lookup[i]=p
+    assert rows==sorted(rows,key=lambda a:(a[0],a[1]=='L'))
+    seen=set()
+    for r in rows:
+        t,m,s,n,values=r[:5]
+        assert (t,m) not in seen and m in ('L','N','X','U')
+        assert len(values)>0 and n>0
+        counts=split(values)
+        kind=ext[s][4] if s in ext else None
+        if kind in ('shares','rounded'):
+            assert values[1]==max(counts.values())<=10000
+            assert abs(sum(counts.values())-10000)<=(1 if kind=='shares' else 40)
+        else:
+            assert values[1]==max(counts.values())<=n
+            assert sum(counts.values())==n or m=='X' or kind=='manylang'
+        assert totals.setdefault((i,t),n)==n
+        assert s in ext or s in tk or s in pp or s.startswith('v') and len(s)==3 or s in ('h80','h90','h10','hr','at','bg','bk')
+        if s in ext or s in tk or s.startswith('v') or s in ('bk','bg'):assert r[5]>0
+        by_source[s]+=1
+        sites[t].add(i);years[i].add(t);types[m]+=1;dates[t,m]+=1;seen.add((t,m))
+for name,file,note,series in regions:
+    for t,kind,n,arr in series:assert sum(split(arr).values())==n
+def check(i,t,m,n,**kw):
+    r=next(r for r in lookup[i][5] if r[0]==t and r[1]==m)
+    assert r[3]==n and split(r[4]).items()>=kw.items(),(i,r)
+check('M5700001',1910,'L',60808,hu=50704,ro=7562)
+check('M5700001',1992,'N',328602,ro=248572,hu=74871)
+check('M5700001',1992,'L',328602,ro=251697,hu=74591)
+check('M2700001',1949,'L',1057912,hu=1046927)
+check('M1900001',1930,'N',123844,hu=18890)
+check('M3407000',2001,'L',115568,hu=8123)
+check('M2300002',1921,'L',90961,hu=26749)
+check('A101023',1910,'U',1834436)
+check('BA3204520',1961,'N',5105,sr=2201,hr=979,mu=1103)
+check('BA3204520',1971,'N',5456,sr=2063,hr=813,mu=2147)
+check('BA3204520',1981,'N',6834,sr=1989,hr=663,mu=2250)
+check('BA3204519',1961,'N',1372,sr=40,mu=1299)
+check('BA3204519',1971,'N',1936,sr=26,mu=1897)
+check('BA3204519',1981,'N',2267,sr=21,mu=2142)
+check('CZ3067696',1910,'U',223741,de=18753,csm=202067,foreign=2570)
+check('GALG702550',1900,'U',159877,pl=120634,rt=15159)
+check('UA710719',1900,'U',67622,de=34441,pl=8601,hu=37,ot=258)
+check('RS792680',1961,'N',585234,sr=486280)
+check('BA3191281',1991,'N',416497,mu=208827)
+check('SI3196359',1910,'U',46630,sl=37818)
+check('BG727011',2011,'N',1202761,bg=1056738)
+check('GR734077',1928,'L',244680,gr=173572)
+check('XK786714',2024,'N',143469,al=140145)
+check('MK785842',2021,'N',422540,mk=263711)
+check('PL7531926',1921,'N',936713,pl=677690,jw=252301)
+check('PL7531926',2021,'X',1860281,pl=1837570,ua=8496)
+check('PL7531926',2021,'L',1860281,pl=1848653,en=80043)
+check('IT3181913',1991,'L',98158,it=7259,de=2662,lad=79)
+check('IT3181913',2001,'L',94989,it=7300,de=2629,lad=71)
+check('IT3181913',2011,'L',102575,it=7380,de=2552,lad=68)
+check('IT3181913',2024,'L',106357,it=7471,de=2474,lad=55)
+check('UA703448',2001,'L',2566953,ua=1851994,ru=648653)
+check('GALG702550',2001,'L',725202,ua=641688,ru=72125)
+check('RO683506',1992,'L',2067545,ro=2045529)
+check('RO683506',2021,'L',1716961,ro=1259131)
+check('LV456172',1989,'N',910455,lv=3650,ru=4730)
+check('LV456172',2011,'L',658640,lv=254188,ru=326478)
+check('EE588409',1922,'N',122419,et=102568,ru=7513)
+check('EE588409',2021,'N',437817,et=233520,ru=149883)
+check('BY625144',2009,'N',1836808,by=1455825,ru=184070)
+check('M0708000',2001,'U',11334,de=9960,bhr=317,hu=373)
+check('AT2774326',2001,'U',90141,de=80610,sl=1722)
+for i,(units,n) in enumerate([(171,277569),(132,559404),(25,1545804),(18,1376797),(6,515327),(17,1183303),(9,673504),(4,351095),(23,1550123)],1):
+    a='wAT01'+str(i)
+    assert by_source[a]==units and sum(r[3] for p in ps for r in p[5] if r[2]==a)==n
+assert by_source['wPL21X']==by_source['wPL21L']==2477
+assert by_source['wIT1991']==by_source['wIT2001']==by_source['wIT2011']==by_source['wIT2024']==116
+for t,n in [(1991,440508),(2001,462999),(2011,504643),(2024,537533)]:
+    assert sum(r[3] for p in ps for r in p[5] if r[2]=='wIT'+str(t))==n
+for s in ('wPL21X','wPL21L'):
+    assert sum(r[3] for p in ps for r in p[5] if r[2]==s)==38036118
+assert all(by_source[c] and read('tableTitles')[c] for c in ext if c.startswith('w'))
+assert all(url.startswith('https://') and area and unit and by_source[k] for k,(_,area,unit,url,*rest) in ext.items())
+assert all(lookup[i][5][0][2]=='at'for i in read('detailDistricts'))
+print('New tables',len(set(item[3] for item in ext.values())), 'new observations',sum(by_source[k] for k in ext))
+for width in [5,10]:
+    print('Window counts',width,[(t,len(set().union(*(sites.get(y,set()) for y in range(t,t+width))))-(len(read('detailDistricts')) if t==1910 else 0)) for t in sorted(set(y//width*width for y in sites))])
+keys,mixes=read('heg')
+assert not mixes[0] and all(998<=sum(v[1::2])<=1003 and max(v[::2])<len(keys) for v in mixes[1:])
+grid=memoryview((root/'heg.bin').read_bytes()).cast('I')
+assert sys.byteorder=='little'
+state=[0]*(1121*564);j=0;cells=[]
+for t in range(1886,2021):
+    length=int(grid[j]);j+=1;pos=0
+    for _ in range(length):
+        pos+=grid[j];v=grid[j+1]
+        assert pos<len(state) and v<len(mixes)
+        state[pos]=v;j+=2
+    cells.append(len(state)-state.count(0))
+    if t in (1910,1992):
+        v=mixes[state[int((76.9999332-46.77)/.0833333)*1121+int((23.6+24.5000622)/.0833333)]]
+        assert dict(zip(v[::2],v[1::2]))[keys.index('romanian [org]')]==(628 if t==1910 else 950)
+assert j==len(grid)
+def inspect_modern():
+    info=read('modernInfo')
+    data=(root/'modern.bin').read_bytes()
+    assert data[:4]==b'LSIB' and info['precision']==100000
+    left=set(dict(info['labels']))
+    vertices=Counter()
+    pos=4
+    while pos<len(data):
+        left.discard(pos)
+        rank,n=struct.unpack_from('<BI',data,pos)
+        pos+=5
+        assert 0<=rank<=3 and n>=2
+        vertices[rank]+=n
+        for _ in range(2*n):
+            while data[pos]&128:pos+=1
+            pos+=1
+    assert pos==len(data) and not left
+    assert vertices=={0:940292,1:1725111,2:9130,3:1001},vertices
+    assert info['counts']['HU']==54506
+    print('Modern land-border vertices',sum(vertices.values())-vertices[0],'shoreline',vertices[0],'Hungary',info['counts']['HU'])
+inspect_modern()
+edges=read('borders')
+dated=set()
+for lo,hi,arr,*excluded in edges:
+    assert lo<=hi and len(arr)>=4 and len(arr)%2==0
+    dated.update(range(lo,hi+1))
+    if excluded:
+        assert len(excluded)==1 and excluded[0]==sorted(set(excluded[0]))
+        assert all(0<=idx<len(arr)//2-1 for idx in excluded[0])
+assert dated=={1850,1880,*range(1886,2020)}
+unit_ids=set()
+def inspect_polygon(id,rings):
+    assert rings
+    for r in rings:
+        assert len(r)>=8 and len(r)%2==0 and r[:2]==r[-2:]
+    unit_ids.add('A'+id if id.isdigit() and len(id)==6 else id)
+for id,poly in read('detail'):inspect_polygon(id,poly)
+for id,areas in read('prov'):
+    for poly in areas:inspect_polygon(id,poly)
+fills=Counter()
+for p in ps:
+    for t,m,s,*rest in p[5]:
+        if s in {'h80','h90','h10','hr','at'}:
+            assert p[6] in unit_ids,p[6]
+            fills[t]+=1
+assert fills=={1880:12388,1890:12459,1910:13467},fills
+print('Historical border snapshots',len(dated),'area matches including district alternatives',dict(sorted(fills.items())))
+print('Mapped IDs',len(ps),'multi-year',sum(len(v)>1 for v in years.values()),'unique coordinates',len(set((p[3],p[4]) for p in ps)))
+print('Observations',sum(types.values()),'measures',types,'dates',len(sites))
+print('Site years',sum(map(len,sites.values())))
+print('Regional series',len(regions),'rows',sum(len(s[-1]) for s in regions))
+print('Grids',len(cells),'min/max cells',min(cells),max(cells),'classes',len(keys),'mixes',len(mixes)-1)
+print('Sources',dict(sorted(by_source.items())))
+print('Varga places',len({p[6] for p in ps for r in p[5] if r[2].startswith('v')}))
+print('Varga 1992 N',sum(r[0]==1992 and r[1]=='N' and r[2].startswith('v') for p in ps for r in p[5]))
+for t in sorted(sites):
+    print('|',t,'|',format(len(sites[t]),','),'|',' | '.join(format(dates[t,m],',') for m in 'NLUX'),'|')
+print('All checks passed')
+

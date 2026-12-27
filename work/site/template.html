@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5,viewport-fit=cover">
+<meta name="theme-color" content="#fcfaf5">
+<meta name="description" content="Explore census records for towns and villages across Europe, compare ethnic and language groups over time and trace each return to its source.">
+<title>Peoples of Europe · Historical census atlas</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 42 42" class="mark" aria-hidden="true">
+     <circle cx="21" cy="21" r="16.5"/><circle cx="21" cy="21" r="13.8" stroke-dasharray="1 2.45"/>
+     <path d="M21 0v7m0 28v7M0 21h7m28 0h7M9 9l24 24M9 33 33 9" stroke-width=".9"/>
+     <path fill="#174e50" stroke="none" d="M21 21 5 21l13-3L21 5l3 13 13 3-13 3-3 13-3-13z"/>
+     <path fill="#fffdf8" stroke="none" d="m21 21 3-3-3-13v16l-3 3 3 13z"/>
+     <path fill="#b55031" stroke="#fffdf8" stroke-width=".9" d="m21 21 6 .2 8-14-14 8z"/><circle cx="21" cy="21" r="2.6" fill="#fffcf6"/>
+    </svg>
+    <h1>Peoples of Europe</h1>
+  </div>
+  <div id="searchBox" role="search">
+    <i data-i="search"></i><input id="query" type="search" placeholder="Search a town or village" autocomplete="off" aria-label="Search current or historical place names" role="combobox" aria-controls="results" aria-expanded="false" aria-autocomplete="list"><kbd>/</kbd>
+    <div id="results" class="float" role="listbox" hidden></div>
+  </div>
+  <nav>
+   <button id="archive" title="Regional history" aria-label="Regional history"><i data-i="history"></i><span>Regional history</span></button>
+   <button id="sources" aria-label="Sources and methods" title="Sources and methods"><i data-i="book"></i><span>Sources</span></button>
+   <button id="download" aria-label="Export" title="Export map or data"><i data-i="download"></i><span>Export</span><i data-i="arrow"></i></button>
+  </nav>
+</header>
+<main>
+ <section class="atlas" aria-label="Interactive map">
+  <div id="map">
+    <canvas id="ground" aria-hidden="true"></canvas>
+    <canvas id="symbols" tabindex="0" aria-label="Pan with arrow keys. Use plus and minus to zoom. Select a symbol for its history, or use the place search." role="img"></canvas>
+    <div class="maptools">
+     <div id="mode" class="float">
+      <button id="cens" aria-pressed="true"><i data-i="table"></i>Censuses</button>
+      <button id="est" aria-pressed="false"><i data-i="grid"></i>Regional estimates</button>
+     </div>
+     <div id="display" class="float" role="group" aria-label="Census display">
+      <button id="pies" data-view="pie" aria-label="Pie charts" title="Pie charts by population" aria-pressed="true"><i data-i="pie"></i><span>Pie charts</span><b>Pies</b></button>
+      <button id="areas" data-view="area" aria-label="Blended areas" title="Fill matched 1910 areas. Show pie charts elsewhere." aria-pressed="false"><i data-i="area"></i><span>Blended areas</span><b>Areas</b></button>
+     </div>
+     <div class="mapactions">
+      <div id="location" class="float"><i data-i="focus"></i><span id="locText">Carpathian Basin</span><i data-i="arrow"></i><select id="jump" aria-label="Go to region"></select></div>
+      <button class="float square" id="layers" aria-label="Map layers" title="Map layers" aria-expanded="false"><i data-i="layers"></i></button>
+     </div>
+    </div>
+    <div class="float pop" id="settings" hidden>
+      <div class="row"><h3>Map layers</h3><button data-close aria-label="Close settings"><i data-i="close"></i></button></div>
+      <label id="basisRow">Census measure<select id="basis" aria-label="Census measure"></select></label>
+      <label id="austriaRow">Austrian lands · 1910<select id="austria"><option value="local">Local returns where available</option><option value="district">Districts only</option></select></label>
+      <label>National borders<select id="borders"><option value="auto">Modern + historical</option><option value="modern">Modern only</option><option value="off">Hide borders</option></select></label>
+      <small id="borderExplain"></small>
+      <label id="sizeRow">Circle scale <output id="sizeValue" for="size">100%</output><input id="size" type="range" min="25" max="200" value="100" step="5"></label>
+      <label class="check"><input type="checkbox" checked id="labels">Place names</label>
+      <label class="check" id="altRow"><input type="checkbox" id="aliases">Historical names first</label>
+      <label class="check"><input type="checkbox" checked id="relief">Shaded relief</label>
+      <label class="check"><input type="checkbox" checked id="rivers">Rivers and lakes</label>
+      <label class="check" id="localRow"><input type="checkbox" checked id="local">Local boundaries</label>
+      <small id="areaExplain"></small>
+    </div>
+    <div id="tools">
+     <div class="float"><button id="plus" class="square" title="Zoom in" aria-label="Zoom in"><i data-i="plus"></i></button><button id="minus" class="square" title="Zoom out" aria-label="Zoom out"><i data-i="minus"></i></button></div>
+     <button id="fit" class="float square" title="Fit current coverage" aria-label="Fit coverage"><i data-i="fit"></i></button>
+     <button id="expand" class="float square" title="Expand map" aria-label="Expand map"><i data-i="expand"></i></button>
+    </div>
+    <div id="hint" class="float" hidden></div>
+    <button class="float" id="limitedArea" title="Zoom to coverage" hidden></button>
+    <div id="noData" class="float" hidden><span>No census records in this view.</span><button id="showArea">Show coverage <i data-i="right"></i></button></div>
+    <div id="scale"></div><button id="carto" class="mapCredit"></button>
+    <div id="legend" class="float"><button id="legToggle" aria-expanded="false"><i data-i="legend"></i><span>Legend</span><i data-i="up"></i></button><div id="keys"></div></div>
+    <div class="float pop" id="keyPopup" hidden>
+      <div class="row"><h3>Map legend</h3><button data-close aria-label="Close legend"><i data-i="close"></i></button></div>
+      <p id="keyInfo"></p><div id="samples" role="img"></div><button class="reset" id="clearKey">Show all groups</button><div id="allKeys"></div>
+    </div>
+  </div>
+ </section>
+ <aside id="inspector">
+    <div id="detail"></div>
+ </aside>
+ <section id="time" aria-label="Timeline">
+    <button type="button" class="readout" id="period" aria-haspopup="true" aria-expanded="false" aria-controls="periodPopup">
+     <span id="timeKind">5-year window</span><strong id="yearLabel">1910–1915</strong><small id="dateSummary"></small>
+    </button>
+    <div class="float pop" id="periodPopup" hidden>
+      <div class="row"><h3>Census dates</h3><button data-close aria-label="Close census dates"><i data-i="close"></i></button></div>
+      <div class="tabs" role="group" aria-label="Census interval"><button id="single">Single year</button><button id="five" data-years="5">5 years</button><button id="ten" data-years="10">10 years</button></div>
+      <div id="shiftControls"><button id="earlier" aria-label="Shift window one year earlier" title="One year earlier"><i data-i="left"></i></button><strong id="rangeSpan"></strong><button id="later" aria-label="Shift window one year later" title="One year later"><i data-i="right"></i></button></div>
+      <p class="small" id="windowNote"></p>
+      <div id="datesList"></div><button id="align" class="link">Reset to standard windows</button>
+    </div>
+    <div class="transit">
+     <button id="prev" title="Previous year" aria-label="Previous year"><i data-i="left"></i></button>
+     <button id="play" aria-label="Play timeline" title="Play timeline"><i data-i="play"></i></button>
+     <button id="next" title="Next year" aria-label="Next year"><i data-i="right"></i></button>
+    </div>
+    <div id="track"><span id="peek" hidden></span><div id="rail"><b></b></div><div id="ticks"></div><input id="year" type="range" min="0" max="19" value="4" aria-label="Map year"></div>
+ </section>
+</main>
+<dialog id="dialog"><div id="modalHead" class="row"><h2></h2><button aria-label="Close dialog" id="dismiss"><i data-i="close"></i></button></div><div id="modalContent"></div></dialog>
+<div id="loading" role="status"><div><span class="spinner"></span>Preparing the atlas…</div></div>
+<script id="bundle" type="application/octet-stream">/*DATA*/</script>
+<script>/*CODE*/</script>
+</body></html>

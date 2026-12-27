@@ -1,0 +1,109 @@
+﻿year,area,measure,reporting_unit,added_observations,collection,link,source_key
+1900,Galicia,Daily language,Municipality,5535,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/galicia-1900.csv,'+Gal00
+1900,Bukovina,Daily language,Municipality,136,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/bukovina-1900.csv,'+buko00M
+1907,Greece,Reported language,Municipality,68,Population Statistics,https://pop-stat.mashke.org/greece-lang1907.htm,'+GR1907L
+1910,Bohemia,Daily language,Municipality,5969,Peoples of Europe · census transcription,https://files.europeanpeoplesatlas.org/datasets/bohemia-1910-part2of2.zip,'+Boh10
+1910,Moravia,Daily language,Municipality,2472,Peoples of Europe · census transcription,https://files.europeanpeoplesatlas.org/datasets/moravia-1910.zip,'+Mor10
+1910,Carinthia,Daily language,Municipality,10,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/carinthia-1910.csv,'+cari10M
+1910,Carinthia,Daily language,Settlement,1695,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/carinthia-1910.csv,'+cari10S
+1910,Carniola,Daily language,Municipality,21,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/carniola-1910.csv,'+carn10M
+1910,Carniola,Daily language,Settlement,1079,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/carniola-1910.csv,'+carn10S
+1910,Dalmatia,Daily language,Municipality,5,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/dalmatia-1910.csv,'+dalm10M
+1910,Dalmatia,Daily language,Settlement,533,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/dalmatia-1910.csv,'+dalm10S
+1910,Austrian Littoral,Daily language,Municipality,53,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/littoral-1910.csv,'+litt10M
+1910,Austrian Littoral,Daily language,Settlement,672,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/littoral-1910.csv,'+litt10S
+1910,Lower Austria,Daily language,Municipality,15,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/lower-austria-1910.csv,'+loweaust10M
+1910,Lower Austria,Daily language,Settlement,3,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/lower-austria-1910.csv,'+loweaust10S
+1910,Lower Austria,Daily language,Judicial district,10,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/lower-austria-1910.csv,'+lower-austria10C
+1910,Salzburg,Daily language,Judicial district,8,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/salzburg-1910.csv,'+salzburg10C
+1910,Styria,Daily language,Municipality,226,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/styria-1910.csv,'+styr10M
+1910,Styria,Daily language,Settlement,1036,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/styria-1910.csv,'+styr10S
+1910,Styria,Daily language,Judicial district,7,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/styria-1910.csv,'+styria10C
+1910,Tyrol Vorarlberg,Daily language,Judicial district,4,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/tyrol-vorarlberg-1910.csv,'+tyrol-vorarlberg10C
+1910,Tyrol and Vorarlberg,Daily language,Municipality,214,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/tyrol-vorarlberg-1910.csv,'+tyrovora10M
+1910,Tyrol and Vorarlberg,Daily language,Settlement,406,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/tyrol-vorarlberg-1910.csv,'+tyrovora10S
+1910,Upper Austria,Daily language,Judicial district,3,Peoples of Europe · census transcription,https://europeanpeoplesatlas.org/data/census/upper-austria-1910.csv,'+upper-austria10C
+1920,Greece,Reported language,Municipality,19,Population Statistics,https://pop-stat.mashke.org/greece-lang1920.htm,'+GR1920L
+1921,Bosnia and Herzegovina,Mother tongue,Historic commune,790,Population Statistics,https://pop-stat.mashke.org/yugoslavia-lang-oldcomm1921.htm,'+BA1921L
+1921,Croatia,Mother tongue,Historic commune,424,Population Statistics,https://pop-stat.mashke.org/yugoslavia-lang-oldcomm1921.htm,'+HR1921L
+1921,Montenegro,Mother tongue,Historic commune,31,Population Statistics,https://pop-stat.mashke.org/yugoslavia-lang-oldcomm1921.htm,'+ME1921L
+1921,North Macedonia,Mother tongue,Historic commune,221,Population Statistics,https://pop-stat.mashke.org/yugoslavia-lang-oldcomm1921.htm,'+MK1921L
+1921,Serbia,Mother tongue,Historic commune,1124,Population Statistics,https://pop-stat.mashke.org/yugoslavia-lang-oldcomm1921.htm,'+RS1921L
+1921,Slovenia,Mother tongue,Historic commune,563,Population Statistics,https://pop-stat.mashke.org/yugoslavia-lang-oldcomm1921.htm,'+SI1921L
+1921,Kosovo,Mother tongue,Historic commune,83,Population Statistics,https://pop-stat.mashke.org/yugoslavia-lang-oldcomm1921.htm,'+XK1921L
+1926,Bulgaria,Ethnicity or nationality,City,15,Population Statistics,https://pop-stat.mashke.org/bulgaria-ethnic1926.htm,'+BG1926N
+1928,Greece,Reported language,Municipality,49,Population Statistics,https://pop-stat.mashke.org/greece-lang1928.htm,'+GR1928L
+1948,Bosnia and Herzegovina,Ethnicity or nationality,Local committee,479,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm,'+BA1948N
+1948,Croatia,Ethnicity or nationality,Local committee,2077,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm,'+HR1948N
+1948,Montenegro,Ethnicity or nationality,Local committee,85,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm,'+ME1948N
+1948,North Macedonia,Ethnicity or nationality,Local committee,648,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm,'+MK1948N
+1948,Serbia,Ethnicity or nationality,Local committee,1526,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm,'+RS1948N
+1948,Slovenia,Ethnicity or nationality,Local committee,817,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm,'+SI1948N
+1948,Kosovo,Ethnicity or nationality,Local committee,176,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm,'+XK1948N
+1953,Bosnia and Herzegovina,Ethnicity or nationality,Historic commune,266,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-bosnia.htm,'+BA1953N
+1953,Croatia,Ethnicity or nationality,Historic commune,661,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-croatia.htm,'+HR1953N
+1953,Montenegro,Ethnicity or nationality,Historic commune,1,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-montenegro.htm,'+ME1953N
+1953,North Macedonia,Ethnicity or nationality,Historic commune,196,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-macedonia.htm,'+MK1953N
+1953,Serbia,Ethnicity or nationality,Historic commune,1288,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-centralserbia.htm,'+RS1953N
+1953,Slovenia,Ethnicity or nationality,Historic commune,311,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-slovenia.htm,'+SI1953N
+1953,Kosovo,Ethnicity or nationality,Historic commune,140,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-kosovo.htm,'+XK1953N
+1956,Bulgaria,Ethnicity or nationality,City,44,Population Statistics,https://pop-stat.mashke.org/bulgaria-ethnic1956.htm,'+BG1956N
+1961,Bosnia and Herzegovina,Ethnicity or nationality,Settlement,3343,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm,'+BA1961N
+1961,Croatia,Ethnicity or nationality,Settlement,5815,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm,'+HR1961N
+1961,Montenegro,Ethnicity or nationality,Settlement,777,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm,'+ME1961N
+1961,North Macedonia,Ethnicity or nationality,Settlement,1437,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm,'+MK1961N
+1961,Serbia,Ethnicity or nationality,Settlement,3247,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm,'+RS1961N
+1961,Slovenia,Ethnicity or nationality,Settlement,5236,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm,'+SI1961N
+1961,Kosovo,Ethnicity or nationality,Settlement,1023,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm,'+XK1961N
+1971,Bosnia and Herzegovina,Ethnicity or nationality,Settlement,3269,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1971.htm,'+BA1971N
+1971,Croatia,Ethnicity or nationality,Settlement,5758,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1971.htm,'+HR1971N
+1971,Montenegro,Ethnicity or nationality,Settlement,779,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1971.htm,'+ME1971N
+1971,North Macedonia,Ethnicity or nationality,Settlement,1433,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1971.htm,'+MK1971N
+1971,Serbia,Ethnicity or nationality,Settlement,3266,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1971.htm,'+RS1971N
+1971,Slovenia,Ethnicity or nationality,Settlement,5239,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1971.htm,'+SI1971N
+1971,Kosovo,Ethnicity or nationality,Settlement,1024,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1971.htm,'+XK1971N
+1981,Bosnia and Herzegovina,Ethnicity or nationality,Settlement,3086,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1981.htm,'+BA1981N
+1981,Croatia,Ethnicity or nationality,Settlement,5345,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1981.htm,'+HR1981N
+1981,Montenegro,Ethnicity or nationality,Settlement,758,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1981.htm,'+ME1981N
+1981,North Macedonia,Ethnicity or nationality,Settlement,1408,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1981.htm,'+MK1981N
+1981,Serbia,Ethnicity or nationality,Settlement,3460,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1981.htm,'+RS1981N
+1981,Slovenia,Ethnicity or nationality,Settlement,4908,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1981.htm,'+SI1981N
+1981,Kosovo,Ethnicity or nationality,Settlement,986,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1981.htm,'+XK1981N
+1991,Croatia,Mother tongue,Settlement,5936,Population Statistics,https://pop-stat.mashke.org/yugoslavia-lang-loc1991-croatia.htm,'+HR1991L
+1991,Serbia,Mother tongue,Settlement,3664,Population Statistics,https://pop-stat.mashke.org/yugoslavia-lang-loc1991-serbia.htm,'+RS1991L
+1991,Bosnia and Herzegovina,Ethnicity or nationality,Settlement,3154,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991-bosnia.htm,'+BA1991N
+1991,Croatia,Ethnicity or nationality,Settlement,5932,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991-croatia.htm,'+HR1991N
+1991,Montenegro,Ethnicity or nationality,Settlement,751,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991.htm,'+ME1991N
+1991,North Macedonia,Ethnicity or nationality,Settlement,1318,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991-macedonia.htm,'+MK1991N
+1991,Serbia,Ethnicity or nationality,Settlement,3081,Population Statistics,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991.htm,'+RS1991N
+1994,North Macedonia,Ethnicity or nationality,Settlement,1413,Population Statistics,https://pop-stat.mashke.org/macedonia-ethnic-loc1994.htm,'+MK1994N
+2001,Croatia,Ethnicity or nationality,Municipality,415,Population Statistics,https://pop-stat.mashke.org/croatia-ethnic2001.htm,'+HR2001N
+2002,North Macedonia,Mother tongue,Settlement,1426,Population Statistics,https://pop-stat.mashke.org/macedonia-lang-loc2002.htm,'+MK2002L
+2002,Serbia,Mother tongue,Settlement,3691,Population Statistics,https://pop-stat.mashke.org/serbia-lang-loc2002.htm,'+RS2002L
+2002,Slovenia,Mother tongue,Municipality,133,Population Statistics,https://pop-stat.mashke.org/slovenia-lang2002.htm,'+SI2002L
+2002,North Macedonia,Ethnicity or nationality,Settlement,1426,Population Statistics,https://pop-stat.mashke.org/macedonia-ethnic-loc2002.htm,'+MK2002N
+2002,Serbia,Ethnicity or nationality,Settlement,508,Population Statistics,https://pop-stat.mashke.org/serbia-ethnic-loc2002.htm,'+RS2002N
+2002,Slovenia,Ethnicity or nationality,Municipality,98,Population Statistics,https://pop-stat.mashke.org/slovenia-ethnic2002.htm,'+SI2002N
+2003,Montenegro,Ethnicity or nationality,Settlement,748,Population Statistics,https://pop-stat.mashke.org/montenegro-ethnic-loc2003.htm,'+ME2003N
+2011,Albania,Mother tongue,Commune,206,Population Statistics,https://pop-stat.mashke.org/albania-lang-comm2011.htm,'+AL2011L
+2011,Croatia,Mother tongue,Settlement,3809,Population Statistics,https://pop-stat.mashke.org/croatia-lang-loc2011.htm,'+HR2011L
+2011,Montenegro,Mother tongue,Settlement,705,Population Statistics,https://pop-stat.mashke.org/montenegro-lang-loc2011.htm,'+ME2011L
+2011,Serbia,Mother tongue,Settlement,3661,Population Statistics,https://pop-stat.mashke.org/serbia-lang-loc2011.htm,'+RS2011L
+2011,Kosovo,Mother tongue,Settlement,888,Population Statistics,https://pop-stat.mashke.org/kosovo-lang-loc2011.htm,'+XK2011L
+2011,Albania,Ethnicity or nationality,Commune,206,Population Statistics,https://pop-stat.mashke.org/albania-ethnic-comm2011.htm,'+AL2011N
+2011,Bulgaria,Ethnicity or nationality,Settlement,4778,Population Statistics,https://pop-stat.mashke.org/bulgaria-ethnic-loc2011.htm,'+BG2011N
+2011,Croatia,Ethnicity or nationality,Settlement,380,Population Statistics,https://pop-stat.mashke.org/croatia-ethnic-loc2011.htm,'+HR2011N
+2011,Montenegro,Ethnicity or nationality,Settlement,704,Population Statistics,https://pop-stat.mashke.org/montenegro-ethnic-loc2011.htm,'+ME2011N
+2011,Serbia,Ethnicity or nationality,Settlement,555,Population Statistics,https://pop-stat.mashke.org/serbia-ethnic-loc2011.htm,'+RS2011N
+2011,Kosovo,Ethnicity or nationality,Settlement,888,Population Statistics,https://pop-stat.mashke.org/kosovo-ethnic-loc2011.htm,'+XK2011N
+2013,Bosnia and Herzegovina,Mother tongue,Settlement,1845,Population Statistics,https://pop-stat.mashke.org/bosnia-lang-loc2013-fbih.htm,'+BA2013L
+2013,Bosnia and Herzegovina,Ethnicity or nationality,Settlement,460,Population Statistics,https://pop-stat.mashke.org/bosnia-ethnic-loc2013.htm,'+BA2013N
+2021,Czechia,Mother tongue,Municipality,6100,Population Statistics,https://pop-stat.mashke.org/czechia-lang-loc2021.htm,'+CZ2021L
+2021,Bulgaria,Ethnicity or nationality,Municipality,261,Population Statistics,https://pop-stat.mashke.org/bulgaria-ethnic2021.htm,'+BG2021N
+2021,Croatia,Ethnicity or nationality,Municipality,421,Population Statistics,https://pop-stat.mashke.org/croatia-ethnic2021.htm,'+HR2021N
+2021,North Macedonia,Ethnicity or nationality,Settlement,1380,Population Statistics,https://pop-stat.mashke.org/macedonia-ethnic-loc2021.htm,'+MK2021N
+2022,Serbia,Mother tongue,Settlement,3653,Population Statistics,https://pop-stat.mashke.org/serbia-lang-loc2022.htm,'+RS2022L
+2022,Serbia,Ethnicity or nationality,Settlement,550,Population Statistics,https://pop-stat.mashke.org/serbia-ethnic-loc2022.htm,'+RS2022N
+2023,Montenegro,Mother tongue,Settlement,553,Population Statistics,https://pop-stat.mashke.org/montenegro-lang-loc2023.htm,'+ME2023L
+2023,Montenegro,Ethnicity or nationality,Settlement,540,Population Statistics,https://pop-stat.mashke.org/montenegro-ethnic-loc2023.htm,'+ME2023N
+2024,Kosovo,Ethnicity or nationality,Settlement,922,Population Statistics,https://pop-stat.mashke.org/kosovo-ethnic-loc2024.htm,'+XK2024N

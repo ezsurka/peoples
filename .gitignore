@@ -1,0 +1,10 @@
+/.vercel/
+/public/
+/index.html
+/work/.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+

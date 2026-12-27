@@ -1,0 +1,115 @@
+function toggleWide(){
+ document.body.classList.toggle('wide');
+ $('expand').title=document.body.classList.contains('wide')?'Show details':'Expand map';$('expand').setAttribute('aria-label',$('expand').title)
+}
+function attach(){
+ events();searchEvents();
+ $('layers').onclick=()=>popup('settings','layers');$('legToggle').onclick=()=>popup('keyPopup','legToggle');
+ $('cens').onclick=()=>setMode('c');$('est').onclick=()=>setMode('e');
+ $('period').onclick=()=>popup('periodPopup','period');
+ for(const b of $('periodPopup').querySelectorAll('[data-years]'))b.onclick=()=>{
+   const next=Number(b.dataset.years);
+   if(next!==windowSize)offsetYear=0;
+   windowSize=next;grouped=true;stop();updateRecords()
+ };
+ $('single').onclick=()=>{const t=selected?choose(selected,year)?.[0]:null;grouped=false;changeYear(t||year)};
+ $('align').onclick=()=>{
+   const start=firstYear(year),dates=windowYears(year);
+   offsetYear=0;grouped=true;
+   const aligned=nearest(start,dates.map(firstYear).sort((a,b)=>a-b));
+   changeYear(dates.filter(t=>firstYear(t)===aligned).at(-1))
+ };
+ $('earlier').onclick=()=>shiftWindow(-1);$('later').onclick=()=>shiftWindow(1);
+ $('austria').onchange=e=>{austrianView=e.target.value;stop();updateRecords()};
+ $('basis').onchange=e=>setBasis(e.target.value);
+ $('jump').onchange=e=>jump(e.target.value);
+ $('plus').onclick=()=>zoom(1.6);$('minus').onclick=()=>zoom(1/1.6);
+ $('fit').onclick=fit;$('showArea').onclick=$('limitedArea').onclick=fit;$('expand').onclick=toggleWide;
+ $('sources').onclick=()=>sources();$('archive').onclick=()=>archive();$('download').onclick=exportsMenu;
+ $('carto').onclick=()=>sources('map');$('dismiss').onclick=()=>$('dialog').close();
+ $('dialog').onclick=e=>{if(e.target===$('dialog')){const a=e.target.getBoundingClientRect();if(e.clientX<a.left||e.clientY<a.top||e.clientX>a.right||e.clientY>a.bottom)$('dialog').close()}};
+ $('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('play').onclick=autoplay;
+ $('year').oninput=e=>changeYear(mode==='c'?steps[+e.target.value]:1886+(+e.target.value));
+ $('year').onpointermove=e=>{
+   let box=$('track').getBoundingClientRect();
+   let frac=clamp((e.clientX-box.left)/box.width,0,1);
+   const max=mode==='c'?steps.length-1:134,j=Math.round(max*frac);
+   $('peek').textContent=mode==='c'?(grouped?rangeLabel(steps[j]):steps[j]):1886+j;
+   $('peek').style.left=(j/max*100)+'%';$('peek').hidden=e.pointerType==='touch'||e.buttons>0;
+ };
+ $('year').onpointerleave=$('year').onpointerdown=()=>$('peek').hidden=true;
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePops()});let last=0;
+ $('time').addEventListener('wheel',e=>{
+   e.preventDefault();if(performance.now()-last<128)return;last=performance.now();advance(Math.sign(Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX))
+ },{passive:false});
+ $('clearKey').onclick=()=>filterKey('');
+ $('borders').onchange=()=>{borderKey();requestMap(true)};
+ $('size').oninput=()=>{populationKey();requestMap(false)};
+ for(const button of $('display').children)button.onclick=()=>{
+   requestedStyle=button.dataset.view;
+   if(key){key='';updateRecords()}
+   else{updateStyle();legend();detail();requestMap(true)}
+ };
+ for(let id of ['relief','rivers','local','labels','aliases'])$(id).onchange=()=>{requestMap(true);if(id==='aliases')detail()};
+ document.addEventListener('click',e=>{
+   let b=e.target.closest('[data-key]');
+   if(b)filterKey(b.dataset.key);
+   if(e.target.closest('[data-close]')||!e.target.closest('#settings,#keyPopup,#layers,#legToggle,#period,#periodPopup'))closePops();
+   if(!e.target.closest('#searchBox'))hideSearch()
+ });
+ new ResizeObserver(resize).observe($('map'));
+ document.fonts.ready.then(()=>{legend();timeUI();requestMap(true)})
+}
+async function loadBundle(){
+ const bundle=$('bundle');
+ bundle.remove();
+ if(!bundle.dataset.manifest){
+   const raw=atob(bundle.textContent.trim());
+   let bytes=new Uint8Array(raw.length);
+   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+   return new Blob([bytes]).stream()
+ }
+ const assets=JSON.parse(bundle.dataset.manifest),total=Number(bundle.dataset.bytes);
+ const parts=new Array(assets.length);
+ let next=0,done=0;
+ const message=$('loading').firstElementChild.lastChild;
+ message.nodeValue='Loading the atlas…';
+ async function worker(){
+   while(next<assets.length){
+     const i=next++;
+     for(let attempt=0;attempt<3;attempt++){
+       try{
+         const response=await fetch(assets[i],{cache:attempt?'reload':'default'});
+         if(!response.ok)throw Error('HTTP '+response.status);
+         const bytes=await response.arrayBuffer();
+         if(!bytes.byteLength)throw Error('Empty response');
+         parts[i]=bytes;done+=bytes.byteLength;
+         message.nodeValue=done>=total?'Drawing the map…':'Loading the atlas · '+Math.floor(100*done/total)+'%';
+         break
+       }catch(e){
+         if(attempt===2)throw Error('The atlas could not load. Check your connection and reload the page.');
+         await new Promise(resolve=>setTimeout(resolve,(attempt+1)*500))
+       }
+     }
+   }
+ }
+ await Promise.all(Array.from({length:5},worker));
+ if(done!==total)throw Error('Incomplete map download. Please reload the page.');
+ return new Blob(parts).stream()
+}
+async function boot(){
+ if(!('DecompressionStream' in window))throw Error('Open the atlas in a recent version of Chrome, Firefox, Edge or Safari.');
+ const flat=await new Response((await loadBundle()).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ let v=new DataView(flat),n=v.getUint32(0,true),b=v.getUint32(4,true),m=v.getUint32(8,true);
+ let obj=JSON.parse(new TextDecoder().decode(new Uint8Array(flat,12,n)));
+ obj.binary=new Uint32Array(flat.slice(12+n,12+n+b));
+ obj.modern=new Uint8Array(flat,12+n+b,m);
+ relief=new Image();
+ relief.src=URL.createObjectURL(new Blob([new Uint8Array(flat,12+n+b+m)],{type:'image/webp'}));
+ loadData(obj);ready=true;attach();resize();updateRecords();
+ const loadFeatured=()=>{let k=location.hash.slice(1);if(Object.hasOwn(featured,k))jump(k)};
+ loadFeatured();window.addEventListener('hashchange',loadFeatured);
+ await Promise.all([relief.decode(),document.fonts.ready]);legend();timeUI();dirty=true;paint();$('loading').hidden=true
+}
+boot().catch(err=>{$('loading').firstElementChild.textContent=err.message;console.error(err)});
+
