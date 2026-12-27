@@ -33,46 +33,47 @@ with sync_playwright() as pw:
 
         def check(id,t,n,total):
             v=ev("""()=>[comparison?.id,selectedTile?.r[0],selectedTile?.r[3],
-                  groupTotal(selectedTile.r),selectedTile.outline.unit]""")
+                  groupTotal(selectedTile.r),geometryID(selectedTile)]""")
             print(width,v,flush=True)
             assert v==[id,t,n,total,id]
             assert f'{n:,}' in p.inner_text('#detail')
 
-        unit='URO21_142239'
+        unit='M4203032'
         larger='RO56_M4203032'
         sync()
-        check(unit,1920,3043,3044)
+        check(unit,1920,2487,2488)
         assert not p.locator('#plot [aria-label^="1956 "]').count()
-        assert '3,943' in p.inner_text('#detail') and '3,044' in p.inner_text('#detail')
-        assert ev("Object.fromEntries(pairs(selectedTile.r[4]))")=={'hu':2431,'ro':290,'jw':211,'ot':112}
+        assert '2,488' in p.inner_text('#detail')
+        click('#historic')
+        check(larger,1920,4870,4871)
         click('#members summary')
-        assert p.locator('[data-village]').count()==2
+        assert p.locator('[data-village]').count()==4
         click('[data-notes="M4203032"]')
         assert all(t in p.inner_text('#modalContent') for t in ('2,487','2,488','82'))
         click('#dismiss')
         click('#members summary')
         bar(1910)
-        check(unit,1910,3059,3059)
+        check(larger,1910,4933,4933)
         bar(1930)
-        check(unit,1930,3399,3399)
+        check(larger,1930,5319,5319)
         bar(1920)
-        check(unit,1920,3043,3044)
+        check(larger,1920,4870,4871)
         if not mobile:
             click('#download')
             with p.expect_download() as save:
                 click('#saveHistory')
             with open(save.value.path(),encoding='utf-8-sig') as f:
                 rows=[r for r in csv.DictReader(f) if r['year']=='1920']
-            assert len(rows)==4 and all(r['population']=='3043' and '3,044' in r['notes'] for r in rows)
+            assert len(rows)==4 and all(r['population']=='4870' and '4,871' in r['notes'] for r in rows)
             assert abs(sum(float(r['share_percent']) for r in rows)-100)<0.001
-        click('[data-commune]')
+        bar(1956)
         check(larger,1956,6250,6250)
         assert '4 villages' in p.inner_text('#detail')
         assert ev("""()=>{
             const list=mapped.filter(a=>a.outline.group);
             const ids=new Set(list.flatMap(a=>a.outline.group.units));
             return list.length===49&&ids.size===102&&!mapped.some(a=>ids.has(a.outline.unit))&&list.every(a=>{
-                const hist=widerHistory(a.outline);
+                const hist=tileHistory(geometryID(a),a,true);
                 const r=hist.profile[5].find(r=>r[0]===1956);
                 return r===a.r&&hist.profile[5].length>2&&
                 Object.values(a.outline.group.villages).reduce((n,[k,v])=>n+v,0)===a.r[3]
@@ -80,24 +81,24 @@ with sync_playwright() as pw:
         }""")
         bar(1920)
         check(larger,1920,4870,4871)
-        assert ev("selectedTile.parts.length===4 && visibleTile.r[3]===3043")
+        assert ev("selectedTile.parts.length===4 && visibleTile.r[3]===4870")
         bar(1910)
         check(larger,1910,4933,4933)
         bar(2021)
         check(larger,2021,5681,5681)
         bar(1920)
-        click('#smaller')
-        check(unit,1920,3043,3044)
+        click('#areas')
+        check(unit,1920,2487,2488)
         click('#pies')
         assert ev("choose(selected,year)[3]===2487")
         assert '2,488' in p.inner_text('#detail')
         assert not p.locator('#plot [aria-label^="1956 "]').count()
-        assert '3,190' in p.inner_text('#detail')
+        assert not p.locator('#plot [aria-label^="2021 "]').count()
         assert ev("""()=>{const v=all.filter(a=>reportedTotals(a.r));
            return v.length===27&&v.every(a=>a.r[7]===groupTotal(a.r)&&a.outline?.unit)
         }""")
         click('#areas')
-        check(unit,1920,3043,3044)
+        check(unit,1920,2487,2488)
         assert not errors,errors
         print(width,'two village and four village histories verified',flush=True)
         p.close()

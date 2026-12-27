@@ -57,6 +57,26 @@ function censusCoverage(v){
     if(!visible.has(g))visible.set(g,g.paths.some(f=>touchesFrame(f,v)));
     return visible.get(g)
   }
+  const seenGroups=new Map();
+  // For an automatic tile lookup use precisely the same regional selection
+  // as the map. Only resolve a family once for each window in this viewport.
+  function visibleGroup(id,t,asWindow){
+    const key=id+'|'+(asWindow?'w'+firstYear(t):t);
+    if(seenGroups.has(key))return seenGroups.get(key);
+    const members=historicContributors.get(id);
+    const rows=[];
+    for(const p of members||[]){
+      const r=choose(p,t,asWindow);
+      if(!r)continue;
+      const outline=boundaryFor(p,r),local=resolvedID(p,r,outline);
+      if(local&&historicID(local)===id)rows.push({p,r,outline})
+    }
+    const parts=areaPlan(rows);
+    const tiles=asWindow?latestTiles(parts):parts;
+    const visible=(historicTiles?poolHistoric(tiles):tiles).some(a=>touches(a.outline));
+    seenGroups.set(key,visible);
+    return visible
+  }
   // For a nested area its other contributors can lie outside the viewport.
   // Consult the full family only when the two outlines give different answers.
   function visibleUnit(p,r,asWindow){
@@ -66,7 +86,14 @@ function censusCoverage(v){
       return inFrame(x,merc(y),v)
     }
     const g=boundaryFor(p,r);
-    if(g?.unit)return touches(g);
+    if(officialFirst){
+      const k=resolvedID(p,r,g);
+      if(!k)return false;
+      const id=historicID(k);
+      if(historicMembers.has(id)&&(asWindow||historicTiles))return visibleGroup(id,r[0],asWindow);
+      return touches(areaShape(k,r))
+    }
+    if(g?.unit||g?.shape)return touches(g);
     const a=placement(p,r,g);
     if(!a)return false;
     const fine=touches(referenceFor(anchorFor(a.fine),r));
@@ -102,6 +129,13 @@ function censusCoverage(v){
       if(!officialFirst&&entry.g.unit||visited.has(entry))continue;
       visited.add(entry);
       if(!touches(entry.g))continue;
+      if(officialFirst){
+        const id=historicID(entry.g.shape||entry.id);
+        if(visited.has(id))continue;
+        visited.add(id);
+        for(const q of historicContributors.get(id)||[])visit(q);
+        continue
+      }
       visit(byID.get(entry.id));
       for(const k of familyOf.get(entry.id)||[]){
         if(!officialFirst&&officialOutlines.has(k)||visited.has(k))continue;
@@ -136,7 +170,7 @@ function gridCoverage(v){
   return dates
 }
 function viewSignature(){
-  return [mode,mapStyle,basis,austrianView,officialFirst,grouped,windowSize,offsetYear,cx,cy,z,W,H].join('/')
+  return [mode,mapStyle,historicTiles,basis,austrianView,officialFirst,grouped,windowSize,offsetYear,cx,cy,z,W,H].join('/')
 }
 function refreshCoverage(){
   const signature=viewSignature();

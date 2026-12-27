@@ -1,21 +1,38 @@
 [
   {
+    "at": "2026-12-27T23:44:01Z",
+    "title": "Gepiu village and the wider Cefa area",
+    "note": "Gepiu’s 1,621 residents in 1910 now have their own tile history. Historic Tiles combines eight villages for a total of 9,952. A source note explains the difference from the later commune boundary.",
+    "map": "gepiu-1910-historic"
+  },
+  {
+    "at": "2026-12-27T23:43:34Z",
+    "title": "Daily email digests",
+    "note": "Changes published on the same day now share one digest. It closes at midnight in Budapest. Existing subscriptions continue automatically, and the update log shows each change as it happens."
+  },
+  {
+    "at": "2026-12-27T23:43:11Z",
+    "title": "Separate village tiles and historic areas",
+    "note": "Use Tiles to follow one exact boundary. Use Historic Tiles to combine villages for longer comparisons. In 1900, Borod has 2,558 residents on its own and 4,715 across the five villages. Dotted lines mark all local tile edges.",
+    "map": "borod-1900-historic"
+  },
+  {
     "at": "2026-12-27T22:01:13Z",
     "title": "One history for Szentes",
     "note": "Tiles now show a shared history for Szentes, Magyartés and Nagytőke. The atlas also reconciles overlapping comparisons elsewhere and separates partial coverage from the trend.",
-    "map": "szentes-1910-areas"
+    "map": "szentes-1910-historic"
   },
   {
     "at": "2026-12-27T21:41:04Z",
     "title": "Two corrections in Bihor",
     "note": "Sântandrei and Palota now total 2,524 in 1910. All four villages of Tămășeu total 2,010 in 2002. The same checks cover other Transylvanian villages. Jewish now sits just above Hungarian in the history chart.",
-    "map": "santandrei-1910-areas"
+    "map": "santandrei-1910-historic"
   },
   {
     "at": "2026-12-27T21:27:14Z",
     "title": "Nușfalău and the 1920 village totals",
     "note": "The atlas restores 27 village returns where Varga documented a difference between the group counts and the population. Explore Nușfalău and Bilghez together, or open the larger 1956 commune. This distinction applies to 49 verified splits.",
-    "map": "nusfalau-1920-areas"
+    "map": "nusfalau-1920-historic"
   },
   {
     "at": "2026-12-27T21:09:25Z",
@@ -33,7 +50,7 @@
     "at": "2026-12-27T20:19:16Z",
     "title": "Compare the same area across censuses",
     "note": "Select Ohaba Lungă or Dumbrava in Blended areas. A dark outline shows the area compared across years. Village fills keep their local colors. Open View sources to see which tiles contributed. Pie charts now change size and proportions smoothly, and bars show the colors of multiple responses.",
-    "map": "ohaba-lunga-1910-areas"
+    "map": "ohaba-lunga-1910-historic"
   },
   {
     "at": "2026-12-27T19:46:37Z",

@@ -7,7 +7,7 @@ The 116 South Tyrolean municipal outlines come from the [2021 Eurostat GISCO loc
 
 ## Five- and ten-year windows
 
-The timeline follows the visible map. Each bar starts at the year printed beside it. The left readout and hover label show the full interval. Individual dates use dots. It includes a census step when a point is in view in Pie charts, or when a filled polygon intersects the map in Tiles. A large polygon can cover the screen even when its label is elsewhere. The measure and Austrian level filters apply to this test. Regional estimates use occupied grid cells. Zooming or panning preserves the selected date, even if it has no data at the destination. The next and previous buttons, scrolling, the slider and playback use the new list of available dates. The history in the side panel remains specific to the selected place or area.
+The timeline follows the visible map. Each bar starts at the year printed beside it. The left readout and hover label show the full interval. Individual dates use dots. It includes a census step when a point is in view in Pie charts, or when a filled polygon intersects the map in Tiles or Historic Tiles. A large polygon can cover the screen even when its label is elsewhere. The measure and Austrian level filters apply to this test. Regional estimates use occupied grid cells. Zooming or panning preserves the selected date, even if it has no data at the destination. The next and previous buttons, scrolling, the slider and playback use the new list of available dates. The history in the side panel remains specific to the selected place or area.
 
 The default timeline combines nearby enumerations. **1990–1995** includes every available year from January 1990 up to January 1995. The right edge belongs to the next window. This interval has 34,080 mapped places or units from 1990, 1991, 1992 and 1994. Each place appears once, using its latest eligible observation. Where two Swiss censuses fall in a window, the more recent Swiss census supplies the whole municipal layer so a merged municipality cannot overlap a predecessor. An earlier return remains available in the place history. In the automatic setting, ethnicity or nationality takes priority if a place has two questions in the same year. Filtering by language or ethnicity selects the latest return for that measure.
 
@@ -33,11 +33,13 @@ When both questions exist, **View mother tongue** sits to the right of **Show al
 
 **Tiles** fill an entire reference outline with a color weighted by the recorded group counts. Each red, green and blue channel is the weighted mean of the corresponding sRGB channel in the legend, rounded to the nearest integer. The calculation includes Other, unknown and nonresponse categories when present. Different compositions can yield the same color. The fill gives no information about population density or where groups lived inside the unit. Select a place for its exact counts, question and observation year. Select a group in the legend to highlight its share.
 
-**Dotted purple edges** mark outlines from a different year or a modern cadastral approximation. Tiles combine the entries assigned to a reference outline. Areas without a usable boundary or return remain blank. Switch to Pie charts for individual records.
+**Dotted edges** mark local tile borders in every year, including 1910. The selection has a solid outline. The side panel identifies the reference year and source. An empty tile has no usable return for the chosen map. **Pie charts** keeps individual observations available, including those outside the selected layer.
 
 ### Official local boundaries
 
-**Map layers → Area boundaries → Official local units first** keeps outlines supplied with the census. When a map needs an outline from another source, the atlas checks for a suitable official local unit before borrowing a historical one. **Historical reference** restores the earlier reconstruction. The green-gray national borders stay visible in both modes unless switched off separately.
+**Map layers → Area boundaries → Automatic · finest coverage** keeps linked census geography for returns with boundaries. For locations with no boundary the atlas tests overlapping inventories within the reporting region. It ranks layers by number of tiles and counts distinct tiles with a return as a fraction of all linked tiles in that regional layer. A candidate qualifies at 75% or higher. Ties in resolution favor the official local units. If every candidate falls short the coarsest available layer is used and unreported tiles stay blank.
+
+A single decision covers the region for a particular year and question, including compatible supplementary tables. The county volumes define reporting regions in Transylvania. Elsewhere the atlas uses the territory covered by overlapping editions, or the corresponding Austrian district group. Coverage is measured across the linked inventory, independently of zoom, panning and selection. Where only one layer exists there is no finer comparison to test. Sparse areas, unmatched border localities and territories outside the overlap can have gaps. **Historical reference** in Tiles provides a manual view of the older reconstruction.
 
 [Eurostat GISCO](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units) supplies [2011](https://gisco-services.ec.europa.eu/distribution/v2/lau/shp/LAU_RG_01M_2011_3035.shp.zip) and [2021](https://gisco-services.ec.europa.eu/distribution/v2/lau/shp/LAU_RG_01M_2021_3035.shp.zip) Local Administrative Units at 1:1 million. © EuroGeographics for the administrative boundaries. For Latvia the atlas uses towns and parishes from the [State Land Service](https://data.gov.lv/dati/lv/dataset/administrativo-teritoriju-karte/resource/85aab9e3-a65a-42c0-ab8f-be249f96c58d) via [geoBoundaries](https://www.geoboundaries.org/api/current/gbOpen/LVA/ADM2/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The atlas projects and simplifies the geometry for display. It uses the original input polygons to check membership.
 
@@ -69,45 +71,51 @@ The additional official layers link **58,736 locations to 26,567 units** in 16 c
 - [Romania in 2021](https://peoples-of-europe.vercel.app/#romania-2021-areas) covers all **3,181** reporting units. The [ethnicity table](https://pop-stat.mashke.org/romania-ethnic-comm2021.htm) and the [mother tongue table](https://pop-stat.mashke.org/romania-lang-comm2021.htm) each reconcile to **19,053,815 residents**. County, unit name and population link the data to SIRUTA codes from [ISPMN’s census map](https://ispmn.gov.ro/maps_2022/index.html) and its [geographic data](https://ispmn.gov.ro/maps_2022/data/uat_merged_simp02.json). Two spelling or seat variations are recorded in `romania_2021.py`. Three observations previously attached to namesakes were separated from the other village’s history. The import adds 72 ethnicity and 87 language observations. The atlas retains suppressed balances and unknown responses.
 - [Poland in 2021](https://peoples-of-europe.vercel.app/#poland-2021-areas) includes **2,477** gminas and **38,036,118 residents** for both questions. The territorial part of the [GUS code](https://stat.gov.pl/en/regional-statistics/classification-of-territorial-and-statistical-units/the-coding-system-for-territorial-and-statistical-units-kts/kts-units-and-their-symbols/) identifies the boundary. Multiple responses mean that adding group counts can exceed the population. The denominator remains the number of residents.
 - For Romania the [2011 village table](https://pop-stat.mashke.org/romania-ethnic-loc2011.htm) supplies an additional 10,311 parent links. A unique name and resident count must agree, the parent and county must identify a single administrative unit, and the marker must be inside or within 2.5 km of it. Earlier observations at the same place can use that assignment. For example, all seven villages of Pietroasa in Bihor total 3,209 in 2011, including 618 in Gurani and 518 in Cociuba Mică. A generalized boundary alone places Cociuba Mică in the neighboring unit.
-- The [1966 Apuseni map](https://peoples-of-europe.vercel.app/#apuseni-1966-areas) groups 12 returns in Vadu Moților (2,199 people, including Dealu Frumos) and 15 in Albac (3,037 people, including După Pleșe) using the official reference. The example below uses the older boundaries. The different areas explain why the same census produces different local sums.
+- The [1966 Apuseni map](https://peoples-of-europe.vercel.app/#apuseni-1966-areas) uses settlement outlines for this volume. Vadu Moților combines 15 returns covering 3,049 people, including Dealu Frumos and După Pleșe.
 - Administrative codes take priority. For a point outside the matching named official unit, a name match must lie within 2.5 km of the edge and 10 km of the reference point. Other points must belong to a single polygon. An administrative unit may include several places without returns in this atlas. A filled polygon represents the known contributions, and area comparisons can cross changes of geography.
 
 ### How geographic totals work
 
 1. A census with boundaries for its own reporting units keeps them. For Swiss municipalities the map uses the outline and center for that census. The 1880, 1890 and 1900 Hungarian returns linked to GISta use its 1910 settlement identifiers.
-2. When borrowing a boundary, the official units above take priority by default. In the historical reference, a place with a linked local boundary keeps it even if the point appears in a neighboring unit. For unlinked entries the atlas checks full current and historical names within 10 km of the reporting location. An exact match has priority over an accent-insensitive match. Among homonyms it prefers containment and then distance. Only remaining entries use coordinates alone, with holes and detached parts included. A district seat is matched at district level. Names are evidence of continuity, and different settlements can share a name.
-3. Where reference layers nest, a lone mapped return uses the larger outline. Separate returns in different subdivisions use the finer outlines. A point enters one total. A larger area can show the remaining entries outside the smaller filled units. To avoid assigning a boundary sliver to an unrelated district, both polygons must cover the matched reference point and the district must cover at least 90% of the smaller shape. This is a cartographic tolerance. District seats that stand for whole districts use district geography.
+2. Within the selected layer, a linked place keeps its boundary even if the point appears in a neighboring unit. For unlinked entries the atlas checks full current and historical names within 10 km of the reporting location. An exact match has priority over an accent-insensitive match. Among homonyms it prefers containment and then distance. Only remaining entries use coordinates alone, with holes and detached parts included. A district seat is matched at district level. Names are evidence of continuity, and different settlements can share a name.
+3. The same regional rule applies to nested settlement and district inventories where both are available. An original district total stays on its district. In the manual historical reference a single mapped return can use its larger parent and separate returns can use subdivisions. Parent links require both polygons to cover the reference point and the district to cover at least 90% of the smaller shape. Each return contributes once.
 4. The atlas sums the population and each category for the same census year and question before calculating the shares and color. The timeline retains the latest matching return for a location, then the latest matching date for each area. Published district totals are kept separate from their local breakdowns. Ethnicity, language and multiple-response questions stay separate. If the source provides only percentages, the map weights them by resident population and leaves the category headcounts empty.
-5. The side panel lists the input locations and links to the original returns. In the default view the bars also account for changes in boundary resolution as described below. Counts are totals of mapped entries. They can omit unlocated settlements, cross modern borders or include territory beyond the polygon, especially where a coordinate represents a whole commune. A point inside an outline cannot establish that the census covered exactly that land.
+5. Select a polygon in **Tiles** to see observations attached to exactly that tile. A name, shared seat or nearby point cannot connect a village with a later, larger municipality. Years with a different footprint are omitted. The same boundary can still have different numbers of contributing settlements. The panel lists the input locations and links to their sources. Counts are totals of mapped entries. They can omit unlocated settlements, cross modern borders or include territory beyond the polygon, especially where a coordinate represents a whole commune. A point inside an outline cannot establish that the census covered exactly that land.
 
 ### Comparing a fixed area through time
 
-In **Tiles** with official references enabled, select a tile to see the dark outline of the area used for the side panel. Fine lines at close zoom indicate neighboring comparison areas. The original fills and hover values still describe individual map tiles. **Pie charts** keeps each place’s own returns. **Historical reference** retains the historical grouping for users examining that source.
+Select **Historic Tiles** to compare a wider area. The map uses the same pooled returns for the color, hover, selection, chart and export. Where several smaller tiles belong to a larger area, the atlas draws their combined exterior, with the internal lines removed. A matching fine layer can supply this outline even when the census publishes a single coarser total. If the fine reconstruction cannot be matched, the coarser reference supplies the shape. A different set of contributing tiles can change the outline for a particular year.
 
-The **Historic area** chart follows a single outline. The atlas measures polygon intersections in ETRS89-LAEA (EPSG 3035), preserving islands and holes. Each historic unit normally belongs to the municipality with which it shares the most land. If an independently linked municipal seat matches by place ID, full name and location inside the historical polygon, it can take precedence. This resolves 154 assignments. A later subdivision is included when most of it lies inside the parent or the parent contains its seat. Small intersections with the edge of a map do not establish membership.
+The **Historic area** chart follows a common geographic unit across editions. The atlas measures polygon intersections in ETRS89-LAEA (EPSG 3035), preserving islands and holes. Each historic unit normally belongs to the municipality with which it shares the most land. If an independently linked municipal seat matches by place ID, full name and location inside the historical polygon, it can take precedence. This resolves 154 assignments. A later subdivision is included when most of it lies inside the parent or the parent contains its seat. Small intersections with the edge of a map do not establish membership.
 
-The atlas groups linked units before building the chart. The crosswalk assigns **30,274** component geometries to **13,935** comparison outlines. Every component has one owner. **300** outlines combine multiple later municipalities. These include 19 Swiss areas where a municipality split before the last Swiss edition in the atlas, 2000. In Estonia and Bulgaria the 2011 geometry is compared with 2021. Where neighboring boundary editions extend slightly over each other, the newer edition takes precedence for the dark comparison line. This adjustment leaves source tiles and census counts unchanged.
+The initial overlap crosswalk assigns **30,274** component geometries to **13,935** comparison outlines. Of these, **300** combine multiple later municipalities. The 19 Swiss areas affected by subdivision follow the dated census editions through 2000. In Estonia and Bulgaria the 2011 geometry is compared with 2021. Accounting for the 49 wider Romanian communes described below gives **13,884** linked historic areas. Each component has a single owner. Areas with only one available geography can also appear on the map.
 
-**View sources** lists the percentage of each source tile inside the combined area. This is a measure of land overlap. A census records people, whose homes can be concentrated in just one part of a municipality. Administrative boundaries, the measured population and the census question can all change.
+**View sources** lists the source returns and, where measured, the percentage of each source tile inside its reference area. This is a measure of land overlap. A census records people, whose homes can be concentrated in just one part of a municipality. Administrative boundaries, the measured population and the census question can all change.
 
 For **70 Transylvanian villages**, a documented administrative link takes priority over the largest intersection. Both the Hungarian and Romanian names, the population and the Romanian, Hungarian and German mother-tongue counts in 1910 must agree between the village series and GISta. The village must also have a SIRUTA code or a documented parent municipality and a positive intersection. This matches the people in the returns to the appropriate village history. It cannot guarantee that the land itself stayed the same. The source panel shows the actual land percentage. The source files retain the original geometric assignment and the Varga page for each change.
 
-The atlas sums whole observed returns for one census year and one question at a time. A return for the whole reference unit takes precedence over a finer breakdown in the same year. Missing observations contribute no estimated population. Striped bars flag dates with returns for only some of the linked tiles in a two-edition comparison. An absent tile may reflect a later subdivision, a new settlement or incomplete coverage. Swiss source units change by edition, so the two-edition indicator does not apply. Categories and survey questions also change. The outlines show an approximation and cannot establish individual ethnicity or migration.
+The atlas sums whole observed returns for one census year and one question at a time. Where the same population is published in a total and a breakdown, the whole-unit return is counted once. The mapped outline can still follow the finer subdivision. Missing observations contribute no estimated population. Striped bars flag dates with returns for only some of the linked tiles in a two-edition comparison. An absent tile may reflect a later subdivision, a new settlement or incomplete coverage. Swiss source units change by edition, so the two-edition indicator does not apply. Categories and survey questions also change. The outlines show an approximation and cannot establish individual ethnicity or migration.
 
 If the seat is missing and a village or set of villages is known to appear alongside that seat elsewhere, **Partial coverage** lists the available entries separately. The same applies to a historical footprint missing the main tile, a district represented by a lone village, or a spatially incomplete match without evidence of the seat. A census across a national border cannot fill in for a missing city. Selecting a partial date opens the original counts. The area CSV retains these rows and flags them. No observation is removed just because its population rose or fell.
 
+#### Borod and Gepiu
+
+The [Borod tile in 1900](https://peoples-of-europe.vercel.app/#borod-1900-areas) records **2,558** residents. [Historic Tiles](https://peoples-of-europe.vercel.app/#borod-1900-historic) adds Borozel (628), Cetea (549), Valea Mare de Criș (446) and Cornițel (534), giving **4,715**. The map uses the exterior of all five 1910 settlement polygons. The same reconstruction shows the [1956 commune total of 5,262](https://peoples-of-europe.vercel.app/#borod-1956-historic). See [Varga’s Bihor tables, p. 27](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=27).
+
+[Gepiu village](https://peoples-of-europe.vercel.app/#gepiu-1910-areas) had **1,621** residents in 1910. The [2021 commune](https://peoples-of-europe.vercel.app/#gepiu-2021-areas) with the same seat covered Gepiu and Bicaci and recorded **2,216**. The village and commune histories stay separate. The [historic Cefa area](https://peoples-of-europe.vercel.app/#gepiu-1910-historic) follows the wider 1956 commune. Eight whole 1910 settlement tiles give **9,952**. [Varga’s Bihor tables, pp. 49–51](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=49) give **10,250** on the later commune geography, including 298 residents of Tiszaradványpuszta, then part of the Geszt tile. The atlas leaves that tile intact. The historic area has 10,773 residents in 1956 and 7,066 across three successor municipalities in 2021.
+
 | Statistical outline | Source tiles in 1910 | 1910 mother tongue | 1920 nationality |
 | --- | --- | ---: | ---: |
-| [Ohaba Lungă](https://peoples-of-europe.vercel.app/#ohaba-lunga-1910-areas) · RO 157969 | Ohaba Lungă 609, Ierșnic 573, Dubești 1,054, Ohaba Română 931 | 3,167 | 2,855 |
-| [Dumbrava](https://peoples-of-europe.vercel.app/#dumbrava-1920-areas) · RO 156767 | Dumbrava 1,989, Răchita 1,637, Bucovăț 787 | 4,413 | 4,005 |
+| [Ohaba Lungă](https://peoples-of-europe.vercel.app/#ohaba-lunga-1910-historic) · RO 157969 | Ohaba Lungă 609, Ierșnic 573, Dubești 1,054, Ohaba Română 931 | 3,167 | 2,855 |
+| [Dumbrava](https://peoples-of-europe.vercel.app/#dumbrava-1920-historic) · RO 156767 | Dumbrava 1,989, Răchita 1,637, Bucovăț 787 | 4,413 | 4,005 |
 
 The 1910 counts and boundaries are from [GISta](https://www.gistory.hu/g/en/gistory/otka). The [Varga series](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002.htm) supplies the Timiș local returns for 1920, and [Eurostat GISCO](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units) supplies the 2021 outlines (© EuroGeographics for the administrative boundaries). Dividing the intersection of the combined 1910 tiles and the reference by their union gives 81.27% for Ohaba Lungă and 68.34% for Dumbrava. Each individual tile’s strongest overlap is with the expected commune.
 
-**Export → Area history** includes the selected geographic series. `comparison_id` identifies the outline. For grouped observations `source_tiles` and `overlap_percent` list corresponding tile IDs and percentages, in matching order. `partial_tile_coverage` flags incomplete sets. Export the contributing entries to inspect their original counts and citations. The viewport CSV continues to describe the visible source tiles.
+**Export → Area history** includes the selected geographic series. `comparison_id` identifies the outline. For grouped observations `source_tiles` and `overlap_percent` list corresponding tile IDs and percentages, in matching order. `partial_tile_coverage` flags incomplete sets. Export the contributing entries to inspect their original counts and citations. The viewport CSV continues to describe the visible tiles in the selected view.
 
 #### Szentes and other changes in administrative boundaries
 
-[Szentes in 1910](https://peoples-of-europe.vercel.app/#szentes-1910-areas) and [Szentes in 2011](https://peoples-of-europe.vercel.app/#szentes-2011-areas) share a comparison outline. [Nagytőke separated in 1952](https://csongradcsanadkincsei.hu/tepeulesek/nagytoke/), and [Magyartés joined Szentes in 1977](https://www.szentes.hu/csoport/assets/tortenetikiadvany.pdf#page=4). The earlier pair of returns is Szentes and Magyartés. The later pair is Szentes and Nagytőke. The 2021 GISCO union contains 86.28% of the historical Szentes tile and all of Magyartés to the displayed precision. It approximates a common area across the dates.
+[Szentes in 1910](https://peoples-of-europe.vercel.app/#szentes-1910-historic) and [Szentes in 2011](https://peoples-of-europe.vercel.app/#szentes-2011-historic) share a historic area. [Nagytőke separated in 1952](https://csongradcsanadkincsei.hu/tepeulesek/nagytoke/), and [Magyartés joined Szentes in 1977](https://www.szentes.hu/csoport/assets/tortenetikiadvany.pdf#page=4). The earlier pair of returns is Szentes and Magyartés. The later pair is Szentes and Nagytőke. The 2021 GISCO union contains 86.28% of the historical Szentes tile and all of Magyartés to the displayed precision. It approximates a common area across the dates.
 
 | Census | Szentes | Other return | Historic area |
 |---|---:|---:|---:|
@@ -123,11 +131,11 @@ The 1910 counts and boundaries are from [GISta](https://www.gistory.hu/g/en/gist
 
 The [KSH transcriptions](https://peoples-of-europe.vercel.app/hungary-interwar.csv) include these two settlements in 1920 and 1930. The source references are MSK 69, printed page 83, and MSK 83, printed pages 159 and 161. The city subtotal in the latter volume confirms the faint Romanian entry of six. The original source tables and links are in the Hungary section below.
 
-[Debrecen](https://peoples-of-europe.vercel.app/#debrecen-1910-areas) combines 92,729 residents of the city with 3,203 from two other tiles in 1910. [Salonta](https://peoples-of-europe.vercel.app/#salonta-1910-areas) no longer switches between the Romanian city and a smaller Hungarian return. In Switzerland, the former Lens municipality recorded 2,504 people in 1900. Its four successors together recorded 2,749 in 1910. Icogne alone accounted for 243. For Părteștii de Jos, the 1992 figure of 24 is for Varvata alone.
+[Debrecen](https://peoples-of-europe.vercel.app/#debrecen-1910-historic) combines 92,729 residents of the city with 3,203 from two other tiles in 1910. [Salonta](https://peoples-of-europe.vercel.app/#salonta-1910-historic) no longer switches between the Romanian city and a smaller Hungarian return. In Switzerland, the former Lens municipality recorded 2,504 people in 1900. Its four successors together recorded 2,749 in 1910. Icogne alone accounted for 243. For Părteștii de Jos, the 1992 figure of 24 is for Varvata alone.
 
-The audit compared consecutive available census dates in the default Tiles view, using one question per date. It examined 161,108 pairs in 26,311 histories with at least two observations, including separate wider commune views. A twofold change in either direction was a prompt for review. In areas using more than one boundary edition, the number of fivefold changes within 20 years fell from 164 to 24. Across all histories, including those with just one edition of boundaries, 602 such pairs remain. Of these, 533 retain the same single place ID at both dates. None of these tests establishes that the underlying published numbers are right or wrong.
+The current audit checks that each historic component has one owner and that grouped returns contain a single year and question. It checks all 50 dates for duplicate locations and outlines. Population changes alone do not trigger reassignment. Large differences can reflect missing sources, population movement or genuine changes to a reporting unit. A successful geographic check does not validate the underlying census.
 
-#### Examples with Historical reference selected
+#### Examples using settlement outlines
 
 [Gurani in 2011](https://peoples-of-europe.vercel.app/#gurani-2011-areas) has 618 residents and neighboring Cociuba Mică has 518. The original boundary separates the two markers. A simplified edge had moved across Gurani’s marker. The atlas now restores source vertices near affected points and verifies all 14,883 point-to-polygon assignments against the full GISta settlement layer. The map uses the original area links for both villages. Compare their 1910, 1966, 1992, 2002 and 2011 bars.
 
@@ -139,7 +147,7 @@ The audit compared consecutive available census dates in the default Tiles view,
 | Albac | 25 | 5,719 | 5,715 Romanian, 3 Hungarian, 1 other |
 | Câmpeni | 12 | 4,996 | 4,912 Romanian, 41 Hungarian, 28 Roma, 8 German, 4 other, 3 Jewish |
 
-The default Tiles view covers **47 of 50 census years**, with 369,111 contributing entries across 221,410 area-year combinations. The historical reference covers 37 census years. Original ID links cover 34 of them. The 2004, 2009 and 2014 censuses have no area fills in this release. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
+The default Tiles view covers **47 of 50 census years**, with 368,657 contributing entries across 254,070 area-year combinations. The historical reference covers 37 census years. Original ID links cover 34 of them. The 2004, 2009 and 2014 censuses have no area fills in this release. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
 
 **Solid green-gray lines** show modern national borders from the 2025 edition of Large Scale International Boundaries on both census and regional maps. **Oak dashes** mark historical land borders. The date appears beside the dashed sample. Modern lines take precedence when a stretch is shared. Coastlines always follow the modern basemap. Where tracks nearly coincide, a display mask omits dashes within 2.75 screen pixels or 0.0225 projected degrees of the modern path, whichever is wider. To avoid apparent changes along generalized rivers, the renderer also suppresses segments identical to those in the final 2019 CShapes snapshot when the sampled path stays within 0.1 projected degrees of a modern outline. These are cartographic tolerances. Small border changes can disappear and differences in survey or resolution can remain visible.
 
@@ -288,7 +296,7 @@ The atlas follows [Varga, Bihor County, page 74](https://www.kia.hu/kiakonyvtar/
 
 #### Two Bihor discrepancies
 
-[Open Sântandrei in 1910](https://peoples-of-europe.vercel.app/#santandrei-1910-areas). Of the historical Sântandrei polygon, 61.04% lies in present-day Oradea and 38.13% in the current Sântandrei municipality. Land overlap alone counted Sântandrei’s population with Oradea and left only Palota in the comparison. The [Bihor tables, pp. 135–136](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=135) report both villages. These are the figures in the corrected history.
+[Open Sântandrei in 1910](https://peoples-of-europe.vercel.app/#santandrei-1910-historic). Of the historical Sântandrei polygon, 61.04% lies in present-day Oradea and 38.13% in the current Sântandrei municipality. Land overlap alone counted Sântandrei’s population with Oradea and left only Palota in the comparison. The [Bihor tables, pp. 135–136](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=135) report both villages. These are the figures in the corrected history.
 
 | Year | Sântandrei | Palota | Combined |
 |---|---:|---:|---:|
@@ -302,7 +310,7 @@ The atlas follows [Varga, Bihor County, page 74](https://www.kia.hu/kiakonyvtar/
 
 Most of the interwar variation comes from Sântandrei. [A local history of Ioșia](https://www.ebihoreanul.ro/stiri/iosia-de-altadata-cum-a-ajuns-iosia-din-sat-mosie-si-colonie-a-oradiei-cartierul-in-plina-dezvoltare-de-azi-foto-164031.html) documents its transfer from Sântandrei to Oradea. The sources checked do not establish how many residents were affected in each census. No interpolation has been applied.
 
-[Open Tămășeu in 2002](https://peoples-of-europe.vercel.app/#tamaseu-2002-areas). The [Bihor volume, pp. 23–25](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=25), [nationality](https://pop-stat.mashke.org/romania-ethnic-loc2002.htm) and [mother-tongue](https://pop-stat.mashke.org/romania-lang-loc2002.htm) tables list the villages under Biharia. [Law 27 of 2003](https://www.cdep.ro/ords/pls/proiecte/upl_pck2015.proiect?cam=2&idp=3407) reorganized the commune the following year.
+[Open Tămășeu in 2002](https://peoples-of-europe.vercel.app/#tamaseu-2002-historic). The [Bihor volume, pp. 23–25](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=25), [nationality](https://pop-stat.mashke.org/romania-ethnic-loc2002.htm) and [mother-tongue](https://pop-stat.mashke.org/romania-lang-loc2002.htm) tables list the villages under Biharia. [Law 27 of 2003](https://www.cdep.ro/ords/pls/proiecte/upl_pck2015.proiect?cam=2&idp=3407) reorganized the commune the following year. The four villages in this table have 2,010 residents. Historic Tiles includes them in the wider six-village Biharia area, which has 5,870 residents in 2002.
 
 | Village | Population | Hungarian nationality | Romanian nationality | Roma | Undetailed |
 |---|---:|---:|---:|---:|---:|
@@ -316,7 +324,7 @@ The earlier comparison omitted the fourth village. Its name no longer matched it
 
 #### Nușfalău and Bilghez
 
-[Open Nușfalău in 1920](https://peoples-of-europe.vercel.app/#nusfalau-1920-areas). The [Sălaj volume, pp. 81–83](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/sjetn02.pdf#page=82) lists Nușfalău with a 1920 population of 2,487. Footnote (a) says the nationality counts add to 2,488. The 311 people in the main Other column include the 202 in the Jewish subcolumn. The importer previously dropped the entire row when the sum differed by one, leaving Bilghez alone.
+[Open Nușfalău in 1920](https://peoples-of-europe.vercel.app/#nusfalau-1920-historic). The [Sălaj volume, pp. 81–83](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/sjetn02.pdf#page=82) lists Nușfalău with a 1920 population of 2,487. Footnote (a) says the nationality counts add to 2,488. The 311 people in the main Other column include the 202 in the Jewish subcolumn. The importer previously dropped the entire row when the sum differed by one, leaving Bilghez alone.
 
 | Area on the 2021 map | 1910 mother tongue | 1920 nationality | 1930 nationality |
 | --- | ---: | ---: | ---: |
@@ -324,15 +332,15 @@ The earlier comparison omitted the fourth village. Its name no longer matched it
 | Bilghez | 552 | 556 | 640 |
 | **Two villages** | **3,059** | **3,043** | **3,399** |
 
-The 1920 counts for the two villages are 2,431 Hungarian, 290 Romanian, 211 Jewish and 112 other. The atlas retains all printed counts. The percentages and sector proportions use 3,044, their sum. The disk area, count bar height and population field use 3,043, the sum of the printed populations. The connected dates ask different questions. Source tables can describe identities differently from current usage.
+The two villages together have 3,043 people in 1920 and their published category counts sum to 3,044. These comprise 2,431 Hungarian, 290 Romanian, 211 Jewish and 112 other. The four-village historic comparison has 4,870 people and 4,871 responses. The chart uses population for the height and the sum of responses for the proportions. The census questions also change over time.
 
 The same check restores **27 village entries covering 34,009 people** in Alba, Cluj, Hunedoara, Maramureș, Sălaj and Satu Mare. Each has a numbered locality, a unique adjacent source match, a printed footnote confirming the sum, and a 1910 population and main language counts that agree with the historical register. The data audit checks the two totals separately and the viewer flags the discrepancy. A difference alone never authorizes adjusting a group's count.
 
 #### Romanian commune splits
 
-The [1956 nationality table](https://pop-stat.mashke.org/romania-ethnic-comm1956.htm) uses a 1992 commune geography. At Nușfalău its 6,250 residents comprise Nușfalău (3,190), Bilghez (753), Boghiș (1,659) and Bozieș (648). [Boghiș and Bozieș became a separate commune in 2005](https://primariaboghis.ro/wp-content/uploads/2022/02/Strategie-Boghis_2021_final.pdf#page=4). The village totals give 3,943 residents in the area that corresponds to present-day Nușfalău. The 1956 table supplies the nationality breakdown only for the larger commune. Select **View the 1956 commune** to see a separate history for all four villages. Its 1920 population is 4,870 and its 1910 population is 4,933.
+The [1956 nationality table](https://pop-stat.mashke.org/romania-ethnic-comm1956.htm) uses a 1992 commune geography. At Nușfalău its 6,250 residents comprise Nușfalău (3,190), Bilghez (753), Boghiș (1,659) and Bozieș (648). [Boghiș and Bozieș became a separate commune in 2005](https://primariaboghis.ro/wp-content/uploads/2022/02/Strategie-Boghis_2021_final.pdf#page=4). The village totals give 3,943 residents in the area that corresponds to present-day Nușfalău. The 1956 table supplies the nationality breakdown only for the larger commune. Select **Historic Tiles** to compare all four villages together. Its 1920 population is 4,870 and its 1910 population is 4,933.
 
-The atlas verifies 49 such wider returns comprising 211 villages in 102 present-day municipalities. Each requires a matching 1956 total, a full list of village populations adding to it, unique location matches, and the complete village sets and seats of each constituent municipality. The 1956 outline is the union of the 2021 GISCO polygons, a geographic approximation. Counts for the villages remain separate in years where the source has finer detail. Wider histories combine contemporaneous returns for the documented member villages or their successor municipalities. A striped bar marks partial coverage. Other communes may still have undetected changes of territory.
+The atlas verifies 49 such wider returns comprising 211 villages in 102 present-day municipalities. Each requires a matching 1956 total, a full list of village populations adding to it, unique location matches, and the complete village sets and seats of each constituent municipality. The coarser reference is the union of 2021 GISCO polygons. Where a matching reconstruction exists the historic map prefers its combined finer outlines. Both are geographic approximations. Counts for the villages remain separate in years where the source has finer detail. Wider histories combine contemporaneous returns for the documented member villages or their successor municipalities. A striped bar marks partial coverage. Other communes may still have undetected changes of territory.
 
 #### Checking Transylvania between 1910 and 1920
 
@@ -481,54 +489,54 @@ The original links column counts the earlier ID-based geography before the offic
 
 | Year | Places or units | Nationality or ethnicity | Mother tongue or language | Daily language | Multiple affiliations | Original links | Mapped entries in fills | Filled areas |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1850 | 2,581 | 2,581 | 0 | 0 | 0 | 2,543 | 2,581 | 730 |
+| 1850 | 2,581 | 2,581 | 0 | 0 | 0 | 2,543 | 2,579 | 2,391 |
 | 1880 | 15,578 | 0 | 15,578 | 0 | 0 | 15,578 | 15,578 | 15,578 |
 | 1888 | 3,188 | 0 | 3,188 | 0 | 0 | 3,188 | 3,188 | 3,188 |
 | 1890 | 12,459 | 0 | 12,459 | 0 | 0 | 12,459 | 12,459 | 12,459 |
-| 1900 | 21,132 | 0 | 15,386 | 5,746 | 0 | 20,602 | 21,132 | 16,882 |
+| 1900 | 21,132 | 0 | 15,386 | 5,746 | 0 | 20,602 | 21,128 | 20,739 |
 | 1907 | 68 | 0 | 68 | 0 | 0 | 0 | 68 | 68 |
 | 1910 | 31,065 | 0 | 16,254 | 14,811 | 0 | 25,123 | 30,826 | 24,980 |
 | 1919 | 107 | 107 | 0 | 0 | 0 | 0 | 7 | 5 |
-| 1920 | 10,071 | 3,940 | 6,131 | 0 | 0 | 10,046 | 10,071 | 7,288 |
-| 1921 | 9,039 | 5,281 | 3,758 | 0 | 0 | 4,559 | 7,902 | 4,911 |
+| 1920 | 10,071 | 3,940 | 6,131 | 0 | 0 | 10,046 | 10,071 | 10,068 |
+| 1921 | 9,039 | 5,281 | 3,758 | 0 | 0 | 4,559 | 7,894 | 5,969 |
 | 1922 | 170 | 170 | 0 | 0 | 0 | 0 | 170 | 112 |
 | 1925 | 295 | 295 | 0 | 0 | 0 | 0 | 295 | 295 |
 | 1926 | 15 | 15 | 0 | 0 | 0 | 0 | 15 | 15 |
 | 1928 | 49 | 0 | 49 | 0 | 0 | 0 | 49 | 49 |
-| 1930 | 15,972 | 9,886 | 10,099 | 0 | 0 | 13,827 | 15,971 | 12,525 |
-| 1931 | 440 | 0 | 440 | 0 | 0 | 431 | 440 | 58 |
+| 1930 | 15,972 | 9,886 | 10,099 | 0 | 0 | 13,827 | 15,967 | 15,890 |
+| 1931 | 440 | 0 | 440 | 0 | 0 | 431 | 440 | 205 |
 | 1934 | 177 | 177 | 0 | 0 | 0 | 0 | 177 | 115 |
 | 1935 | 372 | 372 | 0 | 0 | 0 | 0 | 372 | 372 |
-| 1941 | 8,581 | 5,451 | 6,266 | 0 | 0 | 8,456 | 8,581 | 5,458 |
-| 1948 | 6,373 | 6,325 | 48 | 0 | 0 | 856 | 5,644 | 1,601 |
+| 1941 | 8,581 | 5,451 | 6,266 | 0 | 0 | 8,456 | 8,575 | 8,201 |
+| 1948 | 6,373 | 6,325 | 48 | 0 | 0 | 856 | 5,626 | 2,198 |
 | 1949 | 24 | 0 | 24 | 0 | 0 | 20 | 24 | 20 |
 | 1950 | 3,101 | 0 | 3,101 | 0 | 0 | 3,101 | 3,101 | 3,101 |
-| 1953 | 3,299 | 3,299 | 0 | 0 | 0 | 624 | 2,893 | 991 |
+| 1953 | 3,299 | 3,299 | 0 | 0 | 0 | 624 | 2,884 | 1,297 |
 | 1956 | 2,795 | 2,795 | 83 | 0 | 0 | 1,013 | 2,795 | 2,795 |
 | 1960 | 3,115 | 20 | 3,115 | 0 | 0 | 3,115 | 3,115 | 3,115 |
-| 1961 | 21,465 | 21,465 | 0 | 0 | 0 | 898 | 16,429 | 2,380 |
-| 1966 | 6,963 | 6,963 | 5,252 | 0 | 0 | 3,970 | 6,963 | 2,893 |
-| 1970 | 6,064 | 2,972 | 3,092 | 0 | 0 | 5,981 | 6,064 | 5,817 |
-| 1971 | 21,470 | 21,354 | 116 | 0 | 0 | 1,013 | 16,505 | 2,491 |
-| 1977 | 6,975 | 6,975 | 0 | 0 | 0 | 3,975 | 6,975 | 2,893 |
+| 1961 | 21,465 | 21,465 | 0 | 0 | 0 | 898 | 16,367 | 3,055 |
+| 1966 | 6,963 | 6,963 | 5,252 | 0 | 0 | 3,970 | 6,942 | 5,695 |
+| 1970 | 6,064 | 2,972 | 3,092 | 0 | 0 | 5,981 | 6,062 | 6,030 |
+| 1971 | 21,470 | 21,354 | 116 | 0 | 0 | 1,013 | 16,443 | 3,163 |
+| 1977 | 6,975 | 6,975 | 0 | 0 | 0 | 3,975 | 6,954 | 5,699 |
 | 1980 | 5,678 | 2,650 | 3,048 | 0 | 0 | 5,594 | 5,678 | 5,621 |
-| 1981 | 20,279 | 20,163 | 116 | 0 | 0 | 956 | 15,552 | 2,461 |
+| 1981 | 20,279 | 20,163 | 116 | 0 | 0 | 956 | 15,489 | 3,106 |
 | 1989 | 500 | 500 | 0 | 0 | 0 | 0 | 500 | 499 |
 | 1990 | 3,041 | 20 | 3,041 | 0 | 0 | 3,041 | 3,041 | 3,041 |
-| 1991 | 17,987 | 17,660 | 9,883 | 0 | 0 | 3,684 | 13,980 | 4,919 |
-| 1992 | 12,947 | 12,947 | 253 | 0 | 0 | 3,971 | 12,947 | 3,041 |
+| 1991 | 17,987 | 17,660 | 9,883 | 0 | 0 | 3,684 | 13,919 | 5,586 |
+| 1992 | 12,947 | 12,947 | 253 | 0 | 0 | 3,971 | 12,920 | 5,840 |
 | 1994 | 1,413 | 1,413 | 0 | 0 | 0 | 0 | 1,413 | 1,404 |
 | 2000 | 7,259 | 4,363 | 2,952 | 0 | 0 | 2,896 | 7,259 | 3,652 |
-| 2001 | 42,552 | 9,341 | 35,620 | 405 | 3,079 | 10,305 | 17,243 | 15,641 |
-| 2002 | 19,385 | 19,346 | 18,581 | 0 | 0 | 4,254 | 19,381 | 5,574 |
+| 2001 | 42,552 | 9,341 | 35,620 | 405 | 3,079 | 10,305 | 17,243 | 13,822 |
+| 2002 | 19,385 | 19,346 | 18,581 | 0 | 0 | 4,254 | 19,343 | 8,674 |
 | 2003 | 748 | 748 | 0 | 0 | 0 | 0 | 89 | 1 |
 | 2004 | 1,528 | 1,528 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 2009 | 181 | 181 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 2011 | 44,108 | 40,841 | 16,384 | 0 | 3,079 | 14,270 | 42,562 | 21,138 |
+| 2011 | 44,108 | 40,841 | 16,384 | 0 | 3,079 | 14,270 | 42,525 | 24,424 |
 | 2013 | 3,084 | 3,048 | 1,845 | 0 | 0 | 0 | 42 | 10 |
 | 2014 | 837 | 835 | 837 | 0 | 0 | 0 | 0 | 0 |
 | 2021 | 22,089 | 19,576 | 14,673 | 0 | 2,477 | 8,350 | 22,079 | 17,865 |
-| 2022 | 6,759 | 3,680 | 6,732 | 0 | 3,079 | 2,749 | 6,759 | 3,241 |
+| 2022 | 6,759 | 3,680 | 6,732 | 0 | 3,079 | 2,749 | 6,750 | 3,541 |
 | 2023 | 581 | 540 | 553 | 0 | 0 | 0 | 80 | 1 |
 | 2024 | 1,896 | 1,780 | 974 | 0 | 0 | 116 | 116 | 116 |
 

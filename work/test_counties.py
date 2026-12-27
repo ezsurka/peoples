@@ -93,11 +93,14 @@ with sync_playwright() as pw:
             print(width,check,flush=True)
             assert check==[n,n,True,'Szeged',[1941,m,'h41',136752],hu,str(page)]
             if m=='N':
+                assert ev("!selectedTile.parts && selectedTile.r[3]===136752")
+                click('#historic')
                 assert ev("selectedTile.parts.length===1 && selectedTile.partial===4")
                 click('#members summary')
                 click('[data-notes=\"M2400002\"]')
                 assert 'provisional' in p.inner_text('#modalContent')
                 click('#dismiss')
+                click('#areas')
                 click('#other')
         assert not errors, errors
         print(width,'county series, national totals, questions and published gaps verified',flush=True)

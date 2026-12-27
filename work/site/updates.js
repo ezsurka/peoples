@@ -8,10 +8,10 @@ function subscription(){
   const url=new URL('https://feedrabbit.com/subscriptions/new');
   url.searchParams.set('url',feedUrl);
   modal('Email updates',`<section class="subscription">
-    <p>Get a short email when we add census records, improve the map or correct an entry. Each email links to the change in the atlas.</p>
+    <p>Get one daily digest of new census records, map improvements and corrections. Each change links back to the atlas.</p>
     <div class="signup">
       <h3>Subscribe with Feedrabbit</h3>
-      <p>Sign up or sign in, then confirm your subscription to <b>Peoples of Europe</b>. Feedrabbit checks for updates periodically, so delivery can take a few hours.</p>
+      <p>Sign up or sign in, then confirm your subscription to <b>Peoples of Europe</b>. The digest closes at midnight in Budapest. Days without updates are skipped. Feedrabbit checks periodically, so delivery can take a few hours.</p>
       <a class="subscribeAction" id="provider" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">Continue to Feedrabbit ${icon('external')}</a>
       <small>Feedrabbit manages your email address and unsubscribe settings. The atlas never receives your address.</small>
     </div>
@@ -20,12 +20,13 @@ function subscription(){
   $('openLog').onclick=()=>updateLog();
   $('provider').focus({preventScroll:true})
 }
-function updateLog(id){
+const digestDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit'});
+function updateLog(id,day){
   const cards=releases.map(({at,title,note,map},i)=>{
     const dt=new Date(at),key=String(dt.getTime());
     const permalink=new URL('/?update='+key,feedUrl).href;
     const target=map?`<a class="releaseMap" href="#${esc(map)}" data-map="${esc(map)}">Open map ${icon('right')}</a>`:'';
-    return `<li class="release${key===id?' linked':''}" data-release="${key}">
+    return `<li class="release${key===id||day===digestDate.format(dt)?' linked':''}" data-release="${key}">
        <div class="releaseMeta">${i===0?'<span>Latest</span>':''}<a href="${esc(permalink)}" aria-label="Permanent link to ${esc(title)}"><time datetime="${at}">${releaseDate.format(dt)} · ${releaseTime.format(dt)} UTC</time>${icon('link')}</a></div>
        <h3>${esc(title)}</h3><p>${esc(note)}</p>${target}
     </li>`
@@ -41,11 +42,11 @@ function updateLog(id){
   if(entry) $('dialog').scrollTop=entry.offsetTop-$('modalHead').offsetHeight-5
 }
 function openFeatured(hash){
-  const k=hash.replace(/-areas$/,'');
+  const k=hash.replace(/-(areas|historic)$/,'');
   if(Object.hasOwn(featured,k)){
     const interval=featured[k][5];
     if(interval)windowSize=interval;
-    requestedStyle=k===hash?'pie':'area';jump(k)
+    requestedStyle=k===hash?'pie':hash.endsWith('-historic')?'historic':'area';jump(k)
   }
 }
 function openAtlasLink(){
@@ -53,7 +54,8 @@ function openAtlasLink(){
   if(hash==='subscribe')return subscription();
   if(hash==='update-log')return updateLog();
   if(!hash){
-    const id=new URLSearchParams(location.search).get('update');
+    const query=new URLSearchParams(location.search),id=query.get('update'),day=query.get('digest');
+    if(day&&releases.some(item=>digestDate.format(new Date(item.at))===day))return updateLog(null,day);
     if(id&&releases.some(item=>String(Date.parse(item.at))===id))return updateLog(id)
   }
   if(ready&&hash)openFeatured(hash)

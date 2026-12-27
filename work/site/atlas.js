@@ -53,6 +53,7 @@ const rankingWeight=(v,r)=>sharesOnly(r[2])?v/10000*r[3]:v;
 const question=r=>r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]];
 function cautions(p,r){
   const [t,,s]=r,cn=s.replace(/^\+/,'').slice(0,2);
+  if(t===1910&&p[6]==='M3705003'&&historicTiles&&selectedTile?.comparisonID==='RO56_M3705003'&&selectedTile.units===8)return 'Eight whole village tiles. Varga’s later commune total also includes 298 people in Tiszaradványpuszta, then part of the Geszt tile.';
   if(p[6]==='M3709006'&&[1920,1930,1941].includes(t))return 'The published counts fluctuate sharply. Ioșia became part of Oradea between the wars. The same village names can cover different territory.';
   if(t===1920&&reportedTotals(r))return reportedTotals(r);
   if(s==='RC1956'&&widerNote(p,r))return widerNote(p,r);
@@ -122,6 +123,10 @@ const merc=lat=>-180/Math.PI*Math.asinh(Math.tan(clamp(lat,-85,85)*Math.PI/180))
 const latAt=y=>-180/Math.PI*Math.atan(Math.sinh(y*Math.PI/180));
 const featured={
  'ohaba-lunga-1910':['Ohaba Lungă · 1910','timis',1910,'c','M4601016'],
+ 'gepiu-1910':['Gepiu · 1910','gepiu',1910,'c','M3705006'],
+ 'gepiu-2021':['Gepiu · 2021','gepiu',2021,'c','M3705006'],
+ 'borod-1900':['Borod · 1900','borod',1900,'c','M3707035'],
+ 'borod-1956':['Borod · 1956','borod',1956,'c','M3707035'],
  'szentes-1910':['Szentes · 1910','szentes',1910,'c','M2404000'],
  'szentes-2011':['Szentes · 2011','szentes',2011,'c','M2404000'],
  'debrecen-1910':['Debrecen · 1910','debrecen',1910,'c','M3800001'],
@@ -176,6 +181,8 @@ function jump(k){
  $('inspector').scrollTop=0;go(area);changeYear(y)
 }
 const regions={
+ gepiu:['Gepiu & Cefa',21.54,46.79,22.03,47.025],
+ borod:['Borod',22.42,46.90,22.80,47.109],
  szentes:['Szentes & Nagytőke',19.89,46.43,20.72,46.92],
  debrecen:['Debrecen',21.05,47.19,22.26,47.8],
  salonta:['Salonta',21.39,46.62,21.86,46.98],
@@ -226,6 +233,16 @@ function choose(p,y,asWindow=grouped){
 }
 function showSource(p,t){
  const r=exact(p,t);
+ // A different question in the same year can use another resolution.
+ // A chart click explicitly requests this geometry's own observation.
+ const tile=p.areas?.get(r);
+ if(tile&&basis==='auto'){
+   const entry=tile.parts?.[0]||tile;
+   const preferred=choose(entry.p,t,false);
+   if(preferred&&areaQuestion(preferred)!==areaQuestion(r)){
+     basis=r[1]==='L'||r[1]==='U'?'lang':'eth'
+   }
+ }
  if(r&&actualDistrict(p,r))austrianView='district';
  if(r&&localReturn(r))austrianView='local'
 }
@@ -336,15 +353,22 @@ function updateRecords(){
   timeUI();legend();detail();requestMap(true);
 }
 function updateStyle(){
-  mapStyle=mode==='c'?requestedStyle:'pie';
+  historicTiles=mode==='c'&&requestedStyle==='historic';
+  mapStyle=mode==='c'&&requestedStyle!=='pie'?'area':'pie';
+  if(historicTiles&&!officialFirst){
+    officialFirst=true;$('reference').value='official';
+    for(const a of all)a.outline=boundaryFor(a.p,a.r)
+  }
   planDisplay();
   $('display').hidden=mode!=='c';
-  for(const button of $('display').children)button.setAttribute('aria-pressed',button.dataset.view===mapStyle);
+  for(const button of $('display').children)button.setAttribute('aria-pressed',button.dataset.view===requestedStyle);
+  $('referenceRow').hidden=mode!=='c'||historicTiles;
   $('areaExplain').hidden=mode!=='c';
-  $('areaExplain').textContent=(officialFirst?
-    'Use official local units before borrowing a historical outline. Local returns are combined. The dark outline shows the area compared across years. ':
-    'Use historical reference maps, matching by linked ID, name within 10 km and then location. ')+
-    'Purple dots mark borrowed outlines. Pie charts show individual records.';
+  $('areaExplain').textContent=historicTiles?
+    'Historic Tiles combine smaller units into a common area across years. Select a tile to see the returns behind its total.':
+    !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':
+    mapStyle==='pie'?'Pie charts show individual returns. Select a place to see its reference outline.':
+    'Tiles keep the census boundaries where available. For point data the atlas tries the finest layer with returns in at least 75% of tiles, then falls back to coarser boundaries.';
   $('sizeRow').hidden=mode!=='c'||mapStyle==='area';
   $('noData').querySelector('span').textContent=mapStyle==='area'?'No mapped areas in this view.':'No census records in this view.';
   $('showArea').hidden=mapped.length===0
@@ -355,7 +379,7 @@ function borderKey(){
   const why=old?'Oak dashes show differing borders on 31 December '+borderYear+'. Shared sections appear in the modern color.':value==='auto'?'The historical series ends in 2019. This date has modern borders only.':'Only modern borders are shown.'
   $('borderExplain').textContent=borderMode==='off'?'National borders hidden.':why;
   $('carto').innerHTML=(borderMode==='off'?'Borders off':'<span class="modernLine">Modern</span>')+(old?'<span class="oakLine">'+borderYear+'</span>':'')+(mode==='e'?'<span>HEG</span>':mapStyle==='area'&&reusedKey?'<span class="outlineCue">'+reusedKey+'</span>':'')+'<span class="credits">Map credits</span>';
-  $('carto').title=$('borderExplain').textContent+(mapStyle==='area'&&reusedKey?' Purple dots identify reused or approximate local boundaries. '+reusedKey+'.':'')+' Open map credits';
+  $('carto').title=$('borderExplain').textContent+(mapStyle==='area'&&reusedKey?' Dots show local tile boundaries. '+reusedKey+'.':'')+' Open map credits';
 }
 function changeYear(t,auto=false){
   if(!auto)stop();
@@ -500,7 +524,7 @@ function legend(){
   $('allKeys').innerHTML=list.map(item).join('');
   $('keyInfo').textContent=mode==='e'?'Color blends the HEG map evidence in each grid cell. Choose a group to view its estimated share.':(
     (shownYears().length===1&&year===1910?'Mother tongue in Hungary and Croatia-Slavonia. The Austrian lands report language of daily use. ':topYear==='L'?(all.some(a=>a.r[1]==='U')?'The Austrian series reports everyday language. Other series use their census language question. ':'Reported language. '):all.some(a=>a.r[1]==='L')?'Ethnicity or nationality where available. Other places show language. ':'Ethnicity or nationality. ')+
-    (key?'Darker colors show a larger share. ':mapStyle==='area'?'Colors combine counts assigned to each area. Dots mark reused or approximate outlines. Blank areas have no mapped total. ':'Slices show the share of each group. ')+
+    (key?'Darker colors show a larger share. ':mapStyle==='area'?'Colors combine counts assigned to each area. Dots show tile boundaries. Blank areas have no mapped total. ':'Slices show the share of each group. ')+
     (!$('sizeRow').hidden?'Circle area is proportional to population. ':'')+
     (all.some(a=>declaration(a.r[2]))?'South Tyrol shows shares of valid language group declarations. ':'')+
     (all.some(a=>multiple(a.r[1],a.r[2]))?(mapStyle==='area'?'Multiple responses blend by answer count.':'Multiple responses divide circles by answer count.'):''));

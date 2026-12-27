@@ -45,7 +45,7 @@ with sync_playwright() as pw:
         }""")
     wedges=pixels()
     assert wedges[0]!=wedges[1],wedges
-    assert ev("Array.from($('display').children,b=>b.dataset.view).join(',')==='pie,area'")
+    assert ev("Array.from($('display').children,b=>b.dataset.view).join(',')==='pie,area,historic'")
     click('areas')
     assert ev("areaHits.length>6000 && hit.length>0&&hit.every(a=>a.area&&!a.radius)&&mapped.every(hasArea)&&!$('detail').querySelector('.donut')")
     click('pies')
@@ -174,7 +174,7 @@ with sync_playwright() as pw:
     print('Area selection',ident,name,total,'districts, shifted dates and estimates OK',flush=True)
     page.close()
     page=load(390,844,True)
-    assert page.locator('#display button').count()==2
+    assert page.locator('#display button').count()==3
     assert page.get_attribute('#pies','aria-pressed')=='true'
     page.tap('#areas');sync()
     assert page.get_attribute('#areas','aria-pressed')=='true'

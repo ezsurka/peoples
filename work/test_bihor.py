@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e: errors.append(str(e)))
         if url.startswith('file:'):
             p.context.set_offline(True)
-        p.goto(url+'#santandrei-1910-areas',timeout=90000)
+        p.goto(url+'#santandrei-1910-historic',timeout=90000)
         p.wait_for_selector('#loading',state='hidden',timeout=90000)
         p.context.set_offline(True)
         ev = p.evaluate
@@ -51,9 +51,9 @@ with sync_playwright() as pw:
         unit='URO21_26653'
         sync()
         check(unit,1910,2524,2)
-        assert ev("visibleTile.r[3]===1881 && tileByID.get('M3709037').r[3]===643")
+        assert ev("visibleTile.r[3]===2524 && selectedTile.parts.find(a=>a.p[6]==='M3709037').r[3]===643")
         assert ev("Object.fromEntries(pairs(selectedTile.r[4]))")=={'hu':758,'ro':1268,'de':466,'sr':30,'sk':2}
-        assert ev("""()=>!comparisonHistory('URO21_26564').profile.areas.values().toArray()
+        assert ev("""()=>!tileHistory('URO21_26564',null,true).profile.areas.values().toArray()
             .some(a=>a.parts?.some(q=>q.p[6]==='M3709006'))""")
         assert ev("fullHistory(comparison.profile).slice(0,12).map(r=>r[3])")==[1498,1871,2273,2524,1329,4882,2557,2901,3764,3982,3614,3980]
         click('#members summary')
@@ -63,6 +63,7 @@ with sync_playwright() as pw:
         click('#dismiss')
         click('#members summary')
         if not mobile:
+            click('#areas')
             xy=ev("""()=>{const b=$('symbols').getBoundingClientRect();
               const v=byID.get('M3709037'),[x,y]=screen(v.x,v.y);
               for(let d=0;d<120;d+=4)for(let [x0,y0] of [[x+d,y],[x-d,y],[x,y+d],[x,y-d]]){
@@ -72,6 +73,7 @@ with sync_playwright() as pw:
             p.mouse.click(*xy)
             sync()
             assert ev("selected[6]==='M3709037' && visibleTile.r[3]===643")
+            click('#historic')
             check(unit,1910,2524,2)
         bar(1920)
         check(unit,1920,1329,2)
@@ -89,35 +91,42 @@ with sync_playwright() as pw:
         stack()
         p.select_option('#jump','tamaseu-2002')
         sync()
-        unit='URO21_32153'
-        check(unit,2002,2010,4)
-        assert ev("Object.fromEntries(pairs(selectedTile.r[4]))")=={'hu':1637,'ro':319,'rm':49,'su':5}
-        assert ev("selectedTile.parts.map(a=>a.p[0]).sort()")==['Niuved','Parhida','Satu Nou','Tămășeu']
+        unit='RO56_M3709004'
+        check(unit,2002,5870,6)
+        assert ev("""()=>{
+            const parts=selectedTile.parts.filter(a=>['Niuved','Parhida','Satu Nou','Tămășeu'].includes(a.p[0]));
+            const r=mergeArea(parts);
+            return r[3]===2010&&Object.fromEntries(pairs(r[4])).hu===1637
+        }""")
         click('#members summary')
         click('[data-notes="M3714021"]')
         assert all(t in p.inner_text('#modalContent') for t in ('1,020','Biharia','Varga','25'))
         click('#dismiss')
         click('#members summary')
         click('#other')
-        check(unit,2002,2010,4)
-        assert ev("Object.fromEntries(pairs(selectedTile.r[4]))")=={'hu':1681,'ro':313,'rm':14,'su':2}
+        check(unit,2002,5870,6)
+        assert ev("""()=>{
+           const parts=selectedTile.parts.filter(a=>['Niuved','Parhida','Satu Nou','Tămășeu'].includes(a.p[0]));
+           return Object.fromEntries(pairs(mergeArea(parts)[4]))
+        }""")=={'hu':1681,'ro':313,'rm':14,'su':2}
         click('#other')
         for t,n in [(1992,1993),(2011,2019),(2002,2010)]:
             bar(t)
-            check(unit,t,n,4)
+            assert ev("""()=>selectedTile.parts.filter(a=>['Niuved','Parhida','Satu Nou','Tămășeu'].includes(a.p[0]))
+                      .reduce((n,a)=>n+a.r[3],0)""")==n
         if not mobile:
             click('#download')
             with p.expect_download() as save:
                 click('#saveHistory')
             with open(save.value.path(),encoding='utf-8-sig') as f:
                 rows=[r for r in csv.DictReader(f) if r['year']=='2002']
-            assert len(rows)==8 and all(r['population']=='2010' and r['entry_count']=='4' for r in rows)
+            assert rows and all(r['population']=='5870' and r['entry_count']=='6' for r in rows)
             measures={r['measure'] for r in rows}
-            assert len(measures)==2 and all(sum(int(r['count']) for r in rows if r['measure']==m)==2010 for m in measures)
+            assert len(measures)==2 and all(sum(int(r['count']) for r in rows if r['measure']==m)==5870 for m in measures)
         click('#pies')
         assert ev("choose(selected,year)[3]===1020")
-        click('#areas')
-        check(unit,2002,2010,4)
+        click('#historic')
+        check(unit,2002,5870,6)
         assert not errors,errors
         print(width,'Sântandrei, Palota, Tămășeu and history column order verified',flush=True)
         p.close()

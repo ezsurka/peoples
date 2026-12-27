@@ -126,13 +126,12 @@ function detail(){
    out=`<div class="eyebrow">${icon('pie')} Census map</div><h2>${periodTitle()}</h2><p class="info">Select a place on the map or search for a historic name to see its population and census history.</p><div class="rule"></div><h3>${fmt(mapped.length)} mapped ${mapStyle==='area'?'areas':'places'}</h3><div class="quick">${mapped.slice(0,7).map(a=>`<button data-place="${esc(a.p[6])}"><span>${esc(formatPlace(a.p))}</span>${fmt(a.r[3])}</button>`).join('')}</div>
     <p class="info">${mapStyle==='area'?'Select a colored area to inspect its census entries.':'Circle area is proportional to the recorded population. Zoom in to separate nearby villages.'}</p>`;
  }else if(!p[5].length){
-   out=head('Reference area',p[0],'',coords(p.x,p[4]))+'<p class="info">No matching census entries in this time window.</p>'
+   out=head(historicTiles?'Historic area':'Tile',p[0],'',coords(p.x,p[4]))+'<p class="info">No matching tile in this time window. Switch to Pie charts to inspect individual returns.</p>'
  }else{
-   const r=selectedTile?.r||choose(p,year),other=p[5].find(x=>r&&x[0]===r[0]&&x[1]!==r[1]);
-   let title=comparison?'Historic area':r?noteBySrc(r[2]):'Selected place',name=formatPlace(p),sub=p.swiss&&name!==p[0]?p[0]:p[1]?(name===p[1]?p[0]:p[1]):'';
+   const r=mapStyle==='area'?selectedTile?.r:choose(p,year),other=p[5].find(x=>r&&x[0]===r[0]&&x[1]!==r[1]);
+   let title=historicTiles?'Historic area':mapStyle==='area'?'Tile':r?noteBySrc(r[2]):'Selected place',name=formatPlace(p),sub=p.swiss&&name!==p[0]?p[0]:p[1]?(name===p[1]?p[0]:p[1]):'';
    const reg=r? db.ext[r[2]]?.[1]||(r[2][0]==='b'||r[2].startsWith('ksh')?'Hungary':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?county[r[2].slice(1)]+' County · Romania':r[2]==='hr'?'Croatia-Slavonia':r[2]==='at'?p[2]+' · Cisleithania':r[2][0]==='h'?p[2]+' County · Hungary':continents[r[2].slice(0,2)]):(p[2]||'');
    if(selectedTile?.parts){
-     title=areaLevel(p[6])?'District':'Historic area';
      out=head(title,name,sub,areaSubtitle(selectedTile)+' · '+coords(p.x,p[4]))
    }else out=head(title,name,sub,reg+' · '+coords(p.x,p[4]));
    if(r){
@@ -141,11 +140,11 @@ function detail(){
     const outline=selectedTile?.outline||boundaryFor(p,r);
     if(mapStyle==='area'&&outline){
       const label=geometryNote(outline,r);
-      if(comparison)out+=`<p class="outlineText compare" title="${esc(geometryDetails(comparison.outline,r))}">${esc(comparisonLabel(selectedTile))}</p>`;
+      if(historicTiles)out+=`<p class="outlineText compare" title="${esc(geometryDetails(outline,r))}">${esc(comparisonLabel(selectedTile))}</p>`;
       else if(label)out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}"><span class="outlineCue">${esc(label)}</span></p>`;
       else out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}">${t} outline · ${esc(outline.source)}</p>`
     }
-    if(selectedTile?.fragment)out+='<p class="small">Partial coverage. This return covers only part of the historic area.</p>';
+    if(selectedTile?.fragment)out+='<p class="small">Partial coverage. This return covers only part of the area.</p>';
     else if(selectedTile?.partial)out+='<p class="small">Only some linked tiles have a return for this date. The total covers those tiles.</p>';
     if(mapStyle==='area'&&!selectedTile)out+='<p class="small">This record has no area fill. Switch to Pie charts for its location.</p>';
     let warning=cautions(p,r);
@@ -153,7 +152,7 @@ function detail(){
     else if(/sum of [0-9]+ city parts/.test(r[6]||''))out+=`<p class="small">${esc(r[6].split(' · ').at(-1).replace('sum of','Sum of'))}. The area covered can change between censuses.</p>`;
    }else{
     let best=nearest(year,p[5].map(x=>x[0]));
-    out+=`<h3>No matching record · ${periodTitle()}</h3><p class="info">This place has no record in the current map and measure. The chart below shows available returns.</p><button class="switch" data-y="${best}">Show ${best} ${icon('right')}</button>`;
+    out+=`<h3>No matching record · ${periodTitle()}</h3><p class="info">${mapStyle==='area'?'This exact area has no matching return.':'This place has no record in the current map and measure.'} The chart below shows available returns.</p><button class="switch" data-y="${best}">Show ${best} ${icon('right')}</button>`;
    }
    const same=mapStyle==='area'?[]:p.nearby.filter(a=>a!==p&&a.x===p.x&&a.y===p.y&&choose(a,year));
    if(same.length)out+=`<p class="small">Same mapped coordinates · ${same.map(a=>`<button class="link" data-place="${esc(a[6])}">${esc(a[0])} (${fmt(choose(a,year)[3])})</button>`).join(' · ')}</p>`;
@@ -165,9 +164,8 @@ function detail(){
  if($('center'))$('center').onclick=()=>{cx=mode==='c'?selected.x:pin[0];cy=mode==='c'?selected.y:merc(pin[1]);z=Math.max(z,mode==='c'?250:68);free();requestMap(true)};
  if($('more'))$('more').onclick=()=>{showMore=!showMore;detail()};
  if($('number'))for(const id of ['number','percent'])$(id).onclick=()=>{chartType=id==='number'?'people':'share';detail()};
- if($('smaller'))$('smaller').onclick=()=>select(visibleTile.p,false);
  const broader=$('detail').querySelector('[data-commune]');
- if(broader)broader.onclick=()=>{requestedStyle='area';basis='auto';selected=byID.get(broader.dataset.commune);comparison=null;selectDate(1956)};
+ if(broader)broader.onclick=()=>{requestedStyle='historic';basis='auto';selected=byID.get(broader.dataset.commune);comparison=null;selectDate(1956)};
  if($('playPlace'))$('playPlace').onclick=playPlace;
  if($('other'))$('other').onclick=()=>{let m=(selectedTile?.r||choose(p,year))[1];setBasis(m==='N'||m==='X'?'lang':'eth')};
  if($('notes'))$('notes').onclick=$('record').onclick=()=>recordNotes(selectedTile?.p||p,selectedTile?.r||choose(p,year),selectedTile?.outline);
@@ -207,13 +205,13 @@ function reveal(){
  if(mode==='e')legend();detail();$('inspector').scrollTop=0;requestMap(true);
  if(innerWidth<=880)$('time').scrollIntoView({behavior:'smooth',block:'start'})
 }
-function select(p,pan){
+function select(p,pan,tile=null){
  stop();showMore=false;hideSearch();closePops();
  if(mode==='e'||p.town){
    if(mode!=='e'){priorView={cx,cy,z,activeArea};mode='e';key='';year=clamp(year,1886,2020);updateRecords()}
    pin=[p.x,latAt(p.y),p[0]];
  }else{
-   comparison=null;selected=p;
+   selected=p;comparison=tile?tileHistory(geometryID(tile),tile,historicTiles):null;
    if(pan&&p[5].length&&!choose(p,year)&&!tileByID.has(p[6])){
      basis='auto';
      if(!choose(p,year)){year=nearest(year,p[5].map(r=>r[0]));showSource(p,year)}

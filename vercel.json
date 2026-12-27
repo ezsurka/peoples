@@ -40,5 +40,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/updates.xml",
+      "destination": "/api/digest"
+    }
   ]
 }

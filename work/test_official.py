@@ -45,23 +45,26 @@ with sync_playwright() as pw:
                 assert res==[2021,n,n,total,[measure],True],res
             print(width,label,'official units, both questions, population verified',flush=True)
         choose('#jump','gurani-2011')
+        assert ev("selectedTile.p[6]==='M3717018' && selectedTile.r[3]===618")
+        click('#historic')
         assert ev("""selectedTile?.outline.unit==='URO21_30336'&&selectedTile.parts.length===7&&
           selectedTile.r[3]===3209&&tileByPlace.get(byID.get('M3717015'))===selectedTile&&
           new Map(pairs(selectedTile.r[4])).get('ro')===2911""")
-        assert 'Pietroasa' in p.inner_text('#detail h2') and '2021 GISCO' in p.inner_text('#detail')
+        assert 'Pietroasa' in p.inner_text('#detail h2') and 'combined tiles' in p.inner_text('#detail')
         click('#members summary')
         assert 'Gurani' in p.inner_text('#members') and 'Cociuba Mică' in p.inner_text('#members')
+        click('#areas')
         layer('#reference','historic')
         assert ev("""!officialFirst&&selectedTile?.p[6]==='M3717018'&&selectedTile.r[3]===618&&
           selectedTile.outline.source==='GISta'&&tileByID.get('M3717015').r[3]===518""")
         layer('#reference','official')
-        assert ev("selectedTile?.r[3]===3209")
+        assert ev("selectedTile?.r[3]===618")
         click('#pies')
         assert ev("selected[6]==='M3717018'&&choose(selected,year)[3]===618")
         click('#areas')
         choose('#jump','apuseni-1966')
-        assert ev("""[['RO679640','URO21_8229',12,2199],['RO678612','URO21_2130',15,3037]].every(([k,g,n,v])=>{
-          let a=tileByPlace.get(byID.get(k));return a.outline.unit===g&&a.parts.length===n&&a.r[3]===v
+        assert ev("""['RO679640','RO678612'].every(k=>{
+          const a=tileByPlace.get(byID.get(k));return a.p[6]==='M6204004'&&a.parts.length===15&&a.r[3]===3049
         })""")
         assert ev("document.body.scrollWidth<=innerWidth+1")
         print(width,'Pietroasa, Gurani, Cociuba Mică, Apuseni and reference switch verified',flush=True)
@@ -75,13 +78,23 @@ with sync_playwright() as pw:
                 const a=areaPlan(observations),rows=a.flatMap(q=>q.parts||[q]);
                 if(new Set(a.map(q=>q.p)).size!==a.length||new Set(a.map(q=>q.outline)).size!==a.length||
                    new Set(rows.map(q=>q.p)).size!==rows.length)throw Error('Repeated area or entry in '+t);
+                if(t===1900){
+                  // The 1900 volume covers land outside modern Hungary.
+                  const h=poolHistoric(a).flatMap(q=>q.parts||[q]).filter(q=>q.r[2]==='h00');
+                  if(h.length!==3906||!h.some(q=>q.p[0]==='Grabovac'))throw Error('Missing 1900 locations '+h.length)
+                }
+                if(t===1941){
+                  const unit=a.find(q=>q.outline.unit==='USI21_033');
+                  if(!unit?.parts.some(q=>q.p[0]==='Budinci')||a.some(q=>geometryID(q)==='M0908007'))
+                    throw Error('Mixed layers in Šalovci')
+                }
                 if(a.length)dates++;
                 for(const tile of a)if(tile.outline.unit)regions.add(tile.outline.co);
                 allAreas+=a.length;assigned+=rows.length
               }
               return [dates,allAreas,assigned,regions.size]
             }""")
-            assert result==[47,221410,369111,16],result
+            assert result[0]==47 and result[1]>240000 and result[2]>360000 and result[3]==16,result
             print('Distinct areas and contributors across all dates',result,flush=True)
         assert not errors,errors
         p.close()

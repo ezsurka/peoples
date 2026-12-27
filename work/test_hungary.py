@@ -43,15 +43,17 @@ with sync_playwright() as pw:
                     hit.every(a=>a.area),areaHits.length]
             }""")
             print(width, p.inner_text('#yearLabel'), result, flush=True)
-            assert result[:-1] == [3907, 3907, 6434151, True, 'Szeged', 109900, 102991, 'bk', 37543, 75006, True]
+            assert result[:-1] == [3907, 3907, 6434151, True, 'Szeged', 102991, 102991, 'bk', 37543, 75006, True]
             assert result[-1] > 500
 
         sync()
         assert p.inner_text('#yearLabel') == '1900–1910'
         assert p.inner_text('#ticks .interval.current') == '1900'
         verify_areas()
+        assert '102,991' in p.inner_text('#detail')
+        click('#historic')
         assert '109,900' in p.inner_text('#detail')
-        assert ev("source(visibleTile.r)[1].endsWith('#page=122')")
+        assert ev("source(choose(selected,year))[1].endsWith('#page=122')")
         if not mobile:
             click('#members summary')
             click('[data-notes="M2400002"]')
@@ -59,6 +61,7 @@ with sync_playwright() as pw:
             assert '100,291' in details and '102,991' in details and 'MO_NEP_1900' in details
             assert 'KSH Library' in details
             click('#dismiss')
+        click('#areas')
         for s, expected in [('#prev','h90'), ('#next','h00'), ('#next','h10'), ('#prev','h00')]:
             click(s)
             assert ev("visibleTile?.r[2]") == expected, ev('[year,steps,visibleTile?.r[2]]')

@@ -4,7 +4,7 @@ from pathlib import Path
 import updates, icons
 log=updates.load()
 src=Path('site');built=Path('built')
-code='\n'.join((src/f).read_text() for f in ('atlas.js','modern.js','map.js','motion.js','time-motion.js','areas.js','comparisons.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','updates.js','start.js'))
+code='\n'.join((src/f).read_text() for f in ('atlas.js','modern.js','map.js','motion.js','time-motion.js','tiling.js','areas.js','comparisons.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','updates.js','start.js'))
 html=(src/'template.html').read_text().replace('/*FEED*/',updates.FEED)
 code=code.replace('/*RELEASES*/',updates.embedded(log))
 fonts=''
@@ -27,7 +27,10 @@ if '--web' in sys.argv:
  # cached across visits and retried individually on slow mobile connections.
  root=Path(sys.argv[2]) if len(sys.argv)>2 else Path('../public')
  (root/'assets').mkdir(parents=True,exist_ok=True)
- (root/'updates.xml').write_bytes(updates.feed(log))
+ # A Vercel function handles /updates.xml after each completed calendar day.
+ api=root.parent/'api'
+ api.mkdir(parents=True,exist_ok=True)
+ (api/'digest.mjs').write_text(updates.function(log))
  files=[]
  size=768*1024
  for j in range(0,len(compressed),size):

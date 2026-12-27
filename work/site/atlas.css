@@ -454,7 +454,7 @@ dialog{max-height:91dvh}
   #display span{display:none}
   #display b{display:inline}
 }
-@container(max-width:795px){
+@container(max-width:840px){
   #display{position:absolute;top:calc(100% + 8px);left:0;height:37px;padding:3px}
   #display button{font-size:13px;gap:5px;padding:0 9px}
   #display i{display:inline-flex}
@@ -609,3 +609,8 @@ nav{gap:clamp(14px,1.42vw,24px)}
 .outlineText.compare,.areaHint{color:var(--teal);font-weight:600}
 .outlineText.compare:before{content:'';flex:none;width:17px;border-top:2px solid #123e3d;margin-right:6px}
 #plot [data-partial] b{background-image:repeating-linear-gradient(130deg,#ffffff70 0 2px,transparent 2px 6px)!important}
+
+@container(max-width:370px){
+  #display i{display:none}
+  #display button{padding:0 7px}
+}

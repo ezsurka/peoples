@@ -5,6 +5,8 @@ import xml.etree.ElementTree as ET
 from urllib.parse import parse_qs,urlsplit
 from playwright.sync_api import sync_playwright
 import updates
+from datetime import datetime
+import subprocess, tempfile
 
 NS='{http://www.w3.org/2005/Atom}'
 def entries(data):
@@ -20,19 +22,42 @@ def check_feed():
     data=updates.feed(log)
     assert data==updates.feed(updates.load())
     items=entries(data)
-    assert list(items)==[updates.url(item['at']) for item in log]
-    assert all(items[updates.url(row['at'])]==row['title'] for row in log)
+    legacy=[item for item in log if item['at']<=updates.LAST_INDIVIDUAL]
+    assert all(items[updates.url(row['at'])]==row['title'] for row in legacy)
     patched=[{**log[0],'note':'New wording & a literal </script>'},*log[1:]]
     assert list(entries(updates.feed(patched)))==list(items)
     assert '</script>' not in updates.embedded(patched)
-    newer={'at':'2099-12-01T04:05:06Z','title':'Example & <test>','note':'Test changes'}
-    newitems=entries(updates.feed([newer,*log]))
-    assert newitems.pop(updates.url(newer['at']))==newer['title'] and newitems==items
+    # Budapest summer time. Two changes, then one immediately after midnight.
+    newer={'at':'2099-07-01T04:05:06Z','title':'Example & <test>','note':'Test changes'}
+    second={**newer,'title':'Second','at':'2099-07-01T21:59:59Z'}
+    third={**newer,'title':'Third','at':'2099-07-01T22:00:00Z'}
+    future=[third,second,newer,*legacy]
+    def at(date):
+        return updates.feed(future,datetime.fromisoformat(date+'+00:00'))
+    dates=['2099-07-01T21:59:59','2099-07-01T22:00:00','2099-07-02T21:59:59',
+           '2099-07-02T22:00:00','2099-07-10T00:00:00']
+    feeds=[at(d) for d in dates]
+    assert feeds[0]==updates.feed(legacy)
+    assert feeds[1]==feeds[2] and feeds[3]==feeds[4]
+    first=entries(feeds[1])
+    assert first.pop(updates.SITE+'?digest=2099-07-01') and first==entries(feeds[0])
+    content=ET.fromstring(feeds[1]).findtext(NS+'entry/'+NS+'content')
+    assert all(x in content for x in ('Example &amp; &lt;test&gt;', 'Second',updates.url(second['at'])))
+    assert 'Third' not in content and len(entries(feeds[3]))==len(first)+2
+    # Compare real Node handler bytes on both sides of the time gate.
+    with tempfile.TemporaryDirectory() as tmp:
+        fn=Path(tmp)/'digest.mjs'
+        fn.write_text(updates.function(future))
+        for date,xml in zip(dates,feeds):
+            code=f"""import digest from '{fn.as_uri()}';
+Date.now=()=>Date.parse('{date}Z');
+digest({{method:'GET'}},{{setHeader(){{}},end(xml){{process.stdout.write(xml)}}}});"""
+            assert subprocess.check_output(['node','--input-type=module','-e',code])==xml
     for bad in [[],[log[0],*log],log[::-1],[{**newer,'title':'\0'}],[{**newer,'map':'missing'}]]:
         try:updates.feed(bad)
         except ValueError:pass
         else:raise AssertionError(bad)
-    print('Stable feed, safe text, corrections, validation and one new notification OK',flush=True)
+    print('Stable feed, safe text, corrections, validation and one complete digest per active day OK',flush=True)
 
 def check_page(url,screens=None):
     releases=updates.load()
@@ -60,6 +85,7 @@ def check_page(url,screens=None):
                 assert ev("document.querySelector('.linked')?.dataset.release") == key
                 click('#emailLog')
             assert p.inner_text('#modalHead h2')=='Email updates'
+            assert 'daily digest' in p.inner_text('#modalContent') and 'midnight in Budapest' in p.inner_text('#modalContent')
             provider=urlsplit(p.get_attribute('#provider','href'))
             assert (provider.scheme,provider.netloc,provider.path)==('https','feedrabbit.com','/subscriptions/new')
             assert parse_qs(provider.query)=={'url':[updates.FEED]}
@@ -76,13 +102,18 @@ def check_page(url,screens=None):
             target=next(item['map'] for item in releases if 'map' in item)
             click('.releaseMap')
             p.wait_for_function("""target=>location.hash==='#'+target&&
-                activeArea===featured[target.replace(/-areas$/,'')][1]&&
-                mapStyle===(target.endsWith('-areas')?'area':'pie')&&!drawId&&!dirty&&!$('dialog').open""",arg=target)
+                activeArea===featured[target.replace(/-(areas|historic)$/,'')][1]&&
+                mapStyle===(/-(areas|historic)$/.test(target)?'area':'pie')&&!drawId&&!dirty&&!$('dialog').open""",arg=target)
             assert not errors,errors
             click('#subscribe');click('#dismiss')
             click('#updates');click('#emailLog');p.press('#provider','Escape')
             assert not p.is_visible('#dialog')
             shot('atlas')
+            if w>500:
+                day=updates.digest_day(releases[0]['at']).isoformat()
+                ev("day=>updateLog(null,day)",day)
+                assert p.locator('.release.linked').count()==sum(updates.digest_day(r['at']).isoformat()==day for r in releases)
+                click('#dismiss')
             if w>500:
                 if ev("mapStyle==='area'"):click('#pies')
                 for width in [320,360,375,390,440,680,681,768,930,931,1024,1100,1190,1191,1280,1440,1680]:

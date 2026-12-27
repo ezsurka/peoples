@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e: errors.append(str(e)))
         if url.startswith('file:'):
             p.context.set_offline(True)
-        p.goto(url+'#szentes-1910-areas',timeout=90000)
+        p.goto(url+'#szentes-1910-historic',timeout=90000)
         p.wait_for_selector('#loading',state='hidden',timeout=90000)
         p.context.set_offline(True)
         ev = p.evaluate
@@ -42,11 +42,15 @@ with sync_playwright() as pw:
             assert p.inner_text('#areas').strip().lower()=='tiles'
             assert p.locator('#plot button').count()==len(expected)
             assert f'{dict(expected)[t]:,}' in p.inner_text('#detail')
-            assert ev("visibleTile.outline!==selectedTile.outline&&!document.querySelector('.donut')")
+            assert ev("visibleTile===selectedTile&&!document.querySelector('.donut')")
+
+        def historic_label(page):
+            return page.inner_text('#detail .eyebrow').lower()=='historic area'
 
         def original(k,n,t):
+            click('#areas')
             xy=ev("""k=>{
-              const box=$('symbols').getBoundingClientRect(),v=tileByID.get(k);
+              const box=$('symbols').getBoundingClientRect(),v=tileByPlace.get(byID.get(k));
               for(const f of v.outline.paths){
                 const [l,h]=screen(f.a,f.b),[r,b]=screen(f.c,f.d);
                 for(let y=Math.max(42,h);y<Math.min(H-55,b);y+=4)
@@ -61,12 +65,14 @@ with sync_playwright() as pw:
             sync()
             data=ev("[selected[6],visibleTile.r[3]]")
             assert data==[k,n],data
+            assert not historic_label(p)
+            click('#historic')
             check(t)
             print(width,'clicked',k,n,'shared area',dict(expected)[t],flush=True)
 
         sync()
         check(1910)
-        assert ev('visibleTile.r[3]===31593')
+        assert ev('visibleTile.r[3]===32023')
         click('#members summary')
         assert all(x in p.inner_text('#members') for x in ('Magyartés','430','31,593','86.28%'))
         click('#members summary')
@@ -104,11 +110,11 @@ with sync_playwright() as pw:
         check(2022)
         click('#pies')
         assert ev("!comparison&&choose(selected,year)[3]===25079")
-        click('#areas')
+        click('#historic')
         check(2022)
         p.select_option('#jump','debrecen-1910')
         sync()
-        assert ev("comparison.id==='ZHU21_15130' && selectedTile.r[3]===95932 && visibleTile.r[3]===92729")
+        assert ev("comparison.id==='ZHU21_15130' && selectedTile.r[3]===95932 && visibleTile.r[3]===95932")
         p.select_option('#jump','salonta-1910')
         sync()
         assert ev("""!comparison.profile[5].some(r=>r[2].startsWith('HU')) &&
@@ -130,7 +136,7 @@ with sync_playwright() as pw:
             assert ev("selectedTile.r[3]===2749 && selectedTile.parts.length===4")
             ev("select(byID.get('CH6239'),true)")
             sync()
-            assert ev("comparison.id==='ZCH00_5442' && visibleTile.r[3]===243 && selectedTile.r[3]===2749")
+            assert ev("comparison.id==='ZCH00_5442' && visibleTile.r[3]===2749 && selectedTile.r[3]===2749")
             bar(1900)
             assert ev("selectedTile.r[3]===2504")
             # A fragment on one GISCO edition also stays outside the graph.
@@ -138,7 +144,7 @@ with sync_playwright() as pw:
             sync()
             ev("select(byID.get('RO663146'),true)")
             sync()
-            assert ev("selectedTile.fragment && selectedTile.r[3]===24 && !comparison")
+            assert ev("selectedTile.fragment && selectedTile.r[3]===24 && comparison")
             assert 'Partial coverage' in p.inner_text('#detail')
             assert not p.locator('#plot [aria-label^="1992 "]').count()
             bar(2002)

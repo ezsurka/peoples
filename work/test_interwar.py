@@ -46,7 +46,7 @@ with sync_playwright() as pw:
             else:
                 assert out == [2941,2941,6403012,True,'Makó',35824,35824,'110',True,40714,135071,'area']
             assert 'Mother tongue' in p.inner_text('#detail')
-            assert '2021 GISCO comparison outline' in p.inner_text('#detail')
+            assert '1910 GISta outline' in p.inner_text('#detail')
             if not mobile:
                 click('#record')
                 assert 'Royal Hungarian Central Statistical Office' in p.inner_text('#modalContent')

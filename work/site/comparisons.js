@@ -1,6 +1,5 @@
-// A statistic has one stable geography. A map tile keeps its own geometry,
-// color, hover, contributor list and source in every edition.
-const comparisonOwner=new Map(),swissGeometries=new Map();
+// The crosswalk assigns one geographic owner to each underlying tile.
+const swissGeometries=new Map();
 let comparison=null,visibleTile=null;
 const thinCoverage=new Set(),comparisonEdges=new Map();
 function indexComparisons(){
@@ -30,18 +29,9 @@ function indexComparisons(){
     comparisonEdges.set(id,{...comparisonOutline(id),paths:parts.map(rings=>polygon(rings,id))})
   }
   delete db.partition.clipped;
-  for(const [id,children] of Object.entries(db.comparisons)){
-    for(const k of Object.keys(children))comparisonOwner.set(k,id)
-  }
 }
 function geometryID(tile){
   return tile.outline.unit||tile.outline.shape||tile.outline.paths[0].match
-}
-function comparisonID(tile){
-  if(!officialFirst&&!tile.p.swiss)return;
-  if(tile.outline.group)return tile.outline.unit;
-  const k=geometryID(tile);
-  return comparisonOwner.get(k)||(db.comparisons[k]?k:undefined)
 }
 function comparisonOutline(id){
   return comparisonEdges.get(id)||officialOutlines.get(id)||swissGeometries.get(id)?.outline||outlines.get(id)?.values().next().value
@@ -71,14 +61,116 @@ function censusTerritory(r){
   if(s.startsWith('tksi'))return 'SI';
   if(s.startsWith('tkva')||s.startsWith('wYV'))return 'RS';
   if(s.startsWith('tkuk'))return 'UA';
-  if(['h20','h30','h41','h00','bg','bk','ksh01'].includes(s))return 'HU';
+  // The Kingdom's 1900 settlement register extends into present-day
+  // Austria, Croatia and Poland. It has no single modern country code.
+  if(['h20','h30','bg','bk','ksh01'].includes(s))return 'HU';
   if(s.startsWith('RC'))return 'RO';
   const country=/^[+w]?(RO|HU|PL|SK|SI|CZ|HR|BA|RS|UA|AT)\d/.exec(s);
   return country?.[1]
 }
-function comparableTile(id,outline,p,tiles){
+// An area owns entire constituent polygons. The wider published commune
+// wins over each of its later subdivisions in every year.
+const historicOwners=new Map(),historicMembers=new Map(),mergedShapes=new Map();
+const historicID=k=>historicOwners.get(k)||k;
+function indexHistoricAreas(){
+  for(const [id,members] of Object.entries(db.comparisons)){
+    for(const k of Object.keys(members))historicOwners.set(k,id)
+  }
+  for(const [seat,group] of Object.entries(db.communes)){
+    const id='RO56_'+seat;
+    for(const u of group.units)historicOwners.set(u,id);
+    for(const k of Object.keys(group.villages))if(outlines.has(k))historicOwners.set(k,id)
+  }
+  // Split municipalities can also be children of an earlier joint unit.
+  // Assign each original tile once, including the full 1956 returns.
+  for(const [k,id] of historicOwners){
+    if(widerByUnit.has(id))historicOwners.set(k,widerByUnit.get(id).unit)
+  }
+  for(const [k,id] of historicOwners)addCandidate(historicMembers,id,k)
+}
+function historicSeat(id,g){
+  return byID.get(g.seat)||swissGeometries.get(id)?.seat||anchorFor(id)
+}
+function historicLayers(id,g){
+  if(g.partition?.swiss||swissGeometries.has(id))return null;
+  const modern=g.group?.units||g.partition?.units||[id];
+  const early=[...(historicMembers.get(id)||[])].filter(k=>!modern.includes(k));
+  return {modern,early}
+}
+// Keep each fill/hit polygon intact. Only the outside of the combined
+// footprint gets an inked line. Edges shared by two polygons cancel.
+function exterior(g){
+  if(!g.composite)return null;
+  if(g.border)return g.border;
+  const edges=new Map();
+  for(const f of g.paths)for(const ring of f.rings){
+    let x=ring.at(-2),y=ring.at(-1);
+    for(let i=0;i<ring.length;i+=2){
+      const u=ring[i],v=ring[i+1];
+      if(x===u&&y===v)continue;
+      const key=x<u||x===u&&y<v?[x,y,u,v].join(','):[u,v,x,y].join(',');
+      if(!edges.delete(key))edges.set(key,[x,y,u,v,f]);
+      x=u;y=v
+    }
+  }
+  const path=new Path2D();
+  // GISta simplified adjacent rings independently. An interior line
+  // can therefore have slightly different endpoints on the two sides.
+  // Check the two sides of each remaining segment without moving any
+  // observation, polygon vertex or hit target.
+  for(const [x,y,u,v,own] of edges.values()){
+    if(g.source==='GISta'&&g.paths.length>1){
+      const mx=(x+u)/2e4,my=(y+v)/2e4;
+      const d=Math.hypot(u-x,v-y);
+      const offset=Math.min(8,d/3)/1e4,dx=offset*(y-v)/d,dy=offset*(u-x)/d;
+      if(g.paths.some(f=>f!==own&&f.a-offset<mx&&f.c+offset>mx&&f.b-offset<my&&f.d+offset>my&&
+        (queryPath.isPointInPath(f.p,mx+dx,my+dy,'evenodd')||queryPath.isPointInPath(f.p,mx-dx,my-dy,'evenodd'))))continue
+    }
+    path.moveTo(x/1e4,y/1e4);path.lineTo(u/1e4,v/1e4)
+  }
+  return g.border=path
+}
+function combinedShape(id,base,keys){
+  if(!keys.length)return base;
+  const sorted=[...keys].sort(),cacheKey=id+'|'+sorted.join('|');
+  let g=mergedShapes.get(cacheKey);
+  if(g)return g;
+  const pieces=sorted.map(comparisonOutline);
+  if(pieces.some(q=>!q))return base;
+  const {source,year}=pieces[0];
+  g={...base,unit:id,source,year,composite:sorted,base,
+    paths:pieces.flatMap(q=>q.paths)};
+  mergedShapes.set(cacheKey,g);
+  return g
+}
+function historicShape(id,base,keys,layers){
+  if(!layers){
+    // Swiss geometries are dated. Use only this census's edition.
+    return keys.includes(id)?base:combinedShape(id,base,keys)
+  }
+  const {modern,early}=layers;
+  if(keys.every(k=>early.includes(k)))return combinedShape(id,base,keys);
+  // A coarser native return may still use the combined outline. Use
+  // a common fine reference throughout the matching regional inventory.
+  const region=unitsByRegion.get(regionsByUnit.get(modern[0]));
+  if(early.length&&region&&region.early.size>=region.local.size&&
+     !thinCoverage.has(id)&&early.every(k=>regionsByUnit.get(k)===regionsByUnit.get(modern[0]))){
+    return combinedShape(id,base,early)
+  }
+  if(keys.length<modern.length&&!keys.includes(id))return combinedShape(id,base,keys);
+  return base
+}
+function comparableTile(id,tiles){
+  const base=comparisonOutline(id);
+  const p=historicSeat(id,base),layers=historicLayers(id,base);
   const whole=tiles.find(a=>geometryID(a)===id);
-  if(whole)return whole;
+  if(whole)tiles=[whole];
+  const keys=tiles.map(geometryID);
+  const outline=historicShape(id,base,keys,layers);
+  if(whole){
+    const parts=whole.parts||(p!==whole.p?[whole]:undefined);
+    return {...whole,p,parts,outline,comparisonID:id}
+  }
   const parts=[],origins=new Map();
   for(const a of tiles){
     for(const entry of a.parts||[a]){
@@ -87,13 +179,32 @@ function comparableTile(id,outline,p,tiles){
     }
   }
   const r=mergeArea(parts);
-  const current=tiles.some(a=>a.outline.unit);
-  const group=outline.partition;
-  const expected=group?(current?group.units:group.old).length:Object.keys(db.comparisons[id]).length;
-  const partial=!group?.swiss&&!swissGeometries.has(id)&&tiles.length<expected?expected:0;
-  // A single, original record still has its own citation button.
-  const direct=parts.length===1&&expected===1&&parts[0].p===p;
-  return {p,r,outline,parts:direct?undefined:parts,origins,comparisonID:id,units:tiles.length,partial}
+  const modern=layers&&keys.some(k=>layers.modern.includes(k));
+  const expected=layers?(modern?layers.modern:layers.early).length:0;
+  const partial=tiles.length<expected?expected:0;
+  return {p,r,outline,parts,origins,comparisonID:id,units:tiles.length,partial,
+    wider:!!base.group,lead:r[4][0],value:selectedValue(r)}
+}
+function poolHistoric(tiles){
+  const groups=new Map(),output=[];
+  for(const a of tiles){
+    const k=geometryID(a),id=historicID(k);
+    if(!historicMembers.has(id)){output.push(a);continue}
+    const country=censusTerritory(a.r),base=comparisonOutline(id);
+    if(country&&base.co&&country!==base.co)continue;
+    const prior=groups.get(id),r=a.r;
+    if(prior){
+      const other=prior[0].r;
+      if(r[0]<other[0])continue;
+      if(r[0]===other[0]){
+        if(areaQuestion(other)===areaQuestion(r)){prior.push(a);continue}
+        if(areaPriority(other)<=areaPriority(r))continue
+      }
+    }
+    groups.set(id,[a])
+  }
+  for(const [id,items] of groups)output.push(comparableTile(id,items));
+  return output
 }
 function membersOf(a){
   return (a.parts||[a]).map(q=>q.p[6])
@@ -119,7 +230,7 @@ function missingSeat(a,rows,main,historic){
   return false
 }
 function flagLocalFragments(id,rows,outline){
-  const main=outline?.seat;
+  const main=outline?.seat||byID.get(id)?.[6];
   if(main){
     for(const a of rows)if(missingSeat(a,rows,main,null))a.fragment=true
   }else if(areaLevel(id)){
@@ -142,99 +253,83 @@ function flagFragments(id,rows,outline){
     const units=a.origins?new Set(a.origins.values()):new Set([id]);
     const current=units.has(modern)||outline.partition?.units.some(u=>units.has(u));
     if(!current){
-      if(thinCoverage.has(id)||!units.has(historic))a.fragment=true
+      if(thinCoverage.has(id)||!units.has(historic)||missingSeat(a,rows,main,historic))a.fragment=true
     }else if(!units.has(modern)||missingSeat(a,rows,main,historic)){
       a.fragment=true
     }
   }
 }
-function comparisonHistory(id){
-  const outline=comparisonOutline(id);
-  const seat=byID.get(outline.seat)||swissGeometries.get(id)?.seat||anchorFor(id);
-  const ids=[id,...Object.keys(db.comparisons[id])];
+// Pin the polygon identity on click. Equal names, shared seats and nearby
+// coordinates are insufficient to join two different local geometries.
+function tileHistory(id,seed,historic){
+  const outline=historic?comparisonOutline(id):seed.outline;
+  const seat=historic?historicSeat(id,outline):seed.p;
   const series=new Map(),rows=[];
-  for(const q of groupCandidates(ids))for(const r of q[5]){
+  const candidates=officialFirst?(historic?historicContributors:localContributors).get(id):
+    groupCandidates([id,seed.p[6]]);
+  for(const q of candidates||[])for(const r of q[5]){
     if(austrianView==='district'?localReturn(r):actualDistrict(q,r))continue;
-    const co=censusTerritory(r);
-    if(co&&outline.co&&co!==outline.co)continue;
-    const k=r[0]+'|'+areaQuestion(r);
-    if(!series.has(k))series.set(k,[]);
-    series.get(k).push({p:q,r,outline:boundaryFor(q,r)})
+    const g=boundaryFor(q,r);
+    if(officialFirst){
+      const k=resolvedID(q,r,g);
+      if((historic?historicID(k):k)!==id)continue
+    }
+    const key=r[0]+'|'+areaQuestion(r);
+    if(!series.has(key))series.set(key,[]);
+    series.get(key).push({p:q,r,outline:g})
   }
   for(const batch of series.values()){
-    const tiles=areaPlan(batch).filter(a=>comparisonID(a)===id);
-    if(tiles.length)rows.push(comparableTile(id,outline,seat,tiles))
+    const local=areaPlan(batch);
+    const item=(historic?poolHistoric(local):local).find(a=>geometryID(a)===id);
+    if(item)rows.push(item)
   }
-  flagFragments(id,rows,outline);
+  if(historic&&historicMembers.has(id))flagFragments(id,rows,outline);
+  else if(officialFirst)flagLocalFragments(id,rows,outline);
   rows.sort((a,b)=>a.r[0]-b.r[0]||areaPriority(a.r)-areaPriority(b.r));
   const profile=Object.assign([...seat],{x:seat.x,y:seat.y,nearby:[],areas:new Map(rows.map(a=>[a.r,a]))});
   profile[5]=rows.map(a=>a.r);
-  return {id,outline,profile,selected,austrianView}
+  return {id,outline,profile,selected,austrianView,historic,officialFirst}
 }
 function syncTile(){
-  visibleTile=mapStyle==='area'&&selected?(tileByPlace.get(selected)||tileByID.get(selected[6])):null;
-  selectedTile=visibleTile;
-  if(mapStyle!=='area'||!selected||!officialFirst&&!selected.swiss){comparison=null;return}
-  // The chosen village may disappear in a merger, or belong to a different
-  // same-named unit in a later year. Keep the chosen footprint until a click.
-  if(comparison?.selected!==selected||comparison?.austrianView!==austrianView)comparison=null;
-  const wider=widerByVillage.get(selected[6])||widerByUnit.get(comparison?.id);
-  if(wider&&tileByID.has(wider.unit)){
-    visibleTile=tileByID.get(wider.unit);
-    if(comparison?.id!==wider.unit)comparison=widerHistory(wider)
+  selectedTile=visibleTile=null;
+  if(mapStyle!=='area'||!selected){comparison=null;return}
+  if(comparison?.selected!==selected||comparison?.austrianView!==austrianView||
+     comparison?.historic!==historicTiles||comparison?.officialFirst!==officialFirst)comparison=null;
+  if(!comparison){
+    const first=tileByPlace.get(selected)||tileByID.get(selected[6]);
+    if(!first)return;
+    comparison=tileHistory(geometryID(first),first,historicTiles)
   }
-  if(!comparison&&visibleTile){
-    const id=comparisonID(visibleTile);
-    if(id)comparison=visibleTile.outline.group?widerHistory(visibleTile.outline):comparisonHistory(id)
-  }
-  if(!comparison)return;
-  const {id,profile}=comparison,r=choose(profile,year);
-  if(!comparison.outline.group&&visibleTile&&comparisonID(visibleTile)!==id)visibleTile=null;
-  selectedTile=profile.areas.get(r)||null;
-  if(!selectedTile)return;
-  // Leave the map's own object untouched. A current whole-unit return already
-  // has exactly the right counts and can be used directly, including its notes.
-  const direct=tileByID.get(id)||visibleTile;
-  if(direct&&!selectedTile.fragment&&geometryID(direct)===id&&r[0]===direct.r[0]&&areaQuestion(r)===areaQuestion(direct.r)&&
-     direct.r[3]===r[3]&&areaCount(direct)===areaCount(selectedTile)){
-    selectedTile=direct
-  }
+  const {id,profile}=comparison;
+  const direct=tileByID.get(id);
+  if(!direct)return;
+  visibleTile=selectedTile=direct;
+  const row=profile[5].find(r=>r[0]===direct.r[0]&&areaQuestion(r)===areaQuestion(direct.r));
+  const item=profile.areas.get(row);
+  if(item?.fragment)direct.fragment=true
 }
 function comparisonLabel(a){
-  const g=comparison.outline;
-  if(g.group)return '1992 commune · '+g.group.units.length+' GISCO outlines from 2021';
-  if(g.partition?.swiss)return g.partition.units.length+' municipalities · '+g.year+' Swiss FSO comparison outline';
-  if(g.partition)return g.partition.units.length+' municipalities · '+g.year+' '+g.source+' comparison outline';
+  const g=a.outline;
   const ref=g.year?g.year+' '+g.source:'Modern cadastre';
-  const proxy=visibleTile?.outline.year===null&&g.year?'Modern cadastre · ':'';
-  const units=a.units?(a.partial?a.units+' of '+a.partial:a.units)+' '+(a.units===1&&!a.partial?'tile':'tiles')+' · ':'';
-  return proxy+units+ref+' comparison outline'
+  if(g.composite){
+    const n=g.composite.length;
+    return (n>1?n+' combined tiles · ':'')+ref+' outline'
+  }
+  if(g.group)return '1956 commune · '+g.group.units.length+' municipalities';
+  if(g.partition)return g.partition.units.length+' municipalities · '+ref;
+  return ref+' outline'
 }
 function comparisonMethod(tile){
-  if(tile.outline.partition)return 'The outline combines the same municipalities across years. Map colors show the individual returns.';
+  if(tile.outline.partition)return 'The historic area combines the same municipalities across years.';
   if([...tile.origins.values()].some(k=>db.partition.seats[k]))return 'The municipal seat matches by place identifier, name and location. Other tiles use the largest land overlap.';
   return [...tile.origins.values()].some(k=>db.villageRefs.owners[k])?
-    'Published village membership takes precedence where both names, the population and three language counts match. Other tiles use the largest land overlap.':
+    'Published village membership takes precedence where names, population and three language counts match. Other tiles use the largest land overlap.':
     'Tiles are grouped by largest land overlap.'
 }
 function comparisonNote(p,tile){
-  const id=tile.origins.get(p),pct=db.comparisons[tile.comparisonID][id];
+  const id=tile.origins.get(p),pct=db.comparisons[tile.comparisonID]?.[id];
   const source=comparisonOutline(id);
   const ref=db.villageRefs.owners[id];
   const why=ref?'Village confirmed · Varga p. '+ref[3]+' · ':db.partition.seats[id]?'Seat confirmed · ':'';
-  return why+(source.year?source.year+' ':'')+source.source+' · '+pct+'% of tile inside outline'
-}
-function markComparisons(c){
-  if(z<410||!$('local').checked)return;
-  const shown=new Set();
-  c.save();
-  c.setLineDash([]);c.lineWidth=1.1/z;c.strokeStyle='#16494984';
-  for(const {a} of areaHits){
-    const id=comparisonID(a);
-    if(!id||shown.has(id)||geometryID(a)===id)continue;
-    shown.add(id);
-    if(!db.comparisons[id]||Object.keys(db.comparisons[id]).length<2)continue;
-    for(const f of comparisonOutline(id).paths)if(intersects(f))c.stroke(f.p)
-  }
-  c.restore()
+  return why+(source.year?source.year+' ':'')+source.source+(pct==null?'':' · '+pct+'% of tile inside reference area')
 }

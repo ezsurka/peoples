@@ -16,7 +16,7 @@ with sync_playwright() as pw:
    p.wait_for_function('!drawId && !dirty')
   def check_plot():
    result=ev("""()=>{
-     const order=placeOrder(selected), bars=[...$('plot').children], history=fullHistory(selected);
+     const profile=areaProfile(selectedTile), order=placeOrder(profile), bars=[...$('plot').children], history=fullHistory(profile);
      if(!bars.length||history.length!==bars.length)return false;
      const rankings=history.map(r=>r[4][0]);
      if(!rankings.includes('hu')||!rankings.includes('ro'))return false;

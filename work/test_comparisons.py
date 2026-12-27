@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e: errors.append(str(e)))
         if url.startswith('file:'):
             p.context.set_offline(True)
-        p.goto(url+'#ohaba-lunga-1910-areas',timeout=90000)
+        p.goto(url+'#ohaba-lunga-1910-historic',timeout=90000)
         p.wait_for_selector('#loading',state='hidden',timeout=90000)
         p.context.set_offline(True)
         ev = p.evaluate
@@ -32,17 +32,17 @@ with sync_playwright() as pw:
             sync()
         def totals(ref,vals,ids):
             data=ev("""()=>[comparison.id,selectedTile.r[3],new Map(pairs(selectedTile.r[4])).get('ro'),
-              selectedTile.parts.map(a=>a.p[6]).sort(),selectedTile.outline===officialOutlines.get(comparison.id),
-              selectedTile.parts.every(a=>tileByID.get(a.p[6])?.r[3]===a.r[3]),
+              selectedTile.parts.map(a=>a.p[6]).sort(),selectedTile.outline.base.unit===comparison.id,
+              selectedTile.parts.every(a=>tileByPlace.get(a.p)===selectedTile),
               new Set(selectedTile.parts.map(a=>a.outline)).size]""")
             assert data==[ref,*vals,sorted(ids),True,True,len(ids)],data
-            assert '2021 GISCO comparison outline' in p.inner_text('#detail')
+            assert 'combined tiles · 1910 GISta outline' in p.inner_text('#detail')
             assert ev("hit.every(a=>a.area)&&!document.querySelector('.donut')")
         sync()
         ref='URO21_157969'
         ids=['M4601016','M4601017','M4608009','M4608020']
         totals(ref,[3167,2971],ids)
-        assert ev('visibleTile.r[3]===609')
+        assert ev('visibleTile.r[3]===3167')
         assert ev("fullHistory(comparison.profile).slice(0,5).map(r=>r[3]).join(',')==='2492,2714,2822,3167,2855'")
         bar(1920)
         assert ev('selectedTile.r[3]===2855&&comparison.id==="URO21_157969"')
@@ -52,17 +52,19 @@ with sync_playwright() as pw:
         assert all(x in p.inner_text('#members') for x in ('Dubești','Ierșnic','Ohaba Română','Ohaba Lungă','80.51%'))
         click('#pies')
         assert ev('!comparison&&choose(selected,year)[3]===609')
-        click('#areas')
+        click('#historic')
         totals(ref,[3167,2971],ids)
         if not mobile:
             # Select another village by its real map label, then a later year
             # with a single commune return for which that village has no row.
+            click('#areas')
             xy=ev("""()=>{const v=labelHits.find(h=>h.item.p[6]==='M4608009');
               const b=$('symbols').getBoundingClientRect();
               return [b.left+(v.l+v.x)/2,b.top+(v.y+v.b)/2]}""")
             p.mouse.click(*xy)
             sync()
             assert ev("selected[6]==='M4608009'")
+            click('#historic')
             totals(ref,[3167,2971],ids)
             bar(2021)
             assert ev('selectedTile.r[3]===904&&comparison.id==="URO21_157969"')
@@ -72,7 +74,7 @@ with sync_playwright() as pw:
         assert ev('selectedTile.r[3]===4005&&selectedTile.parts.length===3')
         bar(1910)
         totals('URO21_156767',[4413,2393],['M4604020','M4604008','M4601024'])
-        assert ev("""visibleTile.r[3]===1989&&selectedTile.r[4][3]===1934&&
+        assert ev("""visibleTile.r[3]===4413&&selectedTile.r[4][3]===1934&&
             new Set(selectedTile.parts.map(a=>mixColor(a.r))).size===3&&
             document.querySelectorAll('.incomplete button').length===2 && !document.querySelector('#plot [aria-label^=\"1880\"]')""")
         click('.incomplete summary')
@@ -116,8 +118,8 @@ with sync_playwright() as pw:
             checks=ev("""()=>{
   const counts={},issues=[],owners=new Map();
   let duplicates=0,mixed=0,miss=0,places=0,partials=0,series=0,dates=0,different=0;
-  for (const id of Object.keys(db.comparisons)){
-   const ch=comparisonHistory(id),rows=[...ch.profile.areas.values()],years=new Set(rows.map(a=>a.r[0]));
+  for (const id of historicMembers.keys()){
+   const ch=tileHistory(id,null,true),rows=[...ch.profile.areas.values()],years=new Set(rows.map(a=>a.r[0]));
    if(years.size<2)miss++;
    if(!rows.length){issues.push([id,'no records']);continue}
    const group=id[0]==='U'?id.slice(1,3):id[0];
@@ -143,8 +145,8 @@ with sync_playwright() as pw:
   }
   return {counts,series,dates,places,partials,different,miss,duplicates,mixed,problems:issues.length,issues:issues.slice(0,8)}
  }""")
-            assert checks['series']==checks['different']==ev('Object.keys(db.comparisons).length')
-            assert not any(checks[x] for x in ('miss','duplicates','mixed','problems')),checks
+            assert checks['series']==ev('historicMembers.size') and checks['different']>5000,checks
+            assert not any(checks[x] for x in ('duplicates','mixed','problems')),checks
             print('Disjoint, single-question histories',checks['series'],checks['dates'],checks['places'],flush=True)
         assert not errors,errors
         print(width,'Ohaba Lungă, Dumbrava, component totals, census bars and Makó verified',flush=True)

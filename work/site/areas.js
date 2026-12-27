@@ -53,22 +53,15 @@ function areaQuestion(r){
 }
 function areaPriority(r){return ['N','X','L','U'].indexOf(r[1])}
 function placement(p,r,outline){
-  // Use one resolution rule for the visible dates, the map and its histories.
-  if(outline?.unit)return {fine:outline.unit,visit:outline.unit,native:true};
-  const id=p[6],native=outline&&(outline.year===r[0]||r[0]===1910||r[2].startsWith('ksh')||r[2].startsWith('wIT')||['h80','h90','h00','h20','h30','h41'].includes(r[2]));
-  const fine=native?id:db.spatial.targets[id]||id;
-  if(!outlines.has(fine))return null;
-  if(officialFirst&&!native){
-    // Border slivers can contain a pin from another country's census.
-    // A village outside its local layer cannot repopulate an old polygon
-    // whose seat is already being counted in a modern unit.
-    if(fine.startsWith('H')&&/^\+(BA|SI)/.test(r[2]))return null;
-    if(id!==fine&&officialFor(anchorFor(fine),r))return null
-  }
-  const parent=native?null:db.spatial.parents[id];
-  return {fine,parent,visit:parent||fine,native}
+  const fine=resolvedID(p,r,outline);
+  if(!fine)return null;
+  const native=!!outline&&(outline.unit||outline.shape||outline.year===r[0]||r[0]===1910||
+    r[2].startsWith('ksh')||r[2].startsWith('wIT')||['h80','h90','h00','h20','h30','h41'].includes(r[2]));
+  const parent=native||officialFirst?null:db.spatial.parents[p[6]];
+  return {fine,parent,visit:parent||fine,native:!!native}
 }
 function areaPlan(rows){
+  planTiling();
   const counts=new Map(),pending=[],units=new Map();
   for(const a of rows){
     const place=placement(a.p,a.r,a.outline);
@@ -103,64 +96,44 @@ function areaPlan(rows){
   }
   const output=[];
   for(const [id,g] of units){
-    const local=officialOutlines.get(id),parts=g.parts;
-    const seat=local?.seat&&parts.find(a=>a.p[6]===local.seat);
-    const p=seat?.p||anchorFor(id);
-    if(parts.length===1&&p===parts[0].p&&!g.large){output.push(parts[0]);continue}
-    const r=mergeArea(parts),v=key?new Map(pairs(r[4])).get(key)||0:0;
-    output.push({p,r,parts,large:g.large,lead:r[4][0],value:v/shareBase(r),outline:local||referenceFor(p,r)})
+    const parts=g.parts,outline=areaShape(id,g.first),p=localSeat(id,outline,parts);
+    if(parts.length===1&&p===parts[0].p&&!g.large){
+      const a=parts[0];
+      output.push({...a,outline,lead:a.r[4][0],value:selectedValue(a.r)});continue
+    }
+    const r=mergeArea(parts);
+    output.push({p,r,parts,large:g.large,lead:r[4][0],value:selectedValue(r),outline})
   }
   return output
 }
 const areaCount=a=>a.parts?.length||1;
 const areaSubtitle=a=>a.parts?fmt(areaCount(a))+' mapped '+(a.parts.length===1?'entry':'entries'):noteBySrc(a.r[2]);
-const areaName=a=>formatPlace(a.p)+(a.parts?' area':'');
+const areaName=a=>formatPlace(a.p);
 function planDisplay(){
   tileByPlace.clear();tileByID.clear();
   mapped=all;
   if(mapStyle==='area'){
-    mapped=areaPlan(all).sort((a,b)=>b.r[3]-a.r[3]);
+    const tiles=areaPlan(all);
+    mapped=grouped&&officialFirst?latestTiles(tiles):tiles;
+    if(historicTiles)mapped=poolHistoric(mapped);
+    mapped.sort((a,b)=>b.r[3]-a.r[3]);
     for(const a of mapped){
-      tileByID.set(a.p[6],a);
-      if(a.outline.unit)tileByID.set(a.outline.unit,a);
+      tileByID.set(geometryID(a),a);
+      tileByPlace.set(a.p,a);
       if(a.parts)for(const part of a.parts)tileByPlace.set(part.p,a)
     }
   }
   areaPaintOrder=mapStyle==='area'?mapped.slice().sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6])):[];
   syncTile()
 }
-const mapSelection=()=>visibleTile?.p||selected;
+const mapSelection=()=>mapStyle==='area'?visibleTile?.p:selected;
 function areaProfile(tile){
-  if(comparison&&tile===selectedTile)return comparison.profile;
-  if(!tile)return mapStyle==='pie'?villageProfile(selected):selected;
-  if(tile.profile)return tile.profile;
-  const p=tile.p,id=p[6],parents=familyOf.get(id);
-  if(!parents)return p;
-  const candidates=new Set([p]);
-  for(const k of parents)for(const q of families.get(k))candidates.add(q);
-
-  const series=new Map();
-  for(const q of candidates)for(const r of q[5]){
-    if(austrianView==='district'?localReturn(r):actualDistrict(q,r))continue;
-    const index=r[0]+'|'+areaQuestion(r);
-    if(!series.has(index))series.set(index,[]);
-    series.get(index).push({p:q,r,outline:boundaryFor(q,r)})
-  }
-  const rows=[];
-  for(const group of series.values()){
-    const item=areaPlan(group).find(a=>geometryID(a)===geometryID(tile));
-    if(item)rows.push(item)
-  }
-  // Use the identical object for the current column, including windows in
-  // which a second question was available at only some of the locations.
-  const slot=rows.findIndex(a=>a.r[0]===tile.r[0]&&areaQuestion(a.r)===areaQuestion(tile.r));
-  if(slot<0)rows.push(tile);else rows[slot]=tile;
-  rows.sort((a,b)=>a.r[0]-b.r[0]||areaPriority(a.r)-areaPriority(b.r));
-  if(officialFirst)flagLocalFragments(geometryID(tile),rows,tile.outline);
-  const result=Object.assign([...p],{x:p.x,y:p.y,nearby:[],areas:new Map(rows.map(a=>[a.r,a]))});
-  result[5]=rows.map(a=>a.r);
-  tile.profile=result;
-  return result
+  if(mapStyle==='pie')return villageProfile(selected);
+  if(comparison)return comparison.profile;
+  if(!selected)return null;
+  // A selected point with no polygon must never fall back to a
+  // same-named settlement series in either map of areas.
+  return Object.assign([...selected],{5:[],x:selected.x,y:selected.y,nearby:[]})
 }
 function assignmentNote(p,tile){
   if(tile.wider)return 'Village or municipality on the larger commune footprint';
@@ -184,7 +157,7 @@ function entryName(p,r,tile){
 }
 function areaNotes(tile){
   const {r,parts,large}=tile;
-  const text=tile.wider?'These entries belong to the larger commune in the 1956 table.':tile.origins?comparisonMethod(tile)+' Percentages show how much of each tile lies inside this outline.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
+  const text=tile.wider?'These entries belong to the larger commune in the 1956 table.':tile.origins?comparisonMethod(tile)+' Percentages measure overlap with the reference boundary.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
   const weighting=sharesOnly(r[2])&&parts.length>1?' Published shares are weighted by population.':'';
   return `<details id="members"><summary>`+esc(areaSubtitle(tile))+` · View sources</summary>
     <p class="small">`+text+weighting+` This is a geographic estimate. The census may cover a different area.</p>
