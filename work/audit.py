@@ -77,7 +77,7 @@ print('Hungary 1900',by_source['h00'],'new returns, 8 county language totals che
 from hungary_interwar import interwar_rows
 interwar=interwar_rows()
 assert {(k,r[0]):r for k,p in lookup.items() for r in p[5] if r[2] in ('h20','h30')}==interwar
-assert len({k for k,y in interwar})==3214
+assert len({k for k,y in interwar})==3216
 check('M4505000',1920,'L',37141,hu=36501,de=189,sk=253,ro=78,rt=3,hr=5,sr=17,ot=95)
 check('M4505000',1930,'L',35824,hu=35366,de=112,sk=246,ro=36,hr=2,sr=11,ot=51)
 check('M2400002',1920,'L',119109,hu=115270,sr=319)
@@ -240,7 +240,7 @@ for p in ps:
         if s in {'h80','h90','h00','h10','h20','h30','h41','hr','at'}:
             assert p[6] in unit_ids,p[6]
             fills[t]+=1
-assert fills=={1880:12388,1890:12459,1900:3907,1910:13467,1920:2953,1930:2939,1941:23},fills
+assert fills=={1880:12388,1890:12459,1900:3907,1910:13467,1920:2955,1930:2941,1941:23},fills
 linked=[(p,r) for p in ps if p[6] in unit_ids for r in p[5]]
 village_refs=read('villageRefs')
 recovered=village_refs['returns']
@@ -412,9 +412,33 @@ for ref,(co,page) in recovered.items():
     src='RO2002' if ref[-1]=='N' else 'RO2002L'
     assert links[ref[:-1]][src]==links[ref[:-1]]['v'+co]
 assert len(village_refs['owners'])==70
+partitions=read('partition')
+partition_owner={}
+for id,g in partitions['unions'].items():
+    assert set(comparisons[id])==set(g['old']+g['units'])
+    assert g['anchor'] in g['units'] and g['seat'] in lookup
+    assert len(g['units'])>1 and len(g['old'])>=1 and g['rings']
+    if 'swiss' in g:
+        assert all(k.startswith('F') and k[1:] in swiss for k in comparisons[id])
+        continue
+    for uid in g['units']:
+        assert uid in tiles and uid not in partition_owner and uid not in comparisons
+        partition_owner[uid]=id
+        assert comparisons[id][uid]==100
+assert set(partitions['clipped'])<=set(comparisons)
+assert set(partitions['thin'])<=set(comparisons)
+for key,(main,unit) in partitions['cores'].items():
+    assert main in comparisons[key] and partition_owner.get(unit,unit)==key
+assert set(comparisons['ZHU21_14456'])=={'M2403003','M2404000','UHU21_14456','UHU21_29179'}
+for keys,dates,values in [
+    (['M2403003','M2404000'],[1880,1890,1900,1910,1920,1930],[29154,31204,31764,32023,32831,33276]),
+    (['M2404000','HU717077'],[2001,2011,2022],[32159,28921,25434])]:
+    assert [sum(next(r[3] for r in lookup[k][5] if r[0]==t) for k in keys) for t in dates]==values
+print('Common areas',len(partitions['unions']),'joined histories',len(partitions['joined']))
 for k,(unit,why,co,page,old,prior) in village_refs['owners'].items():
     assert links[k]['v'+co]==[unit,why] and why in ('SIRUTA','parent')
-    assert comparisons[unit][k]>0 and prior>=comparisons[unit][k] and unit!=old
+    parent=partition_owner.get(unit,unit)
+    assert comparisons[parent][k]>=0 and unit!=old
     assert k not in comparisons.get(old,{})
 assert comparisons['URO21_26653']=={'M3709006':38.13,'M3709037':93.36}
 print('Verified village links',len(village_refs['owners']),'recovered 2002 rows',len(recovered))

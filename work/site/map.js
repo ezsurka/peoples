@@ -57,6 +57,7 @@ function geometryDetails(g,r){
   if(!g)return '';
   if(g.year===2010&&r[2].startsWith('ksh'))return 'Eurostat GISCO · NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.';
   if(g.group)return '1956 census on 1992 commune geography. Reconstructed from the listed villages and the union of their 2021 GISCO municipalities.';
+  if(g.partition?.swiss)return 'Swiss Federal Statistical Office · Combined municipal boundaries from '+g.year+'.';
   if(g.unit)return g.year+' '+(g.co==='LV'?'Latvian State Land Service':'Eurostat GISCO')+' · '+g.co+' '+g.code+'. The totals cover the available returns in this unit. Historical boundaries and settlement coverage may differ.';
   if(g.year===null)return 'The shape groups modern ČÚZK cadastral areas according to the 1910 municipality. It approximates the historical unit. Later censuses can cover a larger or smaller territory.';
   const source=g.source==='Galicia'? 'Ostafin et al. · Galicia cadastre':g.source;

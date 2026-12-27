@@ -122,6 +122,10 @@ const merc=lat=>-180/Math.PI*Math.asinh(Math.tan(clamp(lat,-85,85)*Math.PI/180))
 const latAt=y=>-180/Math.PI*Math.atan(Math.sinh(y*Math.PI/180));
 const featured={
  'ohaba-lunga-1910':['Ohaba Lungă · 1910','timis',1910,'c','M4601016'],
+ 'szentes-1910':['Szentes · 1910','szentes',1910,'c','M2404000'],
+ 'szentes-2011':['Szentes · 2011','szentes',2011,'c','M2404000'],
+ 'debrecen-1910':['Debrecen · 1910','debrecen',1910,'c','M3800001'],
+ 'salonta-1910':['Salonta · 1910','salonta',1910,'c','M3712009'],
  'santandrei-1910':['Sântandrei · 1910','santandrei',1910,'c','M3709006'],
  'tamaseu-2002':['Tămășeu · 2002','tamaseu',2002,'c','M3714021'],
  'nusfalau-1920':['Nușfalău · 1920','nusfalau',1920,'c','M4203032'],
@@ -172,6 +176,9 @@ function jump(k){
  $('inspector').scrollTop=0;go(area);changeYear(y)
 }
 const regions={
+ szentes:['Szentes & Nagytőke',19.89,46.43,20.72,46.92],
+ debrecen:['Debrecen',21.05,47.19,22.26,47.8],
+ salonta:['Salonta',21.39,46.62,21.86,46.98],
  santandrei:['Sântandrei & Palota',21.63,46.94,22.09,47.19],
  tamaseu:['Tămășeu & Biharia',21.70,47.105,22.14,47.35],
  nusfalau:['Nușfalău & Boghiș',22.48,47.08,22.94,47.32],

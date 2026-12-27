@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-27T22:01:13Z",
+    "title": "One history for Szentes",
+    "note": "Tiles now show a shared history for Szentes, Magyartés and Nagytőke. The atlas also reconciles overlapping comparisons elsewhere and separates partial coverage from the trend.",
+    "map": "szentes-1910-areas"
+  },
+  {
     "at": "2026-12-27T21:41:04Z",
     "title": "Two corrections in Bihor",
     "note": "Sântandrei and Palota now total 2,524 in 1910. All four villages of Tămășeu total 2,010 in 2002. The same checks cover other Transylvanian villages. Jewish now sits just above Hungarian in the history chart.",

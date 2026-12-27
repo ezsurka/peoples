@@ -93,7 +93,9 @@ with sync_playwright() as pw:
             print(width,check,flush=True)
             assert check==[n,n,True,'Szeged',[1941,m,'h41',136752],hu,str(page)]
             if m=='N':
-                click('#record')
+                assert ev("selectedTile.parts.length===1 && selectedTile.partial===4")
+                click('#members summary')
+                click('[data-notes=\"M2400002\"]')
                 assert 'provisional' in p.inner_text('#modalContent')
                 click('#dismiss')
                 click('#other')

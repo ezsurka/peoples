@@ -38,30 +38,30 @@ with sync_playwright() as pw:
                 return [local.length,new Set(local.map(a=>a.outline)).size,
                     local.reduce((n,a)=>n+a.r[3],0),local.every(a=>a.r[0]===1900&&a.r[1]==='L'&&
                         a.outline.year===1910&&a.outline.source==='GISta'&&!a.parts),
-                    selectedTile?.p[0],selectedTile?.r[3],tileByID.get('M2700001')?.r[2],
+                    selectedTile?.p[0],selectedTile?.r[3],visibleTile?.r[3],tileByID.get('M2700001')?.r[2],
                     tileByID.get('M0300001')?.r[3],tileByID.get('M3800001')?.r[3],
                     hit.every(a=>a.area),areaHits.length]
             }""")
             print(width, p.inner_text('#yearLabel'), result, flush=True)
-            assert result[:-1] == [3907, 3907, 6434151, True, 'Szeged', 102991, 'bk', 37543, 75006, True]
+            assert result[:-1] == [3907, 3907, 6434151, True, 'Szeged', 109900, 102991, 'bk', 37543, 75006, True]
             assert result[-1] > 500
 
         sync()
         assert p.inner_text('#yearLabel') == '1900–1910'
         assert p.inner_text('#ticks .interval.current') == '1900'
         verify_areas()
-        assert '102,991' in p.inner_text('#detail')
-        assert 'p. 187' in p.inner_text('#record')
-        assert ev("source(selectedTile.r)[1].endsWith('#page=122')")
+        assert '109,900' in p.inner_text('#detail')
+        assert ev("source(visibleTile.r)[1].endsWith('#page=122')")
         if not mobile:
-            click('#record')
+            click('#members summary')
+            click('[data-notes="M2400002"]')
             details = p.inner_text('#modalContent')
             assert '100,291' in details and '102,991' in details and 'MO_NEP_1900' in details
             assert 'KSH Library' in details
             click('#dismiss')
         for s, expected in [('#prev','h90'), ('#next','h00'), ('#next','h10'), ('#prev','h00')]:
             click(s)
-            assert ev("selectedTile?.r[2]") == expected, ev('[year,steps,selectedTile?.r[2]]')
+            assert ev("visibleTile?.r[2]") == expected, ev('[year,steps,visibleTile?.r[2]]')
         interval('#five')
         assert p.inner_text('#yearLabel') == '1900–1905'
         verify_areas()

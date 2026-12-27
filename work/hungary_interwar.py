@@ -48,13 +48,24 @@ def interwar_rows():
                 assert x['check'] == ('both' if sex and census else 'sex totals' if sex else 'retrospective')
             else:
                 assert x['read'] == 'manual'
-                assert x['check'] == ('population table' if table == CITIES[year][0] else 'printed total')
+                if x['check']=='city subtotal':
+                    # Page 161, Szentes. The Romanian cell is faint. The
+                    # two-city subtotal minus Csongrád gives the whole row.
+                    assert key=='M2404000' and year==1930 and page==111
+                    csongrad=records['M2401002',1930]
+                    other=dict(zip(csongrad[4][::2],csongrad[4][1::2]))
+                    assert csongrad[3]+n==58907
+                    assert [values[k]+other.get(k,0) for k in FIELDS[1930]]==[58683,76,36,6,4,3,0,99]
+                else:
+                    assert x['check'] == ('population table' if table == CITIES[year][0] else 'printed total')
+                if x['male'] and x['female']:
+                    assert int(x['male'])+int(x['female'])==n
             parts = [v for k,c in Counter(values).most_common() if c for v in (k,c)]
             records[key, year] = [year, 'L', SOURCES[year], n, parts, page, x['settlement_1910'], ref, table]
             counts[year] += 1
             population[year] += n
-    assert counts == {1920:2953, 1930:2939}
-    assert population == {1920:5957010, 1930:6369736}
+    assert counts == {1920:2955, 1930:2941}
+    assert population == {1920:5989841, 1930:6403012}
     return records
 
 

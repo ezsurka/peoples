@@ -55,7 +55,7 @@ function stackParts(order,items){
   const values=new Map(items);
   return order.filter(k=>values.has(k)).map(k=>[k,values.get(k)])
 }
-function fullHistory(p){
+function allHistory(p){
   let out=[],used=new Set();
   for(let r of p[5]){
     if(used.has(r[0]))continue;
@@ -64,9 +64,19 @@ function fullHistory(p){
   }
   return out
 }
+function fullHistory(p){
+  return allHistory(p).filter(r=>!p.areas?.get(r)?.fragment)
+}
+function incompleteHistory(p){
+  if(!p.areas)return '';
+  const limited=allHistory(p).filter(r=>p.areas.get(r)?.fragment);
+  if(!limited.length)return '';
+  const links=limited.map(r=>`<button class="link" data-y="${r[0]}">${r[0]} · ${fmt(r[3])}</button>`).join(' · ');
+  return `<details class="incomplete"><summary>Partial coverage (${limited.length})</summary><p class="small">These returns cover only part of the area and are listed separately from the chart.</p>${links}</details>`
+}
 function histChart(p){
   let arr=fullHistory(p),order=placeOrder(p);
-  if(new Set(p[5].map(r=>r[0])).size<2)return '';
+  if(arr.length<2)return '';
   let max=Math.max(...arr.map(x=>x[3])),prefer=chartType==='people',axis=[...new Set([0,Math.floor((arr.length-1)/2),arr.length-1])];
   let btn=`<div class="tabs">${arr.length>1?`<button id="playPlace" title="${playTimer?'Pause':'Play place history'}" aria-label="${playTimer?'Pause':'Play place history'}">${icon(playTimer?'pause':'play')}</button>`:''}<button id="number" aria-pressed="${prefer}" title="Population counts">Count</button><button id="percent" aria-pressed="${!prefer}" title="Population shares">%</button></div>`;
   let msg=arr.some(r=>r[1]==='L'||r[1]==='U')?'Underlined bars show language. ':'';
@@ -119,10 +129,10 @@ function detail(){
    out=head('Reference area',p[0],'',coords(p.x,p[4]))+'<p class="info">No matching census entries in this time window.</p>'
  }else{
    const r=selectedTile?.r||choose(p,year),other=p[5].find(x=>r&&x[0]===r[0]&&x[1]!==r[1]);
-   let title=r?noteBySrc(r[2]):'Selected place',name=formatPlace(p),sub=p.swiss&&name!==p[0]?p[0]:p[1]?(name===p[1]?p[0]:p[1]):'';
+   let title=comparison?'Historic area':r?noteBySrc(r[2]):'Selected place',name=formatPlace(p),sub=p.swiss&&name!==p[0]?p[0]:p[1]?(name===p[1]?p[0]:p[1]):'';
    const reg=r? db.ext[r[2]]?.[1]||(r[2][0]==='b'||r[2].startsWith('ksh')?'Hungary':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?county[r[2].slice(1)]+' County · Romania':r[2]==='hr'?'Croatia-Slavonia':r[2]==='at'?p[2]+' · Cisleithania':r[2][0]==='h'?p[2]+' County · Hungary':continents[r[2].slice(0,2)]):(p[2]||'');
    if(selectedTile?.parts){
-     title=areaLevel(p[6])?'District':'Blended area';
+     title=areaLevel(p[6])?'District':'Historic area';
      out=head(title,name,sub,areaSubtitle(selectedTile)+' · '+coords(p.x,p[4]))
    }else out=head(title,name,sub,reg+' · '+coords(p.x,p[4]));
    if(r){
@@ -135,7 +145,8 @@ function detail(){
       else if(label)out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}"><span class="outlineCue">${esc(label)}</span></p>`;
       else out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}">${t} outline · ${esc(outline.source)}</p>`
     }
-    if(selectedTile?.partial)out+='<p class="small">Only some linked tiles have a return for this date. The total covers those tiles.</p>';
+    if(selectedTile?.fragment)out+='<p class="small">Partial coverage. This return covers only part of the historic area.</p>';
+    else if(selectedTile?.partial)out+='<p class="small">Only some linked tiles have a return for this date. The total covers those tiles.</p>';
     if(mapStyle==='area'&&!selectedTile)out+='<p class="small">This record has no area fill. Switch to Pie charts for its location.</p>';
     let warning=cautions(p,r);
     if(warning)out+=`<p class="caution">${esc(warning)}</p>`;
@@ -146,7 +157,7 @@ function detail(){
    }
    const same=mapStyle==='area'?[]:p.nearby.filter(a=>a!==p&&a.x===p.x&&a.y===p.y&&choose(a,year));
    if(same.length)out+=`<p class="small">Same mapped coordinates · ${same.map(a=>`<button class="link" data-place="${esc(a[6])}">${esc(a[0])} (${fmt(choose(a,year)[3])})</button>`).join(' · ')}</p>`;
-   out+=histChart(p)+communeDetails(p,r);
+   out+=histChart(p)+incompleteHistory(p)+communeDetails(p,r);
    if(r)out+=selectedTile?.parts?areaNotes(selectedTile):sourceLine(selectedTile?.p||p,r)
  }
  $('detail').innerHTML=out;

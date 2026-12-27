@@ -74,8 +74,9 @@ with sync_playwright() as pw:
         totals('URO21_156767',[4413,2393],['M4604020','M4604008','M4601024'])
         assert ev("""visibleTile.r[3]===1989&&selectedTile.r[4][3]===1934&&
             new Set(selectedTile.parts.map(a=>mixColor(a.r))).size===3&&
-            document.querySelectorAll('#plot [data-partial]').length===2""")
-        bar(1880)
+            document.querySelectorAll('.incomplete button').length===2 && !document.querySelector('#plot [aria-label^=\"1880\"]')""")
+        click('.incomplete summary')
+        click('.incomplete button[data-y=\"1880\"]')
         assert ev("selectedTile.partial===3&&selectedTile.parts.length===2&&selectedTile.r[3]===1995")
         bar(1920)
         assert ev("selectedTile.r[3]===4005&&selectedTile.r[4][1]===2282")
@@ -121,7 +122,7 @@ with sync_playwright() as pw:
    if(!rows.length){issues.push([id,'no records']);continue}
    const group=id[0]==='U'?id.slice(1,3):id[0];
    counts[group]=(counts[group]||0)+1;
-   if(rows.some(a=>a.origins)&&rows.some(a=>!a.origins))different++;
+   if(rows.some(a=>a.origins)&&rows.some(a=>!a.origins||a.outline.partition&&[...a.origins.values()].some(k=>a.outline.partition.units.includes(k))))different++;
    for (const a of rows){
       const ids=new Set(),orig=a.parts||[a],q=areaQuestion(a.r);
       let pop=0;

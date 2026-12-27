@@ -423,6 +423,9 @@ dialog{max-height:91dvh}
 #display [aria-pressed=true]{color:white;background:var(--teal)}
 #display i svg{width:17px}
 #display button:hover:not([aria-pressed=true]){color:var(--accent);background:#f4f3ec}
+.incomplete{margin-top:12px;color:var(--ink);font-size:14px}
+.incomplete summary{cursor:pointer;font-weight:600}
+.incomplete button{padding:5px 0}
 #display b{display:none;font-weight:inherit}
 #sizeValue{font-weight:500;float:right;color:var(--muted)}
 #settings #borderExplain{margin-top:5px}

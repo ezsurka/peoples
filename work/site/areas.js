@@ -156,6 +156,7 @@ function areaProfile(tile){
   const slot=rows.findIndex(a=>a.r[0]===tile.r[0]&&areaQuestion(a.r)===areaQuestion(tile.r));
   if(slot<0)rows.push(tile);else rows[slot]=tile;
   rows.sort((a,b)=>a.r[0]-b.r[0]||areaPriority(a.r)-areaPriority(b.r));
+  if(officialFirst)flagLocalFragments(geometryID(tile),rows,tile.outline);
   const result=Object.assign([...p],{x:p.x,y:p.y,nearby:[],areas:new Map(rows.map(a=>[a.r,a]))});
   result[5]=rows.map(a=>a.r);
   tile.profile=result;
@@ -175,11 +176,17 @@ function assignmentNote(p,tile){
   if(!name)return 'Inside the boundary';
   return (name[0]==='exact'?'Exact name':'Name matches without accents')+' · '+name[1].toLocaleString('en-US',{maximumFractionDigits:2})+' km between map points'
 }
+function entryName(p,r,tile){
+  // The GISta modern-name column can give two old settlements the same
+  // label. Use the original name next to its contribution in that case.
+  if(p[1]&&r[2].startsWith('h')&&tile.parts.some(a=>a.p!==p&&a.p[0]===p[0]))return p[1];
+  return p[0]
+}
 function areaNotes(tile){
   const {r,parts,large}=tile;
   const text=tile.wider?'These entries belong to the larger commune in the 1956 table.':tile.origins?comparisonMethod(tile)+' Percentages show how much of each tile lies inside this outline.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
   const weighting=sharesOnly(r[2])&&parts.length>1?' Published shares are weighted by population.':'';
   return `<details id="members"><summary>`+esc(areaSubtitle(tile))+` · View sources</summary>
     <p class="small">`+text+weighting+` This is a geographic estimate. The census may cover a different area.</p>
-    <div class="componentList">`+parts.map(({p:q,r:v})=>`<div><button class="link" data-village="${esc(q[6])}" title="See this entry in Pie charts">${esc(q[0])}<small>${esc(assignmentNote(q,tile))}</small></button><span>${fmt(v[3])}</span><button class="componentSource" data-notes="${esc(q[6])}" title="View census source" aria-label="Source for ${esc(q[0])}">${icon('book')}</button></div>`).join('')+`</div></details>`
+    <div class="componentList">`+parts.map(({p:q,r:v})=>`<div><button class="link" data-village="${esc(q[6])}" title="See this entry in Pie charts">${esc(entryName(q,v,tile))}<small>${esc(assignmentNote(q,tile))}</small></button><span>${fmt(v[3])}</span><button class="componentSource" data-notes="${esc(q[6])}" title="View census source" aria-label="Source for ${esc(q[0])}">${icon('book')}</button></div>`).join('')+`</div></details>`
 }
