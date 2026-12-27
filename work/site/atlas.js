@@ -1,6 +1,10 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const art={
+ mail:'<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.3 6 8.7 6.5L20.7 6"/>',
+ log:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>',
+ feed:'<circle cx="5" cy="19" r="1.5" fill="currentColor"/><path d="M4 10a10 10 0 0 1 10 10M4 4a16 16 0 0 1 16 16"/>',
+ link:'<path d="M10 13a4 4 0 0 0 6 0l4-4a4.2 4.2 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4.2 4.2 0 0 0 6 6l2-2"/>',
  search:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
  close:'<path d="m6 6 12 12M6 18 18 6"/>',history:'<path d="M3 4v5h5M3 9a9.3 9.3 0 1 1 .8 8M12 7v5l3.5 2"/>',
  book:'<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1V20"/>',

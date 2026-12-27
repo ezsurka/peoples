@@ -26,7 +26,7 @@ function attach(){
  $('plus').onclick=()=>zoom(1.6);$('minus').onclick=()=>zoom(1/1.6);
  $('fit').onclick=fit;$('showArea').onclick=$('limitedArea').onclick=fit;$('expand').onclick=toggleWide;
  $('sources').onclick=()=>sources();$('archive').onclick=()=>archive();$('download').onclick=exportsMenu;
- $('carto').onclick=()=>sources('map');$('dismiss').onclick=()=>$('dialog').close();
+ $('carto').onclick=()=>sources('map');
  $('dialog').onclick=e=>{if(e.target===$('dialog')){const a=e.target.getBoundingClientRect();if(e.clientX<a.left||e.clientY<a.top||e.clientX>a.right||e.clientY>a.bottom)$('dialog').close()}};
  $('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('play').onclick=autoplay;
  $('year').oninput=e=>changeYear(mode==='c'?steps[+e.target.value]:1886+(+e.target.value));
@@ -107,11 +107,7 @@ async function boot(){
  relief=new Image();
  relief.src=URL.createObjectURL(new Blob([new Uint8Array(flat,12+n+b+m)],{type:'image/webp'}));
  loadData(obj);ready=true;attach();resize();updateRecords();
- const loadFeatured=()=>{
-   const hash=location.hash.slice(1),k=hash.replace(/-areas$/,'');
-   if(Object.hasOwn(featured,k)){requestedStyle=k===hash?'pie':'area';jump(k)}
- };
- loadFeatured();window.addEventListener('hashchange',loadFeatured);
+ openFeatured(location.hash.slice(1));
  await Promise.all([relief.decode(),document.fonts.ready]);legend();timeUI();dirty=true;paint();$('loading').hidden=true
 }
 boot().catch(err=>{$('loading').firstElementChild.textContent=err.message;console.error(err)});

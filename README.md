@@ -1,5 +1,7 @@
 # Peoples of Europe
 
+[Update log](https://peoples-of-europe.vercel.app/#update-log) · [Subscribe by email](https://peoples-of-europe.vercel.app/#subscribe) · [Atom feed](https://peoples-of-europe.vercel.app/updates.xml)
+
 Open the [live atlas](https://peoples-of-europe.vercel.app) or open **index.html** from the offline release in a recent browser. The atlas is a static website in one file. It needs no server, accounts, API keys, analytics or remote tiles. The source links need internet access. DecompressionStream, Canvas 2D and a modern JavaScript engine are required.
 
 ## Explore
@@ -65,6 +67,21 @@ python3 -m http.server 8090 --bind 127.0.0.1 --directory public
 
 Only `public/` is served. The root `vercel.json` supplies the build for a source-based deployment. This release was uploaded as a static build. Changing the private GitHub repository by itself does not update that deployment.
 
+## Publishing an atlas update
+
+The update log and the Atom feed come from `work/site/updates.json`. A production release with a new entry makes one new item available to subscribers. [Feedrabbit](https://feedrabbit.com/) periodically checks the public feed, sends email to opted-in readers and handles unsubscribe requests. The atlas has no subscriber database. Offline copies and previews point to the live feed. Readers can also use their own Atom reader.
+
+To announce a user-visible change, run the following command from `work/` after editing the atlas. Replace the example title, note and optional map with the actual change.
+
+```sh
+python3 updates.py "Title of the change" "What readers can now explore." --map transylvania-1920-areas
+python3 build.py --web ../public
+python3 build.py ../index.html
+python3 test_updates.py ../index.html
+```
+
+Publish the resulting `public/` directory to the existing Vercel project. The entry becomes available when the production feed changes. Every item has a permanent link such as `?update=1798391720000` based on the UTC timestamp. Preserve that timestamp to correct wording. Rebuilding identical content, loading a preview or pushing a commit alone creates no alert. The tests verify stable IDs, XML escaping, provider URLs, direct links and mobile views without signing anyone up.
+
 ## Rebuild the offline website
 
 From this directory, the following commands use only the processed data, embedded fonts and Python standard library. The source package was prepared with Python 3.12.3 on little-endian Linux.
@@ -89,6 +106,7 @@ python3 test_styles.py ../index.html
 python3 test_windows.py ../index.html
 python3 test_dates.py ../index.html
 python3 test_areas.py ../index.html
+python3 test_updates.py ../index.html
 ```
 
 The desktop and touch checks cover historical-name searches, chart controls, source dialogs, census measures, panning, wheel and keyboard input, playback, PNG downloads and CSV contents. The timeline check steps through 27 five-year windows, 16 decades, 50 census dates and 135 model years. The audit checks row uniqueness, counts, source keys, same-year denominators, example localities, regional sums and grid decoding. These checks do not certify every geocode or the original enumerators’ methods.

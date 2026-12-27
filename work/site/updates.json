@@ -1,0 +1,19 @@
+[
+  {
+    "at": "2026-12-27T17:21:12Z",
+    "title": "Email updates and a public log",
+    "note": "Follow new census releases, boundary changes and corrections by email or in a feed reader. Each notification links to its entry in the update log."
+  },
+  {
+    "at": "2026-12-27T17:15:20Z",
+    "title": "More village boundaries in Transylvania",
+    "note": "The 1920 map now uses 1910 outlines for 3,908 of 3,913 mapped Transylvanian places. Purple dots identify reused outlines. You can compare mother tongue and nationality beside Show all groups. The atlas also adds 13 Swiss language censuses from 1880 to 2000.",
+    "map": "transylvania-1920-areas"
+  },
+  {
+    "at": "2026-12-27T16:41:33Z",
+    "title": "The historical census atlas opens",
+    "note": "Explore local census records across Europe, starting with Austria-Hungary and the Balkans. Compare individual years, five-year windows or decades, then select a place to follow its population and language history.",
+    "map": "empire-1910"
+  }
+]
