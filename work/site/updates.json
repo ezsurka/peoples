@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-27T18:34:24Z",
+    "title": "Local timelines and smoother panning",
+    "note": "The timeline now skips dates without data in the visible map. Dragging reuses the map in both pie and blended views. South Tyrol adds 1971 and 1981 language declarations for all 116 municipalities, with 2021 outlines across six surveys.",
+    "map": "tyrol-1971-areas"
+  },
+  {
     "at": "2026-12-27T18:13:22Z",
     "title": "Gurani and nearby place names",
     "note": "Gurani and Cociuba Mică now have separate fills. Blended areas keep linked outlines and match full place names within 10 km before using coordinates. Select View sources in a combined area to see how each entry was matched.",

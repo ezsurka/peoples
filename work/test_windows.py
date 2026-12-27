@@ -65,6 +65,13 @@ with sync_playwright() as pw:
    def featured(name):
     p.select_option('#jump',name)
     p.wait_for_function('!drawId && !dirty')
+   featured('tyrol-1971');click('#areas')
+   assert ev("mapped.filter(a=>a.r[2]==='wIT1971').length===116&&selectedTile.p[6]==='IT3181913'&&selectedTile.r[3]===105757&&selectedTile.outline.year===2021&&!$('lauCredit').hidden")
+   click('#plot [aria-label^="1981"]')
+   assert ev("mapped.filter(a=>a.r[2]==='wIT1981').length===116&&selectedTile.r[3]===105180")
+   click('#record')
+   assert 'ASTAT population table' in p.inner_text('#modalContent')
+   click('#dismiss');click('#pies')
    featured('tyrol-2024')
    assert ev("selected[6]==='IT3181913' && $('detail').innerText.includes('74.71%') && $('detail').innerText.includes('106,357')")
    assert ev("Array.from($('plot').children).slice(-3).every(b=>b.childElementCount===1&&b.firstChild.dataset.group==='na')")

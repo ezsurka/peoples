@@ -98,8 +98,10 @@ for i,(units,n) in enumerate([(171,277569),(132,559404),(25,1545804),(18,1376797
     a='wAT01'+str(i)
     assert by_source[a]==units and sum(r[3] for p in ps for r in p[5] if r[2]==a)==n
 assert by_source['wPL21X']==by_source['wPL21L']==2477
-assert by_source['wIT1991']==by_source['wIT2001']==by_source['wIT2011']==by_source['wIT2024']==116
-for t,n in [(1991,440508),(2001,462999),(2011,504643),(2024,537533)]:
+check('IT3181913',1971,'L',105757,it=7722,de=2240,lad=38)
+check('IT3181913',1981,'L',105180,it=7363,de=2577,lad=60)
+assert by_source['wIT1971']==by_source['wIT1981']==by_source['wIT1991']==by_source['wIT2001']==by_source['wIT2011']==by_source['wIT2024']==116
+for t,n in [(1971,414041),(1981,430568),(1991,440508),(2001,462999),(2011,504643),(2024,537533)]:
     assert sum(r[3] for p in ps for r in p[5] if r[2]=='wIT'+str(t))==n
 for s in ('wPL21X','wPL21L'):
     assert sum(r[3] for p in ps for r in p[5] if r[2]==s)==38036118
@@ -207,13 +209,16 @@ assert sum(r[0]==1992 for p,r in linked if r[1]=='N')==3971
 assert all(p[6] in unit_ids for p in [lookup['M5700001'],lookup['M2700001']])
 local=read('localAreas')
 local_ids=set()
-for layer,n in [('galicia',5321),('courts',32),('czech',8441)]:
+for layer,n in [('galicia',5321),('courts',32),('czech',8441),('tyrol',116)]:
     units=local[layer]
     assert len(units)==n and not (set(units)&(local_ids|unit_ids))
     for k,polygons in units.items():
         assert k in lookup and polygons and not k.startswith('CH')
         expected=1900 if layer=='galicia' else 1910
-        assert any(r[0]==expected and r[1]=='U' for r in lookup[k][5])
+        if layer=='tyrol':
+            assert {r[0] for r in lookup[k][5] if r[2].startswith('wIT')}=={1971,1981,1991,2001,2011,2024}
+        else:
+            assert any(r[0]==expected and r[1]=='U' for r in lookup[k][5])
         for rings in polygons:
             assert rings and all(len(r)>=8 and len(r)%2==0 and r[:2]==r[-2:] for r in rings)
     local_ids.update(units)
@@ -226,7 +231,7 @@ for r in supplement:
     k=r['atlas_id']
     assert k in local['galicia']
     assert lookup[k][5][0][3]==int(r['population_1900'])
-assert len(local_ids)==13794
+assert len(local_ids)==13910
 spatial=read('spatial')
 targets=spatial['targets']
 parents=spatial['parents']
@@ -260,7 +265,7 @@ print('Spatial index',len(targets),'assignments',len(parents),'nested choices',l
 
 
 other=[r for k in local_ids for r in lookup[k][5]]
-print('Additional Austrian and Galician local geography',len(local_ids),'records',len(other))
+print('Additional Austrian, Galician and South Tyrolean geography',len(local_ids),'records',len(other))
 mapped_dates={r[0] for _,r in linked}|set(chdates)|{r[0] for r in other}
 print('GISta linked observations',len(linked),'plus Swiss',sum(by_source['wCH'+str(t)] for t in chdates))
 print('All matched dates',len(mapped_dates),sorted(mapped_dates))
@@ -277,4 +282,3 @@ print('Varga 1992 N',sum(r[0]==1992 and r[1]=='N' and r[2].startswith('v') for p
 for t in sorted(sites):
     print('|',t,'|',format(len(sites[t]),','),'|',' | '.join(format(dates[t,m],',') for m in 'NLUX'),'|')
 print('All checks passed')
-

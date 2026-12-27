@@ -41,7 +41,7 @@ with sync_playwright() as pw:
         return ev("""()=>{
           const a=hit[0];
           return [[.5,.1],[-.50,-.45]].map(([u,v])=>
-             Array.from(fg.getImageData(Math.floor(a.x+u*a.radius),Math.floor(a.y+v*a.radius),1,1).data))
+             Array.from(bg.getImageData(Math.floor(a.x+u*a.radius),Math.floor(a.y+v*a.radius),1,1).data))
         }""")
     wedges=pixels()
     assert wedges[0]!=wedges[1],wedges
@@ -120,7 +120,7 @@ with sync_playwright() as pw:
             const f=modernPaths.find(intersects);
             return displayTolerance(z,bg)===0&&f&&visibleVertices(f,0).length===f.to-f.from+2
         }""")
-        center=ev("Array.from(borderCanvas.getContext('2d').getImageData(Math.floor(W*dpr/2),Math.floor(H*dpr/2),1,1).data)")
+        center=ev("Array.from(borderCanvas.getContext('2d').getImageData(Math.floor((borderCanvas.width-bg.canvas.width+W*dpr)/2),Math.floor((borderCanvas.height-bg.canvas.height+H*dpr)/2),1,1).data)")
         assert all(abs(n-ref)<=5 for n,ref in zip(center,[72,90,84,255])),center
     check_detail()
     click('plus');check_detail()
@@ -128,7 +128,7 @@ with sync_playwright() as pw:
     print('Full-resolution modern line verified at two zooms',flush=True)
     page.select_option('#jump','basin');sync()
     click('areas')
-    assert ev("mapStyle==='area'&&all.filter(hasArea).length===24868&&areaHits.length>6000")
+    assert ev("mapStyle==='area'&&all.filter(hasArea).length===24894&&areaHits.length>6000")
     page.select_option('#jump','cluj');sync()
     assert ev("areaHits.length>70&&hit.every(a=>a.area)&&$('noData').hidden")
     # Pick a polygon well away from its symbol center, then check its record.

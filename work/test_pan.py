@@ -49,9 +49,9 @@ with sync_playwright() as pw:
         pan(.21,.41,18)
         first=ev('panStats')
         assert first[0]==0 and first[1]>=4,first
-        pan(.07,.82,26)
+        pan(.03,.89,26)
         assert ev('panStats[0]>=1')
-        pan(.82,.07,26)
+        pan(.89,.03,26)
         pan(.41,.21,18)
         # Compare the cache to an independently redrawn viewport. A one-pixel
         # edge can differ after snapping transforms. Interior pixels must agree.
@@ -100,8 +100,18 @@ with sync_playwright() as pw:
             assert min(size)>3000
             assert ev('!!panLayer&&bg.canvas===$("ground")&&areaHits.length>3000')
             click('#pies')
-            assert ev('!panLayer&&areaHits.length===0')
-            print('Zoom, Prague, Lviv, export',size,'and style reset OK',flush=True)
+            assert ev('panLayer&&areaHits.length===0&&hit.length>0&&hit.every(a=>!a.area)')
+            def cached_drag():
+                ev('panStats=[0,0]')
+                pan(.4,.55,10)
+                assert ev("panStats[0]===0&&panStats[1]>=4&&panCanvas.style.display==='none'"),ev("panStats")
+            cached_drag()
+            page.select_option('#jump','gurani-2011');sync()
+            cached_drag()
+            assert ev("hit.length>0&&hit.every(a=>!a.area)")
+            click('#areas');cached_drag()
+            assert ev("areaHits.length>0&&hit.every(a=>a.area)")
+            print('Zoom, Prague, Lviv, export',size,'and village drags in both views OK',flush=True)
         assert not errors,errors
         page.close()
     browser.close()

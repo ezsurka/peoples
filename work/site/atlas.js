@@ -115,6 +115,7 @@ const featured={
  'carinthia-2001':['Carinthia · 2001','carinthia',2001,'c','AT2774326'],
  'switzerland-1880':['Switzerland · 1880','switzerland',1880,'c','CH3786'],
  'switzerland-2000':['Switzerland · 2000','switzerland',2000,'c','CH3786'],
+ 'tyrol-1971':['South Tyrol · 1971','tyrol',1971,'c','IT3181913'],
  'tyrol-2024':['South Tyrol · 2024','tyrol',2024,'c','IT3181913'],
  'baltic-2021':['Baltic states · 2021','baltic',2021,'c','EE588409'],
  'latvia-1935':['Latvia · 1935','latvia',1935,'c','LV456172'],
@@ -153,17 +154,18 @@ const exact=(p,y)=>p[5].find(r=>r[0]===y&&matchMeasure(r));
 const actualDistrict=(p,r)=>r[2]==='at'&&detailDistricts.has(p[6]);
 const localReturn=r=>r[1]==='U'&&r[0]===1910&&r[2]!=='at';
 const swissYears=new Set();
-function choose(p,y){
-  let t=grouped?firstYear(y):y,last=grouped?t+windowSize-1:t,found;
+const eligible=(p,r)=>matchMeasure(r)&&!(austrianView==='district'?localReturn(r):actualDistrict(p,r));
+function choose(p,y,asWindow=grouped){
+  let t=asWindow?firstYear(y):y,last=asWindow?t+windowSize-1:t,found;
   for(let r of p[5]){
-    if(r[0]<t||!matchMeasure(r))continue;
+    if(r[0]<t)continue;
     if(r[0]>last)break;
-    if(austrianView==='district'?localReturn(r):actualDistrict(p,r))continue;
+    if(!eligible(p,r))continue;
     if(!found||found[0]<r[0])found=r;
   }
   // For a complete national series, an older municipality can already have
   // merged into a newer return in this window. Avoid displaying both outlines.
-  if(found&&grouped&&p.swiss){
+  if(found&&asWindow&&p.swiss){
     for(const yr of swissYears)if(yr>found[0]&&yr<=last)return
   }
   return found
@@ -178,20 +180,20 @@ function selectDate(t){
  grouped=false;closePops();changeYear(t)
 }
 function shiftWindow(n){
- const start=firstYear(year)+n,dates=years.filter(y=>y>=start&&y<start+windowSize);
+ const start=firstYear(year)+n,dates=visibleYears.filter(y=>y>=start&&y<start+windowSize);
  if(!dates.length)return;
  grouped=true;offsetYear=start%windowSize;changeYear(dates.at(-1))
 }
 function dateOptions(){
- const list=windowYears(year),lo=firstYear(year),inRange=x=>years.some(y=>y>=x&&y<x+windowSize);
+ const list=visibleYears.filter(t=>firstYear(t)===firstYear(year)),lo=firstYear(year),inRange=x=>visibleYears.some(y=>y>=x&&y<x+windowSize);
  for(const b of $('periodPopup').querySelectorAll('[data-years]'))b.setAttribute('aria-pressed',grouped&&windowSize===Number(b.dataset.years));
  $('single').setAttribute('aria-pressed',!grouped);
  $('shiftControls').hidden=!grouped;
  $('rangeSpan').textContent=rangeLabel(year);
  $('earlier').disabled=!inRange(lo-1);$('later').disabled=!inRange(lo+1);
  $('align').hidden=!offsetYear;
- $('windowNote').textContent=grouped?`Includes ${lo} through ${lo+windowSize-1}. Each ${mapStyle==='area'?'area':'place'} shows its latest matching return. Choose a year below to see it alone.`:'Choose a 5-year or 10-year window to combine dates.';
- $('datesList').innerHTML=list.map(t=>`<button data-exact="${t}"><b>${t}</b><span>${fmt(byYear[t].length)} ${byYear[t].length===1?'unit':'units'} on file</span>${icon('right')}</button>`).join('');
+ $('windowNote').textContent=grouped?`Includes ${lo} through ${lo+windowSize-1}. Each ${mapStyle==='area'?'area':'place'} shows its latest matching return. Dates below have data in this view.`:'The timeline follows this view. Choose a window to combine dates.';
+ $('datesList').innerHTML=list.map(t=>`<button data-exact="${t}"><b>${t}</b><span>View this census</span>${icon('right')}</button>`).join('');
  for(const b of $('datesList').children)b.onclick=()=>selectDate(+b.dataset.exact);
 }
 const formatPlace=p=>p.censusName?p.censusName:$('aliases').checked&&p[1]&&p[6][0]==='M'&&!['Budapest','Bratislava','Cluj-Napoca','Košice','Oradea','Sibiu','Satu Mare','Timișoara','Brașov'].includes(p[1])?p[1]:p[0];
@@ -229,16 +231,18 @@ function loadData(raw){
   detailDistricts=new Set(db.detailDistricts);selected=byID.get('M5700001');
   pin=[selected[3],selected[4],selected[0]];
   $('jump').innerHTML='<optgroup label="Featured maps">'+Object.entries(featured).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><optgroup label="Regions · keep year">'+Object.entries(regions).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><option value="free" disabled>Custom view</option>';
-  buildPaths();indexLocations();prepareGrid();
+  buildPaths();indexLocations();indexCoverage();prepareGrid();
 }
 function updateRecords(){
   all=[];ranked={};let types=new Set();
   if(mode==='c'){
     const dates=shownYears(),existing=new Set(dates.flatMap(y=>[...stat[y]])),lg=existing.has('L')||existing.has('U'),eth=existing.has('N')||existing.has('X');
-    if(!lg||!eth)basis='auto';
+    if(basis==='lang'&&!lg||basis==='eth'&&!eth)basis='auto';
     $('basis').innerHTML='<option value="auto">All · ethnicity where available</option>'+(lg?'<option value="lang">Language</option>':'')+(eth?'<option value="eth">Ethnicity / nationality</option>':'');
     $('basis').value=basis;
-    $('basisRow').hidden=!(lg&&eth);
+    // Keep an active filter accessible on a date with only one measure.
+    // Otherwise the local timeline could hide every date that lets it clear.
+    $('basisRow').hidden=basis==='auto'&&!(lg&&eth);
     $('austriaRow').hidden=!dates.includes(1910);$('austria').value=austrianView;
     const pool=dates.length===1?byYear[year]:new Set(dates.flatMap(t=>byYear[t]));
     for(let p of pool){
@@ -322,9 +326,10 @@ function stop(){
   $('play').innerHTML=icon('play');$('play').title='Play timeline';$('play').setAttribute('aria-label','Play timeline');
 }
 function advance(s,auto=false){
-  let j=Number($('year').value)+s,l=mode==='c'?steps.length:135;
+  refreshCoverage();
+  const j=adjacentStep(s),l=steps.length;
   if(j<0||j>=l){if(auto)stop();return}
-  changeYear(mode==='c'?steps[j]:1886+j,auto);
+  changeYear(steps[j],auto);
   if(auto&&j===l-1)stop()
 }
 function playPlace(){
@@ -346,35 +351,49 @@ function playPlace(){
 }
 function autoplay(){
   if(playTimer){stop();return}
-  if($('next').disabled)changeYear(mode==='c'?steps[0]:1886);
+  refreshCoverage();
+  if(!steps.length)return;
+  if(adjacentStep(1)<0)changeYear(steps[0]);
+  if(steps.length===1)return;
   $('play').innerHTML=icon('pause');$('play').title='Pause';$('play').setAttribute('aria-label','Pause timeline');
   playTimer=setInterval(()=>advance(1,true),mode==='e'?450:1700)
 }
 function timeUI(){
   let isC=mode==='c',win=isC&&grouped;
-  steps=grouped?Array.from(new Map(years.map(t=>[firstYear(t),t])).values()):years;
-  let limit=isC?steps.length-1:134,j=isC?steps.findIndex(t=>win?firstYear(t)===firstYear(year):t===year):year-1886;
+  refreshCoverage();
+  const limit=steps.length-1,span=Math.max(1,limit);
+  const j=steps.findIndex(t=>stepDate(t)===stepDate(year));
+  const next=adjacentStep(1),prev=adjacentStep(-1);
+  const pos=j>=0?j:next<0?Math.max(0,limit):Math.max(0,next-.5);
+  timelineIndex=j;
   $('period').disabled=!isC;$('time').classList.toggle('windows',win);
-  const dates=win?shownYears():[];
+  const dates=win?visibleYears.filter(t=>firstYear(t)===firstYear(year)):[];
   $('period').title=isC?'Single year, 5 years or 10 years'+(win?' · '+dates.join(', '):''):'Annual regional estimates';
-  $('dateSummary').textContent=dates.length>(innerWidth<=660?3:4)?dates.length+' census years':dates.join(' · ');
+  $('dateSummary').textContent=dates.length>(innerWidth<=660?3:4)?dates.length+' dates in view':dates.join(' · ');
+  $('track').title=isC?'Census dates with data in this map view':'Years with regional estimates in this map view';
   if(isC)dateOptions();else $('periodPopup').hidden=true;
   for(const [id,d]of [['prev','Previous'],['next','Next']]){let a=d+(win?' window':' year');$(id).title=a;$(id).setAttribute('aria-label',a)}
 
-  $('prev').disabled=j===0;$('next').disabled=j===limit;
+  $('prev').disabled=prev<0;$('next').disabled=next<0;
+  $('play').disabled=(limit<0||limit===0&&j===0)&&!playTimer;
+  $('year').disabled=limit<=0;
+  $('track').classList.toggle('empty',limit<0);
+  $('track').classList.toggle('once',limit===0);
+  $('peek').hidden=true;
   $('yearLabel').textContent=periodTitle();$('timeKind').textContent=isC?(win?windowSize+'-year window':'Single year'):'Estimate year';
-  $('year').max=limit;$('year').value=j;$('year').setAttribute('aria-valuetext',periodTitle());
-  $('track').style.setProperty('--value',100*j/limit+'%');
-  const step=Math.ceil((limit*37)/Math.max(1,$('track').clientWidth));
+  $('year').max=Math.max(0,limit);$('year').value=Math.floor(pos);$('year').setAttribute('aria-valuetext',periodTitle());
+  $('track').style.setProperty('--value',(limit===0?50:100*pos/span)+'%');
+  const step=Math.max(1,Math.ceil((limit*37)/Math.max(1,$('track').clientWidth)));
   let ticks='';
   for(let i=0;i<=limit;i++){
-    const t=isC?(win?firstYear(steps[i]):steps[i]):1886+i;
+    const t=stepDate(steps[i]);
     let active=i===j,on=isC?i%step===0:t%(step<=10?10:step<=20?20:50)===0;
     if(!isC&&!active&&i%2!==0&&i!==limit&&!on)continue;
-    const show=active||((on||i===0||i===limit)&&Math.abs(i-j)>=step&&(i===limit||i+step<=limit)&&(i===0||i>=step));
-    ticks+=`<span class="${active?'current':i<j?'done':''} ${!show&&!isC?'micro':''}" style="left:${100*i/limit}%">${show?t:''}</span>`;
+    const show=active||((on||i===0||i===limit)&&(j<0||Math.abs(i-j)>=step)&&(i===limit||i+step<=limit)&&(i===0||i>=step));
+    ticks+=`<span class="${active?'current':i<pos?'done':''} ${!show&&!isC?'micro':''}" style="left:${limit===0?50:100*i/span}%">${show?t:''}</span>`;
   }
-  $('ticks').innerHTML=ticks
+  $('ticks').innerHTML=ticks||'<small>No dates in this view</small>';
+  $('year').setAttribute('aria-label','Dates with data in the map view')
 }
 let legendTimer=null,legendOrder=[];
 function localOrder(){

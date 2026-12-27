@@ -3,13 +3,17 @@
 
 The atlas answers two different questions. **Censuses** shows what a particular enumeration or published compilation recorded at a place. **Regional estimates** shows how historical maps classified the surrounding area. A counted share of people and a share of map evidence can differ considerably, even for the same year.
 
+The 116 South Tyrolean municipal outlines come from the [2021 Eurostat GISCO local administrative units](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units), [1:1 million scale](https://gisco-services.ec.europa.eu/distribution/v2/lau/shp/LAU_RG_01M_2021_3035.shp.zip). Each ISTAT municipality code links one outline to all six language surveys. The dotted line marks this modern reference geography. It cannot establish the exact historical boundary. [Noncommercial use](https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units). © EuroGeographics for the administrative boundaries.
+
 ## Five- and ten-year windows
+
+The timeline follows the visible map. It includes a census step when a point is in view in Pie charts, or when a filled polygon intersects the map in Blended areas. A large polygon can cover the screen even when its label is elsewhere. The measure and Austrian level filters apply to this test. Regional estimates use occupied grid cells. Zooming or panning preserves the selected date, even if it has no data at the destination. The next and previous buttons, scrolling, the slider and playback use the new list of available dates. The history in the side panel remains specific to the selected place or area.
 
 The default timeline combines nearby enumerations. **1990–1995** includes every available year from January 1990 up to January 1995. The right edge belongs to the next window. This interval has 34,061 mapped places or units from 1990, 1991, 1992 and 1994. Each place appears once, using its latest eligible observation. Where two Swiss censuses fall in a window, the more recent Swiss census supplies the whole municipal layer so a merged municipality cannot overlap a predecessor. An earlier return remains available in the place history. In the automatic setting, ethnicity or nationality takes priority if a place has two questions in the same year. Filtering by language or ethnicity selects the latest return for that measure.
 
 Open the date beside the play button to choose **Single year**, **5 years** or **10 years**. The default is five. The decade **1900–1910** includes 1900 through 1909. A census taken in 1910 belongs to the next interval. Shift the window by one year to compare 1905 and 1910 together. Reset returns to the nearest standard interval represented among the current dates. For example, shift **1975–1980** twice to the right for a comparison of the 1977, 1980 and 1981 censuses. Arrows on the main timeline move between nonempty windows. Empty periods are skipped and tick spacing is uniform. Presets reset the standard window alignment. Clicking a history bar or playing a place history selects individual census years.
 
-The dates beneath the window refer to the full collection, including places outside the visible map. Open the date menu for a full list when only a count fits. Hover over a symbol or choose it to see its date and question. Place CSVs preserve every original observation. In Pie charts, the current-area CSV includes every location whose center falls in the view, including hidden symbols. In Blended areas it includes totals and member IDs for outlines in view. Export the contributing entries to check individual counts and sources. The dashed border layer uses 31 December of the last available census year in the window through 2019. For instance, 1990–1995 shows the 1994 border reference alongside a 1991 return for Sarajevo. Use single years around frontier changes.
+The dates beneath the window reflect the current map view and measure. Zoom out to see dates covered elsewhere. Open the date menu for a full list when only a count fits. Hover over a symbol or choose it to see its date and question. Place CSVs preserve every original observation. In Pie charts, the current-area CSV includes every location whose center falls in the view, including hidden symbols. In Blended areas it includes totals and member IDs for outlines in view. Export the contributing entries to check individual counts and sources. The dashed border layer uses 31 December of the last census year in the window across the full collection through 2019. For instance, 1990–1995 shows the 1994 border reference alongside a 1991 return for Sarajevo. Use single years around frontier changes.
 
 The atlas makes no estimates between census dates in this view. Blank space indicates missing coverage. A lightly printed context name can still appear in a blank area.
 
@@ -49,7 +53,7 @@ When both questions exist, **View mother tongue** sits to the right of **Show al
 | Albac | 25 | 5,719 | 5,715 Romanian, 3 Hungarian, 1 other |
 | Câmpeni | 12 | 4,996 | 4,912 Romanian, 41 Hungarian, 28 Roma, 8 German, 4 other, 3 Jewish |
 
-The blended map now covers **37 census years**. Direct ID links cover 33 of them. The 1910 default view has **24,954 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
+The blended map now covers **37 census years**. Direct ID links cover 34 of them. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
 
 **Solid green-gray lines** show modern national borders from the 2025 edition of Large Scale International Boundaries on both census and regional maps. **Oak dashes** mark historical land borders. The date appears beside the dashed sample. Modern lines take precedence when a stretch is shared. Coastlines always follow the modern basemap. Where tracks nearly coincide, a display mask omits dashes within 2.75 screen pixels or 0.0225 projected degrees of the modern path, whichever is wider. To avoid apparent changes along generalized rivers, the renderer also suppresses segments identical to those in the final 2019 CShapes snapshot when the sampled path stays within 0.1 projected degrees of a modern outline. These are cartographic tolerances. Small border changes can disappear and differences in survey or resolution can remain visible.
 
@@ -186,14 +190,20 @@ Table 5 in the nine Statistics Austria volumes of *Volkszählung 2001, Haupterge
 
 #### South Tyrol, Italy
 
-All **116 municipalities** have four returns. The percentages concern Italian, German and Ladin language group declarations. Eligibility differs from the resident population. These declarations describe affiliation. They do not measure everyday language use or the mother tongue of every resident. The 1910 Austrian census used a different question and sometimes combined categories.
+All **116 municipalities** have six returns. The percentages concern Italian, German and Ladin language group declarations. Eligibility differs from the resident population. These declarations describe affiliation. They do not measure everyday language use or the mother tongue of every resident. The 1910 Austrian census used a different question and sometimes combined categories.
 
 | Cycle | Valid declarations by group | Resident population for disk area |
 |---|---|---:|
+| 1971 | [ASTAT census comparison](https://assets-eu-01.kc-usercontent.com/b5376750-8076-01cf-17d2-d343e29778a7/3581b37b-ef55-4879-84f6-41207878f86e/pressnote_899072_collana_n._1_dt.pdf#page=18), table 2, PDF pp. 18–26 | 414,041, [2004 Yearbook](https://assets-eu-01.kc-usercontent.com/b5376750-8076-01cf-17d2-d343e29778a7/f7150a31-56ce-4c62-8e82-f2b7def6f6b1/JB2004.pdf#page=81), table 3.3 |
+| 1981 | Same [ASTAT comparison](https://assets-eu-01.kc-usercontent.com/b5376750-8076-01cf-17d2-d343e29778a7/3581b37b-ef55-4879-84f6-41207878f86e/pressnote_899072_collana_n._1_dt.pdf#page=18), table 2 | 430,568, same Yearbook table |
 | 1991 | [ASTAT Statistical Yearbook 2004](https://assets-eu-01.kc-usercontent.com/b5376750-8076-01cf-17d2-d343e29778a7/f7150a31-56ce-4c62-8e82-f2b7def6f6b1/JB2004.pdf), table 3.19, PDF pp. 110–112 | 440,508, table 3.3, pp. 81–83 |
 | 2001 | [ISTAT / ASTAT bilingual census volume](https://www.istat.it/it/files/2013/01/Volume-Bolzano-bilingue-completo-per-on-line.pdf), table 2.2, PDF pp. 37–39 | 462,999, census sections |
 | 2011 | Same volume, checked against the later survey | 504,643, census sections |
 | 2024 | [ASTAT 2024 release](https://astat.provincia.bz.it/it/pubblicazioni/risultati-censimento-linguistico-2024), [table 2](https://assets-eu-01.kc-usercontent.com/b5376750-8076-01cf-17d2-d343e29778a7/775f53cb-b8b9-4c2b-b3f8-cd625a72b610/pressnote_1160211_mit56_2024.pdf), PDF pp. 7–8 | 537,533, 1 January 2024 |
+
+The transcription in `south-tyrol-1971-1981.csv` records each declaration count, ISTAT code and source page. The importer checks all six columns against the printed district totals on page 26 and the provincial totals. In 1971 there were 137,759 Italian, 260,351 German and 15,456 Ladin declarations. In 1981 the figures were 123,716, 279,576 and 17,739. [ASTAT’s explanatory note](https://assets-eu-01.kc-usercontent.com/b5376750-8076-01cf-17d2-d343e29778a7/3581b37b-ef55-4879-84f6-41207878f86e/pressnote_899072_collana_n._1_dt.pdf#page=5) includes 56 people who arrived after census day in the 1981 figures. The percentages use valid declarations, while circle areas use the separate resident series.
+
+The 116 South Tyrolean municipal outlines come from the [2021 Eurostat GISCO local administrative units](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units), [1:1 million scale](https://gisco-services.ec.europa.eu/distribution/v2/lau/shp/LAU_RG_01M_2021_3035.shp.zip). Each ISTAT municipality code links one outline to all six language surveys. The dotted line marks this modern reference geography. It cannot establish the exact historical boundary. [Noncommercial use](https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units). © EuroGeographics for the administrative boundaries.
 
 The two publications with 2001 data agree for every municipality, as do the two with 2011 data. The population calculation sums variable P1 from the Trentino–Alto Adige region in the [ISTAT 2001 and 2011 census sections](https://www.istat.it/notizia/basi-territoriali-e-variabili-censuarie/) by municipal code. The [2024 ISTAT population series](https://demo.istat.it/data/posas/POSAS_2024_it_021_Bolzano-Bozen.zip) uses the all-age row. The 2024 survey’s eligibility date was 30 September 2023. Only the percentages are used for slices and the percentage chart. The CSV group count is blank. The atlas does not multiply percentages by the full population to estimate group counts.
 
@@ -215,7 +225,7 @@ Coverage remains partial. In particular, gaps remain in the Austrian half of the
 
 ## Coverage by date
 
-The census layer has **503,884 observations**, **415,631 place-year pairs** and **113,965 place or reporting-unit identifiers**. Of these, 60,667 have at least two years. Different questions in the same year yield more than one observation. Some regions have records at multiple geographic levels, so summing the map can count people more than once.
+The census layer has **504,116 observations**, **415,863 place-year pairs** and **113,965 place or reporting-unit identifiers**. Of these, 60,667 have at least two years. Different questions in the same year yield more than one observation. Some regions have records at multiple geographic levels, so summing the map can count people more than once.
 
 Counts below apply to the default local layer and automatic measure before hiding overlapping symbols. The single-year view can recover a return superseded by a later one in the same window.
 
@@ -241,9 +251,9 @@ Counts below apply to the default local layer and automatic measure before hidin
 | 1955–1960 | 1956 | 2,795 |
 | 1960–1965 | 1960, 1961 | 24,561 |
 | 1965–1970 | 1966 | 6,963 |
-| 1970–1975 | 1970, 1971 | 27,399 |
+| 1970–1975 | 1970, 1971 | 27,515 |
 | 1975–1980 | 1977 | 6,975 |
-| 1980–1985 | 1980, 1981 | 25,822 |
+| 1980–1985 | 1980, 1981 | 25,938 |
 | 1985–1990 | 1989 | 500 |
 | 1990–1995 | 1990, 1991, 1992, 1994 | 34,061 |
 | 2000–2005 | 2000, 2001, 2002, 2003, 2004 | 71,469 |
@@ -265,8 +275,8 @@ Counts below apply to the default local layer and automatic measure before hidin
 | 1940–1950 | 1941, 1948, 1949 | 14,697 |
 | 1950–1960 | 1950, 1953, 1956 | 9,195 |
 | 1960–1970 | 1960, 1961, 1966 | 31,524 |
-| 1970–1980 | 1970, 1971, 1977 | 34,374 |
-| 1980–1990 | 1980, 1981, 1989 | 26,322 |
+| 1970–1980 | 1970, 1971, 1977 | 34,490 |
+| 1980–1990 | 1980, 1981, 1989 | 26,438 |
 | 1990–2000 | 1990, 1991, 1992, 1994 | 34,061 |
 | 2000–2010 | 2000, 2001, 2002, 2003, 2004, 2009 | 71,650 |
 | 2010–2020 | 2011, 2013, 2014 | 48,029 |
@@ -286,7 +296,7 @@ The direct links column counts source units with their own linked outline. The f
 | 1890 | 12,459 | 0 | 12,459 | 0 | 0 | 12,459 | 12,459 | 12,459 |
 | 1900 | 17,225 | 0 | 11,479 | 5,746 | 0 | 16,695 | 17,225 | 16,845 |
 | 1907 | 68 | 0 | 68 | 0 | 0 | 0 | 0 | 0 |
-| 1910 | 31,065 | 0 | 16,254 | 14,811 | 0 | 25,097 | 30,826 | 24,954 |
+| 1910 | 31,065 | 0 | 16,254 | 14,811 | 0 | 25,123 | 30,826 | 24,980 |
 | 1919 | 107 | 107 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 1920 | 7,089 | 3,913 | 3,176 | 0 | 0 | 7,064 | 7,070 | 7,067 |
 | 1921 | 9,039 | 5,281 | 3,758 | 0 | 0 | 4,559 | 5,430 | 4,755 |
@@ -308,28 +318,28 @@ The direct links column counts source units with their own linked outline. The f
 | 1961 | 21,465 | 21,465 | 0 | 0 | 0 | 898 | 11,575 | 1,174 |
 | 1966 | 6,963 | 6,963 | 5,252 | 0 | 0 | 3,970 | 5,318 | 3,995 |
 | 1970 | 6,045 | 2,972 | 3,073 | 0 | 0 | 5,962 | 6,045 | 6,008 |
-| 1971 | 21,354 | 21,354 | 0 | 0 | 0 | 897 | 11,529 | 1,172 |
+| 1971 | 21,470 | 21,354 | 116 | 0 | 0 | 1,013 | 11,645 | 1,288 |
 | 1977 | 6,975 | 6,975 | 0 | 0 | 0 | 3,975 | 5,330 | 3,999 |
 | 1980 | 5,659 | 2,630 | 3,029 | 0 | 0 | 5,575 | 5,659 | 5,623 |
-| 1981 | 20,163 | 20,163 | 0 | 0 | 0 | 840 | 10,751 | 1,141 |
+| 1981 | 20,279 | 20,163 | 116 | 0 | 0 | 956 | 10,867 | 1,257 |
 | 1989 | 500 | 500 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 1990 | 3,022 | 0 | 3,022 | 0 | 0 | 3,022 | 3,022 | 3,022 |
-| 1991 | 17,987 | 17,660 | 9,883 | 0 | 0 | 3,568 | 9,464 | 3,887 |
+| 1991 | 17,987 | 17,660 | 9,883 | 0 | 0 | 3,684 | 9,465 | 3,992 |
 | 1992 | 12,947 | 12,947 | 253 | 0 | 0 | 3,971 | 5,490 | 3,998 |
 | 1994 | 1,413 | 1,413 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 2000 | 7,259 | 4,363 | 2,952 | 0 | 0 | 2,896 | 2,896 | 2,896 |
-| 2001 | 42,552 | 9,341 | 35,620 | 405 | 3,079 | 10,189 | 17,178 | 13,747 |
+| 2001 | 42,552 | 9,341 | 35,620 | 405 | 3,079 | 10,305 | 17,181 | 13,854 |
 | 2002 | 19,382 | 19,342 | 18,571 | 0 | 0 | 4,251 | 6,160 | 4,476 |
 | 2003 | 748 | 748 | 0 | 0 | 0 | 0 | 89 | 1 |
 | 2004 | 1,528 | 1,528 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 2009 | 181 | 181 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 2011 | 44,108 | 40,841 | 16,384 | 0 | 3,079 | 14,154 | 21,872 | 15,438 |
+| 2011 | 44,108 | 40,841 | 16,384 | 0 | 3,079 | 14,270 | 21,873 | 15,543 |
 | 2013 | 3,084 | 3,048 | 1,845 | 0 | 0 | 0 | 42 | 10 |
 | 2014 | 837 | 835 | 837 | 0 | 0 | 0 | 0 | 0 |
 | 2021 | 22,017 | 19,504 | 14,586 | 0 | 2,477 | 8,350 | 11,031 | 9,392 |
 | 2022 | 6,759 | 3,680 | 6,732 | 0 | 3,079 | 2,749 | 3,527 | 3,222 |
 | 2023 | 581 | 540 | 553 | 0 | 0 | 0 | 80 | 1 |
-| 2024 | 1,896 | 1,780 | 974 | 0 | 0 | 0 | 115 | 11 |
+| 2024 | 1,896 | 1,780 | 974 | 0 | 0 | 116 | 116 | 116 |
 
 ## Cartography and sources for reuse
 

@@ -10,6 +10,9 @@ with sync_playwright() as pw:
     p.context.set_offline(True)
     p.goto(Path(sys.argv[1] if len(sys.argv)>1 else '../index.html').resolve().as_uri())
     p.wait_for_selector('#loading',state='hidden')
+    # Zoom out to include the full collection before checking every date.
+    p.select_option('#jump','europe')
+    p.wait_for_function('!drawId&&!dirty&&steps.length===27')
     for mode in ('windows','decades','exact','estimates'):
         if mode=='decades':
             p.click('#period');p.click('#ten');p.click('#period')

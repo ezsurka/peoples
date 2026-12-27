@@ -1,0 +1,149 @@
+// Index the locations and the actual outlines separately. A place can move
+// between censuses and a viewport can be entirely inside a large polygon.
+const pointCells=new Map(),outlineCells=new Map();
+let visibleYears=[],coverageKey='',timelineIndex=-1;
+function cellsIn(rect,visit){
+  for(let i=Math.floor(rect.l);i<=rect.r;i++)
+    for(let j=Math.floor(rect.t);j<=rect.b;j++)visit(i*1024+j)
+}
+function indexCoverage(){
+  function add(index,cell,value){
+    if(!index.has(cell))index.set(cell,[]);
+    index.get(cell).push(value)
+  }
+  for(const p of places){
+    if(p.swiss){
+      for(const r of p[5]){
+        const [x,y]=db.swiss[r[7]];
+        add(pointCells,Math.floor(x)*1024+Math.floor(merc(y)),p)
+      }
+    }else add(pointCells,Math.floor(p.x)*1024+Math.floor(p.y),p)
+  }
+  for(const [id,dates] of outlines)for(const g of dates.values()){
+    const entry={id,g},seen=new Set();
+    for(const f of g.paths)cellsIn({l:f.a,r:f.c,t:f.b,b:f.d},cell=>{
+      if(!seen.has(cell)){seen.add(cell);add(outlineCells,cell,entry)}
+    })
+  }
+}
+function inFrame(x,y,v){return x>=v.l&&x<=v.r&&y>=v.t&&y<=v.b}
+function touchesFrame(f,v){
+  if(f.a>=v.r||f.c<=v.l||f.b>=v.b||f.d<=v.t)return false;
+  if(f.a>=v.l&&f.c<=v.r&&f.b>=v.t&&f.d<=v.b)return true;
+  if(queryPath.isPointInPath(f.p,(v.l+v.r)/2,(v.t+v.b)/2,'evenodd'))return true;
+  // A corner of the bounding box alone is insufficient. Clip each edge
+  // against the visible rectangle, including shorelines of interior holes.
+  const l=v.l*1e4,r=v.r*1e4,t=v.t*1e4,b=v.b*1e4;
+  for(const ring of f.rings){
+    let x=ring[0],y=ring[1];
+    for(let i=2;i<ring.length;i+=2){
+      const u=ring[i],w=ring[i+1];
+      if(!(x<l&&u<l||x>r&&u>r||y<t&&w<t||y>b&&w>b)){
+        if(x===u||y===w)return true;
+        const x1=(l-x)/(u-x),x2=(r-x)/(u-x),y1=(t-y)/(w-y),y2=(b-y)/(w-y);
+        if(Math.max(0,Math.min(x1,x2),Math.min(y1,y2))<=
+           Math.min(1,Math.max(x1,x2),Math.max(y1,y2)))return true
+      }
+      x=u;y=w
+    }
+  }
+  return false
+}
+function censusCoverage(v){
+  const yearsHere=new Set(),windows=new Map(),seen=new Set(),visible=new Map();
+  const areas=mapStyle==='area';
+  function touches(g){
+    if(!g)return false;
+    if(!visible.has(g))visible.set(g,g.paths.some(f=>touchesFrame(f,v)));
+    return visible.get(g)
+  }
+  // For a nested area its other contributors can lie outside the viewport.
+  // Consult the full family only when the two outlines give different answers.
+  function visibleUnit(p,r,asWindow){
+    if(!areas){
+      if(!p.swiss)return inFrame(p.x,p.y,v);
+      const [x,y]=db.swiss[r[7]];
+      return inFrame(x,merc(y),v)
+    }
+    const a=placement(p,r,boundaryFor(p,r));
+    if(!a)return false;
+    const fine=touches(boundaryFor(anchorFor(a.fine),r));
+    if(!a.parent)return fine;
+    const outer=touches(boundaryFor(anchorFor(a.parent),r));
+    if(outer===fine)return fine;
+    const multiple=families.get(a.parent).some(q=>{
+      if(q===p)return false;
+      const row=choose(q,r[0],asWindow);
+      return row&&placement(q,row,boundaryFor(q,row))?.visit===a.parent
+    });
+    return multiple?fine:outer
+  }
+  function visit(p){
+    if(!p||seen.has(p))return;
+    seen.add(p);
+    for(const r of p[5]){
+      const t=r[0],lo=firstYear(t);
+      if(!eligible(p,r))continue;
+      if(!yearsHere.has(t)&&visibleUnit(p,r,false))yearsHere.add(t);
+      if(!grouped||windows.has(lo))continue;
+      const chosen=choose(p,t,true);
+      if(chosen&&visibleUnit(p,chosen,true))windows.set(lo,chosen[0])
+    }
+  }
+  const visited=new Set();
+  cellsIn(v,cell=>{
+    if(!areas){
+      for(const p of pointCells.get(cell)||[])visit(p);
+      return
+    }
+    for(const entry of outlineCells.get(cell)||[]){
+      if(visited.has(entry))continue;
+      visited.add(entry);
+      if(!touches(entry.g))continue;
+      visit(byID.get(entry.id));
+      for(const k of familyOf.get(entry.id)||[]){
+        if(visited.has(k))continue;
+        visited.add(k);
+        for(const q of families.get(k))visit(q)
+      }
+    }
+  });
+  visibleYears=years.filter(t=>yearsHere.has(t));
+  if(!grouped)return visibleYears;
+  // Use the last local date as the slider's representative year. All sources
+  // in the window are still eligible for rendering, including offscreen ones.
+  for(const t of visibleYears)if(windows.has(firstYear(t)))windows.set(firstYear(t),t);
+  return [...windows.values()].sort((a,b)=>a-b)
+}
+function gridCoverage(v){
+  const dates=[],active=new Uint8Array(1121*564);
+  const x=n=>Math.floor((n+24.5000622)/.0833333);
+  const y=n=>Math.floor((76.9999332-latAt(n))/.0833333);
+  const l=x(v.l),r=x(v.r),t=y(v.t),b=y(v.b);
+  let count=0;
+  for(let i=0;i<gridSteps.length;i++){
+    const delta=gridSteps[i];
+    for(let j=0;j<delta.length;j+=2){
+      const at=delta[j],col=at%1121,row=(at/1121)|0;
+      if(col<l||col>r||row<t||row>b)continue;
+      const next=delta[j+1]?1:0;
+      count+=next-active[at];active[at]=next
+    }
+    if(count)dates.push(1886+i)
+  }
+  return dates
+}
+function viewSignature(){
+  return [mode,mapStyle,basis,austrianView,grouped,windowSize,offsetYear,cx,cy,z,W,H].join('/')
+}
+function refreshCoverage(){
+  const signature=viewSignature();
+  if(coverageKey===signature)return;
+  coverageKey=signature;
+  steps=mode==='c'?censusCoverage(viewport()):gridCoverage(viewport())
+}
+const stepDate=t=>mode==='c'&&grouped?firstYear(t):t;
+function adjacentStep(direction){
+  const current=stepDate(year);
+  return direction>0?steps.findIndex(t=>stepDate(t)>current):steps.findLastIndex(t=>stepDate(t)<current)
+}

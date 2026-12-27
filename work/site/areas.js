@@ -43,18 +43,20 @@ function areaQuestion(r){
   return r[1]+' '+question(r)+' '+(sharesOnly(r[2])?'shares':multiple(r[1],r[2])?'multiple':'counts')
 }
 function areaPriority(r){return ['N','X','L','U'].indexOf(r[1])}
+function placement(p,r,outline){
+  // Use one resolution rule for the visible dates, the map and its histories.
+  const id=p[6],native=outline&&(outline.year===r[0]||r[0]===1910||r[2].startsWith('wIT')||['h80','h90'].includes(r[2]));
+  const fine=native?id:db.spatial.targets[id]||id;
+  if(!outlines.has(fine))return null;
+  const parent=native?null:db.spatial.parents[id];
+  return {fine,parent,visit:parent||fine,native}
+}
 function areaPlan(rows){
-  const {targets,parents}=db.spatial;
   const counts=new Map(),pending=[],units=new Map();
   for(const a of rows){
-    const {p,r,outline}=a,id=p[6];
-    // Honor native boundaries, including the dated Swiss series. GISta's
-    // earlier Hungarian tables explicitly use 1910 settlement identifiers.
-    const native=outline&&(outline.year===r[0]||r[0]===1910||['h80','h90'].includes(r[2]));
-    const fine=native?id:targets[id]||id;
-    if(!outlines.has(fine))continue;
-    const parent=native?null:parents[id];
-    const visit=parent||fine;
+    const place=placement(a.p,a.r,a.outline);
+    if(!place)continue;
+    const {fine,parent,visit,native}=place;
     counts.set(visit,(counts.get(visit)||0)+1);
     pending.push({a,fine,parent,visit,native})
   }

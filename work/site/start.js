@@ -12,10 +12,15 @@ function attach(){
    if(next!==windowSize)offsetYear=0;
    windowSize=next;grouped=true;stop();updateRecords()
  };
- $('single').onclick=()=>{const t=selected?(selectedTile?.r||choose(selected,year))?.[0]:null;grouped=false;changeYear(t||year)};
+ $('single').onclick=()=>{
+   const t=selected?(selectedTile?.r||choose(selected,year))?.[0]:null;
+   const dates=visibleYears.filter(k=>firstYear(k)===firstYear(year));
+   grouped=false;
+   changeYear(dates.includes(t)?t:dates.at(-1)??year)
+ };
  $('align').onclick=()=>{
-   const start=firstYear(year),dates=windowYears(year);
-   offsetYear=0;grouped=true;
+   const start=firstYear(year),dates=visibleYears.filter(t=>firstYear(t)===start);
+   offsetYear=0;grouped=true;if(!dates.length){changeYear(year);return}
    const aligned=nearest(start,dates.map(firstYear).sort((a,b)=>a-b));
    changeYear(dates.filter(t=>firstYear(t)===aligned).at(-1))
  };
@@ -29,12 +34,18 @@ function attach(){
  $('carto').onclick=()=>sources('map');
  $('dialog').onclick=e=>{if(e.target===$('dialog')){const a=e.target.getBoundingClientRect();if(e.clientX<a.left||e.clientY<a.top||e.clientX>a.right||e.clientY>a.bottom)$('dialog').close()}};
  $('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('play').onclick=autoplay;
- $('year').oninput=e=>changeYear(mode==='c'?steps[+e.target.value]:1886+(+e.target.value));
+ $('year').oninput=e=>{const t=steps[+e.target.value];if(t!=null)changeYear(t)};
+ $('track').onclick=()=>{if(steps.length===1&&timelineIndex<0)changeYear(steps[0])};
+ $('year').onkeydown=e=>{
+   if(['ArrowRight','ArrowUp','ArrowLeft','ArrowDown'].includes(e.key)){
+     e.preventDefault();advance(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)
+   }
+ };
  $('year').onpointermove=e=>{
    let box=$('track').getBoundingClientRect();
    let frac=clamp((e.clientX-box.left)/box.width,0,1);
-   const max=mode==='c'?steps.length-1:134,j=Math.round(max*frac);
-   $('peek').textContent=mode==='c'?(grouped?rangeLabel(steps[j]):steps[j]):1886+j;
+   const max=steps.length-1,j=Math.round(max*frac);if(max<=0)return;
+   $('peek').textContent=mode==='c'&&grouped?rangeLabel(steps[j]):steps[j];
    $('peek').style.left=(j/max*100)+'%';$('peek').hidden=e.pointerType==='touch'||e.buttons>0;
  };
  $('year').onpointerleave=$('year').onpointerdown=()=>$('peek').hidden=true;
@@ -51,7 +62,7 @@ function attach(){
    }
    requestedStyle=button.dataset.view;
    if(key){key='';updateRecords()}
-   else{updateStyle();dateOptions();legend();detail();requestMap(true)}
+   else{updateStyle();timeUI();legend();detail();requestMap(true)}
  };
  for(let id of ['relief','rivers','local','labels','aliases'])$(id).onchange=()=>{requestMap(true);if(id==='aliases')detail()};
  document.addEventListener('click',e=>{
