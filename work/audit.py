@@ -62,6 +62,10 @@ check('BA3204519',1971,'N',1936,sr=26,mu=1897)
 check('BA3204519',1981,'N',2267,sr=21,mu=2142)
 check('CZ3067696',1910,'U',223741,de=18753,csm=202067,foreign=2570)
 check('GALG702550',1900,'U',159877,pl=120634,rt=15159)
+check('GAL009-217',1900,'U',10071,pl=9819)
+check('GAL217',1900,'U',181,rt=177)
+check('GAL3823',1900,'U',46295,pl=35259,rt=6688)
+check('GAL4882',1900,'U',30415,pl=18808,rt=7880)
 check('UA710719',1900,'U',67622,de=34441,pl=8601,hu=37,ot=258)
 check('RS792680',1961,'N',585234,sr=486280)
 check('BA3191281',1991,'N',416497,mu=208827)
@@ -199,10 +203,62 @@ assert sum(v1920(r) for p,r in linked)==3908
 assert sum(r[2].startswith('v') and r[0]==1992 and r[1]=='N' for p,r in linked)==3961
 assert sum(r[0]==1992 for p,r in linked if r[1]=='N')==3971
 assert all(p[6] in unit_ids for p in [lookup['M5700001'],lookup['M2700001']])
-mapped_dates={r[0] for _,r in linked}|set(chdates)
+local=read('localAreas')
+local_ids=set()
+for layer,n in [('galicia',5321),('courts',32),('czech',8441)]:
+    units=local[layer]
+    assert len(units)==n and not (set(units)&(local_ids|unit_ids))
+    for k,polygons in units.items():
+        assert k in lookup and polygons and not k.startswith('CH')
+        expected=1900 if layer=='galicia' else 1910
+        assert any(r[0]==expected and r[1]=='U' for r in lookup[k][5])
+        for rings in polygons:
+            assert rings and all(len(r)>=8 and len(r)%2==0 and r[:2]==r[-2:] for r in rings)
+    local_ids.update(units)
+assert by_source['+Gal00']==5610
+assert all(k in local_ids for k in ['CZ3067696','GALG702550','GAL009-217','GAL217'])
+supplement=list(csv.DictReader(open('galicia-supplement.csv',encoding='utf-8-sig')))
+assert len(supplement)==len({r['atlas_id'] for r in supplement})==75
+assert sum(int(r['population_1900']) for r in supplement)==319129
+for r in supplement:
+    k=r['atlas_id']
+    assert k in local['galicia']
+    assert lookup[k][5][0][3]==int(r['population_1900'])
+assert len(local_ids)==13794
+spatial=read('spatial')
+targets=spatial['targets']
+parents=spatial['parents']
+valid=unit_ids|local_ids
+assert set(targets)<=lookup.keys() and set(targets.values())<=valid
+assert set(parents)<=lookup.keys() and set(parents.values())<=valid
+assert set(spatial['anchors'])==(set(targets.values())|set(parents.values()))-lookup.keys()
+assert all(k!=v for k,v in targets.items())
+assert all(targets.get(k,k)!=v for k,v in parents.items())
+assert targets['RO679640']==targets['RO678612']=='M6204004'
+assert parents['M0905031']==parents['M0905100']=='A104022'
+for area,count,total,nationalities in [
+    ('M6204004',15,3049,{'ro':3032,'hu':17}),
+    ('M6204007',25,5719,{'ro':5715,'hu':3,'ot':1}),
+    ('M6204010',12,4996,{'ro':4912,'hu':41,'rm':28,'de':8,'ot':4,'jw':3})
+]:
+    for question in 'NL':
+        members=[r for k in sites[1966] if targets.get(k,k)==area
+                   for r in lookup[k][5] if r[0]==1966 and r[1]==question]
+        assert len(members)==count and sum(r[3] for r in members)==total
+        groups=Counter()
+        for r in members:
+            groups.update(split(r[4]))
+        assert sum(groups.values())==total
+        if question=='N':assert groups==nationalities
+print('Spatial index',len(targets),'assignments',len(parents),'nested choices',len(spatial['anchors']),'additional anchors')
+
+
+other=[r for k in local_ids for r in lookup[k][5]]
+print('Additional Austrian and Galician local geography',len(local_ids),'records',len(other))
+mapped_dates={r[0] for _,r in linked}|set(chdates)|{r[0] for r in other}
 print('GISta linked observations',len(linked),'plus Swiss',sum(by_source['wCH'+str(t)] for t in chdates))
 print('All matched dates',len(mapped_dates),sorted(mapped_dates))
-print('Local geometry by year',sorted(Counter(t for p in ps if p[6] in unit_ids or p[6].startswith('CH') for t in set(r[0] for r in p[5])).items()))
+print('Local geometry by year',sorted(Counter(t for p in ps if p[6] in unit_ids or p[6] in local_ids or p[6].startswith('CH') for t in set(r[0] for r in p[5])).items()))
 print('Historical border snapshots',len(dated),'area matches including district alternatives',dict(sorted(fills.items())))
 print('Mapped IDs',len(ps),'multi-year',sum(len(v)>1 for v in years.values()),'unique coordinates',len(set((p[3],p[4]) for p in ps)))
 print('Observations',sum(types.values()),'measures',types,'dates',len(sites))

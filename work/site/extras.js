@@ -11,7 +11,7 @@ const gistFiles={
  hr:['13_HOR_1910_settlement.accdb','HOR_ETN_VALL_1910_POL_POLITIKAI_KOZSEGEK'],
  at:['15_/15_OMM-1910_3%20feladat.xlsx','1910 district workbook']
 };
-function recordNotes(p,r){
+function recordNotes(p,r,outline=boundaryFor(p,r)){
  let [n,url]=source(r),s=r[2],m=r[1],diff=s==='vbh'&&r[0]===1992&&['Diosig','Mihai Bravu'].includes(p[0]);
  const extra=db.ext[s];
  let txt=extra?.length>5?
@@ -38,7 +38,7 @@ function recordNotes(p,r){
  'The local table is a secondary transcription of census data. Dashes contribute no counts. Asterisks and ellipses indicate unavailable details. For exclusive responses the balance stays undivided. See the table for exact category wording.';
  modal(p[0]+' · '+r[0],`<h3>${question(r)}</h3><p>${noteBySrc(s)} · ${fmt(r[3])} ${s==='at'?'Austrian citizens':'people'}</p><p>${anchor(url,esc(n))} ${icon('external')}</p>
  <p>${txt}</p>
- ${boundaryFor(p,r)?`<p>${boundaryFor(p,r).source} · ${boundaryFor(p,r).year} local outline. ${boundaryFor(p,r).year!==r[0]?'This is the closest boundary available for the same mapped unit. It may differ from the area counted in '+r[0]+'. Only the geometry is reused.':'The boundary and census refer to the same year.'}</p>`:''}
+ ${outline?`<p>${esc(geometryDetails(outline,r))}</p>`:''}
  ${cautions(p,r)?`<p class="caution">${esc(cautions(p,r))}</p>`:''}
  ${extra?.[4]==='yu'&&[1961,1971,1981].includes(r[0])?`<p>${anchor('https://publikacije.stat.gov.rs/G'+r[0]+'/Pdf/G'+r[0]+'4001.pdf','Federal census volume · '+r[0])}</p>`:''}
  ${gistFiles[s]?`<p style="overflow-wrap:anywhere">${anchor('https://www.gistory.hu/docs/'+gistFiles[s][0],'Download source file')} · ${esc(gistFiles[s][1])}</p>`:''}${r[6]?`<p>${esc(r[6])}</p>`:''}
@@ -63,7 +63,7 @@ function sources(section='data'){
  <div class="links">${[['8_/','Hungary'],['13_HOR_1910_settlement.accdb','Croatia-Slavonia · Access'],['15_/15_OMM-1910_3%20feladat.xlsx','Austria · Excel'],['1_MO-HOR_Shp/','Settlement geography'],['3_OMM_Shp/','District geography']].map(([p,n])=>anchor('https://www.gistory.hu/docs/'+p,n)).join('')}</div>
  <h3>Galicia and Bukovina · 1900, Austrian lands · 1910</h3>
  <p>The <em>Gemeindelexikon</em> and <em>Spezialortsrepertorium</em> report language of daily use. Adapted from ${anchor('https://europeanpeoplesatlas.org/sources/','Peoples of Europe (europeanpeoplesatlas.org)')} under ${anchor('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}. We matched and filtered local returns and kept foreigners separate. ${anchor('https://europeanpeoplesatlas.org/sources/austria-1900/','1900 scans')} · ${anchor('https://europeanpeoplesatlas.org/sources/austria-1910/','1910 scans')}.</p>
- <p>For Bohemia and Moravia we used the cadastral matches (© ČÚZK). For Galicia the name and position checks use the ${anchor('https://doi.org/10.7910/DVN/PXDP41','1910 cadastre, Ostafin et al.')} (2021, CC BY). The 1900 census is shown at its own date.</p>
+ <p>In Bohemia and Moravia, modern parcels (© ČÚZK) approximate 1910 municipal boundaries. A dotted edge identifies the approximation even in 1910. In Galicia, mapped areas use the ${anchor('https://doi.org/10.7910/DVN/PXDP41','1910 cadastre, Ostafin et al.')} (2021, CC BY). The 1900 census is shown at its own date.</p>
  <details><summary>Open local transcription files</summary><div class="links">${anchor('https://files.europeanpeoplesatlas.org/datasets/bohemia-1910-part1of2.zip','bohemia 1910 part1of2')}${newLinks(['alps','gal','buk','cz','court'])}</div></details>
  <h3>Yugoslavia and the Balkans</h3>
  <p>${anchor('https://pop-stat.mashke.org/','Population Statistics')} compiled the 1921, 1948 and 1953 local administrative tables, settlement returns for 1961–1991 and later national censuses. A locality and the commune bearing its name can have different boundaries. Muslim is a historical nationality category in several of these tables. No religion table was converted to ethnicity.</p>
@@ -93,13 +93,14 @@ function sources(section='data'){
  <div class="links">${[['Cpage_ROM','1992 sheet'],['map_001_ROM','1495 reconstruction'],['map_002_ROM','1910 language map'],['map_003_ROM','1992 ethnic map']].map(([file,n])=>anchor(original+'ethnicMAP/images/'+file+'.jpg',n)).join('')}</div>`;
  if(section==='limits'){
   html+=`<h3>How to read the map</h3>
-  <p>Five- and ten-year windows start on the first date and end just before the second. For example, 1990–2000 includes the returns from 1990 through 1999. Each place shows its latest matching year. Select the dates beside the play button to change the window size, shift it or choose a single year. The borders use the last census date in the window. Place histories and CSV files keep the original dates. Use Regional estimates for any year from 1886 to 2020. A blank area in census mode means there is no mapped return for the chosen year and measure.</p>
+  <p>Five- and ten-year windows start on the first date and end just before the second. For example, 1990–2000 includes the returns from 1990 through 1999. Each place shows its latest matching year. Select the dates beside the play button to change the window size, shift it or choose a single year. The borders use the last census date in the window. Place histories and CSV files keep the original dates. Use Regional estimates for any year from 1886 to 2020. Blank areas can reflect missing census records or missing geometry.</p>
   <p>At a given zoom and circle scale, twice the recorded population means twice the disk area. This applies to every place, including the selected place and districts with dashed rings. Zoom in to separate villages, or reduce Circle scale under Map layers to see around large cities. The legend shows examples at the current scale. Wider views hide some overlapping points and labels.</p>
   <p>Pie charts divide each circle into group shares. Select a group to focus on its share. Select it again to restore the full composition.</p>
-  <p>Blended areas use the local outline for the census year when available. Otherwise the closest dated outline for the same mapped place is reused. Purple dots identify these boundaries. A 1992 fill on a 1910 outline uses only the 1992 counts. A historical outline can cover more or less territory than the census unit. Each fill averages the group colors using the reported counts. It gives no information about how people were distributed within that unit. Other returns use pie charts. Select an area or its label to see the counts.</p>
+  <p>Blended areas group locations by the outline that contains each mapped point. One entry inside a larger unit uses its outer outline. Separate returns in smaller units use the finer outlines. A census with its own local boundaries keeps them. The map adds group counts for the same census year and question, then blends their colors. Each location enters once. A window uses the latest matching census in each area. Where only percentages are published, the atlas weights the shares by population.</p>
+  <p>Purple dots identify borrowed boundaries and modern approximations. The count covers the mapped entries only. Dates, names and the territory represented by a location can change. Select an area to see the returns used, their sources and the census dates. Choose Pie charts for individual locations, including places without outlines.</p>
   <p>In years with parallel questions, the default shows ethnicity or nationality first. Use Map layers to limit the view to language. The timeline skips empty windows. The history chart spaces recorded censuses equally. Groups keep the same stacking order across years and measures, based on their highest recorded share at that place. Select a bar for its exact year. Use the small play button beside Through time to skip years with no return for that place. Underlined bars mark language questions. In Hungarian and Polish multiple-response returns, a single color shows the leading answer. Percentages use the reported population and can sum to more than 100%. Shifting boundaries or categories can change the figures.</p>
   <p>Participation varied by area. See ${anchor('https://iwpr.net/global-voices/macedonia-albanian-census-fears','North Macedonia in 1991 and 1994')}, the ${anchor('https://www.stat.gov.rs/en-us/vesti/20240222-uporedni-pregled-br-stanovnika-i-domacinstava/?a=0&s=09','Serbian statistical office’s census notes')} and the table notes for northern Kosovo and Albania. The small totals in some places can reflect nonparticipation.</p>
-  <p>Geocoding uses GISta identifiers and GeoNames. Additional matches within 10 km require supporting place names or historical records. Of 3,913 mapped Transylvanian returns from 1920, 3,908 have a 1910 outline. The 1910 census recorded mother tongue and the 1920 table reports nationality. Ambiguous names, incomplete tables and inconsistent totals leave gaps. An apparent change at a place can also reflect a merger or a larger reporting area. Avoid summing the map to infer national totals.</p>
+  <p>Geocoding uses GISta identifiers and GeoNames. Additional matches within 10 km require supporting place names or historical records. Of 3,913 mapped Transylvanian returns from 1920, 3,908 have a direct 1910 match. All 3,913 enter a geographic total. The 1910 census recorded mother tongue and the 1920 table reports nationality. Ambiguous names, incomplete tables and inconsistent totals leave gaps. An apparent change at a place can also reflect a merger or a larger reporting area. Avoid summing the map to infer national totals.</p>
   <table><thead><tr><th>Year</th><th>Coverage</th><th>Places</th></tr></thead><tbody>${years.map(y=>{let codes=new Set();for(let p of byYear[y])for(let r of p[5])if(r[0]===y)codes.add(db.ext[r[2]]?.[1]||(r[2][0]==='b'?'Budapest area':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?'Transylvania':r[2]==='at'?'Austrian districts':r[2]==='hr'?'Croatia-Slavonia':r[2][0]==='h'?'Historical Hungary':continents[r[2].slice(0,2)]));return `<tr><td><button class="link" data-goto="${y}">${y}</button></td><td>${[...codes].join(' · ')}</td><td>${fmt(byYear[y].length)}</td></tr>`}).join('')}</tbody></table>
   <p>The table counts each stored location once per census year. The 1910 inventory includes Austrian district and local alternatives. Use Map layers to switch between local coverage with district fallback and the original district view. Avoid adding both levels together. Coverage is partial in every region. The 1948 Romanian returns cover a small set of towns. Only Budapest and nearby places appear for 1949. The 1960 and 1990 layers cover Switzerland and Budapest. Elsewhere, blank entries include unavailable, suppressed and unmatched records. Romanian commune series use 1992 geography for 1930, 1956, 1966 and 1977, and contemporary municipalities in 2021.</p>`;
  }else if(section==='map'){
@@ -107,7 +108,7 @@ function sources(section='data'){
   <p>Solid green-gray lines show modern borders at every date. Oak dashes show historical land borders on 31 December of the last census year in the window, or of the selected year. Modern lines take priority where the two paths coincide. Small differences can reflect survey and generalization methods, especially along rivers. The coastline is always modern.</p>
   <p>For 1850 and 1880 the atlas uses the dated state layers of ${anchor('https://github.com/acdh-oeaw/histogis-data','HistoGIS')}, Austrian Academy of Sciences, including ${anchor('https://histogis.acdh.oeaw.ac.at/shapes/source/detail/153','European borders by Antonia Dückelmann and Peter Paul Marckhgott-Sanabria')}. Land boundaries have been extracted and simplified under ${anchor('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}. Political units follow the source’s classifications.</p>
   <p>For 1886–2019 the outlines come from ${anchor(csurl,'CShapes 2.0')} by Schvitz et al., <em>Mapping the International System, 1886–2017</em>. The Gleditsch and Ward dates are used. From 2020 onward only modern borders are available.</p>
-  <p>Historical county, district and settlement outlines use ${anchor(gist,'GISta Hungarorum · OTKA K 111766')}, CC BY-NC. Any census linked to the same GISta place can use the 1910 outline. Swiss municipality boundaries come from the federal G0 series for each census year. When the outline and census years differ, a dotted purple edge and the key show the reuse. National borders remain independent. Later background divisions come from Natural Earth. The GISta maps have positional uncertainty of roughly 0.5–1 km.</p>
+  <p>Historical county, district and settlement outlines use ${anchor(gist,'GISta Hungarorum · OTKA K 111766')}, CC BY-NC. A location can be assigned to a 1910 outline even when its name differs from that of the historical unit. Swiss municipality boundaries come from the federal G0 series for each census year. Galicia uses the 1910 cadastre by Ostafin et al. In Bohemia and Moravia, modern ČÚZK cadastral areas grouped by 1910 municipality supply approximate outlines. When the outline and census years differ, a dotted purple edge and the key show the reuse. National borders remain independent. Later background divisions come from Natural Earth. The GISta maps have positional uncertainty of roughly 0.5–1 km.</p>
   <h3>Ground and gazetteer</h3>
   <p>Modern national borders come from ${anchor('https://catalog.data.gov/dataset/large-scale-international-boundaries','Large Scale International Boundaries 11.4')}, included in the U.S. Department of State’s ${anchor('https://data.geodata.state.gov/','World Polygons 11.4')} release of 24 February 2025. Zoom in to see every stored land-border vertex. The matching shoreline is simplified. Positional accuracy varies by region. Disputed lines and their relative weights follow the source’s conventions.</p>
   <p>${anchor('https://www.naturalearthdata.com/','Natural Earth')} provides 1:10 million rivers, lakes, internal divisions and city labels. Relief calculated from ${anchor('https://doi.org/10.7289/V5C8276M','NOAA ETOPO1')} by Amante and Eakins (2009). Place names and coordinates adapted from ${anchor('https://www.geonames.org/about.html','GeoNames')}, CC BY 4.0. All maps use a spherical Mercator projection.</p>
@@ -145,16 +146,27 @@ function csv(rows,name){
 function download(blob,name){
  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),4000)
 }
-function exportCSV(history){
- let rows=[['place','other_name','atlas_id','longitude','latitude','year','unit','measure','population','category','count','share_percent','source','link','notes','outline_year','outline_source','outline_reused']];
- function add(p,r){
-   let [n,url]=source(r);
-   const g=boundaryFor(p,r),[x,y]=p.swiss?db.swiss[r[7]]:[p[3],p[4]],name=p.swiss?r[6].split(' · ')[0]:p[0];
-   for(let [k,v] of pairs(r[4]))rows.push([name,name===p[0]?p[1]:p[0],p[6],x,y,r[0],noteBySrc(r[2]),question(r),r[3],label(k,r[1]),sharesOnly(r[2])?'':v,(100*v/shareBase(r[2],r[3])).toFixed(4),n,url,[r[6],cautions(p,r),db.ext[r[2]]?.[5],db.ext[r[2]]?.[6]].filter(Boolean).join(' · '),g?.year,g?.source,g?(g.year===r[0]?'no':'yes'):''])
+function exportCSV(history,components=false){
+ const rows=[['place','other_name','atlas_id','longitude','latitude','year','unit','measure','population','category','count','share_percent','source','link','notes','outline_year','outline_source','outline_reused','outline_id','entry_count','entry_ids']];
+ const profile=areaProfile(selectedTile);
+ function add(p,r,item=null,parent=null){
+   const parts=item?.parts;
+   const [n,url]=parts?['Combined census entries','']:source(r);
+   const area=parent||item,g=area?.outline||boundaryFor(p,r);
+   const [x,y]=p.swiss?db.swiss[r[7]]:[p[3],p[4]],name=p.swiss?r[6].split(' · ')[0]:p[0];
+   const notes=parts?'Grouped by mapped coordinates. Coverage may be partial.'+(sharesOnly(r[2])?' Population-weighted shares.':''):[r[6],cautions(p,r),db.ext[r[2]]?.[5],db.ext[r[2]]?.[6]].filter(Boolean).join(' · ');
+   const ids=parts?parts.map(a=>a.p[6]).join(' '):p[6];
+   for(const [k,v] of pairs(r[4]))rows.push([name,name===p[0]?p[1]:p[0],p[6],x,y,r[0],parts?'Blended area':noteBySrc(r[2]),question(r),r[3],label(k,r[1]),sharesOnly(r[2])?'':v,(100*v/shareBase(r[2],r[3])).toFixed(4),n,url,notes,g?.year,g?.source==='Galicia'?'Ostafin et al. · Galicia cadastre':g?.source,g?(g.year===r[0]?'no':'yes'):'',g?(area?.p||p)[6]:'',parts?.length||1,ids])
  }
- if(history)for(let r of selected[5])add(selected,r);
- else for(let a of all)if(a.p.x>=mapArea.l&&a.p.x<=mapArea.r&&a.p.y>=mapArea.t&&a.p.y<=mapArea.b)add(a.p,a.r);
- csv(rows,history?selected[0]+'-census-history':'Europe-census-'+periodTitle())
+ if(components){
+   for(const a of selectedTile.parts)add(a.p,a.r,null,selectedTile)
+ }else if(history){
+   for(const r of profile[5])add(profile,r,profile.areas?.get(r))
+ }else{
+   const visible=new Set(areaHits.map(h=>h.a));
+   for(const a of mapped)if(mapStyle==='area'?visible.has(a):a.p.x>=mapArea.l&&a.p.x<=mapArea.r&&a.p.y>=mapArea.t&&a.p.y<=mapArea.b)add(a.p,a.r,a)
+ }
+ csv(rows,components?profile[0]+'-entries-'+selectedTile.r[0]:history?profile[0]+'-census-history':'Europe-census-'+periodTitle())
 }
 function exportImage(){
  const result=document.createElement('canvas'),factor=Math.max(2,Math.min(4,Math.floor(5600/W)));
@@ -173,7 +185,7 @@ function exportImage(){
  c.scale(factor,factor);c.translate(0,H);
  c.fillStyle='#fffcf4';c.fillRect(0,0,W,foot+1);c.fillStyle='#173e42';
  const title='Peoples of Europe   /   '+(regions[activeArea]?.[0]?regions[activeArea][0]+'   /   ':'')+periodTitle();
- const style=key?'Share of '+label(key,topYear):mapStyle==='area'?'Blended areas and unmatched pies':'Pie charts';
+ const style=key?'Share of '+label(key,topYear):mapStyle==='area'?'Blended areas':'Pie charts';
  const sub=mode==='c'?style+(grouped?'   ·   '+shownYears().join(', '):''):'Regional estimates';
  c.font='600 20px "Source Serif"';c.fillText(title+(short?'':'   /   '+sub),16,27,W-32);
  c.font='550 14px "Source Sans"';
@@ -193,7 +205,7 @@ function exportImage(){
  if(borderMode==='both')sample('31 Dec '+borderYear,oakInk,[6,4]);
  if(reusedKey){
    if(short&&x>W-173){x=16;c.translate(0,21)}
-   sample(reusedKey+' outlines',referenceInk,[1,3])
+   sample(reusedKey,referenceInk,[1,3])
  }
  c.fillStyle='#264448';
  if(!short&&mode==='c'&&!$('sizeRow').hidden){
@@ -207,7 +219,7 @@ function exportImage(){
      c.fillStyle='#264448';c.fillText(fmt(n),x+2*r+7,86);x+=2*r+23+c.measureText(fmt(n)).width
    }
  }
- const census='GISta · Á. E. Varga · TK · Population Statistics · E. Kalmár · K. Kocsis · europeanpeoplesatlas.org · GUS · Datatowel · ASTAT · ISTAT · Statistics Austria · Swiss FSO';
+ const census='GISta · Á. E. Varga · TK · Population Statistics · E. Kalmár · K. Kocsis · europeanpeoplesatlas.org · GUS · Datatowel · ASTAT · ISTAT · Statistics Austria · Swiss FSO · ČÚZK · Ostafin et al.';
  const borders=borderMode==='both'?(borderYear<1886?'HistoGIS · ÖAW (CC BY 4.0) · ':'CShapes 2.0 · '):'';
  c.font=(short?'12':'14')+'px "Source Sans"';
  c.fillText(mode==='c'?census:'HEG · Müller-Crepon, Schvitz & Cederman · Regional map evidence',16,112,W-32);
@@ -217,8 +229,10 @@ function exportImage(){
 }
 function exportsMenu(){
  const action=(id,k,title,text)=>`<button class="choose" id="${id}">${icon(k)}<span>${title}<small>${esc(text)}</small></span></button>`;
- let data=mode==='c'?((selected?action('saveHistory','history','Place history · CSV',selected[0]+' · all years and measures'):'')+action('saveView','table','Current area · CSV',periodTitle()+' · all mapped records in view, including small places')):pin?action('saveGrid','table','Grid cell history · CSV','Model periods at '+coords(pin[0],pin[1])):'';
+ let data=mode==='c'?((selected&&areaProfile(selectedTile)[5].length?action('saveHistory','history',(selectedTile?'Area':'Place')+' history · CSV',mapSelection()[0]+' · all years and measures'):'')+
+     (selectedTile?.parts?action('saveEntries','table','Contributing entries · CSV',areaSubtitle(selectedTile)+' · '+selectedTile.r[0]+' · original counts and sources'):'')+
+     action('saveView','table','Current area · CSV',periodTitle()+(mapStyle==='area'?' · visible areas with totals and contributing IDs':' · all mapped records in view, including small places'))):pin?action('saveGrid','table','Grid cell history · CSV','Model periods at '+coords(pin[0],pin[1])):'';
  modal('Export',action('saveMap','picture','Map image · PNG','High resolution with year, colors and credits')+action('saveSheet','picture','Transylvania 1992 · PNG','Print map with ten city histories')+data+'<p>For noncommercial use. Retain sources and attribution. See Sources for methods and licenses.</p>',480);
- for(let [id,fn] of Object.entries({saveMap:exportImage,saveSheet:exportSheet,saveHistory:()=>exportCSV(true),saveView:()=>exportCSV(false),saveGrid:()=>csv([['longitude','latitude','from_year','through_year','group','map_evidence_percent','source'],...cellHistory(pin[0],pin[1]).flatMap(([a,b,v])=>v.map(([k,n])=>[pin[0],pin[1],a,b,label(k),n/10,hgurl]))],'HEG-history')}))if($(id))$(id).onclick=()=>{$('dialog').close();fn()}
+ for(let [id,fn] of Object.entries({saveMap:exportImage,saveSheet:exportSheet,saveHistory:()=>exportCSV(true),saveEntries:()=>exportCSV(false,true),saveView:()=>exportCSV(false),saveGrid:()=>csv([['longitude','latitude','from_year','through_year','group','map_evidence_percent','source'],...cellHistory(pin[0],pin[1]).flatMap(([a,b,v])=>v.map(([k,n])=>[pin[0],pin[1],a,b,label(k),n/10,hgurl]))],'HEG-history')}))if($(id))$(id).onclick=()=>{$('dialog').close();fn()}
 }
 

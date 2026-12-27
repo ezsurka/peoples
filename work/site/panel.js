@@ -21,10 +21,11 @@ function distribution(entries,total,m,src,other=null,history=null){
   let u=0,stops=entries.map(([k,v])=>{
     let a=u;u+=360*v/base;return `${color(k)} ${a}deg ${u}deg`
   });
-  let ring=multi?'':`<div class="donut" style="background:conic-gradient(${stops.join(',')})" aria-hidden="true"></div>`;
-  let num=grid?`<span>Strongest map evidence</span><strong style="font-size:23px">${esc(label(entries[0][0]))}</strong>`:`<span>${share?'Resident population':m==='U'&&src==='at'?'Citizens enumerated':'Recorded population'}</span><strong>${fmt(total)}</strong>`;
+  let ring=multi||mapStyle==='area'?'':`<div class="donut" style="background:conic-gradient(${stops.join(',')})" aria-hidden="true"></div>`;
+  let num=grid?`<span>Strongest map evidence</span><strong style="font-size:23px">${esc(label(entries[0][0]))}</strong>`:`<span>${selectedTile?.parts?'Population in mapped entries':share?'Resident population':m==='U'&&src==='at'?'Citizens enumerated':'Recorded population'}</span><strong>${fmt(total)}</strong>`;
   return `<div class="dist">${ring}<div class="num">${num}</div></div>
-  ${share?'<p class="small">'+(declaration(src)?'Shares use valid declarations. The disk area uses all residents.':'The source gives rounded shares and total population only.')+'</p>':''}
+  ${mapStyle==='area'&&!multi?'<div class="mixLine">'+bar(entries,src)+'</div>':''}
+  ${share?'<p class="small">'+(declaration(src)?'Shares use valid declarations. Population includes all residents.':'The source gives rounded shares and total population only.')+'</p>':''}
   ${multi?'<p class="small">People could give multiple answers. The percentages may exceed 100% in total.</p>':''}
   <div class="shares" ${rowCount?`style="--share-rows:${rowCount}"`:''}>${rows.map(([k,v])=>`<div class="share"><span class="key">${dot(k)}${esc(label(k,m))}</span><span>${grid||share?'':fmt(v)}</span><strong>${groupPct(v,total,src)}</strong></div>`).join('')}</div>
   ${measureActions(entries,other,history)}`
@@ -93,25 +94,32 @@ function gridPanel(){
   return out+`<div id="source"><div class="sourceLine">${icon('book')}${anchor(hgurl,'Historical Ethnic Geography')}</div><small>Baseline series · 1886–2020</small></div>`
 }
 function detail(){
- let p=selected,out='';
+ syncTile();
+ let p=areaProfile(selectedTile),out='';
  if(mode==='e')out=gridPanel();
  else if(!p){
-   out=`<div class="eyebrow">${icon('pie')} Census map</div><h2>${periodTitle()}</h2><p class="info">Select a place on the map or search for a historic name to see its population and census history.</p><div class="rule"></div><h3>${fmt(all.length)} mapped places</h3><div class="quick">${all.slice(0,7).map(a=>`<button data-place="${esc(a.p[6])}"><span>${esc(formatPlace(a.p))}</span>${fmt(a.r[3])}</button>`).join('')}</div>
-    <p class="info">Circle area is proportional to the recorded population. Zoom in to separate nearby villages.</p>`;
+   out=`<div class="eyebrow">${icon('pie')} Census map</div><h2>${periodTitle()}</h2><p class="info">Select a place on the map or search for a historic name to see its population and census history.</p><div class="rule"></div><h3>${fmt(mapped.length)} mapped ${mapStyle==='area'?'areas':'places'}</h3><div class="quick">${mapped.slice(0,7).map(a=>`<button data-place="${esc(a.p[6])}"><span>${esc(formatPlace(a.p))}</span>${fmt(a.r[3])}</button>`).join('')}</div>
+    <p class="info">${mapStyle==='area'?'Select a colored area to inspect its census entries.':'Circle area is proportional to the recorded population. Zoom in to separate nearby villages.'}</p>`;
+ }else if(!p[5].length){
+   out=head('Reference area',p[0],'',coords(p.x,p[4]))+'<p class="info">No matching census entries in this time window.</p>'
  }else{
-   const r=choose(p,year),other=p[5].find(x=>r&&x[0]===r[0]&&x!==r);
+   const r=selectedTile?.r||choose(p,year),other=p[5].find(x=>r&&x[0]===r[0]&&x[1]!==r[1]);
    let title=r?noteBySrc(r[2]):'Selected place',name=formatPlace(p),sub=p.swiss&&name!==p[0]?p[0]:p[1]?(name===p[1]?p[0]:p[1]):'';
    const reg=r? db.ext[r[2]]?.[1]||(r[2][0]==='b'?'Hungary':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?county[r[2].slice(1)]+' County · Romania':r[2]==='hr'?'Croatia-Slavonia':r[2]==='at'?p[2]+' · Cisleithania':r[2][0]==='h'?p[2]+' County · Hungary':continents[r[2].slice(0,2)]):(p[2]||'');
-   out=head(title,name,sub,reg+' · '+coords(p.x,p[4]));
+   if(selectedTile?.parts){
+     title=areaLevel(p[6])?'District':'Blended area';
+     out=head(title,name,sub,areaSubtitle(selectedTile)+' · '+coords(p.x,p[4]))
+   }else out=head(title,name,sub,reg+' · '+coords(p.x,p[4]));
    if(r){
     let [t,m,s,total,counts]=r;
     out+=`<div class="subrow"><h3>${question(r)}</h3><span class="stamp">${t}</span></div>${distribution(pairs(counts),total,m,s,other,p[5])}`;
-    const outline=boundaryFor(p,r);
+    const outline=selectedTile?.outline||boundaryFor(p,r);
     if(mapStyle==='area'&&outline){
       const label=geometryNote(outline,r);
-      if(label)out+=`<p class="outlineText" title="The local boundary may have changed."><span class="outlineCue">${esc(label)}</span></p>`;
+      if(label)out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}"><span class="outlineCue">${esc(label)}</span></p>`;
       else out+=`<p class="outlineText">${t} outline · ${esc(outline.source)}</p>`
     }
+    if(mapStyle==='area'&&!selectedTile)out+='<p class="small">This record has no area fill. Switch to Pie charts for its location.</p>';
     let warning=cautions(p,r);
     if(warning)out+=`<p class="caution">${esc(warning)}</p>`;
     else if(/sum of [0-9]+ city parts/.test(r[6]||''))out+=`<p class="small">${esc(r[6].split(' · ').at(-1).replace('sum of','Sum of'))}. The area covered can change between censuses.</p>`;
@@ -119,10 +127,10 @@ function detail(){
     let best=nearest(year,p[5].map(x=>x[0]));
     out+=`<h3>No matching record · ${periodTitle()}</h3><p class="info">This place has no record in the current map and measure. The chart below shows available returns.</p><button class="switch" data-y="${best}">Show ${best} ${icon('right')}</button>`;
    }
-   const same=p.nearby.filter(a=>a!==p&&a.x===p.x&&a.y===p.y&&choose(a,year));
+   const same=mapStyle==='area'?[]:p.nearby.filter(a=>a!==p&&a.x===p.x&&a.y===p.y&&choose(a,year));
    if(same.length)out+=`<p class="small">Same mapped coordinates · ${same.map(a=>`<button class="link" data-place="${esc(a[6])}">${esc(a[0])} (${fmt(choose(a,year)[3])})</button>`).join(' · ')}</p>`;
    out+=histChart(p);
-   if(r)out+=sourceLine(p,r)
+   if(r)out+=selectedTile?.parts?areaNotes(selectedTile):sourceLine(p,r)
  }
  $('detail').innerHTML=out;
  if($('unpick'))$('unpick').onclick=()=>{stop();if(mode==='c')selected=null;else pin=null;legend();detail();requestMap(true)};
@@ -130,10 +138,18 @@ function detail(){
  if($('more'))$('more').onclick=()=>{showMore=!showMore;detail()};
  if($('number'))for(const id of ['number','percent'])$(id).onclick=()=>{chartType=id==='number'?'people':'share';detail()};
  if($('playPlace'))$('playPlace').onclick=playPlace;
- if($('other'))$('other').onclick=()=>{let m=choose(p,year)[1];setBasis(m==='N'||m==='X'?'lang':'eth')};
+ if($('other'))$('other').onclick=()=>{let m=(selectedTile?.r||choose(p,year))[1];setBasis(m==='N'||m==='X'?'lang':'eth')};
  if($('notes'))$('notes').onclick=$('record').onclick=()=>recordNotes(p,choose(p,year));
  for(let b of $('detail').querySelectorAll('[data-y]'))b.onclick=()=>{basis='auto';if(mode==='c')selectDate(+b.dataset.y);else changeYear(+b.dataset.y)};
- for(let b of $('detail').querySelectorAll('[data-place]'))b.onclick=()=>select(byID.get(b.dataset.place),true);
+ for(let b of $('detail').querySelectorAll('[data-place]'))b.onclick=()=>select(anchorFor(b.dataset.place),true);
+ for(const b of $('detail').querySelectorAll('[data-village]'))b.onclick=()=>{
+   const q=byID.get(b.dataset.village);
+   requestedStyle='pie';selected=q;updateRecords();select(q,true)
+ };
+ for(const b of $('detail').querySelectorAll('[data-notes]'))b.onclick=()=>{
+   const part=selectedTile.parts.find(a=>a.p[6]===b.dataset.notes);
+   recordNotes(part.p,part.r,selectedTile.outline)
+ };
  if($('plot')){
    let arr=fullHistory(p),msg=$('chartNote').innerHTML;
    for(let b of $('plot').children){
@@ -168,7 +184,7 @@ function select(p,pan){
    pin=[p.x,latAt(p.y),p[0]];
  }else{
    selected=p;
-   if(pan&&!choose(p,year)){
+   if(pan&&p[5].length&&!choose(p,year)&&!tileByID.has(p[6])){
      basis='auto';
      if(!choose(p,year)){year=nearest(year,p[5].map(r=>r[0]));showSource(p,year)}
      updateRecords()

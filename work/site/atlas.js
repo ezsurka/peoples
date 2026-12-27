@@ -92,6 +92,8 @@ const latAt=y=>-180/Math.PI*Math.atan(Math.sinh(y*Math.PI/180));
 const featured={
  'transylvania-1910':['Transylvania · 1910','trans',1910,'c','M5700001'],
  'transylvania-1920':['Transylvania · 1920','trans',1920,'c','M5700001'],
+ 'apuseni-1966':['Apuseni · 1966','apuseni',1966,'c','M6204004'],
+ 'basin-1910':['Carpathian Basin · 1910','basin',1910,'c','M2700001'],
  'transylvania-1992':['Transylvania · 1992','trans',1992,'c','M5700001'],
  'empire-1910':['Austria-Hungary · 1910','empire',1910,'c','A101023'],
  'budapest-1949':['Budapest · 1949','bud',1949,'c','M2700001'],
@@ -132,7 +134,7 @@ const regions={
  greece:['Greece',19.3,34.83,27.3,41.91],yugo:['Yugoslavia',13.37,40.8,23.2,46.92],southeast:['Balkans',13.2,39.4,28.8,46.6],adria:['Adriatic',12.23,41.64,19.5,46.63],
  bih:['Bosnia and Herzegovina',15.63,42.45,19.63,45.36],serbia:['Serbia',18.87,42.18,23.04,46.2],montenegro:['Montenegro',18.43,41.80,20.36,43.65],slovenia:['Slovenia',13.32,45.39,16.62,46.92],bulgaria:['Bulgaria',22.16,41.16,28.74,44.31],macedonia:['North Macedonia',20.37,40.8,23.15,42.42],kosovo:['Kosovo',19.96,41.81,21.82,43.35],albania:['Albania',19.11,39.53,21.14,42.75],moravia:['Moravia',15.04,48.69,18.55,50.1],buk:['Bukovina',24.7,47.1,26.8,48.7],
  basin:['Carpathian Basin',15.8,44.55,26.8,49.6],empire:['Austria-Hungary',9.4,42,26.7,51.25],europe:['Europe',-12,35,43,65.8],
- trans:['Transylvania',20.15,44.4,26.7,48.15],szek:['Székely Land',24.3,45.55,26.5,47.26],partium:['Partium',21,46.6,23.5,48.1],banat:['Banat',19.85,44.62,22.64,46.5],
+ apuseni:['Apuseni',22.842,46.366,23.086,46.560],trans:['Transylvania',20.15,44.4,26.7,48.15],szek:['Székely Land',24.3,45.55,26.5,47.26],partium:['Partium',21,46.6,23.5,48.1],banat:['Banat',19.85,44.62,22.64,46.5],
  hungary:['Hungary',16,45.6,23,48.6],bud:['Budapest',18.86,47.35,19.36,47.65],cluj:['Cluj & surroundings',23.15,46.5,24.07,47.05],austria:['Austria',9.42,46.28,17.2,49.14],
  slovak:['Slovakia',16.72,47.7,22.68,49.64],bohemia:['Czech lands',12,48.44,18.9,51.2],prek:['Prekmurje',15.84,46.43,16.65,46.9],voiv:['Vojvodina',18.77,44.7,21.6,46.25],galicia:['Galicia',18.8,47.85,26.65,50.7],ukr:['Transcarpathia',22,47.84,24.7,49.08],croatia:['Croatia & Slavonia',13.35,44.2,19.9,46.6],balkan:['Western Balkans',13.4,39.57,23.2,46.84],romania:['Romania',20.16,43.58,29.81,48.25]};
 let priorView=null,borderYear=1910,requestedStyle='pie',mapStyle='pie';
@@ -170,7 +172,7 @@ function showSource(p,t){
  if(r&&localReturn(r))austrianView='local'
 }
 function selectDate(t){
- stop();if(selected)showSource(selected,t);
+ stop();if(selected)showSource(areaProfile(selectedTile),t);
  grouped=false;closePops();changeYear(t)
 }
 function shiftWindow(n){
@@ -186,7 +188,7 @@ function dateOptions(){
  $('rangeSpan').textContent=rangeLabel(year);
  $('earlier').disabled=!inRange(lo-1);$('later').disabled=!inRange(lo+1);
  $('align').hidden=!offsetYear;
- $('windowNote').textContent=grouped?`Includes ${lo} through ${lo+windowSize-1}. Each place shows its latest matching return. Choose a year below to see it alone.`:'Choose a 5-year or 10-year window to combine dates.';
+ $('windowNote').textContent=grouped?`Includes ${lo} through ${lo+windowSize-1}. Each ${mapStyle==='area'?'area':'place'} shows its latest matching return. Choose a year below to see it alone.`:'Choose a 5-year or 10-year window to combine dates.';
  $('datesList').innerHTML=list.map(t=>`<button data-exact="${t}"><b>${t}</b><span>${fmt(byYear[t].length)} ${byYear[t].length===1?'unit':'units'} on file</span>${icon('right')}</button>`).join('');
  for(const b of $('datesList').children)b.onclick=()=>selectDate(+b.dataset.exact);
 }
@@ -225,7 +227,7 @@ function loadData(raw){
   detailDistricts=new Set(db.detailDistricts);selected=byID.get('M5700001');
   pin=[selected[3],selected[4],selected[0]];
   $('jump').innerHTML='<optgroup label="Featured maps">'+Object.entries(featured).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><optgroup label="Regions · keep year">'+Object.entries(regions).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><option value="free" disabled>Custom view</option>';
-  buildPaths();prepareGrid();
+  buildPaths();indexLocations();prepareGrid();
 }
 function updateRecords(){
   all=[];ranked={};let types=new Set();
@@ -271,22 +273,23 @@ function updateRecords(){
   timeUI();legend();detail();requestMap(true);
 }
 function updateStyle(){
-  const canFill=mode==='c'&&all.some(hasArea);
-  mapStyle=canFill&&requestedStyle==='area'?'area':'pie';
-  $('display').hidden=!canFill;
-  $('areas').hidden=!canFill;
+  mapStyle=mode==='c'?requestedStyle:'pie';
+  planDisplay();
+  $('display').hidden=mode!=='c';
   for(const button of $('display').children)button.setAttribute('aria-pressed',button.dataset.view===mapStyle);
   $('areaExplain').hidden=mode!=='c';
-  $('areaExplain').textContent=canFill?'Areas use the closest outline available for the same place. Purple dots mark a different boundary year. Pies show places without outlines.':'No linked outlines for this selection. Places appear as pie charts.';
-  $('sizeRow').hidden=mode!=='c'||(mapStyle==='area'&&all.every(hasArea));
+  $('areaExplain').textContent='Blended areas combine census entries inside each outline. A lone entry uses the larger of two nested outlines. Purple dots mark borrowed or approximate outlines. Switch to Pie charts for individual records.';
+  $('sizeRow').hidden=mode!=='c'||mapStyle==='area';
+  $('noData').querySelector('span').textContent=mapStyle==='area'?'No mapped areas in this view.':'No census records in this view.';
+  $('showArea').hidden=mapped.length===0
 }
 function borderKey(){
   const value=$('borders').value,old=value==='auto'&&cPaths.some(item=>item.lo<=borderYear&&item.hi>=borderYear);
   borderMode=value==='off'?'off':old?'both':'modern';
   const why=old?'Oak dashes show differing borders on 31 December '+borderYear+'. Shared sections appear in the modern color.':value==='auto'?'The historical series ends in 2019. This date has modern borders only.':'Only modern borders are shown.'
   $('borderExplain').textContent=borderMode==='off'?'National borders hidden.':why;
-  $('carto').innerHTML=(borderMode==='off'?'Borders off':'<span class="modernLine">Modern</span>')+(old?'<span class="oakLine">'+borderYear+'</span>':'')+(mode==='e'?'<span>HEG</span>':mapStyle==='area'&&reusedKey?'<span class="outlineCue">'+reusedKey+' outlines</span>':'')+'<span class="credits">Map credits</span>';
-  $('carto').title=$('borderExplain').textContent+(mapStyle==='area'&&reusedKey?' Purple dots mark local outlines from '+reusedKey+' reused for another census.':'')+' Open map credits';
+  $('carto').innerHTML=(borderMode==='off'?'Borders off':'<span class="modernLine">Modern</span>')+(old?'<span class="oakLine">'+borderYear+'</span>':'')+(mode==='e'?'<span>HEG</span>':mapStyle==='area'&&reusedKey?'<span class="outlineCue">'+reusedKey+'</span>':'')+'<span class="credits">Map credits</span>';
+  $('carto').title=$('borderExplain').textContent+(mapStyle==='area'&&reusedKey?' Purple dots identify reused or approximate local boundaries. '+reusedKey+'.':'')+' Open map credits';
 }
 function changeYear(t,auto=false){
   if(!auto)stop();
@@ -325,15 +328,15 @@ function advance(s,auto=false){
 function playPlace(){
  if(playTimer){stop();detail();return}
  if(!selected)return;
- const seq=fullHistory(selected).map(r=>r[0]);
+ const profile=areaProfile(selectedTile),seq=fullHistory(profile).map(r=>r[0]);
  if(seq.length<2)return;
- const curr=choose(selected,year)?.[0]??year;
+ const curr=choose(profile,year)?.[0]??year;
  let index=seq.findIndex(t=>t>curr);
  grouped=false;year=curr;updateRecords();
  if(index<0){basis='auto';changeYear(seq[0]);index=1}
  $('play').innerHTML=icon('pause');$('play').title='Pause';$('play').setAttribute('aria-label','Pause timeline');
  playTimer=setInterval(()=>{
-   const t=seq[index++];if(!exact(selected,t))basis='auto';showSource(selected,t);
+   const t=seq[index++];if(!exact(profile,t))basis='auto';showSource(profile,t);
    if(index===seq.length)stop();
    changeYear(t,true)
  },1700);
@@ -374,7 +377,7 @@ function timeUI(){
 let legendTimer=null,legendOrder=[];
 function localOrder(){
   const priority={};
-  if(mode==='c')for(const a of all){
+  if(mode==='c')for(const a of mapped){
     if(Math.abs(a.p.x-cx)*z>W/2||Math.abs(a.p.y-cy)*z>H/2)continue;
     const c=a.r[4];
     for(let i=0;i<c.length;i+=2)priority[c[i]]=(priority[c[i]]||0)+rankingWeight(c[i+1],a.r);
@@ -393,11 +396,11 @@ function legend(){
   }
   $('allKeys').innerHTML=list.map(item).join('');
   $('keyInfo').textContent=mode==='e'?'Color blends the HEG map evidence in each grid cell. Choose a group to view its estimated share.':(
-    (shownYears().length===1&&year===1910?'Mother tongue in Hungary and Croatia-Slavonia. The Austrian lands report language of daily use. Dashed symbols mark districts. ':topYear==='L'?(all.some(a=>a.r[1]==='U')?'The Austrian series reports everyday language. Other series use their census language question. ':'Reported language. '):all.some(a=>a.r[1]==='L')?'Ethnicity or nationality where available. Other places show language. ':'Ethnicity or nationality. ')+
-    (key?'Darker circles and fills show a larger share. ':mapStyle==='area'?'Colors blend this census’s groups. Dotted outlines use boundaries from another year. Other places use pies. ':'Slices show the share of each group. ')+
+    (shownYears().length===1&&year===1910?'Mother tongue in Hungary and Croatia-Slavonia. The Austrian lands report language of daily use. ':topYear==='L'?(all.some(a=>a.r[1]==='U')?'The Austrian series reports everyday language. Other series use their census language question. ':'Reported language. '):all.some(a=>a.r[1]==='L')?'Ethnicity or nationality where available. Other places show language. ':'Ethnicity or nationality. ')+
+    (key?'Darker colors show a larger share. ':mapStyle==='area'?'Colors combine counts inside each boundary. Dots mark reused or approximate outlines. Blank areas have no mapped total. ':'Slices show the share of each group. ')+
     (!$('sizeRow').hidden?'Circle area is proportional to population. ':'')+
     (all.some(a=>declaration(a.r[2]))?'South Tyrol shows shares of valid language group declarations. ':'')+
-    (all.some(a=>multiple(a.r[1],a.r[2]))?'For multiple responses, circles show the leading answer.':''));
+    (all.some(a=>multiple(a.r[1],a.r[2]))?(mapStyle==='area'?'Multiple responses blend by answer count.':'For multiple responses, circles show the leading answer.'):''));
   populationKey();
   $('clearKey').disabled=!key
 }

@@ -3,8 +3,7 @@ const borderCanvas=document.createElement('canvas'),queryPath=document.createEle
 const modernInk=getComputedStyle(document.documentElement).getPropertyValue('--modern').trim();
 const oakInk=getComputedStyle(document.documentElement).getPropertyValue('--oak').trim();
 // Link geometry to the reporting unit, independent of the census publisher.
-// Reuse only boundaries explicitly attached to this place. Equal-distance
-// ties favor the earlier map. Population, measures and dates always come from r.
+// For a reference area with several editions, ties favor the earlier map.
 const outlines=new Map();
 function attachBoundary(id,year,source,paths){
   if(!outlines.has(id))outlines.set(id,new Map());
@@ -18,14 +17,25 @@ function boundaryFor(p,r){
   if(dates.has(r[0]))return dates.get(r[0]);
   let best=null,delta=Infinity;
   for(const entry of dates.values()){
+    if(entry.year===null)continue;
     const diff=Math.abs(entry.year-r[0]);
     if(diff<delta||diff===delta&&entry.year<best.year){best=entry;delta=diff}
   }
-  return best
+  return best??dates.get(null)??null
 }
 const hasArea=a=>!!a.outline;
 const borrowed=a=>hasArea(a)&&a.outline.year!==a.r[0];
-const geometryNote=(g,r)=>g&&g.year!==r[0]?g.year+' '+g.source+' outline for '+r[0]+' data':'';
+function geometryNote(g,r){
+  if(!g||g.year===r[0])return '';
+  if(g.year===null)return 'Modern cadastre · 1910 units';
+  return g.year+' '+g.source+' outline for '+r[0]+' data'
+}
+function geometryDetails(g,r){
+  if(!g)return '';
+  if(g.year===null)return 'The shape groups modern ČÚZK cadastral areas according to the 1910 municipality. It approximates the historical unit. Later censuses can cover a larger or smaller territory.';
+  const source=g.source==='Galicia'? 'Ostafin et al. · Galicia cadastre':g.source;
+  return source+' · '+g.year+' local outline. '+(g.year===r[0]?'The boundary and census refer to the same year.':'The shape may differ from the area counted in '+r[0]+'. Only the geometry is reused.')
+}
 const referenceInk='#604669';
 let reusedKey='';
 let areaHits=[];
@@ -56,8 +66,16 @@ function buildPaths(){
   localPaths=db.prov.flatMap(([id,polys])=>polys.map(a=>polygon(a,id)));
   townPaths=db.detail.map(([id,a])=>polygon(a,id));
   for(const f of [...localPaths,...townPaths]){
-    if(byID.has(f.match))attachBoundary(f.match,1910,'GISta',[f])
+    if(byID.has(f.match)||Object.hasOwn(db.spatial.anchors,f.match))attachBoundary(f.match,1910,'GISta',[f])
   }
+  // The cadastral concordance groups present-day parcels by 1910 unit.
+  // Leave their survey year unset and identify them as modern proxies.
+  for(const [type,year,source] of [['czech',null,'ČÚZK · modern cadastre grouped by 1910 unit'],['galicia',1910,'Galicia'],['courts',1910,'GISta']]){
+    for(const [id,pieces] of Object.entries(db.localAreas[type])){
+      attachBoundary(id,year,source,pieces.map(rings=>polygon(rings,id)))
+    }
+  }
+  delete db.localAreas;
   const dated=new Map();
   for(const p of places)if(p.swiss){
     for(const r of p[5]){
@@ -200,12 +218,12 @@ function go(k){
   if(!regions[k])return;
   activeArea=k;
   let [n,l,b,r,t]=regions[k];
-  fitBounds(l,merc(t),r,merc(b));
+  fitBounds(l,merc(t),r,merc(b),k==='apuseni'?3600:1500);
   $('jump').value=k;$('locText').textContent=W<600?({basin:'Basin',empire:'Empire',trans:'Transylvania',cluj:'Cluj',bohemia:'Czech lands',ukr:'Transcarpathia',bih:'Bosnia & Herz.',southeast:'Balkans',macedonia:'N. Macedonia',croatia:'Croatia',balkan:'Balkans'}[k]||n):n
 }
-function fitBounds(l,u,r,b){
+function fitBounds(l,u,r,b,limit=1500){
   const extra=H<510?106:144;
-  z=clamp(Math.min((W-45)/Math.max(.22,r-l),(H-extra)/Math.max(.18,b-u)),4,1500);
+  z=clamp(Math.min((W-45)/Math.max(.22,r-l),(H-extra)/Math.max(.18,b-u)),4,limit);
   cx=(l+r)/2;cy=(u+b)/2+7/z;requestMap(true)
 }
 function free(){
@@ -215,8 +233,8 @@ function fit(){
   if(mode==='e'){go('europe');return}
   if(!$('limitedArea').hidden){go('bud');return}
   let l=180,r=-180,u=180,b=-180;
-  for(const a of all){let p=a.p;l=Math.min(l,p.x);r=Math.max(r,p.x);u=Math.min(u,p.y);b=Math.max(b,p.y)}
-  if(all.length){free();fitBounds(l-.18,u-.2,r+.18,b+.2);$('locText').textContent='All records'}
+  for(const a of mapped){let p=a.p;l=Math.min(l,p.x);r=Math.max(r,p.x);u=Math.min(u,p.y);b=Math.max(b,p.y)}
+  if(mapped.length){free();fitBounds(l-.18,u-.2,r+.18,b+.2);$('locText').textContent='All records'}
 }
 function zoom(f,x=W/2,y=H/2){
   let prev=z;z=clamp(z*f,Math.max(3,Math.min(W/103,H/90)),maxZoom);
@@ -259,48 +277,53 @@ function makeBorders(layer,ctx,visible,zoomLevel,choice,date,weight=1,shore=null
 function overlayBorders(ctx,layer){
   ctx.save();ctx.resetTransform();ctx.drawImage(layer,0,0);ctx.restore()
 }
-function fillAreas(c){
+function fillAreas(c,retained){
   areaHits=[];
   if(mode==='c'&&mapStyle==='area'){
-    for(const a of all){
-      if(!a.outline)continue;
+    for(const a of areaPaintOrder){
       for(const f of a.outline.paths){
         if(!intersects(f))continue;
+        areaHits.push({f,a});
+        if(retained&&retained(f))continue;
         c.fillStyle=key?color(key):mixColor(a.r);
         if(key)c.globalAlpha=groupOpacity(a);
         c.fill(f.p,'evenodd');
         if(!key){c.strokeStyle=c.fillStyle;c.lineWidth=.56/z;c.stroke(f.p)}
-        areaHits.push({f,a})
       }
     }
     c.globalAlpha=1
   }
+}
+function areaKey(){
   // The key describes only the boundaries actually visible in this viewport.
   const refs=new Set();
   for(const {a} of areaHits)if(borrowed(a))refs.add(a.outline.year);
-  const next=Array.from(refs).sort().join(', ');
+  const current=refs.delete(null);
+  const years=Array.from(refs).sort().join(', ');
+  const next=[years?years+' outlines':'',current?'Modern cadastre':''].filter(Boolean).join(' · ');
   if(reusedKey!==next){reusedKey=next;borderKey()}
 }
-function markBoundaries(c){
+function markBoundaries(c,retained){
   if(!areaHits.length)return;
+  const paths=retained?areaHits.filter(({f})=>!retained(f)):areaHits;
   c.save();
   if($('local').checked){
     c.strokeStyle='#4e4b424b';c.lineWidth=(z>280?.78:.48)/z;
-    for(const {a,f} of areaHits)if(!borrowed(a))c.stroke(f.p)
+    for(const {a,f} of paths)if(!borrowed(a))c.stroke(f.p)
   }
   if(reusedKey){
     c.strokeStyle=z>90?'#604669ae':'#60466986';
     c.lineWidth=clamp(.62+z/570,.72,1.3)/z;
     c.lineCap='round';c.setLineDash([.34/z,2.95/z]);
-    for(const {a,f} of areaHits)if(borrowed(a))c.stroke(f.p)
+    for(const {a,f} of paths)if(borrowed(a))c.stroke(f.p)
   }
   c.restore()
 }
-function ground(){
-  const c=bg;let w=z*dpr;
-  c.setTransform(w,0,0,w,dpr*(W/2-cx*z),dpr*(H/2-cy*z));
+function ground(c=bg,px=0,py=0,retained=null){
+  const w=z*dpr;
+  c.setTransform(w,0,0,w,dpr*(W/2-cx*z)+px,dpr*(H/2-cy*z)+py);
   const l=mapArea.l,t=mapArea.t;
-  c.fillStyle='#cee1e2';c.fillRect(l-1,t-1,W/z+2,H/z+2);
+  c.fillStyle='#cee1e2';c.fillRect(l-1,t-1,mapArea.r-l+2,mapArea.b-t+2);
   c.lineJoin=c.lineCap='round';
   const coast=coastPaths(intersects,displayTolerance(z,c));
   c.fillStyle='#f6f3e7';c.fill(coast.mask,'evenodd');
@@ -315,7 +338,7 @@ function ground(){
     c.drawImage(relief,-28,-120,97,90);
   }
   c.restore();
-  fillAreas(c);
+  fillAreas(c,retained);
   function stroke(a,col,width,dash=[]){
     c.lineWidth=width/z;c.strokeStyle=col;c.setLineDash(dash.map(k=>k/z));c.stroke(a);if(dash.length)c.setLineDash([])
   }
@@ -333,7 +356,7 @@ function ground(){
       for(const v of adminPaths)if(intersects(v))stroke(v.p,'#706c5659',z>100?.7:.48,[3,2]);
     }
   }
-  markBoundaries(c);
+  markBoundaries(c,retained);
   if($('rivers').checked){
     for(const h of hydroPaths)if(intersects(h)){
       if(h.rank>(z<13?5:z<27?8:z<50?10:20))continue;
@@ -347,7 +370,7 @@ function ground(){
   }
   makeBorders(borderCanvas,c,intersects,z,borderMode,borderYear,1,coast.ink);
   if(mode==='c'&&selected&&mapStyle==='area'){
-    for(const {a,f} of areaHits)if(a.p===selected){
+    for(const {a,f} of areaHits)if(a.p===mapSelection()){
       stroke(f.p,'#fffdf4',4.4);stroke(f.p,'#123e3d',2.1)
     }
   }else if(mode==='c'&&selected&&$('local').checked){
@@ -388,7 +411,7 @@ function drawDisk(c,record,x,y,r,highlight='',plate=false){
 }
 function groupOpacity(a){return a.value ? .21+.79*Math.sqrt(a.value) : .09}
 function drawMarker(c,a){
-  if(a.area)return;
+  if(mapStyle==='area'||a.area)return;
   const {x,y,radius:r}=a;
   if(key)c.globalAlpha=groupOpacity(a);
   drawDisk(c,a.r,x,y,r,key?color(key):'');
@@ -397,18 +420,19 @@ function drawMarker(c,a){
   }
   c.globalAlpha=1
 }
-function markerLayout(){
+function markerLayout(extraX=0,extraY=0,origin=null){
   const unit=circleUnit(),cell=clamp(4.4*Number($('size').value)/100,3.2,8);
   const occupied=new Set();
+  const ox=origin?(cx-origin.x)*z:0,oy=origin?(cy-origin.y)*z:0;
   let choices=[],selectedMark;
-  for(const a of all){
+  for(const a of mapped){
     let x=(a.p.x-cx)*z+W/2,y=(a.p.y-cy)*z+H/2;
-    const area=mapStyle==='area'&&hasArea(a);
+    const area=mapStyle==='area';
     const radius=area?0:populationRadius(a.r[3],unit),pad=radius+8;
-    if(x< -pad||y< -pad||x>W+pad||y>H+pad)continue;
-    const special=a.p===selected;
+    if(x< -pad-extraX||y< -pad-extraY||x>W+pad+extraX||y>H+pad+extraY)continue;
+    const special=a.p===mapSelection();
     if(!area&&!key&&z<300){
-      const id=Math.floor(y/cell)*1e6+Math.floor(x/cell);
+      const id=Math.floor((y+oy)/cell)*1e6+Math.floor((x+ox)/cell);
       if(occupied.has(id)&&!special)continue;
       occupied.add(id)
     }
@@ -430,8 +454,8 @@ function drawNames(){
     const m=c.measureText(text),w=m.width,h=+font.match(/(\d+)px/)[1];
     let l=x-w/2,u=y-h/2;
     if(blocked(l-space,u-space*.43,w+2*space,h+.86*space))return false;
-    if(target&&target.p!==selected&&guard.some(other=>{
-      if(other===target||other.radius<target.radius&&other.p!==selected)return false;
+    if(target&&target.p!==mapSelection()&&guard.some(other=>{
+      if(other===target||other.radius<target.radius&&other.p!==mapSelection())return false;
       const dx=other.x-clamp(other.x,l-1,l+w+1),dy=other.y-clamp(other.y,u-1,u+h+1);
       return dx*dx+dy*dy<(other.radius+1)**2
     }))return false;
@@ -450,13 +474,13 @@ function drawNames(){
   boxes.push([0,H-30,125,30]);
   nameBoundaries(put);
   if(mode==='c'){
-    guard=hit.filter(a=>a.radius>=Math.max(9,Math.min(16,z*.06))||a.p===selected);
+    guard=hit.filter(a=>a.radius>=Math.max(9,Math.min(16,z*.06))||a.p===mapSelection());
     let max=Math.floor(W*H/(z>230?6400:13800)),count=0;
     for(let a of hit){
-      const chosen=a.p===selected;
+      const chosen=a.p===mapSelection();
       if(!chosen&&count>=max)break;
       if(key&&!a.value&&!chosen)continue;
-      let n=formatPlace(a.p),pop=a.r[3],dist=isDistrict(a.r);
+      let n=formatPlace(a.p),pop=a.r[3],dist=!!a.parts?areaLevel(a.p[6])>0:isDistrict(a.r);
       if(!chosen&&guard.some(o=>o!==a&&o.radius>=a.radius&&(o.x-a.x)**2+(o.y-a.y)**2<(o.radius+1)**2))continue;
       if(!chosen&&(pop<Math.max(0,12000*(61/z)**2-700)||dist&&(pop<125000||/Land|Umgebung/.test(n+a.p[1]))&&z<120||n.length>32&&z<200))continue;
       const major=chosen||pop>100000||pop>50000&&!dist;
@@ -472,6 +496,16 @@ function drawNames(){
       }
     }
   }
+  // At village scale names still identify contributors. Their entire polygon
+  // has one hit target. No circle or label changes its underlying tally.
+  if(mode==='c'&&mapStyle==='area'&&z>=1800){
+    const visible=new Set(areaHits.map(h=>h.a));
+    for(const a of visible)for(const {p} of a.parts||[]){
+      if(p===a.p)continue;
+      const [x,y]=screen(p.x,p.y);
+      put(x,y,formatPlace(p),'550 12px "Source Sans",sans-serif','#3d4c48',7,3,a)
+    }
+  }
   for(const p of db.cities){
     if(!intersects({a:p.x,b:p.y,c:p.x,d:p.y}))continue;
     let [x,y]=screen(p.x,p.y);
@@ -483,20 +517,116 @@ function drawNames(){
     }
   }
 }
-function paint(){
-  mapArea={l:cx-W/(2*z),r:cx+W/(2*z),b:cy+H/(2*z),t:cy-H/(2*z)};
-  if(dirty){ground();dirty=false;clearTimeout(legendTimer);if(mode==='c')legendTimer=setTimeout(legend,125)}
-  const c=fg;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
-  labelHits=[];hit=[];
-  if(mode==='c'){
-    hit=markerLayout();
-    for(let j=hit.length-1;j>=0;j--)drawMarker(c,hit[j]);
+// Keep the full-detail fills, points, hydrography and border strokes in
+// one padded image at the screen's native density. Only camera movement can
+// reuse this layer. An export uses its own resolution and the vector path.
+const panCanvas=document.createElement('canvas');
+let panLayer=null,sliding=false;
+function viewport(mx=0,my=0){
+  return {l:cx-(W/2+mx)/z,r:cx+(W/2+mx)/z,b:cy+(H/2+my)/z,t:cy-(H/2+my)/z}
+}
+function preparePan(previous=null){
+  const {width:w,height:h}=bg.canvas;
+  // Bound the extra pixels on wide and high-density displays.
+  const pad=Math.min(.76,(Math.sqrt(1+3600000/(w*h))-1)/2);
+  let px=Math.min(Math.round(w*pad),Math.max(0,Math.floor((8192-w)/2)));
+  let py=Math.min(Math.round(h*pad),Math.max(0,Math.floor((8192-h)/2)));
+  const width=w+2*px,height=h+2*py;
+  const c=panCanvas.getContext('2d',{alpha:false});
+  let retained=null;
+  if(!previous){
+    panCanvas.width=width;panCanvas.height=height
   }
+  c.save();
+  if(previous){
+    // A long drag reached the edge. Copy the intersection by whole device
+    // pixels, then clip to newly exposed strips with a small seam overlap.
+    const dx=(previous.cx-cx)*z*dpr-previous.px,dy=(previous.cy-cy)*z*dpr-previous.py;
+    const sx=Math.round(px+dx),sy=Math.round(py+dy);
+    px=sx-dx;py=sy-dy;
+    const left=Math.max(0,sx)+4,top=Math.max(0,sy)+4;
+    const right=width+Math.min(0,sx)-4,bottom=height+Math.min(0,sy)-4;
+    if(right>left&&bottom>top){
+      c.resetTransform();c.drawImage(panCanvas,sx,sy);
+      c.beginPath();c.rect(0,0,width,height);c.rect(left,top,right-left,bottom-top);
+      c.clip('evenodd');
+      const worldX=x=>cx+(x-px-w/2)/(dpr*z),worldY=y=>cy+(y-py-h/2)/(dpr*z);
+      const l=worldX(left+4),r=worldX(right-4),t=worldY(top+4),b=worldY(bottom-4);
+      retained=f=>f.a>=l&&f.c<=r&&f.b>=t&&f.d<=b
+    }
+  }
+  const origin=previous?.origin??{x:cx,y:cy};
+  const mx=(px+1)/dpr,my=(py+1)/dpr;
+  mapArea=viewport(mx,my);
+  ground(c,px,py,retained);
+  const marks=markerLayout(mx,my,origin);
+  c.setTransform(dpr,0,0,dpr,px,py);
   if(borderMode!=='off')overlayBorders(c,borderCanvas);
+  c.restore();
+  panLayer={cx,cy,px,py,origin,marks,areas:areaHits,labelX:previous?.labelX??cx,labelY:previous?.labelY??cy};
+  mapArea=viewport()
+}
+function showPan(){
+  const w=bg.canvas.width,h=bg.canvas.height;
+  const left=panLayer.px+(cx-panLayer.cx)*z*dpr,top=panLayer.py+(cy-panLayer.cy)*z*dpr;
+  if(left<0||top<0||left+w>panCanvas.width||top+h>panCanvas.height)preparePan(panLayer);
+  const v=panLayer;
+  const dx=(v.cx-cx)*z,dy=(v.cy-cy)*z;
+  bg.resetTransform();
+  bg.drawImage(panCanvas,Math.round(v.px-dx*dpr),Math.round(v.py-dy*dpr),w,h,0,0,w,h);
+  if(sliding){
+    const x=Math.round((v.labelX-cx)*z*dpr)/dpr,y=Math.round((v.labelY-cy)*z*dpr)/dpr;
+    fg.canvas.style.transform='translate3d('+x+'px,'+y+'px,0)';
+    return
+  }
+  // Match label picking, the visible reference key and village hit tests to
+  // the new viewport only after release. Offscreen polygons remain cached.
+  areaHits=v.areas.filter(({f})=>intersects(f));
+  hit=[];
+  for(const a of v.marks){
+    const x=(a.p.x-cx)*z+W/2,y=(a.p.y-cy)*z+H/2,pad=a.radius+8;
+    if(x< -pad||y< -pad||x>W+pad||y>H+pad)continue;
+    a.x=x;a.y=y;hit.push(a)
+  }
+  v.labelX=cx;v.labelY=cy
+}
+function refreshLegend(){
+  clearTimeout(legendTimer);
+  if(mode==='c')legendTimer=setTimeout(legend,125)
+}
+function finishSlide(){
+  if(!sliding)return;
+  sliding=false;
+  requestMap();refreshLegend()
+}
+function paint(){
+  mapArea=viewport();
+  if(dirty){
+    sliding=false;panLayer=null;
+    if(mode==='c'&&mapStyle==='area'&&mapped.length>1200&&z<450&&bg.canvas===$('ground')){
+      preparePan()
+    }else{
+      if(panCanvas.width>1)panCanvas.width=panCanvas.height=1;
+      ground()
+    }
+    dirty=false;refreshLegend()
+  }
+  if(panLayer){
+    showPan();
+    if(sliding)return
+  }
+  areaKey();
+  const c=fg;c.canvas.style.transform='';c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  labelHits=[];
+  if(!panLayer){
+    hit=mode==='c'?markerLayout():[];
+    if(mapStyle==='pie')for(let j=hit.length-1;j>=0;j--)drawMarker(c,hit[j]);
+    if(borderMode!=='off')overlayBorders(c,borderCanvas)
+  }
   $('noData').hidden=mode!=='c'||hit.length>0||areaHits.length>0;
-  const a=mode==='c'?selected:pin?[null,null,null,...pin]:null;
-  if(a){
-    let [x,y]=screen(a[3],merc(a[4])),h=hit[0]?.p===selected?hit[0]:null;
+  const a=mode==='c'?mapSelection():pin?[null,null,null,...pin]:null;
+  if(a&&mapStyle!=='area'){
+    let [x,y]=screen(a[3],merc(a[4])),h=hit[0]?.p===a?hit[0]:null;
     let r=h?Math.max(h.radius+4,6):7;
     c.beginPath();c.arc(x,y,r,0,7);c.strokeStyle='#fffdf4';c.lineWidth=5;c.stroke();c.strokeStyle='#143b3c';c.lineWidth=2.3;c.stroke();
     if(!h){c.fillStyle='#fffdf4';c.fill();c.fillStyle='#173e42';c.beginPath();c.arc(x,y,2,0,7);c.fill()}
@@ -530,7 +660,7 @@ function tooltip(x,y){
   let h=$('hint'),item=mode==='c'?at(x,y):null;
   let lon=cx+(x-W/2)/z,lat=latAt(cy+(y-H/2)/z),lst=mode==='e'?gridInfo(lon,lat):[];
   if(!item&&!lst.length){h.hidden=true;$('symbols').style.cursor='grab';return}
-  const [title,subtitle,data,total,kind]=item?[formatPlace(item.p),noteBySrc(item.r[2])+' · '+fmt(item.r[3])+' people',pairs(item.r[4]),item.r[3],item.r[1]]:[coords(lon,lat),'HEG · Regional estimate',lst,1000,'E'];
+  const [title,subtitle,data,total,kind]=item?[areaName(item),areaSubtitle(item)+' · '+fmt(item.r[3])+' people',pairs(item.r[4]),item.r[3],item.r[1]]:[coords(lon,lat),'HEG · Regional estimate',lst,1000,'E'];
   let arr=key&&data.some(([k])=>k===key)?[data.find(([k])=>k===key),...data.filter(([k])=>k!==key)]:data;
   h.innerHTML=`<strong>${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!multiple(kind,item.r[2])?bar(data,item?.r[2]):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k)}${esc(label(k,kind))} <b style="padding-left:12px">${groupPct(v,total,item?.r[2])}</b></div>`).join('')}`;
   h.hidden=false;h.style.left=clamp(x+18+h.offsetWidth<W?x+18:x-18-h.offsetWidth,4,W-4-h.offsetWidth)+'px';
@@ -539,7 +669,7 @@ function tooltip(x,y){
 function events(){
  const canvas=$('symbols'),pointers=new Map();
  let drag=null;
- const pt=e=>{let b=canvas.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+ const pt=e=>{let b=$('map').getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
  canvas.onwheel=e=>{e.preventDefault();$('hint').hidden=true;zoom(Math.exp(clamp(-e.deltaY*(e.deltaMode?.06:.0022),-.65,.65)),...pt(e))};
  canvas.onpointerdown=e=>{
   if(e.button!==0)return;
@@ -558,7 +688,12 @@ function events(){
      zoom(ratio,other[0],other[1]);drag.pan=true
    }else if(drag.pan||Math.hypot(x-drag.start[0],y-drag.start[1])>3){
      let prev=drag.pan?old:drag.start;drag.pan=true;
-     cx=clamp(cx+(prev[0]-x)/z,-24,65);cy=clamp(cy+(prev[1]-y)/z,-113,-34);free();requestMap(true)
+     cx=clamp(cx+(prev[0]-x)/z,-24,65);cy=clamp(cy+(prev[1]-y)/z,-113,-34);
+     if(activeArea!=='free')free();
+     if(panLayer&&!dirty){
+       if(!sliding)clearTimeout(legendTimer);
+       sliding=true;requestMap()
+     }else requestMap(true)
    }
    pointers.set(e.pointerId,p)
  };
@@ -574,9 +709,11 @@ function events(){
       pin=[cx+(x-W/2)/z,latAt(cy+(y-H/2)/z),''];showMore=false;reveal()
     }
    }
-   pointers.delete(e.pointerId);if(!pointers.size)drag=null;
+   pointers.delete(e.pointerId);if(!pointers.size){drag=null;finishSlide()}
  };
- canvas.onpointercancel=e=>{pointers.delete(e.pointerId);if(!pointers.size)drag=null};
+ canvas.onlostpointercapture=canvas.onpointercancel=e=>{
+   if(pointers.delete(e.pointerId)&&!pointers.size){drag=null;finishSlide()}
+ };
  canvas.onpointerleave=()=>{$('hint').hidden=true};
  canvas.ondblclick=e=>{if(mode==='c'&&!at(...pt(e)))zoom(1.8,...pt(e))};
  canvas.onkeydown=e=>{
@@ -586,7 +723,7 @@ function events(){
    else if(e.key.startsWith('Arrow')){
      cx+=(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0)*90/z;
      cy+=(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0)*90/z;
-     free();requestMap(true)
+     free();requestMap(!panLayer);refreshLegend()
    }else return;e.preventDefault()
  }
 }

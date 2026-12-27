@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-27T17:27:19Z",
+    "title": "Combined village counts in blended areas",
+    "note": "Select a 1966 Apuseni area to see the villages behind its total. Blended areas now use finer boundaries when separate returns support them. Pie charts are a separate view. Panning is faster on dense maps. This release adds 75 Galician returns, Galician and Czech outlines, and a cream background for the browser compass.",
+    "map": "apuseni-1966-areas"
+  },
+  {
     "at": "2026-12-27T17:21:12Z",
     "title": "Email updates and a public log",
     "note": "Follow new census releases, boundary changes and corrections by email or in a feed reader. Each notification links to its entry in the update log."

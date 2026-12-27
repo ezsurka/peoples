@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     assert wedges[0]!=wedges[1],wedges
     assert ev("Array.from($('display').children,b=>b.dataset.view).join(',')==='pie,area'")
     click('areas')
-    assert ev("areaHits.length>6000 && hit.some(a=>!a.area&&a.r[4].length>2)")
+    assert ev("areaHits.length>6000 && hit.length>0&&hit.every(a=>a.area&&!a.radius)&&mapped.every(hasArea)&&!$('detail').querySelector('.donut')")
     click('pies')
     assert scale()==units and pixels()==wedges
     assert ev("""mixColor([0,'N','t',20,['hu',10,'ro',10]])==='rgb(228,139,54)' &&
@@ -128,7 +128,7 @@ with sync_playwright() as pw:
     print('Full-resolution modern line verified at two zooms',flush=True)
     page.select_option('#jump','basin');sync()
     click('areas')
-    assert ev("mapStyle==='area'&&all.filter(hasArea).length===16395&&areaHits.length>6000")
+    assert ev("mapStyle==='area'&&all.filter(hasArea).length===24868&&areaHits.length>6000")
     page.select_option('#jump','cluj');sync()
     assert ev("areaHits.length>70&&hit.every(a=>a.area)&&$('noData').hidden")
     # Pick a polygon well away from its symbol center, then check its record.

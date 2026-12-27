@@ -1,10 +1,10 @@
 """Rebuild the standalone HTML from the atlas sources and compact data."""
 import sys,base64,gzip,struct,json,hashlib,shutil
 from pathlib import Path
-import updates
+import updates, icons
 log=updates.load()
 src=Path('site');built=Path('built')
-code='\n'.join((src/f).read_text() for f in ('atlas.js','modern.js','map.js','panel.js','extras.js','sheet.js','updates.js','start.js'))
+code='\n'.join((src/f).read_text() for f in ('atlas.js','modern.js','map.js','areas.js','panel.js','extras.js','sheet.js','updates.js','start.js'))
 html=(src/'template.html').read_text().replace('/*FEED*/',updates.FEED)
 code=code.replace('/*RELEASES*/',updates.embedded(log))
 fonts=''
@@ -36,9 +36,8 @@ if '--web' in sys.argv:
   (root/file).write_bytes(chunk)
   files.append(file)
  html=html.replace('"bundle"',f'''"bundle" data-bytes="{len(compressed)}" data-manifest='{json.dumps(files,separators=(',',':'))}' ''')
- logo=html.split('<div class="brand">')[1].split('</svg>')[0].strip().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#174e50" stroke-width="1.3" ')+'</svg>'
- (root/'favicon.svg').write_text(logo)
- html=html.replace('</head>','<link rel="icon" type="image/svg+xml" href="/favicon.svg"></head>')
+ icons.publish(root)
+ html=html.replace('</head>',icons.browser_tags()+'\n</head>')
  for origin,dest in [('../Research-notes.md','research-notes.md'),('Transylvania-1910-1920.csv','transylvania-1910-1920.csv'),('licenses/hegdata-GPL-3.txt','hegdata-GPL-3.txt'),('licenses/hegdata-readme.md','hegdata-readme.md'),('heg.py','heg-conversion.py.txt')]:
   shutil.copyfile(origin,root/dest)
  code=code.replace('<h3>Reuse</h3>', '<p><a href="/research-notes.md" target="_blank" rel="noopener">Research notes and coverage</a> · <a href="/transylvania-1910-1920.csv" download>Transylvania 1910–1920 matches (CSV)</a></p><h3>Reuse</h3><p>HEG adaptation · <a href="/hegdata-GPL-3.txt">License</a> · <a href="/hegdata-readme.md">Documentation</a> · <a href="/heg-conversion.py.txt" download>Conversion code</a></p>')
@@ -46,6 +45,7 @@ if '--web' in sys.argv:
  f=root/'index.html'
  print(len(files),'compressed assets,',len(compressed),'bytes')
 else:
+ html=html.replace('</head>',icons.offline_tag()+'\n</head>')
  packed=base64.b64encode(compressed).decode()
  f=Path(sys.argv[1]) if len(sys.argv)>1 else Path('../index.html')
 out=html.replace('/*DATA*/',packed).replace('/*STYLE*/',css).replace('/*CODE*/',code)

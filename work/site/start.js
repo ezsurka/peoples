@@ -12,7 +12,7 @@ function attach(){
    if(next!==windowSize)offsetYear=0;
    windowSize=next;grouped=true;stop();updateRecords()
  };
- $('single').onclick=()=>{const t=selected?choose(selected,year)?.[0]:null;grouped=false;changeYear(t||year)};
+ $('single').onclick=()=>{const t=selected?(selectedTile?.r||choose(selected,year))?.[0]:null;grouped=false;changeYear(t||year)};
  $('align').onclick=()=>{
    const start=firstYear(year),dates=windowYears(year);
    offsetYear=0;grouped=true;
@@ -44,11 +44,14 @@ function attach(){
  },{passive:false});
  $('clearKey').onclick=()=>filterKey('');
  $('borders').onchange=()=>{borderKey();requestMap(true)};
- $('size').oninput=()=>{populationKey();requestMap(false)};
+ $('size').oninput=()=>{populationKey();requestMap(!!panLayer)};
  for(const button of $('display').children)button.onclick=()=>{
+   if(button.dataset.view==='pie'&&selectedTile?.parts&&!choose(selected,year)){
+     selected=selectedTile.parts[0].p
+   }
    requestedStyle=button.dataset.view;
    if(key){key='';updateRecords()}
-   else{updateStyle();legend();detail();requestMap(true)}
+   else{updateStyle();dateOptions();legend();detail();requestMap(true)}
  };
  for(let id of ['relief','rivers','local','labels','aliases'])$(id).onchange=()=>{requestMap(true);if(id==='aliases')detail()};
  document.addEventListener('click',e=>{

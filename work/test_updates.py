@@ -73,16 +73,18 @@ def check_page(url,screens=None):
             assert p.inner_text('#modalHead h2')=='Update log'
             assert ev("$('dialog').scrollWidth<=$('dialog').clientWidth+1")
             shot('updates')
-            click('.releaseMap')
-            p.wait_for_function("!drawId&&!dirty&&!$('dialog').open")
             target=next(item['map'] for item in releases if 'map' in item)
-            assert ev('location.hash')=='#'+target
-            assert ev("mapStyle")==('area' if target.endswith('-areas') else 'pie')
+            click('.releaseMap')
+            p.wait_for_function("""target=>location.hash==='#'+target&&
+                activeArea===featured[target.replace(/-areas$/,'')][1]&&
+                mapStyle===(target.endsWith('-areas')?'area':'pie')&&!drawId&&!dirty&&!$('dialog').open""",arg=target)
+            assert not errors,errors
             click('#subscribe');click('#dismiss')
             click('#updates');click('#emailLog');p.press('#provider','Escape')
             assert not p.is_visible('#dialog')
             shot('atlas')
             if w>500:
+                if ev("mapStyle==='area'"):click('#pies')
                 for width in [320,360,375,390,440,680,681,768,930,931,1024,1100,1190,1191,1280,1440,1680]:
                     p.set_viewport_size({'width':width,'height':890})
                     assert ev("""()=>{

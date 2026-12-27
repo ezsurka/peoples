@@ -14,8 +14,9 @@ Open the [live atlas](https://peoples-of-europe.vercel.app) or open **index.html
 - Scroll on the timeline, drag the year, or use the arrow keys. The large play button advances across the full timeline. The small one in **Through time** follows the selected place. The bars are ordered by available censuses and spaced equally. A missing year remains missing. Each place uses a fixed stacking order in the chart, based on the highest share recorded for each group across that place’s history. Hover over a band to see its value. Click a bar to choose that exact census. For example, switch to **%** in Cluj-Napoca and follow the red and gold bands from 1910 to 1992.
 - In **Map layers**, switch measures where both are available. The layer selector also controls historical names, relief, reference outlines, and symbol size. Select a group in the legend to highlight its share.
 - **Pie charts** scale circle area by recorded population. Four times the population gives twice the radius. Open **Legend** for examples at the current zoom, or use **Map layers → Circle scale** to shrink all circles together. The ring around a selected place is a separate locator. For overlapping affiliations the symbol shows the leading affiliation. Select the place for all percentages.
-- **Blended areas** is available in 33 census years. A place uses the closest dated outline linked to its own identifier. A dotted purple edge marks a boundary from another year. The color uses the selected census. Locations without matching outlines retain pie charts. Select any area to inspect the counts and the source of the outline.
-- Try [Transylvania in 1910](https://peoples-of-europe.vercel.app/#transylvania-1910-areas) and [Transylvania in 1920](https://peoples-of-europe.vercel.app/#transylvania-1920-areas). Of 3,913 mapped 1920 returns, 3,908 have a 1910 boundary. See [the locality comparison](work/Transylvania-1910-1920.csv) for the source pages. For 1992, **View mother tongue** appears beside **Show all groups** in Cluj. The chart stays in place when that option disappears. The CSV includes `outline_year`, `outline_source` and `outline_reused`.
+- **Blended areas** covers 37 census years. A dated local outline takes priority. The map combines counts inside each available outline, using the larger of two nested areas for a single return and finer units for multiple returns. Purple dots identify reused outlines or modern cadastral approximations. Empty areas stay blank. Choose Pie charts for individual records.
+- Try [the Apuseni in 1966](https://peoples-of-europe.vercel.app/#apuseni-1966-areas). Vadu Moților combines 15 entries including Dealu Frumos and După Pleșe. Expand **View sources** to see all 3,049 people by settlement. Select a village to switch to its individual record or use its book icon to see the source. **Export** offers the history, contributing records and visible area totals separately.
+- Try [Transylvania in 1910](https://peoples-of-europe.vercel.app/#transylvania-1910-areas) and [Transylvania in 1920](https://peoples-of-europe.vercel.app/#transylvania-1920-areas). Of 3,913 mapped 1920 returns, 3,908 have a direct 1910 match. All 3,913 enter a geographic total by location. See [the locality comparison](work/Transylvania-1910-1920.csv) for the source pages. For 1992, **View mother tongue** appears beside **Show all groups** in Cluj. The chart stays in place when that option disappears. The CSV includes `outline_year`, `outline_source` and `outline_reused`.
 - Solid green-gray borders show the modern map. Oak dashes show historical differences on 31 December of the date in the map key. In a window this is the latest census year on file in that interval. Look at individual years when dates straddle a change of borders. From 2020 onward the atlas uses modern outlines alone. Choose **Map layers → National borders** for modern only or to hide both.
 - To inspect the modern border along the Ipoly, search for **Balassagyarmat** and zoom in. Every stored inland boundary vertex is drawn at close zoom. Rivers and historical outlines come from coarser sources, so these lines can diverge.
 - **Regional estimates** shows cartographic evidence for any year from 1886 to 2020. A cell can span several communities. **Regional history** gives 12 separate territory series, with historical returns and estimates as early as 1495.
@@ -26,6 +27,10 @@ Open the [live atlas](https://peoples-of-europe.vercel.app) or open **index.html
 
 Use the following fragments with the HTML file. The same addresses work on a static host.
 
+- `index.html#apuseni-1966-areas`
+- `index.html#basin-1910-areas`
+- `index.html#galicia-1900-areas`
+- `index.html#bohemia-1910-areas`
 - `index.html#transylvania-1910-areas`
 - `index.html#transylvania-1920-areas`
 - `index.html#transylvania-1992-areas`
@@ -94,6 +99,10 @@ python3 build.py ../index.html
 
 The build joins the HTML, CSS and JavaScript in `site/` to a gzip bundle of the data in `built/` and font files in `fonts/`. The standalone HTML uses no external script imports. To preview changes without overwriting the packaged site, pass another output filename.
 
+Dense blended maps render beyond the viewport at the current pixel density. Dragging moves this layer, with fresh rendering for newly exposed edges. Selection, style, zoom and date changes invalidate the cached image. The visible shapes and labels are checked on release. Image exports draw from vector paths at the output resolution.
+
+The browser icon uses the header compass with a cream circular backing. After editing that compass, run `python3 icons.py` from `work/` with Playwright and Chromium installed, then rebuild the site.
+
 ### Tests
 
 The Playwright tests use a locally installed Chromium build. They disable the browser network for the map itself.
@@ -106,6 +115,9 @@ python3 test_styles.py ../index.html
 python3 test_windows.py ../index.html
 python3 test_dates.py ../index.html
 python3 test_areas.py ../index.html
+python3 test_pan.py ../index.html
+python3 test_spatial.py ../index.html
+python3 test_icons.py
 python3 test_updates.py ../index.html
 ```
 
@@ -120,7 +132,7 @@ The 258 raw downloads total about 5.21 GB. The package includes the processed la
 3. Changed files stop the build by default. Some sites regularly update their data or their HTML. Compare the table layout and definitions before using `--allow-changed`. The hegdata commit is `1a692c71a86f679f7985705cf61f77bd1c482b4e`. A GitHub archive for a pinned commit can differ in directory name and checksum from a branch archive.
 4. Check the row counts and warnings. Review `skipped.tsv` and the new table definitions if a source changes, then repeat the browser tests.
 
-The scripts are specific to the source editions. The import order is `census.py`, `add_tk.py`, `regions.py`, `budapest.py`, `expand.py`, `augment.py`, `swiss.py`, `modern.py`, `geo.py`, `link_places.py`, `heg.py`, `terrain.py`, `audit.py` and `build.py`. The Budapest import uses `buds.py` for table 5 extraction and reconciles each set of suburban counts with table 5/a. The crosswalk in `crosswalk.tsv` is checked against the Varga and GISta inputs. The second pass in `link_places.py` verifies the reviewed links in `place-links.tsv` within 10 km and generates `Transylvania-1910-1920.csv`. Run it once on freshly imported data. The documented observation counts are for this snapshot.
+The scripts are specific to the source editions. The import order is `census.py`, `add_tk.py`, `regions.py`, `budapest.py`, `expand.py`, `augment.py`, `swiss.py`, `modern.py`, `geo.py`, `link_places.py`, `local_areas.py`, `spatial.py`, `heg.py`, `terrain.py`, `audit.py` and `build.py`. The Budapest import uses `buds.py` for table 5 extraction and reconciles each set of suburban counts with table 5/a. The crosswalk in `crosswalk.tsv` is checked against the Varga and GISta inputs. The second pass in `link_places.py` verifies the reviewed links in `place-links.tsv` within 10 km and generates `Transylvania-1910-1920.csv`. Run it once on freshly imported data. The documented observation counts are for this snapshot.
 
 ### Data layout
 
@@ -130,6 +142,8 @@ The scripts are specific to the source editions. The import order is `census.py`
 - `additional-tables.csv` contains the newest import by table, year and measure, including selected skip counts. `tableTitles.json` names these tables. The last fields in their `ext.json` entries contain an explanatory note and optionally an additional population source. The build uses the same records for every window size.
 - `ext.json` maps the additional source keys to collection, geographic area, reporting unit, source URL and table family. `detailDistricts.json` identifies districts hidden by the 1910 local layer. `crosscheck.json` contains expansion import counters and selected skip reasons. These counters do not include every filtered raw row. `expanded-tables.csv` summarizes retained observations with source URLs and date by unit.
 - Swiss observations also carry the index of the historical municipal outline and its official center in `swiss.json`. The renderer uses the census date to select both.
+- `localAreas.json` holds Galician, Czech and Austrian judicial polygons. `local_areas.py` adds the 75 rows documented in `galicia-supplement.csv` after the earlier `expanded-tables.csv` stage. Run the supplement only on the fresh import.
+- `spatial.py` uses a spatial index to check mapped points against the actual display polygons. `spatial.json` holds alternative targets, larger parent options and reference positions for outlines without a census row. `site/areas.js` chooses the resolution and sums compatible entries for the current year, question and window before painting. CSV exports identify the outline and contributing IDs. Modern Czech approximations leave `outline_year` empty.
 - `regions.json` contains independent archival totals. `heg.json` stores the group vocabulary and rounded weight vectors. `heg.bin` contains changes by year, with a record count followed by pairs of cell-index deltas and vector IDs as unsigned little-endian 32-bit integers. Zero indicates no coverage.
 - `modern.bin` stores the modern national borders and matching shoreline from [World Polygons 11.4](https://data.geodata.state.gov/) by the U.S. Department of State. A four-byte `LSIB` header precedes the line records. Each has a one-byte rank (0 for shorelines, 1–3 for national lines), a little-endian 32-bit vertex count and pairs of zigzag-encoded base-128 coordinate deltas from a per-line origin of (0, 0). The coordinate unit is 0.00001 projected degrees. `modernInfo.json` stores the frame, coordinate scale, point counts by country and label offsets. See `modern.py` and `site/modern.js` for processing and zoom-dependent display.
 - The other vector layers use integers representing projected angular coordinates multiplied by 10,000. The background relief is calculated from ETOPO1. See `geo.py`, `terrain.py` and `site/map.js` for projection and rendering.

@@ -1,0 +1,151 @@
+// Census entries keep their original IDs. A second index groups point locations
+// by the polygons that cover them, including outlines without a matching return.
+const anchors=new Map(), families=new Map(), familyOf=new Map();
+let mapped=[], areaPaintOrder=[], selectedTile=null, tileByPlace=new Map(), tileByID=new Map();
+const anchorFor=id=>byID.get(id)||anchors.get(id);
+const districtID=id=>/^A\d{6}$/.test(id);
+const areaLevel=id=>districtID(id)?2:/^J\d{9}$/.test(id)?1:0;
+function indexLocations(){
+  const {targets,parents,anchors:missing}=db.spatial;
+  for(const [id,[name,x,y]] of Object.entries(missing)){
+    const p=[name,'','',x,y,[],id,''];
+    Object.assign(p,{x,y:merc(y),nearby:[]});anchors.set(id,p)
+  }
+  // An area profile needs all potential contributors and the other points
+  // in the parent district to make the same resolution choice as the map.
+  for(const p of places){
+    if(p.swiss)continue;
+    const id=p[6],fine=targets[id]||id,parent=parents[id]||fine;
+    if(!outlines.has(fine))continue;
+    if(!families.has(parent))families.set(parent,[]);
+    families.get(parent).push(p);
+    for(const k of new Set([fine,parent,id])){
+      if(!familyOf.has(k))familyOf.set(k,new Set());
+      familyOf.get(k).add(parent)
+    }
+  }
+}
+function mergeArea(parts){
+  const first=parts[0].r;
+  if(parts.length===1)return first;
+  const shares=sharesOnly(first[2]),counts=new Map();
+  let total=0;
+  for(const {r} of parts){
+    total+=r[3];
+    for(const [k,v] of pairs(r[4]))counts.set(k,(counts.get(k)||0)+v*(shares?r[3]:1))
+  }
+  // Where only shares were published, weight shares by resident population.
+  // Never emit those weighted percentages as group headcounts.
+  const sorted=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  return [first[0],first[1],first[2],total,sorted.flatMap(([k,v])=>[k,shares?v/total:v])]
+}
+function areaQuestion(r){
+  return r[1]+' '+question(r)+' '+(sharesOnly(r[2])?'shares':multiple(r[1],r[2])?'multiple':'counts')
+}
+function areaPriority(r){return ['N','X','L','U'].indexOf(r[1])}
+function areaPlan(rows){
+  const {targets,parents}=db.spatial;
+  const counts=new Map(),pending=[],units=new Map();
+  for(const a of rows){
+    const {p,r,outline}=a,id=p[6];
+    // Honor native boundaries, including the dated Swiss series. GISta's
+    // earlier Hungarian tables explicitly use 1910 settlement identifiers.
+    const native=outline&&(outline.year===r[0]||r[0]===1910||['h80','h90'].includes(r[2]));
+    const fine=native?id:targets[id]||id;
+    if(!outlines.has(fine))continue;
+    const parent=native?null:parents[id];
+    const visit=parent||fine;
+    counts.set(visit,(counts.get(visit)||0)+1);
+    pending.push({a,fine,parent,visit,native})
+  }
+  for(const {a,fine,parent,visit,native} of pending){
+    // A lone return cannot justify a split. With several geocoded returns,
+    // group by the finer polygon. Each entry contributes exactly once.
+    const large=!!parent&&counts.get(visit)===1;
+    const id=large?parent:fine;
+    const group=units.get(id),r=a.r;
+    // Keep windows comparable. An original district total takes precedence
+    // over a point assigned to it from an overlapping local transcription.
+    // Successive dates and parallel questions are never added together.
+    if(group){
+      const other=group.first;
+      if(r[0]<other[0])continue;
+      if(r[0]===other[0]){
+        if(group.native&&isDistrict(other))continue;
+        if(!(native&&isDistrict(r))){
+          if(areaQuestion(r)===areaQuestion(other)){
+            group.parts.push(a);continue
+          }
+          if(areaPriority(r)>=areaPriority(other))continue
+        }
+      }
+    }
+    units.set(id,{first:r,parts:[a],large,native})
+  }
+  const output=[];
+  for(const [id,g] of units){
+    const p=anchorFor(id),parts=g.parts;
+    if(parts.length===1&&p===parts[0].p&&!g.large){output.push(parts[0]);continue}
+    const r=mergeArea(parts),v=key?new Map(pairs(r[4])).get(key)||0:0;
+    output.push({p,r,parts,large:g.large,lead:r[4][0],value:v/shareBase(r[2],r[3]),outline:boundaryFor(p,r)})
+  }
+  return output
+}
+const areaCount=a=>a.parts?.length||1;
+const areaSubtitle=a=>a.parts?fmt(areaCount(a))+' mapped '+(a.parts.length===1?'entry':'entries'):noteBySrc(a.r[2]);
+const areaName=a=>formatPlace(a.p)+(a.parts?' area':'');
+function planDisplay(){
+  tileByPlace.clear();tileByID.clear();
+  mapped=all;
+  if(mapStyle==='area'){
+    mapped=areaPlan(all).sort((a,b)=>b.r[3]-a.r[3]);
+    for(const a of mapped){
+      tileByID.set(a.p[6],a);
+      if(a.parts)for(const part of a.parts)tileByPlace.set(part.p,a)
+    }
+  }
+  areaPaintOrder=mapStyle==='area'?mapped.slice().sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6])):[];
+  syncTile()
+}
+function syncTile(){
+  selectedTile=mapStyle==='area'&&selected?(tileByPlace.get(selected)||tileByID.get(selected[6])):null
+}
+const mapSelection=()=>selectedTile?.p||selected;
+function areaProfile(tile){
+  if(!tile)return selected;
+  if(tile.profile)return tile.profile;
+  const p=tile.p,id=p[6],parents=familyOf.get(id);
+  if(!parents)return p;
+  const candidates=new Set([p]);
+  for(const k of parents)for(const q of families.get(k))candidates.add(q);
+  if(candidates.size===1&&!tile.parts)return p;
+  const series=new Map();
+  for(const q of candidates)for(const r of q[5]){
+    if(austrianView==='district'?localReturn(r):actualDistrict(q,r))continue;
+    const index=r[0]+'|'+areaQuestion(r);
+    if(!series.has(index))series.set(index,[]);
+    series.get(index).push({p:q,r,outline:boundaryFor(q,r)})
+  }
+  const rows=[];
+  for(const group of series.values()){
+    const item=areaPlan(group).find(a=>a.p===p);
+    if(item)rows.push(item)
+  }
+  // Use the identical object for the current column, including windows in
+  // which a second question was available at only some of the locations.
+  const slot=rows.findIndex(a=>a.r[0]===tile.r[0]&&areaQuestion(a.r)===areaQuestion(tile.r));
+  if(slot<0)rows.push(tile);else rows[slot]=tile;
+  rows.sort((a,b)=>a.r[0]-b.r[0]||areaPriority(a.r)-areaPriority(b.r));
+  const result=Object.assign([...p],{x:p.x,y:p.y,nearby:[],areas:new Map(rows.map(a=>[a.r,a]))});
+  result[5]=rows.map(a=>a.r);
+  tile.profile=result;
+  return result
+}
+function areaNotes(tile){
+  const {r,parts,large}=tile;
+  const text=large?'Only one mapped entry falls inside the larger outline.':parts.length===1?'One mapped entry falls inside this outline.':'The total combines the mapped locations inside this outline.';
+  const weighting=sharesOnly(r[2])&&parts.length>1?' Published shares are weighted by population.':'';
+  return `<details id="members"><summary>`+esc(areaSubtitle(tile))+` · View sources</summary>
+    <p class="small">`+text+weighting+` This is a geographic estimate. The census may cover a different area.</p>
+    <div class="componentList">`+parts.map(({p:q,r:v})=>`<div><button class="link" data-village="${esc(q[6])}" title="See this entry in Pie charts">${esc(q[0])}</button><span>${fmt(v[3])}</span><button class="componentSource" data-notes="${esc(q[6])}" title="View census source" aria-label="Source for ${esc(q[0])}">${icon('book')}</button></div>`).join('')+`</div></details>`
+}

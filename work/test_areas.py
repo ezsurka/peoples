@@ -56,7 +56,7 @@ with sync_playwright() as pw:
                 heights.append(pos())
                 if t==1910:
                     assert '60,808' in p.inner_text('#detail') and not p.is_visible('#other')
-                    assert not p.locator('#carto .outlineCue').count()
+                    assert '1910 outlines' not in p.inner_text('#carto')
                     ev("window.cluj1910=all.find(a=>a.p===selected).outline")
                     ev("window.col1910=mixColor(choose(selected,year))")
                 if t==1920:
