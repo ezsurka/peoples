@@ -177,7 +177,7 @@ function assignmentNote(p,tile){
 }
 function areaNotes(tile){
   const {r,parts,large}=tile;
-  const text=tile.wider?'These entries belong to the larger commune in the 1956 table.':tile.origins?'Each smaller tile goes to the larger outline it overlaps most. Percentages show how much of each tile lies inside this outline.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
+  const text=tile.wider?'These entries belong to the larger commune in the 1956 table.':tile.origins?comparisonMethod(tile)+' Percentages show how much of each tile lies inside this outline.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
   const weighting=sharesOnly(r[2])&&parts.length>1?' Published shares are weighted by population.':'';
   return `<details id="members"><summary>`+esc(areaSubtitle(tile))+` · View sources</summary>
     <p class="small">`+text+weighting+` This is a geographic estimate. The census may cover a different area.</p>

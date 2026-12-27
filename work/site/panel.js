@@ -38,7 +38,13 @@ function stackOrder(series){
   for(const [total,items] of series)for(const [k,n] of items){
     peak.set(k,Math.max(peak.get(k)||0,n/total))
   }
-  return [...peak.keys()].sort((a,b)=>Number(rest.has(a))-Number(rest.has(b))||peak.get(b)-peak.get(a)||(a<b?-1:a>b?1:0))
+  const order=[...peak.keys()].sort((a,b)=>Number(rest.has(a))-Number(rest.has(b))||peak.get(b)-peak.get(a)||(a<b?-1:a>b?1:0))
+  // The stack is bottom-up. Keep both published categories distinct.
+  if(peak.has('hu')&&peak.has('jw')){
+    order.splice(order.indexOf('jw'),1);
+    order.splice(order.indexOf('hu')+1,0,'jw')
+  }
+  return order
 }
 const stackOrders=new WeakMap();
 function placeOrder(p){

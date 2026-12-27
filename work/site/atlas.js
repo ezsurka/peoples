@@ -53,6 +53,7 @@ const rankingWeight=(v,r)=>sharesOnly(r[2])?v/10000*r[3]:v;
 const question=r=>r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]];
 function cautions(p,r){
   const [t,,s]=r,cn=s.replace(/^\+/,'').slice(0,2);
+  if(p[6]==='M3709006'&&[1920,1930,1941].includes(t))return 'The published counts fluctuate sharply. Ioșia became part of Oradea between the wars. The same village names can cover different territory.';
   if(t===1920&&reportedTotals(r))return reportedTotals(r);
   if(s==='RC1956'&&widerNote(p,r))return widerNote(p,r);
   if(s==='h41')return 'Provisional city return. The 1910 outline approximates the city limits in 1941.';
@@ -121,6 +122,8 @@ const merc=lat=>-180/Math.PI*Math.asinh(Math.tan(clamp(lat,-85,85)*Math.PI/180))
 const latAt=y=>-180/Math.PI*Math.atan(Math.sinh(y*Math.PI/180));
 const featured={
  'ohaba-lunga-1910':['Ohaba Lungă · 1910','timis',1910,'c','M4601016'],
+ 'santandrei-1910':['Sântandrei · 1910','santandrei',1910,'c','M3709006'],
+ 'tamaseu-2002':['Tămășeu · 2002','tamaseu',2002,'c','M3714021'],
  'nusfalau-1920':['Nușfalău · 1920','nusfalau',1920,'c','M4203032'],
  'dumbrava-1920':['Dumbrava · 1920','timis',1920,'c','M4604020'],
  'mako-2001':['Makó · 2001','mako',2001,'c','M4505000'],
@@ -169,6 +172,8 @@ function jump(k){
  $('inspector').scrollTop=0;go(area);changeYear(y)
 }
 const regions={
+ santandrei:['Sântandrei & Palota',21.63,46.94,22.09,47.19],
+ tamaseu:['Tămășeu & Biharia',21.70,47.105,22.14,47.35],
  nusfalau:['Nușfalău & Boghiș',22.48,47.08,22.94,47.32],
  timis:['Ohaba Lungă & Dumbrava',21.84,45.72,22.26,46.01],mako:['Makó',20.17,46.04,20.78,46.4],
  gurani:['Gurani',22.503,46.562,22.72,46.697],

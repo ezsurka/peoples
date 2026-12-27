@@ -1,0 +1,124 @@
+"""Trace village history, area counts, sources and column order through the map."""
+import csv
+from pathlib import Path
+import sys
+from playwright.sync_api import sync_playwright
+
+target = sys.argv[1] if len(sys.argv)>1 else '../index.html'
+url = target if target.startswith('http') else Path(target).resolve().as_uri()
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    for width,height in [(1460,910),(390,844)]:
+        mobile = width<500
+        p = browser.new_page(viewport={'width':width,'height':height},is_mobile=mobile,has_touch=mobile)
+        errors = []
+        p.on('pageerror',lambda e: errors.append(str(e)))
+        if url.startswith('file:'):
+            p.context.set_offline(True)
+        p.goto(url+'#santandrei-1910-areas',timeout=90000)
+        p.wait_for_selector('#loading',state='hidden',timeout=90000)
+        p.context.set_offline(True)
+        ev = p.evaluate
+
+        def sync():
+            p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding')
+
+        def click(s):
+            (p.tap if mobile else p.click)(s)
+            sync()
+
+        def bar(t):
+            click(f'#plot [aria-label^="{t} "]')
+
+        def check(id,t,n,parts):
+            v=ev("""()=>[comparison?.id,selectedTile?.r[0],selectedTile?.r[3],
+                  groupTotal(selectedTile.r),selectedTile.outline.unit,selectedTile.parts?.length]""")
+            print(width,v,flush=True)
+            assert v==[id,t,n,n,id,parts]
+            assert f'{n:,}' in p.inner_text('#detail')
+
+        def stack():
+            # DOM starts at the top. Published counts must not be merged.
+            assert ev("""()=>{
+              const list=[...document.querySelectorAll('#plot button')];
+              const both=list.filter(b=>b.querySelector('[data-group="hu"]')&&b.querySelector('[data-group="jw"]'));
+              return both.length>=2&&both.every(b=>{
+                 const h=b.querySelector('[data-group="hu"]'),j=b.querySelector('[data-group="jw"]');
+                 return h.previousElementSibling===j&&Math.abs(h.getBoundingClientRect().top-j.getBoundingClientRect().bottom)<.2
+              })
+            }""")
+
+        unit='URO21_26653'
+        sync()
+        check(unit,1910,2524,2)
+        assert ev("visibleTile.r[3]===1881 && tileByID.get('M3709037').r[3]===643")
+        assert ev("Object.fromEntries(pairs(selectedTile.r[4]))")=={'hu':758,'ro':1268,'de':466,'sr':30,'sk':2}
+        assert ev("""()=>!comparisonHistory('URO21_26564').profile.areas.values().toArray()
+            .some(a=>a.parts?.some(q=>q.p[6]==='M3709006'))""")
+        assert ev("fullHistory(comparison.profile).slice(0,12).map(r=>r[3])")==[1498,1871,2273,2524,1329,4882,2557,2901,3764,3982,3614,3980]
+        click('#members summary')
+        assert '38.13%' in p.inner_text('#members') and 'Varga p. 135' in p.inner_text('#members')
+        click('[data-notes="M3709006"]')
+        assert 'Ioșia' in p.inner_text('#modalContent') and 'GISta' in p.inner_text('#modalContent')
+        click('#dismiss')
+        click('#members summary')
+        if not mobile:
+            xy=ev("""()=>{const b=$('symbols').getBoundingClientRect();
+              const v=byID.get('M3709037'),[x,y]=screen(v.x,v.y);
+              for(let d=0;d<120;d+=4)for(let [x0,y0] of [[x+d,y],[x-d,y],[x,y+d],[x,y-d]]){
+                if(at(x0,y0)?.p[6]==='M3709037')return [b.left+x0,b.top+y0]
+              }
+              throw Error('Palota missing from the map')}""")
+            p.mouse.click(*xy)
+            sync()
+            assert ev("selected[6]==='M3709037' && visibleTile.r[3]===643")
+            check(unit,1910,2524,2)
+        bar(1920)
+        check(unit,1920,1329,2)
+        assert 'Ioșia' in p.inner_text('#detail')
+        stack()
+        bar(1930)
+        check(unit,1930,4882,2)
+        assert ev("new Map(pairs(selectedTile.r[4])).get('jw')===27")
+        click('#percent')
+        stack()
+        click('#other')
+        assert ev("selectedTile.r[1]==='L'&&new Map(pairs(selectedTile.r[4])).get('yi')===11")
+        click('#other')
+        click('#number')
+        stack()
+        p.select_option('#jump','tamaseu-2002')
+        sync()
+        unit='URO21_32153'
+        check(unit,2002,2010,4)
+        assert ev("Object.fromEntries(pairs(selectedTile.r[4]))")=={'hu':1637,'ro':319,'rm':49,'su':5}
+        assert ev("selectedTile.parts.map(a=>a.p[0]).sort()")==['Niuved','Parhida','Satu Nou','Tămășeu']
+        click('#members summary')
+        click('[data-notes="M3714021"]')
+        assert all(t in p.inner_text('#modalContent') for t in ('1,020','Biharia','Varga','25'))
+        click('#dismiss')
+        click('#members summary')
+        click('#other')
+        check(unit,2002,2010,4)
+        assert ev("Object.fromEntries(pairs(selectedTile.r[4]))")=={'hu':1681,'ro':313,'rm':14,'su':2}
+        click('#other')
+        for t,n in [(1992,1993),(2011,2019),(2002,2010)]:
+            bar(t)
+            check(unit,t,n,4)
+        if not mobile:
+            click('#download')
+            with p.expect_download() as save:
+                click('#saveHistory')
+            with open(save.value.path(),encoding='utf-8-sig') as f:
+                rows=[r for r in csv.DictReader(f) if r['year']=='2002']
+            assert len(rows)==8 and all(r['population']=='2010' and r['entry_count']=='4' for r in rows)
+            measures={r['measure'] for r in rows}
+            assert len(measures)==2 and all(sum(int(r['count']) for r in rows if r['measure']==m)==2010 for m in measures)
+        click('#pies')
+        assert ev("choose(selected,year)[3]===1020")
+        click('#areas')
+        check(unit,2002,2010,4)
+        assert not errors,errors
+        print(width,'Sântandrei, Palota, Tămășeu and history column order verified',flush=True)
+        p.close()
+    browser.close()

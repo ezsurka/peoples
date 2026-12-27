@@ -23,7 +23,7 @@ For a first comparison, choose **Transylvania · 1992** from the region menu. Se
 
 When both questions exist, **View mother tongue** sits to the right of **Show all groups**. Select **View ethnicity** to switch back. The row stays in place in years when only one question was asked.
 
-**Through time** uses the same bottom-to-top order in every bar for a place. A group keeps its position relative to the others when the majority changes, when switching questions and when switching between counts and percentages. Order is based on the largest share each category ever reaches in the full place history. Unallocated categories generally sit at the top. Categories with no reported count have no height. Hover over a colored band to read its own value. Click the bar to open the year.
+**Through time** uses the same bottom-to-top order in every bar for a place. A group keeps its position relative to the others when the majority changes, when switching questions and when switching between counts and percentages. Order is based on the largest share each category ever reaches in the full place history. Where both are present, Jewish sits immediately above Hungarian. The counts stay separate. Yiddish is a language category and retains its own position. Unallocated categories generally sit at the top. Categories with no reported count have no height. Hover over a colored band to read its own value. Click the bar to open the year.
 
 **Count** uses one vertical scale for the entire history. **%** gives each census equal height. For a census that permits multiple answers, colors in both bars and disks divide the responses. Total bar height in Count and disk area use the resident count. The table gives each category as a percentage of residents. These percentages may total more than 100%. Where only shares were published, the colors use the published proportions and no category headcounts are inferred. An underline marks a language question. The side table lists the largest groups in the current record first.
 
@@ -86,7 +86,9 @@ In **Blended areas** with official references enabled, select a tile to see the 
 
 The atlas compares the map polygons in the European equal-area projection ETRS89-LAEA (EPSG 3035). It measures actual intersections with islands and holes preserved. Within the covered region, each historic local tile whose strongest match is a larger unit joins that unit. An opposite-direction pass groups modern subdivisions where the historic unit is larger and available. A reference area cannot also be a member of its neighbor. In Estonia and Bulgaria the 2011 layer is compared directly to 2021. Swiss municipalities use the last national edition available here, 2000, with each earlier edition linked directly. These comparisons cover the supported overlapping layers. They do not reconstruct every territory in Europe.
 
-The crosswalk associates **30,091** geometries with **13,893** references. A tile belongs to at most one comparison area. The area with the largest intersection wins, with a stable identifier breaking exact ties. There is no percentage threshold. **View sources** shows each contributing tile’s share of land inside the reference. The percentage measures land overlap. It cannot establish how closely the populations match. The links for individual settlement points still use administrative codes, names and locations. A historical tile’s strongest overlap sometimes differs from the affiliation of the modern place bearing its name.
+The crosswalk associates **30,091** geometries with **13,889** references. A tile belongs to at most one comparison area. By default, the area with the largest intersection wins, with a stable identifier breaking exact ties. There is no percentage threshold. **View sources** shows each contributing tile’s share of land inside the reference. The percentage measures land overlap. It cannot establish how closely the populations match. The links for individual settlement points still use administrative codes, names and locations. A historical tile’s strongest overlap sometimes differs from the affiliation of the modern place bearing its name.
+
+For **70 Transylvanian villages**, a documented administrative link takes priority over the largest intersection. Both the Hungarian and Romanian names, the population and the Romanian, Hungarian and German mother-tongue counts in 1910 must agree between the village series and GISta. The village must also have a SIRUTA code or a documented parent municipality and a positive intersection. This matches the people in the returns to the appropriate village history. It cannot guarantee that the land itself stayed the same. The source panel shows the actual land percentage. The source files retain the original geometric assignment and the Varga page for each change.
 
 The atlas sums whole observed returns for one census year and one question at a time. A return for the whole reference unit takes precedence over a finer breakdown in the same year. Missing observations contribute no estimated population. Striped bars flag dates with returns for only some of the linked tiles in a two-edition comparison. An absent tile may reflect a later subdivision, a new settlement or incomplete coverage. Swiss source units change by edition, so the two-edition indicator does not apply. Categories and survey questions also change. The outlines show an approximation and cannot establish individual ethnicity or migration.
 
@@ -111,7 +113,7 @@ The 1910 counts and boundaries are from [GISta](https://www.gistory.hu/g/en/gist
 | Albac | 25 | 5,719 | 5,715 Romanian, 3 Hungarian, 1 other |
 | Câmpeni | 12 | 4,996 | 4,912 Romanian, 41 Hungarian, 28 Roma, 8 German, 4 other, 3 Jewish |
 
-The default blended map covers **47 of 50 census years**, with 369,103 contributing entries across 221,406 area-year combinations. The historical reference covers 37 census years. Original ID links cover 34 of them. The 2004, 2009 and 2014 censuses have no area fills in this release. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
+The default blended map covers **47 of 50 census years**, with 369,107 contributing entries across 221,406 area-year combinations. The historical reference covers 37 census years. Original ID links cover 34 of them. The 2004, 2009 and 2014 censuses have no area fills in this release. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
 
 **Solid green-gray lines** show modern national borders from the 2025 edition of Large Scale International Boundaries on both census and regional maps. **Oak dashes** mark historical land borders. The date appears beside the dashed sample. Modern lines take precedence when a stretch is shared. Coastlines always follow the modern basemap. Where tracks nearly coincide, a display mask omits dashes within 2.75 screen pixels or 0.0225 projected degrees of the modern path, whichever is wider. To avoid apparent changes along generalized rivers, the renderer also suppresses segments identical to those in the final 2019 CShapes snapshot when the sampled path stays within 0.1 projected degrees of a modern outline. These are cartographic tolerances. Small border changes can disappear and differences in survey or resolution can remain visible.
 
@@ -258,6 +260,34 @@ The cross-check matched 4,640 Varga nationality returns to the [1992 local table
 
 The atlas follows [Varga, Bihor County, page 74](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=74). In 22 additional matches the Hungarian historical name and the 1910 total agreed with GISta even when a modern name lookup failed. The source package lists those matches in `crosswalk.tsv`.
 
+#### Two Bihor discrepancies
+
+[Open Sântandrei in 1910](https://peoples-of-europe.vercel.app/#santandrei-1910-areas). Of the historical Sântandrei polygon, 61.04% lies in present-day Oradea and 38.13% in the current Sântandrei municipality. Land overlap alone counted Sântandrei’s population with Oradea and left only Palota in the comparison. The [Bihor tables, pp. 135–136](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=135) report both villages. These are the figures in the corrected history.
+
+| Year | Sântandrei | Palota | Combined |
+|---|---:|---:|---:|
+| 1880 | 986 | 512 | 1,498 |
+| 1890 | 1,259 | 612 | 1,871 |
+| 1900 | 1,624 | 649 | 2,273 |
+| 1910 | 1,881 | 643 | 2,524 |
+| 1920 | 722 | 607 | 1,329 |
+| 1930 | 4,262 | 620 | 4,882 |
+| 1941 | 1,937 | 620 | 2,557 |
+
+Most of the interwar variation comes from Sântandrei. [A local history of Ioșia](https://www.ebihoreanul.ro/stiri/iosia-de-altadata-cum-a-ajuns-iosia-din-sat-mosie-si-colonie-a-oradiei-cartierul-in-plina-dezvoltare-de-azi-foto-164031.html) documents its transfer from Sântandrei to Oradea. The sources checked do not establish how many residents were affected in each census. No interpolation has been applied.
+
+[Open Tămășeu in 2002](https://peoples-of-europe.vercel.app/#tamaseu-2002-areas). The [Bihor volume, pp. 23–25](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=25), [nationality](https://pop-stat.mashke.org/romania-ethnic-loc2002.htm) and [mother-tongue](https://pop-stat.mashke.org/romania-lang-loc2002.htm) tables list the villages under Biharia. [Law 27 of 2003](https://www.cdep.ro/ords/pls/proiecte/upl_pck2015.proiect?cam=2&idp=3407) reorganized the commune the following year.
+
+| Village | Population | Hungarian nationality | Romanian nationality | Roma | Undetailed |
+|---|---:|---:|---:|---:|---:|
+| Niuved | 233 | 217 | 8 | 6 | 2 |
+| Parhida | 509 | 255 | 235 | 19 | 0 |
+| Satu Nou | 248 | 234 | 14 | 0 | 0 |
+| Tămășeu | 1,020 | 931 | 62 | 24 | 3 |
+| **Total** | **2,010** | **1,637** | **319** | **49** | **5** |
+
+The earlier comparison omitted the fourth village. Its name no longer matched its parent in the gazetteer and some counts were suppressed in the county table. The repair cross-checks each original locality, county, contemporary commune, question, population and disclosed counts against the second table. The 2002 mother-tongue counts are 1,681 Hungarian, 313 Romanian, 14 Romani and 2 undetailed. Both questions use the same population. This procedure restores four nationality and ten language observations across eleven villages. Undisclosed groups remain undivided.
+
 #### Nușfalău and Bilghez
 
 [Open Nușfalău in 1920](https://peoples-of-europe.vercel.app/#nusfalau-1920-areas). The [Sălaj volume, pp. 81–83](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/sjetn02.pdf#page=82) lists Nușfalău with a 1920 population of 2,487. Footnote (a) says the nationality counts add to 2,488. The 311 people in the main Other column include the 202 in the Jewish subcolumn. The importer previously dropped the entire row when the sum differed by one, leaving Bilghez alone.
@@ -360,7 +390,7 @@ Coverage remains partial. In particular, gaps remain in the Austrian half of the
 
 ## Coverage by date
 
-The census layer has **514,260 observations**, **425,848 place-year pairs** and **114,059 place or reporting-unit identifiers**. Of these, 60,691 have at least two years. Different questions in the same year yield more than one observation. Some regions have records at multiple geographic levels, so summing the map can count people more than once.
+The census layer has **514,274 observations**, **425,851 place-year pairs** and **114,059 place or reporting-unit identifiers**. Of these, 60,691 have at least two years. Different questions in the same year yield more than one observation. Some regions have records at multiple geographic levels, so summing the map can count people more than once.
 
 Counts below apply to the default local layer and automatic measure before hiding overlapping symbols. The single-year view can recover a return superseded by a later one in the same window.
 
@@ -391,7 +421,7 @@ Counts below apply to the default local layer and automatic measure before hidin
 | 1980–1985 | 1980, 1981 | 25,957 |
 | 1985–1990 | 1989 | 500 |
 | 1990–1995 | 1990, 1991, 1992, 1994 | 34,080 |
-| 2000–2005 | 2000, 2001, 2002, 2003, 2004 | 71,469 |
+| 2000–2005 | 2000, 2001, 2002, 2003, 2004 | 71,472 |
 | 2005–2010 | 2009 | 181 |
 | 2010–2015 | 2011, 2013, 2014 | 48,029 |
 | 2020–2025 | 2021, 2022, 2023, 2024 | 31,325 |
@@ -413,7 +443,7 @@ Counts below apply to the default local layer and automatic measure before hidin
 | 1970–1980 | 1970, 1971, 1977 | 34,509 |
 | 1980–1990 | 1980, 1981, 1989 | 26,457 |
 | 1990–2000 | 1990, 1991, 1992, 1994 | 34,080 |
-| 2000–2010 | 2000, 2001, 2002, 2003, 2004, 2009 | 71,650 |
+| 2000–2010 | 2000, 2001, 2002, 2003, 2004, 2009 | 71,653 |
 | 2010–2020 | 2011, 2013, 2014 | 48,029 |
 | 2020–2030 | 2021, 2022, 2023, 2024 | 31,325 |
 
@@ -464,7 +494,7 @@ The original links column counts the earlier ID-based geography before the offic
 | 1994 | 1,413 | 1,413 | 0 | 0 | 0 | 0 | 1,413 | 1,404 |
 | 2000 | 7,259 | 4,363 | 2,952 | 0 | 0 | 2,896 | 7,259 | 3,652 |
 | 2001 | 42,552 | 9,341 | 35,620 | 405 | 3,079 | 10,305 | 17,243 | 15,641 |
-| 2002 | 19,382 | 19,342 | 18,571 | 0 | 0 | 4,251 | 19,377 | 5,574 |
+| 2002 | 19,385 | 19,346 | 18,581 | 0 | 0 | 4,254 | 19,381 | 5,574 |
 | 2003 | 748 | 748 | 0 | 0 | 0 | 0 | 89 | 1 |
 | 2004 | 1,528 | 1,528 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 2009 | 181 | 181 | 0 | 0 | 0 | 0 | 0 | 0 |

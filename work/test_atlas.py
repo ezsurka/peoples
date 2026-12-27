@@ -156,7 +156,7 @@ def run():
         p=start(390,844,True,'#transylvania-1992');ev=p.evaluate
         see('328,602');assert ev("year===1992 && activeArea==='trans'")
         assert ev('document.body.scrollWidth <= innerWidth+1')
-        p.tap('#next');assert ev('periodTitle()==="2000–2005" && all.length===71469')
+        p.tap('#next');assert ev('periodTitle()==="2000–2005" && all.length===71472')
         p.tap('#prev');p.tap('#period');p.tap('[data-exact="1992"]')
         assert ev('!grouped && year===1992 && all.length===12947')
         p.tap('#layers');assert p.is_visible('#settings')

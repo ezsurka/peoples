@@ -107,10 +107,17 @@ function comparisonLabel(a){
   const units=a.units?(a.partial?a.units+' of '+a.partial:a.units)+' '+(a.units===1&&!a.partial?'tile':'tiles')+' · ':'';
   return proxy+units+ref+' comparison outline'
 }
+function comparisonMethod(tile){
+  return [...tile.origins.values()].some(k=>db.villageRefs.owners[k])?
+    'Published village membership takes precedence where both names, the population and three language counts match. Other tiles use the largest land overlap.':
+    'Tiles are grouped by largest land overlap.'
+}
 function comparisonNote(p,tile){
   const id=tile.origins.get(p),pct=db.comparisons[tile.comparisonID][id];
   const source=comparisonOutline(id);
-  return (source.year?source.year+' ':'')+source.source+' · '+pct+'% of tile inside outline'
+  const ref=db.villageRefs.owners[id];
+  const why=ref?'Village confirmed · Varga p. '+ref[3]+' · ':'';
+  return why+(source.year?source.year+' ':'')+source.source+' · '+pct+'% of tile inside outline'
 }
 function markComparisons(c){
   if(z<410||!$('local').checked)return;

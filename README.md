@@ -26,6 +26,7 @@ The 116 South Tyrolean municipal outlines come from the [2021 Eurostat GISCO loc
 - [Romania](https://peoples-of-europe.vercel.app/#romania-2021-areas) and [Poland](https://peoples-of-europe.vercel.app/#poland-2021-areas) have 3,181 and 2,477 local outlines respectively for both 2021 census questions. Coverage is partial in other years and regions. Some official units include multiple villages.
 - With official outlines, [Gurani in 2011](https://peoples-of-europe.vercel.app/#gurani-2011-areas) contributes to Pietroasa, with 3,209 residents across seven villages. In **Historical reference**, [Gurani in 2011](https://peoples-of-europe.vercel.app/#gurani-2011-areas) shows two neighboring villages with separate counts. In combined areas, expand **View sources** to check how each location was assigned.
 - Try [the Apuseni in 1966](https://peoples-of-europe.vercel.app/#apuseni-1966-areas). In **Historical reference**, Vadu Moților combines 15 entries including Dealu Frumos and După Pleșe. Expand **View sources** to see all 3,049 people by settlement. Select a village to switch to its individual record or use its book icon to see the source. **Export** offers the history, contributing records and visible area totals separately.
+- [Sântandrei in 1910](https://peoples-of-europe.vercel.app/#santandrei-1910-areas) combines 1,881 residents with 643 at Palota. [Tămășeu in 2002](https://peoples-of-europe.vercel.app/#tamaseu-2002-areas) covers all four villages listed under Biharia at the time.
 - [Nușfalău in 1920](https://peoples-of-europe.vercel.app/#nusfalau-1920-areas) combines two villages with 3,043 residents. The source notes explain [the one-person discrepancy](Research-notes.md#nușfalău-and-bilghez). Use **View the 1956 commune** to compare the four-village footprint separately.
 - Try [Transylvania in 1910](https://peoples-of-europe.vercel.app/#transylvania-1910-areas) and [Transylvania in 1920](https://peoples-of-europe.vercel.app/#transylvania-1920-areas). Of 3,940 mapped 1920 returns, 3,935 have a direct 1910 match. All 3,940 enter a geographic total by location. See [the locality comparison](work/Transylvania-1910-1920.csv) for the source pages. For 1992, **View mother tongue** appears beside **Show all groups** in Cluj. The chart stays in place when that option disappears. The CSV includes `outline_year`, `outline_source` and `outline_reused`.
 - Solid green-gray borders show the modern map. Oak dashes show historical differences on 31 December of the date in the map key. In a window this is the latest census year on file in that interval. Look at individual years when dates straddle a change of borders. From 2020 onward the atlas uses modern outlines alone. Choose **Map layers → National borders** for modern only or to hide both.
@@ -41,6 +42,8 @@ Use the following fragments with the HTML file. The same addresses work on a sta
 - `index.html#ohaba-lunga-1910-areas`
 - `index.html#dumbrava-1920-areas`
 - `index.html#nusfalau-1920-areas`
+- `index.html#santandrei-1910-areas`
+- `index.html#tamaseu-2002-areas`
 - `index.html#mako-2001`
 - `index.html#gurani-2011-areas`
 - `index.html#apuseni-1966-areas`
@@ -147,6 +150,7 @@ python3 test_hungary.py ../index.html
 python3 test_interwar.py ../index.html
 python3 test_counties.py ../index.html
 python3 test_nusfalau.py ../index.html
+python3 test_bihor.py ../index.html
 python3 test_comparisons.py ../index.html
 python3 test_time_motion.py ../index.html
 python3 test_matching.py
@@ -165,10 +169,11 @@ The 286 raw downloads total about 5.36 GB. The package includes the processed la
 3. Changed files stop the build by default. Some sites regularly update their data or their HTML. Compare the table layout and definitions before using `--allow-changed`. The hegdata commit is `1a692c71a86f679f7985705cf61f77bd1c482b4e`. A GitHub archive for a pinned commit can differ in directory name and checksum from a branch archive.
 4. Check the row counts and warnings. Review `skipped.tsv` and the new table definitions if a source changes, then repeat the browser tests.
 
-The scripts are specific to the source editions. The import order is `census.py`, `add_tk.py`, `regions.py`, `budapest.py`, `expand.py`, `augment.py`, `swiss.py`, `modern.py`, `geo.py`, `link_places.py`, `local_areas.py`, `boundary_detail.py`, `south_tyrol.py`, `spatial.py`, `romania_2021.py`, `official_areas.py`, `hungary_1900.py`, `hungary_interwar.py`, `compare_areas.py`, `hungary_counties.py`, `hungary_1941.py`, `romania_splits.py`, `heg.py`, `terrain.py`, `audit.py` and `build.py`. The Budapest import uses `buds.py` for table 5 extraction and reconciles each set of suburban counts with table 5/a. The crosswalk in `crosswalk.tsv` is checked against the Varga and GISta inputs. The second pass in `link_places.py` verifies the reviewed links in `place-links.tsv` within 10 km and generates `Transylvania-1910-1920.csv`. Run it once on freshly imported data. The documented observation counts are for this snapshot.
+The scripts are specific to the source editions. The import order is `census.py`, `add_tk.py`, `regions.py`, `budapest.py`, `expand.py`, `augment.py`, `swiss.py`, `modern.py`, `geo.py`, `link_places.py`, `local_areas.py`, `boundary_detail.py`, `south_tyrol.py`, `spatial.py`, `romania_2021.py`, `official_areas.py`, `hungary_1900.py`, `hungary_interwar.py`, `compare_areas.py`, `hungary_counties.py`, `hungary_1941.py`, `romania_splits.py`, `romania_history.py`, `heg.py`, `terrain.py`, `audit.py` and `build.py`. The Budapest import uses `buds.py` for table 5 extraction and reconciles each set of suburban counts with table 5/a. The crosswalk in `crosswalk.tsv` is checked against the Varga and GISta inputs. The second pass in `link_places.py` verifies the reviewed links in `place-links.tsv` within 10 km and generates `Transylvania-1910-1920.csv`. Run it once on freshly imported data. The documented observation counts are for this snapshot.
 
 ### Data layout
 
+- `romania_history.py` reconciles 70 village assignments where an administrative link and an independently matching 1910 return agree. It also recovers 14 missing 2002 observations. `villageRefs.json` stores the source page, the initial overlap assignment and the corrected owner. The 2002 rows retain the original commune and source line.
 - `compare_areas.py` builds `comparisons.json` from the census-linked map polygons in an equal-area projection. The keys are reference units. The values give each source tile and its percentage inside the outline. `site/comparisons.js` combines returns by year and question only for statistical profiles. `site/time-motion.js` interpolates disk areas and sector shares in a separate canvas, leaving selection, totals and exports on the target census.
 
 - `census.json` contains arrays of display name, other name, geographic context, longitude, latitude, observations, atlas identifier and optional GeoNames identifier. The other name can also identify the municipality that absorbed a place.

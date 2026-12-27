@@ -242,7 +242,16 @@ for p in ps:
             fills[t]+=1
 assert fills=={1880:12388,1890:12459,1900:3907,1910:13467,1920:2953,1930:2939,1941:23},fills
 linked=[(p,r) for p in ps if p[6] in unit_ids for r in p[5]]
-assert len(linked)==162105+len(interwar)+3+len(new_cities)+len(footnoted)
+village_refs=read('villageRefs')
+recovered=village_refs['returns']
+assert len(recovered)==14 and len({key[:-1] for key in recovered})==11
+for ref,(co,page) in recovered.items():
+    k,m=ref[:-1],ref[-1]
+    row,=[r for r in lookup[k][5] if r[0]==2002 and r[1]==m]
+    assert row[2]==('RO2002' if m=='N' else 'RO2002L') and row[5]>0 and page>0
+check('M3714021',2002,'N',1020,hu=931,ro=62,rm=24,su=3)
+check('M3714021',2002,'L',1020,hu=959,ro=54,rm=5,su=2)
+assert len(linked)==162105+len(interwar)+3+len(new_cities)+len(footnoted)+len(recovered)
 v1920=lambda r: r[0]==1920 and r[1]=='N' and r[2].startswith('v')
 assert sum(v1920(r) for p in ps for r in p[5])==3940
 assert sum(v1920(r) for p,r in linked)==3935
@@ -399,7 +408,18 @@ children=[k for values in comparisons.values() for k in values]
 assert not set(children).intersection(comparisons)
 assert len(children)==len(set(children))
 assert all(0<=v<=100 for members in comparisons.values() for v in members.values())
+for ref,(co,page) in recovered.items():
+    src='RO2002' if ref[-1]=='N' else 'RO2002L'
+    assert links[ref[:-1]][src]==links[ref[:-1]]['v'+co]
+assert len(village_refs['owners'])==70
+for k,(unit,why,co,page,old,prior) in village_refs['owners'].items():
+    assert links[k]['v'+co]==[unit,why] and why in ('SIRUTA','parent')
+    assert comparisons[unit][k]>0 and prior>=comparisons[unit][k] and unit!=old
+    assert k not in comparisons.get(old,{})
+assert comparisons['URO21_26653']=={'M3709006':38.13,'M3709037':93.36}
+print('Verified village links',len(village_refs['owners']),'recovered 2002 rows',len(recovered))
 for unit,names,totals in [
+    ('URO21_26653',{'Sântandrei','Palota'},[1498,1871,2273,2524,1329]),
     ('URO21_142239',{'Nușfalău','Bilghez'},[2092,2337,2645,3059,3043]),
     ('URO21_157969',{'Ohaba Lungă','Dubești','Ohaba Română','Ierșnic'},[2492,2714,2822,3167,2855]),
     ('URO21_156767',{'Dumbrava','Răchita','Bucovăț'},[1995,2183,4223,4413,4005])
