@@ -74,9 +74,12 @@ const studies={
 };
 const study=s=>studies[s.slice(2,4)];
 const kalmar='https://real-j.mtak.hu/12916/1/EPA02120_TBM_30.pdf',kocsis='https://hungarian-geography.hu/konyvtar/kiadv/FE1994/FE19943-4_299-324.pdf';
+const census1900='https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wMDEucGRm';
+const scan1900='https://web.archive.org/web/20241125182855id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wMDEucGRm';
 const source=(r)=>{
  let [y,m,s]=r;
  if(db.ext[s]){const [who,area,unit,url,kind]=db.ext[s];return [who.split(' · ')[0]+' · '+area+' '+y,declaration(s)||s.startsWith('wAT01')?url+'#page='+r[5]:url]}
+ if(s==='h00')return ['Hungarian census · 1900 · p. '+r[7],scan1900+'#page='+r[5]];
  if(s==='bk')return ['Ella Kalmár · p. '+(r[5]-2),kalmar+'#page='+r[5]];
  if(s==='bg')return ['Károly Kocsis · p. 318',kocsis+'#page=20'];
  if(s.startsWith('tk'))return [study(s)[1]+' · '+study(s)[0]+' · row '+r[5],db.tklinks[s]+'#record-'+r[5]];
@@ -105,6 +108,7 @@ const featured={
  'balkans-2010':['Balkans · 2011','southeast',2011,'c','BG727011'],
  'balkans-2020':['Balkans · 2024','balkan',2024,'c','XK786714'],
  'bohemia-1910':['Czech lands · 1910','bohemia',1910,'c','CZ3067696'],
+ 'hungary-1900':['Hungary · 1900','hungary',1900,'c','M2400002',10],
  'galicia-1900':['Galicia · 1900','galicia',1900,'c','GALG702550'],
  'adriatic-1910':['Adriatic · 1910','adria',1910,'c','IT3165185'],
  'greece-1928':['Greece · 1928','greece',1928,'c','GR734077'],
@@ -209,6 +213,9 @@ function loadData(raw){
       if(r[2].startsWith('wCH')){
         p.swiss=true;swissYears.add(r[0]);
         const n=norm(r[6].split(' · ')[0]);if(!p.idx.includes(n))p.idx.push(n)
+      }
+      if(r[2]==='h00')for(const v of r[6].split(' · ')[0].split(' + ')){
+        const n=norm(v);if(n&&!p.idx.includes(n))p.idx.push(n)
       }
       if(r[2]==='wUA01')p.idx.push(norm(r[6].split(' · ')[0].replace(/^\S+ /,'')));
       p.pop=Math.max(p.pop,r[3]);(stat[r[0]]??=new Set()).add(r[1]);

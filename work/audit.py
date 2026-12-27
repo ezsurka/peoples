@@ -36,8 +36,8 @@ for p in ps:
             assert values[1]==max(counts.values())<=n
             assert sum(counts.values())==n or m=='X' or kind=='manylang'
         assert totals.setdefault((i,t),n)==n
-        assert s in ext or s in tk or s in pp or s.startswith('v') and len(s)==3 or s in ('h80','h90','h10','hr','at','bg','bk')
-        if s in ext or s in tk or s.startswith('v') or s in ('bk','bg'):assert r[5]>0
+        assert s in ext or s in tk or s in pp or s.startswith('v') and len(s)==3 or s in ('h80','h90','h00','h10','hr','at','bg','bk')
+        if s in ext or s in tk or s.startswith('v') or s in ('bk','bg','h00'):assert r[5]>0
         by_source[s]+=1
         sites[t].add(i);years[i].add(t);types[m]+=1;dates[t,m]+=1;seen.add((t,m))
 for name,file,note,series in regions:
@@ -51,6 +51,19 @@ check('M5700001',1910,'L',60808,hu=50704,ro=7562)
 check('M5700001',1920,'N',83542,hu=41583,ro=28274)
 check('M5700001',1992,'N',328602,ro=248572,hu=74871)
 check('M5700001',1992,'L',328602,ro=251697,hu=74591)
+from hungary_1900 import read_rows
+assert {k:r for k,p in lookup.items() for r in p[5] if r[2]=='h00'}==dict(read_rows())
+check('M2400002',1900,'L',102991,hu=98197,de=3174,sk=157,ro=308,rt=4,hr=42,sr=836,ot=273)
+check('M0100001',1900,'L',43982,hu=33959,de=7717,hr=769)
+check('M3800001',1900,'L',75006,hu=73641,de=801,ro=202)
+check('M2700002',1900,'L',57812,hu=57283,de=401)
+check('M0300001',1900,'L',37543,hu=35571,de=1316)
+check('M0104047',1900,'L',328,hu=295,de=30,hr=3)
+check('M0104026',1900,'L',451,hu=444,de=7)
+check('M0907038',1900,'L',5292,hu=5159,de=112)
+check('M2806029',1900,'L',576,hu=574,sk=2)
+assert by_source['h00']==3907 and sum(r[3] for p in ps for r in p[5] if r[2]=='h00')==6434151
+print('Hungary 1900',by_source['h00'],'new returns, 8 county language totals checked')
 check('M2700001',1949,'L',1057912,hu=1046927)
 check('M1900001',1930,'N',123844,hu=18890)
 check('M3407000',2001,'L',115568,hu=8123)
@@ -195,12 +208,12 @@ for id,areas in read('prov'):
 fills=Counter()
 for p in ps:
     for t,m,s,*rest in p[5]:
-        if s in {'h80','h90','h10','hr','at'}:
+        if s in {'h80','h90','h00','h10','hr','at'}:
             assert p[6] in unit_ids,p[6]
             fills[t]+=1
-assert fills=={1880:12388,1890:12459,1910:13467},fills
+assert fills=={1880:12388,1890:12459,1900:3907,1910:13467},fills
 linked=[(p,r) for p in ps if p[6] in unit_ids for r in p[5]]
-assert len(linked)==158198
+assert len(linked)==162105
 v1920=lambda r: r[0]==1920 and r[1]=='N' and r[2].startswith('v')
 assert sum(v1920(r) for p in ps for r in p[5])==3913
 assert sum(v1920(r) for p,r in linked)==3908

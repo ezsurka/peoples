@@ -81,7 +81,7 @@ with sync_playwright() as pw:
               }
               return [dates,allAreas,assigned,regions.size]
             }""")
-            assert result==[47,211516,359190,16],result
+            assert result==[47,215423,363097,16],result
             print('Distinct areas and contributors across all dates',result,flush=True)
         assert not errors,errors
         p.close()

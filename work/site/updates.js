@@ -42,7 +42,11 @@ function updateLog(id){
 }
 function openFeatured(hash){
   const k=hash.replace(/-areas$/,'');
-  if(Object.hasOwn(featured,k)){requestedStyle=k===hash?'pie':'area';jump(k)}
+  if(Object.hasOwn(featured,k)){
+    const interval=featured[k][5];
+    if(interval)windowSize=interval;
+    requestedStyle=k===hash?'pie':'area';jump(k)
+  }
 }
 function openAtlasLink(){
   const hash=location.hash.slice(1);

@@ -55,7 +55,7 @@ function areaPriority(r){return ['N','X','L','U'].indexOf(r[1])}
 function placement(p,r,outline){
   // Use one resolution rule for the visible dates, the map and its histories.
   if(outline?.unit)return {fine:outline.unit,visit:outline.unit,native:true};
-  const id=p[6],native=outline&&(outline.year===r[0]||r[0]===1910||r[2].startsWith('wIT')||['h80','h90'].includes(r[2]));
+  const id=p[6],native=outline&&(outline.year===r[0]||r[0]===1910||r[2].startsWith('wIT')||['h80','h90','h00'].includes(r[2]));
   const fine=native?id:db.spatial.targets[id]||id;
   if(!outlines.has(fine))return null;
   if(officialFirst&&!native){

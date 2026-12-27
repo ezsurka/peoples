@@ -74,7 +74,7 @@ The additional official layers link **58,736 locations to 26,567 units** in 16 c
 
 ### How geographic totals work
 
-1. A census with boundaries for its own reporting units keeps them. For Swiss municipalities the map uses the outline and center for that census. The 1880 and 1890 Hungarian tables are explicitly keyed to 1910 settlements.
+1. A census with boundaries for its own reporting units keeps them. For Swiss municipalities the map uses the outline and center for that census. The 1880, 1890 and 1900 Hungarian returns linked to GISta use its 1910 settlement identifiers.
 2. When borrowing a boundary, the official units above take priority by default. In the historical reference, a place with a linked local boundary keeps it even if the point appears in a neighboring unit. For unlinked entries the atlas checks full current and historical names within 10 km of the reporting location. An exact match has priority over an accent-insensitive match. Among homonyms it prefers containment and then distance. Only remaining entries use coordinates alone, with holes and detached parts included. A district seat is matched at district level. Names are evidence of continuity, and different settlements can share a name.
 3. Where reference layers nest, a lone mapped return uses the larger outline. Separate returns in different subdivisions use the finer outlines. A point enters one total. A larger area can show the remaining entries outside the smaller filled units. To avoid assigning a boundary sliver to an unrelated district, both polygons must cover the matched reference point and the district must cover at least 90% of the smaller shape. This is a cartographic tolerance. District seats that stand for whole districts use district geography.
 4. The atlas sums the population and each category for the same census year and question before calculating the shares and color. The timeline retains the latest matching return for a location, then the latest matching date for each area. Published district totals are kept separate from their local breakdowns. Ethnicity, language and multiple-response questions stay separate. If the source provides only percentages, the map weights them by resident population and leaves the category headcounts empty.
@@ -92,7 +92,7 @@ The additional official layers link **58,736 locations to 26,567 units** in 16 c
 | Albac | 25 | 5,719 | 5,715 Romanian, 3 Hungarian, 1 other |
 | Câmpeni | 12 | 4,996 | 4,912 Romanian, 41 Hungarian, 28 Roma, 8 German, 4 other, 3 Jewish |
 
-The default blended map covers **47 of 50 census years**, with 359,190 contributing entries across 211,516 area-year combinations. The historical reference covers 37 census years. Original ID links cover 34 of them. The 2004, 2009 and 2014 censuses have no area fills in this release. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
+The default blended map covers **47 of 50 census years**, with 363,097 contributing entries across 215,423 area-year combinations. The historical reference covers 37 census years. Original ID links cover 34 of them. The 2004, 2009 and 2014 censuses have no area fills in this release. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
 
 **Solid green-gray lines** show modern national borders from the 2025 edition of Large Scale International Boundaries on both census and regional maps. **Oak dashes** mark historical land borders. The date appears beside the dashed sample. Modern lines take precedence when a stretch is shared. Coastlines always follow the modern basemap. Where tracks nearly coincide, a display mask omits dashes within 2.75 screen pixels or 0.0225 projected degrees of the modern path, whichever is wider. To avoid apparent changes along generalized rivers, the renderer also suppresses segments identical to those in the final 2019 CShapes snapshot when the sampled path stays within 0.1 projected degrees of a modern outline. These are cartographic tolerances. Small border changes can disappear and differences in survey or resolution can remain visible.
 
@@ -100,6 +100,7 @@ The default blended map covers **47 of 50 census years**, with 359,190 contribut
 
 | Collection | Returned unit | Use in the atlas |
 |---|---|---|
+| [Hungarian census, 1900](#hungary-in-1900) | Settlement | Eight mother-tongue columns linked to GISta identifiers. |
 | [GISta Hungarorum, OTKA K 111766](https://www.gistory.hu/g/en/gistory/otka) | Settlement, political commune or district | Hungarian mother tongue in 1880, 1890 and 1910. Croatia-Slavonia and Cisleithania in 1910. The archive documents its original statistical publications, joins and geographic accuracy. |
 | [Árpád E. Varga, Erdély etnikai és felekezeti statisztikája](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002.htm) | Numbered locality in 16 county volumes | 1850–2002, with different available years by locality. The 1992 print map uses 5,228 nationality returns. Its city charts also use the historical and newer census series. |
 | [László Gyurgyík and László Sebők, Slovakia](https://kisebbsegkutato.tk.elte.hu/szlovakia-etnikai-felekezeti-adatai-1870-2021) | Locality or municipality | The [eight regional files](https://kisebbsegkutato.tk.elte.hu/szlovakia-etnikai-felekezeti-1870-2021) extend the historical series and add parallel language and nationality questions. [Question and category notes](https://kisebbsegkutato.tk.elte.hu/uploads/files/olvasoszoba/szketnikaidb/2_Nepszamlalasok.pdf). |
@@ -140,7 +141,20 @@ The 1910 map contains **30,836 units** before hiding overlapping symbols. Of the
 
 The map hides each political district that contains smaller mapped returns. Where finer polygons are unavailable, blended fills can use the district outline with the available local counts. The 1900 Galicia and Bukovina counts stay in 1900. Their [1910 village volumes were never published](https://europeanpeoplesatlas.org/sources/austria-1900/). Coverage in Austrian Silesia and much of present-day Austria is still at district level. Hungary and Croatia-Slavonia report mother tongue. The 1880 table keeps the category for people unable to speak. Historical Hungary here describes the contemporary administrative unit. A language count cannot establish nationality.
 
-The Hungarian files are the [Access database](https://www.gistory.hu/docs/8_/8_MO_1865_1910_settlement.accdb) and the [1890 workbook](https://www.gistory.hu/docs/8_/8_MO_1890%20telepules_horvat_nelkul_etnika_vallas.xls). The other 1910 sources are the [Croatia-Slavonia database](https://www.gistory.hu/docs/13_HOR_1910_settlement.accdb) and the [Austrian district workbook](https://www.gistory.hu/docs/15_/15_OMM-1910_3%20feladat.xlsx). The atlas groups the 1880 and 1890 Hungarian rows by GISta’s 1910 identifiers. Mergers can therefore change the area represented by a time series. The 1900 layer is particularly incomplete for present-day Hungary. The [TK description of its national database](https://kisebbsegkutato.tk.elte.hu/kereses-a-nepszamlalasi-adatokban) and the [1900 printed volume](https://en.mandadb.hu/tetel/105870/A_nepesseg_altalanos_leirasa_kozsegenkint) remain research leads. The linked search service for historical present-day Hungary was unavailable during preparation.
+The Hungarian files are the [Access database](https://www.gistory.hu/docs/8_/8_MO_1865_1910_settlement.accdb) and the [1890 workbook](https://www.gistory.hu/docs/8_/8_MO_1890%20telepules_horvat_nelkul_etnika_vallas.xls). The other 1910 sources are the [Croatia-Slavonia database](https://www.gistory.hu/docs/13_HOR_1910_settlement.accdb) and the [Austrian district workbook](https://www.gistory.hu/docs/15_/15_OMM-1910_3%20feladat.xlsx). The atlas groups the 1880 and 1890 Hungarian rows by GISta’s 1910 identifiers. Mergers can therefore change the area represented by a time series.
+### Hungary in 1900
+
+[Open the 1900–1910 window](https://peoples-of-europe.vercel.app/#hungary-1900-areas) · [Download the transcription](https://peoples-of-europe.vercel.app/hungary-1900.csv)
+
+The [Royal Hungarian Central Statistical Office, *A Magyar Korona országainak 1900. évi népszámlálása. I. A népesség általános leírása községenkint*](https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wMDEucGRm) (Budapest, 1902, *Magyar statisztikai közlemények*, new series 1) gives **mother tongue** for the population present, including military personnel. The eight columns are Hungarian, German, Slovak, Romanian, Ruthenian, Croatian, Serbian and other. The ability to speak Hungarian is a separate, overlapping question and is excluded.
+
+The [GISta database](https://www.gistory.hu/docs/8_/8_MO_1865_1910_settlement.accdb) supplies the `MO_NEP_1900` population register and identifiers. That table lacks the eight language counts. The new series supplies them from the [digitized volume archived in November 2024](https://web.archive.org/web/20241125182855id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wMDEucGRm). The file has 334 PDF pages and SHA-256 `6a1becd612575d807a335ab70613ec50739649caf43a48185e9d0b40d07f6e1a`. PDF page 51 repeats a spread. Pages 153–203 precede the earlier sheets on pages 204–253 in this scan. The table gives both the PDF page and the printed right-hand page for each row.
+
+- **3,931 printed rows** cover 3,907 additional map locations and 6,434,151 people, including parts of present-day Austria, Croatia and Poland. Of the 3,907 points, 3,415 lie inside Hungary’s 2021 GISCO polygons. A point test near a frontier can put a historical settlement on the wrong side. These are additions to the atlas, not a population total for modern Hungary. The separate Kalmár, Varga and TK series remain in place. The ten-year window includes 1900 through 1909. The 1910 census starts the next window.
+- **Reading the table.** A digit recognizer extracted the population at left and language counts at right, aligned by printed order, row position and population totals. Rows marked `scan` passed checks on the sum, ordered population matches, nearby alignment and recognition confidence or agreement between two readings. The 255 rows marked `manual` were read from the scanned tables. Machine transcription errors can remain even when a row adds up. At 6,875 overlapping locations with the same population and a language return, the Hungarian column agreed with the existing series. These overlaps do not contribute additional counts.
+- **Independent checks.** All eight columns and total population reconcile with the county totals for Fejér (p. 99), Somogy (119), Tolna (133), Veszprém (159), Heves (191), Jász-Nagykun-Szolnok (193), Békés (279) and Hajdú (299). Székesfehérvár and Debrecen have separate city returns. In 15 register rows the printed total differs, including Szeged (102,991 in the census on p. 187 and 100,291 in the register). The printed population and its matching language counts are retained. The [1910 statistical yearbook](https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSDDiXZrw7ZueXYg4oCTIMOaaiBmb2x5YW0vTVNFMl8xOTEwLnBkZg%3D%3D#page=14) also gives 102,991 for Szeged in 1900.
+- **Reading the CSV.** `register_row` counts positive population rows from one in `MO_NEP_1900` export order. `register_id` uses the revised code if present. `register_name` and `register_total` refer to that register, so they can repeat. `locality` uses the historical label or a register spelling, with separate names for split components. Sum **population** and the eight columns only. `atlas_id` links to the map. Twenty identifier corrections address shifted codes, duplicated codes and historical names. For example, Németürög became [Rácváros in 1903](https://archivum.pecsiegyhazmegye.hu/images/1981_20200115_0001.pdf), distinct from Magyarürög. Szászfa is M2806029 in GISta’s name variants.
+- **Boundaries.** The 1900 figures use 1910 settlement polygons as a geographic reference. Twenty-one map units combine two or more printed entries. Győr, Győrsziget and Révfalupataház total 37,543 on the Győr outline. Sárvár, Tizenháromváros and Vármellék total 5,292 on Sárvár’s. Some places had no separate return in 1900. Seventeen GISta points inside the modern Hungarian outline remain without a 1900 observation, including Tatabánya and Fonyód. No adjacent year supplies their counts.
 
 ### Yugoslavia and the Balkans
 
@@ -264,7 +278,7 @@ Coverage remains partial. In particular, gaps remain in the Austrian half of the
 
 ## Coverage by date
 
-The census layer has **504,275 observations**, **415,935 place-year pairs** and **114,040 place or reporting-unit identifiers**. Of these, 60,667 have at least two years. Different questions in the same year yield more than one observation. Some regions have records at multiple geographic levels, so summing the map can count people more than once.
+The census layer has **508,182 observations**, **419,842 place-year pairs** and **114,040 place or reporting-unit identifiers**. Of these, 60,669 have at least two years. Different questions in the same year yield more than one observation. Some regions have records at multiple geographic levels, so summing the map can count people more than once.
 
 Counts below apply to the default local layer and automatic measure before hiding overlapping symbols. The single-year view can recover a return superseded by a later one in the same window.
 
@@ -276,7 +290,7 @@ Counts below apply to the default local layer and automatic measure before hidin
 | 1880–1885 | 1880 | 15,578 |
 | 1885–1890 | 1888 | 3,188 |
 | 1890–1895 | 1890 | 12,459 |
-| 1900–1905 | 1900 | 17,225 |
+| 1900–1905 | 1900 | 21,132 |
 | 1905–1910 | 1907 | 68 |
 | 1910–1915 | 1910 | 30,836 |
 | 1915–1920 | 1919 | 107 |
@@ -307,7 +321,7 @@ Counts below apply to the default local layer and automatic measure before hidin
 | 1850–1860 | 1850 | 2,581 |
 | 1880–1890 | 1880, 1888 | 15,576 |
 | 1890–1900 | 1890 | 12,459 |
-| 1900–1910 | 1900, 1907 | 17,293 |
+| 1900–1910 | 1900, 1907 | 21,200 |
 | 1910–1920 | 1910, 1919 | 30,943 |
 | 1920–1930 | 1920, 1921, 1922, 1925, 1926, 1928 | 16,638 |
 | 1930–1940 | 1930, 1931, 1934, 1935 | 13,654 |
@@ -333,7 +347,7 @@ The original links column counts the earlier ID-based geography before the offic
 | 1880 | 15,578 | 0 | 15,578 | 0 | 0 | 15,578 | 15,578 | 15,578 |
 | 1888 | 3,188 | 0 | 3,188 | 0 | 0 | 3,188 | 3,188 | 3,188 |
 | 1890 | 12,459 | 0 | 12,459 | 0 | 0 | 12,459 | 12,459 | 12,459 |
-| 1900 | 17,225 | 0 | 11,479 | 5,746 | 0 | 16,695 | 17,225 | 12,975 |
+| 1900 | 21,132 | 0 | 15,386 | 5,746 | 0 | 20,602 | 21,132 | 16,882 |
 | 1907 | 68 | 0 | 68 | 0 | 0 | 0 | 68 | 68 |
 | 1910 | 31,065 | 0 | 16,254 | 14,811 | 0 | 25,123 | 30,826 | 24,980 |
 | 1919 | 107 | 107 | 0 | 0 | 0 | 0 | 7 | 5 |

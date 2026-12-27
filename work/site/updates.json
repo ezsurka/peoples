@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-27T19:46:37Z",
+    "title": "Hungary’s 1900 census",
+    "note": "Explore 3,907 additional places by mother tongue, including Szeged, Debrecen, Pécs and Győr. The figures come from the 1900 census, mapped on 1910 settlement outlines. Open a place to check its printed page.",
+    "map": "hungary-1900-areas"
+  },
+  {
     "at": "2026-12-27T19:09:00Z",
     "title": "Official local boundaries across Europe",
     "note": "Blended areas now prefer official local boundaries when census outlines are missing. Use Map layers to switch to Historical reference. Romania and Poland have complete local coverage for both 2021 census questions, and the map now has area fills in 47 census years.",
