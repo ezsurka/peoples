@@ -119,6 +119,7 @@ function showMotion(t){
   if(Math.abs(z-frame.z)/z*Math.max(W,H)>.2)motionFrame=requestAnimationFrame(showMotion)
 }
 function beginMotion(direct=false){
+  stopTimeMotion();
   if(!motion){
     const start=viewNow();
     motion={start,frame:{...start},last:performance.now(),v:panLayer};

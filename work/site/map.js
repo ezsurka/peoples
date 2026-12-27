@@ -103,7 +103,13 @@ function buildPaths(){
       const index=r[7],unit=db.swiss[index];
       if(!unit)continue;
       if(!dated.has(index))dated.set(index,unit[3].map(rings=>polygon(rings,p[6])));
-      attachBoundary(p[6],r[0],'Swiss FSO',dated.get(index))
+      attachBoundary(p[6],r[0],'Swiss FSO',dated.get(index));
+      const outline=outlines.get(p[6]).get(r[0]),id='F'+index;
+      outline.shape=id;
+      if(!swissGeometries.has(id))swissGeometries.set(id,{places:new Set()});
+      const g=swissGeometries.get(id);
+      g.places.add(p);
+      if(!g.outline||r[0]>g.outline.year){g.outline=outline;g.seat=p}
     }
   }
   for(const unit of Object.values(db.swiss))unit.length=3;
@@ -320,7 +326,7 @@ function fillAreas(c){
 }
 function areaKey(){
   const shown=source=>mode==='c'&&(mapStyle==='area'?
-    areaHits.some(({a})=>a.outline.source===source):
+    areaHits.some(({a})=>a.outline.source===source||z>=410&&$('local').checked&&comparisonOutline(comparisonID(a))?.source===source)||comparison?.outline.source===source:
     selected&&$('local').checked&&z>140&&selectedBoundary()?.source===source);
   const credit=[shown('GISCO')?'© EuroGeographics for the administrative boundaries':'',
     shown('VZD')?'Latvia · VZD via geoBoundaries, CC BY 4.0':''].filter(Boolean).join(' · ');
@@ -354,7 +360,8 @@ function markBoundaries(c){
     c.lineCap='round';c.setLineDash([.34/z,2.95/z]);
     for(const {a,f} of paths)if(borrowed(a))c.stroke(f.p)
   }
-  c.restore()
+  c.restore();
+  markComparisons(c)
 }
 function ground(c=bg,px=0,py=0){
   const w=z*dpr;
@@ -407,7 +414,7 @@ function ground(c=bg,px=0,py=0){
   }
   makeBorders(borderCanvas,c,intersects,z,borderMode,borderYear,1,coast.ink);
   if(mode==='c'&&selected&&mapStyle==='area'){
-    for(const {a,f} of areaHits)if(a.p===mapSelection()){
+    for(const f of (comparison?.outline||selectedTile?.outline)?.paths||[])if(intersects(f)){
       stroke(f.p,'#fffdf4',4.4);stroke(f.p,'#123e3d',2.1)
     }
   }else if(mode==='c'&&selected&&$('local').checked){
@@ -420,12 +427,20 @@ function ground(c=bg,px=0,py=0){
 }
 // Keep area proportional even for the smallest village and the largest district.
 // Selection and hit tolerance are independent of the radius of the data disk.
-function drawDisk(c,record,x,y,r,highlight='',plate=false){
-  const dist=record[4],total=sharesOnly(record[2])?pairs(dist).reduce((a,d)=>a+d[1],0):record[3],isX=multiple(record[1],record[2]);
-  const single=highlight||(isX||dist.length===2?color(dist[0]):null);
+const sectorOrders=new WeakMap();
+function diskParts(a){
+  if(a.sectors)return a.sectors;
+  const r=a.r;
+  if(r[4].length===2||a.p[5].length<2)return r[4];
+  if(!sectorOrders.has(r))sectorOrders.set(r,stackParts(placeOrder(a.p),pairs(r[4])).flat());
+  return sectorOrders.get(r)
+}
+function drawDisk(c,record,x,y,r,highlight='',plate=false,dist=record[4]){
+  const single=highlight||(dist.length===2?color(dist[0]):null);
   if(single){
     c.fillStyle=single;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()
   }else{
+    const total=responseTotal(dist);
     let start=-Math.PI/2;
     for(let i=0;i<dist.length;i+=2){
       const end=start+Math.PI*2*dist[i+1]/total;
@@ -451,7 +466,7 @@ function drawMarker(c,a){
   if(mapStyle==='area'||a.area)return;
   const {x,y,radius:r}=a;
   if(key)c.globalAlpha=groupOpacity(a);
-  drawDisk(c,a.r,x,y,r,key?color(key):'');
+  drawDisk(c,a.r,x,y,r,key?color(key):'',false,key?a.r[4]:diskParts(a));
   if(isDistrict(a.r)&&r>1.3){
     c.setLineDash([2.5,2.5]);c.beginPath();c.arc(x,y,r+1.6,0,Math.PI*2);c.lineWidth=.9;c.strokeStyle='#425655';c.stroke();c.setLineDash([])
   }
@@ -568,6 +583,7 @@ function viewport(mx=0,my=0){
 function scene(c,px,py,mx,my,origin){
   mapArea=viewport(mx,my);
   ground(c,px,py);
+  if(timeTween?.pies&&c===bg&&c.canvas===$('ground'))timeTween.base=timeCopy(c.canvas);
   const marks=mode==='c'?markerLayout(mx,my,origin):[];
   c.setTransform(dpr,0,0,dpr,px,py);
   if(mapStyle==='pie')for(let i=marks.length-1;i>=0;i--)drawMarker(c,marks[i]);
@@ -653,13 +669,14 @@ function finishSlide(){
   requestMap();refreshLegend()
 }
 function paint(){
+  const tween=bg.canvas===$('ground')?startTimeMotion():null;
   mapArea=viewport();
   if(dirty){
     endMotion();clearTimeout(contextTimer);
     bg.canvas.style.visibility='';contextCanvas.style.display='none';
     sliding=false;panLayer=null;clearTimeout(panTimer);clearTimeout(detailTimer);
     panCanvas.style.display='none';
-    if(mode==='c'&&bg.canvas===$('ground')){
+    if(!tween&&mode==='c'&&bg.canvas===$('ground')){
       if(!settling&&bufferScale()===dpr)preparePan();
       else warmPan()
     }
@@ -671,7 +688,7 @@ function paint(){
   }else hit=scene(bg,0,0,0,0,null);
   if(bg.canvas===$('ground')){
     if(viewSignature()!==coverageKey)timeUI();
-    scheduleContext()
+    if(!tween)scheduleContext()
   }
   areaKey();
   const c=fg;c.canvas.style.transform='';c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
@@ -685,6 +702,7 @@ function paint(){
     if(!h){c.fillStyle='#fffdf4';c.fill();c.fillStyle='#173e42';c.beginPath();c.arc(x,y,2,0,7);c.fill()}
   }
   drawNames();
+  if(tween)presentTimeMotion(tween);
   const km=111.31949*Math.cos(latAt(cy)*Math.PI/180)/z;
   let s=[.1,.2,.5,1,2,5,10,20,25,50,100,200,300,500,1000,2000].filter(v=>v/km<Math.min(W*.25,106)).at(-1)||.1;
   $('scale').textContent=s>=1?s+' km':s*1000+' m';$('scale').style.width=s/km+'px';
@@ -714,8 +732,9 @@ function tooltip(x,y){
   let lon=cx+(x-W/2)/z,lat=latAt(cy+(y-H/2)/z),lst=mode==='e'?gridInfo(lon,lat):[];
   if(!item&&!lst.length){h.hidden=true;$('symbols').style.cursor='grab';return}
   const [title,subtitle,data,total,kind]=item?[areaName(item),areaSubtitle(item)+' · '+fmt(item.r[3])+' people',pairs(item.r[4]),item.r[3],item.r[1]]:[coords(lon,lat),'HEG · Regional estimate',lst,1000,'E'];
+  const combined=item&&mapStyle==='area'&&comparisonID(item)&&comparisonID(item)!==geometryID(item);
   let arr=key&&data.some(([k])=>k===key)?[data.find(([k])=>k===key),...data.filter(([k])=>k!==key)]:data;
-  h.innerHTML=`<strong>${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!multiple(kind,item.r[2])?bar(data,item?.r[2]):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k)}${esc(label(k,kind))} <b style="padding-left:12px">${groupPct(v,total,item?.r[2])}</b></div>`).join('')}`;
+  h.innerHTML=`<strong>${esc(title)}</strong>${combined?'<small class="areaHint">This tile · Select for area totals</small>':''}<small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!multiple(kind,item.r[2])?bar(data,item?.r[2]):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k)}${esc(label(k,kind))} <b style="padding-left:12px">${groupPct(v,total,item?.r[2])}</b></div>`).join('')}`;
   h.hidden=false;h.style.left=clamp(x+18+h.offsetWidth<W?x+18:x-18-h.offsetWidth,4,W-4-h.offsetWidth)+'px';
   h.style.top=clamp(y-25,5,H-h.offsetHeight-6)+'px';$('symbols').style.cursor='pointer'
 }

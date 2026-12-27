@@ -74,7 +74,7 @@ with sync_playwright() as pw:
    click('#dismiss');click('#pies')
    featured('tyrol-2024')
    assert ev("selected[6]==='IT3181913' && $('detail').innerText.includes('74.71%') && $('detail').innerText.includes('106,357')")
-   assert ev("Array.from($('plot').children).slice(-3).every(b=>b.childElementCount===1&&b.firstChild.dataset.group==='na')")
+   assert ev("Array.from($('plot').children).slice(-3).every(b=>Array.from(b.children).map(n=>n.dataset.group).join(',')==='lad,it,de')")
    click('#percent')
    assert ev("Array.from($('plot').children).slice(-3).every(b=>Array.from(b.children).map(n=>n.dataset.group).join(',')==='lad,it,de')")
    assert abs(ev("parseFloat($('plot').lastElementChild.querySelector('[data-group=it]').style.height)")-74.71)<.001

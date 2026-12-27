@@ -149,7 +149,9 @@ with sync_playwright() as pw:
     page.mouse.move(box['x']+x,box['y']+y)
     assert name in page.inner_text('#hint')
     page.mouse.click(box['x']+x,box['y']+y);sync()
-    assert ev('selected[6]')==ident and total in page.inner_text('#detail')
+    assert ev('selected[6]')==ident and ev("fmt(visibleTile.r[3])")==total
+    assert ev('fmt(selectedTile.r[3])') in page.inner_text('#detail')
+    assert ev("visibleTile.r[3]===selectedTile.r[3]||selectedTile.origins?.get(visibleTile.p)===geometryID(visibleTile)")
     click('pies');scale()
     assert ev('hit[0].p===selected&&areaHits.length===0')
     page.select_option('#jump','empire-1910');sync()

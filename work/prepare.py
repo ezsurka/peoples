@@ -41,6 +41,6 @@ if __name__=='__main__':
     for table in ('MO_1880_etnika_vallas_NEM ÖSSZEVONT','MO_1910_TER_LAK_ETN_telepulesek','MAI_NEV_ES_ORSZAG','MO_NEP_1900'):
         with open(table+'.csv','wb') as out:run('mdb-export','hu.accdb',table,stdout=out)
     with open('hr.csv','wb') as out:run('mdb-export','gi13','HOR_ETN_VALL_1910_POL_POLITIKAI_KOZSEGEK',stdout=out)
-    for script in ['census','add_tk','regions','budapest','expand','augment','swiss','modern','geo','link_places','local_areas','boundary_detail','south_tyrol','spatial','romania_2021','official_areas','hungary_1900','heg','terrain','audit']:
+    for script in ['census','add_tk','regions','budapest','expand','augment','swiss','modern','geo','link_places','local_areas','boundary_detail','south_tyrol','spatial','romania_2021','official_areas','hungary_1900','compare_areas','heg','terrain','audit']:
         run(sys.executable,script+'.py')
     run(sys.executable,'build.py','../index.html')

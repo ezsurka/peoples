@@ -330,4 +330,19 @@ print('Varga places',len({p[6] for p in ps for r in p[5] if r[2].startswith('v')
 print('Varga 1992 N',sum(r[0]==1992 and r[1]=='N' and r[2].startswith('v') for p in ps for r in p[5]))
 for t in sorted(sites):
     print('|',t,'|',format(len(sites[t]),','),'|',' | '.join(format(dates[t,m],',') for m in 'NLUX'),'|')
+# Statistical groups form disjoint clusters. No cluster is assigned again.
+comparisons=read('comparisons')
+children=[k for values in comparisons.values() for k in values]
+assert not set(children).intersection(comparisons)
+assert len(children)==len(set(children))
+assert all(0<=v<=100 for members in comparisons.values() for v in members.values())
+for unit,names,totals in [
+    ('URO21_157969',{'Ohaba Lungă','Dubești','Ohaba Română','Ierșnic'},[2492,2714,2822,3167,2855]),
+    ('URO21_156767',{'Dumbrava','Răchita','Bucovăț'},[1995,2183,4223,4413,4005])
+]:
+    villages=[p for p in ps if p[6] in comparisons[unit]]
+    assert {p[0] for p in villages}==names
+    assert [sum(r[3] for p in villages for r in p[5] if r[0]==t and r[1]==('N' if t==1920 else 'L'))
+            for t in (1880,1890,1900,1910,1920)]==totals
+print('Comparison outlines',len(comparisons),'unique subordinate geometries',len(children))
 print('All checks passed')

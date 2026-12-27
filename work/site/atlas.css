@@ -602,3 +602,7 @@ nav{gap:clamp(14px,1.42vw,24px)}
 }
 #ground,#labelInk{pointer-events:none;transform-origin:0 0}
 #symbols{position:absolute;inset:0}
+
+.outlineText.compare,.areaHint{color:var(--teal);font-weight:600}
+.outlineText.compare:before{content:'';flex:none;width:17px;border-top:2px solid #123e3d;margin-right:6px}
+#plot [data-partial] b{background-image:repeating-linear-gradient(130deg,#ffffff70 0 2px,transparent 2px 6px)!important}

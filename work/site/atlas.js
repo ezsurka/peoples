@@ -35,6 +35,13 @@ const multiple=(m,s)=>m==='X'||db.ext[s]?.[4]==='manylang';
 const declaration=s=>db.ext[s]?.[4]==='shares';
 const sharesOnly=s=>declaration(s)||db.ext[s]?.[4]==='rounded';
 const shareBase=(s,total)=>sharesOnly(s)?10000:total;
+// The area of a symbol and the height of a count bar use residents.
+// Their colored parts divide the published responses or reported shares.
+function responseTotal(values){
+  let n=0;
+  for(let i=1;i<values.length;i+=2)n+=values[i];
+  return n
+}
 const groupPct=(v,n,s)=>sharesOnly(s)?(v/100).toFixed(declaration(s)?2:1)+'%':pct(v,n);
 const rankingWeight=(v,r)=>sharesOnly(r[2])?v/10000*r[3]:v;
 const question=r=>r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]];
@@ -93,6 +100,9 @@ const anchor=(url,n)=>`<a href="${esc(url)}" target="_blank" rel="noopener noref
 const merc=lat=>-180/Math.PI*Math.asinh(Math.tan(clamp(lat,-85,85)*Math.PI/180));
 const latAt=y=>-180/Math.PI*Math.atan(Math.sinh(y*Math.PI/180));
 const featured={
+ 'ohaba-lunga-1910':['Ohaba Lungă · 1910','timis',1910,'c','M4601016'],
+ 'dumbrava-1920':['Dumbrava · 1920','timis',1920,'c','M4604020'],
+ 'mako-2001':['Makó · 2001','mako',2001,'c','M4505000'],
  'transylvania-1910':['Transylvania · 1910','trans',1910,'c','M5700001'],
  'transylvania-1920':['Transylvania · 1920','trans',1920,'c','M5700001'],
  'gurani-2011':['Gurani · 2011','gurani',2011,'c','M3717018'],
@@ -129,11 +139,12 @@ const featured={
 function jump(k){
  if(!Object.hasOwn(featured,k)){go(k);return}
  let [n,area,y,m,i]=featured[k];
- closePops();hideSearch();stop();offsetYear=0;grouped=true;austrianView='local';mode=m;key='';basis='auto';selected=byID.get(i);
+ closePops();hideSearch();stop();comparison=null;offsetYear=0;grouped=true;austrianView='local';mode=m;key='';basis='auto';selected=byID.get(i);
  pin=[selected[3],selected[4],selected[0]];priorView=null;
  $('inspector').scrollTop=0;go(area);changeYear(y)
 }
 const regions={
+ timis:['Ohaba Lungă & Dumbrava',21.84,45.72,22.26,46.01],mako:['Makó',20.17,46.04,20.78,46.4],
  gurani:['Gurani',22.503,46.562,22.72,46.697],
  burgenland:['Burgenland',15.96,46.79,17.13,48.15],carinthia:['Carinthia',12.61,46.33,15.10,47.13],vienna:['Vienna',16.15,48.11,16.58,48.34],
  estonia:['Estonia',21.74,57.5,28.28,59.86],latvia:['Latvia',20.85,55.64,28.34,58.15],lithuania:['Lithuania',20.9,53.79,26.86,56.48],belarus:['Belarus',23.12,51.25,32.85,56.25],
@@ -239,7 +250,7 @@ function loadData(raw){
   detailDistricts=new Set(db.detailDistricts);selected=byID.get('M5700001');
   pin=[selected[3],selected[4],selected[0]];
   $('jump').innerHTML='<optgroup label="Featured maps">'+Object.entries(featured).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><optgroup label="Regions · keep year">'+Object.entries(regions).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><option value="free" disabled>Custom view</option>';
-  buildPaths();indexLocations();indexCoverage();prepareGrid();
+  buildPaths();indexLocations();indexComparisons();indexCoverage();prepareGrid();
 }
 function updateRecords(){
   all=[];ranked={};let types=new Set();
@@ -293,7 +304,7 @@ function updateStyle(){
   for(const button of $('display').children)button.setAttribute('aria-pressed',button.dataset.view===mapStyle);
   $('areaExplain').hidden=mode!=='c';
   $('areaExplain').textContent=(officialFirst?
-    'Use official local units before borrowing a historical outline. Local returns in the same unit are combined. ':
+    'Use official local units before borrowing a historical outline. Local returns are combined. The dark outline shows the area compared across years. ':
     'Use historical reference maps, matching by linked ID, name within 10 km and then location. ')+
     'Purple dots mark borrowed outlines. Pie charts show individual records.';
   $('sizeRow').hidden=mode!=='c'||mapStyle==='area';
@@ -454,7 +465,7 @@ function legend(){
     (key?'Darker colors show a larger share. ':mapStyle==='area'?'Colors combine counts assigned to each area. Dots mark reused or approximate outlines. Blank areas have no mapped total. ':'Slices show the share of each group. ')+
     (!$('sizeRow').hidden?'Circle area is proportional to population. ':'')+
     (all.some(a=>declaration(a.r[2]))?'South Tyrol shows shares of valid language group declarations. ':'')+
-    (all.some(a=>multiple(a.r[1],a.r[2]))?(mapStyle==='area'?'Multiple responses blend by answer count.':'For multiple responses, circles show the leading answer.'):''));
+    (all.some(a=>multiple(a.r[1],a.r[2]))?(mapStyle==='area'?'Multiple responses blend by answer count.':'Multiple responses divide circles by answer count.'):''));
   populationKey();
   $('clearKey').disabled=!key
 }

@@ -129,18 +129,16 @@ function planDisplay(){
   areaPaintOrder=mapStyle==='area'?mapped.slice().sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6])):[];
   syncTile()
 }
-function syncTile(){
-  selectedTile=mapStyle==='area'&&selected?(tileByPlace.get(selected)||tileByID.get(selected[6])):null
-}
-const mapSelection=()=>selectedTile?.p||selected;
+const mapSelection=()=>visibleTile?.p||selected;
 function areaProfile(tile){
+  if(comparison&&tile===selectedTile)return comparison.profile;
   if(!tile)return selected;
   if(tile.profile)return tile.profile;
   const p=tile.p,id=p[6],parents=familyOf.get(id);
   if(!parents)return p;
   const candidates=new Set([p]);
   for(const k of parents)for(const q of families.get(k))candidates.add(q);
-  if(candidates.size===1&&!tile.parts)return p;
+
   const series=new Map();
   for(const q of candidates)for(const r of q[5]){
     if(austrianView==='district'?localReturn(r):actualDistrict(q,r))continue;
@@ -150,7 +148,7 @@ function areaProfile(tile){
   }
   const rows=[];
   for(const group of series.values()){
-    const item=areaPlan(group).find(a=>a.p===p||p[6]===a.outline?.unit);
+    const item=areaPlan(group).find(a=>geometryID(a)===geometryID(tile));
     if(item)rows.push(item)
   }
   // Use the identical object for the current column, including windows in
@@ -164,6 +162,7 @@ function areaProfile(tile){
   return result
 }
 function assignmentNote(p,tile){
+  if(tile.origins)return comparisonNote(p,tile);
   const k=p[6],name=db.spatial.named[k];
   if(tile.outline.unit){
     const why=Object.values(db.official.links[k]||{}).find(link=>link[0]===tile.outline.unit)?.[1];
@@ -177,7 +176,7 @@ function assignmentNote(p,tile){
 }
 function areaNotes(tile){
   const {r,parts,large}=tile;
-  const text=large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
+  const text=tile.origins?'Each smaller tile goes to the larger outline it overlaps most. Percentages show how much of each tile lies inside this outline.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
   const weighting=sharesOnly(r[2])&&parts.length>1?' Published shares are weighted by population.':'';
   return `<details id="members"><summary>`+esc(areaSubtitle(tile))+` · View sources</summary>
     <p class="small">`+text+weighting+` This is a geographic estimate. The census may cover a different area.</p>
