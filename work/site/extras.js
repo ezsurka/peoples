@@ -138,6 +138,7 @@ function sources(section='data'){
   <p>Pie charts divide each circle into group shares. Select a group to focus on its share. Select it again to restore the full composition.</p>
   <p><b>Tiles</b> keep original census units when supplied. For settlements, the atlas tries the regional grids from most to fewest polygons. It uses the finest grid that matches at least 75% of the places recorded that year. Each place counts once, including places in a shared polygon. If every grid falls short, the coarsest available grid is used. Unmatched places remain visible in Pie charts. The two views share the same outlines, independent of zoom and question filters.</p>
   <p>Linked identifiers and nearby names take priority over coordinates. The atlas checks full names within 10 km, first exactly and then without accents. Remaining points join the polygon containing them. Each entry contributes once. The chart follows the selected tile’s geometry. A larger municipality with the same name has a separate series.</p>
+  <p><b>Regional history</b> uses totals from 14 published series on 13 territories. Choose Present territories or Historical territories for two layouts with shared edges. A region keeps its outline through time. Historical Transylvania uses the 15 eastern counties as an approximation. The historical layout also includes Greater Budapest. Regions without a census return for the chosen date and question stay blank. Estimates, early enumerations and returns with an unclear basis remain in Regional tables.</p>
   <p><b>Historic Tiles</b> keep each area’s identity across census years. The outline joins the cells from Tiles for that census. Shared internal edges disappear. Local cells normally go to the historic area with the largest land overlap. Even cells with no return contribute land. Only recorded entries contribute population. A census needs reporting tiles covering at least ${minimumLandShare*100}% of the full historic comparison area. Only the part inside that area counts, and overlaps count once. For example, Borča and Ovča cover about 5.2% of Belgrade in 1880. Their returns appear in Pie charts and Tiles. The historic total stays blank. For example, Borod in 1941 uses five villages from the 1910 GISta map. In Salonta the 1880 outline crosses the modern border. The same source tile is cut by the frontier for 1920. A window uses the focused census where available. Otherwise the most widely reported date supplies the regional outline. Turn off <b>Use finer historic outlines</b> in Map layers to keep all outlines fixed. Both settings use the same population counts. For example, the ${anchor(kia+'erd2002/cjetn02.pdf#page=157','Cluj tables')} first give Valea Ierii a separate total in 1930. Diagonal stripes show the local returns behind an otherwise empty outline. Each underlying tile must have a separate return from the same census and question in the same territory. They already count toward another area. Select a striped outline to see those entries and where they were counted. The history chart and area totals exclude these extra displays. Empty outlines have no comparable return for the chosen date and measure. Select one to check other years.</p>
   <p>Village codes and verified administrative links take priority over a borrowed polygon. Otherwise the historical unit normally goes to the area with the largest land overlap. This is a geographic approximation. Whole counties cannot be broken down into municipalities without local data. Use Tiles to see their original totals.</p>
   <p>In Romania the reference uses the 2021 GISCO municipalities. At Șinteu, ${anchor(kia+'erd2002/bhetn02.pdf#page=143','Varga’s Bihor tables, pp. 143–144')} give 1,868 people across four settlements in 1977. Before 1930 the separate returns cover three villages. At Oradea, ${anchor(kia+'erd2002/bhetn02.pdf#page=2','the same tables, pp. 1–3')} document the incorporation of Episcopia Bihorului and Seleuș by 1956.</p>
@@ -182,13 +183,22 @@ function sources(section='data'){
  $('modalContent').querySelectorAll('[data-goto]').forEach(e=>e.onclick=()=>{$('dialog').close();mode='c';basis='auto';key='';selected=null;selectDate(+e.dataset.goto);fit()})
 }
 function archive(index=0){
- const [name,file,desc,series]=db.regions[index],categories=stackOrder(series.map(r=>[r[2],pairs(r[3])])),url=file.startsWith('https://')?file:original+'ethnicMAP/tables/'+file;
+ const [name,file,desc,series]=db.regions[index],url=regionURL(file);
+ const categories=stackOrder(series.map(r=>[r[2],pairs(r[3])]));
+ const measures=regionPoints[index===13?12:index][5].filter(r=>r[2]==='RG'+index);
+ const onMap=([y,kind])=>measures.some(r=>r[0]===y&&r[6]===kind);
  let body=`<label class="eyebrow" for="series">Territory in the source</label><select id="series">${db.regions.map(([n,,,v],i)=>`<option value="${i}" ${i===index?'selected':''}>${esc(n)} · ${v[0][0]}–${v.at(-1)[0]}</option>`).join('')}</select>
- <p>${esc(desc)}</p><p>These are regional totals. Early estimates and later returns use different criteria. Select a row for its breakdown.</p>
+ <p>${esc(desc)}</p><button id="showRegion" class="link">${icon('regions')} View census years on map ${icon('right')}</button>
+ <p>The map omits early estimates and enumerations. Select a table row for its breakdown.</p>
  <div class="links">${categories.map(k=>`<span class="key">${dot(k)}${esc(k==='rt'?'Ruthenian / Ukrainian':label(k,series[0][1]==='Mother tongue'?'L':''))}</span>`).join('')}</div>
- <div class="rTable">${series.map(([y,type,n,v],i)=>`<button data-ri="${i}" class="rrow"><b>${y}</b>${bar(stackParts(categories,pairs(v)))}<span>${fmt(n)}</span><small>${esc(type)}</small></button>`).join('')}</div>
+ <div class="rTable">${series.map(([y,type,n,v],i)=>`<button data-ri="${i}" class="rrow"><b>${y}</b>${bar(stackParts(categories,pairs(v)))}<span>${fmt(n)}</span><small>${esc(type)}${onMap(series[i])?``:` · table only`}</small></button>`).join('')}</div>
  <p id="rnote"></p><p>${anchor(url,'Original table and notes')} · ${file.startsWith('https://www.ksh.hu/')?'Hungarian Central Statistical Office, 2011 census, volume 9.':file.startsWith('https://')?'Károly Kocsis, Földrajzi Értesítő (1994), Table 3.':'Kocsis and collaborators, Geographical Research Institute. Any remaining population is shown in gray.'}</p>`;
- modal('Regional history',body,790);
+ modal('Regional tables',body,790);
+ $('showRegion').onclick=()=>{
+   const p=regionPoints[index===13?12:index];
+   $('dialog').close();
+   openRegions(p.layout,p.region,nearest(year,measures.map(r=>r[0])),index===13?'eth':index===12?'lang':'auto')
+ };
  $('series').onchange=e=>archive(+e.target.value);
  for(let btn of $('modalContent').querySelectorAll('[data-ri]')){
    btn.onclick=()=>{
@@ -218,14 +228,14 @@ function exportCSV(history,components=false){
    // A striped outline is only a way to find the local records. The
    // exported boundary and both identifiers belong to the counting unit.
    const reporting=area?.linked?reportingTile(area,p):area;
-   const g=mapStyle==='pie'?displayBoundary(p,r):reporting?.outline||displayBoundary(p,r);
+   const g=regionalView()?p.outline:mapStyle==='pie'?displayBoundary(p,r):reporting?.outline||displayBoundary(p,r);
    const [x,y]=p.swiss?db.swiss[r[7]]:[p[3],p[4]],name=p.swiss&&!historicTiles?r[6].split(' · ')[0]:p[0];
-   const notes=area?.linked?'Linked local return shown at '+area.comparisonID+'. Counted in '+reporting.comparisonID+'.':area?.wider?'Village membership in the larger 1956 return.':area?.origins?(parent?assignmentNote(p,parent):comparisonMethod(area)) : parts?'Grouped by linked boundary, nearby name or coordinates. Coverage may be partial.'+(sharesOnly(r[2])?' Population-weighted shares.':''):[r[6],parent&&assignmentNote(p,parent),cautions(p,r),db.ext[r[2]]?.[5],db.ext[r[2]]?.[6]].filter(Boolean).join(' · ');
+   const notes=regionalView()?p.outline.note:area?.linked?'Linked local return shown at '+area.comparisonID+'. Counted in '+reporting.comparisonID+'.':area?.wider?'Village membership in the larger 1956 return.':area?.origins?(parent?assignmentNote(p,parent):comparisonMethod(area)) : parts?'Grouped by linked boundary, nearby name or coordinates. Coverage may be partial.'+(sharesOnly(r[2])?' Population-weighted shares.':''):[r[6],parent&&assignmentNote(p,parent),cautions(p,r),db.ext[r[2]]?.[5],db.ext[r[2]]?.[6]].filter(Boolean).join(' · ');
    const ids=parts?parts.map(a=>a.p[6]).join(' '):p[6];
    const origins=area?.origins?(parent?[area.origins.get(p)]:[...new Set(area.origins.values())]):[];
-   const owner=reporting?.comparisonID||(history&&historicTiles&&comparison?comparison.id:'');
+   const owner=regionalView()?p[6]:reporting?.comparisonID||(history&&historicTiles&&comparison?comparison.id:'');
    const percentages=origins.map(k=>db.comparisons[owner]?.[k]??'');
-   for(const [k,v] of pairs(r[4]))rows.push([name,name===p[0]?p[1]:p[0],p[6],x,y,r[0],area&&!parent?(historicTiles?'Historic area':'Tile'):noteBySrc(r[2]),question(r),r[3],label(k,r[1]),sharesOnly(r[2])?'':v,(100*v/shareBase(r)).toFixed(4),n,url,[notes,parts&&reportedTotals(r),area?.scopeNote].filter(Boolean).join(' '),g?.year,g?.source==='Galicia'?'Ostafin et al. · Galicia cadastre':g?.source,g?(g.year===r[0]?'no':'yes'):'',g?g.unit||g.shape||g.paths[0].match:'',parts?.length||1,ids,owner,origins.join(' '),percentages.join(' '),area?.partial||area?.fragment?'yes':'',g?.trimmed?(g.localCells?reporting?.edition??r[0]:g.fixedID?2021:r[0]):'',g?.components?.join(' ')||'',g?.fixedID||'',reporting?.edition??'',(g?.localCells||g?.fineTiles)?.join(' ')||'',g?.base?.year??'',g?.base?.source??'',reporting?.landShare==null?'':(100*reporting.landShare).toFixed(4)])
+   for(const [k,v] of pairs(r[4]))rows.push([name,name===p[0]?p[1]:p[0],p[6],x,y,r[0],regionalView()?'Region':area&&!parent?(historicTiles?'Historic area':'Tile'):noteBySrc(r[2]),question(r),r[3],label(k,r[1]),sharesOnly(r[2])?'':v,(100*v/shareBase(r)).toFixed(4),n,url,[notes,parts&&reportedTotals(r),area?.scopeNote].filter(Boolean).join(' '),g?.year,g?.source==='Galicia'?'Ostafin et al. · Galicia cadastre':g?.source,g?(g.year===r[0]?'no':'yes'):'',g?g.unit||g.shape||g.paths[0].match:'',parts?.length||1,ids,owner,origins.join(' '),percentages.join(' '),area?.partial||area?.fragment?'yes':'',g?.trimmed?(g.localCells?reporting?.edition??r[0]:g.fixedID?2021:r[0]):'',g?.components?.join(' ')||'',g?.fixedID||'',reporting?.edition??'',(g?.localCells||g?.fineTiles)?.join(' ')||'',g?.base?.year??'',g?.base?.source??'',reporting?.landShare==null?'':(100*reporting.landShare).toFixed(4)])
  }
  if(components){
    for(const a of selectedTile.parts)add(a.p,a.r,null,selectedTile)
@@ -254,7 +264,7 @@ function exportImage(){
  c.scale(factor,factor);c.translate(0,H);
  c.fillStyle='#fffcf4';c.fillRect(0,0,W,foot+1);c.fillStyle='#173e42';
  const title='Peoples of Europe   /   '+(regions[activeArea]?.[0]?regions[activeArea][0]+'   /   ':'')+periodTitle();
- const style=key?'Share of '+label(key,topYear):historicTiles?'Historic Tiles':mapStyle==='area'?'Tiles':'Pie charts';
+ const style=key?'Share of '+label(key,topYear):regionalView()?'Regional history · '+regionalLabel():historicTiles?'Historic Tiles':mapStyle==='area'?'Tiles':'Pie charts';
  const sub=mode==='c'?style+(grouped?'   ·   '+shownYears().join(', '):''):'Regional estimates';
  c.font='600 20px "Source Serif"';c.fillText(title+(short?'':'   /   '+sub),16,27,W-32);
  c.font='550 14px "Source Sans"';
@@ -288,7 +298,7 @@ function exportImage(){
      c.fillStyle='#264448';c.fillText(fmt(n),x+2*r+7,86);x+=2*r+23+c.measureText(fmt(n)).width
    }
  }
- const census=db.chapter==='districts'?'Population Statistics · Atlas Fontium · Institute of History PAS and Warsaw University of Technology (CC BY 4.0, simplified and grouped)':db.chapter==='trentino'?'ISTAT / ISPAT · Eurostat GISCO © EuroGeographics for the administrative boundaries':'GISta · Á. E. Varga · TK · Population Statistics · E. Kalmár · K. Kocsis · europeanpeoplesatlas.org · GUS · Datatowel · ASTAT · ISTAT · Statistics Austria · Swiss FSO · ČÚZK · Ostafin et al.';
+ const census=regionalView()?'Regional census tables · Kocsis et al. · KSH · GISta · Eurostat GISCO':db.chapter==='districts'?'Population Statistics · Atlas Fontium · Institute of History PAS and Warsaw University of Technology (CC BY 4.0, simplified and grouped)':db.chapter==='trentino'?'ISTAT / ISPAT · Eurostat GISCO © EuroGeographics for the administrative boundaries':'GISta · Á. E. Varga · TK · Population Statistics · E. Kalmár · K. Kocsis · europeanpeoplesatlas.org · GUS · Datatowel · ASTAT · ISTAT · Statistics Austria · Swiss FSO · ČÚZK · Ostafin et al.';
  const borders=borderMode==='both'?(borderYear<1886?'HistoGIS · ÖAW (CC BY 4.0) · ':'CShapes 2.0 · '):'';
  c.font=(short?'12':'14')+'px "Source Sans"';
  c.fillText(mode==='c'?census:'HEG · Müller-Crepon, Schvitz & Cederman · Regional map evidence',16,112,W-32);
@@ -299,7 +309,7 @@ function exportImage(){
 }
 function exportsMenu(){
  const action=(id,k,title,text)=>`<button class="choose" id="${id}">${icon(k)}<span>${title}<small>${esc(text)}</small></span></button>`;
- let data=mode==='c'?((selected&&areaProfile(selectedTile)[5].length?action('saveHistory','history',(selectedTile?'Area':'Place')+' history · CSV',areaProfile(selectedTile)[0]+' · all years and measures'):'')+
+ let data=mode==='c'?((selected&&areaProfile(selectedTile)[5].length?action('saveHistory','history',(regionalView()?'Region':selectedTile?'Area':'Place')+' history · CSV',areaProfile(selectedTile)[0]+' · all years and measures'):'')+
      (selectedTile?.parts?action('saveEntries','table','Contributing entries · CSV',areaSubtitle(selectedTile)+' · '+selectedTile.r[0]+' · original counts and sources'):'')+
      action('saveView','table','Current area · CSV',periodTitle()+(mapStyle==='area'?' · visible areas with totals and contributing IDs':' · all mapped records in view, including small places'))):pin?action('saveGrid','table','Grid cell history · CSV','Model periods at '+coords(pin[0],pin[1])):'';
  modal('Export',action('saveMap','picture','Map image · PNG','High resolution with year, colors and credits')+(db.chapter?'':action('saveSheet','picture','Transylvania 1992 · PNG','Print map with ten city histories'))+data+'<p>For noncommercial use. Retain sources and attribution. See Sources for methods and licenses.</p>',480);

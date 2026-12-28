@@ -176,8 +176,8 @@ function displayBoundary(p,r){
 function planDisplay(){
   if(historicTiles)initFixed();
   tileByPlace.clear();tileByID.clear();rejectedAreas.clear();rejectedSeats.clear();
-  const plan=mode==='c'?areaPlan(tileRows()):[];
-  const edition=grouped&&officialFirst?latestTiles(plan):plan;
+  const plan=regionalView()?all:mode==='c'?areaPlan(tileRows()):[];
+  const edition=grouped&&officialFirst&&!regionalView()?latestTiles(plan):plan;
   const tiles=historicTiles?poolHistoric(edition,grouped?year:null,rejectedAreas):edition;
   tiles.sort((a,b)=>b.r[3]-a.r[3]);
   mapped=mapStyle==='pie'?all:tiles;

@@ -47,6 +47,8 @@ function openFeatured(hash){
   if(Object.hasOwn(featured,k)){
     const interval=featured[k][5];
     if(interval)windowSize=interval;
+    if(featured[k][1]==='regional'){jump(k);return}
+    leaveRegions('pie');
     requestedStyle=k===hash?'pie':hash.endsWith('-historic')?'historic':'area';jump(k)
   }
 }

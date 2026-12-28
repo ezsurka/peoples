@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-28T11:55:25Z",
+    "title": "Regional history on the map",
+    "note": "Select one of 13 regions to explore its census history from 1880 onward. Switch between present and historical territories to compare different boundaries. Each layout keeps its regions separate. Earlier estimates and enumerations remain in Regional tables.",
+    "map": "regions-1910"
+  },
+  {
     "at": "2026-12-28T11:35:48Z",
     "title": "Place-name languages in the top bar",
     "note": "Select a language beside Subscribe. Alternate names follow the latest nationality shares in all three views. In English, Cluj-Napoca shows Kolozsvár before Klausenburg, even in older censuses.",

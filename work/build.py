@@ -4,7 +4,7 @@ from pathlib import Path
 import updates, icons
 log=updates.load()
 src=Path('site');built=Path('built')
-code='\n'.join((src/f).read_text() for f in ('atlas.js','names.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','territory.js','areas.js','comparisons.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','updates.js','start.js'))
+code='\n'.join((src/f).read_text() for f in ('atlas.js','regions.js','names.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','territory.js','areas.js','comparisons.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','updates.js','start.js'))
 html=(src/'template.html').read_text().replace('/*FEED*/',updates.FEED)
 code=code.replace('/*RELEASES*/',updates.embedded(log))
 code=code.replace('/*BULGARIA_LICENSE*/',Path('bg-gazetteer-LICENSE.txt').read_text().strip().replace('\n\n','</p><p>'))
@@ -20,6 +20,11 @@ import study_pages
 if '--chapters' in sys.argv or '--web' in sys.argv:
  study_pages.publish(Path(sys.argv[2]) if len(sys.argv)>2 else Path('../public'),code,css,html,'--web' in sys.argv)
  if '--chapters' in sys.argv:sys.exit(0)
+# Keep the separate territory catalogue out of the survey download. This
+# also lets older offline editions of the atlas share their census assets.
+code=code.replace('/*REGIONAL_GROUPS*/null',Path('regional-groups.json').read_text().strip())
+region_blob=gzip.compress(Path('regional-boundaries.json').read_bytes(),compresslevel=7,mtime=0)
+code=code.replace('/*REGIONAL_BOUNDARIES*/null',json.dumps(base64.b64encode(region_blob).decode()))
 data={f.stem:json.loads(f.read_text()) for f in sorted(built.glob('*.json')) if f.stem not in ('land','roCodes','chapters')}
 import csv
 with open('boundary-fit.csv',encoding='utf-8-sig') as file:

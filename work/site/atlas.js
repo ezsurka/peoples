@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const art={
+ regions:'<path d="m3 5 7-2 6 3 5-1v13l-6 3-6-3-6 1zM10 3l2 7-3 8m3-8 9 3"/>',
  languages:'<path d="M3 5h12M9 3v2m3 0c-.5 5-4 9-9 12m2-9c1.7 3.2 4.2 5.3 7 6.7M12 21l4.8-12L22 21m-8.3-4h6.6"/>',
  mail:'<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.3 6 8.7 6.5L20.7 6"/>',
  log:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>',
@@ -51,7 +52,7 @@ function responseTotal(values){
 }
 const groupPct=(v,n,s)=>sharesOnly(s)?(v/100).toFixed(declaration(s)?2:1)+'%':pct(v,n);
 const rankingWeight=(v,r)=>sharesOnly(r[2])?v/10000*r[3]:v;
-const question=r=>r[2].startsWith('wGB')?'Ethnic group':r[2].startsWith('wIE')?'Ethnic or cultural background':r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wAL2023U'?'Language usually spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]];
+const question=r=>r[2].startsWith('RG')?r[6]:r[2].startsWith('wGB')?'Ethnic group':r[2].startsWith('wIE')?'Ethnic or cultural background':r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wAL2023U'?'Language usually spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]];
 function cautions(p,r){
   const [t,,s]=r,cn=s.replace(/^\+/,'').slice(0,2);
   if(s.startsWith('wGB'))return t===2001?'White British is the 2001 response. Travellers, Arab and Roma had no separate category in this table.':
@@ -259,6 +260,8 @@ const featured={
  'tyrol-2024':['South Tyrol · 2024','tyrol',2024,'c','IT3181913'],
  'baltic-2021':['Baltic states · 2021','baltic',2021,'c','EE588409'],
  'latvia-1935':['Latvia · 1935','latvia',1935,'c','LV456172'],
+ 'regions-1910':['Regional history · Present territories','regional',1910,'c',1],
+ 'regions-1910-historical':['Regional history · Historical territories','regional',1910,'c',0],
  'europe-1910':['Europe · 1910 estimates','europe',1910,'e','M5700001']
 };
 function jump(k){
@@ -268,6 +271,8 @@ function jump(k){
  }
  if(!Object.hasOwn(featured,k)){go(k);return}
  let [n,area,y,m,i]=featured[k];
+ if(area==='regional'){openRegions(regionPoints[i].layout,i,y);return}
+ leaveRegions('pie');
  closePops();hideSearch();stop();comparison=null;offsetYear=0;austrianView='local';greekView='auto';mode=m;key='';basis='auto';selected=byID.get(i);
  pin=[selected[3],selected[4],selected[0]];priorView=null;
  $('inspector').scrollTop=0;go(area);changeYear(y,false,true)
@@ -321,7 +326,7 @@ const periodTitle=()=>mode==='c'&&grouped?rangeLabel(year):String(year);
 // A chart or named map can focus one census inside a window. Elsewhere
 // in the window, retain the latest eligible return. Slider steps reset it.
 const dateRank=t=>grouped&&t===preferredYear?Infinity:t;
-const windowYears=y=>years.filter(k=>firstYear(k)===firstYear(y));
+const windowYears=y=>censusYears().filter(k=>firstYear(k)===firstYear(y));
 const shownYears=()=>grouped?windowYears(year):[year];
 const matchMeasure=r=>basis==='auto'||(basis==='lang'?r[1]==='L'||r[1]==='U':r[1]==='N'||r[1]==='X');
 const exact=(p,y)=>p[5].find(r=>r[0]===y&&matchMeasure(r));
@@ -480,22 +485,25 @@ function loadData(raw){
 }
 function updateRecords(){
   all=[];ranked={};let types=new Set();
+  const regional=regionalView();
   if(mode==='c'){
-    const dates=shownYears(),existing=new Set(dates.flatMap(y=>[...stat[y]])),lg=existing.has('L')||existing.has('U'),eth=existing.has('N')||existing.has('X');
+    const dates=shownYears(),pool=regional?currentRegions():censusPool(dates);
+    const existing=new Set(regional?pool.flatMap(p=>p[5].filter(r=>dates.includes(r[0])).map(r=>r[1])):
+      dates.flatMap(y=>[...stat[y]]));
+    const lg=existing.has('L')||existing.has('U'),eth=existing.has('N')||existing.has('X');
     if(basis==='lang'&&!lg||basis==='eth'&&!eth)basis='auto';
     $('basis').innerHTML='<option value="auto">All · ethnicity where available</option>'+(lg?'<option value="lang">Language</option>':'')+(eth?'<option value="eth">Ethnicity / nationality</option>':'');
     $('basis').value=basis;
     // Keep an active filter accessible on a date with only one measure.
     // Otherwise the local timeline could hide every date that lets it clear.
     $('basisRow').hidden=basis==='auto'&&!(lg&&eth);
-    $('austriaRow').hidden=!dates.includes(1910);$('austria').value=austrianView;
+    $('austriaRow').hidden=regional||!dates.includes(1910);$('austria').value=austrianView;
     if(requestedStyle==='historic'&&!officialFirst){
       officialFirst=true;$('reference').value='official'
     }
-    $('greekRow').hidden=requestedStyle==='historic'||!dates.some(t=>[1907,1920,1928].includes(t));
+    $('greekRow').hidden=regional||requestedStyle==='historic'||!dates.some(t=>[1907,1920,1928].includes(t));
     $('greek').value=greekView;
-    matchGreekSelection(dates);
-    const pool=censusPool(dates);
+    if(!regional)matchGreekSelection(dates);
     for(let p of pool){
       let r=choose(p,year);if(!r)continue;
       types.add(r[1]);
@@ -513,7 +521,7 @@ function updateRecords(){
     if(key&&!ranked[key]){key='';return updateRecords()}
     all.sort((a,b)=>b.r[3]-a.r[3]);
     links=Object.keys(ranked).sort((a,b)=>ranked[b]-ranked[a]);
-    if(year===1910)links=[...new Set(['hu','ro','de','sk','rt','hr','sr','pl','csm',...links])];
+    if(!regional&&year===1910)links=[...new Set(['hu','ro','de','sk','rt','hr','sr','pl','csm',...links])];
     topYear=types.has('N')||types.has('X')?'N':'L';
   }else{
     $('greekRow').hidden=true;$('austriaRow').hidden=true;$('basisRow').hidden=true;topYear='N';drawGrid();
@@ -539,10 +547,17 @@ function updateStyle(){
   planDisplay();
   $('display').hidden=mode!=='c';
   for(const button of $('display').children)button.setAttribute('aria-pressed',button.dataset.view===requestedStyle);
-  $('referenceRow').hidden=!!db.chapter||mode!=='c'||historicTiles;
+  const regional=regionalView();
+  $('referenceRow').hidden=!!db.chapter||mode!=='c'||historicTiles||regional;
+  $('regionRow').hidden=$('regionOptions').hidden=!regional;
+  $('regionLayout').value=regionLayout;
+  if(regional)$('regionCount').textContent=all.length+' of '+currentRegions().length+' mapped';
+  for(const button of $('regionOptions').querySelectorAll('[data-layout]'))
+    button.setAttribute('aria-pressed',button.dataset.layout===regionLayout);
+  if(!db.chapter)$('query').placeholder=regional?'Search regions':'Search places';
   $('finerRow').hidden=!historicTiles||!db.refinements;
   $('areaExplain').hidden=mode!=='c';
-  $('areaExplain').textContent=historicTiles?
+  $('areaExplain').textContent=regional?'Each region uses a published census total. Alternate territories have separate boundaries and histories. Blank outlines have no return for this date and measure.':historicTiles?
     (finerBorders&&db.refinements?`Historic Tiles join local boundaries. Reporting tiles must cover at least ${minimumLandShare*100}% of the full reference area.`:`Historic Tiles keep one reference outline. Reporting tiles must cover at least ${minimumLandShare*100}% of it.`):
     !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':
     mapStyle==='pie'?'Pie charts show individual returns with the same outlines as Tiles.':
@@ -561,7 +576,7 @@ function borderKey(){
 }
 function changeYear(t,auto=false,focusCensus=false){
   if(!auto)stop();
-  year=mode==='c'?nearest(t,years):clamp(Math.round(t),1886,2020);
+  year=mode==='c'?nearest(t,censusYears()):clamp(Math.round(t),1886,2020);
   preferredYear=focusCensus&&grouped&&mode==='c'?year:null;
   updateRecords();
 }
@@ -569,6 +584,7 @@ const nearest=(n,arr)=>arr.reduce((a,b)=>Math.abs(a-n)<=Math.abs(b-n)?a:b);
 function setMode(m){
   if(db.chapter)return;
   if(mode===m)return;
+  if(m==='e')leaveRegions('pie');
   stop();mode=m;key='';basis='auto';closePops();
   if(mode==='e'){
     priorView={cx,cy,z,activeArea};
@@ -710,6 +726,7 @@ function legend(){
     (!$('sizeRow').hidden?'Circle area is proportional to population. ':'')+
     (all.some(a=>declaration(a.r[2]))?'South Tyrol shows shares of valid language group declarations. ':'')+
     (all.some(a=>multiple(a.r[1],a.r[2]))?(mapStyle==='area'?'Multiple responses blend by answer count.':'Multiple responses divide circles by answer count.'):''));
+  if(regionalView())$('keyInfo').textContent='Each color combines the group shares reported for that region. Select a group to focus on its share. Blank regions have no return for the chosen date.';
   populationKey();
   $('clearKey').disabled=!key
 }

@@ -46,6 +46,7 @@ function attachBoundary(id,year,source,paths){
   dates.get(year).paths.push(...paths)
 }
 function boundaryFor(p,r){
+  if(p?.outline?.region!=null)return p.outline;
   if(r?.[2]==='hr00')return r[8]?comparisonOutline(r[8]):null;
   // A city such as Senj has a modern point ID with its 1910 commune
   // registered in the same crosswalk that the Tiles view uses.
@@ -273,7 +274,7 @@ function resize(){
   contextView=null;
   for(let el of [$('ground'),$('labelInk')]){el.width=Math.round(W*dpr);el.height=Math.round(H*dpr)}
   bg=$('ground').getContext('2d');fg=$('labelInk').getContext('2d');
-  if(regions[activeArea])go(activeArea);else requestMap(true);
+  if(regionalView()&&activeArea==='regional')fitRegions();else if(regions[activeArea])go(activeArea);else requestMap(true);
   legend();timeUI()
 }
 function go(k){
@@ -284,7 +285,7 @@ function go(k){
   $('jump').value=k;$('locText').textContent=W<600?({basin:'Basin',empire:'Empire',trans:'Transylvania',cluj:'Cluj',bohemia:'Czech lands',ukr:'Transcarpathia',bih:'Bosnia & Herz.',southeast:'Balkans',macedonia:'N. Macedonia',croatia:'Croatia',balkan:'Balkans'}[k]||n):n
 }
 function fitBounds(l,u,r,b,limit=1500){
-  const extra=db.chapter?(H<570?Math.min(H*.37,180):174):H<510?106:144;
+  const extra=regionalView()?Math.min(H*.4,W<=900?222:186):db.chapter?(H<570?Math.min(H*.37,180):174):H<510?106:144;
   z=clamp(Math.min((W-45)/Math.max(.22,r-l),(H-extra)/Math.max(.18,b-u)),4,limit);
   cx=(l+r)/2;cy=(u+b)/2+7/z;requestMap(true)
 }
@@ -292,6 +293,7 @@ function free(){
   activeArea='free';$('locText').textContent='Go to region';$('jump').value='free'
 }
 function fit(){
+  if(regionalView()){fitRegions();return}
   if(mode==='e'){go('europe');return}
   if(!$('limitedArea').hidden){go('bud');return}
   let l=180,r=-180,u=180,b=-180;
@@ -394,6 +396,7 @@ function areaKey(){
 }
 function selectedBoundary(){
   if(!selected)return null;
+  if(regionalView())return selected.outline;
   if(mapStyle==='area')return selectedTile?.outline||(historicTiles&&comparison?.outline);
   const r=choose(selected,year);
   return r?localTile(selected,r)?.outline:null
@@ -430,7 +433,8 @@ function ground(c=bg,px=0,py=0){
   function stroke(a,col,width,dash=[]){
     c.lineWidth=width/z;c.strokeStyle=col;c.setLineDash(dash.map(k=>k/z));c.stroke(a);if(dash.length)c.setLineDash([])
   }
-  drawUnreported(c);markBoundaries(c);
+  if(regionalView())drawRegionGaps(c);else drawUnreported(c);
+  markBoundaries(c);
   if($('rivers').checked){
     for(const h of hydroPaths)if(intersects(h)){
       if(h.rank>(z<13?5:z<27?8:z<50?10:20))continue;
@@ -549,7 +553,7 @@ function drawNames(){
     boxes.push([box.left-frame.left-3,box.top-frame.top-3,box.width+6,box.height+6])
   }
   boxes.push([0,H-30,125,30]);
-  nameBoundaries(put);
+  if(!regionalView())nameBoundaries(put);
   if(mode==='c'){
     guard=hit.filter(a=>a.radius>=Math.max(9,Math.min(16,z*.06))||a.p===mapSelection());
     let max=Math.floor(W*H/(z>230?6400:13800)),count=0;
@@ -557,7 +561,7 @@ function drawNames(){
       const chosen=a.p===mapSelection();
       if(!chosen&&count>=max)break;
       if(key&&!a.value&&!chosen)continue;
-      let n=areaName(a),pop=a.r[3],dist=!!a.parts?areaLevel(a.p[6])>0:isDistrict(a.r);
+      let n=regionalView()?regionLabel(a.p):areaName(a),pop=a.r[3],dist=!!a.parts?areaLevel(a.p[6])>0:isDistrict(a.r);
       if(!chosen&&guard.some(o=>o!==a&&o.radius>=a.radius&&(o.x-a.x)**2+(o.y-a.y)**2<(o.radius+1)**2))continue;
       if(!chosen&&(pop<Math.max(0,12000*(61/z)**2-700)||dist&&(pop<125000||/Land|Umgebung/.test(n+a.p[1]))&&z<120||n.length>32&&z<200))continue;
       const major=chosen||pop>100000||pop>50000&&!dist;
@@ -566,7 +570,7 @@ function drawNames(){
       const offset=a.radius+size*.6+(chosen?7:2);
       let font=`${major?700:620} ${size}px "Source Sans",sans-serif`;
       let go=(x,y)=>put(x,y,n,font,chosen?'#102f33':'#22312e',chosen?0:z>200?6:11,major?4.5:3.3,a);
-      if((a.area&&a.location!==a.p&&go(a.x,a.y))||go(a.x,a.y+offset)||go(a.x,a.y-offset))count++;
+      if((a.area&&(regionalView()||a.location!==a.p)&&go(a.x,a.y))||go(a.x,a.y+offset)||go(a.x,a.y-offset))count++;
       else if(major&&a.radius>10){
         const off=a.radius+6+c.measureText(n).width/2;
         if(go(a.x+off,a.y)||go(a.x-off,a.y))count++;
@@ -582,6 +586,17 @@ function drawNames(){
       const [x,y]=screen(p.x,p.y);
       put(x,y,formatPlace(p),'550 12px "Source Sans",sans-serif','#3d4c48',7,3,a)
     }
+  }
+  if(regionalView()){
+    // Unreported regions remain selectable. A quieter label distinguishes
+    // them from the regions whose counts are represented by a fill.
+    for(const p of currentRegions()){
+      if(tileByPlace.has(p))continue;
+      const [x,y]=screen(p.x,p.y);
+      put(x,y,regionLabel(p),'italic 600 13px "Source Sans",sans-serif','#626b68',5,3,
+        {p,outline:p.outline,empty:true})
+    }
+    if(z<160)return
   }
   for(const p of db.cities){
     if(!intersects({a:p.x,b:p.y,c:p.x,d:p.y}))continue;
@@ -750,6 +765,10 @@ function at(x,y){
       if(lon>=f.a&&lon<=f.c&&my>=f.b&&my<=f.d&&queryPath.isPointInPath(f.p,lon,my,'evenodd'))return a
     }
   }
+  if(regionalView()&&!best){
+    const p=regionAt(cx+(x-W/2)/z,cy+(y-H/2)/z);
+    if(p)return {p,outline:p.outline,empty:true}
+  }
   if(historicTiles&&!best)return unreportedAt(cx+(x-W/2)/z,cy+(y-H/2)/z);
   return best
 }
@@ -757,7 +776,8 @@ function tooltip(x,y){
   let h=$('hint'),item=mode==='c'?at(x,y):null;
   let lon=cx+(x-W/2)/z,lat=latAt(cy+(y-H/2)/z),lst=mode==='e'?gridInfo(lon,lat):[];
   if(!item&&!lst.length){h.hidden=true;$('symbols').style.cursor='grab';return}
-  if(item?.empty)h.innerHTML=`<strong>${esc(areaName(item))}</strong><small>${coverageExplanation(item.outline.fixedID)||`No comparable return · ${periodTitle()}`}</small><small>Select to see available years</small>`;
+  if(item?.empty&&regionalView())h.innerHTML=`<strong>${esc(item.p[0])}</strong><small>No return · ${periodTitle()}</small><small>Select to see available years</small>`;
+  else if(item?.empty)h.innerHTML=`<strong>${esc(areaName(item))}</strong><small>${coverageExplanation(item.outline.fixedID)||`No comparable return · ${periodTitle()}`}</small><small>Select to see available years</small>`;
   else{
   const [title,subtitle,data,total,kind]=item?[areaName(item),areaSubtitle(item)+' · '+fmt(item.r[3])+' people',pairs(item.r[4]),item.r[3],item.r[1]]:[coords(lon,lat),'HEG · Regional estimate',lst,1000,'E'];
   let arr=key&&data.some(([k])=>k===key)?[data.find(([k])=>k===key),...data.filter(([k])=>k!==key)]:data;

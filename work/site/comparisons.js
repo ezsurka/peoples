@@ -276,6 +276,7 @@ function tileHistory(id,seed,historic){
   return {id,outline,profile,selected,austrianView,historic,officialFirst,finerBorders}
 }
 function syncTile(){
+  if(regionalView()){syncRegion();return}
   selectedTile=visibleTile=null;
   if(mapStyle!=='area'||!selected){comparison=null;return}
   if(comparison?.selected===selected&&historicTiles&&comparison.historic&&comparison.finerBorders!==finerBorders){

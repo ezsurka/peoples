@@ -26,7 +26,7 @@
     <div id="results" class="float" role="listbox" hidden></div>
   </div>
   <nav>
-   <button id="archive" title="Regional history" aria-label="Regional history"><i data-i="history"></i><span>Regional history</span></button>
+   <button id="archive" title="Original regional history tables" aria-label="Regional tables"><i data-i="table"></i><span>Regional tables</span></button>
    <button id="sources" aria-label="Sources and methods" title="Sources and methods"><i data-i="book"></i><span>Sources</span></button>
    <button id="download" aria-label="Export" title="Export map or data"><i data-i="download"></i><span>Export</span><i data-i="arrow"></i></button>
    <button id="updates" aria-label="Update log" title="Update log" aria-haspopup="dialog" aria-controls="dialog"><i data-i="log"></i><span>Update log</span></button>
@@ -52,6 +52,7 @@
       <button id="pies" data-view="pie" aria-label="Pie charts" title="Pie charts by population" aria-pressed="true"><i data-i="pie"></i><span>Pie charts</span><b>Pies</b></button>
       <button id="areas" data-view="area" aria-label="Tiles" title="Compare identical tile boundaries across years" aria-pressed="false"><i data-i="area"></i><span>Tiles</span><b>Tiles</b></button>
       <button id="historic" data-view="historic" aria-label="Historic Tiles" title="Combine smaller tiles to follow a larger area through time" aria-pressed="false"><i data-i="history"></i><span>Historic Tiles</span><b>Historic Tiles</b></button>
+      <button id="regional" data-view="regional" aria-label="Regional history" title="Compare census totals for entire regions" aria-pressed="false"><i data-i="regions"></i><span>Regional history</span><b>Regions</b></button>
      </div>
      <div class="mapactions">
       <div id="location" class="float"><i data-i="focus"></i><span id="locText">Carpathian Basin</span><i data-i="arrow"></i><select id="jump" aria-label="Go to region"></select></div>
@@ -60,6 +61,7 @@
     </div>
     <div class="float pop" id="settings" hidden>
       <div class="row"><h3>Map layers</h3><button data-close aria-label="Close settings"><i data-i="close"></i></button></div>
+      <label id="regionRow" hidden>Regional boundaries<select id="regionLayout"><option value="modern">Present territories</option><option value="historical">Historical territories</option></select></label>
       <label id="basisRow">Census measure<select id="basis" aria-label="Census measure"></select></label>
       <label id="greekRow" hidden>Greece · early censuses<select id="greek"><option value="auto">Auto · local pies, regional tiles</option><option value="local">Mapped municipalities</option><option value="regional">Prefecture totals</option></select></label>
       <label id="austriaRow">Austrian lands · 1910<select id="austria"><option value="local">Local returns where available</option><option value="district">Districts only</option></select></label>
@@ -92,6 +94,13 @@
   </div>
  </section>
  <aside id="inspector">
+    <div id="regionOptions" hidden>
+      <div class="row"><div class="eyebrow">Regional boundaries</div><span id="regionCount" class="small"></span></div>
+      <div class="tabs" role="group" aria-label="Regional boundaries">
+        <button data-layout="modern" aria-pressed="true">Present territories</button>
+        <button data-layout="historical" aria-pressed="false">Historical territories</button>
+      </div>
+    </div>
     <div id="detail"></div>
  </aside>
  <section id="time" aria-label="Timeline">

@@ -103,7 +103,7 @@ def check_page(url,screens=None):
             click('.releaseMap[data-map="'+target+'"]')
             p.wait_for_function("""target=>location.hash==='#'+target&&
                 activeArea===featured[target.replace(/-(areas|historic)$/,'')][1]&&
-                mapStyle===(/-(areas|historic)$/.test(target)?'area':'pie')&&!drawId&&!dirty&&!$('dialog').open""",arg=target)
+                mapStyle===(target.startsWith('regions-')||/-(areas|historic)$/.test(target)?'area':'pie')&&!drawId&&!dirty&&!$('dialog').open""",arg=target)
             assert not errors,errors
             click('#subscribe');click('#dismiss')
             click('#updates');click('#emailLog');p.press('#provider','Escape')

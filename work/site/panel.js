@@ -168,6 +168,9 @@ function detail(){
  syncTile();
  let p=areaProfile(selectedTile),names,out='';
  if(mode==='e')out=gridPanel();
+ else if(regionalView()&&!p){
+   out=`<h2>Regional history</h2><p class="info">Select a region to explore its census history. A blank outline has no return for this date and measure.</p>`
+ }
  else if(!p){
    out=`<div class="eyebrow">${icon('pie')} Census map</div><h2>${periodTitle()}</h2><p class="info">Select a place on the map or search for a historic name to see its population and census history.</p><div class="rule"></div><h3>${fmt(mapped.length)} mapped ${mapStyle==='area'?'areas':'places'}</h3><div class="quick">${mapped.slice(0,7).map(a=>`<button data-place="${esc(a.p[6])}"><span>${esc(formatPlace(a.p))}</span>${fmt(a.r[3])}</button>`).join('')}</div>
     <p class="info">${mapStyle==='area'?'Select a colored area to inspect its census entries.':'Circle area is proportional to the recorded population. Zoom in to separate nearby villages.'}</p>`;
@@ -176,10 +179,12 @@ function detail(){
    out=head(historicTiles?'Historic area':'Tile',names.title,names,coords(p.x,p[4]))+`<p class="info">${coverageExplanation(comparison?.id)||'No matching tile in this time window. Switch to Pie charts to inspect individual returns.'}</p>`
  }else{
    const r=mapStyle==='area'?selectedTile?.r:choose(p,year),other=p[5].find(x=>r&&x[0]===r[0]&&x[1]!==r[1]);
-   const title=historicTiles?'Historic area':mapStyle==='area'?'Tile':r?noteBySrc(r[2]):'Selected place';
+   const title=regionalView()?'Regional history':historicTiles?'Historic area':mapStyle==='area'?'Tile':r?noteBySrc(r[2]):'Selected place';
    names=orderedNames(p);
    const reg=r? db.ext[r[2]]?.[1]||(r[2][0]==='b'||r[2].startsWith('ksh')?'Hungary':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?county[r[2].slice(1)]+' County · Romania':['hr','hr00'].includes(r[2])?'Croatia-Slavonia':r[2]==='at'?p[2]+' · Cisleithania':r[2][0]==='h'?p[2]+' County · Hungary':continents[r[2].slice(0,2)]):(p[2]||'');
-   if(selectedTile?.parts){
+   if(regionalView()){
+     out=head(title,names.title,names,p[5][0][0]+'–'+p[5].at(-1)[0]+' · '+new Set(p[5].map(r=>r[0])).size+' census dates')
+   }else if(selectedTile?.parts){
      out=head(title,names.title,names,areaSubtitle(selectedTile)+' · '+coords(p.x,p[4]))
    }else out=head(title,names.title,names,reg+' · '+coords(p.x,p[4]));
    if(r){
@@ -189,7 +194,8 @@ function detail(){
     const outline=selectedTile?.outline||displayBoundary(p,r);
     if(mapStyle==='area'&&outline){
       const label=geometryNote(outline,r);
-      if(historicTiles)out+=`<p class="outlineText compare" title="${esc(geometryDetails(outline,r))}">${esc(comparisonLabel(selectedTile))}</p>`;
+      if(regionalView())out+=`<p class="outlineText compare">${esc(regionalLabel())} · ${outline.year} ${outline.source}</p>`;
+      else if(historicTiles)out+=`<p class="outlineText compare" title="${esc(geometryDetails(outline,r))}">${esc(comparisonLabel(selectedTile))}</p>`;
       else if(label)out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}"><span class="outlineCue">${esc(label)}</span></p>`;
       else out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}">${t} outline · ${esc(outline.source)}</p>`
     }
@@ -224,13 +230,14 @@ function detail(){
    const same=mapStyle==='area'?[]:p.nearby.filter(a=>a!==p&&a.x===p.x&&a.y===p.y&&choose(a,year));
    if(same.length)out+=`<p class="small">Same mapped coordinates · ${same.map(a=>`<button class="link" data-place="${esc(a[6])}">${esc(a[0])} (${fmt(choose(a,year)[3])})</button>`).join(' · ')}</p>`;
    out+=histChart(p)+incompleteHistory(p)+linkedHistory(comparison?.id)+communeDetails(p,r);
-   if(r)out+=selectedTile?.parts?areaNotes(selectedTile):sourceLine(selectedTile?.p||p,r);
+   if(r)out+=regionalView()?regionalNotes(p,r):selectedTile?.parts?areaNotes(selectedTile):sourceLine(selectedTile?.p||p,r);
    out+=nameIndex(names)
  }
  $('detail').innerHTML=out;
  bindNameLine(p,names);
+ if($('regionTable'))$('regionTable').onclick=()=>archive(Number(selectedTile.r[2].slice(2)));
  if($('unpick'))$('unpick').onclick=()=>{stop();if(mode==='c')selected=null;else pin=null;legend();detail();requestMap(true)};
- if($('center'))$('center').onclick=()=>{cx=mode==='c'?selected.x:pin[0];cy=mode==='c'?selected.y:merc(pin[1]);z=Math.max(z,mode==='c'?250:68);free();requestMap(true)};
+ if($('center'))$('center').onclick=()=>{if(regionalView()){fitRegions([selected]);return}cx=mode==='c'?selected.x:pin[0];cy=mode==='c'?selected.y:merc(pin[1]);z=Math.max(z,mode==='c'?250:68);free();requestMap(true)};
  if($('more'))$('more').onclick=()=>{showMore=!showMore;detail()};
  if($('number'))for(const id of ['number','percent'])$(id).onclick=()=>{chartType=id==='number'?'people':'share';detail()};
  for(const b of $('detail').querySelectorAll('[data-owner]'))b.onclick=()=>{
@@ -280,6 +287,11 @@ function reveal(){
 }
 function select(p,pan,tile=null){
  stop();showMore=false;hideSearch();closePops();
+ if(regionalView()){
+   if(pan){openRegions(p.layout,p.region,year);fitRegions([p])}
+   else selected=p;
+   reveal();return
+ }
  if(mode==='e'||p.town){
    if(mode!=='e'){priorView={cx,cy,z,activeArea};mode='e';key='';year=clamp(year,1886,2020);updateRecords()}
    pin=[p.x,latAt(p.y),p[0]];
@@ -302,7 +314,7 @@ function hideSearch(){
 }
 function suggest(){
  let input=$('query'),q=norm(input.value),list=$('results');
- let pool=q.length?[...places.filter(p=>!p[6].startsWith('TOTU')||p[5].some(r=>resolutionVisible(r))),...db.cities]:['M5700001','M3700001','M2700001','M1900001','A101023','M5800001'].map(id=>byID.get(id));
+ let pool=regionalView()?regionPoints:q.length?[...places.filter(p=>!p[6].startsWith('TOTU')||p[5].some(r=>resolutionVisible(r))),...db.cities]:['M5700001','M3700001','M2700001','M1900001','A101023','M5800001'].map(id=>byID.get(id));
  let found=[];
  for(let p of pool){
    let score=0;
@@ -323,9 +335,9 @@ function suggest(){
    const k=[p.x.toFixed(1),p.y.toFixed(1),p[0]].join('|');
    if(p.town&&used.has(k))return false;
    used.add(k);return true
- }).slice(0,10).map(f=>f.p);
+ }).slice(0,regionalView()?regionPoints.length:10).map(f=>f.p);
  pick=-1;
- list.innerHTML=(q?'':'<p class="eyebrow">Explore a place</p>')+(results.map((p,j)=>{
+ list.innerHTML=(q?'':regionalView()?'<p class="eyebrow">Explore a region</p>':'<p class="eyebrow">Explore a place</p>')+(results.map((p,j)=>{
    const a=p.town?[]:p[5],n=p.town||mode==='e'?'Regional estimates':`${esc(p[2])}${isDistrict(a[0])?' · '+noteBySrc(a[0][2]):''} · ${a[0][0]}${a.at(-1)[0]!==a[0][0]?'–'+a.at(-1)[0]:''}${mode==='c'&&!choose(p,year)?' · Opens '+nearest(year,a.map(x=>x[0])):''}`;
    const primary=p.town?p[0]:formatPlace(p);
    const other=p.town?'':primary!==p[0]?p[0]:p[1];

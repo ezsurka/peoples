@@ -195,13 +195,13 @@ function gridCoverage(v){
   return dates
 }
 function viewSignature(){
-  return [mode,mapStyle,historicTiles,finerBorders,basis,austrianView,greekView,officialFirst,grouped,windowSize,offsetYear,preferredYear,cx,cy,z,W,H].join('/')
+  return [mode,requestedStyle,regionLayout,mapStyle,historicTiles,finerBorders,basis,austrianView,greekView,officialFirst,grouped,windowSize,offsetYear,preferredYear,cx,cy,z,W,H].join('/')
 }
 function refreshCoverage(){
   const signature=viewSignature();
   if(coverageKey===signature)return;
   coverageKey=signature;
-  steps=mode==='c'?censusCoverage(viewport()):gridCoverage(viewport())
+  steps=regionalView()?regionalCoverage(viewport()):mode==='c'?censusCoverage(viewport()):gridCoverage(viewport())
 }
 const stepDate=t=>mode==='c'&&grouped?firstYear(t):t;
 function adjacentStep(direction){

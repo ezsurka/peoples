@@ -38,7 +38,7 @@ function configureChapter(){
   document.querySelector('.brand h1').textContent=title;
   if(!pl)$('relief').checked=false;
   $('query').placeholder=pl?'Search a district or city':'Search a municipality';
-  $('archive').hidden=true;$('est').hidden=true;
+  $('regional').hidden=true;$('archive').hidden=true;$('est').hidden=true;
   $('cens').innerHTML=icon('left')+'All Europe';
   $('cens').setAttribute('aria-label','Return to the full European atlas');
   $('cens').title='Return to the full European atlas';

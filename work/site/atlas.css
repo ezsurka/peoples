@@ -675,3 +675,36 @@ nav{gap:clamp(14px,1.42vw,24px)}
 #placeAliases[aria-expanded=true]{white-space:normal;overflow-wrap:anywhere}
 @media(hover:hover){#placeAliases:not(:disabled):hover{color:var(--teal);text-decoration:underline;text-underline-offset:3px}}
 #placeAliases:disabled{opacity:1;cursor:text;user-select:text}
+
+/* The two sets of regions describe different territories. */
+#regionOptions{padding:16px 21px 0}
+#regionOptions .tabs{display:flex;margin-top:8px;gap:3px}
+#regionOptions .tabs button{flex:1;font-size:14px;height:33px;padding:0 3px;white-space:nowrap}
+#regionOptions:not([hidden])+#detail{min-height:calc(100% - 78px)}
+#showRegion{font-weight:600;gap:7px}
+@container(max-width:1180px){
+  #display button{padding-inline:8px}
+  #display i{display:none}
+}
+@container(max-width:967px){
+  #display span{display:none}
+  #display b{display:inline}
+  #display button{padding-inline:8px}
+}
+@container(max-width:900px){
+  #display{position:absolute;top:calc(100% + 8px);left:0;height:37px;padding:3px}
+  #display button{font-size:13px;gap:5px;padding:0 9px}
+}
+@container(min-width:502px) and (max-width:900px){
+  #display i{display:inline-flex}
+  #display i svg{width:15px}
+  #display b{display:none}
+  #display span{display:inline}
+}
+@container(max-width:364px){
+  #display button{padding-inline:6px}
+}
+@media(max-width:375px){
+  #regionOptions{padding-inline:13px}
+  #regionOptions .tabs button{font-size:13px}
+}

@@ -33,6 +33,10 @@ function attach(){
    if(selectedTile?.parts&&!selected?.[5].length)selected=selectedTile.parts[0].p;
    officialFirst=e.target.value==='official';updateRecords()
  };
+ $('regionLayout').onchange=e=>openRegions(e.target.value);
+ for(const button of $('regionOptions').querySelectorAll('[data-layout]'))button.onclick=()=>{
+   if(regionLayout!==button.dataset.layout)openRegions(button.dataset.layout)
+ };
  $('basis').onchange=e=>setBasis(e.target.value);
  $('jump').onchange=e=>jump(e.target.value);
  $('plus').onclick=()=>zoom(1.6);$('minus').onclick=()=>zoom(1/1.6);
@@ -72,6 +76,13 @@ function attach(){
  $('borders').onchange=()=>{borderKey();requestMap(true)};
  $('size').oninput=()=>{populationKey();requestMap(!!panLayer)};
  for(const button of $('display').children)button.onclick=()=>{
+   if(button.dataset.view==='regional'){
+     if(!regionalView())openRegions();
+     return
+   }
+   if(regionalView()){
+     leaveRegions(button.dataset.view);stop();closePops();hideSearch();updateRecords();return
+   }
    if(button.dataset.view==='pie'&&mapStyle==='area'&&!historicTiles&&selectedTile?.parts&&
       selectedTile.parts.every(a=>a.p!==selected)&&!selected[6].startsWith('TOTU')){
      const member=selectedTile.parts.find(a=>choose(a.p,year,grouped,'pie'));
@@ -158,7 +169,7 @@ async function boot(){
  obj.modern=new Uint8Array(flat,12+n+b,m);
  relief=new Image();
  relief.src=URL.createObjectURL(new Blob([new Uint8Array(flat,12+n+b+m)],{type:'image/webp'}));
- loadData(obj);ready=true;attach();resize();updateRecords();
+ loadData(obj);await initRegions();ready=true;attach();resize();updateRecords();
  openFeatured(location.hash.slice(1));
  await Promise.all([relief.decode(),document.fonts.ready]);legend();timeUI();dirty=true;paint();$('loading').hidden=true
 }

@@ -1,0 +1,152 @@
+// Separate layouts keep nested and overlapping source geographies apart.
+// A boundary belongs to its series, irrespective of the selected year.
+const regionCatalog=[
+  ['Historical Transylvania',24.52,46.32,'GISta',1910,'Fifteen eastern counties approximate the historic voivodeship.'],
+  ['Transylvania and western Romania',23.86,46.57,'GISta',1910,'The former Hungarian lands inside Romania include Maramureș, Crișana and the Romanian Banat.'],
+  ['Upper Hungary',19.37,48.85,'GISta',1910,'The fourteen counties in the archive’s definition, on the 1910 county map.'],
+  ['Slovakia',19.52,48.76,'LSIB',2025,'The full territory of present-day Slovakia.'],
+  ['Northeastern Hungary',23.22,48.03,'GISta',1910,'Ung, Bereg, Ugocsa and Máramaros on the 1910 county map.'],
+  ['Transcarpathia',23.15,48.44,'GISta',1910,'The former Hungarian lands inside Ukraine approximate the Transcarpathian region.'],
+  ['Vojvodina',19.86,45.53,'GISCO',2021,'Vojvodina uses the municipal boundaries of northern Serbia.'],
+  ['Croatia-Slavonia',16.65,45.77,'GISta',1910,'The historical territory includes part of present-day Serbia.'],
+  ['Croatia',16.55,45.56,'LSIB',2025,'The full territory of present-day Croatia.'],
+  ['Burgenland',16.37,47.38,'GISCO',2010,'The three statistical regions of Burgenland, Austria.'],
+  ['Prekmurje',16.22,46.70,'GISCO',2021,'Nineteen municipalities east of the Mura in Slovenia.'],
+  ['Greater Budapest',19.09,47.49,'GISCO',2021,'The enlarged capital, including municipalities annexed in 1950.'],
+  ['Hungary',19.47,47.14,'LSIB',2025,'Present-day Hungary, including Budapest. Parallel census questions remain separate.']
+];
+const regionLayouts={modern:[12,1,3,8,6,5,9,10],historical:[0,2,4,7,11]};
+const regionPoints=[];
+let regionLayout='modern',priorSettlement=null;
+const regionalView=()=>mode==='c'&&requestedStyle==='regional';
+const currentRegions=()=>regionLayouts[regionLayout].map(i=>regionPoints[i]);
+const regionDates=points=>[...new Set(points.flatMap(p=>p[5].map(r=>r[0])))].sort((a,b)=>a-b);
+const censusYears=()=>regionalView()?regionDates(currentRegions()):years;
+const regionalLabel=()=>regionLayout==='modern'?'Present territories':'Historical territories';
+const regionURL=file=>file.startsWith('https://')?file:original+'ethnicMAP/tables/'+file;
+
+function regionalQuestion(index,t,kind){
+  // Positive list only. The table for modern Croatia includes a composite
+  // estimate in 1941. The 1946 Transcarpathia row cites a demographic study.
+  if(t<1880||/estimat|enumeration/i.test(kind)||index===5&&t===1946)return;
+  // Follow the explicit table notes where the transcription is ambiguous.
+  if(index===3&&t===1941)return ['M','Nationality and language'];
+  if(index===6&&t===1941)return ['L','Reported language'];
+  if(index===10&&t===1948)return ['N','Nationality'];
+  if(index===5&&t===1941||index===9&&t===1920)return ['L','Mother tongue'];
+  if(index===9&&(t===1923||t===1934))return ['L','Language affiliation'];
+  if(kind==='Nationality')return ['N',kind];
+  if(kind==='Mother tongue')return ['L',kind];
+  if(kind==='Everyday language')return ['U',kind]
+}
+async function initRegions(){
+  if(db.chapter)return;
+  // Check row identity before enriching the abbreviated regional tables.
+  for(const [i,k,t,n,groups] of /*REGIONAL_GROUPS*/null){
+    const row=db.regions[i][3][k];
+    if(row[0]!==t||row[2]!==n)throw Error('Regional table and group counts differ');
+    row[3]=groups
+  }
+  const raw=atob(/*REGIONAL_BOUNDARIES*/null);
+  const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+  const shapes=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  for(const [i,[name,x,y,source,edition,note]] of regionCatalog.entries()){
+    const id='region-'+i;
+    const paths=shapes[i].map(rings=>{
+      for(const ring of rings)for(let k=2;k<ring.length;k++)ring[k]+=ring[k-2];
+      return polygon(rings,id)
+    });
+    const outline={unit:id,source,year:edition,paths,region:i,note};
+    const series=[];
+    for(const j of i===12?[12,13]:[i]){
+      const [title,file,desc,rows]=db.regions[j],code='RG'+j;
+      const who=j>=12?'KSH':j===11?'Károly Kocsis':'Kocsis et al.';
+      db.ext[code]=[who,title,'Region',regionURL(file),'region',desc];
+      for(const row of rows){
+        const [t,kind,n,values]=row,q=regionalQuestion(j,t,kind);
+        if(!q)continue;
+        row[1]=q[1];
+        const counts=pairs(values).sort((a,b)=>b[1]-a[1]).flat();
+        series.push([t,q[0],code,n,counts,null,q[1]])
+      }
+    }
+    series.sort((a,b)=>a[0]-b[0]||Number(b[1]==='N')-Number(a[1]==='N'));
+    const layout=regionLayouts.modern.includes(i)?'modern':'historical';
+    const p=[name,'',layout==='modern'?'Present territory':'Historical territory',x,y,series,id,''];
+    const idx=[norm(name),...series.map(r=>norm(db.ext[r[2]][1]))];
+    regionPoints.push(Object.assign(p,{x,y:merc(y),region:i,layout,outline,idx,pop:Math.max(...series.map(r=>r[3]))}))
+  }
+}
+function regionAt(x,y,points=currentRegions()){
+  return points.find(p=>p.outline.paths.some(f=>x>=f.a&&x<=f.c&&y>=f.b&&y<=f.d&&queryPath.isPointInPath(f.p,x,y,'evenodd')))
+}
+function fitRegions(points=currentRegions()){
+  const paths=points.flatMap(p=>p.outline.paths);
+  free();
+  fitBounds(Math.min(...paths.map(f=>f.a)),Math.min(...paths.map(f=>f.b)),
+    Math.max(...paths.map(f=>f.c)),Math.max(...paths.map(f=>f.d)));
+  if(points.length>1)activeArea='regional'
+}
+function openRegions(layout=regionLayout,index=null,date=null,measure='auto'){
+  if(db.chapter)return;
+  stop();closePops();hideSearch();
+  if(!regionalView())priorSettlement=selected;
+  const point=selected||{x:cx,y:cy};
+  mode='c';requestedStyle='regional';regionLayout=layout;key='';basis=measure;
+  comparison=null;coverageKey='';
+  const candidates=currentRegions(),target=regionPoints[index]||regionAt(point.x,point.y,candidates);
+  const preferred=date??year;
+  const nearestDate=nearest(preferred,regionDates(index==null?candidates:[target]));
+  const valid=p=>choose(p,nearestDate);
+  selected=index!=null||target&&valid(target)?target:candidates.find(valid)||target||candidates[0];
+  $('inspector').scrollTop=0;
+  fitRegions();
+  changeYear(nearestDate,false,true)
+}
+function leaveRegions(style){
+  if(requestedStyle!=='regional')return;
+  requestedStyle=style;comparison=null;selected=priorSettlement;priorSettlement=null;
+  key='';basis='auto';coverageKey='';
+  if(activeArea==='regional')free();
+  if(mode==='c')year=nearest(year,years);
+  if(preferredYear!=null&&!years.includes(preferredYear))preferredYear=null
+}
+function syncRegion(){
+  visibleTile=selectedTile=selected?tileByPlace.get(selected)||null:null;
+  comparison=selected?{id:selected[6],outline:selected.outline,profile:selected,selected}:null
+}
+function regionalCoverage(v){
+  const dates=new Set();
+  for(const p of currentRegions()){
+    if(p.outline.paths.some(f=>touchesFrame(f,v)))for(const r of p[5])if(matchMeasure(r))dates.add(r[0])
+  }
+  visibleYears=[...dates].sort((a,b)=>a-b);
+  if(!grouped)return visibleYears;
+  return [...new Map(visibleYears.map(t=>[firstYear(t),t])).values()]
+}
+function regionalNotes(p,r){
+  const [name,url]=source(r),index=Number(r[2].slice(2));
+  const caveat=index===3&&r[0]===1941?' This total combines language and nationality from the Hungarian and Slovak censuses. It appears only when both questions are allowed.':
+    index===10&&r[0]===1948?' The source’s notes say nationality although the row is italicized.':
+    index===9&&r[0]===1934?' The Roma column used ethnic origin.':
+    index===6?' The Croatian column includes Bunjevci and Šokci. The Muslim category includes Bosniaks and Gorani.':'';
+  return `<div id="source"><div class="sourceLine">${icon('book')}${anchor(url,esc(name))}</div>
+    <p class="small">${esc(p.outline.note+caveat)}</p>
+    <button class="link" id="regionTable">Open source table ${icon('right')}</button></div>`
+}
+function drawRegionGaps(c){
+  if(!$('local').checked)return;
+  c.save();
+  c.strokeStyle='#71695da0';c.lineWidth=1/z;c.setLineDash([2/z,3/z]);
+  for(const p of currentRegions()){
+    if(tileByPlace.has(p))continue;
+    for(const f of p.outline.paths)if(intersects(f))c.stroke(f.p)
+  }
+  c.restore()
+}
+function regionLabel(p){
+  if(p.region===1)return z<34?'Transylvania & west':'Transylvania & western Romania';
+  if(z<40&&p.region===0)return 'Transylvania';
+  if(z<40&&p.region===4)return 'NE Hungary';
+  return p[0]
+}
