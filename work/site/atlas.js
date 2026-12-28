@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const art={
+ help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6C12.4 12.2 12 12.7 12 14m0 3h.01"/>',
  regions:'<path d="m3 5 7-2 6 3 5-1v13l-6 3-6-3-6 1zM10 3l2 7-3 8m3-8 9 3"/>',
  languages:'<path d="M3 5h12M9 3v2m3 0c-.5 5-4 9-9 12m2-9c1.7 3.2 4.2 5.3 7 6.7M12 21l4.8-12L22 21m-8.3-4h6.6"/>',
  mail:'<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.3 6 8.7 6.5L20.7 6"/>',

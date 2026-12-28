@@ -55,7 +55,7 @@ function attach(){
  $('fit').onclick=fit;$('showArea').onclick=$('limitedArea').onclick=fit;$('expand').onclick=toggleWide;
  $('sources').onclick=()=>sources();$('archive').onclick=()=>archive();$('download').onclick=exportsMenu;
  $('carto').onclick=()=>sources('map');
- $('dialog').onclick=e=>{if(e.target===$('dialog')){const a=e.target.getBoundingClientRect();if(e.clientX<a.left||e.clientY<a.top||e.clientX>a.right||e.clientY>a.bottom)$('dialog').close()}};
+ $('guide').onclick=showGuide;
  $('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('play').onclick=autoplay;
  $('year').oninput=e=>{const t=steps[+e.target.value];if(t!=null)changeYear(t)};
  $('track').onclick=e=>{
@@ -147,8 +147,11 @@ async function loadBundle(){
  const assets=JSON.parse(bundle.dataset.manifest),total=Number(bundle.dataset.bytes);
  const parts=new Array(assets.length);
  let next=0,done=0;
- const message=$('loading').firstElementChild.lastChild;
- message.nodeValue='Loading the atlas…';
+ function progress(text){
+   $('loading').firstElementChild.lastChild.nodeValue=text;
+   if($('guideProgress'))$('guideProgress').textContent=text
+ }
+ progress(tr('Loading the atlas')+'…');
  async function worker(){
    while(next<assets.length){
      const i=next++;
@@ -159,7 +162,7 @@ async function loadBundle(){
          const bytes=await response.arrayBuffer();
          if(!bytes.byteLength)throw Error('Empty response');
          parts[i]=bytes;done+=bytes.byteLength;
-         message.nodeValue=done>=total?tr('Drawing the map…'):tr('Loading the atlas')+' · '+Math.floor(100*done/total)+'%';
+         progress(done>=total?tr('Drawing the map…'):tr('Loading the atlas')+' · '+Math.floor(100*done/total)+'%');
          break
        }catch(e){
          if(attempt===2)throw Error('The atlas could not load. Check your connection and reload the page.');
@@ -187,5 +190,11 @@ async function boot(){
  openFeatured(location.hash.slice(1));
  await Promise.all([relief.decode(),italicLabels,document.fonts.ready]);legend();timeUI();dirty=true;paint();$('loading').hidden=true
 }
-boot().catch(err=>{$('loading').firstElementChild.textContent=tr(err.message);console.error(err)});
+if(document.body.hasAttribute('data-home')&&!location.hash&&!$('dialog').open&&guideOnStartup())showGuide();
+const atlasLoaded=boot().then(()=>{
+  $('guideProgress')?.remove()
+}).catch(err=>{
+  if($('atlasGuide'))$('dialog').close();
+  $('loading').firstElementChild.textContent=tr(err.message);console.error(err)
+});
 

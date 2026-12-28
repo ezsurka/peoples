@@ -5,7 +5,7 @@ import updates, icons
 from place_names import MAP_LANGUAGES, NAME_MATCH_KM
 log=updates.load()
 src=Path('site');built=Path('built')
-code='\n'.join((src/f).read_text() for f in ('atlas.js','i18n.js','polygon-clipping.umd.min.js','regions.js','names.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','territory.js','areas.js','comparisons.js','gaps.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','updates.js','start.js'))
+code='\n'.join((src/f).read_text() for f in ('atlas.js','i18n.js','polygon-clipping.umd.min.js','regions.js','names.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','territory.js','areas.js','comparisons.js','gaps.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','guide.js','updates.js','start.js'))
 # Include the language catalogue in all editions, including the two smaller
 # maps that do not carry the full place-name gazetteer. Store each key once.
 languages=json.loads((built/'placeNames.json').read_text())['languages']
@@ -13,7 +13,8 @@ translations={lang:json.loads((src/'locales'/f'{lang}.json').read_text())
               for lang in languages if lang!='en'}
 required={'Language','Peoples of Europe','Search places','Sources','Export','Update log','Subscribe',
           'Censuses','Regional estimates','Map layers','Legend','Highlight','Color blend','Include all','Census dates','Through time',
-          'Mother tongue','Ethnicity / nationality','Pie charts','Tiles','Historic Tiles','Regional history'}
+          'Mother tongue','Ethnicity / nationality','Pie charts','Tiles','Historic Tiles','Regional history',
+          'How to use the atlas','Show on startup','Map views'}
 for lang,values in translations.items():
  if required-values.keys():raise ValueError(f'{lang} is missing {sorted(required-values.keys())}')
  if not all(isinstance(v,str) and v.strip() for v in values.values()):raise ValueError(f'Empty translation in {lang}')
@@ -70,6 +71,7 @@ if '--web' in sys.argv:
  api.mkdir(parents=True,exist_ok=True)
  (api/'digest.mjs').write_text(updates.function(log))
  html=study_pages.manifest(root,html,compressed)
+ html=html.replace('<body>','<body data-home>')
  icons.publish(root)
  html=html.replace('</head>',icons.browser_tags()+'\n</head>')
  for origin,dest in [('../Research-notes.md','research-notes.md'),('../European-source-guide.md','european-source-guide.md'),('census-coverage.csv','census-coverage.csv'),('linked-returns.csv','linked-returns.csv'),('boundary-fit.csv','boundary-fit.csv'),('coverage-flags.csv','coverage-flags.csv'),('croatia-1900.csv','croatia-1900.csv'),('hungary-1900.csv','hungary-1900.csv'),('hungary-interwar.csv','hungary-interwar.csv'),('hungary-cities-1941.csv','hungary-cities-1941.csv'),('Transylvania-1910-1920.csv','transylvania-1910-1920.csv'),('licenses/hegdata-GPL-3.txt','hegdata-GPL-3.txt'),('licenses/hegdata-readme.md','hegdata-readme.md'),('heg.py','heg-conversion.py.txt')]:

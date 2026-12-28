@@ -75,7 +75,7 @@ function localize(root,restore=false){
       if(['aria-label','placeholder','title','label'].includes(attr.name)||
          element.name==='description'&&attr.name==='content')apply(attr)
     }
-    if(element.id==='nameLanguage')return;
+    if(element.id==='nameLanguage'||element.id==='guideLanguage')return;
     for(const child of element.childNodes){
       if(child.nodeType===Node.TEXT_NODE)apply(child);
       else if(child.nodeType===Node.ELEMENT_NODE)visit(child)

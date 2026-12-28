@@ -172,16 +172,15 @@ function nameIndex({rows,uid}){
   return `<section class="names"><div class="rule"></div><div class="row"><h3>Recorded spellings</h3>${link}</div>
     <p>${forms.join(', ')}</p></section>`
 }
-function syncNameControl(){
-  const select=$('nameLanguage');
+function syncNameControl(select=$('nameLanguage')){
   select.replaceChildren();
   for(const [code,name] of Object.entries(catalogue.languages)){
     const option=new Option(code==='en'?'English':nameLanguage==='en'?name:languageLabel(code),code);
     select.add(option)
   }
-  $('nameLanguage').value=nameLanguage;
-  $('nameCode').textContent=nameLanguage.toUpperCase();
-  $('namePicker').title=tr('Language')+' · '+select.selectedOptions[0].text
+  select.value=nameLanguage;
+  select.parentElement.querySelector('span').textContent=nameLanguage.toUpperCase();
+  select.parentElement.title=tr('Language')+' · '+select.selectedOptions[0].text
 }
 function initNames(){
   const data=db.placeNames;
@@ -210,6 +209,7 @@ function setNameLanguage(code){
   useLanguage(code);
   try{localStorage.setItem(namePreference,code)}catch{}
   syncNameControl();
+  if(!ready)return;
   $('hint').hidden=true;
   styleControls();borderKey();timeUI();legend();detail();requestMap(true);
   if(!$('results').hidden)suggest()

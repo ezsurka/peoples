@@ -32,6 +32,12 @@ with sync_playwright() as pw:
             ev=page.evaluate
             click=page.tap if w<500 else page.click
             page.wait_for_function(ready)
+            assert not page.is_visible('#dialog')
+            click('#guide')
+            assert ev("""[...document.querySelectorAll('#atlasGuide .guideSample')]
+                .map(sample=>sample.parentElement.dataset.tool)""")==['pies','areas','historic']
+            assert not page.is_visible('#guideAuto')
+            click('#openMap')
             assert ev('[years,steps]')==[list(rows),list(rows)]
             assert ev("historicTiles&&!!selectedTile")
             assert ev("document.body.scrollWidth<=innerWidth+1")

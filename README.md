@@ -12,6 +12,8 @@ The 116 South Tyrolean municipal outlines come from the [2021 Eurostat GISCO loc
 
 ## Explore
 
+The homepage opens **How to use the atlas** while the map loads. Choose a view or tool in the guide to open it directly. Clear **Show on startup** to go straight to the map on future visits in this browser. The **?** button below the zoom controls reopens the guide. Featured links, notifications, the offline file and the two separate census maps open directly.
+
 Under **Go to region → Other maps**, open [Interwar Poland](https://peoples-of-europe.vercel.app/poland-1921-1931.html#districts-1931-historic) or [Trentino](https://peoples-of-europe.vercel.app/trentino-2001-2021.html#trentino-2021-historic). Both have their own timelines and use the same map controls. The 524 Polish and 32 Italian observations are separate from the main atlas totals. [Methods and limitations](Research-notes.md#two-focused-comparisons) explain why ten Polish areas lack a complete 1921 comparison and how Pozza and Vigo di Fassa are pooled. See the [Polish district table](work/Poland-1921-1931.csv) and [Trentino municipal table](work/Trentino-2001-2021.csv).
 
 The [European source guide](European-source-guide.md) distinguishes available layers from further material for research. The [source catalogue](work/census-coverage.csv) tracks 662 series-year combinations. The [coverage review](work/coverage-flags.csv) lists 34 large changes for further checks. A flag can reflect a real change, a missing town, different census coverage or a change of question. See [the methods and credits](Research-notes.md#new-geography-and-verified-totals).
@@ -196,7 +198,7 @@ The browser icon uses the header compass with a cream circular backing. After ed
 
 ### Tests
 
-The Playwright tests use a locally installed Chromium build. They disable the browser network for the map itself.
+The Playwright tests use a locally installed Chromium build. The offline checks disable network access. After building the hosted version, run `python3 test_guide.py` from `work/` to check the opening guide against `public/` on a temporary local server.
 
 ```sh
 python3 -m pip install playwright

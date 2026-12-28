@@ -62,11 +62,17 @@ function openAtlasLink(){
     if(day&&releases.some(item=>digestDate.format(new Date(item.at))===day))return updateLog(null,day);
     if(id&&releases.some(item=>String(Date.parse(item.at))===id))return updateLog(id)
   }
+  if(hash&&$('atlasGuide'))$('dialog').close();
   if(ready&&hash)openFeatured(hash)
 }
 // Readers following a notification can open the log before any map data arrive.
 $('updates').onclick=()=>updateLog();
 $('subscribe').onclick=subscription;
 $('dismiss').onclick=()=>$('dialog').close();
+$('dialog').onclick=e=>{
+  if(e.target!==$('dialog'))return;
+  const a=$('dialog').getBoundingClientRect();
+  if(e.clientX<a.left||e.clientY<a.top||e.clientX>a.right||e.clientY>a.bottom)$('dialog').close()
+};
 window.addEventListener('hashchange',openAtlasLink);
 openAtlasLink();

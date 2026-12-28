@@ -80,6 +80,7 @@
      <div class="float"><button id="plus" class="square" title="Zoom in" aria-label="Zoom in"><i data-i="plus"></i></button><button id="minus" class="square" title="Zoom out" aria-label="Zoom out"><i data-i="minus"></i></button></div>
      <button id="fit" class="float square" title="Fit current coverage" aria-label="Fit coverage"><i data-i="fit"></i></button>
      <button id="expand" class="float square" title="Expand map" aria-label="Expand map"><i data-i="expand"></i></button>
+     <button id="guide" class="float square" title="How to use the atlas" aria-label="How to use the atlas" aria-haspopup="dialog" aria-controls="dialog"><i data-i="help"></i></button>
     </div>
     <div id="hint" class="float" hidden></div>
     <button class="float" id="limitedArea" title="Zoom to coverage" hidden></button>
@@ -134,7 +135,7 @@
     <div id="track"><span id="peek" hidden></span><div id="rail"><b></b></div><div id="ticks"></div><input id="year" type="range" min="0" max="19" value="4" aria-label="Map year"></div>
  </section>
 </main>
-<dialog id="dialog"><div id="modalHead" class="row"><h2></h2><button aria-label="Close dialog" id="dismiss"><i data-i="close"></i></button></div><div id="modalContent"></div></dialog>
+<dialog id="dialog" aria-labelledby="modalTitle"><div id="modalHead" class="row"><h2 id="modalTitle"></h2><button aria-label="Close dialog" id="dismiss"><i data-i="close"></i></button></div><div id="modalContent"></div></dialog>
 <div id="loading" role="status"><div><span class="spinner"></span>Preparing the atlas…</div></div>
 <script id="bundle" type="application/octet-stream">/*DATA*/</script>
 <script>/*CODE*/</script>

@@ -1,5 +1,10 @@
 [
   {
+    "at": "2026-12-28T19:20:18Z",
+    "title": "A guide to the atlas",
+    "note": "The homepage now opens with an illustrated guide. Choose a map view or go straight to search, the timeline, the legend or layers. Uncheck Show on startup to skip the guide on future visits. The question mark on the map reopens it."
+  },
+  {
     "at": "2026-12-28T18:57:48Z",
     "title": "Italics for nonlocal place names",
     "note": "Switch to Hungarian to see Nagyvárad in italics for Oradea in Romania. Debrecen in Hungary stays upright. The map uses present-day languages for this distinction across all census years.",

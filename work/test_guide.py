@@ -1,0 +1,138 @@
+"""Exercise the homepage guide and its shortcuts against a served build."""
+import sys
+from playwright.sync_api import sync_playwright
+
+if len(sys.argv)>1:
+    url=sys.argv[1]
+else:
+    # Serve the local web build on an ephemeral port. File URLs are the
+    # offline edition, where the guide is available only on request.
+    import atexit,threading
+    from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+    class AtlasPage(SimpleHTTPRequestHandler):
+        def __init__(self,*args,**kwargs):
+            super().__init__(*args,directory='../public',**kwargs)
+        def log_message(self,*args):pass
+    server=ThreadingHTTPServer(('127.0.0.1',0),AtlasPage)
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    atexit.register(server.shutdown)
+    url=f'http://127.0.0.1:{server.server_port}/'
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch()
+    for width,height in [(1440,900),(360,670)]:
+        mobile=width<500
+        p=browser.new_page(viewport=dict(width=width,height=height),is_mobile=mobile,has_touch=mobile,reduced_motion='reduce')
+        errors=[]
+        p.on('pageerror',lambda e: errors.append(str(e)))
+        ev=p.evaluate
+        click=p.tap if mobile else p.click
+        guide='#dialog[open] #atlasGuide'
+
+        def loaded():
+            p.wait_for_selector('#loading',state='hidden',timeout=150000)
+            p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding')
+            assert not errors,errors
+
+        def shortcut(control):
+            if not p.is_visible(guide):click('#guide')
+            click('[data-tool="'+control+'"]')
+
+        # Slow down the first assets so even a fast local build exercises
+        # the loading state and the deferred map action.
+        p.add_init_script("""{
+            if(!sessionStorage.getItem('returnVisit')){
+                sessionStorage.setItem('returnVisit','yes');
+                const fetchAsset=window.fetch,waiting=new Promise(resolve=>window.releaseAssets=resolve);
+                window.fetch=async(...args)=>{await waiting;return fetchAsset(...args)}
+            }
+        }""")
+        p.goto(url,wait_until='domcontentloaded',timeout=120000)
+        p.wait_for_selector(guide)
+        assert p.is_checked('#guideAuto') and p.is_visible('#guideProgress')
+        assert ev("document.activeElement.id==='dismiss'&&!ready")
+        # Switch languages before census data arrive, including the RTL
+        # layout. The footer and close button must remain accessible.
+        assert ev("""()=>{
+            const dialog=$('dialog'),body=document.querySelector('.guideBody');
+            const picker=$('guideLanguage');
+            for(const code of Object.keys(catalogue.languages)){
+                picker.value=code;
+                picker.dispatchEvent(new Event('change'));
+                if($('modalTitle').innerText!==tr('How to use the atlas')||
+                   body.scrollWidth>body.clientWidth+1||dialog.scrollWidth>dialog.clientWidth+1||
+                   dialog.scrollHeight>dialog.clientHeight+1||$('guideAuto').offsetHeight<10)
+                    throw Error('Guide title or layout in '+code+' at '+innerWidth)
+            }
+            const bottom=dialog.getBoundingClientRect().bottom;
+            body.scrollTop=body.scrollHeight;
+            const visible=$('openMap').getBoundingClientRect().bottom<=bottom&&
+                  $('dismiss').getBoundingClientRect().top>=dialog.getBoundingClientRect().top;
+            body.scrollTop=0;
+            return visible&&body.scrollWidth===body.clientWidth
+        }""")
+        p.select_option('#guideLanguage','hu')
+        assert 'atlasz' in p.inner_text('#modalTitle') and ev("nameLanguage==='hu'")
+        p.uncheck('#guideAuto')
+        if not mobile:
+            shortcut('historic')
+        else:
+            click('#openMap')
+        assert not p.is_visible(guide)
+        ev("releaseAssets()")
+        loaded()
+        assert p.input_value('#nameLanguage')=='hu'
+        if not mobile:assert ev('historicTiles')
+        assert ev("""()=>{
+          const b=$('guide').getBoundingClientRect();
+          return $('guide').contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))
+        }""")
+        click('#guide')
+        assert not p.is_checked('#guideAuto') and not p.is_visible('#guideProgress')
+        p.select_option('#guideLanguage','en')
+        assert p.inner_text('#modalTitle')=='How to use the atlas'
+        p.keyboard.press('Escape')
+        p.wait_for_selector(guide,state='hidden')
+        assert ev("document.activeElement.id==='guide'") or mobile
+        p.reload(wait_until='domcontentloaded',timeout=120000)
+        loaded()
+        assert not p.is_visible('#dialog') and p.input_value('#nameLanguage')=='en'
+        print(width,'startup, language, dismissal, reload and toolbar OK',flush=True)
+
+        for control,condition in [('est',"mode==='e'"),('regional','regionalView()'),
+                ('areas',"mode==='c'&&requestedStyle==='area'"),('historic','historicTiles'),
+                ('pies',"mode==='c'&&requestedStyle==='pie'")]:
+            shortcut(control)
+            loaded()
+            assert ev(condition) and not p.is_visible('#dialog'),control
+        shortcut('query')
+        assert ev("document.activeElement.id==='query'")
+        p.fill('#query','Nagyvárad')
+        p.wait_for_selector('#result0')
+        p.press('#query','Enter')
+        loaded()
+        assert p.inner_text('#detail h2')=='Oradea'
+        for control,pop in [('period','#periodPopup'),('legToggle','#keyPopup'),('layers','#settings')]:
+            shortcut(control)
+            assert p.is_visible(pop),pop
+            p.keyboard.press('Escape')
+        for control,title in [('sources','Sources & methods'),('download','Export')]:
+            shortcut(control)
+            assert p.inner_text('#modalTitle')==title,control
+            click('#dismiss')
+        click('#guide')
+        p.check('#guideAuto')
+        click('#dismiss')
+        assert not p.is_visible('#dialog')
+        p.goto(url+'#oradea-1977-historic',timeout=120000)
+        p.reload(wait_until='domcontentloaded',timeout=120000)
+        loaded()
+        assert not p.is_visible('#dialog') and ev("selected[6]==='M3700001'&&historicTiles&&year===1977")
+        click('#guide')
+        assert p.is_checked('#guideAuto')
+        click('#openMap')
+        assert ev("selected[6]==='M3700001'&&historicTiles&&year===1977")
+        assert not errors,errors
+        print(width,'all five views, tools, deep links and returning to the map OK',flush=True)
+        p.close()
+    browser.close()
