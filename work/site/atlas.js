@@ -50,18 +50,26 @@ function responseTotal(values){
 }
 const groupPct=(v,n,s)=>sharesOnly(s)?(v/100).toFixed(declaration(s)?2:1)+'%':pct(v,n);
 const rankingWeight=(v,r)=>sharesOnly(r[2])?v/10000*r[3]:v;
-const question=r=>r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]];
+const question=r=>r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]];
 function cautions(p,r){
   const [t,,s]=r,cn=s.replace(/^\+/,'').slice(0,2);
   if(t===1910&&p[6]==='M3705003'&&historicTiles&&selectedTile?.comparisonID==='RO56_M3705003'&&selectedTile.units===8)return 'Eight whole village tiles. Varga’s later commune total also includes 298 people in Tiszaradványpuszta, then part of the Geszt tile.';
   if(p[6]==='M3709006'&&[1920,1930,1941].includes(t))return 'The published counts fluctuate sharply. Ioșia became part of Oradea between the wars. The same village names can cover different territory.';
   if(t===1920&&reportedTotals(r))return reportedTotals(r);
   if(s==='RC1956'&&widerNote(p,r))return widerNote(p,r);
+  if(historicTiles&&t<1970&&['USK21_bratislava','USK21_kosice'].includes(selectedTile?.outline.fixedID))return 'The present city covers several former settlements. Only places with a return for this date and question contribute.';
   if(s==='h41')return 'Provisional city return. The 1910 outline approximates the city limits in 1941.';
   if(s.startsWith('ksh')&&t===1970)return 'KSH’s 1970 regional figures conflict. Other includes Croatian and Serbian speakers. See Notes for the checks.';
   if(s.startsWith('ksh')&&s!=='ksh01')return 'County total. Individual villages can have different proportions.';
+  if(s.startsWith('wGR'))return t===1920?'Published regional subset. Language categories differ by prefecture.':'Prefecture totals grouped on a 2010 reference map. Local boundaries have changed.';
+  if(s==='wFI11rm')return 'The municipal division of January 2026 applies throughout. Unpublished language counts stay in the balance.';
+  if(s==='wXK2024N'||s==='wXK2024L')return 'Only enumerated residents are included. The separate estimate for missed residents in northern Kosovo is excluded.';
+  if(s==='wXK2011N'||s==='wXK2011L')return 'Participation in the north was incomplete. No municipal total is inferred for missing areas.';
+  if(s.startsWith('wME2023')&&p[0]==='Podgorica')return 'This 2017 footprint includes the 2023 returns for Tuzi and Zeta.';
+  if(s.startsWith('wMD2014')&&r[6]?.includes('recenzată'))return 'Chișinău was undercounted in 2014. This figure includes only residents enumerated that year.';
   if(s==='wLT2021')return 'Sample survey estimates. Counts include confidentiality adjustments.';
   if(s==='wEE2021S')return 'Counts can reflect adjustments to protect confidentiality.';
+  if(cn==='MK'&&(t===1948||t===1953))return 'The census counted larger local committees or communes. Their seats locate them on a later municipal map. Coverage can differ.';
   if(cn==='MK'&&t===1991)return 'The 1991 boycott left many Albanian residents uncounted. Compare the 1994 return where available.';
   if(cn==='MK'&&t===1994&&/Debar/i.test(r[6]||''))return 'Participation in the 1994 count was incomplete in Debar.';
   if(cn==='XK'&&t===2024)return 'The 2024 census only partly covered northern Kosovo. These counts exclude estimates for residents missed.';
@@ -76,7 +84,7 @@ function cautions(p,r){
 }
 const isDistrict=r=>r[2]==='at'||['court','atdistrict'].includes(db.ext[r[2]]?.[4]);
 const labels={afr:'African',mhj:'Modern Hebrew / Jewish',k70:'Other incl. Croatian and Serbian',bss:'Bunjevci, Šokci & related groups',wr:'English, French, German & Russian',ts:'Tsakonian',sv:'Swedish',pt:'Portuguese',jp:'Japanese',jes:'Spanish / Judeo-Spanish',nl:'Dutch',cant:'Unable to determine',foreign:'Foreigners',unlang:'No language count',roar:'Romanian & Aromanian',um:'Undeclared Muslims',yud:'Yugoslav, undeclared',osl:'Other Slavic',onsl:'Other non-Slavic',eg:'Balkan Egyptian',sme:'Serbian–Montenegrin',mes:'Montenegrin–Serbian',mum:'Muslim–Montenegrin',mem:'Montenegrin–Muslim',mub:'Muslim–Bosniak',bum:'Bosniak–Muslim',onat:'Other nationalities',refuse:'Declined to answer',scr:'Serbo-Croatian',hrs:'Croato-Serbian',rlang:'Regional languages',native:'Reported as “mother tongue”',mefour:'Montenegrin / Serbian / Bosnian / Croatian',bok:'Boka dialect',olang:'Other languages',admin:'Administrative records',ash:'Ashkali',noans:'No response',heb:'Hebrew',combo:'Other / combined languages',rua:'Ruthenian / Ukrainian',cms:'Czech, Moravian & Silesian',stateless:'Stateless',cslo:'Czechoslovak',south:'Other South Slavic',southall:'South Slavic',hu:'Hungarian',ro:'Romanian',de:'German',sk:'Slovak',rt:'Ruthenian / Rusyn',hr:'Croatian',sr:'Serbian',bg:'Bulgarian',bu:'Bunjevac',rm:'Roma',cm:'Czech–Moravian',il:'Illyrian–Dalmatian',kr:'Krashovan',pl:'Polish',it:'Italian',so:'Šokac',sl:'Slovene',ot:'Other',of:'Other foreign',ns:'Unable to speak',csm:'Czech, Moravian & Slovak',sc:'Serbian & Croatian',itl:'Italian & Ladin',jw:'Jewish',ua:'Ukrainian',yi:'Yiddish',se:'Székely',sx:'Saxon',am:'Armenian',ar:'Aromanian',mr:'Macedo-Romanian',sw:'Swabian',rl:'Russian-Lipovan',tr:'Turkish',ta:'Tatar',gr:'Greek',cz:'Czech',cs:'Csángó',cn:'Chinese',ud:'Undeclared',na:'Unknown / unavailable',mk:'Macedonian',al:'Albanian',mo:'Moravian',si:'Silesian',ou:'Other / unknown',ru:'Russian',vi:'Vietnamese',fr:'French',en:'English',at:'Austrian',ko:'Korean',ie:'Irish',ir:'Iranian',ca:'Canadian',ab:'Arabic',es:'Spanish',yh:'Yiddish or Hebrew',ss:'Slovak sign language',du:'Other / dual',mn:'Mongolian',by:'Belarusian',md:'Moldovan',bs:'Bosniak',me:'Montenegrin',vl:'Vlach',ra:'Regional affiliation',fa:'Religious affiliation',nc:'Unclassified',mu:'Muslim',go:'Gorani',yu:'Yugoslav',bn:'Bosnian',bh:'Bosnian-Herzegovinian',or:'Orthodox',su:'Undetailed balance',rest:'Remaining population',skcz:'Slovak & Czech',ssr:'Serb, Croat & Slovene'};
-const colors={k70:'#a8aba5',bss:'#589993',et:'#45837b',lv:'#b65c39',lt:'#7e9f3c',lad:'#9b5793',nonet:'#b3a5bd',nonlt:'#a28da9',md:'#c9803a',gag:'#747bb8',foreign:'#aeb2aa',unlang:'#b7bcb8',al:'#c84275',mk:'#bf8435',mu:'#8365ad',me:'#a04963',yu:'#637897',scr:'#aa8062',admin:'#c5c7c3',refuse:'#b4b6b5',noans:'#babfbc',eg:'#a1763e',ash:'#cb846b',rua:'#7565ad',cms:'#458c9b',cslo:'#348e95',south:'#aa9b65',southall:'#7e9761',stateless:'#b3aead',hu:'#db5734',ro:'#edbf38',de:'#3479ad',sk:'#2b9d91',rt:'#7962aa',hr:'#d5809d',sr:'#4c9560',bg:'#9d8c49',rm:'#a16a38',pl:'#a53964',it:'#86ad51',sl:'#9b7234',ot:'#a6aaa2',of:'#727e82',ns:'#b6b9b1',csm:'#68a5ba',sc:'#ac776e',itl:'#85aa53',jw:'#59387b',ua:'#6959a1',yi:'#775196',se:'#df7c47',sx:'#3f95b7',cz:'#66aaba',cm:'#588993',ud:'#b0b4ab',na:'#bcbdb8',ou:'#868d89',du:'#8c928e',ru:'#9e627a',bs:'#9284bd',su:'#939f9e',rest:'#b5b7b0',fr:'#bb5264',roh:'#da993c',nonch:'#959497',en:'#c47960',es:'#e5b55c',tr:'#d9786f',gr:'#408d98',mo:'#4f9b72',al:'#c84275',by:'#a59157',ar:'#daa74d'};
+const colors={fi:'#287bad',sv:'#efb840',sami:'#c15454',fiBalance:'#a1aaa5',slav51:'#9670ad',pomak:'#608cad',jwlang:'#5d408c',k70:'#a8aba5',bss:'#589993',et:'#45837b',lv:'#b65c39',lt:'#7e9f3c',lad:'#9b5793',nonet:'#b3a5bd',nonlt:'#a28da9',md:'#c9803a',gag:'#747bb8',foreign:'#aeb2aa',unlang:'#b7bcb8',al:'#c84275',mk:'#bf8435',mu:'#8365ad',me:'#a04963',yu:'#637897',scr:'#aa8062',admin:'#c5c7c3',refuse:'#b4b6b5',noans:'#babfbc',eg:'#a1763e',ash:'#cb846b',rua:'#7565ad',cms:'#458c9b',cslo:'#348e95',south:'#aa9b65',southall:'#7e9761',stateless:'#b3aead',hu:'#db5734',ro:'#edbf38',de:'#3479ad',sk:'#2b9d91',rt:'#7962aa',hr:'#d5809d',sr:'#4c9560',bg:'#9d8c49',rm:'#a16a38',pl:'#a53964',it:'#86ad51',sl:'#9b7234',ot:'#a6aaa2',of:'#727e82',ns:'#b6b9b1',csm:'#68a5ba',sc:'#ac776e',itl:'#85aa53',jw:'#59387b',ua:'#6959a1',yi:'#775196',se:'#df7c47',sx:'#3f95b7',cz:'#66aaba',cm:'#588993',ud:'#b0b4ab',na:'#bcbdb8',ou:'#868d89',du:'#8c928e',ru:'#9e627a',bs:'#9284bd',su:'#939f9e',rest:'#b5b7b0',fr:'#bb5264',roh:'#da993c',nonch:'#959497',en:'#c47960',es:'#e5b55c',tr:'#d9786f',gr:'#408d98',mo:'#4f9b72',al:'#c84275',by:'#a59157',ar:'#daa74d'};
 function color(k){if(!colors[k]){let t=0;for(let ch of k)t=(t*29+ch.charCodeAt(0))%360;colors[k]=`hsl(${t} 40% 49%)`}return colors[k]}
 function label(k,m=''){return k==='mu'&&m==='N'?'Muslim (nationality)':m==='L'&&k==='rm'?'Romani':m==='L'&&k==='ir'?'Persian':m==='L'&&k==='rt'?'Ruthenian':labels[k]||k}
 const dot=k=>`<span class="dot" style="--color:${color(k)}"></span>`;
@@ -163,6 +171,13 @@ const featured={
  'hungary-1900':['Hungary · 1900','hungary',1900,'c','M2400002',10],
  'galicia-1900':['Galicia · 1900','galicia',1900,'c','GALG702550'],
  'adriatic-1910':['Adriatic · 1910','adria',1910,'c','IT3165185'],
+ 'bosnia-2013':['Bosnia and Herzegovina · 2013','bih',2013,'c','BA3191281'],
+ 'bosnia-1991':['Bosnia and Herzegovina · 1991','bih',1991,'c','BA3191281'],
+ 'montenegro-2023':['Montenegro · 2023','montenegro',2023,'c','ME3193044'],
+ 'kosovo-2024':['Kosovo · 2024','kosovo',2024,'c','XK786714'],
+ 'moldova-2024':['Moldova · 2024','moldova',2024,'c','MD618426'],
+ 'finland-2025':['Finland · 2025','finland',2025,'c','FIKU091'],
+ 'greece-1951':['Greece · 1951','greece',1951,'c','ELR113'],
  'greece-1928':['Greece · 1928','greece',1928,'c','GR734077'],
  'poland-1921':['Poland · 1921','pol1921',1921,'c','PL7531926'],
  'romania-2021':['Romania · 2021','romania',2021,'c','RO683506'],
@@ -181,7 +196,7 @@ const featured={
 function jump(k){
  if(!Object.hasOwn(featured,k)){go(k);return}
  let [n,area,y,m,i]=featured[k];
- closePops();hideSearch();stop();comparison=null;offsetYear=0;grouped=true;austrianView='local';mode=m;key='';basis='auto';selected=byID.get(i);
+ closePops();hideSearch();stop();comparison=null;offsetYear=0;grouped=true;austrianView='local';greekView='auto';mode=m;key='';basis='auto';selected=byID.get(i);
  pin=[selected[3],selected[4],selected[0]];priorView=null;
  $('inspector').scrollTop=0;go(area);changeYear(y)
 }
@@ -202,6 +217,7 @@ const regions={
  estonia:['Estonia',21.74,57.5,28.28,59.86],latvia:['Latvia',20.85,55.64,28.34,58.15],lithuania:['Lithuania',20.9,53.79,26.86,56.48],belarus:['Belarus',23.12,51.25,32.85,56.25],
  poland:['Poland',14.08,48.87,24.24,54.95],pol1921:['Interwar Poland',18.43,49.34,28.22,55.41],switzerland:['Switzerland',5.88,45.78,10.52,47.82],tyrol:['South Tyrol',10.34,46.19,12.58,47.13],italy:['Italy',6.58,36.57,18.65,47.13],
  ukraine:['Ukraine',22,44.22,40.31,52.46],moldova:['Moldova',26.52,45.42,30.23,48.57],baltic:['Baltic states',20.85,53.79,28.55,59.86],
+ finland:['Finland',19.06,59.68,31.62,70.15],
  greece:['Greece',19.3,34.83,27.3,41.91],yugo:['Yugoslavia',13.37,40.8,23.2,46.92],southeast:['Balkans',13.2,39.4,28.8,46.6],adria:['Adriatic',12.23,41.64,19.5,46.63],
  bih:['Bosnia and Herzegovina',15.63,42.45,19.63,45.36],serbia:['Serbia',18.87,42.18,23.04,46.2],montenegro:['Montenegro',18.43,41.80,20.36,43.65],slovenia:['Slovenia',13.32,45.39,16.62,46.92],bulgaria:['Bulgaria',22.16,41.16,28.74,44.31],macedonia:['North Macedonia',20.37,40.8,23.15,42.42],kosovo:['Kosovo',19.96,41.81,21.82,43.35],albania:['Albania',19.11,39.53,21.14,42.75],moravia:['Moravia',15.04,48.69,18.55,50.1],buk:['Bukovina',24.7,47.1,26.8,48.7],
  basin:['Carpathian Basin',15.8,44.55,26.8,49.6],empire:['Austria-Hungary',9.4,42,26.7,51.25],europe:['Europe',-12,35,43,65.8],
@@ -222,7 +238,39 @@ const exact=(p,y)=>p[5].find(r=>r[0]===y&&matchMeasure(r));
 const actualDistrict=(p,r)=>r[2]==='at'&&detailDistricts.has(p[6]);
 const localReturn=r=>r[1]==='U'&&r[0]===1910&&r[2]!=='at';
 const swissYears=new Set();
-const eligible=(p,r)=>matchMeasure(r)&&!(austrianView==='district'?localReturn(r):actualDistrict(p,r));
+// Municipal rows are included in prefecture returns. Never draw or
+// aggregate both in one census. 1951 is published by prefecture only.
+let greekView='auto';
+const greekRegional=()=>requestedStyle==='historic'||(greekView==='auto'?requestedStyle!=='pie':greekView==='regional');
+// Matched settlement lists are incomplete for these censuses. The full
+// municipal returns replace them in both area views, once per date.
+const municipalYears=new Set(),municipalDates=new Set();
+function useMunicipal(){
+  return (requestedStyle==='historic'||requestedStyle==='area'&&officialFirst)
+}
+function resolutionVisible(r){
+  if(r[2]==='wMK2021D')return requestedStyle==='historic';
+  if(r[2]==='+MK2021N')return requestedStyle!=='historic';
+  if(db.ext[r[2]]?.[4]==='municipal')return useMunicipal();
+  if(useMunicipal()&&(r[2][0]==='+'||r[2].startsWith('wMD'))&&municipalYears.has(r[2].slice(1,3)+r[0]))return false;
+  if(r[2].startsWith('+GR'))return !greekRegional();
+  if(r[2].startsWith('wGR')&&r[0]!==1951)return greekRegional();
+  return true
+}
+function matchGreekSelection(dates){
+  if(!selected||!dates.some(t=>[1907,1920,1928].includes(t)))return;
+  const r=selected[5].find(r=>dates.includes(r[0])&&!resolutionVisible(r));
+  if(!r)return;
+  const pid=selected[6];
+  if(greekRegional()){
+    const region=db.greekParents[pid]?.[r[0]];
+    selected=byID.get(region)||null
+  }else{
+    selected=places.find(p=>db.greekParents[p[6]]?.[r[0]]===pid)||null
+  }
+  comparison=null
+}
+const eligible=(p,r)=>resolutionVisible(r)&&matchMeasure(r)&&!(austrianView==='district'?localReturn(r):actualDistrict(p,r));
 function choose(p,y,asWindow=grouped){
   let t=asWindow?firstYear(y):y,last=asWindow?t+windowSize-1:t,found;
   for(let r of p[5]){
@@ -250,6 +298,7 @@ function showSource(p,t){
      basis=r[1]==='L'||r[1]==='U'?'lang':'eth'
    }
  }
+ if(r&&/^[+w]GR/.test(r[2])&&!resolutionVisible(r)&&requestedStyle!=='historic')greekView=r[2].startsWith('wGR')?'regional':'local';
  if(r&&actualDistrict(p,r))austrianView='district';
  if(r&&localReturn(r))austrianView='local'
 }
@@ -283,6 +332,7 @@ function loadData(raw){
     p.x=p[3];p.y=merc(p[4]);p.pop=0;p.idx=[norm(p[0]),norm(p[1])];
     const seen=new Set();
     for(let r of p[5]){
+      if(db.ext[r[2]]?.[4]==='municipal'){municipalYears.add(r[2].slice(1,3)+r[0]);municipalDates.add(r[0])}
       if(r[2].startsWith('wCH')){
         p.swiss=true;swissYears.add(r[0]);
         const n=norm(r[6].split(' · ')[0]);if(!p.idx.includes(n))p.idx.push(n)
@@ -325,6 +375,12 @@ function updateRecords(){
     // Otherwise the local timeline could hide every date that lets it clear.
     $('basisRow').hidden=basis==='auto'&&!(lg&&eth);
     $('austriaRow').hidden=!dates.includes(1910);$('austria').value=austrianView;
+    if(requestedStyle==='historic'&&!officialFirst){
+      officialFirst=true;$('reference').value='official'
+    }
+    $('greekRow').hidden=requestedStyle==='historic'||!dates.some(t=>[1907,1920,1928].includes(t));
+    $('greek').value=greekView;
+    matchGreekSelection(dates);
     const pool=dates.length===1?byYear[year]:new Set(dates.flatMap(t=>byYear[t]));
     for(let p of pool){
       let r=choose(p,year);if(!r)continue;
@@ -346,7 +402,7 @@ function updateRecords(){
     if(year===1910)links=[...new Set(['hu','ro','de','sk','rt','hr','sr','pl','csm',...links])];
     topYear=types.has('N')||types.has('X')?'N':'L';
   }else{
-    $('austriaRow').hidden=true;$('basisRow').hidden=true;topYear='N';drawGrid();
+    $('greekRow').hidden=true;$('austriaRow').hidden=true;$('basisRow').hidden=true;topYear='N';drawGrid();
   }
   for(const id of ['sizeRow','altRow','localRow','referenceRow'])$(id).hidden=mode!=='c';
   $('cens').setAttribute('aria-pressed',mode==='c');$('est').setAttribute('aria-pressed',mode==='e');

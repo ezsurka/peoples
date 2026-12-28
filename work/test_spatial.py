@@ -109,7 +109,7 @@ with sync_playwright() as pw:
             result=ev("""()=>{
               let supported=0;
               for(const y of years){
-                const rows=byYear[y].map(p=>{const r=p[5].find(r=>r[0]===y);return {p,r,outline:boundaryFor(p,r)}}).filter(a=>!actualDistrict(a.p,a.r));
+                const rows=byYear[y].map(p=>{const r=p[5].find(r=>r[0]===y);return {p,r,outline:boundaryFor(p,r)}}).filter(a=>eligible(a.p,a.r));
                 const tiles=areaPlan(rows),seen=new Set(),zones=new Set();
                 if(tiles.length)supported++;
                 for(const tile of tiles){
@@ -125,7 +125,7 @@ with sync_playwright() as pw:
               }
               return [years.length,supported]
             }""")
-            assert result==[50,37],result
+            assert result==[70,37],result
             print('Unique entries, compatible questions and totals for all dates',result,flush=True)
         assert not errors,errors
         p.close()

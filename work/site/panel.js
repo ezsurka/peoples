@@ -152,6 +152,9 @@ function detail(){
       const note=t===1956?' The separate Podgoria return is excluded.':'';
       out+=`<p class="small">By 1956, Oradea included Episcopia Bihorului and Seleuș.${note} ${anchor(kia+'erd2002/bhetn02.pdf#page=2','Varga · Bihor, p. 2')}</p>`
     }
+    if(mapStyle==='area'&&outline?.source==='geoBoundaries'&&selectedTile?.parts){
+      out+='<p class="small">Only mapped entries contribute. Place coverage can change across censuses.</p>'
+    }
     if(selectedTile?.fragment)out+='<p class="small">Partial coverage. This return covers only part of the area.</p>';
     else if(selectedTile?.partial)out+='<p class="small">The full historic outline is shown. Only some component tiles have separate returns for this date.</p>';
     if(mapStyle==='area'&&!selectedTile)out+='<p class="small">This record has no area fill. Switch to Pie charts for its location.</p>';
@@ -237,7 +240,7 @@ function hideSearch(){
 }
 function suggest(){
  let input=$('query'),q=norm(input.value),list=$('results');
- let pool=q.length?[...places,...db.cities]:['M5700001','M3700001','M2700001','M1900001','A101023','M5800001'].map(id=>byID.get(id));
+ let pool=q.length?[...places.filter(p=>!p[6].startsWith('TOTU')||p[5].some(resolutionVisible)),...db.cities]:['M5700001','M3700001','M2700001','M1900001','A101023','M5800001'].map(id=>byID.get(id));
  let found=[];
  for(let p of pool){
    let score=0;

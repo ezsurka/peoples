@@ -88,7 +88,7 @@ with sync_playwright() as pw:
             assert ev("areaHits.length>8000&&all.filter(a=>a.outline?.year===null).length===8441")
             assert 'Modern cadastre' in page.inner_text('#carto') and 'Modern cadastre' in page.inner_text('#detail')
             click('#historic')
-            assert ev("selectedTile.origins.size===69&&visibleTile.outline.year===null")
+            assert ev("selectedTile.origins.size===69&&visibleTile.outline===fixedOutlines.get('UCZ21_554782')&&visibleTile.outline.year===2021")
             click('#members summary')
             page.locator('#members [data-notes]').first.click()
             assert 'ČÚZK' in page.inner_text('#dialog')

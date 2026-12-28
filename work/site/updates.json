@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-28T01:32:10Z",
+    "title": "More local maps in Ukraine and the Balkans",
+    "note": "Compare Ukrainian settlement returns in all three views. Explore new municipal totals in the Balkans and Moldova, Greek language maps from 1907 to 1951 and annual language records for Finland from 1990 to 2025. Historic Tiles also corrects the boundaries used for several cities.",
+    "map": "ukraine-2001-areas"
+  },
+  {
     "at": "2026-12-28T00:51:42Z",
     "title": "Fixed historic areas across censuses",
     "note": "Historic Tiles now keeps the same boundaries as you change years. Unfilled areas can show data for other dates. Șinteu’s 1977 total includes all four villages, and Livada de Bihor is counted with Nojorid.",

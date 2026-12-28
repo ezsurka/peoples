@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     p.wait_for_selector('#loading',state='hidden')
     # Zoom out to include the full collection before checking every date.
     p.select_option('#jump','europe')
-    p.wait_for_function('!drawId&&!dirty&&steps.length===27')
+    p.wait_for_function('!drawId&&!dirty&&steps.length===30')
     for mode in ('windows','decades','exact','estimates'):
         if mode=='decades':
             p.click('#period');p.click('#ten');p.click('#period')
@@ -20,7 +20,7 @@ with sync_playwright() as pw:
             p.click('#period');p.click('#single');p.click('#period')
         if mode=='estimates':p.click('#est')
         ticks=p.evaluate("mode==='c'?steps.map(t=>grouped?rangeLabel(t):String(t)):Array.from({length:135},(_,i)=>String(1886+i))")
-        assert len(ticks)=={'windows':27,'decades':16,'exact':50,'estimates':135}[mode]
+        assert len(ticks)=={'windows':30,'decades':16,'exact':70,'estimates':135}[mode]
         p.press('#year','Home')
         for j,t in enumerate(ticks):
             if j:p.press('#year','ArrowRight')
@@ -41,6 +41,7 @@ with sync_playwright() as pw:
                     if(grouped!==(width!==1)||grouped&&firstYear(year)!==start)return false;
                     for(let y=start;y<start+width;y++)for(let q of byYear[y]||[]){
                         if(skip.has(q[6])&&y===1910)continue;
+                        if(q[6].startsWith('TOTU')||q[6].startsWith('ELR')&&y!==1951)continue;
                         if(q.swiss&&[...swissYears].some(t=>t>y&&t<start+width))continue;
                         expected.set(q[6],q[5].find(r=>r[0]===y));
                     }

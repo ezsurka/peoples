@@ -62,7 +62,7 @@ function censusTerritory(r){
   // Austria, Croatia and Poland. It has no single modern country code.
   if(['h20','h30','bg','bk','ksh01'].includes(s))return 'HU';
   if(s.startsWith('RC'))return 'RO';
-  const country=/^[+w]?(RO|HU|PL|SK|SI|CZ|HR|BA|RS|UA|AT)\d/.exec(s);
+  const country=/^[+w]?(RO|HU|PL|SK|SI|CZ|HR|BA|RS|UA|AT|ME|XK|MD|FI)\d/.exec(s);
   return country?.[1]
 }
 // An area owns entire constituent polygons. The wider published commune
@@ -78,6 +78,10 @@ function historicSeat(id,g){
 function historicLayers(id,g){
   if(g.partition?.swiss||swissGeometries.has(id))return null;
   const modern=db.fixed.units[id]||[id];
+  if(g.co==='SK'&&db.municipalGroups[id]){
+    const early=[...(historicMembers.get(id)||[])].filter(k=>k.startsWith('M'));
+    return {modern,early}
+  }
   const early=[...(historicMembers.get(id)||[])].filter(k=>!modern.includes(k));
   return {modern,early}
 }
@@ -211,7 +215,7 @@ function tileHistory(id,seed,historic){
   const candidates=officialFirst?(historic?historicContributors:localContributors).get(id):
     groupCandidates([id,seed.p[6]]);
   for(const q of candidates||[])for(const r of q[5]){
-    if(austrianView==='district'?localReturn(r):actualDistrict(q,r))continue;
+    if(!resolutionVisible(r)||(austrianView==='district'?localReturn(r):actualDistrict(q,r)))continue;
     const g=boundaryFor(q,r);
     if(officialFirst){
       const k=resolvedID(q,r,g,historic);
@@ -239,7 +243,17 @@ function syncTile(){
   if(comparison?.selected!==selected||comparison?.austrianView!==austrianView||
      comparison?.historic!==historicTiles||comparison?.officialFirst!==officialFirst)comparison=null;
   if(!comparison){
-    const first=tileByPlace.get(selected)||tileByID.get(selected[6]);
+    let first=tileByPlace.get(selected)||tileByID.get(selected[6]);
+    // A village selected in Pie charts still addresses its municipality
+    // when the area view switches to the complete published total.
+    if(!first&&useMunicipal()){
+      for(const [unit] of Object.values(db.official.links[selected[6]]||{})){
+        const id=historicTiles?fixedID(unit):unit;
+        if(!db.municipal[unit]&&!db.municipal[id])continue;
+        const current=tileByID.get(id)||tileByID.get(fixedID(unit));
+        if(current){first=current;break}
+      }
+    }
     if(!first)return;
     comparison=tileHistory(geometryID(first),first,historicTiles)
   }
@@ -255,6 +269,9 @@ function syncTile(){
 function comparisonLabel(a){
   const g=a.outline;
   const ref=g.year?g.year+' '+g.source:'Modern cadastre';
+  if(g.co==='SK'&&db.municipalGroups[g.fixedID])return db.municipalGroups[g.fixedID].length+' boroughs · fixed '+ref+' outline';
+  if(g.co==='MK'&&db.municipalGroups[g.fixedID])return 'Fixed '+ref+' settlement union';
+  if(db.municipalGroups[g.fixedID])return db.municipalGroups[g.fixedID].length+' municipalities · fixed '+ref+' outline';
   if(g.components?.length>1)return g.components.length+' municipalities · fixed '+ref+' outline';
   return 'Fixed '+ref+' outline'
 }

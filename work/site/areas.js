@@ -142,7 +142,7 @@ function assignmentNote(p,tile){
   const k=p[6],name=db.spatial.named[k];
   if(tile.outline.unit){
     const why=Object.values(db.official.links[k]||{}).find(link=>link[0]===tile.outline.unit)?.[1];
-    const how={parent:'2011 village census · commune',inside:'Inside the boundary',exact:'Exact name',accent:'Name matches without accents'};
+    const how={city:'Published city return',municipality:'Published local total',parent:'2011 village census · commune',inside:'Inside the boundary',exact:'Exact name',accent:'Name matches without accents'};
     return (how[why]||why+' code')+' · '+tile.outline.co+' '+tile.outline.code
   }
   if(tile.large)return 'Single return in the larger area';

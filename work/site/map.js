@@ -13,13 +13,21 @@ function officialFor(p,r){
   if(!officialFirst||!p||!r)return null;
   if(r[2]==='RC1956'&&db.communes[p[6]])return widerByVillage.get(p[6]);
   const target=db.official.links[p[6]]?.[r[2]];
+  if(target&&r[0]<1970&&r[2].startsWith('tksk')&&db.municipalGroups[target[0]]&&referenceFor(p,r)){
+    // Bratislava and Košice have separate settlement records in the
+    // earlier tables. Whole-city returns on the borough union come later.
+    return null
+  }
   return target&&officialOutlines.get(target[0])
 }
 function indexOfficial(){
   for(const [unit,[name,x,y,year,co,code,seat,parts]] of Object.entries(db.official.tiles)){
     const p=[name,'',co,x,y,[],unit,''];
     Object.assign(p,{x,y:merc(y),nearby:[]});anchors.set(unit,p);
-    const source=co==='LV'?'VZD':'GISCO';
+    const source=co==='LV'?'VZD':['BA','ME','XK','UA','MD'].includes(co)?'geoBoundaries':'GISCO';
+    for(const poly of parts)for(const ring of poly){
+      for(let i=2;i<ring.length;i++)ring[i]+=ring[i-2]
+    }
     const g={unit,year,co,code,seat,source,paths:parts.map(rings=>polygon(rings,unit))};
     outlines.set(unit,new Map([[year,g]]));officialOutlines.set(unit,g)
   }
@@ -59,6 +67,7 @@ function geometryDetails(g,r){
   if(g.year===2010&&r[2].startsWith('ksh'))return 'Eurostat GISCO · NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.';
   if(g.group)return '1956 census on 1992 commune geography. Reconstructed from the listed villages and the union of their 2021 GISCO municipalities.';
   if(g.partition?.swiss)return 'Swiss Federal Statistical Office · Combined municipal boundaries from '+g.year+'.';
+  if(g.source==='geoBoundaries')return g.year+' geoBoundaries · '+g.co+' '+g.code+'. The area combines recorded places. Their coverage varies by census.';
   if(g.unit)return g.year+' '+(g.co==='LV'?'Latvian State Land Service':'Eurostat GISCO')+' · '+g.co+' '+g.code+'. The totals cover the available returns in this unit. Historical boundaries and settlement coverage may differ.';
   if(g.year===null)return 'The shape groups modern ČÚZK cadastral areas according to the 1910 municipality. It approximates the historical unit. Later censuses can cover a larger or smaller territory.';
   const source=g.source==='Galicia'? 'Ostafin et al. · Galicia cadastre':g.source;
@@ -336,6 +345,7 @@ function areaKey(){
     areaHits.some(({a})=>a.outline.source===source||a.outline.base?.source===source)||comparison?.outline.source===source:
     selected&&$('local').checked&&z>140&&selectedBoundary()?.source===source);
   const credit=[shown('GISCO')?'© EuroGeographics for the administrative boundaries':'',
+    shown('geoBoundaries')?'geoBoundaries · © OpenStreetMap contributors, Wikimedia Commons, UNHCR/OCHA':'',
     shown('VZD')?'Latvia · VZD via geoBoundaries, CC BY 4.0':''].filter(Boolean).join(' · ');
   $('lauCredit').hidden=!credit;
   if($('lauCredit').textContent!==credit)$('lauCredit').textContent=credit;

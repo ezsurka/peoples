@@ -164,6 +164,7 @@ function areaShape(id,r){
   return datedShape(id,g,r[0])
 }
 function localSeat(id,g,parts){
+  if(parts.length===1&&db.ext[parts[0].r[2]]?.[4]==='municipal')return parts[0].p;
   return parts.find(a=>a.p[6]===(g.seat||id))?.p||
     (g.shape?parts[0].p:anchorFor(id))
 }

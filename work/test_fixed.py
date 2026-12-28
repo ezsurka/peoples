@@ -9,6 +9,8 @@ from fixed_areas import read, geometry, unpack, source_shapes, verify
 
 def check_exported_geometry():
     raw=source_shapes()
+    for layer in ('regional','new_tables'):
+        raw.update({k:v[-1] for k,v in read(layer)['tiles'].items()})
     data=read('fixed')
     raw.update({k:v[-1] for k,v in data['extra'].items()})
     current={k:enc for k,variants in read('frontiers')['edits'].items()
@@ -140,7 +142,7 @@ def check_browser(url):
                   }
                   return [years.length,feature.size,n]
                 }""")
-                assert seen[0]==50 and seen[1]>=28000,seen
+                assert seen[0]==70 and seen[1]>=33000,seen
                 print('Years, fixed units with returns, area-years',seen,flush=True)
             assert not errors,errors
             print(w,'Șinteu and fixed history passed',flush=True)

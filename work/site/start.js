@@ -25,6 +25,7 @@ function attach(){
    changeYear(dates.filter(t=>firstYear(t)===aligned).at(-1))
  };
  $('earlier').onclick=()=>shiftWindow(-1);$('later').onclick=()=>shiftWindow(1);
+ $('greek').onchange=e=>{greekView=e.target.value;stop();comparison=null;updateRecords()};
  $('austria').onchange=e=>{austrianView=e.target.value;stop();updateRecords()};
  $('reference').onchange=e=>{
    stop();
@@ -73,7 +74,12 @@ function attach(){
      selected=selectedTile.parts[0].p
    }
    requestedStyle=button.dataset.view;
-   if(key){key='';updateRecords()}
+   if(selected?.[6].startsWith('TOTU')&&!selected[5].some(resolutionVisible)){
+     const id=selected[6].slice(3);
+     const originals=[...(families.get(id)||[]),...(db.municipalGroups[id]||[]).flatMap(k=>families.get(k)||[])];
+     selected=originals.find(q=>q!==selected&&choose(q,year))||originals.find(q=>q!==selected)||null
+   }
+   if(key||shownYears().some(t=>[1907,1920,1928].includes(t)||municipalDates.has(t))){key='';updateRecords()}
    else{updateStyle();timeUI();legend();detail();requestMap(true)}
  };
  for(let id of ['relief','rivers','local','labels','aliases'])$(id).onchange=()=>{requestMap(true);if(id==='aliases')detail()};

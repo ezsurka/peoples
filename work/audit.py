@@ -485,4 +485,51 @@ assert fixed['units']['URO21_31379']==['URO21_31379']
 assert fixed['units']['RO56_M3709021']==['URO21_29467','URO21_32201']
 assert all(fixed['owners'].get(k)=='URO21_31379' for k in ['M3711003','M3711021','M4203008'])
 print('Dated border edits',len(frontiers['edits']),'fixed reference areas',len(fixed['units']),'component units',len(parts))
+# The preceding checks target the imported base, with source versions
+# preserved. Validate the final publication after the cross-source edits.
+from collections_atlas import supplements
+supplement=read('new_tables')
+catalog={'official':official,'census':ps,'ext':ext,'regional':read('regional'),
+         'extraLabels':read('extraLabels'),'new_tables':supplement}
+supplements(catalog)
+ps=catalog['census']
+categories.update(catalog['extraLabels'])
+published={p[6]:p for p in ps}
+assert len(published)==len(ps)==114705
+assert len({r[0]for p in ps for r in p[5]})==70
+assert sum(len(p[5])for p in ps)==526265
+assert sum(len({r[0] for r in p[5]})for p in ps)==437488
+assert all(p[5] and sorted(p[5],key=lambda r:(r[0],r[1]=='L'))==p[5]for p in ps)
+n=Counter()
+for p in supplement['census']+[published[k]for k in supplement['amendments']]:
+    seen=set()
+    for r in p[5]:
+        y,m,s,count,pairs=r[:5]
+        if s not in supplement['ext'] and r not in supplement['amendments'].get(p[6],[]):continue
+        assert (y,m) not in seen and s in ext
+        seen.add((y,m))
+        assert count==sum(split(pairs).values()) and pairs[1]==max(pairs[1::2])
+        assert links[p[6]][s][0] in tiles
+        n[s,y]+=count
+for co,year,expected in [('BA',2013,3531159),('ME',2003,620145),('ME',2011,620029),('ME',2023,623633),
+                         ('XK',2011,1739825),('XK',2024,1585566),('MD',2004,3383332),('MD',2014,2804801),('MD',2024,2409207)]:
+    for m in 'N' if year==2004 else 'NL':
+        assert n['w'+co+str(year)+('D'if co=='MD'else '')+m,year]==expected
+assert n['wMK2021D',2021]==1836713
+assert [n['wGR'+str(t),t] for t in (1907,1920,1928,1951)]==[2631952,2908272,6204684,7632801]
+assert n['wFI11rm',2025]==5652881 and all(n['wFI11rm',t]>4900000 for t in range(1990,2026))
+assert len([p for p in ps if p[6].startswith('FIKU') and len(p[5])==36])==308
+for pid,y,expected in [('RS792680',1953,470172),('RS787657',1953,60704),('H7200001',1953,350829),
+                       ('M2300003',1981,170020),('SI3195506',1961,82530),('HR3190586',1981,47583),
+                       ('MD618426',2014,339079)]:
+    assert next(r[3] for r in published[pid][5] if r[0]==y)==expected
+assert len(fixed['units'])==34458
+assert len(catalog['municipalGroups']['USK21_bratislava'])==17 and len(catalog['municipalGroups']['USK21_kosice'])==22
+assert fixed['owners']['M1900001']=='USK21_bratislava' and fixed['owners']['M2800001']=='USK21_kosice'
+assert all(fixed['owners'].get(k)==root for k,root in supplement['owners'].items())
+assert fixed['owners']['M2909000']==links['M2909000']['tkuk'][0]
+assert len([k for k in fixed['units'] if k.startswith('UMK11_')])==71
+assert sum(1 for p in ps for r in p[5] if r[2]=='wUA01' and links[p[6]][r[2]][0] in tiles)==29186
+print('Published inventory',len(ps),'identifiers, 526265 observations, 437488 place-years, 70 years')
+print('Municipal totals, component replacements, council membership and additional source labels checked')
 print('All checks passed')

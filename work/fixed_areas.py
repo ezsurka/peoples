@@ -46,10 +46,13 @@ def supplementary(registered):
 
 def assemble():
     tiles=read('official')['tiles']
+    additions={k:v for layer in ('regional','new_tables') for k,v in read(layer)['tiles'].items()}
+    tiles.update(additions)
     extra=supplementary(tiles)
     tiles.update(extra)
     print('Additional reference areas',Counter(k[:5] for k in extra),flush=True)
     raw=source_shapes()
+    raw.update({k:v[-1] for k,v in additions.items()})
     raw.update({k:v[-1] for k,v in extra.items()})
     return compile_map(tiles,extra,raw)
 
@@ -131,8 +134,22 @@ def compile_map(tiles,extra,raw):
     ancillary=set(read('spatial')['anchors'])|set(read('spatial')['targets'].values())
     del places
     strata=defaultdict(list)
+    # Complete municipal totals and finer village returns may use different
+    # divisions. Only the dissolved footprint belongs in the fixed atlas.
+    joint=read('new_tables')['owners']
+    # A previous two-borough comparison in Košice is nested in
+    # the complete city. Only the larger footprint remains selectable.
+    for key,group in groups.items():
+        parents={joint.get(k) for k in group.get('units',())}
+        if len(parents)==1 and None not in parents:
+            joint[key]=next(iter(parents))
+    owners.update(joint)
+    # City municipalities can already own earlier villages, e.g. Zemun.
+    for child,parent in owners.items():
+        owners[child]=joint.get(parent,parent)
     for k in sorted(tiles):
-        if not k.startswith(('UBG11','UEE11')):
+        if k in joint:continue
+        if not k.startswith(('UBG11','UEE11','UEL21')):
             strata[owners.get(k,k)].append(k)
     for k in sorted(swiss):
         strata[owners.get(k,k)].append(k)
@@ -222,6 +239,14 @@ def compile_map(tiles,extra,raw):
                      if keys[i].startswith(k[:3]+'21')}
             if matches and max(matches.values())>0:
                 owners[k]=max(matches,key=matches.get)
+    # A settlement can have a sprawling 1910 polygon but a single
+    # documented seat in the council inventory. Follow that seat through
+    # all censuses, exactly as for the later point-only tkuk returns.
+    for pid,ref in read('regional')['links'].items():
+        if pid.startswith('M') and 'tkuk' in ref and pid not in strata:
+            unit=ref['tkuk'][0]
+            assert unit in strata and unit.startswith('UUA21_')
+            owners[pid]=unit
     owners={u:k for u,k in sorted(owners.items()) if k in strata and u!=k}
     assert not set(strata).intersection(owners)
     print('Static units',len(shapes),'adjusted',len(redraw),'attached',len(owners),'too coarse',excluded,flush=True)

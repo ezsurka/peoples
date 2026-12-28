@@ -180,7 +180,7 @@ function gridCoverage(v){
   return dates
 }
 function viewSignature(){
-  return [mode,mapStyle,historicTiles,basis,austrianView,officialFirst,grouped,windowSize,offsetYear,cx,cy,z,W,H].join('/')
+  return [mode,mapStyle,historicTiles,basis,austrianView,greekView,officialFirst,grouped,windowSize,offsetYear,cx,cy,z,W,H].join('/')
 }
 function refreshCoverage(){
   const signature=viewSignature();
