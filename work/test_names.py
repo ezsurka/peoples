@@ -27,7 +27,7 @@ with sync_playwright() as pw:
             p.select_option('#nameLanguage',lang,timeout=7500)
             sync()
             actual=ev("""()=>[document.querySelector('#detail h2').textContent,
-                Array.from(document.querySelectorAll('#placeAliases bdi'),n=>n.firstChild.data).slice(0,2).join(', '),$('aliases').value,
+                Array.from(document.querySelectorAll('#placeAliases bdi'),n=>n.firstChild.data).slice(0,2).join(', '),$('nameCode').textContent.toLowerCase(),
                 document.body.scrollWidth<=innerWidth+1,
                 areaName(selectedTile||mapped.find(a=>a.p===selected))]""")
             assert actual==[title,sub,lang,True,title],actual
@@ -46,11 +46,9 @@ with sync_playwright() as pw:
             assert len(languages)==len(set(languages))
             assert 'Russian' in languages and 'Ukrainian' in languages and 'Yiddish' in languages
             assert title not in {n for k,n,l in items}
-            if lang=='en':
-                first=[labels.split(', ')[0] for _,_,labels in items]
-                assert first==sorted(first),first
-            else:
-                assert items[0][1]==sub.split(', ')[0]
+            assert items[0][1]==sub.split(', ')[0]
+            ranking=[n for k,n,l in items if k in ('hu','sk','de')]
+            assert ranking==[name for name in ['Nagyvárad','Veľký Varadín','Großwardein'] if name!=title],items
             assert ev("getComputedStyle($('placeAliases')).whiteSpace==='normal' && $('placeAliases').scrollWidth<=$('placeAliases').clientWidth")
             (line.tap if mobile else line.click)()
             assert line.get_attribute('aria-expanded')=='false'
@@ -63,19 +61,36 @@ with sync_playwright() as pw:
             (p.tap if mobile else p.click)('#'+style,timeout=10000)
             sync()
             snapshot=ev("[selected[6],year,preferredYear,(selectedTile?.r||choose(selected,year))[3]]")
-            check('ro','Oradea','Nagyvárad, Großwardein')
-            check('hu','Nagyvárad','Oradea, Großwardein')
+            check('ro','Oradea','Nagyvárad, Veľký Varadín')
+            check('hu','Nagyvárad','Oradea, Veľký Varadín')
             check('de','Großwardein','Oradea, Nagyvárad')
-            check('en','Oradea','Großwardein, Nagyvárad')
+            check('en','Oradea','Nagyvárad, Veľký Varadín')
             assert ev("[selected[6],year,preferredYear,(selectedTile?.r||choose(selected,year))[3]]")==snapshot
             print(w,style,snapshot,'title, aliases and order verified',flush=True)
         assert ev("""()=>{
-          const p=byID.get('M3700001');
-          const describe=(code,de,hu)=>orderedNames(p,[0,0,0,0,['hu',hu,'de',de]],code).alternatives.map(a=>a.text).slice(0,2).join(', ');
-          return describe('ro',80,20)==='Großwardein, Nagyvárad'&&
-            describe('ro',20,80)==='Nagyvárad, Großwardein'&&
-            describe('en',20,80)===describe('en',80,20)
+          const describe=(code,de,hu)=>{
+            const p=[...byID.get('M3700001')];
+            p[5]=[[2040,'L','',100,['de',hu,'hu',de]],[2030,'N','',100,['de',de,'hu',hu]],
+              [2020,'N','',100,['de',hu,'hu',de]]];
+            return orderedNames(p,code).alternatives.map(a=>a.text).slice(0,2).join(', ')
+          };
+          return ['ro','en'].every(code=>describe(code,80,20)==='Großwardein, Nagyvárad'&&
+            describe(code,20,80)==='Nagyvárad, Großwardein'&&describe(code,50,50)==='Großwardein, Nagyvárad')
         }""")
+        p.select_option('#jump','transylvania-1910')
+        sync()
+        for style in ('historic','areas','pies'):
+            (p.tap if mobile else p.click)('#'+style,timeout=10000)
+            sync()
+            assert p.inner_text('#detail h2')=='Cluj-Napoca'
+            assert ev("""()=>{
+                const r=nameRanking(areaProfile(selectedTile));
+                const names=[...document.querySelectorAll('#placeAliases bdi')].map(e=>e.firstChild.data);
+                const header=$('namePicker').getBoundingClientRect(),sub=$('subscribe').getBoundingClientRect();
+                return r[0]===2021&&r[1]==='N'&&year===1910&&names[0]==='Kolozsvár'&&names[1]==='Klausenburg'&&
+                  header.left>=sub.right&&Math.abs(header.top-sub.top)<2
+            }""")
+        print(w,'Cluj-Napoca name order from 2021 verified in all three views of 1910')
         p.click('#historic')
         p.fill('#query','Frauenkirchen')
         p.wait_for_selector('#result0')
@@ -95,9 +110,7 @@ with sync_playwright() as pw:
         assert {n for n in line.locator('bdi').evaluate_all('nodes=>nodes.map(n=>n.firstChild.data)')}=={'Svetica za jezerom','Boldogasszony','Фрауэнкирхен'}
         assert ev("document.body.scrollWidth<=innerWidth")
         print(w,'Frauenkirchen inline names verified')
-        p.click('#layers')
-        p.select_option('#aliases','hu')
-        p.click('#layers')
+        p.select_option('#nameLanguage','hu')
         sync()
         p.fill('#query','Großwardein')
         p.wait_for_selector('#result0',timeout=5000)
@@ -108,7 +121,7 @@ with sync_playwright() as pw:
             p.reload(timeout=120000)
             ready()
             sync()
-            assert ev("nameLanguage==='hu'&&$('aliases').value==='hu'&&$('nameLanguage').value==='hu'")
+            assert ev("nameLanguage==='hu'&&$('nameCode').textContent.toLowerCase()==='hu'&&$('nameLanguage').value==='hu'")
         assert not errors,errors
         p.close()
     browser.close()

@@ -36,13 +36,15 @@ with sync_playwright() as pw:
             if(r)rows.push({p,r,outline:boundaryFor(p,r)})
           }
           let items=style==='pie'?rows:areaPlan(rows,historicTiles);
-          if(historicTiles)items=poolHistoric(items);
+          const rejected=new Map();
+          if(historicTiles)items=poolHistoric(items,null,rejected);
           counts[style]=items.length;
           const entries=new Set(),ids=new Set();
           for(const a of items){
             const unit=style==='pie'?a.p[6]:geometryID(a);
             if(ids.has(unit))throw Error('Repeated area '+unit+' in '+t);ids.add(unit);
             if(historicTiles){
+              if(!meetsLandMinimum(a.landShare))throw Error('Insufficient coverage '+unit+' '+t);
               if(a.outline!==historicOutline(unit,t)||(a.outline.base||a.outline)!==fixedOutlines.get(unit))
                 throw Error('Wrong edition '+unit);
               const name=areaName(a);
@@ -76,16 +78,29 @@ with sync_playwright() as pw:
             const check=new Set();
             for(const [id,g] of fixedOutlines){
               const ids=g.editions?.get(t)?.tiles;
+              const excluded=rejected.get(id);
+              if(excluded){
+                const {share,parts}=excluded;
+                if(meetsLandMinimum(share)||linkedTiles.has(id)||tileByID.has(id))throw Error('Invalid exclusion '+id);
+                const cells=[...new Set(parts.flatMap(({p,r})=>reportingCells(p,r)))];
+                gaps.push([t,id,historicSeat(id,g)[0],'below 50%',ids?.length??'',cells.length,
+                  cells.map(k=>anchorFor(k)?.[0]||locals.get(k)?.p[0]||k).join(' / '),
+                  cells.join(' '),'','','',[...new Set(parts.map(a=>source(a.r)[1]))].join(' '),
+                  (100*share).toFixed(6)]);
+                continue
+              }
               if(!ids||tileByID.has(id))continue;
               const found=ids.map(k=>locals.get(k)).filter(Boolean);
               if(!found.length)continue;
               const parts=found.flatMap(a=>a.parts||[a]);
               const owners=[...new Set(parts.map(q=>counted.get(q.p)))];
               const shared=linkedTiles.get(id);
-              let state=owners.some(k=>!k)?'unassigned':owners.some(k=>fixedOutlines.get(k).co!==g.co)?
-                'across border':found.length<ids.length?'partial inventory':shared?'linked returns':'review';
+              const share=landShare(id,parts);
+              const state=owners.some(k=>!k)?'unassigned':owners.some(k=>fixedOutlines.get(k).co!==g.co)?
+                'across border':found.length<ids.length?'partial inventory':!meetsLandMinimum(share)?
+                'linked below 50%':shared?'linked returns':'review';
               if(shared){
-                if(state!=='linked returns'||shared.outline!==historicOutline(id,t)||
+                if(!meetsLandMinimum(shared.landShare)||state!=='linked returns'||shared.outline!==historicOutline(id,t)||
                    shared.r[3]!==parts.reduce((n,q)=>n+q.r[3],0)||
                    !parts.every(q=>shared.parts.some(a=>a.r===q.r&&a.p===q.p))||
                    !shared.parts.every(a=>a.r[0]===t&&areaQuestion(a.r)===areaQuestion(shared.r)))
@@ -95,7 +110,7 @@ with sync_playwright() as pw:
               gaps.push([t,id,historicSeat(id,g)[0],state,ids.length,found.length,
                 found.map(a=>areaName(a)).join(' / '),found.map(geometryID).join(' '),
                 owners.map(k=>k?areaName(tileByID.get(k)):'').join(' / '),owners.join(' '),
-                shared?.r[3]??'', [...new Set(parts.map(a=>source(a.r)[1]))].join(' ')])
+                shared?.r[3]??'', [...new Set(parts.map(a=>source(a.r)[1]))].join(' '),(100*share).toFixed(6)])
             }
             if(check.size!==linkedTiles.size)throw Error('Missing context audit '+t)
           }
@@ -143,22 +158,22 @@ out.mkdir(parents=True,exist_ok=True)
 (out/'coverage.json').write_text(json.dumps(stats,ensure_ascii=False,indent=1))
 for k in ('list','sources'):
     with open(out/('coverage-'+k+'.csv'),'w',encoding='utf-8-sig',newline='')as f:
-        writer=csv.DictWriter(f,fieldnames=stats[k][0].keys());writer.writeheader()
+        writer=csv.DictWriter(f,fieldnames=stats[k][0].keys(),lineterminator='\n');writer.writeheader()
         writer.writerows(stats[k])
 print('All dates',len(stats['list']),'legacy reference dates',stats['baseDates'],len(stats['territories']),stats['territories'])
 for key in ('pie','area','historic'):
     print(key,sum(int(r[key]>0)for r in stats['list']),sum(r[key]for r in stats['list']),sum(r[key+'Entries']for r in stats['list']))
 with open(out/'coverage-flags.csv','w',encoding='utf-8-sig',newline='')as f:
-    writer=csv.writer(f)
+    writer=csv.writer(f,lineterminator='\n')
     writer.writerow(['area_id','area_name','from_year','from_population','from_rows','from_source','to_year','to_population','to_rows','to_source','from_coverage','to_coverage'])
     writer.writerows(stats['jumps'])
 with open(out/'linked-returns.csv','w',encoding='utf-8-sig',newline='')as f:
     writer=csv.writer(f,lineterminator='\n')
     writer.writerow(['year','area_id','area_name','status','local_tiles','local_tiles_reporting',
-                     'local_names','local_ids','counted_in','counted_in_ids','linked_population_non_additive','sources'])
+                     'local_names','local_ids','counted_in','counted_in_ids','linked_population_non_additive','sources','historic_coverage_percent'])
     writer.writerows(stats['gaps'])
 from collections import Counter
-print('Historic outlines with local data elsewhere',len(stats['gaps']),Counter(r[3] for r in stats['gaps']))
+print('Historic coverage review',len(stats['gaps']),Counter(r[3] for r in stats['gaps']))
 print('Historic units reporting',stats['filled'])
 print('Jumps',len(stats['jumps']))
 for item in sorted(stats['jumps'],key=lambda j:-max(j[3],j[7]))[:12]:print(*item)

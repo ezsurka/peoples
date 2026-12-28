@@ -63,8 +63,8 @@ function censusCoverage(v){
   function visibleGroup(id,t,asWindow){
     const key=id+'|'+(asWindow?'w'+firstYear(t):t);
     if(seenGroups.has(key))return seenGroups.get(key);
-    const members=new Set(localContributors.get(id));
-    for(const k of historicMembers.get(id)||[])for(const p of localContributors.get(k)||[])members.add(p);
+    const members=new Set((historicTiles?historicContributors:localContributors).get(id));
+    if(!historicTiles)for(const k of historicMembers.get(id)||[])for(const p of localContributors.get(k)||[])members.add(p);
     const rows=[];
     for(const p of members||[]){
       const r=choose(p,t,asWindow);
@@ -74,9 +74,9 @@ function censusCoverage(v){
     }
     const parts=areaPlan(rows);
     const tiles=asWindow?latestTiles(parts):parts;
-    const visible=tiles.some(a=>touches(a.outline));
-    seenGroups.set(key,visible);
-    return visible
+    const result=historicTiles?poolHistoric(tiles,asWindow?t:null):tiles;
+    seenGroups.set(key,result);
+    return result
   }
   // For a nested area its other contributors can lie outside the viewport.
   // Consult the full family only when the two outlines give different answers.
@@ -91,8 +91,11 @@ function censusCoverage(v){
       const k=resolvedID(p,r,g);
       if(!k)return false;
       const id=historicID(k);
-      if(historicTiles)return touches(historicOutline(id,r[0],asWindow));
-      if(historicMembers.has(id)&&asWindow)return visibleGroup(id,r[0],true);
+      if(historicTiles){
+        if(!touches(historicOutline(id,r[0],asWindow)))return false;
+        return visibleGroup(id,r[0],asWindow).some(a=>geometryID(a)===id&&touches(a.outline))
+      }
+      if(historicMembers.has(id)&&asWindow)return visibleGroup(id,r[0],true).some(a=>touches(a.outline));
       return touches(areaShape(k,r))
     }
     if(g?.unit||g?.shape)return touches(datedShape(g.unit||g.shape,g,r[0]));
@@ -108,6 +111,11 @@ function censusCoverage(v){
       return row&&placement(q,row,boundaryFor(q,row))?.visit===a.parent
     });
     return multiple?fine:outer
+  }
+  function linkedInView(entry,asWindow){
+    if(!linkedVisible(entry,asWindow,false)||!touches(historicOutline(entry.id,entry.t,asWindow)))return false;
+    return entry.members.every(({p,r,owner})=>visibleGroup(owner,entry.t,asWindow)
+      .some(a=>geometryID(a)===owner&&(a.parts||[a]).some(q=>q.p===p&&q.r===r)))
   }
   function visit(p){
     if(!p||seen.has(p))return;
@@ -130,8 +138,8 @@ function censusCoverage(v){
       // the reporting unit or any of its seats.
       if(finerBorders)for(const entry of linkedByArea.get(id)||[]){
         const t=entry.t,lo=firstYear(t);
-        if(!yearsHere.has(t)&&linkedVisible(entry,false,false)&&touches(historicOutline(id,t)))yearsHere.add(t);
-        if(grouped&&!windows.has(lo)&&linkedVisible(entry,true,false)&&touches(historicOutline(id,t,true)))windows.set(lo,t)
+        if(!yearsHere.has(t)&&linkedInView(entry,false))yearsHere.add(t);
+        if(grouped&&!windows.has(lo)&&linkedInView(entry,true))windows.set(lo,t)
       }
     })
   }

@@ -51,7 +51,7 @@ with sync_playwright() as pw:
         click('#areas')
         assert ev("selectedTile.r[3]===123844&&selectedTile.outline.source==='GISta'")
         click('#historic')
-        assert ev("comparison.id==='USK21_bratislava'&&selectedTile.r[3]===123844")
+        assert ev("comparison.id==='USK21_bratislava'&&!selectedTile&&Math.abs(rejectedAreas.get(comparison.id).share-.1921)<.001")
         click('#plot [aria-label^="2021 "]')
         assert ev("selectedTile.r[3]===475503&&comparison.id==='USK21_bratislava'")
         for mode in ('historic','areas'):

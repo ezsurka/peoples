@@ -89,7 +89,9 @@ def check_browser(url):
                         assert row['outline_source']=='GISta' and row['outline_year']=='1910'
                         assert row['reference_source']=='GISCO' and len(row['boundary_tiles'].split())==3
                 assert sum(int(r['count']) for r in rows if r['year']=='1977')==1868
-            for t,n in [(1910,1870),(1920,2090),(1930,3171),(1941,4283),(1956,2112),
+                assert all(int(r['year'])>=1930 and float(r['historic_coverage_percent'])>=50 for r in rows)
+            assert ev("fullHistory(comparison.profile).every(r=>r[0]>=1930)&&[...comparison.profile.areas.values()].every(a=>meetsLandMinimum(a.landShare))")
+            for t,n in [(1930,3171),(1941,4283),(1956,2112),
                         (1966,2072),(1992,1537),(2002,1287),(2011,1021),(2021,996),(1977,1868)]:
                 click(f'#plot [aria-label^="{t} "]')
                 check(t,n)

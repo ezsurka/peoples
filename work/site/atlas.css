@@ -536,7 +536,7 @@ nav{gap:clamp(14px,1.42vw,24px)}
 .signup a{margin:6px 0 12px}
 .signup small{display:block;color:#546460;font-size:14px;line-height:1.35}
 .subscription .link{margin:0;font-size:15px}
-@media(min-width:931px) and (max-width:1190px){
+@media(min-width:931px) and (max-width:1310px){
   #archive,#download{min-width:32px}
   nav{gap:17px}
   #archive span,#download span,#download i[data-i=arrow]{display:none}
@@ -626,13 +626,45 @@ nav{gap:clamp(14px,1.42vw,24px)}
 
 .edgeSource{margin:5px 0 7px;font-size:13px;color:var(--accent)}.edgeSource summary{cursor:pointer;font-weight:600}.edgeSource .small{line-height:1.45}
 
-/* The compact selector stays beside the selection tools on narrow screens. */
+/* Keep the selector next to Subscribe, even with no map selection. */
 #detail .meta>div{align-items:center}
-.nameControl{display:inline-flex;position:relative;align-items:center;gap:4px;padding:0 6px;margin-right:5px;height:27px;border:1px solid #d5dcd5;border-radius:6px;color:var(--teal);font-size:12px;font-weight:650;letter-spacing:.04em}
+.nameControl{display:inline-flex;position:relative;align-items:center;justify-content:center;gap:6px;padding:0 9px;height:39px;border:1px solid #d5dcd5;border-radius:6px;color:var(--teal);font-size:12px;font-weight:650;letter-spacing:.04em}
 .nameControl:hover,.nameControl:focus-within{background:#e5efeb;border-color:#76a29b}
 .nameControl select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .nameControl svg{height:16px;width:16px}
-.nameControl [data-i=arrow] svg{width:12px}
+.nameControl [data-i=arrow] svg{width:13px}
+#nameCode{font-size:14px;font-weight:600;letter-spacing:.025em}
+@media(min-width:1191px){
+  nav{gap:clamp(14px,1.45vw,25px)}
+}
+@media(min-width:931px) and (max-width:1055px){
+  #updates span,#searchBox kbd{display:none}
+  #updates{min-width:32px}
+}
+@media(min-width:681px) and (max-width:785px){
+  #searchBox{padding-inline:7px;gap:6px}
+  #searchBox kbd{display:none}
+}
+@media(min-width:681px) and (max-width:999px){
+  .nameControl{gap:4px;padding:0 6px}
+  .nameControl [data-i=languages]{display:none}
+}
+@media(max-width:680px){
+  header:has(#namePicker:not([hidden])){grid-template-columns:minmax(0,1fr) repeat(3,39px) 57px}
+  header:has(#namePicker:not([hidden])) .brand{grid-column:1/3}
+  header:has(#namePicker:not([hidden])) #archive{grid-area:1/3}
+  header:has(#namePicker:not([hidden])) #sources{grid-area:1/4}
+  header:has(#namePicker:not([hidden])) #download{grid-area:1/5;justify-self:end}
+  .nameControl{grid-area:2/5;gap:3px;padding:0}
+  .nameControl [data-i=languages]{display:none}
+  #nameCode{font-size:13px}
+}
+@media(max-width:365px){
+  header:has(#namePicker:not([hidden])){grid-template-columns:minmax(0,1fr) repeat(3,35px) 48px}
+  #searchBox{padding-inline:6px;gap:4px}
+  #nameCode{font-size:12px}
+  .nameControl{gap:1px}
+}
 #detail .names .row a{font-size:13px;font-weight:550;display:flex;align-items:center;gap:4px}
 #detail .names svg{height:13px;width:13px}
 .names p{font-size:14px;line-height:1.55;margin:9px 0;overflow-wrap:anywhere}

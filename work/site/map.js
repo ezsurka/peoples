@@ -757,7 +757,7 @@ function tooltip(x,y){
   let h=$('hint'),item=mode==='c'?at(x,y):null;
   let lon=cx+(x-W/2)/z,lat=latAt(cy+(y-H/2)/z),lst=mode==='e'?gridInfo(lon,lat):[];
   if(!item&&!lst.length){h.hidden=true;$('symbols').style.cursor='grab';return}
-  if(item?.empty)h.innerHTML=`<strong>${esc(areaName(item))}</strong><small>No comparable return · ${periodTitle()}</small><small>Select to see available years</small>`;
+  if(item?.empty)h.innerHTML=`<strong>${esc(areaName(item))}</strong><small>${coverageExplanation(item.outline.fixedID)||`No comparable return · ${periodTitle()}`}</small><small>Select to see available years</small>`;
   else{
   const [title,subtitle,data,total,kind]=item?[areaName(item),areaSubtitle(item)+' · '+fmt(item.r[3])+' people',pairs(item.r[4]),item.r[3],item.r[1]]:[coords(lon,lat),'HEG · Regional estimate',lst,1000,'E'];
   let arr=key&&data.some(([k])=>k===key)?[data.find(([k])=>k===key),...data.filter(([k])=>k!==key)]:data;

@@ -37,7 +37,9 @@ function indexLinkedTiles(){
           const k=fixedSource(p,r);
           return k&&fixedID(k)===id
         })))continue;
-        const entry={id,t,members,owners,version:v};
+        const share=landShare(id,members);
+        if(!meetsLandMinimum(share))continue;
+        const entry={id,t,members,owners,version:v,share};
         addCandidate(linkedByDate,t,entry);
         addCandidate(linkedByArea,id,entry)
       }
@@ -80,7 +82,7 @@ function planLinkedTiles(){
     const g=historicOutline(id,date,grouped),p=historicSeat(id,g);
     const parts=members.map(({p,r,owner})=>({p,r,owner,outline:boundaryFor(p,r)}));
     const r=mergeArea(parts);
-    const tile={p,r,outline:g,parts,linked:owners,comparisonID:id,lead:r[4][0],value:selectedValue(r),
+    const tile={p,r,outline:g,parts,landShare:entry.share,linked:owners,comparisonID:id,lead:r[4][0],value:selectedValue(r),
       edition:grouped?windowEdition(g.territory,date):date};
     linkedTiles.set(id,tile);
     linkedSeats.set(p,tile)

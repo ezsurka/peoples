@@ -22,7 +22,7 @@
     <h1>Peoples of Europe</h1>
   </div>
   <div id="searchBox" role="search">
-    <i data-i="search"></i><input id="query" type="search" placeholder="Search a town or village" autocomplete="off" aria-label="Search current or historical place names" role="combobox" aria-controls="results" aria-expanded="false" aria-autocomplete="list"><kbd>/</kbd>
+    <i data-i="search"></i><input id="query" type="search" placeholder="Search places" autocomplete="off" aria-label="Search current or historical place names" role="combobox" aria-controls="results" aria-expanded="false" aria-autocomplete="list"><kbd>/</kbd>
     <div id="results" class="float" role="listbox" hidden></div>
   </div>
   <nav>
@@ -31,6 +31,10 @@
    <button id="download" aria-label="Export" title="Export map or data"><i data-i="download"></i><span>Export</span><i data-i="arrow"></i></button>
    <button id="updates" aria-label="Update log" title="Update log" aria-haspopup="dialog" aria-controls="dialog"><i data-i="log"></i><span>Update log</span></button>
    <button id="subscribe" aria-label="Subscribe to email updates" title="Subscribe to email updates" aria-haspopup="dialog" aria-controls="dialog"><i data-i="mail"></i><span>Subscribe</span></button>
+   <label id="namePicker" class="nameControl" hidden>
+    <i data-i="languages"></i><span id="nameCode">EN</span><i data-i="arrow"></i>
+    <select id="nameLanguage" aria-label="Place-name language"></select>
+   </label>
   </nav>
 </header>
 <main>
@@ -64,7 +68,6 @@
       <small id="borderExplain"></small>
       <label id="sizeRow">Circle scale <output id="sizeValue" for="size">100%</output><input id="size" type="range" min="25" max="200" value="100" step="5"></label>
       <label class="check"><input type="checkbox" checked id="labels">Place names</label>
-      <label id="altRow">Place-name language<select id="aliases"></select></label>
       <label class="check"><input type="checkbox" checked id="relief">Shaded relief</label>
       <label class="check"><input type="checkbox" checked id="rivers">Rivers and lakes</label>
       <label class="check" id="localRow"><input type="checkbox" checked id="local">Local boundaries</label>

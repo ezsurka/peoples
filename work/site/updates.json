@@ -1,5 +1,17 @@
 [
   {
+    "at": "2026-12-28T11:35:48Z",
+    "title": "Place-name languages in the top bar",
+    "note": "Select a language beside Subscribe. Alternate names follow the latest nationality shares in all three views. In English, Cluj-Napoca shows Kolozsvár before Klausenburg, even in older censuses.",
+    "map": "transylvania-1910-historic"
+  },
+  {
+    "at": "2026-12-28T11:35:47Z",
+    "title": "A minimum coverage of 50% for Historic Tiles",
+    "note": "A census now needs to cover at least half the historic area to appear in its totals. In 1880 the two reporting villages covered only 5.2% of Belgrade. Their records remain available in Pie charts and Tiles.",
+    "map": "belgrade-1880-historic"
+  },
+  {
     "at": "2026-12-28T10:53:28Z",
     "title": "Choose the language of place names",
     "note": "Choose a place-name language in the selection panel or Map layers. Click the line under a place name to see one spelling per language in Pie charts, Tiles and Historic Tiles. Other recorded spellings appear below the chart.",

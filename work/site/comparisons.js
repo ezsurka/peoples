@@ -117,7 +117,7 @@ function comparableTile(id,tiles){
   return {p,r,outline,parts,origins,comparisonID:id,units:tiles.length,partial,
     wider:!!base.group,lead:r[4][0],value:selectedValue(r)}
 }
-function poolHistoric(tiles,windowYear=null){
+function poolHistoric(tiles,windowYear=null,rejected=null){
   const groups=new Map(),output=[];
   for(const a of tiles){
     const k=geometryID(a),id=historicID(k);
@@ -138,8 +138,9 @@ function poolHistoric(tiles,windowYear=null){
     groups.set(id,[a])
   }
   for(const [id,items] of groups)output.push(comparableTile(id,items));
-  for(const tile of output)drawEdition(tile,windowYear);
-  return output
+  const eligible=output.filter(tile=>measuredCoverage(tile,rejected));
+  for(const tile of eligible)drawEdition(tile,windowYear);
+  return eligible
 }
 function membersOf(a){
   return (a.parts||[a]).map(q=>q.p[6])
@@ -178,8 +179,8 @@ function flagLocalFragments(id,rows,outline){
 }
 function flagFragments(id,rows,outline){
   // The Bihor tables on pp. 143–144 reproduce the three-village
-  // totals through 1920. Șinteu was then included in Peștiș. Keep the
-  // early series visible but mark the territorial limitation explicitly.
+  // totals through 1920. Șinteu was then included in Peștiș. Mark
+  // partial returns only after checking the common territorial minimum.
   if(id==='URO21_31379'){
     for(const a of rows){
       const ids=membersOf(a);
@@ -216,10 +217,7 @@ function flagFragments(id,rows,outline){
 function checkReportingScope(id,rows){
   for(const a of rows){
     const [year,,src]=a.r;
-    if(id==='URS21_belgrade'&&year<=1910){
-      a.fragment=true;
-      a.scopeNote='The early returns cover only the former Hungarian and Croatia-Slavonia portions of this area. Belgrade city is missing.'
-    }else if(id==='UHR21_03123'&&year<1900){
+    if(id==='UHR21_03123'&&year<1900){
       a.fragment=true;
       a.scopeNote='Only settlements across the Drava contribute here. Osijek city first appears in the 1900 table.'
     }else if(id==='URO21_86810'&&src==='vhd'&&(year===1948||year===1956)){
@@ -289,8 +287,9 @@ function syncTile(){
     const first=historicTiles?
       linkedSeats.get(selected)||tileByPlace.get(selected)||tileByID.get(selected[6])||municipalSelection(selected,tileByID,true):
       localTile(selected);
-    if(!first)return;
-    comparison=tileHistory(geometryID(first),first,historicTiles)
+    const id=first?geometryID(first):historicTiles&&rejectedSeats.get(selected);
+    if(!id)return;
+    comparison=tileHistory(id,first,historicTiles)
   }
   const {id,profile}=comparison;
   const direct=tileByID.get(id)||linkedTiles.get(id);

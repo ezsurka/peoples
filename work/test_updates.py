@@ -116,11 +116,12 @@ def check_page(url,screens=None):
                 click('#dismiss')
             if w>500:
                 if ev("mapStyle==='area'"):click('#pies')
-                for width in [320,360,375,390,440,680,681,768,930,931,1024,1100,1190,1191,1280,1440,1680]:
+                for width in [320,360,375,390,440,680,681,768,930,931,1024,1100,1190,1191,1280,1311,1440,1680]:
                     p.set_viewport_size({'width':width,'height':890})
                     assert ev("""()=>{
-                        const rects=[...document.querySelectorAll('header .brand, #searchBox, nav button')].map(e=>e.getBoundingClientRect());
-                        return rects.every((r,i)=>r.width>24&&r.left>=0&&r.right<=innerWidth+1&&rects.slice(i+1).every(q=>q.left>=r.right||q.right<=r.left||q.bottom<=r.top||q.top>=r.bottom))&&
+                        const rects=[...document.querySelectorAll('header .brand, #searchBox, nav button, #namePicker')].map(e=>e.getBoundingClientRect());
+                        const lang=$('namePicker').getBoundingClientRect(),sub=$('subscribe').getBoundingClientRect();
+                        return lang.left>=sub.right&&Math.abs(lang.top-sub.top)<2&&rects.every((r,i)=>r.width>24&&r.left>=0&&r.right<=innerWidth+1&&rects.slice(i+1).every(q=>q.left>=r.right||q.right<=r.left||q.bottom<=r.top||q.top>=r.bottom))&&
                                document.querySelector('h1').getBoundingClientRect().right<=$('archive').getBoundingClientRect().left&&$('query').clientWidth>=135
                     }"""),(width,ev("[$('query').clientWidth,document.querySelector('h1').getBoundingClientRect().right,$('archive').getBoundingClientRect().left]"))
             ev("location.hash='update-log'")

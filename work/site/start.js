@@ -101,7 +101,7 @@ function attach(){
    finerBorders=$('finer').checked;
    updateStyle();timeUI();detail();requestMap(true)
  };
- $('aliases').onchange=e=>setNameLanguage(e.target.value);
+ $('nameLanguage').onchange=e=>setNameLanguage(e.target.value);
  for(let id of ['relief','rivers','local','labels'])$(id).onchange=()=>requestMap(true);
  document.addEventListener('click',e=>{
    let b=e.target.closest('[data-key]');

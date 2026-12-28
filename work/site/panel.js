@@ -149,7 +149,7 @@ function sourceLine(p,r){
  <small>${esc(desc)} · <button class="link" id="notes">Notes</button></small>${diff?'<p class="info">Two entries differ between sources. See notes.</p>':''}</div>`
 }
 function head(title,n,names,sub){
- return `<div class="meta"><span class="eyebrow">${icon('pin')}${esc(title)}</span><div>${mode==='c'?nameControl():''}<button id="center" aria-label="Center selection" title="Center selection">${icon('focus')}</button><button id="unpick" aria-label="Clear selection" title="Clear selection">${icon('close')}</button></div></div>
+ return `<div class="meta"><span class="eyebrow">${icon('pin')}${esc(title)}</span><div><button id="center" aria-label="Center selection" title="Center selection">${icon('focus')}</button><button id="unpick" aria-label="Clear selection" title="Clear selection">${icon('close')}</button></div></div>
  <h2>${esc(n)}</h2>${names?.alternatives.length?'<button type="button" class="alt" id="placeAliases"></button>':''}<p class="minor">${esc(sub)}</p><div class="rule"></div>`
 }
 function gridPanel(){
@@ -173,11 +173,11 @@ function detail(){
     <p class="info">${mapStyle==='area'?'Select a colored area to inspect its census entries.':'Circle area is proportional to the recorded population. Zoom in to separate nearby villages.'}</p>`;
  }else if(!p[5].length&&!selectedTile?.linked){
    names=orderedNames(p);
-   out=head(historicTiles?'Historic area':'Tile',names.title,names,coords(p.x,p[4]))+'<p class="info">No matching tile in this time window. Switch to Pie charts to inspect individual returns.</p>'
+   out=head(historicTiles?'Historic area':'Tile',names.title,names,coords(p.x,p[4]))+`<p class="info">${coverageExplanation(comparison?.id)||'No matching tile in this time window. Switch to Pie charts to inspect individual returns.'}</p>`
  }else{
    const r=mapStyle==='area'?selectedTile?.r:choose(p,year),other=p[5].find(x=>r&&x[0]===r[0]&&x[1]!==r[1]);
    const title=historicTiles?'Historic area':mapStyle==='area'?'Tile':r?noteBySrc(r[2]):'Selected place';
-   names=orderedNames(p,r);
+   names=orderedNames(p);
    const reg=r? db.ext[r[2]]?.[1]||(r[2][0]==='b'||r[2].startsWith('ksh')?'Hungary':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?county[r[2].slice(1)]+' County · Romania':['hr','hr00'].includes(r[2])?'Croatia-Slavonia':r[2]==='at'?p[2]+' · Cisleithania':r[2][0]==='h'?p[2]+' County · Hungary':continents[r[2].slice(0,2)]):(p[2]||'');
    if(selectedTile?.parts){
      out=head(title,names.title,names,areaSubtitle(selectedTile)+' · '+coords(p.x,p[4]))
@@ -200,7 +200,7 @@ function detail(){
     }
     if(mapStyle==='area'&&!historicTiles&&outline?.trimmed)out+=`<p class="small">Follows the ${t} national border.</p>`;
     if(historicTiles&&selectedTile?.comparisonID==='URO21_31379'){
-      out+=`<p class="small">Before 1930, Peștiș included Șinteu. Earlier totals here cover the other recorded villages. ${anchor(kia+'erd2002/bhetn02.pdf#page=143','Bihor, pp. 143–144')}</p>`
+      out+=`<p class="small">Before 1930, Peștiș included Șinteu. The earlier village returns cover less than half this area. See Tiles for those figures. ${anchor(kia+'erd2002/bhetn02.pdf#page=143','Bihor, pp. 143–144')}</p>`
     }
     if(historicTiles&&selectedTile?.comparisonID==='URO21_26564'&&t>=1956){
       const note=t===1956?' The separate Podgoria return is excluded.':'';
@@ -219,7 +219,7 @@ function detail(){
     else if(/sum of [0-9]+ city parts/.test(r[6]||''))out+=`<p class="small">${esc(r[6].split(' · ').at(-1).replace('sum of','Sum of'))}. The area covered can change between censuses.</p>`;
    }else{
     let best=nearest(year,p[5].map(x=>x[0]));
-    out+=`<h3>No matching record · ${periodTitle()}</h3><p class="info">${mapStyle==='area'?'This exact area has no matching return.':'This place has no record in the current map and measure.'} The chart below shows available returns.</p><button class="switch" data-y="${best}">Show ${best} ${icon('right')}</button>`;
+    out+=`<h3>No matching record · ${periodTitle()}</h3><p class="info">${mapStyle==='area'?coverageExplanation(comparison?.id)||'This exact area has no matching return.':'This place has no record in the current map and measure.'} The chart below shows available returns.</p><button class="switch" data-y="${best}">Show ${best} ${icon('right')}</button>`;
    }
    const same=mapStyle==='area'?[]:p.nearby.filter(a=>a!==p&&a.x===p.x&&a.y===p.y&&choose(a,year));
    if(same.length)out+=`<p class="small">Same mapped coordinates · ${same.map(a=>`<button class="link" data-place="${esc(a[6])}">${esc(a[0])} (${fmt(choose(a,year)[3])})</button>`).join(' · ')}</p>`;
@@ -229,10 +229,6 @@ function detail(){
  }
  $('detail').innerHTML=out;
  bindNameLine(p,names);
- if($('nameLanguage')){
-   $('nameLanguage').value=nameLanguage;
-   $('nameLanguage').onchange=e=>setNameLanguage(e.target.value)
- }
  if($('unpick'))$('unpick').onclick=()=>{stop();if(mode==='c')selected=null;else pin=null;legend();detail();requestMap(true)};
  if($('center'))$('center').onclick=()=>{cx=mode==='c'?selected.x:pin[0];cy=mode==='c'?selected.y:merc(pin[1]);z=Math.max(z,mode==='c'?250:68);free();requestMap(true)};
  if($('more'))$('more').onclick=()=>{showMore=!showMore;detail()};

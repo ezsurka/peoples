@@ -49,7 +49,7 @@ def run():
         assert ev("all.length===30837 && grouped && steps.length>12 && steps.length<27 && !steps.some(t=>firstYear(t)===1885) && years.length===70 && hit.length>4000")
         assert ev("labelHits.some(h=>h.item.p[0]==='Budapest')")
         click('#more');assert p.locator('.share').count()==11;click('#more')
-        click('#layers');p.select_option('#aliases','hu');see('Kolozsvár','#detail h2');p.select_option('#aliases','en')
+        p.select_option('#nameLanguage','hu');see('Kolozsvár','#detail h2');p.select_option('#nameLanguage','en');click('#layers')
         p.select_option('#borders','modern');see('Modern','#carto')
         p.select_option('#borders','auto');click('#layers')
         click('#legToggle');click('#allKeys [data-key=hu]');assert ev("key==='hu'")

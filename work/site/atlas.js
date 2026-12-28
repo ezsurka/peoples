@@ -220,6 +220,7 @@ const featured={
  'transcarpathia-1941':['Transcarpathia · 1941','ukr',1941,'c','M2908000'],
  'vojvodina-1931':['Vojvodina · 1931','voiv',1931,'c','M2300002'],
  'vojvodina-1921':['Vojvodina · 1921','voiv',1921,'c','M2300002'],
+ 'belgrade-1880':['Belgrade · 1880','belgrade',1880,'c','RS792680'],
  'yugoslavia-1961':['Yugoslavia · 1961','yugo',1961,'c','RS792680'],
  'balkans-1990':['Western Balkans · 1991','balkan',1991,'c','BA3191281'],
  'balkans-2010':['Balkans · 2011','southeast',2011,'c','BG727011'],
@@ -281,6 +282,7 @@ const regions={
  campulung:['Câmpulung',24.81,45.125,25.28,45.398],
  osijek:['Osijek',18.31,45.345,19.01,45.751],
  hunedoara:['Hunedoara',22.64,45.606,23.13,45.89],
+ belgrade:['Belgrade & the Danube',19.96,44.55,20.95,45.16],
  frauenkirchen:['Frauenkirchen & Lake Neusiedl',16.65,47.68,17.19,48.00],
  carasova:['Carașova & Reșița',21.60,45.07,22.07,45.38],
  sinteu:['Șinteu & Aleșd',22.2,46.998,22.72,47.293],
@@ -516,7 +518,7 @@ function updateRecords(){
   }else{
     $('greekRow').hidden=true;$('austriaRow').hidden=true;$('basisRow').hidden=true;topYear='N';drawGrid();
   }
-  for(const id of ['sizeRow','altRow','localRow','referenceRow'])$(id).hidden=mode!=='c';
+  for(const id of ['sizeRow','localRow','referenceRow'])$(id).hidden=mode!=='c';
   $('cens').setAttribute('aria-pressed',mode==='c');$('est').setAttribute('aria-pressed',mode==='e');
   borderYear=mode==='c'?(preferredYear??shownYears().at(-1)):year;
   updateStyle();
@@ -538,11 +540,10 @@ function updateStyle(){
   $('display').hidden=mode!=='c';
   for(const button of $('display').children)button.setAttribute('aria-pressed',button.dataset.view===requestedStyle);
   $('referenceRow').hidden=!!db.chapter||mode!=='c'||historicTiles;
-  if(db.chapter)$('altRow').hidden=true;
   $('finerRow').hidden=!historicTiles||!db.refinements;
   $('areaExplain').hidden=mode!=='c';
   $('areaExplain').textContent=historicTiles?
-    (finerBorders&&db.refinements?'Historic Tiles combine the local boundaries for each census. Each area keeps its name and history.':'Historic Tiles use one reference outline per area throughout the timeline.'):
+    (finerBorders&&db.refinements?`Historic Tiles join local boundaries. Reporting tiles must cover at least ${minimumLandShare*100}% of the full reference area.`:`Historic Tiles keep one reference outline. Reporting tiles must cover at least ${minimumLandShare*100}% of it.`):
     !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':
     mapStyle==='pie'?'Pie charts show individual returns with the same outlines as Tiles.':
     'Tiles keep published boundaries. For settlement records, the atlas uses the finest regional grid that matches at least 75% of the places.';
