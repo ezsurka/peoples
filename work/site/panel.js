@@ -353,6 +353,7 @@ function select(p,pan,tile=null){
  }else{
    selected=p;comparison=tile?tileHistory(geometryID(tile),tile,historicTiles):null;
    if(pan&&!tile&&p[5].length&&!opensCurrentCensus(p)){
+     if(activeTable)leaveTable();
      basis='auto';
      if(!choose(p,year)){year=nearest(year,p[5].map(r=>r[0]));preferredYear=grouped?year:null;showSource(p,year)}
      updateRecords()

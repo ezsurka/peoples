@@ -43,6 +43,7 @@ function updateLog(id,day){
   if(entry) $('dialog').scrollTop=entry.offsetTop-$('modalHead').offsetHeight-5
 }
 function openFeatured(hash){
+  if(hash.startsWith('table-')&&db.additions?.[hash.slice(6)]){openTable(hash.slice(6));return}
   const k=hash.replace(/-(areas|historic)$/,'');
   if(Object.hasOwn(chapterMaps,k)&&chapterMaps[k][1]!==db.chapter){location.replace(mapLink(hash));return}
   if(Object.hasOwn(featured,k)){

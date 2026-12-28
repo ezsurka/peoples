@@ -72,7 +72,7 @@ function drawUnreported(c){
   c.strokeStyle='#756d595c';c.lineWidth=.85/z;
   c.lineCap='round';c.setLineDash([.34/z,2.95/z]);
   eachFixed(mapArea,g=>{
-    if(tileByID.has(g.fixedID))return;
+    if(!useReference(g)||tileByID.has(g.fixedID))return;
     for(const f of historicOutline(g.fixedID,year,grouped).paths)if(intersects(f))c.stroke(f.p)
   });
   c.restore()
@@ -81,7 +81,7 @@ function unreportedAt(lon,y){
   const cell=Math.floor(lon)*1024+Math.floor(y);
   for(const ref of fixedCells.get(cell)||[]){
     const id=ref.fixedID;
-    if(tileByID.has(id)||!historicContributors.has(id))continue;
+    if(!useReference(ref)||tileByID.has(id)||!historicContributors.has(id))continue;
     const g=historicOutline(id,year,grouped);
     if(g.paths.some(f=>lon>=f.a&&lon<=f.c&&y>=f.b&&y<=f.d&&queryPath.isPointInPath(f.p,lon,y,'evenodd'))){
       return {p:historicLabel(g),outline:g,empty:true}

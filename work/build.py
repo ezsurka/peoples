@@ -5,7 +5,7 @@ import updates, icons
 from place_names import MAP_LANGUAGES, NAME_MATCH_KM
 log=updates.load()
 src=Path('site');built=Path('built')
-code='\n'.join((src/f).read_text() for f in ('atlas.js','i18n.js','polygon-clipping.umd.min.js','regions.js','names.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','territory.js','areas.js','comparisons.js','gaps.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','guide.js','updates.js','start.js'))
+code='\n'.join((src/f).read_text() for f in ('atlas.js','tables.js','i18n.js','polygon-clipping.umd.min.js','regions.js','names.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','territory.js','areas.js','comparisons.js','gaps.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','guide.js','updates.js','start.js'))
 # Include the language catalogue in all editions, including the two smaller
 # maps that do not carry the full place-name gazetteer. Store each key once.
 languages=json.loads((built/'placeNames.json').read_text())['languages']
@@ -51,6 +51,8 @@ with open('boundary-fit.csv',encoding='utf-8-sig') as file:
    for row in csv.DictReader(file) if row['use_fine']=='True'}
 from collections_atlas import supplements,delta_encode
 supplements(data)
+from research.integrate import attach
+attach(data)
 delta_encode(data['official']['tiles'])
 data['licenses']='\n'.join(f.read_text() for f in sorted(Path('fonts').glob('*.LICENSE')))
 string=json.dumps(data,ensure_ascii=False,separators=(',',':')).encode('utf-8')
@@ -65,7 +67,7 @@ if '--web' in sys.argv:
  (root/'assets').mkdir(parents=True,exist_ok=True)
  from research.publish import publish as publish_datasets
  publish_datasets(root)
- code=code.replace('<h3>Regional comparisons</h3>', '<p><a href="/additional-datasets.html" target="_blank" rel="noopener">Additional census datasets</a> · Candidate tables and population checks</p><h3>Regional comparisons</h3>')
+ code=code.replace('<h3>Regional comparisons</h3>', '<p><a href="/additional-datasets.html" target="_blank" rel="noopener">Additional census datasets</a> · 44 mapped tables and 15 under review</p><h3>Regional comparisons</h3>')
  # A Vercel function handles /updates.xml after each completed calendar day.
  api=root.parent/'api'
  api.mkdir(parents=True,exist_ok=True)
@@ -74,7 +76,7 @@ if '--web' in sys.argv:
  html=html.replace('<body>','<body data-home>')
  icons.publish(root)
  html=html.replace('</head>',icons.browser_tags()+'\n</head>')
- for origin,dest in [('../Research-notes.md','research-notes.md'),('../European-source-guide.md','european-source-guide.md'),('census-coverage.csv','census-coverage.csv'),('linked-returns.csv','linked-returns.csv'),('boundary-fit.csv','boundary-fit.csv'),('coverage-flags.csv','coverage-flags.csv'),('croatia-1900.csv','croatia-1900.csv'),('hungary-1900.csv','hungary-1900.csv'),('hungary-interwar.csv','hungary-interwar.csv'),('hungary-cities-1941.csv','hungary-cities-1941.csv'),('Transylvania-1910-1920.csv','transylvania-1910-1920.csv'),('licenses/hegdata-GPL-3.txt','hegdata-GPL-3.txt'),('licenses/hegdata-readme.md','hegdata-readme.md'),('heg.py','heg-conversion.py.txt')]:
+ for origin,dest in [('../Research-notes.md','research-notes.md'),('../European-source-guide.md','european-source-guide.md'),('census-coverage.csv','census-coverage.csv'),('research/coverage-change.csv','coverage-change.csv'),('linked-returns.csv','linked-returns.csv'),('boundary-fit.csv','boundary-fit.csv'),('coverage-flags.csv','coverage-flags.csv'),('croatia-1900.csv','croatia-1900.csv'),('hungary-1900.csv','hungary-1900.csv'),('hungary-interwar.csv','hungary-interwar.csv'),('hungary-cities-1941.csv','hungary-cities-1941.csv'),('Transylvania-1910-1920.csv','transylvania-1910-1920.csv'),('licenses/hegdata-GPL-3.txt','hegdata-GPL-3.txt'),('licenses/hegdata-readme.md','hegdata-readme.md'),('heg.py','heg-conversion.py.txt')]:
   shutil.copyfile(origin,root/dest)
  code=code.replace('<h3>Reuse</h3>', '<p><a href="/research-notes.md" target="_blank" rel="noopener">Research notes and coverage</a> · <a href="/european-source-guide.md" target="_blank" rel="noopener">European source guide</a> · <a href="/census-coverage.csv" download>Sources by year and view (CSV)</a> · <a href="/linked-returns.csv" download>Historic coverage exclusions (CSV)</a> · <a href="/boundary-fit.csv" download>Historic boundary comparisons (CSV)</a> · <a href="/coverage-flags.csv" download>Population changes to review (CSV)</a> · <a href="/croatia-1900.csv" download>Croatia-Slavonia 1900 census rows (CSV)</a> · <a href="/hungary-1900.csv" download>Hungary 1900 census rows (CSV)</a> · <a href="/hungary-interwar.csv" download>Hungary 1920 and 1930 census rows (CSV)</a> · <a href="/hungary-cities-1941.csv" download>Hungary 1941 city returns (CSV)</a> · <a href="/transylvania-1910-1920.csv" download>Transylvania 1910–1920 matches (CSV)</a></p><h3>Reuse</h3><p>HEG adaptation · <a href="/hegdata-GPL-3.txt">License</a> · <a href="/hegdata-readme.md">Documentation</a> · <a href="/heg-conversion.py.txt" download>Conversion code</a></p>')
  packed=''

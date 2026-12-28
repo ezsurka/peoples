@@ -16,8 +16,13 @@
 1850,vcj,Árpád E. Varga · Cluj · p. 2,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cjetn02.pdf#page=2,Settlement,328,328,328,328
 1880,h80,GISta Hungarorum · 1880,https://www.gistory.hu/g/en/gistory/otka,Settlement,12388,12388,12388,12325
 1880,wCH1880,Swiss Federal Statistical Office · Switzerland 1880,https://statistik.admin.ch/en/asset/32067221,Municipality,3190,3190,3190,3190
+1880,xFI1880L,Population Statistics · Finland 1880,https://pop-stat.mashke.org/finland-lang1880.htm,Historical municipality,498,498,0,0
+1881,xCY1881L,Population Statistics · Cyprus 1881,https://pop-stat.mashke.org/cyprus-lang1881.htm,Subdistrict or town,22,22,0,0
 1888,wCH1888,Swiss Federal Statistical Office · Switzerland 1888,https://statistik.admin.ch/en/asset/32067221,Municipality,3188,3188,3188,3188
 1890,h90,GISta Hungarorum · 1890,https://www.gistory.hu/g/en/gistory/otka,Settlement,12459,12459,12459,12396
+1890,xFI1890L,Population Statistics · Finland 1890,https://pop-stat.mashke.org/finland-lang1890.htm,Historical municipality,507,507,0,0
+1891,xCY1891L,Population Statistics · Cyprus 1891,https://pop-stat.mashke.org/cyprus-lang1891.htm,Subdistrict or town,15,15,0,0
+1897,xRU1897L,Population Statistics · European Russia and Vistula provinces 1897,https://pop-stat.mashke.org/empire1897-lang-counties-cities.htm,County or equivalent,589,589,0,0
 1900,h00,Hungarian census · 1900 · p. 95,https://web.archive.org/web/20241125182855id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wMDEucGRm#page=76,Settlement,3907,3907,3907,3881
 1900,tksk4,Gyurgyík & Sebők · Slovakia · row 40,https://kisebbsegkutato.tk.elte.hu/adatbazis/nagyszombati-kerulet-1870-2021#record-40,Locality / municipality,329,329,329,324
 1900,tksk6,Gyurgyík & Sebők · Slovakia · row 182,https://kisebbsegkutato.tk.elte.hu/adatbazis/nyitrai-kerulet-1870-2021#record-182,Locality / municipality,418,418,418,418
@@ -51,6 +56,9 @@
 1900,+buko00M,Peoples of Europe · Bukovina 1900,https://europeanpeoplesatlas.org/data/census/bukovina-1900.csv,Municipality,136,136,136,1
 1900,+Gal00,Peoples of Europe · Galicia 1900,https://europeanpeoplesatlas.org/data/census/galicia-1900.csv,Municipality,5610,5610,5472,5456
 1900,wCH1900,Swiss Federal Statistical Office · Switzerland 1900,https://statistik.admin.ch/en/asset/32067221,Municipality,3165,3165,3165,3165
+1900,xRS1900N,Population Statistics · Kingdom of Serbia 1900,https://pop-stat.mashke.org/serbia-ethnic1900.htm,District or city,17,17,0,0
+1900,xFI1900L,Population Statistics · Finland 1900,https://pop-stat.mashke.org/finland-lang1900.htm,Historical municipality,515,515,0,0
+1901,xCY1901L,Population Statistics · Cyprus 1901,https://pop-stat.mashke.org/cyprus-lang1901.htm,Subdistrict or town,15,15,0,0
 1907,+GR1907L,Population Statistics · Greece 1907,https://pop-stat.mashke.org/greece-lang1907.htm,Municipality,68,68,0,0
 1907,wGR1907,Population Statistics · Greece 1907,https://pop-stat.mashke.org/greece-lang1907.htm,Prefecture group,16,0,16,16
 1910,h10,GISta Hungarorum · 1910,https://www.gistory.hu/g/en/gistory/otka,Settlement,12541,12541,12541,12481
@@ -78,6 +86,9 @@
 1910,+tyrol-vorarlberg10C,Peoples of Europe · Tyrol Vorarlberg 1910,https://europeanpeoplesatlas.org/data/census/tyrol-vorarlberg-1910.csv,Judicial district,4,4,4,2
 1910,+styria10C,Peoples of Europe · Styria 1910,https://europeanpeoplesatlas.org/data/census/styria-1910.csv,Judicial district,7,7,7,7
 1910,wCH1910,Swiss Federal Statistical Office · Switzerland 1910,https://statistik.admin.ch/en/asset/32067221,Municipality,3157,3157,3157,3157
+1910,xRS1910L,Population Statistics · Kingdom of Serbia 1910,https://pop-stat.mashke.org/serbia-lang1910.htm,District subdivision or city quarter,105,105,0,0
+1910,xFI1910L,Population Statistics · Finland 1910,https://pop-stat.mashke.org/finland-lang1910.htm,Historical municipality,535,535,0,0
+1911,xCY1911L,Population Statistics · Cyprus 1911,https://pop-stat.mashke.org/cyprus-lang1911.htm,Subdistrict or town,15,15,0,0
 1919,wPLeast,Population Statistics · Poland · Eastern lands 1919,https://pop-stat.mashke.org/polish-belarus-ethnic-comm1919.htm,Historic commune / town,107,107,7,7
 1920,h20,Hungarian census · 1920 · p. 29*,https://web.archive.org/web/20241125192535id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wNjkucGRm#page=18,Settlement,2999,2999,2999,2978
 1920,bk,Ella Kalmár · p. 313,https://real-j.mtak.hu/12916/1/EPA02120_TBM_30.pdf#page=315,Municipality,21,21,21,21
@@ -100,6 +111,7 @@
 1920,+GR1920L,Population Statistics · Greece 1920,https://pop-stat.mashke.org/greece-lang1920.htm,Municipality,19,19,0,0
 1920,wCH1920,Swiss Federal Statistical Office · Switzerland 1920,https://statistik.admin.ch/en/asset/32067221,Municipality,3136,3136,3136,3136
 1920,wGR1920,Population Statistics · Greece 1920,https://pop-stat.mashke.org/greece-lang1920.htm,Prefecture group,16,0,16,16
+1920,xFI1920L,Population Statistics · Finland 1920,https://pop-stat.mashke.org/finland-lang1920.htm,Historical municipality,550,550,0,0
 1921,tksk4,Gyurgyík & Sebők · Slovakia · row 42,https://kisebbsegkutato.tk.elte.hu/adatbazis/nagyszombati-kerulet-1870-2021#record-42,Locality / municipality,330,330,330,324
 1921,tksk6,Gyurgyík & Sebők · Slovakia · row 184,https://kisebbsegkutato.tk.elte.hu/adatbazis/nyitrai-kerulet-1870-2021#record-184,Locality / municipality,418,418,418,418
 1921,tksi,László Sebők · Prekmurje · row 824,https://kisebbsegkutato.tk.elte.hu/adatbazis/muravidek-szlovenia-etnikai-statisztikaja-1870-2002#record-824,Settlement,168,168,168,168
@@ -128,9 +140,11 @@
 1921,wPLbialostockie,Population Statistics · Poland · Bialostockie 1921,https://pop-stat.mashke.org/poland-census-1921-ethnic/bialostockie.htm,Historic commune / town,156,156,129,129
 1921,wPLnowogrodzkie,Population Statistics · Poland · Nowogrodzkie 1921,https://pop-stat.mashke.org/poland-census-1921-ethnic/nowogrodzkie.htm,Historic commune / town,56,56,0,0
 1921,wPLziemiawilenska,Population Statistics · Poland · Ziemia Wilenska 1921,https://pop-stat.mashke.org/poland-census-1921-ethnic/ziemia-wilenska.htm,Historic commune / town,37,37,0,0
+1921,xCY1921L,Population Statistics · Cyprus 1921,https://pop-stat.mashke.org/cyprus-lang1921.htm,Subdistrict or town,15,15,0,0
 1922,wEE1922,Population Statistics · Estonia 1922,https://pop-stat.mashke.org/estonia-ethnic-comm1922.htm,Historic commune / town,170,170,170,164
 1925,wLV1925N,Population Statistics · Latvia 1925,https://pop-stat.mashke.org/latvia-ethnic-comm1925.htm,Town / parish,295,295,295,295
 1926,+BG1926N,Population Statistics · Bulgaria 1926,https://pop-stat.mashke.org/bulgaria-ethnic1926.htm,City,15,15,15,7
+1926,xBG1926L,Population Statistics · Bulgaria 1926,https://pop-stat.mashke.org/bulgaria-lang1926.htm,District subdivision,91,0,0,0
 1928,+GR1928L,Population Statistics · Greece 1928,https://pop-stat.mashke.org/greece-lang1928.htm,Municipality,49,49,0,0
 1928,wGR1928,Population Statistics · Greece 1928,https://pop-stat.mashke.org/greece-lang1928.htm,Prefecture group,34,0,34,34
 1930,h30,Hungarian census · 1930 · p. 23*,https://web.archive.org/web/20250910004353id_/https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wODMucGRm#page=26,Settlement,2965,2965,2965,2945
@@ -163,10 +177,13 @@
 1930,vcv,Árpád E. Varga · Covasna · p. 44,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cvetn02.pdf#page=44,Settlement,214,107,107,107
 1930,wLV1930N,Population Statistics · Latvia 1930,https://pop-stat.mashke.org/latvia-ethnic-comm1930.htm,Town / parish,369,369,369,369
 1930,wCH1930,Swiss Federal Statistical Office · Switzerland 1930,https://statistik.admin.ch/en/asset/32067221,Municipality,3121,3121,3121,3121
+1930,xFI1930L,Population Statistics · Finland 1930,https://pop-stat.mashke.org/finland-lang1930.htm,Historical municipality,576,576,0,0
 1931,tksi,László Sebők · Prekmurje · row 825,https://kisebbsegkutato.tk.elte.hu/adatbazis/muravidek-szlovenia-etnikai-statisztikaja-1870-2002#record-825,Settlement,168,168,168,168
 1931,tkva,László Sebők · Vojvodina · row 5376,https://kisebbsegkutato.tk.elte.hu/adatbazis/vajdasag-adatbazis#record-5376,Settlement,272,272,272,271
+1931,xCY1931L,Population Statistics · Cyprus 1931,https://pop-stat.mashke.org/cyprus-lang1931.htm,Subdistrict or town,15,15,0,0
 1934,wEE1934,Population Statistics · Estonia 1934,https://pop-stat.mashke.org/estonia-ethnic-comm1934.htm,Historic commune / town,177,177,177,171
 1935,wLV1935N,Population Statistics · Latvia 1935,https://pop-stat.mashke.org/latvia-ethnic-comm1935.htm,Town / parish,372,372,372,372
+1940,xFI1940L,Population Statistics · Finland 1940,https://pop-stat.mashke.org/finland-lang1940.htm,Historical municipality,579,579,0,0
 1941,h41,Hungarian Statistical Yearbook · 1942 · pp. 22–23,https://web.archive.org/web/20251221232520id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSDDiXZrw7ZueXYg4oCTIMOaaiBmb2x5YW0vTVNFMl8xOTQyLnBkZg%3D%3D#page=20,City,23,12,12,12
 1941,tksk4,Gyurgyík & Sebők · Slovakia · row 45,https://kisebbsegkutato.tk.elte.hu/adatbazis/nagyszombati-kerulet-1870-2021#record-45,Locality / municipality,202,101,101,98
 1941,tksk6,Gyurgyík & Sebők · Slovakia · row 45,https://kisebbsegkutato.tk.elte.hu/adatbazis/nyitrai-kerulet-1870-2021#record-45,Locality / municipality,430,215,215,215
@@ -195,6 +212,7 @@
 1941,vhr,Árpád E. Varga · Harghita · p. 78,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/hretn02.pdf#page=78,Settlement,324,166,165,159
 1941,vcv,Árpád E. Varga · Covasna · p. 44,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cvetn02.pdf#page=44,Settlement,210,114,113,114
 1941,wCH1941,Swiss Federal Statistical Office · Switzerland 1941,https://statistik.admin.ch/en/asset/32067221,Municipality,3107,3107,3107,3107
+1947,xGR1947L,"Population Statistics · Dodecanese, Greece 1947",https://pop-stat.mashke.org/greece-lang1947-dodecanese.htm,Island or island group,14,14,14,14
 1948,+HR1948N,Population Statistics · Croatia 1948,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm,Local committee,2078,2078,2074,2073
 1948,tksi,László Sebők · Prekmurje · row 828,https://kisebbsegkutato.tk.elte.hu/adatbazis/muravidek-szlovenia-etnikai-statisztikaja-1870-2002#record-828,Settlement,138,138,138,138
 1948,tkva,László Sebők · Vojvodina · row 5381,https://kisebbsegkutato.tk.elte.hu/adatbazis/vajdasag-adatbazis#record-5381,Settlement,379,379,378,378
@@ -220,8 +238,10 @@
 1948,+MK1948N,Population Statistics · North Macedonia 1948,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm,Local committee,648,648,648,648
 1948,+SI1948N,Population Statistics · Slovenia 1948,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm,Local committee,818,818,818,818
 1948,+XK1948N,Population Statistics · Kosovo 1948,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm,Local committee,176,176,176,176
+1948,xYU1948N,Population Statistics · Yugoslavia 1948,https://pop-stat.mashke.org/yugoslavia-ethnic1948.htm,District or city,426,0,0,0
 1949,bk,Ella Kalmár · p. 313,https://real-j.mtak.hu/12916/1/EPA02120_TBM_30.pdf#page=315,Municipality,24,24,24,24
 1950,wCH1950,Swiss Federal Statistical Office · Switzerland 1950,https://statistik.admin.ch/en/asset/32067221,Municipality,3101,3101,3101,3101
+1950,xFI1950L,Population Statistics · Finland 1950,https://pop-stat.mashke.org/finland-lang1950.htm,Historical municipality,549,549,0,0
 1951,wGR1951,Population Statistics · Greece 1951,https://pop-stat.mashke.org/greece-lang1951mt.htm,Prefecture group,35,35,35,35
 1953,+HR1953N,Population Statistics · Croatia 1953,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-croatia.htm,Historic commune,654,654,496,482
 1953,+SI1953N,Population Statistics · Slovenia 1953,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-slovenia.htm,Historic commune,314,314,314,314
@@ -232,6 +252,7 @@
 1953,+ME1953N,Population Statistics · Montenegro 1953,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-montenegro.htm,Historic commune,1,1,1,1
 1953,+MK1953N,Population Statistics · North Macedonia 1953,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-macedonia.htm,Historic commune,196,196,196,196
 1953,+XK1953N,Population Statistics · Kosovo 1953,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-kosovo.htm,Historic commune,150,150,150,150
+1953,xYU1953N,Population Statistics · Yugoslavia 1953,https://pop-stat.mashke.org/yugoslavia-ethnic1953.htm,District or city,351,0,0,0
 1956,vbh,Árpád E. Varga · Bihor · p. 2,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=2,Settlement,16,8,8,8
 1956,RC1956,Population Statistics · Romania 1956,https://pop-stat.mashke.org/romania-ethnic-comm1956.htm,Municipality / commune,2610,2610,2610,2610
 1956,vmm,Árpád E. Varga · Maramureș · p. 45,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/mmetn02.pdf#page=45,Settlement,24,20,20,20
@@ -272,6 +293,7 @@
 1960,ksh18,KSH · 1960 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/18/data/tabhun/1/prnt01_9_0.html,County,2,1,1,0
 1960,ksh19,KSH · 1960 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/19/data/tabhun/1/prnt01_9_0.html,County,2,1,1,0
 1960,ksh20,KSH · 1960 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/20/data/tabhun/1/prnt01_9_0.html,County,2,1,1,0
+1960,xFI1960L,Population Statistics · Finland 1960,https://pop-stat.mashke.org/finland-lang1960.htm,Historical municipality,548,548,0,0
 1961,+HR1961N,Population Statistics · Croatia 1961,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm,Settlement,5816,5816,5800,5798
 1961,tksi,László Sebők · Prekmurje · row 829,https://kisebbsegkutato.tk.elte.hu/adatbazis/muravidek-szlovenia-etnikai-statisztikaja-1870-2002#record-829,Settlement,169,169,169,169
 1961,+SI1961N,Population Statistics · Slovenia 1961,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm,Settlement,5237,5237,5234,5234
@@ -281,6 +303,7 @@
 1961,+ME1961N,Population Statistics · Montenegro 1961,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm,Settlement,777,777,777,777
 1961,+MK1961N,Population Statistics · North Macedonia 1961,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm,Settlement,1437,1437,1437,1431
 1961,+XK1961N,Population Statistics · Kosovo 1961,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm,Settlement,1028,1028,1028,1028
+1961,xYU1961N,Population Statistics · Yugoslavia 1961,https://pop-stat.mashke.org/yugoslavia-ethnic1961.htm,Municipality,774,0,0,0
 1966,vbh,Árpád E. Varga · Bihor · p. 2,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=2,Settlement,910,455,455,455
 1966,var,Árpád E. Varga · Arad · p. 37,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/aretn02.pdf#page=37,Settlement,568,284,284,284
 1966,vcj,Árpád E. Varga · Cluj · p. 63,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cjetn02.pdf#page=63,Settlement,866,433,430,433
@@ -327,6 +350,7 @@
 1970,ksh18,KSH · 1970 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/18/data/tabhun/1/prnt01_9_0.html,County,1,1,1,0
 1970,ksh19,KSH · 1970 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/19/data/tabhun/1/prnt01_9_0.html,County,1,1,1,0
 1970,ksh20,KSH · 1970 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/20/data/tabhun/1/prnt01_9_0.html,County,1,1,1,0
+1970,xFI1970L,Population Statistics · Finland 1970,https://pop-stat.mashke.org/finland-lang1970.htm,Historical municipality,515,515,0,0
 1971,+HR1971N,Population Statistics · Croatia 1971,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1971.htm,Settlement,5782,5782,5766,5764
 1971,tksi,László Sebők · Prekmurje · row 830,https://kisebbsegkutato.tk.elte.hu/adatbazis/muravidek-szlovenia-etnikai-statisztikaja-1870-2002#record-830,Settlement,169,169,169,169
 1971,+SI1971N,Population Statistics · Slovenia 1971,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1971.htm,Settlement,5239,5239,5236,5236
@@ -337,6 +361,8 @@
 1971,+MK1971N,Population Statistics · North Macedonia 1971,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1971.htm,Settlement,1433,1433,1433,1427
 1971,+XK1971N,Population Statistics · Kosovo 1971,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1971.htm,Settlement,1029,1029,1029,1029
 1971,wIT1971,ASTAT · South Tyrol · Italy 1971,https://assets-eu-01.kc-usercontent.com/b5376750-8076-01cf-17d2-d343e29778a7/3581b37b-ef55-4879-84f6-41207878f86e/pressnote_899072_collana_n._1_dt.pdf#page=20,Municipality,116,116,116,116
+1971,xYU1971N,Population Statistics · Yugoslavia 1971,https://pop-stat.mashke.org/yugoslavia-ethnic1971.htm,Municipality,512,0,0,0
+1975,xFI1975L,Population Statistics · Finland 1975,https://pop-stat.mashke.org/finland-lang1975.htm,Historical municipality,466,466,0,0
 1977,vbh,Árpád E. Varga · Bihor · p. 2,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=2,Settlement,455,455,455,455
 1977,var,Árpád E. Varga · Arad · p. 37,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/aretn02.pdf#page=37,Settlement,283,283,283,283
 1977,vcj,Árpád E. Varga · Cluj · p. 63,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cjetn02.pdf#page=63,Settlement,433,433,430,433
@@ -384,6 +410,7 @@
 1980,ksh18,KSH · 1980 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/18/data/tabhun/1/prnt01_9_0.html,County,2,1,1,0
 1980,ksh19,KSH · 1980 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/19/data/tabhun/1/prnt01_9_0.html,County,2,1,1,0
 1980,ksh20,KSH · 1980 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/20/data/tabhun/1/prnt01_9_0.html,County,2,1,1,0
+1980,xSK1980N,Population Statistics · Slovakia 1980,https://pop-stat.mashke.org/slovakia-ethnic1980.htm,District,41,0,0,0
 1981,+HR1981N,Population Statistics · Croatia 1981,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1981.htm,Settlement,5370,5370,5354,5352
 1981,tksi,László Sebők · Prekmurje · row 831,https://kisebbsegkutato.tk.elte.hu/adatbazis/muravidek-szlovenia-etnikai-statisztikaja-1870-2002#record-831,Settlement,169,169,169,169
 1981,+SI1981N,Population Statistics · Slovenia 1981,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1981.htm,Settlement,4908,4908,4905,4905
@@ -394,7 +421,9 @@
 1981,+MK1981N,Population Statistics · North Macedonia 1981,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1981.htm,Settlement,1408,1408,1408,1402
 1981,+XK1981N,Population Statistics · Kosovo 1981,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1981.htm,Settlement,991,991,991,991
 1981,wIT1981,ASTAT · South Tyrol · Italy 1981,https://assets-eu-01.kc-usercontent.com/b5376750-8076-01cf-17d2-d343e29778a7/3581b37b-ef55-4879-84f6-41207878f86e/pressnote_899072_collana_n._1_dt.pdf#page=20,Municipality,116,116,116,116
+1981,xYU1981N,Population Statistics · Yugoslavia 1981,https://pop-stat.mashke.org/yugoslavia-ethnic1981.htm,Municipality,522,0,0,0
 1989,wLV1989N,Population Statistics · Latvia 1989,https://pop-stat.mashke.org/latvia-ethnic-comm1989.htm,Town / parish,500,500,500,500
+1989,xAL1989N,Population Statistics · Albania 1989,https://pop-stat.mashke.org/albania-ethnic1989.htm,District,26,26,26,26
 1990,ksh01,KSH · 1990 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/01/data/tabhun/1/prnt01_9_0.html,Capital city,2,1,1,1
 1990,wCH1990,Swiss Federal Statistical Office · Switzerland 1990,https://statistik.admin.ch/en/asset/32067221,Municipality,3021,3021,3021,3021
 1990,ksh02,KSH · 1990 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/02/data/tabhun/1/prnt01_9_0.html,County,2,1,1,0
@@ -421,7 +450,7 @@
 1991,+HR1991L,Population Statistics · Croatia 1991,https://pop-stat.mashke.org/yugoslavia-lang-loc1991-croatia.htm,Settlement,5959,5,0,0
 1991,SK1991,Population Statistics · Slovakia 1991,https://pop-stat.mashke.org/slovakia-ethnic-loc1991.htm,Municipality,2582,2582,2581,2581
 1991,tksk4,Gyurgyík & Sebők · Slovakia · row 924,https://kisebbsegkutato.tk.elte.hu/adatbazis/nagyszombati-kerulet-1870-2021#record-924,Locality / municipality,17,17,12,12
-1991,tksi,László Sebők · Prekmurje · row 833,https://kisebbsegkutato.tk.elte.hu/adatbazis/muravidek-szlovenia-etnikai-statisztikaja-1870-2002#record-833,Settlement,333,167,167,166
+1991,tksi,László Sebők · Prekmurje · row 833,https://kisebbsegkutato.tk.elte.hu/adatbazis/muravidek-szlovenia-etnikai-statisztikaja-1870-2002#record-833,Settlement,333,0,0,0
 1991,tksk7,Gyurgyík & Sebők · Slovakia · row 886,https://kisebbsegkutato.tk.elte.hu/adatbazis/zsolnai-kerulet-1870-2021#record-886,Locality / municipality,21,21,18,18
 1991,tksk6,Gyurgyík & Sebők · Slovakia · row 6449,https://kisebbsegkutato.tk.elte.hu/adatbazis/nyitrai-kerulet-1870-2021#record-6449,Locality / municipality,28,28,22,22
 1991,tksk8,Gyurgyík & Sebők · Slovakia · row 8472,https://kisebbsegkutato.tk.elte.hu/adatbazis/besztercebanyai-kerulet-1870-2021#record-8472,Locality / municipality,51,51,41,41
@@ -437,6 +466,7 @@
 1991,+MK1991N,Population Statistics · North Macedonia 1991,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991-macedonia.htm,Settlement,1318,1318,1318,1310
 1991,wIT1991,ASTAT · South Tyrol · Italy 1991,https://assets-eu-01.kc-usercontent.com/b5376750-8076-01cf-17d2-d343e29778a7/f7150a31-56ce-4c62-8e82-f2b7def6f6b1/JB2004.pdf#page=110,Municipality,116,116,116,116
 1991,wFI11rm,Statistics Finland · Finland 1991,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
+1991,xSI1991N,Population Statistics · Slovenia 1991,https://pop-stat.mashke.org/yugoslavia-ethnic1991-slovenia-b.htm,Municipality,192,192,192,192
 1992,vbh,Árpád E. Varga · Bihor · p. 2,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=2,Settlement,459,455,455,455
 1992,var,Árpád E. Varga · Arad · p. 37,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/aretn02.pdf#page=37,Settlement,291,283,283,283
 1992,vcj,Árpád E. Varga · Cluj · p. 63,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cjetn02.pdf#page=63,Settlement,433,428,425,428
@@ -465,6 +495,7 @@
 1997,wFI11rm,Statistics Finland · Finland 1997,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 1998,wFI11rm,Statistics Finland · Finland 1998,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 1999,wFI11rm,Statistics Finland · Finland 1999,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
+1999,xBY1999N,Population Statistics · Belarus 1999,https://pop-stat.mashke.org/belarus-ethnic1999.htm,District or city division,153,153,153,153
 2000,wEE2000N,Population Statistics · Estonia 2000,https://pop-stat.mashke.org/estonia-ethnic-comm2000.htm,Town,42,42,42,42
 2000,wEE2000L,Population Statistics · Estonia 2000,https://pop-stat.mashke.org/estonia-lang-comm2000.htm,Town,56,0,0,0
 2000,wEE2000S,Population Statistics · Estonia 2000,https://pop-stat.mashke.org/estonia-ethnic-loc2000.htm,Settlement,3781,3781,3781,3781
@@ -472,6 +503,7 @@
 2000,wCH2000,Swiss Federal Statistical Office · Switzerland 2000,https://statistik.admin.ch/en/asset/32067221,Municipality,2896,2896,2896,2896
 2000,wFI11rm,Statistics Finland · Finland 2000,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 2001,+HR2001N,Population Statistics · Croatia 2001,https://pop-stat.mashke.org/croatia-ethnic2001.htm,Municipality,546,546,546,546
+2001,xHR2001L,Population Statistics · Croatia 2001,https://pop-stat.mashke.org/croatia-lang2001.htm,Town or municipality,546,0,0,0
 2001,HU2001,Population Statistics · Hungary 2001,https://pop-stat.mashke.org/hungary-ethnic-loc2001.htm,Municipality,3079,3079,3079,3078
 2001,wHU2001L,Population Statistics · Hungary 2001,https://pop-stat.mashke.org/hungary-lang-loc2001mt.htm,Municipality,3079,0,0,0
 2001,SK2001,Population Statistics · Slovakia 2001,https://pop-stat.mashke.org/slovakia-ethnic-loc2001.htm,Municipality,2724,2724,2724,2720
@@ -498,6 +530,7 @@
 2001,wAT019,Statistics Austria · Vienna · Austria 2001,https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Wien.pdf#page=86,Vienna city district,23,23,23,23
 2001,wFI11rm,Statistics Finland · Finland 2001,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 2001,wGB2001N,ONS · England and Wales 2001,https://www.nomisweb.co.uk/census/2001/ks006,Middle layer area,7194,7194,7194,7194
+2001,xLT2001N,Population Statistics · Lithuania 2001,https://pop-stat.mashke.org/lithuania-ethnic2001.htm,Municipality,60,60,60,60
 2002,+SI2002L,Population Statistics · Slovenia 2002,https://pop-stat.mashke.org/slovenia-lang2002.htm,Municipality,133,35,35,35
 2002,+SI2002N,Population Statistics · Slovenia 2002,https://pop-stat.mashke.org/slovenia-ethnic2002.htm,Municipality,98,98,98,98
 2002,wPL02,Population Statistics · Poland 2002,https://pop-stat.mashke.org/poland-ethnic-comm2002.htm,Municipality,758,758,758,758
@@ -590,6 +623,8 @@
 2011,+AL2011L,Population Statistics · Albania 2011,https://pop-stat.mashke.org/albania-lang-comm2011.htm,Commune,373,0,0,0
 2011,wGB2011N,ONS · England and Wales 2011,https://www.nomisweb.co.uk/census/2011/ks201ew,Middle layer area,7201,7201,7201,7201
 2011,wIE2011N,CSO · Ireland 2011,https://www.cso.ie/en/census/census2011reports/census2011smallareapopulationstatisticssaps/,Electoral division,3409,3409,3409,3409
+2011,xCY2011L,Population Statistics · Cyprus 2011,https://pop-stat.mashke.org/cyprus-lang2011.htm,District,5,5,0,0
+2011,xGB2011L,Office for National Statistics · England and Wales 2011,https://www.nomisweb.co.uk/output/census/2011/qs204ew_2011_ward.zip,Electoral ward,8570,0,0,0
 2012,wFI11rm,Statistics Finland · Finland 2012,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 2013,BA2013,Population Statistics · Bosnia and Herzegovina 2013,https://pop-stat.mashke.org/bosnia-ethnic-loc2013.htm,Settlement,2588,2588,39,0
 2013,+BA2013L,Population Statistics · Bosnia and Herzegovina 2013,https://pop-stat.mashke.org/bosnia-lang-loc2013-fbih.htm,Settlement,1845,36,0,0
@@ -608,8 +643,12 @@
 2017,wFI11rm,Statistics Finland · Finland 2017,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 2018,wFI11rm,Statistics Finland · Finland 2018,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 2019,wFI11rm,Statistics Finland · Finland 2019,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
+2019,xBY2019N,Population Statistics · Belarus 2019,https://pop-stat.mashke.org/belarus-ethnic2019.htm,District or city,137,137,137,137
+2019,xBY2019L,Population Statistics · Belarus 2019,https://pop-stat.mashke.org/belarus-lang2019mt.htm,District or city,137,0,0,0
+2019,xBY2019U,Population Statistics · Belarus 2019,https://pop-stat.mashke.org/belarus-lang2019sl.htm,District or city,137,0,0,0
 2020,wFI11rm,Statistics Finland · Finland 2020,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 2021,+HR2021N,Population Statistics · Croatia 2021,https://pop-stat.mashke.org/croatia-ethnic2021.htm,Municipality,556,556,556,556
+2021,xHR2021L,Croatian Bureau of Statistics · Croatia 2021,https://podaci.dzs.hr/media/td3jvrbu/popis_2021-stanovnistvo_po_gradovima_opcinama.xlsx,Town or municipality,556,0,0,0
 2021,SK2021,Population Statistics · Slovakia 2021,https://pop-stat.mashke.org/slovakia-ethnic-loc2021.htm,Municipality,2729,2729,2729,2729
 2021,SK2021L,Population Statistics · Slovakia 2021,https://pop-stat.mashke.org/slovakia-lang-loc2021.htm,Municipality,2729,0,0,0
 2021,tksk4,Gyurgyík & Sebők · Slovakia · row 930,https://kisebbsegkutato.tk.elte.hu/adatbazis/nagyszombati-kerulet-1870-2021#record-930,Locality / municipality,24,12,8,8
@@ -629,6 +668,7 @@
 2021,+CZ2021L,Population Statistics · Czechia 2021,https://pop-stat.mashke.org/czechia-lang-loc2021.htm,Municipality,6100,34,28,28
 2021,+MK2021N,Population Statistics · North Macedonia 2021,https://pop-stat.mashke.org/macedonia-ethnic-loc2021.htm,Settlement,1380,1380,1380,0
 2021,+BG2021N,Population Statistics · Bulgaria 2021,https://pop-stat.mashke.org/bulgaria-ethnic2021.htm,Municipality,265,265,265,265
+2021,xBG2021L,Population Statistics · Bulgaria 2021,https://pop-stat.mashke.org/bulgaria-lang2021.htm,Municipality,265,0,0,0
 2021,wEE2021N,Population Statistics · Estonia 2021,https://pop-stat.mashke.org/estonia-ethnic-comm2021.htm,Town,17,17,17,17
 2021,wEE2021L,Population Statistics · Estonia 2021,https://pop-stat.mashke.org/estonia-lang-comm2021.htm,Town,7,0,0,0
 2021,wEE2021S,Population Statistics · Estonia 2021,https://pop-stat.mashke.org/estonia-ethnic-loc2021.htm,Settlement,4177,4177,4174,4174
@@ -637,6 +677,10 @@
 2021,wFI11rm,Statistics Finland · Finland 2021,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 2021,wMK2021D,Population Statistics · North Macedonia 2021,https://pop-stat.mashke.org/macedonia-ethnic-loc2021.htm,Municipality,71,0,0,71
 2021,wGB2021N,ONS · England and Wales 2021,https://www.ons.gov.uk/datasets/TS021/editions/2021/versions/1,Middle layer area,7264,7264,7264,7264
+2021,xMK2021L,Population Statistics · North Macedonia 2021,https://pop-stat.mashke.org/macedonia-lang2021.htm,Municipality,80,0,0,0
+2021,xCY2021L,Population Statistics · Cyprus 2021,https://pop-stat.mashke.org/cyprus-lang2021.htm,District,5,5,0,0
+2021,xMT2021L,Population Statistics · Malta 2021,https://pop-stat.mashke.org/malta-lang2021.htm,Locality,68,68,68,68
+2021,xES2021U,"Eustat · Basque Country, Spain 2021",https://www.eustat.eus/elementos/xls0010651_c.csv,Municipality,251,251,251,251
 2022,HU2022,Population Statistics · Hungary 2022,https://pop-stat.mashke.org/hungary-ethnic-loc2022.htm,Municipality,3079,3079,3079,3079
 2022,wHU2022L,Population Statistics · Hungary 2022,https://pop-stat.mashke.org/hungary-lang-loc2022mt.htm,Municipality,3079,0,0,0
 2022,RS2022,Population Statistics · Serbia 2022,https://pop-stat.mashke.org/serbia-ethnic-loc2022.htm,Settlement,3130,3130,3130,3130

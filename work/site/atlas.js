@@ -53,8 +53,9 @@ function responseTotal(values){
 }
 const groupPct=(v,n,s)=>sharesOnly(s)?formatShare(v/100,declaration(s)?2:1):pct(v,n);
 const rankingWeight=(v,r)=>sharesOnly(r[2])?v/10000*r[3]:v;
-const question=r=>r[2].startsWith('RG')?r[6]:r[2].startsWith('wGB')?'Ethnic group':r[2].startsWith('wIE')?'Ethnic or cultural background':r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wAL2023U'?'Language usually spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]];
+const question=r=>db.additions?.[r[2]]?.question??(r[2].startsWith('RG')?r[6]:r[2].startsWith('wGB')?'Ethnic group':r[2].startsWith('wIE')?'Ethnic or cultural background':r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wAL2023U'?'Language usually spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]]);
 function cautions(p,r){
+  if(db.additions?.[r[2]])return tableNote(r[2]);
   const [t,,s]=r,cn=s.replace(/^\+/,'').slice(0,2);
   if(s.startsWith('wGB'))return t===2001?'White British is the 2001 response. Travellers, Arab and Roma had no separate category in this table.':
     'White British combines the English, Welsh, Scottish, Northern Irish or British response.'+(t===2021?' Roma has a separate category in 2021.':'');
@@ -272,6 +273,7 @@ const featured={
  'europe-1910':['Europe · 1910 estimates','europe',1910,'e','M5700001']
 };
 function jump(k){
+ if(activeTable)openTable('');
  if(k==='full-atlas'){location.href=atlasPage('');return}
  if(Object.hasOwn(chapterMaps,k)&&chapterMaps[k][1]!==db.chapter){
    location.href=atlasPage(chapterMaps[k][1],k+'-historic');return
@@ -341,7 +343,7 @@ const dateRank=t=>grouped&&t===preferredYear?Infinity:t;
 const windowYears=y=>censusYears().filter(k=>firstYear(k)===firstYear(y));
 const shownYears=()=>grouped?windowYears(year):[year];
 const matchMeasure=r=>basis==='auto'||(basis==='lang'?r[1]==='L'||r[1]==='U':r[1]==='N'||r[1]==='X');
-const exact=(p,y)=>p[5].find(r=>r[0]===y&&matchMeasure(r));
+const exact=(p,y)=>p[5].find(r=>r[0]===y&&(activeTable?r[2]===activeTable:matchMeasure(r)));
 const actualDistrict=(p,r)=>r[2]==='at'&&detailDistricts.has(p[6]);
 const localReturn=r=>r[1]==='U'&&r[0]===1910&&r[2]!=='at';
 // These complete national series change units between editions. Do not
@@ -386,13 +388,13 @@ function matchGreekSelection(dates){
   }
   comparison=null
 }
-const eligible=(p,r,style=requestedStyle)=>resolutionVisible(r,style)&&matchMeasure(r)&&!(austrianView==='district'?localReturn(r):actualDistrict(p,r));
+const eligible=(p,r,style=requestedStyle)=>tableEligible(r)&&resolutionVisible(r,style)&&matchMeasure(r)&&!(austrianView==='district'?localReturn(r):actualDistrict(p,r));
 function choose(p,y,asWindow=grouped,style=requestedStyle){
   let t=asWindow?firstYear(y):y,last=asWindow?t+windowSize-1:t,found;
   for(let r of p[5]){
     if(r[0]<t)continue;
     if(r[0]>last)break;
-    if(!eligible(p,r,style))continue;
+    if(!eligible(p,r,style)||asWindow&&!useInventory(r,t,last,style))continue;
     if(!found||(asWindow?dateRank(found[0])<dateRank(r[0]):found[0]<r[0]))found=r;
   }
   // For a complete national series, an older municipality can already have
@@ -404,6 +406,10 @@ function choose(p,y,asWindow=grouped,style=requestedStyle){
 }
 function showSource(p,t){
  const r=exact(p,t);
+ if(r&&db.additions?.[r[2]]&&!tableEligible(r)){
+   if(languageTables.has(r[2]))basis='lang';
+   else {activeTable=r[2];grouped=false;requestedStyle='pie';coverageKey=''}
+ }
  // A different question in the same year can use another resolution.
  // A chart click explicitly requests this geometry's own observation.
  const tile=p.areas?.get(r);
@@ -496,10 +502,13 @@ function loadData(raw){
   pin=[selected[3],selected[4],selected[0]];
   $('jump').innerHTML=chapterChoices()+'<optgroup label="Featured maps">'+Object.entries(featured).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><optgroup label="Regions · keep year">'+Object.entries(regions).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><option value="free" disabled>Custom view</option>';
   localize($('jump'));localize(document.querySelector('header'));localize($('mode'));
-  initNames();buildPaths();indexDivisions();indexLocations();indexCommunes();indexComparisons();indexCoverage();if(!db.chapter)prepareGrid();
+  indexTables();initNames();buildPaths();indexDivisions();indexLocations();indexCommunes();indexComparisons();indexCoverage();if(!db.chapter)prepareGrid();
   loadBlend()
 }
 function updateRecords(){
+  if(activeTable&&(mode!=='c'||regionalView()||grouped||year!==db.additions[activeTable].year)){
+    leaveTable()
+  }
   all=[];ranked={};let types=new Set();
   const regional=regionalView();
   if(mode==='c'){
@@ -586,12 +595,13 @@ function styleControls(){
   $('sizeRow').hidden=mode!=='c'||mapStyle==='area';
   $('noData').querySelector('span').textContent=historicTiles?'No comparable returns here. Try Tiles for larger reporting units.':mapStyle==='area'?'No mapped areas in this view.':'No census records in this view.';
   $('showArea').hidden=mapped.length===0;
+  tableControls();
   for(const id of ['query','regionCount','noData','settings'])localize($(id))
 }
 function borderKey(){
   const value=$('borders').value,old=value==='auto'&&cPaths.some(item=>item.lo<=borderYear&&item.hi>=borderYear);
   borderMode=value==='off'?'off':old?'both':'modern';
-  const why=old?'Oak dashes show differing borders on 31 December '+borderYear+'. Shared sections appear in the modern color.':value==='auto'?'The historical series ends in 2019. This date has modern borders only.':'Only modern borders are shown.'
+  const why=old?'Oak dashes show differing borders on 31 December '+borderYear+'. Shared sections appear in the modern color.':value==='auto'?'No historical border layer is available for '+borderYear+'. Only modern borders are shown.':'Only modern borders are shown.'
   $('borderExplain').textContent=borderMode==='off'?'National borders hidden.':old&&nameLanguage!=='en'?borderYear+' · '+tr('The dashed lines show the historical borders on 31 December. Shared sections use the modern color.'):why;
   $('carto').innerHTML=(borderMode==='off'?'Borders off':'<span class="modernLine">Modern</span>')+(old?'<span class="oakLine">'+borderYear+'</span>':'')+(mode==='e'?'<span>HEG</span>':mapStyle==='area'&&reusedKey?'<span class="outlineCue">'+reusedKey+'</span>':'')+'<span class="credits">Map credits</span>';
   $('carto').title=$('borderExplain').textContent+(mapStyle==='area'&&reusedKey?' Dots show local tile boundaries. '+reusedKey+'.':'')+' Open map credits';
@@ -622,7 +632,7 @@ function setMode(m){
     else {cx=priorView.cx;cy=priorView.cy;z=priorView.z;free();requestMap(true)}
   }
 }
-function setBasis(v){basis=v;stop();updateRecords()}
+function setBasis(v){if(activeTable)leaveTable();basis=v;stop();updateRecords()}
 function stop(){
   if(playTimer){clearInterval(playTimer);playTimer=null}
   if($('playPlace')){$('playPlace').innerHTML=icon('play');$('playPlace').setAttribute('aria-label','Play place history');$('playPlace').title='Play place history'}

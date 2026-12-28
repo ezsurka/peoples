@@ -2,11 +2,11 @@
 
 ## What the maps include
 
-The [main atlas](https://peoples-of-europe.vercel.app/) covers 70 individual census or register years somewhere in Europe between 1850 and 2025. Coverage varies by place. The [series catalogue](https://peoples-of-europe.vercel.app/census-coverage.csv) lists 662 combinations of date and source. Its last three columns count the source records contributing to each default view. A zero can indicate an alternative question or a more complete overlapping source. The [research notes](https://peoples-of-europe.vercel.app/research-notes.md) describe their selection. The two regional comparisons below use their own tables, so the districts do not double count the settlements already shown.
+The [main atlas](https://peoples-of-europe.vercel.app/) covers 78 individual census or register years somewhere in Europe between 1850 and 2025. Coverage varies by place. The [series catalogue](https://peoples-of-europe.vercel.app/census-coverage.csv) lists 706 combinations of date and source. Its last three columns count the source records contributing to each default view. A zero can indicate an alternative question or a more complete overlapping source. The [research notes](https://peoples-of-europe.vercel.app/research-notes.md) describe their selection. The two regional comparisons below use their own tables, so the districts do not double count the settlements already shown.
 
-### Sources under review
+### Additional census tables
 
-The [additional census datasets](https://peoples-of-europe.vercel.app/additional-datasets.html) include other years, questions and geographic levels, with a focus on Eastern Europe and the Balkans. Each entry links to the table and explains the population counted. The [catalogue CSV](https://peoples-of-europe.vercel.app/additional-datasets.csv) records comparisons with published totals and, for selected series, the number of matches with the atlas or an independent register. These are research candidates. They do not contribute to any of the four map views.
+The [additional census datasets](https://peoples-of-europe.vercel.app/additional-datasets.html) include other years, questions and geographic levels, with a focus on Eastern Europe and the Balkans. Each entry links to the table and explains the population counted. The [catalogue CSV](https://peoples-of-europe.vercel.app/additional-datasets.csv) records comparisons with published totals and, for selected series, the number of matches with the atlas or an independent register. The 44 balanced tables open from Map layers → Census table or from the catalogue. Fifteen tables remain under review. See the [selection and geography notes](https://peoples-of-europe.vercel.app/research-notes.md#additional-census-tables) for the controls on overlapping returns.
 
 ### Settlement and municipal records
 

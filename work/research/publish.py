@@ -3,6 +3,10 @@ import csv
 from html import escape
 from pathlib import Path
 import shutil
+if __package__:
+    from .integrate import series
+else:
+    from integrate import series
 
 HERE = Path(__file__).resolve().parent
 CATALOGUE = 'additional-datasets.csv'
@@ -46,6 +50,8 @@ def describe(r):
                      '<a href="1897-provinces.csv" download>60 provincial checks (CSV)</a> · '
                      '<a href="1897-register-review.csv" download>35 register discrepancies (CSV)</a>')
     official = not r['file'].endswith('.htm')
+    if r['check'] == 'Balanced':
+        publisher = f'<a class="open-map" href="/#table-{series(r)}">Open on map</a> &nbsp;·&nbsp; ' + publisher
     fields = {k: escape(v) for k, v in r.items()}
     return '''<details class="record" data-region="{region}" data-question="{question}" data-check="{check}"
  data-type="{contribution}" data-year="{year}" data-rows="{rows}" data-publisher="{origin}">

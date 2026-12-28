@@ -49,9 +49,9 @@ with sync_playwright() as pw:
         choose('#jump','gurani-2011')
         assert ev("selectedTile.p[6]==='M3717018' && selectedTile.r[3]===618")
         click('#historic')
-        assert ev("""selectedTile?.outline.unit==='URO21_30336'&&selectedTile.parts.length===7&&
-          selectedTile.r[3]===3209&&tileByPlace.get(byID.get('M3717015'))===selectedTile&&
-          new Map(pairs(selectedTile.r[4])).get('ro')===2911""")
+        assert ev("""selectedTile?.outline.unit==='URO21_30336'&&selectedTile.parts.length===8&&
+          selectedTile.r[3]===3511&&tileByPlace.get(byID.get('M3717015'))===selectedTile&&
+          new Map(pairs(selectedTile.r[4])).get('ro')===3210""")
         assert 'Pietroasa' in p.inner_text('#detail h2') and '6 local tiles · 1910 GISta' in p.inner_text('#detail')
         click('#members summary')
         assert 'Gurani' in p.inner_text('#members') and 'Cociuba Mică' in p.inner_text('#members')
@@ -75,20 +75,28 @@ with sync_playwright() as pw:
               let dates=0,allAreas=0,assigned=0;
               const regions=new Set();
               for(const t of years){
-                const observations=byYear[t].map(p=>{const r=p[5].find(r=>r[0]===t);return {p,r,outline:boundaryFor(p,r)}})
-                  .filter(({p,r})=>eligible(p,r));
+                const observations=byYear[t].map(p=>{const r=choose(p,t,false,'area');
+                  return r?{p,r,outline:boundaryFor(p,r)}:null}).filter(Boolean);
                 const a=areaPlan(observations),rows=a.flatMap(q=>q.parts||[q]);
                 if(new Set(a.map(q=>geometryID(q))).size!==a.length||new Set(a.map(q=>q.outline)).size!==a.length||
                    new Set(rows.map(q=>q.p)).size!==rows.length)throw Error('Repeated area or entry in '+t);
                 if(t===1900){
                   // The 1900 volume covers land outside modern Hungary.
-                  const h=poolHistoric(a).flatMap(q=>q.parts||[q]).filter(q=>q.r[2]==='h00');
-                  if(h.length!==3907||!h.some(q=>q.p[0]==='Grabovac'))throw Error('Missing 1900 locations '+h.length)
+                  // All settlements have local tiles. The land and border
+                  // filters exclude some in the historic comparison.
+                  if(rows.filter(q=>q.r[2]==='h00').length!==3907)throw Error('Missing local returns');
+                  const h=poolHistoric(areaPlan(observations,true)).flatMap(q=>q.parts||[q]).filter(q=>q.r[2]==='h00');
+                  if(h.length!==3881||!h.some(q=>q.p[0]==='Grabovac'))throw Error('Missing 1900 locations '+h.length)
                 }
                 if(t===1941){
-                  const unit=a.find(q=>q.outline.unit==='USI21_033');
-                  if(!unit?.parts.some(q=>q.p[0]==='Budinci')||a.some(q=>geometryID(q)==='M0908007'))
-                    throw Error('Mixed layers in Šalovci')
+                  // Budinci has its own local return and belongs to
+                  // Šalovci only in the historic comparison.
+                  const village=a.find(q=>geometryID(q)==='M0908007');
+                  const historic=poolHistoric(areaPlan(observations,true));
+                  const unit=historic.find(q=>geometryID(q)==='USI21_033');
+                  if(village?.r[3]!==265||a.some(q=>geometryID(q)==='USI21_033')||
+                     unit?.r[3]!==3109||unit.parts.filter(q=>q.p[0]==='Budinci').length!==1||
+                     historic.some(q=>geometryID(q)==='M0908007'))throw Error('Mixed layers in Šalovci')
                 }
                 if(a.length)dates++;
                 for(const tile of a)if(tile.outline.unit)regions.add(tile.outline.co);
@@ -96,7 +104,7 @@ with sync_playwright() as pw:
               }
               return [dates,allAreas,assigned,regions.size]
             }""")
-            assert result[0]==70 and result[1:]==[307885,456266,25],result
+            assert result==[71,305069,456708,29],result
             print('Distinct areas and contributors across all dates',result,flush=True)
         assert not errors,errors
         p.close()

@@ -125,7 +125,7 @@ with sync_playwright() as pw:
               }
               return [years.length,supported]
             }""")
-            assert result==[70,37],result
+            assert result==[78,37],result
             print('Unique entries, compatible questions and totals for all dates',result,flush=True)
         assert not errors,errors
         p.close()

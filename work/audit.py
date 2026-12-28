@@ -756,6 +756,8 @@ def check_boundaries():
     print('Compared',len(evidence),'regional inventories,',len(choices),'finer fits, checked',len(dates),'region-years')
     print('Checked names for',len(names['places']),'places and dated outlines for',sum(dates.values()),'historic area-years')
 check_boundaries()
-print('Published inventory',len(ps),'identifiers, 561744 observations, 472168 place-years, 70 years')
+from research.integrate import attach
+attach(catalog)
+print('Published inventory',len(ps),'identifiers,',sum(len(p[5]) for p in ps),'observations,',sum(len({r[0] for r in p[5]}) for p in ps),'place-years,',len({r[0] for p in ps for r in p[5]}),'years')
 print('Municipal totals, component replacements, council membership and additional source labels checked')
 print('All checks passed')

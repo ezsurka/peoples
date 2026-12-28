@@ -271,7 +271,7 @@ The [KSH transcriptions](https://peoples-of-europe.vercel.app/hungary-interwar.c
 
 [Debrecen](https://peoples-of-europe.vercel.app/#debrecen-1910-historic) combines 92,729 residents of the city with 3,203 from two other tiles in 1910. [Salonta](https://peoples-of-europe.vercel.app/#salonta-1910-historic) no longer switches between the Romanian city and a smaller Hungarian return. In Switzerland, the former Lens municipality recorded 2,504 people in 1900. Its four successors together recorded 2,749 in 1910. Icogne alone accounted for 243. For Părteștii de Jos, the 1992 figure of 24 is for Varvata alone.
 
-The current audit checks that each historic component has one owner and that grouped returns contain a single year and question. It checks the 131,465 pairs of reference areas that touch or intersect for positive overlap. Across 70 dates, 44,758 areas have at least one usable return in the default view. It checks all 70 dates for duplicate locations and outlines. Population changes alone do not trigger reassignment. Large differences can reflect missing sources, population movement or genuine changes to a reporting unit. A successful geographic check does not validate the underlying census.
+The current audit checks that each historic component has one owner and that grouped returns contain a single year and question. It checks the 131,465 pairs of reference areas that touch or intersect for positive overlap. Across 78 dates, 45,487 historic areas have at least one usable return in the default view. It checks all 78 dates for duplicate locations and outlines. Population changes alone do not trigger reassignment. Large differences can reflect missing sources, population movement or genuine changes to a reporting unit. A successful geographic check does not validate the underlying census.
 
 #### Examples using settlement outlines
 
@@ -285,7 +285,7 @@ The current audit checks that each historic component has one owner and that gro
 | Albac | 25 | 5,719 | 5,715 Romanian, 3 Hungarian, 1 other |
 | Câmpeni | 12 | 4,996 | 4,912 Romanian, 41 Hungarian, 28 Roma, 8 German, 4 other, 3 Jewish |
 
-The default Tiles view covers **all 70 dates** somewhere in Europe, with 455,974 contributing entries across 304,389 area-year combinations. Historic Tiles has 443,509 contributions across 228,027 area-year combinations. The optional historical reference covers 37 dates. Original ID links cover 34 of them. The 1910 Tiles view has **24,953 filled units**. The alternative district view for the Austrian lands gives 16,625 filled units across all regions.
+The default Tiles view covers **71 of 78 dates** somewhere in Europe, with 456,708 contributing entries across 305,069 area-year combinations. Historic Tiles has 444,244 contributions across 228,855 area-year combinations. Seven dates have only point locations. The border archive lacks a historical layer for 1881, so that year uses modern borders. The optional historical reference covers 37 dates. Original ID links cover 34 of them. The 1910 Tiles view has **24,953 filled units**. The alternative district view for the Austrian lands gives 16,625 filled units across all regions.
 
 **Solid green-gray lines** show modern national borders from the 2025 edition of Large Scale International Boundaries on both census and regional maps. **Oak dashes** mark historical land borders. The date appears beside the dashed sample. Modern lines take precedence when a stretch is shared. Coastlines always follow the modern basemap. Where tracks nearly coincide, a display mask omits dashes within 2.75 screen pixels or 0.0225 projected degrees of the modern path, whichever is wider. To avoid apparent changes along generalized rivers, the renderer also suppresses segments identical to those in the final 2019 CShapes snapshot when the sampled path stays within 0.1 projected degrees of a modern outline. These are cartographic tolerances. Small border changes can disappear and differences in survey or resolution can remain visible.
 
@@ -724,9 +724,27 @@ The [FSO G0 historical boundaries](https://data.geo.admin.ch/browser/index.html#
 
 Coverage remains partial. In particular, gaps remain in the Austrian half of the monarchy, historic Poland, Ottoman and post-Ottoman Balkan territories and Italy beyond South Tyrol. Many other European areas currently have only the regional estimates. Administrative membership, religion, surnames, citizenship or modern linguistic geography are not used to fill missing historical ethnicity counts. A neighboring record within a window can reflect a different year and census question. Always compare the year, source, denominator and unit before drawing a conclusion.
 
+## Additional census tables
+
+Open **Map layers → Census table** to inspect any of the [44 balanced tables](https://peoples-of-europe.vercel.app/additional-datasets.html) alone. The × returns to automatic selection. The Balkans and Eastern Europe come first with 22 tables and 5,731 rows. Fifteen other tables remain under review. Each imported row has a source file, a row number and counts that sum to its published denominator. A national or provincial control is a check, never an additional marker. Some questions refer to an age group, citizenship or enumerated territory only.
+
+**Pie charts** locate 20,565 source rows. Each point represents a whole reporting unit. A location can be the administrative seat, a settlement in the unit, an interior point or an approximate district location. For 29 tables the atlas has only point locations. This includes the [1897 counties](https://peoples-of-europe.vercel.app/#table-xRU1897L), the Kingdom of Serbia, Bulgarian subdivisions in 1926, Yugoslav comparisons, Slovakia in 1980, historical Finland and Cyprus. Locations are approximate, especially where a county name survived a change of seat. A shared point has links to coincident entries in the details panel. Neither the placement nor the display of a point establishes a historical boundary.
+
+**Tiles** links 11,192 rows in 15 tables to boundaries. In Croatia and Bulgaria the place and tile links come from the corresponding ethnicity returns. The new English and Welsh layer uses 8,570 published ward codes. Eighteen withheld ward rows remain outside the layer. The 192 Slovenian municipalities use a grouping of the later municipalities to approximate the 2002 geography of the 1991 retabulation. The 26 Albanian districts also use groups of later municipalities. A municipality used in a group has only one owner in that edition. Dodecanese island groups use modern community outlines. North Macedonia, Lithuania, Malta and the Basque Country use the corresponding local units. A comparison outline can differ from the area counted.
+
+**Historic Tiles** uses the same published returns with the atlas reference groupings and the 20% reporting-land rule. The 265 Bulgarian municipalities in 2021 contribute to 264 historic areas. For Belarus both polygon views combine separate cities and districts on 118 comparison areas. Minsk city has one outline. The 2005 file lacks a separate Drybin district, so Drybin and Horki share one comparison area. Pie charts retain the separate source rows. A complete area return supplies one reporting unit even when older reporting boundaries are unavailable.
+
+**Selection and counting.** Automatic selection prefers ethnicity when the same census also reports language. Selecting Language switches to the corresponding inventory, such as wards in place of larger statistical areas in England and Wales in 2011. For Belarus in 2019, ethnicity, [mother tongue](https://peoples-of-europe.vercel.app/#table-xBY2019L) and [home language](https://peoples-of-europe.vercel.app/#table-xBY2019U) each describe the same 9,413,446 people. The language filter uses mother tongue. The three answers are never added. The five Yugoslav comparisons and the Slovak district table open separately from settlement series. The 1991 Slovenian retabulation replaces 167 automatic local entries with 192 municipalities. For time windows with competing editions the preferred date, otherwise the latest eligible inventory, supplies the units. Regional history and Regional estimates keep their separate sources.
+
+**Measured change.** The [before-and-after CSV](https://peoples-of-europe.vercel.app/coverage-change.csv) compares single dates with the previous data edition. Each location or polygon contributes once per date per view. The default map gains 7,390 pie entries, 680 local area-years and 828 historic area-years. Eastern Europe and the Balkans account for 1,126, 361 and 509 of those gains respectively. Selecting Language gives a separate gain of 17,217 pie entries, 10,468 local area-years and 10,377 historic area-years. The gains across filters and views overlap.
+
+The footprint column measures the difference between unions of displayed reporting polygons on each date, in square kilometres in EPSG:3035. It includes water within source boundaries. Blank cells indicate an unmeasured footprint. An area with two different reporting dates counts once on each date. Point locations and contextual gap shading add no area. The sum of default changes is approximately 537,368 km² across seven reporting dates in Tiles and 537,341 km² in Historic Tiles. Belarus contributes about 207,316 km² in each of 1999 and 2019.
+
+**Boundary and location credits.** The [ONS December 2011 wards](https://www.data.gov.uk/dataset/b80b9bea-cac5-438f-ab37-e0b61aa64f8e/wards-december-2011-boundaries-ew-bfc1) contain National Statistics and Ordnance Survey data © Crown copyright and database right, licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Other reference layers use [Eurostat GISCO local units](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units), 2021, and [geoBoundaries Belarus ADM2](https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/BLR/ADM2/geoBoundaries-BLR-ADM2.geojson), CIESIN, CC BY 3.0. The atlas simplifies and projects these outlines. Where border lines from different sources conflict, existing neighboring reference areas take precedence. At the meeting of the new Lithuanian and Belarusian grids, the Lithuanian local units take precedence. The geometric check found no positive overlap among 26,344 touching pairs in the new inventory. Point locators use [GeoNames](https://www.geonames.org/), CC BY 4.0, the [1897 register](https://github.com/hadjek/ru_emp_adm), census settlement rosters, manually placed district markers and [FinnONTO Consortium SAPO](https://github.com/rOpenGov/sorvi/tree/main/data-raw), CC BY 3.0. The [mapping files and checks](https://github.com/ezsurka/peoples/tree/main/work/research) preserve the source identities and placements.
+
 ## Coverage by date
 
-The census layer has **561,744 observations**, **472,168 place-year pairs** and **127,211 place or reporting-unit identifiers**. Of these, 72,057 have at least two years. Different questions in the same year yield more than one observation. Some populations occur at multiple geographic levels in the underlying records. Use the appropriate geographic level for the question. Summing all source rows will double-count people.
+The census layer has **582,309 observations**, **491,092 place-year pairs** and **146,135 place or reporting-unit identifiers**. Of these, 72,057 have at least two years. Different questions in the same year yield more than one observation. Some populations occur at multiple geographic levels in the underlying records. Use the appropriate geographic level for the question. Summing all source rows will double-count people.
 
 The tables below count records available throughout the atlas. Availability varies by place and question. For example, 2025 is available in Finland only. The standard window counts use the latest eligible observation at each place. The interface filters the timeline to the current map. Each figure below precedes any visual filtering or obscured labels.
 
@@ -735,34 +753,35 @@ The tables below count records available throughout the atlas. Availability vari
 | Window | Actual source years | Pie chart entries |
 |---|---|---:|
 | 1850–1855 | 1850 | 2,582 |
-| 1880–1885 | 1880 | 15,578 |
+| 1880–1885 | 1880, 1881 | 16,098 |
 | 1885–1890 | 1888 | 3,188 |
-| 1890–1895 | 1890 | 12,459 |
-| 1900–1905 | 1900 | 21,731 |
+| 1890–1895 | 1890, 1891 | 12,981 |
+| 1895–1900 | 1897 | 589 |
+| 1900–1905 | 1900, 1901 | 22,278 |
 | 1905–1910 | 1907 | 68 |
-| 1910–1915 | 1910 | 30,837 |
+| 1910–1915 | 1910, 1911 | 31,492 |
 | 1915–1920 | 1919 | 107 |
-| 1920–1925 | 1920, 1921, 1922 | 19,388 |
+| 1920–1925 | 1920, 1921, 1922 | 19,953 |
 | 1925–1930 | 1925, 1926, 1928 | 359 |
-| 1930–1935 | 1930, 1931, 1934 | 16,670 |
+| 1930–1935 | 1930, 1931, 1934 | 17,261 |
 | 1935–1940 | 1935 | 372 |
-| 1940–1945 | 1941 | 8,600 |
-| 1945–1950 | 1948, 1949 | 6,400 |
-| 1950–1955 | 1950, 1951, 1953 | 6,427 |
+| 1940–1945 | 1940, 1941 | 9,179 |
+| 1945–1950 | 1947, 1948, 1949 | 6,414 |
+| 1950–1955 | 1950, 1951, 1953 | 6,976 |
 | 1955–1960 | 1956 | 2,795 |
-| 1960–1965 | 1960, 1961 | 24,587 |
+| 1960–1965 | 1960, 1961 | 25,135 |
 | 1965–1970 | 1966 | 6,965 |
-| 1970–1975 | 1970, 1971 | 27,563 |
-| 1975–1980 | 1977 | 6,975 |
+| 1970–1975 | 1970, 1971 | 28,078 |
+| 1975–1980 | 1975, 1977 | 7,441 |
 | 1980–1985 | 1980, 1981 | 25,989 |
-| 1985–1990 | 1989 | 500 |
-| 1990–1995 | 1990, 1991, 1992, 1993, 1994 | 34,649 |
-| 1995–2000 | 1995, 1996, 1997, 1998, 1999 | 308 |
-| 2000–2005 | 2000, 2001, 2002, 2003, 2004 | 79,115 |
+| 1985–1990 | 1989 | 526 |
+| 1990–1995 | 1990, 1991, 1992, 1993, 1994 | 34,674 |
+| 1995–2000 | 1995, 1996, 1997, 1998, 1999 | 461 |
+| 2000–2005 | 2000, 2001, 2002, 2003, 2004 | 79,175 |
 | 2005–2010 | 2005, 2006, 2007, 2008, 2009 | 489 |
-| 2010–2015 | 2010, 2011, 2012, 2013, 2014 | 59,459 |
-| 2015–2020 | 2015, 2016, 2017, 2018, 2019 | 3,717 |
-| 2020–2025 | 2020, 2021, 2022, 2023, 2024 | 42,468 |
+| 2010–2015 | 2010, 2011, 2012, 2013, 2014 | 59,464 |
+| 2015–2020 | 2015, 2016, 2017, 2018, 2019 | 3,854 |
+| 2020–2025 | 2020, 2021, 2022, 2023, 2024 | 42,792 |
 | 2025–2030 | 2025 | 308 |
 
 ### Standard 10-year windows
@@ -770,35 +789,35 @@ The tables below count records available throughout the atlas. Availability vari
 | Window | Actual source years | Pie chart entries |
 |---|---|---:|
 | 1850–1860 | 1850 | 2,582 |
-| 1880–1890 | 1880, 1888 | 15,576 |
-| 1890–1900 | 1890 | 12,459 |
-| 1900–1910 | 1900, 1907 | 21,799 |
-| 1910–1920 | 1910, 1919 | 30,944 |
-| 1920–1930 | 1920, 1921, 1922, 1925, 1926, 1928 | 19,728 |
-| 1930–1940 | 1930, 1931, 1934, 1935 | 16,676 |
-| 1940–1950 | 1941, 1948, 1949 | 14,730 |
-| 1950–1960 | 1950, 1951, 1953, 1956 | 9,222 |
-| 1960–1970 | 1960, 1961, 1966 | 31,552 |
-| 1970–1980 | 1970, 1971, 1977 | 34,538 |
-| 1980–1990 | 1980, 1981, 1989 | 26,489 |
-| 1990–2000 | 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999 | 34,649 |
-| 2000–2010 | 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009 | 79,296 |
-| 2010–2020 | 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019 | 59,459 |
-| 2020–2030 | 2020, 2021, 2022, 2023, 2024, 2025 | 42,468 |
+| 1880–1890 | 1880, 1881, 1888 | 16,096 |
+| 1890–1900 | 1890, 1891, 1897 | 13,570 |
+| 1900–1910 | 1900, 1901, 1907 | 22,346 |
+| 1910–1920 | 1910, 1911, 1919 | 31,599 |
+| 1920–1930 | 1920, 1921, 1922, 1925, 1926, 1928 | 20,293 |
+| 1930–1940 | 1930, 1931, 1934, 1935 | 17,267 |
+| 1940–1950 | 1940, 1941, 1947, 1948, 1949 | 15,323 |
+| 1950–1960 | 1950, 1951, 1953, 1956 | 9,771 |
+| 1960–1970 | 1960, 1961, 1966 | 32,100 |
+| 1970–1980 | 1970, 1971, 1975, 1977 | 35,004 |
+| 1980–1990 | 1980, 1981, 1989 | 26,515 |
+| 1990–2000 | 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999 | 34,827 |
+| 2000–2010 | 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009 | 79,356 |
+| 2010–2020 | 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019 | 59,601 |
+| 2020–2030 | 2020, 2021, 2022, 2023, 2024, 2025 | 42,792 |
 
 ### Standard 20-year windows
 
 | Window | Actual source years | Pie chart entries |
 |---|---|---:|
 | 1840–1860 | 1850 | 2,582 |
-| 1880–1900 | 1880, 1888, 1890 | 15,679 |
-| 1900–1920 | 1900, 1907, 1910, 1919 | 36,863 |
-| 1920–1940 | 1920, 1921, 1922, 1925, 1926, 1928, 1930, 1931, 1934, 1935 | 21,852 |
-| 1940–1960 | 1941, 1948, 1949, 1950, 1951, 1953, 1956 | 16,812 |
-| 1960–1980 | 1960, 1961, 1966, 1970, 1971, 1977 | 34,963 |
-| 1980–2000 | 1980, 1981, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999 | 41,456 |
-| 2000–2020 | 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019 | 96,139 |
-| 2020–2040 | 2020, 2021, 2022, 2023, 2024, 2025 | 42,468 |
+| 1880–1900 | 1880, 1881, 1888, 1890, 1891, 1897 | 16,790 |
+| 1900–1920 | 1900, 1901, 1907, 1910, 1911, 1919 | 37,518 |
+| 1920–1940 | 1920, 1921, 1922, 1925, 1926, 1928, 1930, 1931, 1934, 1935 | 22,443 |
+| 1940–1960 | 1940, 1941, 1947, 1948, 1949, 1950, 1951, 1953, 1956 | 17,361 |
+| 1960–1980 | 1960, 1961, 1966, 1970, 1971, 1975, 1977 | 35,429 |
+| 1980–2000 | 1980, 1981, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999 | 36,750 |
+| 2000–2020 | 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019 | 96,160 |
+| 2020–2040 | 2020, 2021, 2022, 2023, 2024, 2025 | 42,792 |
 
 ### Individual dates on file
 
@@ -809,41 +828,49 @@ The final five columns use the automatic measure and default map settings. Contr
 | Year | Units | Ethnicity | Language | Daily language | Multiple affiliations | Pie charts | Tile contributors | Tiles | Historic contributors | Historic Tiles |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1850 | 2,582 | 2,582 | 0 | 0 | 0 | 2,582 | 2,580 | 2,545 | 2,565 | 689 |
-| 1880 | 15,578 | 0 | 15,578 | 0 | 0 | 15,578 | 15,578 | 15,578 | 15,515 | 10,149 |
+| 1880 | 16,076 | 0 | 16,076 | 0 | 0 | 16,076 | 15,578 | 15,578 | 15,515 | 10,149 |
+| 1881 | 22 | 0 | 22 | 0 | 0 | 22 | 0 | 0 | 0 | 0 |
 | 1888 | 3,188 | 0 | 3,188 | 0 | 0 | 3,188 | 3,188 | 3,188 | 3,188 | 2,872 |
-| 1890 | 12,459 | 0 | 12,459 | 0 | 0 | 12,459 | 12,459 | 12,459 | 12,396 | 7,309 |
-| 1900 | 21,731 | 0 | 15,985 | 5,746 | 0 | 21,731 | 21,588 | 21,227 | 21,358 | 12,098 |
+| 1890 | 12,966 | 0 | 12,966 | 0 | 0 | 12,966 | 12,459 | 12,459 | 12,396 | 7,309 |
+| 1891 | 15 | 0 | 15 | 0 | 0 | 15 | 0 | 0 | 0 | 0 |
+| 1897 | 589 | 0 | 589 | 0 | 0 | 589 | 0 | 0 | 0 | 0 |
+| 1900 | 22,263 | 17 | 16,500 | 5,746 | 0 | 22,263 | 21,588 | 21,227 | 21,358 | 12,098 |
+| 1901 | 15 | 0 | 15 | 0 | 0 | 15 | 0 | 0 | 0 | 0 |
 | 1907 | 84 | 0 | 84 | 0 | 0 | 68 | 16 | 16 | 16 | 16 |
-| 1910 | 31,066 | 0 | 16,255 | 14,811 | 0 | 30,837 | 30,814 | 24,953 | 25,806 | 15,616 |
+| 1910 | 31,706 | 0 | 16,895 | 14,811 | 0 | 31,477 | 30,814 | 24,953 | 25,806 | 15,616 |
+| 1911 | 15 | 0 | 15 | 0 | 0 | 15 | 0 | 0 | 0 | 0 |
 | 1919 | 107 | 107 | 0 | 0 | 0 | 107 | 7 | 5 | 7 | 5 |
-| 1920 | 10,139 | 3,948 | 6,191 | 0 | 0 | 10,123 | 10,120 | 10,117 | 10,091 | 6,565 |
-| 1921 | 9,095 | 5,334 | 3,761 | 0 | 0 | 9,095 | 8,806 | 5,822 | 8,683 | 4,663 |
+| 1920 | 10,689 | 3,948 | 6,741 | 0 | 0 | 10,673 | 10,120 | 10,117 | 10,091 | 6,565 |
+| 1921 | 9,110 | 5,334 | 3,776 | 0 | 0 | 9,110 | 8,806 | 5,822 | 8,683 | 4,663 |
 | 1922 | 170 | 170 | 0 | 0 | 0 | 170 | 170 | 112 | 164 | 52 |
 | 1925 | 295 | 295 | 0 | 0 | 0 | 295 | 295 | 295 | 295 | 295 |
-| 1926 | 15 | 15 | 0 | 0 | 0 | 15 | 15 | 15 | 7 | 7 |
+| 1926 | 106 | 15 | 91 | 0 | 0 | 15 | 15 | 15 | 7 | 7 |
 | 1928 | 83 | 0 | 83 | 0 | 0 | 49 | 34 | 34 | 34 | 34 |
-| 1930 | 16,053 | 9,943 | 10,130 | 0 | 0 | 16,053 | 16,050 | 15,981 | 15,986 | 11,653 |
-| 1931 | 440 | 0 | 440 | 0 | 0 | 440 | 440 | 437 | 439 | 55 |
+| 1930 | 16,629 | 9,943 | 10,706 | 0 | 0 | 16,629 | 16,050 | 15,981 | 15,986 | 11,653 |
+| 1931 | 455 | 0 | 455 | 0 | 0 | 455 | 440 | 437 | 439 | 55 |
 | 1934 | 177 | 177 | 0 | 0 | 0 | 177 | 177 | 115 | 171 | 53 |
 | 1935 | 372 | 372 | 0 | 0 | 0 | 372 | 372 | 372 | 372 | 372 |
+| 1940 | 579 | 0 | 579 | 0 | 0 | 579 | 0 | 0 | 0 | 0 |
 | 1941 | 8,600 | 5,470 | 6,280 | 0 | 0 | 8,600 | 8,594 | 8,486 | 8,558 | 4,976 |
-| 1948 | 6,376 | 6,328 | 48 | 0 | 0 | 6,376 | 6,366 | 1,186 | 6,362 | 1,137 |
+| 1947 | 14 | 0 | 14 | 0 | 0 | 14 | 14 | 14 | 14 | 14 |
+| 1948 | 6,802 | 6,754 | 48 | 0 | 0 | 6,376 | 6,366 | 1,186 | 6,362 | 1,137 |
 | 1949 | 24 | 0 | 24 | 0 | 0 | 24 | 24 | 20 | 24 | 1 |
-| 1950 | 3,101 | 0 | 3,101 | 0 | 0 | 3,101 | 3,101 | 3,101 | 3,101 | 2,872 |
+| 1950 | 3,650 | 0 | 3,650 | 0 | 0 | 3,650 | 3,101 | 3,101 | 3,101 | 2,872 |
 | 1951 | 35 | 0 | 35 | 0 | 0 | 35 | 35 | 35 | 35 | 35 |
-| 1953 | 3,291 | 3,291 | 0 | 0 | 0 | 3,291 | 3,131 | 965 | 3,117 | 821 |
+| 1953 | 3,642 | 3,642 | 0 | 0 | 0 | 3,291 | 3,131 | 965 | 3,117 | 821 |
 | 1956 | 2,796 | 2,796 | 83 | 0 | 0 | 2,795 | 2,795 | 2,795 | 2,764 | 2,751 |
-| 1960 | 3,115 | 20 | 3,115 | 0 | 0 | 3,115 | 3,115 | 3,115 | 3,096 | 2,873 |
-| 1961 | 21,472 | 21,472 | 0 | 0 | 0 | 21,472 | 21,437 | 2,531 | 21,429 | 1,126 |
+| 1960 | 3,663 | 20 | 3,663 | 0 | 0 | 3,663 | 3,115 | 3,115 | 3,096 | 2,873 |
+| 1961 | 22,246 | 22,246 | 0 | 0 | 0 | 21,472 | 21,437 | 2,531 | 21,429 | 1,126 |
 | 1966 | 6,965 | 6,965 | 5,254 | 0 | 0 | 6,965 | 6,944 | 5,696 | 6,946 | 2,815 |
-| 1970 | 6,064 | 2,972 | 3,092 | 0 | 0 | 6,064 | 6,064 | 6,027 | 6,020 | 5,537 |
-| 1971 | 21,499 | 21,383 | 116 | 0 | 0 | 21,499 | 21,463 | 2,647 | 21,455 | 1,242 |
+| 1970 | 6,579 | 2,972 | 3,607 | 0 | 0 | 6,579 | 6,064 | 6,027 | 6,020 | 5,537 |
+| 1971 | 22,011 | 21,895 | 116 | 0 | 0 | 21,499 | 21,463 | 2,647 | 21,455 | 1,242 |
+| 1975 | 466 | 0 | 466 | 0 | 0 | 466 | 0 | 0 | 0 | 0 |
 | 1977 | 6,975 | 6,975 | 0 | 0 | 0 | 6,975 | 6,954 | 5,698 | 6,956 | 2,815 |
-| 1980 | 5,678 | 2,650 | 3,048 | 0 | 0 | 5,678 | 5,678 | 5,642 | 5,626 | 5,374 |
-| 1981 | 20,311 | 20,195 | 116 | 0 | 0 | 20,311 | 20,277 | 2,620 | 20,269 | 1,241 |
-| 1989 | 500 | 500 | 0 | 0 | 0 | 500 | 500 | 499 | 500 | 499 |
+| 1980 | 5,719 | 2,691 | 3,048 | 0 | 0 | 5,678 | 5,678 | 5,642 | 5,626 | 5,374 |
+| 1981 | 20,833 | 20,717 | 116 | 0 | 0 | 20,311 | 20,277 | 2,620 | 20,269 | 1,241 |
+| 1989 | 526 | 526 | 0 | 0 | 0 | 526 | 526 | 525 | 526 | 525 |
 | 1990 | 3,349 | 20 | 3,349 | 0 | 0 | 3,349 | 3,349 | 3,349 | 3,330 | 3,181 |
-| 1991 | 18,318 | 17,683 | 10,214 | 0 | 0 | 18,318 | 18,008 | 5,495 | 17,997 | 4,018 |
+| 1991 | 18,510 | 17,875 | 10,214 | 0 | 0 | 18,343 | 18,033 | 5,520 | 18,023 | 4,191 |
 | 1992 | 13,493 | 13,185 | 561 | 0 | 0 | 13,493 | 13,471 | 6,171 | 13,478 | 3,294 |
 | 1993 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 1994 | 1,721 | 1,413 | 308 | 0 | 0 | 1,721 | 1,721 | 1,711 | 1,714 | 378 |
@@ -851,9 +878,9 @@ The final five columns use the automatic measure and default map settings. Contr
 | 1996 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 1997 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 1998 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
-| 1999 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
+| 1999 | 461 | 153 | 308 | 0 | 0 | 461 | 461 | 426 | 461 | 426 |
 | 2000 | 7,567 | 4,363 | 3,260 | 0 | 0 | 7,567 | 7,567 | 3,960 | 7,567 | 3,799 |
-| 2001 | 50,185 | 16,666 | 35,928 | 405 | 3,079 | 50,185 | 50,117 | 30,720 | 50,099 | 30,321 |
+| 2001 | 50,245 | 16,726 | 36,474 | 405 | 3,079 | 50,245 | 50,177 | 30,780 | 50,159 | 30,381 |
 | 2002 | 19,703 | 19,356 | 18,899 | 0 | 0 | 19,703 | 19,676 | 8,662 | 19,677 | 4,447 |
 | 2003 | 1,077 | 769 | 329 | 0 | 0 | 1,056 | 329 | 329 | 329 | 329 |
 | 2004 | 1,871 | 1,563 | 308 | 0 | 0 | 1,836 | 452 | 345 | 452 | 345 |
@@ -863,7 +890,7 @@ The final five columns use the automatic measure and default map settings. Contr
 | 2008 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2009 | 489 | 181 | 308 | 0 | 0 | 489 | 308 | 308 | 308 | 308 |
 | 2010 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
-| 2011 | 56,424 | 52,849 | 17,482 | 0 | 3,079 | 55,537 | 50,644 | 35,569 | 45,410 | 27,440 |
+| 2011 | 64,999 | 52,849 | 26,057 | 0 | 3,079 | 55,542 | 50,644 | 35,569 | 45,410 | 27,440 |
 | 2012 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2013 | 3,534 | 3,190 | 2,295 | 0 | 0 | 3,392 | 489 | 460 | 450 | 446 |
 | 2014 | 1,181 | 871 | 1,181 | 0 | 0 | 1,146 | 343 | 343 | 343 | 343 |
@@ -871,9 +898,9 @@ The final five columns use the automatic measure and default map settings. Contr
 | 2016 | 3,717 | 3,409 | 308 | 0 | 0 | 3,717 | 3,717 | 3,717 | 3,717 | 3,703 |
 | 2017 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2018 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
-| 2019 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
+| 2019 | 445 | 137 | 445 | 137 | 0 | 445 | 445 | 426 | 445 | 426 |
 | 2020 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
-| 2021 | 29,871 | 27,050 | 14,981 | 0 | 2,477 | 29,800 | 29,725 | 25,578 | 28,416 | 23,939 |
+| 2021 | 30,275 | 27,050 | 15,955 | 251 | 2,477 | 30,124 | 30,044 | 25,897 | 28,735 | 24,258 |
 | 2022 | 10,487 | 7,100 | 7,040 | 0 | 3,079 | 10,487 | 10,487 | 6,954 | 10,487 | 6,736 |
 | 2023 | 924 | 575 | 884 | 12 | 0 | 901 | 343 | 343 | 343 | 341 |
 | 2024 | 2,277 | 1,853 | 1,355 | 0 | 0 | 2,204 | 497 | 497 | 497 | 497 |
@@ -887,7 +914,7 @@ The [notes on Valea Ierii, pp. 157–158](https://www.kia.hu/kiakonyvtar/konyvta
 
 In **Historic Tiles**, the local returns within each dated outline must come from the same territory, year and question and cover at least 20% of the full reference area. Each compatible census question is tested independently in order of preference. Land belonging to several reporting polygons counts once. The same test applies with either choice of outline.
 
-The [review CSV](https://peoples-of-europe.vercel.app/linked-returns.csv) covers all 70 dates in the main map. It lists 838 area–years below the 20% minimum and 13 cross-border cases. In each case the historic area stays blank for that date.
+The [review CSV](https://peoples-of-europe.vercel.app/linked-returns.csv) checks 78 dates in the main map. It lists 838 area–years below the 20% minimum and 13 cross-border cases. In each case the historic area stays blank for that date.
 
 The chart, map totals and contributing entries use the same assignment. In the review CSV, `local_tiles` describes the inventory and `local_ids` lists the reporting polygons. The file keeps the original column names for compatibility.
 
@@ -903,9 +930,9 @@ The chart, map totals and contributing entries use the same assignment. In the r
 
 ### Coverage review
 
-The [review CSV](https://peoples-of-europe.vercel.app/coverage-flags.csv) flags 26 adjacent comparisons between positive counts at most 12 years apart where the larger count exceeds 5,000 and is more than four times the smaller one. **20** have a partial or fragment flag on at least one date. At Czarny Dunajec, ten Galician entries qualify in 1900 while only two entries contribute in each neighboring census. The change in reporting scope affects both comparisons. Three further comparisons include an older reporting area with uncertain boundaries. The remaining three are the Swiss counts checked above. In the file, `fragment` means incomplete coverage shown with a striped bar. `partial` marks missing components. `boundary change` warns of a difference in the original reporting geography. `review` means no automatic coverage flag was found for that date. The check compares default mapped populations, including changes in the question or publication. These flags are prompts for source review. No jump by itself alters the population.
+The [review CSV](https://peoples-of-europe.vercel.app/coverage-flags.csv) flags 32 adjacent comparisons between positive counts at most 12 years apart where the larger count exceeds 5,000 and is more than four times the smaller one. **24** have a partial or fragment flag on at least one date. At Czarny Dunajec, ten Galician entries qualify in 1900 while only two entries contribute in each neighboring census. The change in reporting scope affects both comparisons. Three further comparisons include an older reporting area with uncertain boundaries. The remaining three are the Swiss counts checked above. In the file, `fragment` means incomplete coverage shown with a striped bar. `partial` marks missing components. `boundary change` warns of a difference in the original reporting geography. `review` means no automatic coverage flag was found for that date. The check compares default mapped populations, including changes in the question or publication. These flags are prompts for source review. No jump by itself alters the population.
 
-The [source inventory](https://peoples-of-europe.vercel.app/census-coverage.csv) lists 662 series-year combinations and links to a representative source record for each. The same source can have different URLs for different pages. See the area panel for the contributing locations and their records.
+The [source inventory](https://peoples-of-europe.vercel.app/census-coverage.csv) lists 706 series-year combinations and links to a representative source record for each. The same source can have different URLs for different pages. See the area panel for the contributing locations and their records.
 
 ## Cartography and sources for reuse
 

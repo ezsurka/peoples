@@ -24,7 +24,7 @@ function indexOfficial(){
   for(const [unit,[name,x,y,year,co,code,seat,parts]] of Object.entries(db.official.tiles)){
     const p=[name,'',co,x,y,[],unit,''];
     Object.assign(p,{x,y:merc(y),nearby:[]});anchors.set(unit,p);
-    const source=co==='GB'?'ONS':co==='IE'?'CSO':unit.startsWith('C00H')?'GISta':db.chapter==='districts'?'Atlas Fontium':co==='AL'?'INSTAT':co==='LV'?'VZD':['BA','ME','XK','UA','MD'].includes(co)?'geoBoundaries':'GISCO';
+    const source=unit.startsWith('DBY')?'CIESIN':unit.startsWith('DAL')?'GISCO':co==='GB'?'ONS':co==='IE'?'CSO':unit.startsWith('C00H')?'GISta':db.chapter==='districts'?'Atlas Fontium':co==='AL'?'INSTAT':co==='LV'?'VZD':['BA','ME','XK','UA','MD'].includes(co)?'geoBoundaries':'GISCO';
     const dates=new Map();
     function add(year,code,parts){
       for(const poly of parts)for(const ring of poly){
@@ -78,6 +78,7 @@ function geometryDetails(g,r){
   if(g.joined)return 'The '+r[0]+' return for '+anchorFor(g.joined[0])[0]+' includes '+g.joined.slice(1).map(k=>anchorFor(k)[0]).join(', ')+'. These places share one total.';
   if(g.divided)return 'This part of the 1910 settlement lies across the dated border from its former seat. Each side has its own returns.';
   if(g.fineTiles)return refinedDescription(g);
+  if(g.unit?.startsWith('DGB'))return 'ONS · 2011 electoral ward '+g.code+'. Main language of residents aged three and over.';
   if(nativeCensus(g))return g.year+' '+g.source+' · '+(g.co==='GB'?'Middle layer Super Output Area':'electoral division')+' '+g.code+'. Each symbol represents the whole statistical unit.';
   if(g.fixedID)return 'Reference outline. The reporting territory may differ from this boundary.';
   if(g.source==='Atlas Fontium')return g.year+' district reconstruction · Atlas Fontium. A shared district can use its identical 1921 outline in 1931.';
@@ -88,6 +89,7 @@ function geometryDetails(g,r){
   if(g.source==='INSTAT')return g.year===2011?
     'INSTAT · 2011 local government unit '+g.code+'. A point locates the commune. Its figures cover the entire outline.':
     'INSTAT · 2023 county '+g.code+'. The same county outline covers the 2011 and 2023 county totals in Historic Tiles.';
+  if(g.source==='CIESIN')return '2005 Belarus districts · CIESIN via geoBoundaries. Cities and surrounding districts share a comparison outline.';
   if(g.source==='geoBoundaries')return g.year+' geoBoundaries · '+g.co+' '+g.code+'. The area combines recorded places. Their coverage varies by census.';
   if(g.unit)return g.year+' '+(g.co==='LV'?'Latvian State Land Service':'Eurostat GISCO')+' · '+g.co+' '+g.code+'. The totals cover the available returns in this unit. Historical boundaries and settlement coverage may differ.';
   if(g.year===null)return 'The shape groups modern ČÚZK cadastral areas according to the 1910 municipality. It approximates the historical unit. Later censuses can cover a larger or smaller territory.';
@@ -451,6 +453,7 @@ function areaKey(){
     shown('CSO')?'Ireland · CSO / Tailte Éireann · CC BY 4.0':'',
     shown('INSTAT')?'Albania · INSTAT via ASIG / My Geocode, CC BY 4.0':'',
     shown('GISCO')?'© EuroGeographics for the administrative boundaries':'',
+    shown('CIESIN')?'Belarus · CIESIN via geoBoundaries, CC BY 3.0':'',
     shown('geoBoundaries')?'geoBoundaries · © OpenStreetMap contributors, Wikimedia Commons, UNHCR/OCHA':'',
     shown('VZD')?'Latvia · VZD via geoBoundaries, CC BY 4.0':''].filter(Boolean).join(' · ');
   $('lauCredit').hidden=!credit;

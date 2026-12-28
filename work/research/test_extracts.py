@@ -4,6 +4,7 @@ import csv
 import hashlib
 import sys
 from collections import Counter
+from integrate import series
 
 
 def read(path):
@@ -15,7 +16,15 @@ root = Path(sys.argv[1])
 index = read(root / 'additional-datasets.csv')
 mapped = read(Path(__file__).resolve().parents[1] / 'census-coverage.csv')
 assert len(index) == len({row['url'] for row in index}) == 59
-assert not {s['url'].split('#')[0] for s in index} & {s['source_url'].split('#')[0] for s in mapped}
+added = {s['series']: s for s in mapped if s['series'].startswith('x')}
+balanced = {series(s): s for s in index if s['check'] == 'Balanced'}
+assert added.keys() == balanced.keys()
+for code, row in balanced.items():
+    published = added[code]
+    assert (published['year'], published['observations'], published['source_url']) == (
+        row['year'], row['rows'], row['url'])
+old = {s['source_url'].split('#')[0] for s in mapped if s['series'] not in added}
+assert not {s['url'].split('#')[0] for s in index} & old
 assert Counter(s['check'] for s in index) == {
     'Balanced': 44, 'Selected groups': 4, 'Excluded population': 2, 'Check totals': 5, 'Unpublished cells': 4,
 }

@@ -1,0 +1,2082 @@
+{
+ "Albanians": [
+  "al",
+  ""
+ ],
+ "Greeks": [
+  "gr",
+  ""
+ ],
+ "Macedonians": [
+  "mk",
+  ""
+ ],
+ "Serbs, Montenegrins": [
+  "sme",
+  ""
+ ],
+ "Other": [
+  "ot",
+  ""
+ ],
+ "Serbs": [
+  "sr",
+  ""
+ ],
+ "Romanians": [
+  "ro",
+  ""
+ ],
+ "Romanians who speak Serbian": [
+  "extra7",
+  "Romanians who speak Serbian"
+ ],
+ "Romanies who speak Serbian": [
+  "extra8",
+  "Romanies who speak Serbian"
+ ],
+ "Romanies who speak Romani": [
+  "extra9",
+  "Romanies who speak Romani"
+ ],
+ "Romanies who speak Romanian": [
+  "extra10",
+  "Romanies who speak Romanian"
+ ],
+ "Romanies who speak Turkish": [
+  "extra11",
+  "Romanies who speak Turkish"
+ ],
+ "Germans": [
+  "de",
+  ""
+ ],
+ "Jews who speak Serbian or other Slavic": [
+  "extra13",
+  "Jews who speak Serbian or other Slavic"
+ ],
+ "Jews who speak Spanish": [
+  "extra14",
+  "Jews who speak Spanish"
+ ],
+ "Jews who speak German": [
+  "extra15",
+  "Jews who speak German"
+ ],
+ "Jews who speak Hungarian": [
+  "extra16",
+  "Jews who speak Hungarian"
+ ],
+ "Jews who speak other language": [
+  "extra17",
+  "Jews who speak other language"
+ ],
+ "Hungarians": [
+  "hu",
+  ""
+ ],
+ "Czechs": [
+  "cz",
+  ""
+ ],
+ "Turks": [
+  "extra20",
+  "Turks"
+ ],
+ "Aromanians": [
+  "extra21",
+  "Aromanians"
+ ],
+ "Bulgarians": [
+  "bg",
+  ""
+ ],
+ "Croats": [
+  "extra23",
+  "Croats"
+ ],
+ "Italians": [
+  "extra24",
+  "Italians"
+ ],
+ "Slovenians": [
+  "extra25",
+  "Slovenians"
+ ],
+ "Poles": [
+  "pl",
+  ""
+ ],
+ "Slovaks": [
+  "sk",
+  ""
+ ],
+ "Russians": [
+  "ru",
+  ""
+ ],
+ "Frenchmen": [
+  "extra29",
+  "Frenchmen"
+ ],
+ "Armenians": [
+  "am",
+  ""
+ ],
+ "Englishmen": [
+  "extra31",
+  "Englishmen"
+ ],
+ "Serbian": [
+  "sr",
+  ""
+ ],
+ "Bulgarian": [
+  "bg",
+  ""
+ ],
+ "Russian": [
+  "ru",
+  ""
+ ],
+ "Other Slavic": [
+  "osl",
+  ""
+ ],
+ "Turkish": [
+  "tr",
+  ""
+ ],
+ "Romanian": [
+  "ro",
+  ""
+ ],
+ "Romani": [
+  "rm",
+  ""
+ ],
+ "\"Jewish\"": [
+  "extra39",
+  "\"Jewish\""
+ ],
+ "Armenian": [
+  "am",
+  ""
+ ],
+ "Greek": [
+  "gr",
+  ""
+ ],
+ "Tatar": [
+  "ta",
+  ""
+ ],
+ "Other non-Slavic": [
+  "onsl",
+  ""
+ ],
+ "Can't determine": [
+  "cant",
+  ""
+ ],
+ "Don't want to answer": [
+  "refuse",
+  ""
+ ],
+ "Unknown": [
+  "na",
+  ""
+ ],
+ "Croatian": [
+  "hr",
+  ""
+ ],
+ "Italian": [
+  "it",
+  ""
+ ],
+ "Albanian": [
+  "al",
+  ""
+ ],
+ "Hungarian": [
+  "hu",
+  ""
+ ],
+ "Slovene": [
+  "sl",
+  ""
+ ],
+ "Bosnian": [
+  "bn",
+  ""
+ ],
+ "Czech": [
+  "cz",
+  ""
+ ],
+ "Serbo-Croatian": [
+  "scr",
+  ""
+ ],
+ "Slovak": [
+  "sk",
+  ""
+ ],
+ "Macedonian": [
+  "mk",
+  ""
+ ],
+ "German": [
+  "de",
+  ""
+ ],
+ "Croato-Serbian": [
+  "hrs",
+  ""
+ ],
+ "Rusyn": [
+  "rt",
+  ""
+ ],
+ "Ukrainian": [
+  "ua",
+  ""
+ ],
+ "Polish": [
+  "pl",
+  ""
+ ],
+ "Montenegrin": [
+  "me",
+  ""
+ ],
+ "Hebrew": [
+  "heb",
+  ""
+ ],
+ "Vlach": [
+  "vl",
+  ""
+ ],
+ "Ruthenian": [
+  "extra65",
+  "Ruthenian"
+ ],
+ "Slovenian": [
+  "sl",
+  ""
+ ],
+ "Other languages": [
+  "olang",
+  ""
+ ],
+ "French": [
+  "fr",
+  ""
+ ],
+ "(Judeo-)Spanish": [
+  "extra69",
+  "(Judeo-)Spanish"
+ ],
+ "English": [
+  "en",
+  ""
+ ],
+ "Arabic": [
+  "ab",
+  ""
+ ],
+ "Aromanian": [
+  "ar",
+  ""
+ ],
+ "Sign language": [
+  "extra73",
+  "Sign language"
+ ],
+ "Persons for whom data are taken from administrative sources": [
+  "admin",
+  ""
+ ],
+ "Srbi": [
+  "sr",
+  ""
+ ],
+ "Hrvati": [
+  "hr",
+  ""
+ ],
+ "Slovenci": [
+  "sl",
+  ""
+ ],
+ "Makedonci": [
+  "mk",
+  ""
+ ],
+ "Neopredeljeni muslimani": [
+  "um",
+  ""
+ ],
+ "Šiptari": [
+  "al",
+  ""
+ ],
+ "Mađari": [
+  "hu",
+  ""
+ ],
+ "Crnogorci": [
+  "me",
+  ""
+ ],
+ "Vlasi": [
+  "vl",
+  ""
+ ],
+ "Turci": [
+  "tr",
+  ""
+ ],
+ "Slovaci": [
+  "sk",
+  ""
+ ],
+ "Italijani": [
+  "it",
+  ""
+ ],
+ "Cigani": [
+  "rm",
+  ""
+ ],
+ "Rumuni": [
+  "ro",
+  ""
+ ],
+ "Bugari": [
+  "bg",
+  ""
+ ],
+ "Nemci": [
+  "de",
+  ""
+ ],
+ "Česi": [
+  "cz",
+  ""
+ ],
+ "Rusini-Ukrajinci": [
+  "rua",
+  ""
+ ],
+ "Rusi": [
+  "ru",
+  ""
+ ],
+ "Ostali i nepoznato": [
+  "ou",
+  ""
+ ],
+ "Jugosloveni neopredeljeni": [
+  "yud",
+  ""
+ ],
+ "Ostali": [
+  "ot",
+  ""
+ ],
+ "SRBI": [
+  "sr",
+  ""
+ ],
+ "HRVATI": [
+  "hr",
+  ""
+ ],
+ "MUSLIMANI": [
+  "mu",
+  ""
+ ],
+ "SLOVENCI": [
+  "sl",
+  ""
+ ],
+ "MAKEDONCI": [
+  "mk",
+  ""
+ ],
+ "CRNOGORCI": [
+  "me",
+  ""
+ ],
+ "ALBANCI": [
+  "al",
+  ""
+ ],
+ "MAĐARI": [
+  "hu",
+  ""
+ ],
+ "ROMI": [
+  "rm",
+  ""
+ ],
+ "JUGOSLOVENI": [
+  "yu",
+  ""
+ ],
+ "OSTALI": [
+  "ot",
+  ""
+ ],
+ "Muslimani": [
+  "mu",
+  ""
+ ],
+ "Madžari": [
+  "hu",
+  ""
+ ],
+ "Črnogorci": [
+  "me",
+  ""
+ ],
+ "Albanci": [
+  "al",
+  ""
+ ],
+ "Romi": [
+  "rm",
+  ""
+ ],
+ "Avstrijci": [
+  "at",
+  ""
+ ],
+ "Jugoslovani": [
+  "yu",
+  ""
+ ],
+ "Drugi": [
+  "ot",
+  ""
+ ],
+ "Po regionalni pripadnosti": [
+  "ra",
+  ""
+ ],
+ "Se niso opredelili": [
+  "ud",
+  ""
+ ],
+ "Neznano": [
+  "na",
+  ""
+ ],
+ "Великорусский": [
+  "ru",
+  ""
+ ],
+ "Малорусский": [
+  "ua",
+  ""
+ ],
+ "Белорусский": [
+  "by",
+  ""
+ ],
+ "Польский": [
+  "pl",
+  ""
+ ],
+ "Чешский и словакский": [
+  "skcz",
+  ""
+ ],
+ "Сербский": [
+  "sr",
+  ""
+ ],
+ "Болгарский": [
+  "bg",
+  ""
+ ],
+ "Литовский": [
+  "lt",
+  ""
+ ],
+ "Жмудский": [
+  "extra127",
+  "Samogitian"
+ ],
+ "Латышский": [
+  "lv",
+  ""
+ ],
+ "Молдаванский и румынский": [
+  "extra129",
+  "Moldavian and Romanian"
+ ],
+ "Французский": [
+  "fr",
+  ""
+ ],
+ "Итальянский": [
+  "it",
+  ""
+ ],
+ "Испанский и португальский": [
+  "extra132",
+  "Spanish and Portuguese"
+ ],
+ "Немецкий": [
+  "de",
+  ""
+ ],
+ "Шведский": [
+  "sv",
+  ""
+ ],
+ "Норвежский и датский": [
+  "extra135",
+  "Norwegian and Danish"
+ ],
+ "Голландский": [
+  "nl",
+  ""
+ ],
+ "Английский": [
+  "en",
+  ""
+ ],
+ "Еврейский": [
+  "extra138",
+  "Jewish (1897 language category)"
+ ],
+ "Грузинский": [
+  "ka",
+  ""
+ ],
+ "Имеретинский": [
+  "extra140",
+  "Имеретинский"
+ ],
+ "Мингрельский": [
+  "extra141",
+  "Мингрельский"
+ ],
+ "Сванетский": [
+  "extra142",
+  "Сванетский"
+ ],
+ "Греческий": [
+  "gr",
+  ""
+ ],
+ "Албанский": [
+  "al",
+  ""
+ ],
+ "Армянский": [
+  "am",
+  ""
+ ],
+ "Персидский": [
+  "ir",
+  ""
+ ],
+ "Таджикский": [
+  "extra147",
+  "Таджикский"
+ ],
+ "Талышинский": [
+  "extra148",
+  "Талышинский"
+ ],
+ "Татский": [
+  "extra149",
+  "Татский"
+ ],
+ "Курдские": [
+  "extra150",
+  "Курдские"
+ ],
+ "Осетинские": [
+  "extra151",
+  "Осетинские"
+ ],
+ "Индусский": [
+  "extra152",
+  "Индусский"
+ ],
+ "Цыганский": [
+  "rm",
+  ""
+ ],
+ "Авганский": [
+  "extra154",
+  "Авганский"
+ ],
+ "Кабардинский": [
+  "extra155",
+  "Кабардинский"
+ ],
+ "Черкесский": [
+  "extra156",
+  "Черкесский"
+ ],
+ "Абхазский": [
+  "extra157",
+  "Абхазский"
+ ],
+ "Чеченский": [
+  "extra158",
+  "Чеченский"
+ ],
+ "Ингушский": [
+  "extra159",
+  "Ингушский"
+ ],
+ "Кистинский": [
+  "extra160",
+  "Кистинский"
+ ],
+ "Аварско-андийский": [
+  "extra161",
+  "Аварско-андийский"
+ ],
+ "Даргинский": [
+  "extra162",
+  "Даргинский"
+ ],
+ "Кюринский": [
+  "extra163",
+  "Кюринский"
+ ],
+ "Удинский": [
+  "extra164",
+  "Удинский"
+ ],
+ "Кази-кумукский и остальные лезгинские": [
+  "extra165",
+  "Кази-кумукский и остальные лезгинские"
+ ],
+ "Лезгинские без распределения": [
+  "extra166",
+  "Лезгинские без распределения"
+ ],
+ "Финский": [
+  "extra167",
+  "Финский"
+ ],
+ "Вотяцкий": [
+  "extra168",
+  "Вотяцкий"
+ ],
+ "Карельский": [
+  "extra169",
+  "Карельский"
+ ],
+ "Ижорский": [
+  "extra170",
+  "Ижорский"
+ ],
+ "Чудский": [
+  "extra171",
+  "Чудский"
+ ],
+ "Эстонский": [
+  "extra172",
+  "Эстонский"
+ ],
+ "Лопарский": [
+  "extra173",
+  "Лопарский"
+ ],
+ "Зырянский": [
+  "extra174",
+  "Зырянский"
+ ],
+ "Пермяцкий": [
+  "extra175",
+  "Пермяцкий"
+ ],
+ "Мордовский": [
+  "extra176",
+  "Мордовский"
+ ],
+ "Черемисский": [
+  "extra177",
+  "Черемисский"
+ ],
+ "Вогульский": [
+  "extra178",
+  "Вогульский"
+ ],
+ "Остяцкий": [
+  "extra179",
+  "Остяцкий"
+ ],
+ "Венгерский": [
+  "extra180",
+  "Венгерский"
+ ],
+ "Татарский": [
+  "ta",
+  ""
+ ],
+ "Башкирский": [
+  "extra182",
+  "Башкирский"
+ ],
+ "Мещерякский": [
+  "extra183",
+  "Мещерякский"
+ ],
+ "Тептярский": [
+  "extra184",
+  "Тептярский"
+ ],
+ "Чувашский": [
+  "extra185",
+  "Чувашский"
+ ],
+ "Карачаевский": [
+  "extra186",
+  "Карачаевский"
+ ],
+ "Кумыкский": [
+  "extra187",
+  "Кумыкский"
+ ],
+ "Ногайский": [
+  "extra188",
+  "Ногайский"
+ ],
+ "Турецкий": [
+  "tr",
+  ""
+ ],
+ "Карапапахский": [
+  "extra190",
+  "Карапапахский"
+ ],
+ "Туркменский": [
+  "extra191",
+  "Туркменский"
+ ],
+ "Киргиз-кайсацкий": [
+  "extra192",
+  "Киргиз-кайсацкий"
+ ],
+ "Кара-киргизский": [
+  "extra193",
+  "Кара-киргизский"
+ ],
+ "Кипчакский": [
+  "extra194",
+  "Кипчакский"
+ ],
+ "Кара-калпакский": [
+  "extra195",
+  "Кара-калпакский"
+ ],
+ "Сартский": [
+  "extra196",
+  "Сартский"
+ ],
+ "Узбекский": [
+  "extra197",
+  "Узбекский"
+ ],
+ "Таранчинский": [
+  "extra198",
+  "Таранчинский"
+ ],
+ "Кашгарский": [
+  "extra199",
+  "Кашгарский"
+ ],
+ "Тюркские без распределения": [
+  "extra200",
+  "Тюркские без распределения"
+ ],
+ "Якутский": [
+  "extra201",
+  "Якутский"
+ ],
+ "Калмыцкий": [
+  "extra202",
+  "Калмыцкий"
+ ],
+ "Бурятский": [
+  "extra203",
+  "Бурятский"
+ ],
+ "Монгольский": [
+  "extra204",
+  "Монгольский"
+ ],
+ "Самоедские": [
+  "extra205",
+  "Самоедские"
+ ],
+ "Тунгузские": [
+  "extra206",
+  "Тунгузские"
+ ],
+ "Манчжурский": [
+  "extra207",
+  "Манчжурский"
+ ],
+ "Чукотский": [
+  "extra208",
+  "Чукотский"
+ ],
+ "Коряцкий": [
+  "extra209",
+  "Коряцкий"
+ ],
+ "Камчадальский": [
+  "extra210",
+  "Камчадальский"
+ ],
+ "Юкагирский": [
+  "extra211",
+  "Юкагирский"
+ ],
+ "Чуванский": [
+  "extra212",
+  "Чуванский"
+ ],
+ "Эскимосский": [
+  "extra213",
+  "Эскимосский"
+ ],
+ "Гиляцкий": [
+  "extra214",
+  "Гиляцкий"
+ ],
+ "Аинский": [
+  "extra215",
+  "Аинский"
+ ],
+ "Алеутский": [
+  "extra216",
+  "Алеутский"
+ ],
+ "Енисейско-остяцкий": [
+  "extra217",
+  "Енисейско-остяцкий"
+ ],
+ "Китайский": [
+  "cn",
+  ""
+ ],
+ "Корейский": [
+  "extra219",
+  "Корейский"
+ ],
+ "Японский": [
+  "extra220",
+  "Японский"
+ ],
+ "Арабский": [
+  "ab",
+  ""
+ ],
+ "Айсорский": [
+  "extra222",
+  "Айсорский"
+ ],
+ "Прочие": [
+  "extra223",
+  "Прочие"
+ ],
+ "Не указавшие языка": [
+  "extra224",
+  "Не указавшие языка"
+ ],
+ "Belorussians": [
+  "by",
+  ""
+ ],
+ "Ukrainians": [
+  "ua",
+  ""
+ ],
+ "Jews": [
+  "jw",
+  ""
+ ],
+ "Tatars": [
+  "ta",
+  ""
+ ],
+ "Romanies": [
+  "rm",
+  ""
+ ],
+ "Lithuanians": [
+  "lt",
+  ""
+ ],
+ "белорусы": [
+  "by",
+  ""
+ ],
+ "русские": [
+  "ru",
+  ""
+ ],
+ "поляки": [
+  "pl",
+  ""
+ ],
+ "украинцы": [
+  "ua",
+  ""
+ ],
+ "евреи": [
+  "jw",
+  ""
+ ],
+ "армяне": [
+  "am",
+  ""
+ ],
+ "татары": [
+  "ta",
+  ""
+ ],
+ "цыгане": [
+  "rm",
+  ""
+ ],
+ "азербайджанцы": [
+  "az",
+  ""
+ ],
+ "литовцы": [
+  "lt",
+  ""
+ ],
+ "туркмены": [
+  "extra241",
+  "туркмены"
+ ],
+ "немцы": [
+  "de",
+  ""
+ ],
+ "грузины": [
+  "ka",
+  ""
+ ],
+ "молдаване": [
+  "md",
+  ""
+ ],
+ "китайцы": [
+  "cn",
+  ""
+ ],
+ "латыши": [
+  "lv",
+  ""
+ ],
+ "узбеки": [
+  "extra247",
+  "узбеки"
+ ],
+ "казахи": [
+  "extra248",
+  "казахи"
+ ],
+ "таджики": [
+  "extra249",
+  "таджики"
+ ],
+ "чуваши": [
+  "extra250",
+  "чуваши"
+ ],
+ "другие": [
+  "ot",
+  ""
+ ],
+ "не указано": [
+  "na",
+  ""
+ ],
+ "белорусский": [
+  "by",
+  ""
+ ],
+ "русский": [
+  "ru",
+  ""
+ ],
+ "украинский": [
+  "ua",
+  ""
+ ],
+ "польский": [
+  "pl",
+  ""
+ ],
+ "армянский": [
+  "am",
+  ""
+ ],
+ "цыганский": [
+  "rm",
+  ""
+ ],
+ "туркменский": [
+  "extra259",
+  "туркменский"
+ ],
+ "азербайджанский": [
+  "az",
+  ""
+ ],
+ "грузинский": [
+  "ka",
+  ""
+ ],
+ "китайский": [
+  "cn",
+  ""
+ ],
+ "татарский": [
+  "ta",
+  ""
+ ],
+ "молдавский": [
+  "md",
+  ""
+ ],
+ "литовский": [
+  "lt",
+  ""
+ ],
+ "английский": [
+  "en",
+  ""
+ ],
+ "арабский": [
+  "ab",
+  ""
+ ],
+ "узбекский": [
+  "extra268",
+  "узбекский"
+ ],
+ "таджикский": [
+  "extra269",
+  "таджикский"
+ ],
+ "иврит": [
+  "heb",
+  ""
+ ],
+ "вьетнамский": [
+  "vi",
+  ""
+ ],
+ "латышский": [
+  "lv",
+  ""
+ ],
+ "казахский": [
+  "extra273",
+  "казахский"
+ ],
+ "немецкий": [
+  "de",
+  ""
+ ],
+ "персидский": [
+  "ir",
+  ""
+ ],
+ "афганский": [
+  "extra276",
+  "афганский"
+ ],
+ "турецкий": [
+  "tr",
+  ""
+ ],
+ "французский": [
+  "fr",
+  ""
+ ],
+ "болгарский": [
+  "bg",
+  ""
+ ],
+ "чувашский": [
+  "extra280",
+  "чувашский"
+ ],
+ "испанский": [
+  "es",
+  ""
+ ],
+ "кумыкский": [
+  "extra282",
+  "кумыкский"
+ ],
+ "итальянский": [
+  "it",
+  ""
+ ],
+ "гагаузский": [
+  "extra284",
+  "гагаузский"
+ ],
+ "чеченский": [
+  "extra285",
+  "чеченский"
+ ],
+ "сербский": [
+  "sr",
+  ""
+ ],
+ "лезгинский": [
+  "extra287",
+  "лезгинский"
+ ],
+ "мокшанский": [
+  "extra288",
+  "мокшанский"
+ ],
+ "эстонский": [
+  "extra289",
+  "эстонский"
+ ],
+ "башкирский": [
+  "extra290",
+  "башкирский"
+ ],
+ "румынский": [
+  "extra291",
+  "румынский"
+ ],
+ "осетинский": [
+  "extra292",
+  "осетинский"
+ ],
+ "адыгейский": [
+  "extra293",
+  "адыгейский"
+ ],
+ "греческий": [
+  "gr",
+  ""
+ ],
+ "киргизский": [
+  "extra295",
+  "киргизский"
+ ],
+ "курдский": [
+  "extra296",
+  "курдский"
+ ],
+ "удмуртский": [
+  "extra297",
+  "удмуртский"
+ ],
+ "коми": [
+  "by38",
+  ""
+ ],
+ "абхазский": [
+  "extra299",
+  "абхазский"
+ ],
+ "корейский": [
+  "extra300",
+  "корейский"
+ ],
+ "марийский": [
+  "extra301",
+  "марийский"
+ ],
+ "аварский": [
+  "extra302",
+  "аварский"
+ ],
+ "алеутский": [
+  "extra303",
+  "алеутский"
+ ],
+ "венгерский": [
+  "extra304",
+  "венгерский"
+ ],
+ "ассирийский": [
+  "extra305",
+  "ассирийский"
+ ],
+ "талышсккий": [
+  "extra306",
+  "талышсккий"
+ ],
+ "голландский": [
+  "nl",
+  ""
+ ],
+ "японский": [
+  "extra308",
+  "японский"
+ ],
+ "даргинский": [
+  "extra309",
+  "даргинский"
+ ],
+ "карельский": [
+  "extra310",
+  "карельский"
+ ],
+ "чешский": [
+  "extra311",
+  "чешский"
+ ],
+ "якутский": [
+  "extra312",
+  "якутский"
+ ],
+ "португальский": [
+  "extra313",
+  "португальский"
+ ],
+ "монгольский": [
+  "extra314",
+  "монгольский"
+ ],
+ "кабардино-черкесский": [
+  "extra315",
+  "кабардино-черкесский"
+ ],
+ "крымско-татарский": [
+  "extra316",
+  "крымско-татарский"
+ ],
+ "хорватский": [
+  "extra317",
+  "хорватский"
+ ],
+ "табасаранский": [
+  "extra318",
+  "табасаранский"
+ ],
+ "хакасский": [
+  "extra319",
+  "хакасский"
+ ],
+ "албанский": [
+  "al",
+  ""
+ ],
+ "белуджский": [
+  "extra321",
+  "белуджский"
+ ],
+ "абазинский": [
+  "extra322",
+  "абазинский"
+ ],
+ "тиндинский": [
+  "extra323",
+  "тиндинский"
+ ],
+ "амхарский": [
+  "extra324",
+  "амхарский"
+ ],
+ "коми-пермяцкий": [
+  "extra325",
+  "коми-пермяцкий"
+ ],
+ "корякский": [
+  "extra326",
+  "корякский"
+ ],
+ "финский": [
+  "extra327",
+  "финский"
+ ],
+ "австралийский": [
+  "extra328",
+  "австралийский"
+ ],
+ "бурятский": [
+  "extra329",
+  "бурятский"
+ ],
+ "норвежский": [
+  "extra330",
+  "норвежский"
+ ],
+ "уйгурский": [
+  "extra331",
+  "уйгурский"
+ ],
+ "карачаево-балкарский": [
+  "extra332",
+  "карачаево-балкарский"
+ ],
+ "агульский": [
+  "extra333",
+  "агульский"
+ ],
+ "каракалпакский": [
+  "extra334",
+  "каракалпакский"
+ ],
+ "ненецкий": [
+  "extra335",
+  "ненецкий"
+ ],
+ "татский": [
+  "extra336",
+  "татский"
+ ],
+ "чукотский": [
+  "extra337",
+  "чукотский"
+ ],
+ "лакский": [
+  "extra338",
+  "лакский"
+ ],
+ "ливский": [
+  "extra339",
+  "ливский"
+ ],
+ "македонский": [
+  "extra340",
+  "македонский"
+ ],
+ "удинский": [
+  "extra341",
+  "удинский"
+ ],
+ "шведский": [
+  "sv",
+  ""
+ ],
+ "андийский": [
+  "extra343",
+  "андийский"
+ ],
+ "багвалинский": [
+  "extra344",
+  "багвалинский"
+ ],
+ "баскский": [
+  "extra345",
+  "баскский"
+ ],
+ "вепсский": [
+  "extra346",
+  "вепсский"
+ ],
+ "калмыцкий": [
+  "extra347",
+  "калмыцкий"
+ ],
+ "тувинский": [
+  "extra348",
+  "тувинский"
+ ],
+ "барабинский": [
+  "extra349",
+  "барабинский"
+ ],
+ "гэльский": [
+  "extra350",
+  "гэльский"
+ ],
+ "ижорский": [
+  "extra351",
+  "ижорский"
+ ],
+ "ингушский": [
+  "extra352",
+  "ингушский"
+ ],
+ "мегрельский": [
+  "extra353",
+  "мегрельский"
+ ],
+ "словацкий": [
+  "extra354",
+  "словацкий"
+ ],
+ "словенский": [
+  "extra355",
+  "словенский"
+ ],
+ "язгулямский": [
+  "extra356",
+  "язгулямский"
+ ],
+ "орокский": [
+  "extra357",
+  "орокский"
+ ],
+ "черногорский": [
+  "extra358",
+  "черногорский"
+ ],
+ "алтайский": [
+  "extra359",
+  "алтайский"
+ ],
+ "датский": [
+  "extra360",
+  "датский"
+ ],
+ "дунганский": [
+  "extra361",
+  "дунганский"
+ ],
+ "каратинский": [
+  "extra362",
+  "каратинский"
+ ],
+ "ногайский": [
+  "extra363",
+  "ногайский"
+ ],
+ "телеутский": [
+  "extra364",
+  "телеутский"
+ ],
+ "хантыйский": [
+  "extra365",
+  "хантыйский"
+ ],
+ "чулымский": [
+  "extra366",
+  "чулымский"
+ ],
+ "арчинский": [
+  "extra367",
+  "арчинский"
+ ],
+ "ахвахский": [
+  "extra368",
+  "ахвахский"
+ ],
+ "бартаганский": [
+  "extra369",
+  "бартаганский"
+ ],
+ "бежтинский": [
+  "extra370",
+  "бежтинский"
+ ],
+ "ваханский": [
+  "extra371",
+  "ваханский"
+ ],
+ "гинухский": [
+  "extra372",
+  "гинухский"
+ ],
+ "ирландский": [
+  "extra373",
+  "ирландский"
+ ],
+ "ительменский": [
+  "extra374",
+  "ительменский"
+ ],
+ "кетский": [
+  "extra375",
+  "кетский"
+ ],
+ "кумандинский": [
+  "extra376",
+  "кумандинский"
+ ],
+ "мансийский": [
+  "extra377",
+  "мансийский"
+ ],
+ "нагайбакский": [
+  "extra378",
+  "нагайбакский"
+ ],
+ "негидальский": [
+  "extra379",
+  "негидальский"
+ ],
+ "нивхский": [
+  "extra380",
+  "нивхский"
+ ],
+ "орошорский": [
+  "extra381",
+  "орошорский"
+ ],
+ "сванский": [
+  "extra382",
+  "сванский"
+ ],
+ "тазский диалект": [
+  "extra383",
+  "тазский диалект"
+ ],
+ "тофаларский": [
+  "extra384",
+  "тофаларский"
+ ],
+ "цахрский": [
+  "extra385",
+  "цахрский"
+ ],
+ "чуванский": [
+  "extra386",
+  "чуванский"
+ ],
+ "шугнанский": [
+  "extra387",
+  "шугнанский"
+ ],
+ "эвенкийский": [
+  "extra388",
+  "эвенкийский"
+ ],
+ "другой": [
+  "ot",
+  ""
+ ],
+ "баджувский": [
+  "extra390",
+  "баджувский"
+ ],
+ "ишикашимский": [
+  "extra391",
+  "ишикашимский"
+ ],
+ "саамский": [
+  "extra392",
+  "саамский"
+ ],
+ "бацбийский": [
+  "extra393",
+  "бацбийский"
+ ],
+ "орочский": [
+  "extra394",
+  "орочский"
+ ],
+ "селькупский": [
+  "extra395",
+  "селькупский"
+ ],
+ "хемшильский": [
+  "extra396",
+  "хемшильский"
+ ],
+ "эскимосский": [
+  "extra397",
+  "эскимосский"
+ ],
+ "Latvians": [
+  "lv",
+  ""
+ ],
+ "Azerbaijanis": [
+  "az",
+  ""
+ ],
+ "Moldovans": [
+  "md",
+  ""
+ ],
+ "Georgians": [
+  "ka",
+  ""
+ ],
+ "Estonians": [
+  "et",
+  ""
+ ],
+ "Karaims": [
+  "extra403",
+  "Karaims"
+ ],
+ "Chuvashs": [
+  "extra404",
+  "Chuvashs"
+ ],
+ "Ossetians": [
+  "extra405",
+  "Ossetians"
+ ],
+ "Americans": [
+  "us",
+  ""
+ ],
+ "Finns": [
+  "fi",
+  ""
+ ],
+ "Finnish": [
+  "fi",
+  ""
+ ],
+ "Swedish": [
+  "sv",
+  ""
+ ],
+ "Absent population": [
+  "extra410",
+  "Absent population"
+ ],
+ "Maltese": [
+  "fi_mt",
+  ""
+ ],
+ "Circassian": [
+  "extra412",
+  "Circassian"
+ ],
+ "Persian": [
+  "extra413",
+  "Persian"
+ ],
+ "Spanish": [
+  "es",
+  ""
+ ],
+ "\"Filippino\"": [
+  "extra415",
+  "\"Filippino\""
+ ],
+ "\"Sri Lankan\"": [
+  "extra416",
+  "\"Sri Lankan\""
+ ],
+ "Vietnamese": [
+  "vi",
+  ""
+ ],
+ "\"Indian\"": [
+  "extra418",
+  "\"Indian\""
+ ],
+ "Chinese": [
+  "cn",
+  ""
+ ],
+ "\"Yugoslavian\"": [
+  "extra420",
+  "\"Yugoslavian\""
+ ],
+ "Portugese": [
+  "extra421",
+  "Portugese"
+ ],
+ "Dutch": [
+  "nl",
+  ""
+ ],
+ "Danish": [
+  "dk",
+  ""
+ ],
+ "Not stated": [
+  "ieu",
+  ""
+ ],
+ "\"Filipino\"": [
+  "extra425",
+  "\"Filipino\""
+ ],
+ "Ukranian": [
+  "extra426",
+  "Ukranian"
+ ],
+ "Georgian": [
+  "ka",
+  ""
+ ],
+ "Nepalese": [
+  "extra428",
+  "Nepalese"
+ ],
+ "Euskera": [
+  "extra429",
+  "Basque"
+ ],
+ "Castellano": [
+  "es",
+  ""
+ ],
+ "Las dos": [
+  "extra431",
+  "Basque and Spanish"
+ ],
+ "Otra": [
+  "ot",
+  ""
+ ],
+ "English (English or Welsh if in Wales)": [
+  "extra433",
+  "English (English or Welsh if in Wales)"
+ ],
+ "Welsh/Cymraeg (in England only)": [
+  "extra434",
+  "Welsh (in England)"
+ ],
+ "Other UK language: Gaelic (Irish) ": [
+  "extra435",
+  "Other UK language: Gaelic (Irish)"
+ ],
+ "Other UK language: Gaelic (Scottish)": [
+  "extra436",
+  "Other UK language: Gaelic (Scottish)"
+ ],
+ "Other UK language: Manx Gaelic": [
+  "extra437",
+  "Other UK language: Manx Gaelic"
+ ],
+ "Other UK language: Gaelic (Not otherwise specified)  ": [
+  "extra438",
+  "Other UK language: Gaelic (Not otherwise specified)"
+ ],
+ "Other UK language: Cornish": [
+  "extra439",
+  "Other UK language: Cornish"
+ ],
+ "Other UK language: Scots": [
+  "extra440",
+  "Other UK language: Scots"
+ ],
+ "Other UK language: Gypsy/Traveller languages": [
+  "extra441",
+  "Other UK language: Gypsy/Traveller languages"
+ ],
+ "Portuguese": [
+  "pt",
+  ""
+ ],
+ "Other European Language (EU): Italian": [
+  "it",
+  ""
+ ],
+ "Other European Language (EU): German": [
+  "de",
+  ""
+ ],
+ "Other European Language (EU): Polish": [
+  "pl",
+  ""
+ ],
+ "Other European Language (EU): Slovak": [
+  "sk",
+  ""
+ ],
+ "Other European Language (EU): Czech": [
+  "cz",
+  ""
+ ],
+ "Other European Language (EU): Romanian": [
+  "ro",
+  ""
+ ],
+ "Other European Language (EU): Lithuanian": [
+  "lt",
+  ""
+ ],
+ "Other European Language (EU): Latvian": [
+  "lv",
+  ""
+ ],
+ "Other European Language (EU): Hungarian": [
+  "hu",
+  ""
+ ],
+ "Other European Language (EU): Bulgarian": [
+  "bg",
+  ""
+ ],
+ "Other European Language (EU): Greek": [
+  "gr",
+  ""
+ ],
+ "Other European Language (EU): Dutch": [
+  "nl",
+  ""
+ ],
+ "Other European Language (EU): Swedish": [
+  "sv",
+  ""
+ ],
+ "Other European Language (EU): Danish": [
+  "dk",
+  ""
+ ],
+ "Other European Language (EU): Finnish": [
+  "fi",
+  ""
+ ],
+ "Other European Language (EU): Estonian": [
+  "et",
+  ""
+ ],
+ "Other European Language (EU): Slovenian": [
+  "sl",
+  ""
+ ],
+ "Other European Language (EU): Maltese": [
+  "fi_mt",
+  ""
+ ],
+ "Other European Language (EU): Any other European Language (EU)": [
+  "extra461",
+  "Other European Language (EU): Any other European Language (EU)"
+ ],
+ "Other European Language (non EU): Albanian": [
+  "al",
+  ""
+ ],
+ "Other European Language (non EU): Serbian/Croatian/Bosnian": [
+  "extra463",
+  "Other European Language (non EU): Serbian/Croatian/Bosnian"
+ ],
+ "Other European Language (non EU): Ukrainian": [
+  "ua",
+  ""
+ ],
+ "Other European Language (non EU): Any other Eastern European Language (non EU)": [
+  "extra465",
+  "Other European Language (non EU): Any other Eastern European Language (non EU)"
+ ],
+ "Other European Language (non EU): Northern European Language (non EU)": [
+  "extra466",
+  "Other European Language (non EU): Northern European Language (non EU)"
+ ],
+ "Other European Language (non-national): Romani language (any)": [
+  "extra467",
+  "Other European Language (non-national): Romani language (any)"
+ ],
+ "Other European Language (non-national): Yiddish": [
+  "yi",
+  ""
+ ],
+ "West/Central Asian Language: Hebrew": [
+  "heb",
+  ""
+ ],
+ "West/Central Asian Language: Kurdish": [
+  "fi_ku",
+  ""
+ ],
+ "West/Central Asian Language: Persian/Farsi": [
+  "extra471",
+  "West/Central Asian Language: Persian/Farsi"
+ ],
+ "West/Central Asian Language: Pashto": [
+  "extra472",
+  "West/Central Asian Language: Pashto"
+ ],
+ "West/Central Asian Language: West/Central Asian Language (all other)": [
+  "extra473",
+  "West/Central Asian Language: West/Central Asian Language (all other)"
+ ],
+ "South Asian Language: Urdu": [
+  "fi_ur",
+  ""
+ ],
+ "South Asian Language: Hindi": [
+  "fi_hi",
+  ""
+ ],
+ "South Asian Language: Panjabi": [
+  "extra476",
+  "South Asian Language: Panjabi"
+ ],
+ "South Asian Language: Pakistani Pahari (with Mirpuri and Potwari)": [
+  "extra477",
+  "South Asian Language: Pakistani Pahari (with Mirpuri and Potwari)"
+ ],
+ "South Asian Language: Bengali (with Sylheti and Chatgaya)": [
+  "extra478",
+  "South Asian Language: Bengali (with Sylheti and Chatgaya)"
+ ],
+ "South Asian Language: Gujarati": [
+  "fi_gu",
+  ""
+ ],
+ "South Asian Language: Marathi": [
+  "fi_mr",
+  ""
+ ],
+ "South Asian Language: Telugu": [
+  "fi_te",
+  ""
+ ],
+ "South Asian Language: Tamil": [
+  "fi_ta",
+  ""
+ ],
+ "South Asian Language: Malayalam": [
+  "fi_ml",
+  ""
+ ],
+ "South Asian Language: Sinhala": [
+  "extra484",
+  "South Asian Language: Sinhala"
+ ],
+ "South Asian Language: Nepalese": [
+  "extra485",
+  "South Asian Language: Nepalese"
+ ],
+ "South Asian Language: South Asian Language (all other)": [
+  "extra486",
+  "South Asian Language: South Asian Language (all other)"
+ ],
+ "East Asian Language: Mandarin Chinese": [
+  "extra487",
+  "East Asian Language: Mandarin Chinese"
+ ],
+ "East Asian Language: Cantonese Chinese": [
+  "extra488",
+  "East Asian Language: Cantonese Chinese"
+ ],
+ "East Asian Language: All other Chinese": [
+  "extra489",
+  "East Asian Language: All other Chinese"
+ ],
+ "East Asian Language: Japanese": [
+  "jp",
+  ""
+ ],
+ "East Asian Language: Korean": [
+  "ko",
+  ""
+ ],
+ "East Asian Language: Vietnamese": [
+  "vi",
+  ""
+ ],
+ "East Asian Language: Thai": [
+  "fi_th",
+  ""
+ ],
+ "East Asian Language: Malay": [
+  "fi_ms",
+  ""
+ ],
+ "East Asian Language: Tagalog/Filipino": [
+  "extra495",
+  "East Asian Language: Tagalog/Filipino"
+ ],
+ "East Asian Language: East Asian Language (all other)": [
+  "extra496",
+  "East Asian Language: East Asian Language (all other)"
+ ],
+ "Oceanic/Australian language (any)": [
+  "extra497",
+  "Oceanic/Australian language (any)"
+ ],
+ "North/South American language (any)": [
+  "extra498",
+  "North/South American language (any)"
+ ],
+ "Caribbean Creole: Caribbean Creole (English-based)": [
+  "extra499",
+  "Caribbean Creole: Caribbean Creole (English-based)"
+ ],
+ "Caribbean Creole: Caribbean Creole (all other)": [
+  "extra500",
+  "Caribbean Creole: Caribbean Creole (all other)"
+ ],
+ "African Language: Amharic": [
+  "fi_am",
+  ""
+ ],
+ "African Language: Tigrinya": [
+  "fi_ti",
+  ""
+ ],
+ "African Language: Somali": [
+  "fi_so",
+  ""
+ ],
+ "African Language: Krio": [
+  "extra504",
+  "African Language: Krio"
+ ],
+ "African Language: Akan": [
+  "fi_ak",
+  ""
+ ],
+ "African Language: Yoruba": [
+  "fi_yo",
+  ""
+ ],
+ "African Language: Igbo": [
+  "fi_ig",
+  ""
+ ],
+ "African Language: Swahili/Kiswahili": [
+  "extra508",
+  "African Language: Swahili/Kiswahili"
+ ],
+ "African Language: Luganda": [
+  "extra509",
+  "African Language: Luganda"
+ ],
+ "African Language: Lingala": [
+  "fi_ln",
+  ""
+ ],
+ "African Language: Shona": [
+  "fi_sn",
+  ""
+ ],
+ "African Language: Afrikaans": [
+  "fi_af",
+  ""
+ ],
+ "African Language: Any other Nigerian language": [
+  "extra513",
+  "African Language: Any other Nigerian language"
+ ],
+ "African Language: West African language (all other)": [
+  "extra514",
+  "African Language: West African language (all other)"
+ ],
+ "African Language: African language (all other)": [
+  "extra515",
+  "African Language: African language (all other)"
+ ],
+ "Other Languages: All other languages": [
+  "extra516",
+  "Other Languages: All other languages"
+ ],
+ "Sign Language: British sign language": [
+  "extra517",
+  "Sign Language: British sign language"
+ ],
+ "Sign Language: Sign Language (all other)": [
+  "extra518",
+  "Sign Language: Sign Language (all other)"
+ ],
+ "Sign Language: Any Sign Communication System": [
+  "extra519",
+  "Sign Language: Any Sign Communication System"
+ ]
+}

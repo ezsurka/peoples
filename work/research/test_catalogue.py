@@ -17,6 +17,8 @@ with sync_playwright() as pw:
             atlas = context.new_page()
             atlas.goto(url, timeout=120000)
             atlas.wait_for_selector('#loading', state='hidden', timeout=120000)
+            if atlas.is_visible('#atlasGuide'):
+                atlas.click('#dismiss')
             atlas.click('#sources')
             with context.expect_page() as opened:
                 atlas.get_by_role('link', name='Additional census datasets', exact=True).click()
@@ -28,6 +30,9 @@ with sync_playwright() as pw:
         assert page.url == urljoin(url, 'additional-datasets.html'), page.url
         assert page.inner_text('#count') == '59 tables · 25,216 records'
         assert page.locator('.record').count() == 59
+        assert page.locator('.record[data-check="Balanced"] .open-map').count() == 44
+        targets = page.locator('.open-map').evaluate_all('(links)=>links.map(link=>link.hash)')
+        assert len(set(targets)) == len(targets) == 44 and '#table-xRU1897L' in targets
         assert page.inner_text('.eyebrow').endswith('1880–2023')
         page.select_option('#region', 'Balkans')
         assert page.inner_text('#count') == '18 tables · 5,117 records'
@@ -38,7 +43,8 @@ with sync_playwright() as pw:
         row = page.locator('.record[open]')
         assert '556 of 556 places' in row.inner_text()
         assert '3,871,833' in row.inner_text()
-        assert row.locator('a').first.get_attribute('href').startswith('https://podaci.dzs.hr/')
+        assert row.locator('.open-map').get_attribute('href') == '/#table-xHR2021L'
+        assert row.locator('a[href^="https://podaci.dzs.hr/"]').count() >= 1
         page.click('#clear')
         assert page.inner_text('#count') == '59 tables · 25,216 records'
         page.select_option('#region', 'Eastern Europe')

@@ -25,6 +25,29 @@ def check_exported_geometry():
     for k in west['fixed']['units']:
         shapes[k]=geometry(west['tiles'][k][-1])
     verify(shapes)
+    # The census-specific grids replace their predecessors in the same
+    # territory. Verify them independently from the base inventory.
+    from research.integrate import unpack as census_data
+    tables=census_data('outlines')
+    more={k:geometry(v[-1]) for k,v in tables.items()}
+    assert len(more)==9379 and not more.keys() & shapes.keys()
+    verify(more)
+    # A new country inventory may overlap the earlier one for that
+    # country, which it replaces. Adjacent countries may be visible together.
+    countries={k:v[4] for k,v in data['extra'].items()}
+    for layer in ('official','new_tables','regional'):
+        countries.update({k:v[4] for k,v in read(layer)['tiles'].items()})
+    countries.update({k:v[4] for k,v in west['tiles'].items()})
+    ids=list(shapes)
+    tree=geo.STRtree(list(shapes.values()))
+    for key,g in more.items():
+        co=tables[key][4]
+        for j in tree.query(g,predicate='intersects'):
+            old=ids[j]
+            if countries.get(old)==co or co=='GR' and countries.get(old)=='EL':
+                continue
+            assert not g.relate_pattern(shapes[old],'2********'),(key,old)
+    print(len(more),'additional outlines checked against neighbouring countries',flush=True)
     # Independent reference perimeters are available on a raw-data build.
     from modern import gpkg
     if gpkg.exists():
@@ -153,7 +176,7 @@ def check_browser(url):
                   }
                   return [years.length,feature.size,n]
                 }""")
-                assert seen[0]==70 and seen[1]>=33000,seen
+                assert seen==[78,45487,228855],seen
                 print('Years, fixed units with returns, area-years',seen,flush=True)
             assert not errors,errors
             print(w,'Șinteu and fixed history passed',flush=True)

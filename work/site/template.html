@@ -62,6 +62,7 @@
     <div class="float pop" id="settings" hidden>
       <div class="row"><h3>Map layers</h3><button data-close aria-label="Close settings"><i data-i="close"></i></button></div>
       <label id="regionRow" hidden>Regional boundaries<select id="regionLayout"><option value="modern">Present territories</option><option value="historical">Historical territories</option></select></label>
+      <label id="tableRow" hidden>Census table<select id="censusTable"><option value="">All tables · automatic</option></select></label>
       <label id="basisRow">Census measure<select id="basis" aria-label="Census measure"></select></label>
       <label id="greekRow" hidden>Greece · early censuses<select id="greek"><option value="auto">Auto · local pies, regional tiles</option><option value="local">Mapped municipalities</option><option value="regional">Prefecture totals</option></select></label>
       <label id="austriaRow">Austrian lands · 1910<select id="austria"><option value="local">Local returns where available</option><option value="district">Districts only</option></select></label>
@@ -83,6 +84,7 @@
      <button id="guide" class="float square" title="How to use the atlas" aria-label="How to use the atlas" aria-haspopup="dialog" aria-controls="dialog"><i data-i="help"></i></button>
     </div>
     <div id="hint" class="float" hidden></div>
+    <button class="float" id="clearTable" aria-label="Return to all census tables" hidden></button>
     <button class="float" id="limitedArea" title="Zoom to coverage" hidden></button>
     <div id="noData" class="float" hidden><span>No census records in this view.</span><button id="showArea">Show coverage <i data-i="right"></i></button></div>
     <div id="scale"></div><button id="carto" class="mapCredit"></button>
