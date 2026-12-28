@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-28T17:32:00Z",
+    "title": "Nearby namesakes in Historic Tiles",
+    "note": "Sântandrei and Palota now share a historic area. A matching full name within 20 km takes priority over land overlap. In Recaș, the history chart lines up related Slavic categories and keeps each census’s published labels and counts.",
+    "map": "santandrei-1966-historic"
+  },
+  {
     "at": "2026-12-28T16:37:45Z",
     "title": "Historic totals follow local tiles",
     "note": "In the 1930 census, Palota has 620 residents. Sântandrei’s 4,262 residents count once in the Oradea historic area, which contains their local tile. The map, history charts and downloads now use the same assignment across the atlas.",

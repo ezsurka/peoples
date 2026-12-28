@@ -1,4 +1,5 @@
 ﻿area_id,area_name,from_year,from_population,from_rows,from_source,to_year,to_population,to_rows,to_source,from_coverage,to_coverage
+URO21_63580,Întorsura Buzăului,1880,905,1,h80,1890,5643,2,h90,fragment,fragment
 UPL21_1001121691103,Czarny Dunajec,1890,2371,2,h90,1900,11957,10,+Gal00,fragment,partial
 UPL21_1001121691103,Czarny Dunajec,1900,11957,10,+Gal00,1910,1965,2,h10,partial,fragment
 ZCH00_610,Kandergrund,1900,1098,1,wCH1900,1910,5886,2,wCH1910,review,review
@@ -6,7 +7,6 @@ UHR21_06033,Dekanovec,1910,867,1,h10,1921,5187,1,+HR1921L,review,boundary change
 UHR21_03964,Slavonski Brod,1910,12476,2,hr,1921,2400,1,+HR1921L,review,fragment
 UHR21_04731,Varaždinske Toplice,1910,7356,1,hr,1921,1705,1,+HR1921L,review,boundary change
 UHR21_05380,Kostrena,1910,13214,1,hr,1921,2408,1,+HR1921L,review,boundary change
-UHU21_26666,Kiszombor,1920,600,1,h20,1930,5696,2,h30,fragment,review
 URO21_87219,Aninoasa,1920,951,1,vhd,1930,5318,2,vhd,fragment,review
 URO21_86810,Hunedoara,1948,7018,1,vhd,1956,38330,1,wRO1956N,partial,review
 UBA13_43093233B33554401135407,Bužim,1953,10123,1,+BA1953N,1961,1232,1,+BA1961N,boundary change,fragment
@@ -16,8 +16,6 @@ USI21_050,Koper,1953,5378,3,+SI1953N,1961,27409,96,+SI1961N,fragment,review
 F5613,Meyrin,1960,3215,1,wCH1960,1970,14255,1,wCH1970,review,review
 F5614,Onex,1960,2128,1,wCH1960,1970,13524,1,wCH1970,review,review
 URS21_70963,Preševo,1981,31225,24,+RS1981N,1991,4028,16,+RS1991N,review,fragment
-USK21_512265,Háj (okres Turčianske Teplice),1980,6543,2,tksk7,1991,466,1,tksk7,review,review
-USK21_560103,Vysoké Tatry,1980,32989,13,tksk7,1991,5618,1,SK1991,fragment,review
 UMK11_MK00605,Želino,1981,16848,16,+MK1981N,1991,167,5,+MK1991N,partial,partial
 UMK11_MK00608,Tearce,1981,20974,11,+MK1981N,1991,3990,9,+MK1991N,partial,partial
 UMK11_MK00601,Bogovinje,1981,17421,10,+MK1981N,1991,1717,8,+MK1991N,partial,partial
@@ -30,8 +28,6 @@ UMK11_MK00603,Vrapčište,1991,4879,9,+MK1991N,1994,23386,14,+MK1994N,partial,pa
 UMK11_MK00802,Aračinovo,1991,739,2,+MK1991N,1994,7016,2,+MK1994N,partial,partial
 URS21_70963,Preševo,1991,4028,16,+RS1991N,2002,32589,24,RS2002,fragment,review
 URS21_70963,Preševo,2002,32589,24,RS2002,2011,2776,14,+RS2011L,review,fragment
-URO21_26653,Palota,2011,563,1,RO2011,2021,9025,1,RO2021,review,review
-URO21_114355,Vălureni,2011,1070,1,RO2011,2021,5592,1,RO2021,review,review
-URO21_42183,Vama Buzăului,2011,16310,6,RO2011,2021,3486,1,RO2021,fragment,review
+UEE21_0796,Tartu vald,2011,706,5,wEE2011S,2021,11562,73,wEE2021S,partial,review
 URO21_42101,Ucea,2011,8515,3,RO2011,2021,2084,1,wRO2021N,partial,review
 URS21_70963,Preševo,2011,2776,14,+RS2011L,2022,31607,24,RS2022,fragment,review

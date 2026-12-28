@@ -216,6 +216,8 @@ function assignmentNote(p,tile){
   return (name[0]==='exact'?'Exact name':'Name matches without accents')+' · '+name[1].toLocaleString(nameLanguage,{maximumFractionDigits:2})+' km between map points'
 }
 function entryName(p,r,tile){
+  const cell=tile.origins?.get(p);
+  if(cell&&nameLanguage==='en'&&db.refinements?.cellNames?.[cell])return db.refinements.cellNames[cell];
   // The GISta modern-name column can give two old settlements the same
   // label. Use the original name next to its contribution in that case.
   if(p[1]&&r[2].startsWith('h')&&tile.parts.some(a=>a.p!==p&&a.p[0]===p[0]))return p[1];

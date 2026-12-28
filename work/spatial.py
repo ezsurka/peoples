@@ -46,9 +46,8 @@ def names_by_area(areas):
     return lookup
 
 
-def named_area(p,lookup,covered,levels=(0,)):
-    # The atlas' reviewed crosswalk and this fallback use the same distance
-    # ceiling. For homonyms prefer containment, then the smaller distance.
+def named_area(p,lookup,covered,levels=(0,),*,max_km=MAX_KM):
+    # For homonyms prefer containment, then the smaller distance.
     matches=[]
     for name,plain in set(labels(p)):
         for rank in levels:
@@ -57,7 +56,7 @@ def named_area(p,lookup,covered,levels=(0,)):
                 # refer to separate towns in Bosnia and Croatia-Slavonia.
                 if k.startswith('H') and p[6].startswith('BA'):continue
                 gap=km(p,ref)
-                if gap<=MAX_KM:
+                if gap<=max_km:
                     matches.append((name!=other,k not in covered,gap,k))
     if matches:
         folded,_,distance,k=min(matches)

@@ -62,7 +62,7 @@ with sync_playwright() as pw:
               }
               return changes
             }""")
-            assert labels['URO21_26653']=='Palota' and labels['URO21_114453']=='Curteni'
+            assert 'URO21_26653' not in labels and 'URO21_114453' not in labels
             assert labels['UPL21_1001121200102']=='Łapczyca' and labels['ZHU21_16203']=='Zsurk'
             assert 'ZHU21_05449' not in labels and 'URO21_31379' not in labels
             print(len(labels),'distinct historic area names changed',flush=True)
@@ -118,7 +118,7 @@ with sync_playwright() as pw:
                   byTile.set(tile,id);
                 }
               }
-              return byTile.size===4154&&new Set(byTile.values()).size===1121&&
+              return byTile.size===4154&&new Set(byTile.values()).size===1124&&
                 [...byTile.keys()].filter(k=>k.endsWith('_RO_0')).length===4&&
                 [...byTile.keys()].filter(k=>k.startsWith('X')).length===23
             }""")

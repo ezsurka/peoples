@@ -9,8 +9,15 @@ from functools import lru_cache
 import shapely as geo
 from fixed_areas import read, geometry, unpack, source_shapes, clean, polygons
 from partition import encode
+from spatial import named_area, names_by_area
 
 EPS=1e-6
+NAMESAKE_KM=20.0
+# GISta's present-name index transposes these two local polygons. The TK
+# settlement tables pair the original names with Plavecký Mikuláš (Pozsony
+# row 533) and Plavecký Peter (Nagyszombat row 3338), respectively. Correct
+# the cell labels independently of later administrative reporting links.
+CELL_NAMES={'M1903005':'Plavecký Mikuláš','M1903006':'Plavecký Peter'}
 
 
 def inventory():
@@ -47,13 +54,49 @@ def union(parts):
     return clean(geo.union_all(parts))
 
 
+def tile_places(db,fixed):
+    """Resolve the names before a detailed edition can change the label.
+
+    Use the same seats as the atlas, including dissolved communes, areas
+    with no census row, and Swiss geometries with their own survey IDs.
+    """
+    # Compare complete local names. Two different settlements can share a
+    # translated alias, e.g. Horní Zálezly and Dolní Zálezly (Salesel).
+    points={p[6]:[p[0],'',*p[2:5],[],p[6]] for p in db['census']}
+    places=dict(points)
+    for k,(name,x,y) in db['spatial']['anchors'].items():
+        places.setdefault(k,[name,'','',x,y,[],k])
+    for k,v in fixed['extra'].items():
+        places[k]=[v[0],'',v[4],v[1],v[2],[],k]
+    for k,(name,x,y,_,co,_,seat,_) in db['official']['tiles'].items():
+        point=points.get(seat)
+        # Measure to the independent reference point, even when today's
+        # municipality and the historic settlement share one seat ID.
+        places[k]=[name,point[0] if point else '',co,x,y,[],k]
+    for k,v in read('partition')['unions'].items():
+        places[k]=points[v['seat']]
+    for seat in read('communes'):
+        places['RO56_'+seat]=points[seat]
+    for k,name in CELL_NAMES.items():
+        places[k]=[name,'',*points[k][2:]]
+    swiss={}
+    for p in db['census']:
+        for r in p[5]:
+            if r[2].startswith('wCH'):
+                k='F'+str(r[7])
+                if r[0]>swiss.get(k,0):
+                    swiss[k]=r[0]
+                    places[k]=points[p[6]]
+    return places
+
+
 def match_complete(fixed,base,local,choices):
     """Match a whole source partition before looking up census dates.
 
     A source cell may have no census row, may be an unnamed component, or
     may lack a link in the statistical crosswalk. It still owns land.
-    The ranking uses square metres in ETRS89 / LAEA Europe on intersections
-    computed in the exact displayed coordinates. Ties use a stable ID.
+    Prefer a nearby namesake in the same territory. Otherwise rank by
+    square metres in ETRS89 / LAEA Europe, breaking ties by stable ID.
     """
     from pyproj import Transformer
     transform=Transformer.from_crs(3857,3035,always_xy=True).transform
@@ -66,6 +109,13 @@ def match_complete(fixed,base,local,choices):
         return ''
     refs=sorted(fixed['units'])
     countries={k:country(k) for k in refs}
+    from fit_editions import decisions,observations
+    db=observations()
+    places=tile_places(db,fixed)
+    regions=defaultdict(dict)
+    for k in refs:
+        if countries[k] and k in places:regions[countries[k]][k]=places[k]
+    lookup={co:names_by_area(group) for co,group in regions.items()}
     print('Indexing',len(refs),'complete reference areas',flush=True)
     index=geo.STRtree([base(k) for k in refs])
     names=read('localAreas')
@@ -80,9 +130,12 @@ def match_complete(fixed,base,local,choices):
             pools.setdefault((src,2011),set()).add(k)
     for t,ids in choices['swiss'].items():
         pools['Swiss FSO',int(t)]=set(ids)
-    result={'calendars':choices['calendars'],'layers':{},'sources':{},'totals':{}}
+    result={'calendars':choices['calendars'],'layers':{},'sources':{},'totals':{},'namesakes':{}}
     for (source,vintage),ids in pools.items():
         by_owner=defaultdict(list)
+        geographic={}
+        matches={}
+        closest={}
         misses=[]
         for i in sorted(ids):
             g=local(i,None)
@@ -96,6 +149,27 @@ def match_complete(fixed,base,local,choices):
                 misses.append(i)
                 continue
             winner=max(hits)[1]
+            geographic[i]=winner
+            co=countries[winner]
+            if co in lookup and i in places:
+                # Reuse the full-name, accent and distance rules of Tiles.
+                # Matching may change the union, never the source polygon.
+                areas={k:size for size,k in hits}
+                match=named_area(places[i],lookup[co],areas,max_km=NAMESAKE_KM)
+                if match:
+                    target,_,distance=match
+                    rank=(target not in areas,distance,i)
+                    if target not in closest or rank<closest[target]:closest[target]=rank
+                    if target!=winner:
+                        matches[i]=(target,distance,100*areas.get(target,0)/equal_area(g))
+        # A nearby homonym can occur twice on the same local grid. Keep
+        # overlapping parts, but do not annex a second, detached village.
+        for i,winner in geographic.items():
+            if i in matches:
+                target,distance,overlap=matches[i]
+                if overlap or closest[target][2]==i:
+                    result['namesakes'][i]=[target,distance,round(overlap,2)]
+                    winner=target
             by_owner[winner].append(i)
         assert sum(map(len,by_owner.values()))+len(misses)==len(ids)
         result['totals'][source+' '+str(vintage)]=[len(ids),len(misses)]
@@ -108,8 +182,8 @@ def match_complete(fixed,base,local,choices):
             if co not in result['calendars']:continue
             result['sources'][layer]=[co,source,vintage,[]]
             result['layers'].setdefault(layer,{})[k]=children
-    from fit_editions import decisions,observations
-    result['fits']=decisions(result,observations(),fixed,local)
+    print('Local tiles assigned by nearby name',len(result['namesakes']),flush=True)
+    result['fits']=decisions(result,db,fixed,local)
     return result
 
 

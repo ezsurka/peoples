@@ -26,7 +26,11 @@ function tileOwner(cell,r){
 function historicID(k,r){
   return (r&&tileOwner(k,r))||fixedID(k)
 }
+function namesakeMatch(owner,id){
+  const match=db.refinements?.namesakes?.[id];
+  return match&&match[0]===owner?match:null
+}
 function tileOverlap(owner,id){
   const ref=db.villageRefs?.owners?.[id];
-  return db.comparisons[owner]?.[id]??(ref&&ref[4]===owner?ref[5]:undefined)
+  return namesakeMatch(owner,id)?.[2]??db.comparisons[owner]?.[id]??(ref&&ref[4]===owner?ref[5]:undefined)
 }

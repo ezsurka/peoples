@@ -73,6 +73,40 @@ with sync_playwright() as pw:
             seq([{hr:70,ro:30},{ro:30,ot:70},{ro:29,ot:71}])==='hr/ro ot/ro ot/ro'
         }""")
         print(w,'Carașova count, shares, named order and ambiguous shifts passed',flush=True)
+        click('#areas')
+        p.select_option('#jump','recas-1930')
+        sync()
+        assert ev("selectedTile.r[3]===4210&&comparison.id==='M4708026'")
+        # These labels occupy the same interval between German and
+        # Hungarian. Their recorded categories, counts and colors survive.
+        bands={1880:('sc',1364),1890:('sr',1316),1900:('ot',1163),
+               1910:('so',970),1920:('ot',923),1930:('sr',690),1941:('ot',793)}
+        order=bars()
+        for control in ('#percent','#number'):
+            click(control)
+            assert bars()==order
+            for t,(key,n) in bands.items():
+                keys=order[str(t)]
+                assert keys.index('de')<keys.index(key)<keys.index('hu'),(t,keys)
+                assert ev("""([t,k,n])=>{
+                  const r=fullHistory(comparison.profile).find(r=>r[0]===t);
+                  const b=document.querySelector(`#plot [aria-label^="${t} "] [data-group="${k}"]`);
+                  const swatch=document.createElement('span');
+                  swatch.style.background=color(k);
+                  return b.style.background===swatch.style.background&&new Map(pairs(r[4])).get(k)===n
+                }""",[t,key,n])
+        assert order['1930'].index('ot')>order['1930'].index('hu')
+        for t,text in [(1900,'Other'),(1910,'Šokac'),(1920,'Other'),(1930,'Serbian')]:
+            bar(t)
+            assert text in p.inner_text('#detail .shares'),(t,text)
+        click('#other')
+        assert ev("selectedTile.r[1]==='L'&&new Map(pairs(selectedTile.r[4])).get('sr')===683")
+        for t,k in [(1900,'ot'),(1910,'so'),(1920,'ot'),(1930,'sr')]:
+            keys=bars()[str(t)]
+            assert keys.index('de')<keys.index(k)<keys.index('hu'),(t,keys)
+        click('#other')
+        click('#historic')
+        print(w,'Recaș Slavic segments, Other and both questions passed',flush=True)
         p.fill('#query','Gyertyánliget')
         click('#result0')
         assert ev("selected[6]==='M3909002'&&comparison&&historicTiles")

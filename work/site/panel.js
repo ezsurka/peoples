@@ -34,6 +34,15 @@ function distribution(entries,total,m,src,other=null,history=null,denominator=to
 // Rank named groups by peak share across measures, with unallocated categories at the top.
 // The detail table retains each return’s source ranking.
 const residualGroups=new Set(['ieu','nonch','na','ot','su','ou','nc','ud','unlang','noans','refuse','admin']);
+// Related labels occupy neighboring positions even when a census switches
+// between a combined category and several separate ones. This affects the
+// chart only. Each published value retains its own segment and tooltip.
+const slavicBands=[
+  ['sc','sr','hr','so','bu','bss','bhr','kr','scr','hrs','ssr','sl','sme','mes','mefour','bs','bn','me','mk','bg','go','south','southall'],
+  ['sk','cz','skcz','cm','mo','cms','si','cslo','csm','pl'],
+  ['rt','rua','ua','ru','rl','by']
+];
+const slavicBand=new Map(slavicBands.flatMap(band=>band.map(k=>[k,band])));
 function stackOrder(series){
   const peak=new Map(),rest=residualGroups;
   for(const [total,items] of series)for(const [k,n] of items){
@@ -47,6 +56,13 @@ function stackOrder(series){
     const [first,...later]=related;
     for(const k of later)order.splice(order.indexOf(k),1);
     order.splice(order.indexOf(first)+1,0,...later);
+  }
+  for(const band of slavicBands){
+    const members=order.filter(k=>slavicBand.get(k)===band);
+    if(members.length<2)continue;
+    const [first,...rest]=members;
+    for(const k of rest)order.splice(order.indexOf(k),1);
+    order.splice(order.indexOf(first)+1,0,...rest)
   }
   // The stack is bottom-up. Keep both published categories distinct.
   if(peak.has('hu')&&peak.has('jw')){
@@ -72,19 +88,38 @@ function historyStacks(order,series){
     const total=items.reduce((sum,[,n])=>sum+n,0);
     return new Map(items.map(([k,n])=>[k,total?n/total:0]))
   });
+  // Compare like positions when adjacent years use different labels.
+  // Only the position of Other can change. Never split or relabel it.
+  const bands=new Map();
+  for(const k of order){
+    if(residualGroups.has(k)||k==='ns'||k==='of')continue;
+    const id=slavicBand.get(k)||k;
+    if(!bands.has(id))bands.set(id,[]);
+    bands.get(id).push(k)
+  }
+  const positions=[...bands.values()].map(keys=>({
+    key:keys.at(-1),related:keys.length>1,
+    values:shares.map(row=>keys.reduce((total,k)=>total+(row.get(k)||0),0))
+  }));
+  const close=(gain,loss,minimum)=>Math.min(gain,loss)>=minimum*Math.max(gain,loss)-1e-10;
   const targets=[];
   for(const [i,base] of shares.entries()){
     for(const dir of [1,-1]){
       for(let j=i+dir;shares[j];j+=dir){
         const row=shares[j],gain=(row.get('ot')||0)-(base.get('ot')||0);
         if(gain<.10-1e-10)break;
-        const matches=order.filter(k=>{
-          if(residualGroups.has(k)||k==='ns'||k==='of')return false;
-          const loss=(base.get(k)||0)-(row.get(k)||0);
-          return Math.min(gain,loss)>=.8*Math.max(gain,loss)-1e-10
+        const matches=positions.filter(({related,values})=>{
+          const loss=values[i]-values[j];
+          if(close(gain,loss,.8))return true;
+          // Allow a slightly wider match only when both adjacent
+          // censuses independently indicate the same Slavic band.
+          const next=shares[j+dir];
+          if(!related||!next||j!==i+dir||!close(gain,loss,.75))return false;
+          const otherGain=row.get('ot')-(next.get('ot')||0);
+          return otherGain>=.10-1e-10&&close(otherGain,values[j+dir]-values[j],.75)
         });
         if(matches.length!==1)break;
-        const key=matches[0],distance=Math.abs(j-i);
+        const {key}=matches[0],distance=Math.abs(j-i);
         if(distance>1&&targets[j-dir]?.key!==key)break;
         if(!targets[j]||targets[j].distance>distance)targets[j]={key,distance}
       }
@@ -206,7 +241,7 @@ function detail(){
     }
     if(historicTiles&&outline?.fineTiles){
       const ids=outline.fineTiles;
-      const names=ids.map(k=>anchorFor(k)?.[0]||swissGeometries.get(k)?.seat?.[0]||(k.startsWith('X')?'Unnamed tile '+k:k));
+      const names=ids.map(k=>db.refinements.cellNames?.[k]||anchorFor(k)?.[0]||swissGeometries.get(k)?.seat?.[0]||(k.startsWith('X')?'Unnamed tile '+k:k));
       out+=`<details class="edgeSource"><summary>How this outline was drawn</summary><p class="small">${esc(refinedDescription(outline,selectedTile.edition))}</p><p class="small" translate="no">${names.map(esc).join(' · ')}</p></details>`
     }
     if(mapStyle==='area'&&!historicTiles&&outline?.trimmed)out+=`<p class="small">Follows the ${t} national border.</p>`;

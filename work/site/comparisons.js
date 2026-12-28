@@ -221,7 +221,7 @@ function flagFragments(id,rows,outline){
     return
   }
   if(id==='URO21_26564'){
-    for(const a of rows)if(a.r[0]===1948&&areaCount(a)===1)a.partial=4
+    for(const a of rows)if(a.r[0]===1948&&areaCount(a)===1)a.partial=3
   }
   const core=db.partition.cores[id];
   if(!core){
@@ -365,6 +365,8 @@ function comparisonNote(p,tile){
   const id=tile.origins.get(p),pct=tileOverlap(tile.comparisonID,id);
   const source=outlines.get(id)?.get(tile.r[0])||comparisonOutline(id);
   const ref=db.villageRefs.owners[id];
+  const match=namesakeMatch(tile.comparisonID,id);
+  const nameReason=match?tr('Name match')+' · '+match[1].toLocaleString(nameLanguage,{maximumFractionDigits:2})+' km · ':'';
   const why=ref?'Village confirmed · Varga p. '+ref[3]+' · ':db.partition.seats[id]?'Seat confirmed · ':'';
-  return why+(source.year?source.year+' ':'')+source.source+(pct==null?'':' · '+pct+'% of tile inside reference area')
+  return nameReason+why+(source.year?source.year+' ':'')+source.source+(pct==null?'':' · '+pct+'% of tile inside reference area')
 }

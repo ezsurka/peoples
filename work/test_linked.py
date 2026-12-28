@@ -121,6 +121,11 @@ with sync_playwright() as pw:
         ev("""()=>{const a=tileByID.get('USK21_504637');select(a.p,true,a)}""")
         sync()
         assert ev("selectedTile===tileByID.get('USK21_504637')&&selectedTile.r[3]===1106")
+        # Compare with the names in the TK records, not the transposed
+        # modern-name column of the historical geometry index.
+        assert ev("""()=>['USK21_504637','USK21_504645'].map(k=>{
+          const a=tileByID.get(k);return [areaName(a),a.r[3],a.outline.fineTiles]
+        })""")==[['Plavecký Mikuláš',1106,['M1903005']],['Plavecký Peter',631,['M1903006']]]
         print(w,'1920 historic totals, chart, 20-year focus, layers and local sources passed',flush=True)
         p.close()
     browser.close()

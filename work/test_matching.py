@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from spatial import named_area,names_by_area
+from refine_areas import NAMESAKE_KM
 
 
 def point(name,x,alias=''):
@@ -16,6 +17,11 @@ assert named_area(point('Felsopatak',20.001),lookup,{'m'})[:2]==('n','exact')
 assert named_area(point('Parau',20.12),lookup,{'other'})[:2]==('m','accent')
 assert named_area(point('Other',20.05,'Pârâu'),lookup,{'other'})[:2]==('m','exact')
 assert named_area(point('Pârâu',20.14),lookup,{'other'}) is None
+# The wider radius applies to joining tiles to a historic area. Retain the
+# separate point-to-polygon check above for the source settlement register.
+assert NAMESAKE_KM==20
+assert named_area(point('Pârâu',20.26),lookup,{'other'},max_km=NAMESAKE_KM)[:2]==('m','exact')
+assert named_area(point('Pârâu',20.27),lookup,{'other'},max_km=NAMESAKE_KM) is None
 assert named_area(point('Alsópatak',20),lookup,{'other'}) is None
 assert named_area(point('Іванівка',20),lookup,{'other'}) is None
 assert named_area(point('Patak',20.12),lookup,set())[:2]==('other','exact')

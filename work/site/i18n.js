@@ -105,7 +105,7 @@ function useLanguage(code){
     }
     if(!messages.has('Ruthenian / Ukrainian'))messages.set('Ruthenian / Ukrainian',tr('Ruthenian')+' / '+tr('Ukrainian'));
     const quoted=[...messages.keys()].filter(key=>key.length<240&&!key.startsWith('%')).sort((a,b)=>b.length-a.length)
-      .map(key=>key.replace(/[.*+?^$()|[\]\\]/g,'\\$&'));
+      .map(key=>key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
     phrases=new RegExp('(?<![\\p{L}\\p{M}])(?:'+quoted.join('|')+')(?![\\p{L}\\p{M}])','gu')
   }
   localize(document.head,true);

@@ -55,6 +55,7 @@ function indexHistoricLabels(){
     for(const v of g.editions.values())for(const k of v.tiles||[]){
       if(owners.get(k)===id)retained.add(k)
     }
+    if([...retained].some(k=>db.refinements.cellNames?.[k]===seat[0]))continue;
     const choices=[];
     for(const k of [...retained].sort()){
       const p=historicSeat(k,comparisonOutline(k));
@@ -142,12 +143,16 @@ function refinedLabel(g){
   const source=g.year==null?'Modern cadastre':g.year+' '+g.source;
   return count>1?count+' local tiles · '+source:'Local tile · '+source
 }
+function namesakeRule(){
+  return tr('A matching full name within {km} km takes priority over land overlap.').replace('{km}',db.refinements.namesakeKm)
+}
 function refinedDescription(g,edition){
   const n=g.fineTiles.length;
   if(nativeCensus(g))return 'The outline combines '+n+' local boundaries from this census. The area ID follows the same group through splits and mergers.';
+  if(nameLanguage!=='en')return tr('Historic Tiles join local boundaries.')+' '+namesakeRule();
   const fit=db.refinements.fits[[g.territory,g.source,g.year,edition].join('|')];
   const reason=fit?'Across this survey in '+edition+', the same places occupy '+fmt(fit[0])+' local tiles or '+fmt(fit[1])+' reference areas. ':'';
   const year=edition||'this census';
-  return reason+'The outline joins the local cells from Tiles for '+year+'. Each cell contributes land to one area, normally by greatest overlap. Only recorded returns count toward the population.'+
+  return reason+'The outline joins the local cells from Tiles for '+year+'. '+namesakeRule()+' Each cell contributes land to one area. Only recorded returns count toward the population.'+
     (g.trimmed?' The outline follows the frontier in force at that census.':'')
 }

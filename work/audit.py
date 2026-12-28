@@ -669,6 +669,21 @@ def check_boundaries():
         if finer:
             choices.add((row['territory'],row['inventory'],row['vintage'],int(row['census'])))
     geo=read('refinements')
+    assert geo['namesakeKm']==20
+    namesakes=geo['namesakes']
+    assert all(k in fixed['units'] and 0<=km<=geo['namesakeKm'] and 0<=pct<=100
+               for k,km,pct in namesakes.values())
+    assert 10<namesakes['UEE11_0794'][1]<=20
+    assert namesakes['M3709006'][0]=='URO21_26653'
+    assert 'M5001007' not in namesakes  # The nearer Lunca already has its own tile.
+    for cell,owner in [('M1903005','USK21_504637'),('M1903006','USK21_504645')]:
+        assert geo['cellNames'][cell]==official['tiles'][owner][0]
+        assert any(1900 in dates_ and tiles==[cell] for dates_,_,_,tiles,*_ in geo['areas'][owner])
+    for year in (1910,1930,1966,1977):
+        groups={uid:set(ids) for uid in ('URO21_26653','URO21_26564')
+                for dates_,_,_,ids,*_ in geo['areas'][uid] if year in dates_}
+        assert groups['URO21_26653']=={'M3709006','M3709037'}
+        assert 'M3709006' not in groups['URO21_26564']
     # Fit scores are useful diagnostics. The edition itself follows the
     # actual regional inventory selected by the local Tiles planner.
     cells=defaultdict(set)
@@ -679,6 +694,8 @@ def check_boundaries():
         used=set()
         for years,source,vintage,tiles,shape,extent,cut,co in variants:
             assert tiles and len(tiles)==len(set(tiles)) and (shape or len(tiles)==1)
+            if source:
+                assert all(namesakes[k][0]==owner for k in tiles if k in namesakes)
             assert years and used.isdisjoint(years) and len(extent)==4 and isinstance(cut,bool)
             used.update(years)
             for year in years:
