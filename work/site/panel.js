@@ -30,8 +30,7 @@ function distribution(entries,total,m,src,other=null,history=null,denominator=to
   <div class="shares" ${rowCount?`style="--share-rows:${rowCount}"`:''}>${rows.map(([k,v])=>`<div class="share"><span class="key">${dot(k)}${esc(label(k,m))}</span><span>${grid||share?'':fmt(v)}</span><strong>${groupPct(v,denominator,src)}</strong></div>`).join('')}</div>
   ${measureActions(entries,other,history)}`
 }
-// Named groups keep their rank across measures. Only the displayed Other band can move.
-// Rank by each group's peak share, with unallocated categories at the top.
+// Rank named groups by peak share across measures, with unallocated categories at the top.
 // The detail table retains each return’s source ranking.
 const residualGroups=new Set(['ieu','nonch','na','ot','su','ou','nc','ud','unlang','noans','refuse','admin']);
 function stackOrder(series){
@@ -40,6 +39,14 @@ function stackOrder(series){
     peak.set(k,Math.max(peak.get(k)||0,n/total))
   }
   const order=[...peak.keys()].sort((a,b)=>Number(rest.has(a))-Number(rest.has(b))||peak.get(b)-peak.get(a)||(a<b?-1:a>b?1:0))
+  // Give the combined label and its constituent labels a common position
+  // anchored to the earliest label in the series. Keep each count distinct.
+  const related=[...peak.keys()].filter(k=>k==='rt'||k==='rua'||k==='ua');
+  if(peak.has('rua')&&related.length>1){
+    const [first,...later]=related;
+    for(const k of later)order.splice(order.indexOf(k),1);
+    order.splice(order.indexOf(first)+1,0,...later);
+  }
   // The stack is bottom-up. Keep both published categories distinct.
   if(peak.has('hu')&&peak.has('jw')){
     order.splice(order.indexOf('jw'),1);

@@ -73,6 +73,19 @@ with sync_playwright() as pw:
             seq([{hr:70,ro:30},{ro:30,ot:70},{ro:29,ot:71}])==='hr/ro ot/ro ot/ro'
         }""")
         print(w,'Carașova count, shares, named order and ambiguous shifts passed',flush=True)
+        p.fill('#query','Gyertyánliget')
+        click('#result0')
+        assert ev("selected[6]==='M3909002'&&comparison&&historicTiles")
+        for control in ('#number','#percent'):
+            click(control)
+            for t,group in ((1880,'rt'),(1890,'rt'),(1900,'rua'),(1910,'rt'),(2001,'rua')):
+                keys=ev("""t=>[...document.querySelector(`#plot [aria-label^="${t} "]`).children]
+                    .map(b=>b.dataset.group)""",t)
+                assert keys.index('hu')>keys.index(group),(t,keys)
+        bar(1900)
+        assert ev("Object.fromEntries(pairs(selectedTile.r[4]))")=={
+            'hu':825,'rua':694,'de':215,'ot':22,'ro':16,'sk':6
+        }
         p.select_option('#jump','salonta-1880')
         sync()
         for t in [1880,1900,1910,1920,1941,1948,1977]:
