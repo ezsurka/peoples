@@ -23,6 +23,21 @@ locations = [
     (20.29015, 46.09629, 'URO21_155724', 1966, None),
 ]
 
+# The 1960 Hungarian county returns cannot supply individual town histories.
+# Both towns retain their own reference land even when they have no colour.
+historic_owners = {
+    'M4406007': 'URO21_11584',   # Pecica
+    'KHU332': None,              # Battonya
+    'M4404010': 'URO21_11398',   # Macea
+    'M4406003': 'URO21_11352',   # Iratoșu
+    'M4406001': 'URO21_11637',   # Peregu Mare
+    'M4808005': 'URO21_156259',  # Cenad
+    'M4813013': 'URO21_155724',  # Beba Veche
+    'KHU333': None,              # Kiszombor
+    'URS21_80276': 'URS21_80276',
+    'URO21_155724': 'URO21_155724',
+}
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     for width, height in [(1900, 967), (390, 844)]:
@@ -85,10 +100,23 @@ with sync_playwright() as pw:
             sync()
             assert ev("selectedTile===tileByID.get('M4406007')&&selectedTile.r[3]===8289")
         click('#historic')
-        assert ev("""()=>{
-          const inside=f=>queryPath.isPointInPath(f.p,21.08792,merc(46.24969),'evenodd');
-          return historicTiles&&tileByID.get('URO21_11584').outline.paths.some(inside)
-        }""")
+        assert ev("""([locations,owners])=>{
+          if(!historicTiles||periodTitle()!=='1960–1970')return false;
+          for(const [x,lat,id,t] of locations){
+            const y=merc(lat),inside=f=>x>=f.a&&x<=f.c&&y>=f.b&&y<=f.d&&
+              queryPath.isPointInPath(f.p,x,y,'evenodd');
+            const hits=areaPaintOrder.filter(a=>a.outline.paths.some(inside));
+            const owner=owners[id];
+            if(owner===null){
+              const town=id==='KHU332'?'UHU21_18102':'UHU21_26666';
+              if(hits.length||tileByID.has(town)||!fixedOutlines.get(town).paths.some(inside))
+                throw Error('County return assigned to a town at '+x+' '+lat);
+            }else if(hits.length!==1||hits[0]!==tileByID.get(owner)||hits[0].r[0]!==t){
+              throw Error('Wrong historic area at '+x+' '+lat+' '+hits.map(geometryID));
+            }
+          }
+          return true
+        }""", [locations, historic_owners])
         click('#areas')
         click('#pies')
         assert ev("selectedBoundary()===localTile(selected).outline")
