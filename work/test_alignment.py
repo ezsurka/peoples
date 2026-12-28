@@ -83,6 +83,15 @@ with sync_playwright() as pw:
                     .map(b=>b.dataset.group)""",t)
                 assert keys.index('hu')>keys.index(group),(t,keys)
         bar(1900)
+        p.select_option('#nameLanguage','hu')
+        sync()
+        assert p.inner_text('#detail h2')=='Gyertyánliget'
+        assert ev('areaName(selectedTile)')=='Gyertyánliget'
+        assert 'Ruszin / ukrán' in p.inner_text('#detail .shares')
+        assert ev('selectedTile.r[0]')==1900
+        p.select_option('#nameLanguage','en')
+        sync()
+        assert p.inner_text('#detail h2')=='Kobyletsko-Polianska'
         assert ev("Object.fromEntries(pairs(selectedTile.r[4]))")=={
             'hu':825,'rua':694,'de':215,'ot':22,'ro':16,'sk':6
         }

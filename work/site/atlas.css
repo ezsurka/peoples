@@ -723,6 +723,9 @@ html:not([lang=en]) #timeKind{letter-spacing:.035em;line-height:1.1}
 html:not([lang=en]) .mapactions{flex-shrink:0}
 html:not([lang=en]) #display{max-width:100%;height:auto;align-items:stretch}
 html:not([lang=en]) #display button{min-height:34px;height:auto}
+@media(min-width:1331px){
+  html:not([lang=en]) .brand{flex-shrink:0;max-width:22vw}
+}
 @media(min-width:681px) and (max-width:1330px){
   html:not([lang=en]) nav{gap:12px}
   html:not([lang=en]) :is(#updates,#archive) span{display:none}

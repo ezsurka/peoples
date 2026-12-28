@@ -8,6 +8,21 @@ function placeInfo(p){
   const k=p[6],info=db.placeNames?.places;
   if(!info||!k)return;
   if(info[k])return info[k];
+  // Some Ukrainian areas use the adjectival form of a two-word name.
+  // Require a single linked place and an exact gazetteer spelling of the
+  // corresponding noun, e.g. Kobyletsko-Polianska and Kobyletska Poliana.
+  if(k.startsWith('UUA')){
+    const members=families.get(k);
+    if(members?.length!==1)return;
+    const record=info[members[0][6]];
+    const noun=p[0].replace(/o-([A-Za-z]+)ska$/,'a $1a');
+    if(!record||noun===p[0])return;
+    const [,local,main,extra]=record;
+    if([local,...Object.values(main),...extra.map(row=>row[1])].some(n=>norm(n)===norm(noun))){
+      return [record[0],'',main,extra,record[4]]
+    }
+    return
+  }
   // A published municipality can have its own census row. Accept the
   // gazetteer of its named seat only when the names themselves agree.
   if(!k.startsWith('TOTU'))return;
