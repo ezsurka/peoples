@@ -32,23 +32,17 @@ function indexVintages(g,dates,include){
   }
 }
 
-// The statistical owner and the dated drawing are distinct. An edition
-// contains both sides of every revised edge. Never mix them by name,
-// filter, population, or the order in which polygons are painted.
 let finerBorders=true;
 const editionCache=new Map();
 const compoundEditions=new Map();
 
-// A seat can supply census returns to one area while its local polygon
-// belongs to another. Choose the title once across all detailed editions.
-// The reporting seat and the point-to-area selection index stay intact.
+// Select a stable label across editions even when the administrative
+// seat's local tile belongs to another area.
 function indexHistoricLabels(){
   const owners=new Map();
-  for(const [id,g] of fixedOutlines){
-    for(const v of g.editions?.values()||[])for(const k of v.tiles||[]){
-      // Cells that change owner cannot supply a stable name.
-      owners.set(k,owners.has(k)&&owners.get(k)!==id?null:id)
-    }
+  // Cells that change owner cannot supply a stable name.
+  for(const edition of tileOwners.values())for(const [k,id] of edition){
+    owners.set(k,owners.has(k)&&owners.get(k)!==id?null:id)
   }
   for(const [id,g] of fixedOutlines){
     if(!g.editions||nativeCensus(g))continue;

@@ -148,7 +148,7 @@ In **Automatic · finest coverage**, the regional choice of grid is a starting p
 3. For an unresolved gap, find the historic area made from that census’s local cells. Require a qualifying historic result and a local return with the same date and question. Use only reported land in the eligibility test. Cut every visible local polygon and any previously assigned remainder out of the dated historic outline, including neighboring returns with a different statistical owner. The [polygon-clipping library](https://github.com/mfogel/polygon-clipping) performs the union and difference offline.
 4. Fill the remainder with the historic area’s color and diagonal stripes. The tooltip names the area and shows its land coverage. Select it to see the sources in Historic Tiles. The remainder contributes no population, point, local history or additional export row. A gap without eligible evidence stays blank. Selecting **Historical reference** retains the original local outlines.
 
-[Arad in 1900](https://peoples-of-europe.vercel.app/#arad-1900-areas) has five separate language returns. The city (56,260), Micălaca (3,243), Mureșel (981), Sânnicolau Mic (2,684) and Aradu Nou (6,139) together account for 69,307 people. [Varga’s Arad tables, pp. 2–3](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/aretn02.pdf#page=2) first include Micălaca in the city figure in 1930, Mureșel in 1948 and the last two settlements by 1956. [Arad in 1977](https://peoples-of-europe.vercel.app/#arad-1977-areas) has one return of 171,193. The joined 1910 outlines approximate that census footprint. Bodrogu Vechi has its own 52 residents and remains a separate local tile. Its statistical owner is Pecica. [Pecica’s table, p. 68](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/aretn02.pdf#page=68) shows separate Rovine figures through 1966. Recovering the unnumbered sections of these tables added 24 observations for 19 place and year combinations, with the 1910 population and three language counts checked against GISta.
+[Arad in 1900](https://peoples-of-europe.vercel.app/#arad-1900-areas) has five separate language returns. The city (56,260), Micălaca (3,243), Mureșel (981), Sânnicolau Mic (2,684) and Aradu Nou (6,139) together account for 69,307 people. [Varga’s Arad tables, pp. 2–3](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/aretn02.pdf#page=2) first include Micălaca in the city figure in 1930, Mureșel in 1948 and the last two settlements by 1956. [Arad in 1977](https://peoples-of-europe.vercel.app/#arad-1977-areas) has one return of 171,193. The joined 1910 outlines approximate that census footprint. Bodrogu Vechi has its own 52 residents and remains a separate local tile. The published tables group it with Pecica. Its local tile lies in the Arad historic area, bringing that area’s 1977 total to 171,245. [Pecica’s table, p. 68](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/aretn02.pdf#page=68) shows separate Rovine figures through 1966. Recovering the unnumbered sections of these tables added 24 observations for 19 place and year combinations, with the 1910 population and three language counts checked against GISta.
 
 At Zimandu Nou in 1977, the two reporting tiles have 3,628 and 1,299 people. They cover 21.25% of the fixed area. The remaining cell shows the mix of the 4,927 reported residents with diagonal stripes. There is no separate population estimate for that cell.
 
@@ -158,17 +158,17 @@ Select **Historic Tiles** to follow a stable area name and identifier. The fill,
 
 **How an area gets its name.** The atlas checks where the named local tile belongs across all detailed editions. It identifies that tile by ID or by an existing name match in the gazetteer. A point falling inside a polygon is insufficient. If another area takes that tile, a named tile that stays in the original area supplies the title. A separately mapped part of a divided settlement can keep its name. When several names qualify, the atlas prefers the largest population recorded through 1910, then the lowest tile ID. If no named local tile remains, the reference municipality supplies its own name. Switching years, questions or outline detail keeps the same name source.
 
-The title identifies the area on the map. The history and map CSVs keep the identifiers and coordinates of the reporting records. **Contributing entries** lists the original place names and counts.
+**Which entries count.** Each local census return follows its tile into the historic area that contains it for that census. This assignment also applies when finer outlines are hidden. The area’s title and a village’s administrative code do not determine the assignment. The history and map CSVs identify the historic area. **Contributing entries** lists the original place names and counts.
 
 **Minimum territorial coverage.** For a given census year and question, the reporting tiles must together cover at least **20%** of the full comparison area. The atlas intersects their union with the stable reference, then divides the intersection area by the full reference area. Only reporting tiles count. Overlapping polygons count once, holes and land outside the reference contribute nothing, and exactly one fifth qualifies. The calculation uses cylindrical equal-area coordinates on the WGS84 ellipsoid. It respects dated local boundaries and documented city mergers. The test stays the same when switching the drawing between finer and fixed outlines. Percentages describe the land covered by the available sources. They cannot establish how many residents were enumerated. The atlas keeps counts whole without extrapolating them to the remaining land.
 
-**How the minimum changes the map.** Across 70 individual census dates on the main atlas, lowering the minimum from 50% to 20% while holding the records, geography and automatic question selection rules constant raises the number of historic totals from 225,388 to 228,090. The 2,702 additional totals affect 1,025 areas, including 14 that had no qualifying census. Of these totals, 2,386 fill blanks and 316 replace striped displays. Another 76 blanks gain stripes. The net gain is 2,462 previously blank area–years across 987 areas. One existing total in Budapest in 1941 changes because a higher priority question now qualifies.
+**Earlier coverage study.** The next two comparisons document the map at revision `a05551a`, before local returns followed their dated tiles. Across 70 individual census dates on the main atlas, lowering the minimum from 50% to 20% while holding the records, geography and automatic question selection rules constant raises the number of historic totals from 225,388 to 228,090. The 2,702 additional totals affect 1,025 areas, including 14 that had no qualifying census. Of these totals, 2,386 fill blanks and 316 replace striped displays. Another 76 blanks gain stripes. The net gain is 2,462 previously blank area–years across 987 areas. One existing total in Budapest in 1941 changes because a higher priority question now qualifies.
 
-**Comparison with the older 50% map.** The map in revision `8ac8f70` also lacked some local records and merger boundaries. From that version to the current map, the visible count rises from 225,548 to 228,445. This fills 2,897 gaps in 1,068 areas, with 264 changes to existing totals. The previous 20% version (`817f07a`) already included corrections in Arad. Testing partial local inventories and the other compatible census questions adds a further 139 displays across 46 areas relative to that version. Each survey date and area ID is counted once. The figures exclude the separate Poland and Trentino maps.
+**Comparison with the older 50% map.** The map in revision `8ac8f70` also lacked some local records and merger boundaries. From that version to `a05551a`, the visible count rises from 225,548 to 228,445. This fills 2,897 gaps in 1,068 areas, with 264 changes to existing totals. The previous 20% version (`817f07a`) already included corrections in Arad. Testing partial local inventories and the other compatible census questions adds a further 139 displays across 46 areas relative to that version. Each survey date and area ID is counted once. The figures exclude the separate Poland and Trentino maps.
 
-**Arad in Historic Tiles.** [Open the 1900 window](https://peoples-of-europe.vercel.app/#arad-1900-historic). The reported totals are 69,307 in 1900, 76,008 in 1920 and 87,662 in 1930, with 79.4% land coverage each time. In the 1940–1950 window the latest available Arad return is 1948, with 87,291 residents and 59.7% coverage. Select 1941 on the chart to see its 97,407 people. A window label gives the start of the interval. There is no 1940 Arad return.
+**Arad in Historic Tiles.** [Open the 1900 window](https://peoples-of-europe.vercel.app/#arad-1900-historic). The reported totals are 69,677 in 1900, 76,401 in 1920 and 88,084 in 1930, with 81.8% land coverage each time. In the 1940–1950 window the latest available Arad return is 1948, with 87,291 residents and 59.7% coverage. Select 1941 on the chart to see its 97,841 people. A window label gives the start of the interval. There is no 1940 Arad return.
 
-In [Belgrade in 1880](https://peoples-of-europe.vercel.app/#belgrade-1880-historic) the only two returns are Borča (1,044) and Ovča (1,440). Their tiles cover about **5.2%** of the full comparison area. The dated drawing itself covers only part of the reference, so using the dated outline as the denominator would inflate coverage. The villages remain available in Pie charts and Tiles. Belgrade’s historic series begins in 1921 with 183,217 residents. The same test applies to linked displays, the timeline, history bars and exports. The area CSV gives `historic_coverage_percent`. The [coverage report](https://peoples-of-europe.vercel.app/linked-returns.csv) gives percentages, reporting tile IDs and sources for excluded dates.
+In [Belgrade in 1880](https://peoples-of-europe.vercel.app/#belgrade-1880-historic) the tiles for Opovo, Borča and Ovča cover about **9.6%** of the full comparison area. The dated drawing itself covers only part of the reference, so using the dated outline as the denominator would inflate coverage. The villages remain available in Pie charts and Tiles. Belgrade’s historic series begins in 1921 with 183,217 residents. The same test applies to the timeline, history bars and exports. The area CSV gives `historic_coverage_percent`. The [coverage report](https://peoples-of-europe.vercel.app/linked-returns.csv) gives percentages, reporting tile IDs and sources for excluded dates.
 
 **Checking regional resolution.** The [regional comparison table](https://peoples-of-europe.vercel.app/boundary-fit.csv) records 133 comparisons. Each comparison uses the same matched places in one survey region and census year. A place with both questions, or covered by several publishers, counts once. Direct boundary IDs and existing spatial links take priority. For a locality without such a link, the atlas checks whether its point falls in a candidate polygon. The test excludes unmatched locations and whole municipal totals represented only by a seat. The comparison uses the full survey extent, independent of filters or the current map position.
 
@@ -194,7 +194,7 @@ Across 16 territories, 17,643 historic areas have at least one fine-grid edition
 
 **How the people are counted.**
 
-The **Historic area** chart follows a common geographic unit across editions. The atlas measures polygon intersections in ETRS89-LAEA (EPSG 3035), preserving islands and holes. For population totals, each historic unit normally belongs to the municipality with which it shares the most land. If an independently linked municipal seat matches by place ID, full name and location inside the historical polygon, it can take precedence. This resolves 154 assignments. A later subdivision is included when most of it lies inside the parent or the parent contains its seat. Small intersections with the edge of a map do not establish membership.
+The **Historic area** chart follows a common geographic unit across editions. The atlas measures polygon intersections in ETRS89-LAEA (EPSG 3035), preserving islands and holes. In the original reference crosswalk, each historic unit normally belongs to the municipality with which it shares the most land. If an independently linked municipal seat matches by place ID, full name and location inside the historical polygon, it can take precedence. This resolves 154 assignments. A later subdivision is included when most of it lies inside the parent or the parent contains its seat. Small intersections with the edge of a map do not establish membership.
 
 The initial crosswalk assigns **30,274** component geometries to **13,935** comparison outlines. The fixed map then selects one boundary edition per region, including the 2021 GISCO municipalities in Romania and Hungary, the 2000 Swiss municipal edition and earlier editions where no later local geography is available. The linked inventories now include 261 settlements in North Macedonia, 34 Slovak boroughs, Podstrana in Croatia and eight other previously missing cells. The fixed reference adds a further 242 units. At the edges of coverage, remaining historical inventories are restricted to their own regions. A county or district spanning multiple local areas without a usable allocation remains available in **Tiles**.
 
@@ -202,23 +202,23 @@ The final reference contains **44,935 areas**. It combines split municipalities,
 
 **View sources** lists the source returns and, where measured, the percentage of each source tile inside its reference area. This is a measure of land overlap. A census records people, whose homes can be concentrated in just one part of a municipality. Administrative boundaries, the measured population and the census question can all change.
 
-For **70 Transylvanian villages**, a documented administrative link takes priority over the largest intersection. Both the Hungarian and Romanian names, the population and the Romanian, Hungarian and German mother-tongue counts in 1910 must agree between the village series and GISta. The village must also have a SIRUTA code or a documented parent municipality and a positive intersection. This matches the people in the returns to the appropriate village history. It cannot guarantee that the land itself stayed the same. The source panel shows the actual land percentage. The source files retain the original geometric assignment and the Varga page for each change.
+The original crosswalk records an administrative match for **70 Transylvanian villages** whose largest land overlap points elsewhere. The match supplies a fallback where the census has no corresponding local tile. Both the Hungarian and Romanian names, the population and the Romanian, Hungarian and German mother-tongue counts in 1910 must agree between the village series and GISta. The village must also have a SIRUTA code or a documented parent municipality and a positive intersection. This matches the people in the returns to the appropriate village history. It cannot guarantee that the land itself stayed the same. The source panel shows the actual land percentage. The source files retain the original geometric assignment and the Varga page for each change.
 
-The atlas sums whole observed returns for one census year and one question at a time. A complete return takes priority over an overlapping breakdown. For a village with a documented municipal code, the administrative link takes priority over containment in an older polygon. Earlier and later census territories can differ from the common reference. Missing observations contribute no estimated population. Striped bars flag known partial coverage. Territorial or survey changes make some counts difficult to compare.
+The atlas sums whole observed returns for one census year and one question at a time. A complete return takes priority over an overlapping breakdown. When there is a matching local tile, the village’s entire count goes to the historic area that contains the tile. The atlas never divides the population in proportion to land area. Earlier and later census territories can differ from the common reference. Missing observations contribute no estimated population. Striped bars flag known partial coverage. Territorial or survey changes make some counts difficult to compare.
 
 #### Șinteu
 
-[Șinteu in 1977](https://peoples-of-europe.vercel.app/#sinteu-1977-historic) combines Șinteu (776), Valea Târnei (597), Huta Voivozi (316) and Socet (179). Together they give **1,868** people, including 1,841 Slovaks. [Varga’s Bihor tables, pp. 143–144](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=143) reproduce the totals for 1930 (3,171), 1941 (4,283), 1956 (2,112), 1966 (2,072), 1977 (1,868), 1992 (1,537) and 2002 (1,287). Before 1930 the main settlement belonged to Peștiș. The earlier series through 1920 covers the other three villages. Those three tiles cover 39% of **RO 31379** and meet the 20% minimum. The 1850 fragment also qualifies at 23.9%. The complete series begins in 1930. The 1977 shape uses three 1910 polygons.
+[Șinteu in 1977](https://peoples-of-europe.vercel.app/#sinteu-1977-historic) includes Valea Târnei (597), Huta Voivozi (316) and Socet (179). Together they give **1,092** people, including 1,079 Slovaks. The 776 residents of Șinteu village belong to the Peștiș tile, which counts in the Aleșd historic area. [Varga’s Bihor tables, pp. 143–144](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=143) reproduce the totals for 1930 (3,171), 1941 (4,283), 1956 (2,112), 1966 (2,072), 1977 (1,868), 1992 (1,537) and 2002 (1,287). Before 1930 the main settlement belonged to Peștiș. The earlier series through 1920 covers the other three villages. Those three tiles cover 39% of **RO 31379** and meet the 20% minimum. The 1850 fragment also qualifies at 23.9%. The 1977 shape uses three 1910 polygons.
 
 For returns that meet the territorial minimum, if the seat is missing and a village or set of villages is known to appear alongside that seat elsewhere, the history chart includes the available counts in a striped bar. The same applies to a historical footprint missing the main tile, a district represented by a lone village, or a spatially incomplete match without evidence of the seat. A census across a national border cannot fill in for a missing city. Selecting a partial date opens the original counts. The area CSV retains these rows and flags them. No observation is removed just because its population rose or fell.
 
 #### Oradea and the Romanian frontier
 
-[Oradea in 1977](https://peoples-of-europe.vercel.app/#oradea-1977-historic) has a single census return of **170,531**. Historical rows for Oradea, Episcopia Bihorului and Seleuș belong to this same fixed municipality. [Varga’s Bihor tables, pp. 1–3](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=2) record both incorporations by 1956. The city row for 1956 excludes the separate Podgoria return of 713. The 1948 table covers 41.4% of the comparison area and remains available in the local views. From 1956 the coverage test includes the incorporated land under the city return.
+[Oradea in 1977](https://peoples-of-europe.vercel.app/#oradea-1977-historic) includes the city’s return of **170,531** and Sântandrei’s 3,101 residents, for **173,632** in Historic Tiles. Historical rows for Oradea, Episcopia Bihorului and Seleuș belong to this same fixed municipality. [Varga’s Bihor tables, pp. 1–3](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=2) record both incorporations by 1956. The city row for 1956 excludes the separate Podgoria return of 713. The 1948 table covers 41.4% of the comparison area and remains available in the local views. From 1956 the coverage test includes the incorporated land under the city return.
 
-The atlas also includes 12 observations for the two former settlements from the unnumbered sections of the same volume. The city and its two neighbors reproduce the wider population and the counts in each category for **1900** (54,109), **1920** (73,025), **1930** (88,830) and **1941** (98,621). The last two dates have separate language and nationality tables. These measures remain separate.
+The atlas also includes 12 observations for the two former settlements from the unnumbered sections of the same volume. The city and its two neighbors reproduce the wider population and the counts in each category for **1900** (54,109), **1920** (73,025), **1930** (88,830) and **1941** (98,621). The last two dates have separate language and nationality tables. These measures remain separate. The historic outline also includes Sântandrei, giving totals of 55,733 in 1900, 73,747 in 1920, 93,092 in 1930 and 100,558 in 1941.
 
-At [Girișu de Criș in 1910](https://peoples-of-europe.vercel.app/#giris-1910-areas) the original village polygons cross today’s border. In [1977](https://peoples-of-europe.vercel.app/#giris-1977-areas) Tiles trims them to the national frontier. [Historic Tiles](https://peoples-of-europe.vercel.app/#giris-1977-historic) retains the two-municipality comparison ID and combines the local shapes in force for each date. The same rule keeps the western parcel of [Salonta in 1880](https://peoples-of-europe.vercel.app/#salonta-1880-historic) until the Romanian–Hungarian frontier appears in the 1920 edition. The 1977 sum is **6,453** for Girișu de Criș, Cheresig, Tărian and Toboliu, matching [Bihor, p. 84](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=84). The separate 1,171 residents of [Livada de Bihor, p. 105](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=105) belong to Nojorid.
+At [Girișu de Criș in 1910](https://peoples-of-europe.vercel.app/#giris-1910-areas) the original village polygons cross today’s border. In [1977](https://peoples-of-europe.vercel.app/#giris-1977-areas) Tiles trims them to the national frontier. [Historic Tiles](https://peoples-of-europe.vercel.app/#giris-1977-historic) retains the two-municipality comparison ID and combines the local shapes in force for each date. The same rule keeps the western parcel of [Salonta in 1880](https://peoples-of-europe.vercel.app/#salonta-1880-historic) until the Romanian–Hungarian frontier appears in the 1920 edition. The 1977 subtotal is **6,453** for Girișu de Criș, Cheresig, Tărian and Toboliu, matching [Bihor, p. 84](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=84). The separate 1,171 residents of [Livada de Bihor, p. 105](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=105) appear in the Nojorid table. Their local tile belongs to Girișu de Criș, bringing the historic area to **7,624** and leaving 4,127 in Nojorid.
 
 HistoGIS and CShapes supply dated land frontiers. The atlas substitutes detailed modern borders along shared stretches and after 2019. Where a changed frontier splits a polygon in Tiles, the map retains the piece containing the reporting point or, when that cannot be established, the largest piece. Detached parcels across shared frontiers are clipped too. The series uses year-end boundaries and omits some wartime changes, including the 1941 frontier in Northern Transylvania. The border overlay remains independent of the fixed areas. The history CSV includes `fixed_area_id` and `outline_tiles` for the reference area and its components. `border_year` identifies a border adjustment where applicable.
 
@@ -257,7 +257,7 @@ The [KSH transcriptions](https://peoples-of-europe.vercel.app/hungary-interwar.c
 
 [Debrecen](https://peoples-of-europe.vercel.app/#debrecen-1910-historic) combines 92,729 residents of the city with 3,203 from two other tiles in 1910. [Salonta](https://peoples-of-europe.vercel.app/#salonta-1910-historic) no longer switches between the Romanian city and a smaller Hungarian return. In Switzerland, the former Lens municipality recorded 2,504 people in 1900. Its four successors together recorded 2,749 in 1910. Icogne alone accounted for 243. For Părteștii de Jos, the 1992 figure of 24 is for Varvata alone.
 
-The current audit checks that each historic component has one owner and that grouped returns contain a single year and question. It checks the 131,465 pairs of reference areas that touch or intersect for positive overlap. Across 70 dates, 44,736 areas have at least one usable return in the default view. It checks all 70 dates for duplicate locations and outlines. Population changes alone do not trigger reassignment. Large differences can reflect missing sources, population movement or genuine changes to a reporting unit. A successful geographic check does not validate the underlying census.
+The current audit checks that each historic component has one owner and that grouped returns contain a single year and question. It checks the 131,465 pairs of reference areas that touch or intersect for positive overlap. Across 70 dates, 44,762 areas have at least one usable return in the default view. It checks all 70 dates for duplicate locations and outlines. Population changes alone do not trigger reassignment. Large differences can reflect missing sources, population movement or genuine changes to a reporting unit. A successful geographic check does not validate the underlying census.
 
 #### Examples using settlement outlines
 
@@ -271,7 +271,7 @@ The current audit checks that each historic component has one owner and that gro
 | Albac | 25 | 5,719 | 5,715 Romanian, 3 Hungarian, 1 other |
 | Câmpeni | 12 | 4,996 | 4,912 Romanian, 41 Hungarian, 28 Roma, 8 German, 4 other, 3 Jewish |
 
-The default Tiles view covers **all 70 dates** somewhere in Europe, with 455,974 contributing entries across 304,389 area-year combinations. Historic Tiles has 443,621 contributions across 228,090 area-year combinations. The optional historical reference covers 37 dates. Original ID links cover 34 of them. The 1910 Tiles view has **24,953 filled units**. The alternative district view for the Austrian lands gives 16,625 filled units across all regions.
+The default Tiles view covers **all 70 dates** somewhere in Europe, with 455,974 contributing entries across 304,389 area-year combinations. Historic Tiles has 443,564 contributions across 227,517 area-year combinations. The optional historical reference covers 37 dates. Original ID links cover 34 of them. The 1910 Tiles view has **24,953 filled units**. The alternative district view for the Austrian lands gives 16,625 filled units across all regions.
 
 **Solid green-gray lines** show modern national borders from the 2025 edition of Large Scale International Boundaries on both census and regional maps. **Oak dashes** mark historical land borders. The date appears beside the dashed sample. Modern lines take precedence when a stretch is shared. Coastlines always follow the modern basemap. Where tracks nearly coincide, a display mask omits dashes within 2.75 screen pixels or 0.0225 projected degrees of the modern path, whichever is wider. To avoid apparent changes along generalized rivers, the renderer also suppresses segments identical to those in the final 2019 CShapes snapshot when the sampled path stays within 0.1 projected degrees of a modern outline. These are cartographic tolerances. Small border changes can disappear and differences in survey or resolution can remain visible.
 
@@ -578,17 +578,17 @@ The atlas follows [Varga, Bihor County, page 74](https://www.kia.hu/kiakonyvtar/
 
 #### Two Bihor discrepancies
 
-[Open the Palota historic area in 1910](https://peoples-of-europe.vercel.app/#santandrei-1910-historic). Of the historical Sântandrei polygon, 61.04% lies in present-day Oradea and 38.13% in the current Sântandrei municipality. The detailed Oradea outline therefore includes Sântandrei’s tile. Palota is the only tile left in the neighboring historic area, so it supplies that area’s name. The census comparison still groups the two villages. The [Bihor tables, pp. 135–136](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=135) report both villages. These are the figures in the corrected history.
+[Open the Palota historic area in 1910](https://peoples-of-europe.vercel.app/#santandrei-1910-historic). Of the historical Sântandrei polygon, 61.04% lies in present-day Oradea and 38.13% in the current Sântandrei municipality. The detailed Oradea outline therefore includes Sântandrei’s tile. Palota is the only tile left in the neighboring historic area, so it supplies that area’s name. Each village’s return follows its tile. In [1930](https://peoples-of-europe.vercel.app/#palota-1930-historic) Palota has 620 residents. Sântandrei’s 4,262 residents count once in Oradea. The [Bihor tables, pp. 135–136](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=135) report both villages. The table gives each village’s contribution to its historic area.
 
-| Year | Sântandrei | Palota | Combined |
-|---|---:|---:|---:|
-| 1880 | 986 | 512 | 1,498 |
-| 1890 | 1,259 | 612 | 1,871 |
-| 1900 | 1,624 | 649 | 2,273 |
-| 1910 | 1,881 | 643 | 2,524 |
-| 1920 | 722 | 607 | 1,329 |
-| 1930 | 4,262 | 620 | 4,882 |
-| 1941 | 1,937 | 620 | 2,557 |
+| Year | Sântandrei → Oradea | Palota → Palota |
+|---|---:|---:|
+| 1880 | 986 | 512 |
+| 1890 | 1,259 | 612 |
+| 1900 | 1,624 | 649 |
+| 1910 | 1,881 | 643 |
+| 1920 | 722 | 607 |
+| 1930 | 4,262 | 620 |
+| 1941 | 1,937 | 620 |
 
 Most of the interwar variation comes from Sântandrei. [A local history of Ioșia](https://www.ebihoreanul.ro/stiri/iosia-de-altadata-cum-a-ajuns-iosia-din-sat-mosie-si-colonie-a-oradiei-cartierul-in-plina-dezvoltare-de-azi-foto-164031.html) documents its transfer from Sântandrei to Oradea. The sources checked do not establish how many residents were affected in each census. No interpolation has been applied.
 
@@ -790,43 +790,43 @@ The final five columns use the automatic measure and default map settings. Contr
 
 | Year | Units | Ethnicity | Language | Daily language | Multiple affiliations | Pie charts | Tile contributors | Tiles | Historic contributors | Historic Tiles |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1850 | 2,582 | 2,582 | 0 | 0 | 0 | 2,582 | 2,580 | 2,545 | 2,565 | 688 |
-| 1880 | 15,578 | 0 | 15,578 | 0 | 0 | 15,578 | 15,578 | 15,578 | 15,523 | 10,156 |
+| 1850 | 2,582 | 2,582 | 0 | 0 | 0 | 2,582 | 2,580 | 2,545 | 2,564 | 686 |
+| 1880 | 15,578 | 0 | 15,578 | 0 | 0 | 15,578 | 15,578 | 15,578 | 15,525 | 10,089 |
 | 1888 | 3,188 | 0 | 3,188 | 0 | 0 | 3,188 | 3,188 | 3,188 | 3,188 | 2,872 |
-| 1890 | 12,459 | 0 | 12,459 | 0 | 0 | 12,459 | 12,459 | 12,459 | 12,401 | 7,317 |
-| 1900 | 21,731 | 0 | 15,985 | 5,746 | 0 | 21,731 | 21,588 | 21,227 | 21,349 | 12,085 |
+| 1890 | 12,459 | 0 | 12,459 | 0 | 0 | 12,459 | 12,459 | 12,459 | 12,407 | 7,247 |
+| 1900 | 21,731 | 0 | 15,985 | 5,746 | 0 | 21,731 | 21,588 | 21,227 | 21,367 | 12,027 |
 | 1907 | 84 | 0 | 84 | 0 | 0 | 68 | 16 | 16 | 16 | 16 |
-| 1910 | 31,066 | 0 | 16,255 | 14,811 | 0 | 30,837 | 30,814 | 24,953 | 25,819 | 15,622 |
+| 1910 | 31,066 | 0 | 16,255 | 14,811 | 0 | 30,837 | 30,814 | 24,953 | 25,823 | 15,542 |
 | 1919 | 107 | 107 | 0 | 0 | 0 | 107 | 7 | 5 | 7 | 5 |
-| 1920 | 10,139 | 3,948 | 6,191 | 0 | 0 | 10,123 | 10,120 | 10,117 | 10,089 | 6,558 |
-| 1921 | 9,095 | 5,334 | 3,761 | 0 | 0 | 9,095 | 8,806 | 5,822 | 8,696 | 4,661 |
+| 1920 | 10,139 | 3,948 | 6,191 | 0 | 0 | 10,123 | 10,120 | 10,117 | 10,089 | 6,535 |
+| 1921 | 9,095 | 5,334 | 3,761 | 0 | 0 | 9,095 | 8,806 | 5,822 | 8,694 | 4,625 |
 | 1922 | 170 | 170 | 0 | 0 | 0 | 170 | 170 | 112 | 164 | 52 |
 | 1925 | 295 | 295 | 0 | 0 | 0 | 295 | 295 | 295 | 295 | 295 |
 | 1926 | 15 | 15 | 0 | 0 | 0 | 15 | 15 | 15 | 7 | 7 |
 | 1928 | 83 | 0 | 83 | 0 | 0 | 49 | 34 | 34 | 34 | 34 |
-| 1930 | 16,053 | 9,943 | 10,130 | 0 | 0 | 16,053 | 16,050 | 15,981 | 15,994 | 11,657 |
-| 1931 | 440 | 0 | 440 | 0 | 0 | 440 | 440 | 437 | 439 | 55 |
+| 1930 | 16,053 | 9,943 | 10,130 | 0 | 0 | 16,053 | 16,050 | 15,981 | 15,995 | 11,589 |
+| 1931 | 440 | 0 | 440 | 0 | 0 | 440 | 440 | 437 | 438 | 55 |
 | 1934 | 177 | 177 | 0 | 0 | 0 | 177 | 177 | 115 | 171 | 53 |
 | 1935 | 372 | 372 | 0 | 0 | 0 | 372 | 372 | 372 | 372 | 372 |
-| 1941 | 8,600 | 5,470 | 6,280 | 0 | 0 | 8,600 | 8,594 | 8,486 | 8,556 | 4,979 |
+| 1941 | 8,600 | 5,470 | 6,280 | 0 | 0 | 8,600 | 8,594 | 8,486 | 8,558 | 4,969 |
 | 1948 | 6,376 | 6,328 | 48 | 0 | 0 | 6,376 | 6,366 | 1,186 | 6,362 | 1,137 |
 | 1949 | 24 | 0 | 24 | 0 | 0 | 24 | 24 | 20 | 24 | 1 |
 | 1950 | 3,101 | 0 | 3,101 | 0 | 0 | 3,101 | 3,101 | 3,101 | 3,101 | 2,872 |
 | 1951 | 35 | 0 | 35 | 0 | 0 | 35 | 35 | 35 | 35 | 35 |
-| 1953 | 3,291 | 3,291 | 0 | 0 | 0 | 3,291 | 3,131 | 965 | 3,125 | 828 |
+| 1953 | 3,291 | 3,291 | 0 | 0 | 0 | 3,291 | 3,131 | 965 | 3,117 | 816 |
 | 1956 | 2,796 | 2,796 | 83 | 0 | 0 | 2,795 | 2,795 | 2,795 | 2,764 | 2,751 |
 | 1960 | 3,115 | 20 | 3,115 | 0 | 0 | 3,115 | 3,115 | 3,115 | 3,096 | 2,873 |
 | 1961 | 21,472 | 21,472 | 0 | 0 | 0 | 21,472 | 21,437 | 2,531 | 21,429 | 1,126 |
-| 1966 | 6,965 | 6,965 | 5,254 | 0 | 0 | 6,965 | 6,944 | 5,696 | 6,960 | 2,825 |
-| 1970 | 6,064 | 2,972 | 3,092 | 0 | 0 | 6,064 | 6,064 | 6,027 | 6,023 | 5,543 |
+| 1966 | 6,965 | 6,965 | 5,254 | 0 | 0 | 6,965 | 6,944 | 5,696 | 6,944 | 2,811 |
+| 1970 | 6,064 | 2,972 | 3,092 | 0 | 0 | 6,064 | 6,064 | 6,027 | 6,027 | 5,508 |
 | 1971 | 21,499 | 21,383 | 116 | 0 | 0 | 21,499 | 21,463 | 2,647 | 21,455 | 1,242 |
-| 1977 | 6,975 | 6,975 | 0 | 0 | 0 | 6,975 | 6,954 | 5,698 | 6,970 | 2,825 |
-| 1980 | 5,678 | 2,650 | 3,048 | 0 | 0 | 5,678 | 5,678 | 5,642 | 5,627 | 5,380 |
+| 1977 | 6,975 | 6,975 | 0 | 0 | 0 | 6,975 | 6,954 | 5,698 | 6,954 | 2,811 |
+| 1980 | 5,678 | 2,650 | 3,048 | 0 | 0 | 5,678 | 5,678 | 5,642 | 5,632 | 5,343 |
 | 1981 | 20,311 | 20,195 | 116 | 0 | 0 | 20,311 | 20,277 | 2,620 | 20,269 | 1,241 |
 | 1989 | 500 | 500 | 0 | 0 | 0 | 500 | 500 | 499 | 500 | 499 |
 | 1990 | 3,349 | 20 | 3,349 | 0 | 0 | 3,349 | 3,349 | 3,349 | 3,330 | 3,181 |
 | 1991 | 18,318 | 17,683 | 10,214 | 0 | 0 | 18,318 | 18,008 | 5,495 | 17,997 | 4,018 |
-| 1992 | 13,493 | 13,185 | 561 | 0 | 0 | 13,493 | 13,471 | 6,171 | 13,489 | 3,305 |
+| 1992 | 13,493 | 13,185 | 561 | 0 | 0 | 13,493 | 13,471 | 6,171 | 13,477 | 3,290 |
 | 1993 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 1994 | 1,721 | 1,413 | 308 | 0 | 0 | 1,721 | 1,721 | 1,711 | 1,714 | 378 |
 | 1995 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
@@ -835,8 +835,8 @@ The final five columns use the automatic measure and default map settings. Contr
 | 1998 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 1999 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2000 | 7,567 | 4,363 | 3,260 | 0 | 0 | 7,567 | 7,567 | 3,960 | 7,567 | 3,799 |
-| 2001 | 50,185 | 16,666 | 35,928 | 405 | 3,079 | 50,185 | 50,117 | 30,720 | 50,101 | 30,314 |
-| 2002 | 19,703 | 19,356 | 18,899 | 0 | 0 | 19,703 | 19,676 | 8,662 | 19,688 | 4,458 |
+| 2001 | 50,185 | 16,666 | 35,928 | 405 | 3,079 | 50,185 | 50,117 | 30,720 | 50,093 | 30,313 |
+| 2002 | 19,703 | 19,356 | 18,899 | 0 | 0 | 19,703 | 19,676 | 8,662 | 19,675 | 4,443 |
 | 2003 | 1,077 | 769 | 329 | 0 | 0 | 1,056 | 329 | 329 | 329 | 329 |
 | 2004 | 1,871 | 1,563 | 308 | 0 | 0 | 1,836 | 452 | 345 | 452 | 345 |
 | 2005 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
@@ -845,7 +845,7 @@ The final five columns use the automatic measure and default map settings. Contr
 | 2008 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2009 | 489 | 181 | 308 | 0 | 0 | 489 | 308 | 308 | 308 | 308 |
 | 2010 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
-| 2011 | 56,424 | 52,849 | 17,482 | 0 | 3,079 | 55,537 | 50,644 | 35,569 | 45,424 | 27,444 |
+| 2011 | 56,424 | 52,849 | 17,482 | 0 | 3,079 | 55,537 | 50,644 | 35,569 | 45,402 | 27,428 |
 | 2012 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2013 | 3,534 | 3,190 | 2,295 | 0 | 0 | 3,392 | 489 | 460 | 450 | 446 |
 | 2014 | 1,181 | 871 | 1,181 | 0 | 0 | 1,146 | 343 | 343 | 343 | 343 |
@@ -861,17 +861,17 @@ The final five columns use the automatic measure and default map settings. Contr
 | 2024 | 2,277 | 1,853 | 1,355 | 0 | 0 | 2,204 | 497 | 497 | 497 | 497 |
 | 2025 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 
-### Local returns behind empty historic outlines
+### Local returns and historic areas
 
-[Valea Ierii, 1920](https://peoples-of-europe.vercel.app/#valea-ierii-1920-historic) illustrates a difference between the land shown and the census reporting units. The GISta polygons for Hășdate and Finișel overlap the later Valea Ierii area most. The historical village returns belong to the Săvădisla series. The [Cluj tables, p. 135](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cjetn02.pdf#page=135) give 1,155 people in Hășdate and 1,041 in Finișel in 1920. They are included in the 7,055 people mapped for Săvădisla.
+[Valea Ierii, 1920](https://peoples-of-europe.vercel.app/#valea-ierii-1920-historic) illustrates a difference between the land shown and the census reporting units. The GISta polygons for Hășdate and Finișel overlap the later Valea Ierii area most. The historical village returns belong to the Săvădisla series. The [Cluj tables, p. 135](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cjetn02.pdf#page=135) give 1,155 people in Hășdate and 1,041 in Finișel in 1920. Their 2,196 residents count in Valea Ierii, leaving 4,859 in the Săvădisla historic area.
 
 The [notes on Valea Ierii, pp. 157–158](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cjetn02.pdf#page=157) place the earlier settlement under Hășdate and Cerc and Plopi under Finișel. The first independent total for Valea Ierii is 912 in 1930. The author infers that the count includes Cerc and Plopi. In 1941 the three settlements were reported separately with 520, 243 and 315 people, for a combined 1,078. The earlier total of 2,196 covers both predecessor villages in full. The sources cannot isolate the 1920 population living within the later commune.
 
-In **Historic Tiles**, use the area’s own returns first. Test each compatible census question independently in order of preference. If no direct return qualifies, use the local tiles that actually reported within the dated outline. They must come from the same territory, year and question and cover at least 20% of the full reference area. Land belonging to several reporting polygons counts once. Diagonal stripes show the resulting mix without adding an area total. A missing tile in the local inventory no longer disqualifies its neighbors. The same test applies with either choice of outline.
+In **Historic Tiles**, the local returns within each dated outline must come from the same territory, year and question and cover at least 20% of the full reference area. Each compatible census question is tested independently in order of preference. Land belonging to several reporting polygons counts once. The same test applies with either choice of outline.
 
-The [review CSV](https://peoples-of-europe.vercel.app/linked-returns.csv) covers all 70 dates in the main map. Of 797 area–years with an insufficient direct return, 709 remain blank and 88 have qualifying local evidence. In total 355 area–years across 77 areas show stripes. In 267, every source already contributes to another total. In 88, at least one source has no qualifying owner. The two sets of 88 overlap only partly. The other cases in the report are 12 links below 20%, seven partial inventories with insufficient coverage and 25 cross-border cases. A geographic match across a border is insufficient to identify the reporting population.
+The [review CSV](https://peoples-of-europe.vercel.app/linked-returns.csv) covers all 70 dates in the main map. It lists 776 area–years below the 20% minimum and 14 cross-border cases. In each case the historic area stays blank for that date.
 
-Selecting a striped area opens the underlying counts and links to any displayed totals that include them. The chart and current-view CSV retain only the area’s own qualifying returns. The contributing entries export identifies each original reporting area when one exists. In the review CSV, `local_tiles` describes the full inventory and `local_ids` lists the reporting polygons. For a striped result, `historic_coverage_percent` describes the local evidence, `excluded_coverage_percent` records any rejected direct return and `local_only_ids` identifies records without a displayed owner. A focused census date takes priority over other dates in the window.
+The chart, map totals and contributing entries use the same assignment. In the review CSV, `local_tiles` describes the inventory and `local_ids` lists the reporting polygons. The file keeps the original column names for compatibility.
 
 **Village assignments.** The 2011 village names and populations in the [Romanian census transcription](https://pop-stat.mashke.org/romania-ethnic-loc2011.htm) were compared with the village series and their commune headings. Five cases needed corrections. The source rows and category counts are unchanged.
 

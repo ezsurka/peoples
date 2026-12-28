@@ -2,11 +2,11 @@
 // area retains its identity when a dated edition refines a shared edge.
 const fixedOutlines=new Map(),fixedCells=new Map();
 function fixedID(id){return db.fixed.owners[id]||id}
-function fixedSource(p,r,g=boundaryFor(p,r)){
-  // Administrative links (including the commune of a published village)
-  // outrank a point that happens to lie in a borrowed historical tile.
-  // Never use a neighboring seat for a published county-only observation.
+function fixedSource(p,r,g=boundaryFor(p,r),cell=localSource(p,r,g)){
+  // Use the local Tiles assignment before the administrative fallback.
+  // Several villages can share a commune code but have different tiles.
   if(r[2]==='hr00'&&!r[8])return null;
+  if(tileOwner(cell,r))return cell;
   // A point with no national link can also have a competing district
   // across a border. Retain the source district for the comparison,
   // even when the new local layer leaves this point unassigned.
@@ -72,7 +72,7 @@ function drawUnreported(c){
   c.strokeStyle='#756d595c';c.lineWidth=.85/z;
   c.lineCap='round';c.setLineDash([.34/z,2.95/z]);
   eachFixed(mapArea,g=>{
-    if(tileByID.has(g.fixedID)||linkedTiles.has(g.fixedID))return;
+    if(tileByID.has(g.fixedID))return;
     for(const f of historicOutline(g.fixedID,year,grouped).paths)if(intersects(f))c.stroke(f.p)
   });
   c.restore()
@@ -84,7 +84,7 @@ function unreportedAt(lon,y){
     if(tileByID.has(id)||!historicContributors.has(id))continue;
     const g=historicOutline(id,year,grouped);
     if(g.paths.some(f=>lon>=f.a&&lon<=f.c&&y>=f.b&&y<=f.d&&queryPath.isPointInPath(f.p,lon,y,'evenodd'))){
-      return {p:historicSeat(id,g),outline:g,empty:true}
+      return {p:historicLabel(g),outline:g,empty:true}
     }
   }
   return null

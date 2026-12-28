@@ -70,7 +70,7 @@ function censusCoverage(v){
       const r=choose(p,t,asWindow);
       if(!r)continue;
       const outline=boundaryFor(p,r),local=resolvedID(p,r,outline);
-      if(local&&historicID(local)===id)rows.push({p,r,outline})
+      if(local&&historicID(local,historicTiles&&r)===id)rows.push({p,r,outline})
     }
     const parts=areaPlan(rows);
     const tiles=asWindow?latestTiles(parts):parts;
@@ -90,7 +90,7 @@ function censusCoverage(v){
     if(officialFirst){
       const k=resolvedID(p,r,g);
       if(!k)return false;
-      const id=historicID(k);
+      const id=historicID(k,historicTiles&&r);
       if(historicTiles){
         if(!touches(historicOutline(id,r[0],asWindow)))return false;
         return visibleGroup(id,r[0],asWindow).some(a=>geometryID(a)===id&&touches(a.outline))
@@ -112,9 +112,6 @@ function censusCoverage(v){
     });
     return multiple?fine:outer
   }
-  function linkedInView(entry,asWindow){
-    return touches(historicOutline(entry.id,entry.t,asWindow))&&!!linkedCoverage(entry,asWindow)
-  }
   function visit(p){
     if(!p||seen.has(p))return;
     seen.add(p);
@@ -132,13 +129,6 @@ function censusCoverage(v){
       const id=g.fixedID;
       if(!g.editions&&!touches(g))return;
       for(const q of historicContributors.get(id)||[])visit(q);
-      // A viewport entirely inside a shared outline may not intersect
-      // the reporting unit or any of its seats.
-      for(const entry of linkedByArea.get(id)||[]){
-        const t=entry.t,lo=firstYear(t);
-        if(!yearsHere.has(t)&&linkedInView(entry,false))yearsHere.add(t);
-        if(grouped&&!windows.has(lo)&&linkedInView(entry,true))windows.set(lo,t)
-      }
     })
   }
   const visited=new Set();

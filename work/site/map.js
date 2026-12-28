@@ -350,7 +350,7 @@ function overlayBorders(ctx,layer){
 }
 // The clipped diagonal lines distinguish local context from an
 // independently enumerated area, at any pixel density or export scale.
-function hatchLinked(c,f){
+function hatchGap(c,f){
   c.save();
   c.clip(f.p,'evenodd');
   c.strokeStyle='#49341d55';c.lineWidth=1/z;c.beginPath();
@@ -369,7 +369,7 @@ function fillAreas(c){
         c.fillStyle=key?color(key):mixColor(a.r);
         if(key)c.globalAlpha=groupOpacity(a);
         c.fill(f.p,'evenodd');
-        if(a.linked||a.context)hatchLinked(c,f);
+        if(a.context)hatchGap(c,f);
         if(!key){c.strokeStyle=c.fillStyle;c.lineWidth=.56/z;c.stroke(f.p)}
       }
     }
@@ -395,9 +395,8 @@ function areaKey(){
   for(const {a} of areaHits)if(borrowed(a))refs.add(a.outline.year);
   const current=refs.delete(null);
   const years=Array.from(refs).sort().join(', ');
-  const shared=areaHits.some(({a})=>a.linked);
   const gaps=mapStyle==='area'&&areaHits.some(({a})=>a.context);
-  const next=[years?years+' outlines':'',current?'Modern cadastre':'',shared?'Stripes · local returns':'',gaps?'Stripes · historic area mix':''].filter(Boolean).join(' · ');
+  const next=[years?years+' outlines':'',current?'Modern cadastre':'',gaps?'Stripes · historic area mix':''].filter(Boolean).join(' · ');
   if(reusedKey!==next){reusedKey=next;borderKey()}
 }
 function selectedBoundary(){
@@ -511,7 +510,7 @@ function markerLayout(extraX=0,extraY=0,origin=null){
   const occupied=new Set();
   const ox=origin?(cx-origin.x)*z:0,oy=origin?(cy-origin.y)*z:0;
   let choices=[],selectedMark;
-  for(const a of linkedTiles.size?[...mapped,...linkedTiles.values()]:mapped){
+  for(const a of mapped){
     const location=labelPoint(a);
     let x=(location.x-cx)*z+W/2,y=(location.y-cy)*z+H/2;
     const area=mapStyle==='area';
@@ -788,7 +787,7 @@ function tooltip(x,y){
   const subtitleFor=a=>a.context?'Historic area mix · '+formatShare(100*a.landShare)+' land coverage':areaSubtitle(a)+' · '+fmt(a.r[3])+' people';
   const [title,subtitle,data,total,kind]=item?[areaName(item),subtitleFor(item),pairs(item.r[4]),item.r[3],item.r[1]]:[coords(lon,lat),'HEG · Regional estimate',lst,1000,'E'];
   let arr=key&&data.some(([k])=>k===key)?[data.find(([k])=>k===key),...data.filter(([k])=>k!==key)]:data;
-  h.innerHTML=`<strong translate="no">${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item?.context?'<small class="caution">No separate local return. Select to open Historic Tiles.</small>':''}${item?.linked?'<small class="caution">'+linkedSummary(item)+'</small>':''}${item&&!item.context&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&!item.context&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!multiple(kind,item.r[2])?bar(data,item?.r[2]):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k)}${esc(groupLabel(k,kind))} <b style="padding-left:12px">${groupPct(v,item?groupTotal(item.r):total,item?.r[2])}</b></div>`).join('')}`;
+  h.innerHTML=`<strong translate="no">${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item?.context?'<small class="caution">No separate local return. Select to open Historic Tiles.</small>':''}${item&&!item.context&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&!item.context&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!multiple(kind,item.r[2])?bar(data,item?.r[2]):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k)}${esc(groupLabel(k,kind))} <b style="padding-left:12px">${groupPct(v,item?groupTotal(item.r):total,item?.r[2])}</b></div>`).join('')}`;
   }
   localize(h);
   h.hidden=false;h.style.left=clamp(x+18+h.offsetWidth<W?x+18:x-18-h.offsetWidth,4,W-4-h.offsetWidth)+'px';

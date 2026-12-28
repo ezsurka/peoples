@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-28T16:37:45Z",
+    "title": "Historic totals follow local tiles",
+    "note": "In the 1930 census, Palota has 620 residents. Sântandrei’s 4,262 residents count once in the Oradea historic area, which contains their local tile. The map, history charts and downloads now use the same assignment across the atlas.",
+    "map": "palota-1930-historic"
+  },
+  {
     "at": "2026-12-28T14:07:22Z",
     "title": "Historic Tiles with partial coverage",
     "note": "Arad now has a result in the 1900, 1920, 1930 and 1940 windows. Testing each compatible set of local returns against the 20% land minimum fills 139 more gaps across 46 historic areas. Stripes identify local evidence that adds no second population total.",

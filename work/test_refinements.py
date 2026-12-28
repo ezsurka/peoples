@@ -42,7 +42,7 @@ with sync_playwright() as pw:
         check(borod,1941,7008,5)
         if not mobile:
             # Test ownership across the full inventory, including settlements
-            # whose returns count in a different area from their polygon.
+            # whose local tile crosses the administrative boundary.
             labels=ev("""()=>{
               const owners=new Map(),changes={};
               for(const [id,g] of fixedOutlines)for(const v of g.editions?.values()||[]){
@@ -86,7 +86,7 @@ with sync_playwright() as pw:
             click('#layers');click('#finer');click('#layers')
             check(borod,1941,7008,count)
         p.select_option('#jump','dobresti-1941')
-        check('URO21_29154',1941,5894,7)
+        check('URO21_29154',1941,4852,7)
         click('.edgeSource summary')
         assert 'GISta area X18' in p.inner_text('.edgeSource')
         assert ev("""!byID.has('X18')&&selectedTile.outline.fineTiles.includes('X18')&&
@@ -107,7 +107,7 @@ with sync_playwright() as pw:
             }""")
             assert spot,spot
             p.mouse.click(*spot)
-            check('URO21_29154',1941,5894,7)
+            check('URO21_29154',1941,4852,7)
             assert ev("""()=>{
               const byTile=new Map();
               for(const [id,g] of fixedOutlines){

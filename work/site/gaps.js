@@ -40,7 +40,7 @@ function contextReturn(id,t,asWindow){
     const r=choose(p,t,asWindow,'historic');
     if(!r)continue;
     const outline=boundaryFor(p,r);
-    if(fixedID(fixedSource(p,r,outline))===id)rows.push({p,r,outline})
+    if(historicID(fixedSource(p,r,outline),r)===id)rows.push({p,r,outline})
   }
   if(!rows.length)return;
   rows.sort((a,b)=>b.r[3]-a.r[3]);
@@ -51,9 +51,7 @@ function sameReturn(a,tile){
   return a?.r[0]===tile.r[0]&&areaQuestion(a.r)===areaQuestion(tile.r)
 }
 
-// Check the actual shapes, not just the statistical crosswalk. E.g. Bodrogu
-// Vechi counts toward Pecica but lies in Arad's dissolved GISta outline.
-// Also cut out other surveys and dates that coexist in a grouped window.
+// Cut out occupied land, including other surveys and dates in a window.
 function occupiedLand(tiles){
   const index=new Map();
   function insert(g){

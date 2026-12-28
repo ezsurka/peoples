@@ -183,7 +183,7 @@ const featured={
  'carasova-2011':['Carașova · 2011','carasova',2011,'c','M4611017'],
  'sinteu-1850':['Șinteu · 1850','sinteu',1850,'c','M4203008'],
  'sinteu-1900':['Șinteu · 1900','sinteu',1900,'c','M3711003'],
- 'sinteu-1977':['Șinteu · 1977','sinteu',1977,'c','RO666909'],
+ 'sinteu-1977':['Șinteu · 1977','sinteu',1977,'c','RO666909',null,'M3711003'],
  'sinteu-1910':['Șinteu · 1910','sinteu',1910,'c','M3711003'],
  'hunedoara-1956':['Hunedoara · 1956','hunedoara',1956,'c','M5514000'],
  'arad-1900':['Arad · 1900','arad',1900,'c','M4400001'],
@@ -205,7 +205,8 @@ const featured={
  'debrecen-1910':['Debrecen · 1910','debrecen',1910,'c','M3800001'],
  'salonta-1880':['Salonta · 1880','salonta',1880,'c','M3712009'],
  'salonta-1910':['Salonta · 1910','salonta',1910,'c','M3712009'],
- 'santandrei-1910':['Sântandrei & Palota · 1910','santandrei',1910,'c','M3709006'],
+ 'santandrei-1910':['Sântandrei & Palota · 1910','santandrei',1910,'c','M3709006',null,'M3709037'],
+ 'palota-1930':['Palota · 1930','santandrei',1930,'c','M3709037'],
  'tamaseu-2002':['Tămășeu · 2002','tamaseu',2002,'c','M3714021'],
  'nusfalau-1920':['Nușfalău · 1920','nusfalau',1920,'c','M4203032'],
  'dumbrava-1920':['Dumbrava · 1920','timis',1920,'c','M4604020'],
@@ -272,7 +273,9 @@ function jump(k){
    location.href=atlasPage(chapterMaps[k][1],k+'-historic');return
  }
  if(!Object.hasOwn(featured,k)){go(k);return}
- let [n,area,y,m,i]=featured[k];
+ // Some featured historic areas have a different local tile at their seat.
+ let [n,area,y,m,i,,historicPoint]=featured[k];
+ if(requestedStyle==='historic'&&historicPoint)i=historicPoint;
  if(area==='regional'){openRegions(regionPoints[i].layout,i,y);return}
  leaveRegions('pie');
  closePops();hideSearch();stop();comparison=null;offsetYear=0;austrianView='local';greekView='auto';mode=m;key='';basis='auto';selected=byID.get(i);
@@ -737,7 +740,6 @@ function legend(){
   $('keyInfo').textContent=mode==='e'?'Color blends the HEG map evidence in each grid cell. Choose a group to view its estimated share.':(
     (shownYears().length===1&&year===1910?'Mother tongue in Hungary and Croatia-Slavonia. The Austrian lands report language of daily use. ':topYear==='L'?(all.some(a=>a.r[1]==='U')?'The Austrian series reports everyday language. Other series use their census language question. ':'Reported language. '):all.some(a=>a.r[1]==='L')?'Ethnicity or nationality where available. Other places show language. ':'Ethnicity or nationality. ')+
     (key?'Darker colors show a larger share. ':mapStyle==='area'?'Colors combine counts assigned to each area. Dots show tile boundaries. Blank areas have no mapped total. ':'Slices show the share of each group. ')+
-    (historicTiles?'Diagonal stripes show local returns without adding a historic total. ':'')+
     (!$('sizeRow').hidden?'Circle area is proportional to population. ':'')+
     (all.some(a=>declaration(a.r[2]))?'South Tyrol shows shares of valid language group declarations. ':'')+
     (all.some(a=>multiple(a.r[1],a.r[2]))?(mapStyle==='area'?'Multiple responses blend by answer count.':'Multiple responses divide circles by answer count.'):''));

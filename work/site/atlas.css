@@ -148,12 +148,6 @@ aside{background:var(--paper);border-left:1px solid #cfd4ce;overflow:auto;z-inde
 .more{margin-top:12px;align-self:start}
 .line{display:flex;height:9px;border-radius:2px;overflow:hidden;min-width:2px;background:#e5ebe6}
 .line b{height:100%}
-.linkedNote{font-size:14px;line-height:1.35;padding:9px 11px;margin:0 0 14px;background:#f4efe1;border-radius:6px;color:#50422d}
-.linkedNote b{display:flex;align-items:center;gap:6px}
-.linkedNote b>i{width:15px;height:13px;border-radius:2px;background:repeating-linear-gradient(135deg,#efd384 0 3px,#99713b 3px 4px)}
-.linkedNote p{margin:4px 0}
-.linkedNote .link{font-size:inherit;display:inline;white-space:normal;min-height:0;text-decoration:underline;text-underline-offset:2px}
-.linkedHistory .link{min-width:36px;min-height:36px}
 .tabs{gap:1px;padding:2px;background:#eff1ea;border-radius:6px;font-size:13px}
 .tabs button{height:24px;border-radius:5px;padding:0 8px;min-width:27px}
 #plot{display:flex;gap:4px;position:relative;height:118px;margin:14px 0 0;align-items:flex-end;border-bottom:1px solid #cbd3ca;background:repeating-linear-gradient(0deg,#e7ebe4 0,#e7ebe4 1px,transparent 1px, transparent 33.333%);justify-content:flex-start}

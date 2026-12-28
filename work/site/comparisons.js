@@ -3,6 +3,7 @@ const swissGeometries=new Map();
 let comparison=null,visibleTile=null;
 const thinCoverage=new Set();
 function indexComparisons(){
+  indexTileOwners();
   for(const id of db.partition.thin)thinCoverage.add(id);
   for(const [unit,group] of Object.entries(db.partition.unions)){
     if(group.swiss){
@@ -68,7 +69,6 @@ function censusTerritory(r){
 // An area owns entire constituent polygons. The wider published commune
 // wins over each of its later subdivisions in every year.
 const historicMembers=new Map();
-const historicID=fixedID;
 function indexHistoricAreas(){
   for(const [k,id] of Object.entries(db.fixed.owners))addCandidate(historicMembers,id,k)
 }
@@ -93,7 +93,7 @@ function historicLayers(id,g){
 }
 function comparableTile(id,tiles){
   const base=fixedOutlines.get(id);
-  const p=historicSeat(id,base),layers=historicLayers(id,base);
+  const p=historicLabel(base),layers=historicLayers(id,base);
   // A published complete return replaces a component breakdown. A
   // settlement tagged with a municipal code is still one component.
   const direct=tiles.find(a=>geometryID(a)===id);
@@ -113,12 +113,18 @@ function comparableTile(id,tiles){
     }
   }
   const r=mergeArea(parts);
+  const cells=base.editions?.get(r[0])?.tiles;
   const modern=layers&&keys.some(k=>layers.modern.includes(k));
-  const expected=layers?(modern?layers.modern:layers.early).length:0;
-  const covered=keys.reduce((sum,k)=>sum+componentIDs(k).length,0);
+  const expected=cells?cells.length:layers?(modern?layers.modern:layers.early).length:0;
+  const coveredCells=new Set();
+  for(const k of keys){
+    for(const cell of componentIDs(k))coveredCells.add(cell);
+    if(cells)for(const cell of incorporatedCells(k,r[0]))coveredCells.add(cell)
+  }
+  const covered=cells?cells.filter(k=>coveredCells.has(k)).length:coveredCells.size;
   const partial=db.chapter==='districts'?db.incomplete?.[id]===r[0]:covered<expected?expected:0;
   return {p,r,outline,parts,origins,comparisonID:id,units:tiles.length,partial,
-    wider:!!base.group,lead:r[4][0],value:selectedValue(r)}
+    wider:!!base.group&&!cells,lead:r[4][0],value:selectedValue(r)}
 }
 // Different census questions can cover different amounts of the same
 // area. Prefer the usual measure only among independently eligible groups.
@@ -135,9 +141,9 @@ function questionGroups(tiles){
 function poolHistoric(tiles,windowYear=null,rejected=null){
   const groups=new Map(),eligible=[];
   for(const a of tiles){
-    const id=historicID(geometryID(a)),fixed=fixedOutlines.get(id);
+    const id=historicID(geometryID(a),a.r),fixed=fixedOutlines.get(id);
     if(!fixed)continue;
-    if(!historicMembers.has(id)){
+    if(!historicMembers.has(id)&&!fixed.editions?.get(a.r[0])?.tiles){
       const tile={...a,outline:fixed,comparisonID:id};
       if(measuredCoverage(tile,rejected))eligible.push(tile);
       continue
@@ -215,14 +221,15 @@ function flagFragments(id,rows,outline){
     return
   }
   if(id==='URO21_26564'){
-    for(const a of rows)if(a.r[0]===1948&&areaCount(a)===1)a.partial=3
+    for(const a of rows)if(a.r[0]===1948&&areaCount(a)===1)a.partial=4
   }
   const core=db.partition.cores[id];
   if(!core){
     if(thinCoverage.has(id))for(const a of rows)if(a.origins)a.fragment=true;
     return
   }
-  const [historic,modern]=core;
+  const [original,modern]=core;
+  const historic=outline.labelPlace?.[6]||original;
   const main=officialOutlines.get(modern)?.seat;
   for(const a of rows){
     const units=a.origins?new Set([...a.origins.values()].flatMap(componentIDs)):new Set([id]);
@@ -278,7 +285,7 @@ function tileHistory(id,seed,historic){
     const g=boundaryFor(q,r);
     if(officialFirst){
       const k=resolvedID(q,r,g,historic);
-      if((historic?historicID(k):k)!==id)continue
+      if((historic?historicID(k,r):k)!==id)continue
     }
     const key=r[0]+'|'+areaQuestion(r);
     if(!series.has(key))series.set(key,[]);
@@ -308,14 +315,14 @@ function syncTile(){
      comparison?.historic!==historicTiles||comparison?.finerBorders!==finerBorders||comparison?.officialFirst!==officialFirst)comparison=null;
   if(!comparison){
     const first=historicTiles?
-      linkedSeats.get(selected)||tileByPlace.get(selected)||tileByID.get(selected[6])||municipalSelection(selected,tileByID,true):
+      tileByPlace.get(selected)||tileByID.get(selected[6])||municipalSelection(selected,tileByID,true):
       localTile(selected);
     const id=first?geometryID(first):historicTiles&&rejectedSeats.get(selected);
     if(!id)return;
     comparison=tileHistory(id,first,historicTiles)
   }
   const {id,profile}=comparison;
-  const direct=tileByID.get(id)||linkedTiles.get(id);
+  const direct=tileByID.get(id);
   if(direct)comparison.outline=direct.outline;
   else if(historicTiles)comparison.outline=historicOutline(id,year,grouped);
   if(!direct)return;
@@ -343,6 +350,8 @@ function comparisonLabel(a){
   return 'Fixed '+ref+' outline'
 }
 function comparisonMethod(tile){
+  if(tile.origins&&[...tile.origins.values()].some(k=>tileOwner(k,tile.r)===tile.comparisonID))
+    return nameLanguage==='en'?'Each local return counts in the historic area containing its tile for this census.':tr('Historic Tiles join local boundaries.');
   if(nativeCensus(tile.outline))return 'The area joins whole census units across boundary changes. Earlier and later returns use the same comparison ID.';
   if(db.chapter==='districts')return 'Only districts with a census return contribute to the fixed comparison area.';
   if(db.chapter==='trentino')return 'Earlier municipalities are grouped on the 2021 boundary.';
@@ -353,7 +362,7 @@ function comparisonMethod(tile){
     'Tiles are grouped by largest land overlap.'
 }
 function comparisonNote(p,tile){
-  const id=tile.origins.get(p),pct=db.comparisons[tile.comparisonID]?.[id];
+  const id=tile.origins.get(p),pct=tileOverlap(tile.comparisonID,id);
   const source=outlines.get(id)?.get(tile.r[0])||comparisonOutline(id);
   const ref=db.villageRefs.owners[id];
   const why=ref?'Village confirmed · Varga p. '+ref[3]+' · ':db.partition.seats[id]?'Seat confirmed · ':'';

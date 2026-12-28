@@ -116,7 +116,7 @@ function areaPlan(rows,historic=historicTiles){
   return output
 }
 const areaCount=a=>a.parts?.length||1;
-const areaSubtitle=a=>a.linked?'Linked local returns':a.parts?fmt(areaCount(a))+' mapped '+(a.parts.length===1?'entry':'entries'):noteBySrc(a.r[2]);
+const areaSubtitle=a=>a.parts?fmt(areaCount(a))+' mapped '+(a.parts.length===1?'entry':'entries'):noteBySrc(a.r[2]);
 const areaName=a=>formatPlace(a.outline?.fixedID?historicLabel(a.outline):a.p);
 function censusPool(dates){
   return dates.length===1?byYear[dates[0]]:new Set(dates.flatMap(t=>byYear[t]))
@@ -183,13 +183,12 @@ function planDisplay(){
   mapped=mapStyle==='pie'?all:tiles;
   for(const a of tiles){
     tileByID.set(geometryID(a),a);
-    if(historicTiles||!a.parts)tileByPlace.set(a.p,a);
+    if(!a.parts||historicTiles&&!tileByPlace.has(a.p))tileByPlace.set(a.p,a);
     if(a.parts)for(const part of a.parts)tileByPlace.set(part.p,a)
     if(a.outline.joined)for(const k of a.outline.joined)tileByPlace.set(anchorFor(k),a)
   }
-  planLinkedTiles();
   gapTiles=planGaps();
-  areaPaintOrder=[...(historicTiles?mapped:tiles),...linkedTiles.values(),...gapTiles].sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6]));
+  areaPaintOrder=[...(historicTiles?mapped:tiles),...gapTiles].sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6]));
   syncTile()
 }
 const mapSelection=()=>mapStyle==='area'?visibleTile?.p:selected;
@@ -202,10 +201,6 @@ function areaProfile(tile){
   return Object.assign([...selected],{5:[],x:selected.x,y:selected.y,nearby:[]})
 }
 function assignmentNote(p,tile){
-  if(tile.linked){
-    const owner=reportingTile(tile,p);
-    return owner?'Counted in '+areaName(owner):'Local return only'
-  }
   if(tile.wider)return 'Village or municipality on the larger commune footprint';
   if(tile.origins)return comparisonNote(p,tile);
   if(tile.outline.divided)return 'Inside this side of the dated border';
@@ -228,7 +223,7 @@ function entryName(p,r,tile){
 }
 function areaNotes(tile){
   const {r,parts,large}=tile;
-  const text=tile.linked?'The shading combines these local records. The population chart uses only the historic area’s own figures.':db.chapter||nativeCensus(tile.outline)?comparisonMethod(tile):tile.wider?'These entries belong to the larger commune in the 1956 table.':tile.origins?comparisonMethod(tile)+' Percentages measure overlap with the reference boundary.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
+  const text=db.chapter||nativeCensus(tile.outline)?comparisonMethod(tile):tile.wider?'These entries belong to the larger commune in the 1956 table.':tile.origins?comparisonMethod(tile)+' Percentages measure overlap with the reference boundary.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
   const weighting=sharesOnly(r[2])&&parts.length>1?' Published shares are weighted by population.':'';
   return `<details id="members"><summary>`+esc(areaSubtitle(tile))+` · View sources</summary>
     <p class="small">`+text+weighting+` The reporting area can differ from the displayed outline.</p>

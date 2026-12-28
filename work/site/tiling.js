@@ -221,23 +221,24 @@ function planTiling(){
   }
   indexHistoricAreas();
   for(const p of places)for(const r of p[5]){
-    const g=boundaryFor(p,r),id=resolvedID(p,r,g,false);
+    const g=boundaryFor(p,r),id=localSource(p,r,g);
     if(id)addCandidate(localContributors,id,p);
-    const ref=fixedSource(p,r,g);
-    if(ref)addCandidate(historicContributors,fixedID(ref),p)
+    const ref=fixedSource(p,r,g,id);
+    if(ref)addCandidate(historicContributors,historicID(ref,r),p)
   }
   officialFirst=preference;planned=true
 }
 function resolvedID(p,r,outline=boundaryFor(p,r),historic=historicTiles){
-  if(historic)return fixedSource(p,r,outline);
+  return historic?fixedSource(p,r,outline):localSource(p,r,outline)
+}
+function localSource(p,r,outline){
   if(officialFirst&&tileChoices.has(r)){
     const id=tileChoices.get(r);
     return id?datedOwner(p[6],r[0],id):null
   }
   return sourceID(p,r,outline)
 }
-// Historic statistical membership follows the source crosswalk, never
-// the local display resolution chosen for a point table.
+// Fallback for returns without a matching dated local inventory.
 function sourceID(p,r,outline){
   if(r[2]==='hr00')return r[8];
   if(outline?.shape)return outline.shape;
@@ -284,12 +285,12 @@ function latestTiles(tiles){
     return nativeCensus(a.outline)?a.r[2]:a.outline.shape?'Swiss':a.outline.unit?'local':'early'
   }
   for(const a of tiles){
-    const id=historicID(geometryID(a)),t=a.r[0],country=censusTerritory(a.r);
+    const t=a.r[0],id=historicID(geometryID(a),historicTiles&&a.r),country=censusTerritory(a.r);
     if(country&&comparisonOutline(id)?.co&&country!==comparisonOutline(id).co)continue;
     if(dateRank(dates.get(id)?.t||0)<dateRank(t))dates.set(id,{t,edition:edition(a)})
   }
   const current=tiles.filter(a=>{
-    const id=historicID(geometryID(a)),country=censusTerritory(a.r);
+    const id=historicID(geometryID(a),historicTiles&&a.r),country=censusTerritory(a.r);
     if(country&&comparisonOutline(id)?.co&&country!==comparisonOutline(id).co)return !historicTiles;
     const ref=dates.get(id);
     return !ref||a.r[0]===ref.t||!historicTiles&&ref.t!==preferredYear&&edition(a)===ref.edition

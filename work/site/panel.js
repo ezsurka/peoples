@@ -3,7 +3,7 @@ function bar(arr,src){return `<span class="line">${arr.map(([k,v])=>`<b style="b
 function measureActions(entries,other,history){
   const canExpand=entries.length>4;
   const more=canExpand?`<button class="more link" id="more" aria-expanded="${showMore}">${showMore?'Show fewer':nameLanguage==='en'?'Show all '+entries.length+' groups':`Show all groups (${entries.length})`} ${icon(showMore?'up':'arrow')}</button>`:'';
-  if(!history||selectedTile?.linked)return more;
+  if(!history)return more;
   const hasActions=history.some(r=>r[4].length>8)||new Set(history.map(r=>r[0])).size<history.length;
   if(!hasActions)return '';
   let change='';
@@ -23,7 +23,7 @@ function distribution(entries,total,m,src,other=null,history=null,denominator=to
     let a=u;u+=360*v/base;return `${color(k)} ${a}deg ${u}deg`
   });
   let ring=multi||mapStyle==='area'?'':`<div class="donut" style="background:conic-gradient(${stops.join(',')})" aria-hidden="true"></div>`;
-  let num=grid?`<span>Strongest map evidence</span><strong style="font-size:23px">${esc(groupLabel(entries[0][0]))}</strong>`:`<span>${selectedTile?.linked?'Population in linked returns':selectedTile?.parts?'Population in mapped entries':share?'Resident population':m==='U'&&src==='at'?'Citizens enumerated':'Recorded population'}</span><strong>${fmt(total)}</strong>`;
+  let num=grid?`<span>Strongest map evidence</span><strong style="font-size:23px">${esc(groupLabel(entries[0][0]))}</strong>`:`<span>${selectedTile?.parts?'Population in mapped entries':share?'Resident population':m==='U'&&src==='at'?'Citizens enumerated':'Recorded population'}</span><strong>${fmt(total)}</strong>`;
   return `<div class="dist">${ring}<div class="num">${num}</div></div>
   ${mapStyle==='area'&&!multi?'<div class="mixLine">'+bar(entries,src)+'</div>':''}
   ${share?'<p class="small">'+(declaration(src)?'Shares use valid declarations. Population includes all residents.':'The source gives rounded shares and total population only.')+'</p>':''}
@@ -137,7 +137,7 @@ function histChart(p){
     const total=responseTotal(v),height=prefer?100*n/max:100;
     let text=t+' · '+question(r)+' · '+fmt(n)+(multiple(m,s)?' people · '+fmt(total)+' responses':'');
     if(coverage[j])text+=' · '+coverage[j];
-    return `<button data-index="${j}" ${coverage[j]?'data-partial':''} class="${!selectedTile?.linked&&choose(p,year)===r?'this':''} ${m==='L'||m==='U'?'language':''}" aria-label="${esc(text)}" title="${esc(text)}">${stacks[j].reverse().map(([k,v])=>`<b data-group="${k}" style="height:${height*v/total}%;background:${color(k)}"></b>`).join('')}</button>`
+    return `<button data-index="${j}" ${coverage[j]?'data-partial':''} class="${choose(p,year)===r?'this':''} ${m==='L'||m==='U'?'language':''}" aria-label="${esc(text)}" title="${esc(text)}">${stacks[j].reverse().map(([k,v])=>`<b data-group="${k}" style="height:${height*v/total}%;background:${color(k)}"></b>`).join('')}</button>`
   }).join('')}</div><div id="axis">${axis.map(j=>`<span>${arr[j][0]}</span>`).join('')}</div>`:''}
   <div id="chartNote">${esc(msg.split(/(?<=\.) /).map(tr).join(' '))}</div>`
 }
@@ -173,7 +173,7 @@ function detail(){
  else if(!p){
    out=`<div class="eyebrow">${icon('pie')} Census map</div><h2>${periodTitle()}</h2><p class="info">Select a place on the map or search for a historic name to see its population and census history.</p><div class="rule"></div><h3>${fmt(mapped.length)} mapped ${mapStyle==='area'?'areas':'places'}</h3><div class="quick">${mapped.slice(0,7).map(a=>`<button data-place="${esc(a.p[6])}"><span translate="no">${esc(areaName(a))}</span>${fmt(a.r[3])}</button>`).join('')}</div>
     <p class="info">${mapStyle==='area'?'Select a colored area to inspect its census entries.':'Circle area is proportional to the recorded population. Zoom in to separate nearby villages.'}</p>`;
- }else if(!p[5].length&&!selectedTile?.linked){
+ }else if(!p[5].length){
    names=orderedNames(p);
    out=head(historicTiles?'Historic area':'Tile',names.title,names,coords(p.x,p[4]))+`<p class="info">${coverageExplanation(comparison?.id)||'No matching tile in this time window. Switch to Pie charts to inspect individual returns.'}</p>`
  }else{
@@ -188,7 +188,6 @@ function detail(){
    }else out=head(title,names.title,names,reg+' · '+coords(p.x,p[4]));
    if(r){
     let [t,m,s,total,counts]=r;
-    if(selectedTile?.linked)out+=linkedNote(selectedTile);
     out+=`<div class="subrow"><h3>${question(r)}</h3><span class="stamp">${t}</span></div>${distribution(pairs(counts),total,m,s,other,p[5],groupTotal(r))}`;
     const outline=selectedTile?.outline||displayBoundary(p,r);
     if(mapStyle==='area'&&outline){
@@ -235,7 +234,7 @@ function detail(){
    }
    const same=mapStyle==='area'?[]:p.nearby.filter(a=>a!==p&&a.x===p.x&&a.y===p.y&&choose(a,year));
    if(same.length)out+=`<p class="small">Same mapped coordinates · ${same.map(a=>`<button class="link" translate="no" data-place="${esc(a[6])}">${esc(a[0])} (${fmt(choose(a,year)[3])})</button>`).join(' · ')}</p>`;
-   out+=histChart(p)+linkedHistory(comparison?.id)+communeDetails(p,r);
+   out+=histChart(p)+communeDetails(p,r);
    if(r)out+=regionalView()?regionalNotes(p,r):selectedTile?.parts?areaNotes(selectedTile):sourceLine(selectedTile?.p||p,r);
    out+=nameIndex(names)
  }
@@ -253,10 +252,6 @@ function detail(){
  };
  if($('more'))$('more').onclick=()=>{showMore=!showMore;detail()};
  if($('number'))for(const id of ['number','percent'])$(id).onclick=()=>{chartType=id==='number'?'people':'share';detail()};
- for(const b of $('detail').querySelectorAll('[data-owner]'))b.onclick=()=>{
-   const owner=tileByID.get(b.dataset.owner);
-   if(owner)select(owner.p,false,owner)
- };
  const broader=$('detail').querySelector('[data-commune]');
  if(broader)broader.onclick=()=>{requestedStyle='historic';basis='auto';selected=byID.get(broader.dataset.commune);comparison=null;selectDate(1956,true)};
  if($('playPlace'))$('playPlace').onclick=playPlace;
@@ -270,7 +265,7 @@ function detail(){
  };
  for(const b of $('detail').querySelectorAll('[data-notes]'))b.onclick=()=>{
    const part=selectedTile.parts.find(a=>a.p[6]===b.dataset.notes);
-   recordNotes(part.p,part.r,selectedTile.linked||selectedTile.wider?part.outline:selectedTile.origins?comparisonOutline(selectedTile.origins.get(part.p)):selectedTile.outline)
+   recordNotes(part.p,part.r,selectedTile.wider?part.outline:selectedTile.origins?comparisonOutline(selectedTile.origins.get(part.p)):selectedTile.outline)
  };
  if($('plot')){
    let arr=fullHistory(p),msg=$('chartNote').innerHTML;
@@ -300,6 +295,10 @@ function reveal(){
  if(mode==='e')legend();detail();$('inspector').scrollTop=0;requestMap(true);
  if(innerWidth<=880)$('time').scrollIntoView({behavior:'smooth',block:'start'})
 }
+// The village used to label a reporting area may lack an individual return.
+function opensCurrentCensus(p){
+  return choose(p,year)||mapStyle==='area'&&(tileByID.has(p[6])||historicTiles&&tileByPlace.has(p))
+}
 function select(p,pan,tile=null){
  stop();showMore=false;hideSearch();closePops();
  if(tile?.context){
@@ -318,7 +317,7 @@ function select(p,pan,tile=null){
    pin=[p.x,latAt(p.y),p[0]];
  }else{
    selected=p;comparison=tile?tileHistory(geometryID(tile),tile,historicTiles):null;
-   if(pan&&p[5].length&&!choose(p,year)&&!(mapStyle==='area'&&tileByID.has(p[6]))&&!linkedSeats.has(p)){
+   if(pan&&!tile&&p[5].length&&!opensCurrentCensus(p)){
      basis='auto';
      if(!choose(p,year)){year=nearest(year,p[5].map(r=>r[0]));preferredYear=grouped?year:null;showSource(p,year)}
      updateRecords()
@@ -360,7 +359,7 @@ function suggest(){
  }).slice(0,regionalView()?regionPoints.length:10).map(f=>f.p);
  pick=-1;
  list.innerHTML=(q?'':regionalView()?'<p class="eyebrow">Explore a region</p>':'<p class="eyebrow">Explore a place</p>')+(results.map((p,j)=>{
-   const a=p.town?[]:p[5],n=p.town||mode==='e'?'Regional estimates':`${esc(p[2])}${isDistrict(a[0])?' · '+noteBySrc(a[0][2]):''} · ${a[0][0]}${a.at(-1)[0]!==a[0][0]?'–'+a.at(-1)[0]:''}${mode==='c'&&!choose(p,year)?' · Opens '+nearest(year,a.map(x=>x[0])):''}`;
+   const a=p.town?[]:p[5],n=p.town||mode==='e'?'Regional estimates':`${esc(p[2])}${isDistrict(a[0])?' · '+noteBySrc(a[0][2]):''} · ${a[0][0]}${a.at(-1)[0]!==a[0][0]?'–'+a.at(-1)[0]:''}${mode==='c'&&!opensCurrentCensus(p)?' · Opens '+nearest(year,a.map(x=>x[0])):''}`;
    const primary=p.town?p[0]:formatPlace(p);
    const other=p.town?'':primary!==p[0]?p[0]:p[1];
    return `<button type="button" role="option" id="result${j}" data-j="${j}">${icon(p.town?'grid':'pin')}<span><strong translate="no">${esc(primary)}${other?' · '+esc(other):''}</strong><small>${n}</small></span></button>`

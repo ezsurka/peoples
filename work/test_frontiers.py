@@ -53,8 +53,8 @@ with sync_playwright() as pw:
 
         city='URO21_26564'
         giris='RO56_M3709021'
-        check(city,1977,170531)
-        assert ev("historicTiles&&areaCount(selectedTile)===1&&!selectedTile.partial&&selectedTile.outline.components.join()==='URO21_26564'")
+        check(city,1977,173632)
+        assert ev("historicTiles&&areaCount(selectedTile)===2&&!selectedTile.partial&&selectedTile.outline.components.join()==='URO21_26564'")
         assert 'Episcopia Bihorului' in p.inner_text('#detail')
         assert ev("""()=>{
             const a=tileByID.get('URO21_54109'),point=labelPoint(a);
@@ -66,18 +66,18 @@ with sync_playwright() as pw:
                 xy=ev("""([x,y])=>{const b=$('symbols').getBoundingClientRect(),[i,j]=screen(x,merc(y));
                                   return [i+b.left,j+b.top]}""",[x,y])
                 p.mouse.click(*xy)
-                check(city,1977,170531)
+                check(city,1977,173632)
         if not mobile:
             rows=history()
-            for t,n in [(1900,54109),(1910,68960),(1920,73025),(1930,88830),(1941,98621),(1977,170531)]:
+            for t,n in [(1900,55733),(1910,70841),(1920,73747),(1930,93092),(1941,100558),(1977,173632)]:
                 subset=[r for r in rows if int(r['year'])==t]
                 measures={r['measure'] for r in subset}
                 assert len(measures)==(2 if t in (1930,1941) else 1),(t,measures)
                 for measure in measures:
                     assert sum(int(r['count']) for r in subset if r['measure']==measure)==n,(t,measure)
-                assert all(r['outline_tiles']==city and r['fixed_area_id']==city and int(r['entry_count'])==(1 if t==1977 else 3) for r in subset)
+                assert all(r['outline_tiles']==city and r['fixed_area_id']==city and int(r['entry_count'])==(2 if t==1977 else 4) for r in subset)
         bar(1920)
-        check(city,1920,73025)
+        check(city,1920,73747)
         bar(1956)
         check(city,1956,98950)
         bar(1977)
@@ -86,10 +86,10 @@ with sync_playwright() as pw:
         assert contains(21.89547,47.10355) and contains(21.95349,47.0393)
         click('#historic')
         p.select_option('#jump','giris-1977')
-        check(giris,1977,6453)
+        check(giris,1977,7624)
         assert ev('selectedTile.outline.trimmed&&selectedTile.outline.components.length===2')
         assert ev("""()=>{const q=tileByPlace.get(byID.get('RO674673'));
-          return q.comparisonID==='URO21_30149' && q.r[3]===5298 &&
+          return q===selectedTile && tileByID.get('URO21_30149').r[3]===4127 &&
             q.parts.some(x=>x.p[0]==='Livada de Bihor'&&x.r[3]===1171)}""")
         assert '4 local tiles · 1910 GISta' in p.inner_text('#detail')
         outside=[(21.643,47.0327),(21.7288,47.0999)]
@@ -122,7 +122,7 @@ with sync_playwright() as pw:
         assert ev("""()=>tileByID.get('M3705009').outline.paths.some(
             f=>queryPath.isPointInPath(f.p,21.643,merc(47.0327),'evenodd'))""")
         click('#historic')
-        for t,n in [(1920,6720),(1956,6570),(1977,6453),(2021,5822)]:
+        for t,n in [(1920,6720),(1956,6570),(1977,7624),(2021,5822)]:
             bar(t)
             check(giris,t,n)
             assert not any(contains(x,y) for x,y in outside)

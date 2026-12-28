@@ -71,9 +71,9 @@ def check_browser(url):
                 assert ('Fixed 2021 GISCO outline' if t in (1956,2021) else '3 local tiles · 1910 GISta') in p.inner_text('#detail')
                 assert f'{total:,}' in p.inner_text('#detail')
 
-            check(1977,1868)
-            assert ev("selectedTile.parts.map(a=>a.p[0]).sort()")==sorted(['Șinteu','Socet','Valea Târnei','Huta Voivozi'])
-            assert ev("Object.fromEntries(pairs(selectedTile.r[4])).sk===1841")
+            check(1977,1092)
+            assert ev("selectedTile.parts.map(a=>a.p[0]).sort()")==sorted(['Socet','Valea Târnei','Huta Voivozi'])
+            assert ev("Object.fromEntries(pairs(selectedTile.r[4])).sk===1079")
             if not mobile:
                 click('#download')
                 with p.expect_download() as save:
@@ -88,18 +88,18 @@ def check_browser(url):
                     else:
                         assert row['outline_source']=='GISta' and row['outline_year']=='1910'
                         assert row['reference_source']=='GISCO' and len(row['boundary_tiles'].split())==3
-                assert sum(int(r['count']) for r in rows if r['year']=='1977')==1868
+                assert sum(int(r['count']) for r in rows if r['year']=='1977')==1092
                 assert min(int(r['year']) for r in rows)==1850 and all(float(r['historic_coverage_percent'])>=20 for r in rows)
             assert ev("fullHistory(comparison.profile)[0][0]===1850&&[...comparison.profile.areas.values()].every(a=>meetsLandMinimum(a.landShare))")
             assert p.locator('#plot [aria-label^="1850 "][data-partial]').count()==1
-            for t,n in [(1900,1822),(1930,3171),(1941,4283),(1956,2112),
-                        (1966,2072),(1992,1537),(2002,1287),(2011,1021),(2021,996),(1977,1868)]:
+            for t,n in [(1900,1822),(1930,1811),(1941,2377),(1956,2112),
+                        (1966,1231),(1992,865),(2002,750),(2011,543),(2021,996),(1977,1092)]:
                 click(f'#plot [aria-label^="{t} "]')
                 check(t,n)
             click('#areas')
             assert ev('!historicTiles&&!selectedTile?.outline.fixedID')
             click('#historic')
-            check(1977,1868)
+            check(1977,1092)
             if not mobile:
                 # Click the merged outline beyond the original seat polygon.
                 xy=ev("""()=>{const b=$('symbols').getBoundingClientRect(),g=selectedTile.outline;
@@ -113,7 +113,7 @@ def check_browser(url):
                 }""")
                 assert xy
                 p.mouse.click(*xy)
-                check(1977,1868)
+                check(1977,1092)
                 # A blank unit stays selectable and retains its real series.
                 p.select_option('#jump','giris-1977')
                 sync()

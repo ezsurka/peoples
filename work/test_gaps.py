@@ -87,8 +87,8 @@ with sync_playwright() as pw:
     sync()
     click('#areas')
     click('#historic')
-    for start,t,total,share in [(1900,1900,69307,.7944352),(1920,1920,76008,.7944352),
-                                (1930,1930,87662,.7944352),(1940,1948,87291,.5965882)]:
+    for start,t,total,share in [(1900,1900,69677,.8181472),(1920,1920,76401,.8181472),
+                                (1930,1930,88084,.8181472),(1940,1948,87291,.5965882)]:
         p.locator('#year').evaluate("""(el,start)=>{
           const j=steps.findIndex(t=>firstYear(t)===start);
           if(j<0)throw Error('Missing decade '+start);
@@ -99,7 +99,7 @@ with sync_playwright() as pw:
           const id='URO21_9262',city=tileByID.get(id);
           return historicTiles&&firstYear(year)===start&&city&&city===selectedTile&&
             city.r[0]===t&&city.r[3]===total&&Math.abs(city.landShare-share)<1e-6&&
-            !linkedTiles.has(id)&&!rejectedAreas.has(id)&&
+            !rejectedAreas.has(id)&&
             ['M4400001','M4401007','M4401015','M4709004','M4709015'].every(k=>{
               const p=byID.get(k);return at(...screen(p.x,p.y))===city
             })
@@ -108,12 +108,12 @@ with sync_playwright() as pw:
     assert '87,291' in detail and '59.7%' in detail and 'The minimum is 20%.' in detail,detail
     assert 'At least 50% is required' not in detail
     bar(1941)
-    assert ev("selectedTile.r[0]===1941&&selectedTile.r[3]===97407&&periodTitle()==='1940–1950'")
+    assert ev("selectedTile.r[0]===1941&&selectedTile.r[3]===97841&&periodTitle()==='1940–1950'")
     bar(1977)
     assert ev("tileByID.get('URO21_12876')?.r[3]===4927&&tileByID.get('URO21_12876').landShare<.22")
     p.select_option('#jump','arad-1977')
     sync()
-    assert ev("selectedTile.r[3]===171193&&Math.abs(selectedTile.landShare-.794435214)<1e-8")
+    assert ev("selectedTile.r[3]===171245&&Math.abs(selectedTile.landShare-.818147227)<1e-8")
     click('#areas')
     for year,n in [(1890,5),(1900,5),(1920,5),(1930,4),(1941,4),(1977,1)]:
         bar(year)

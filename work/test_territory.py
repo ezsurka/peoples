@@ -44,11 +44,11 @@ with sync_playwright() as pw:
         assert ev("""()=>{
           const id='URS21_belgrade',r=rejectedAreas.get(id);
           return year===1880&&historicTiles&&comparison.id===id&&!selectedTile&&
-            !tileByID.has(id)&&!linkedTiles.has(id)&&Math.abs(r.share-.052278)<1e-6&&
+            !tileByID.has(id)&&Math.abs(r.share-.09596914)<1e-6&&
             comparison.profile[5][0][0]===1921&&comparison.profile[5].every(r=>r[0]>=1921)&&
-            [...comparison.profile.areas.values(),...mapped,...linkedTiles.values()].every(a=>meetsLandMinimum(a.landShare))
+            [...comparison.profile.areas.values(),...mapped].every(a=>meetsLandMinimum(a.landShare))
         }""")
-        assert '5.2%' in p.inner_text('#detail') and '20%' in p.inner_text('#detail')
+        assert '9.6%' in p.inner_text('#detail') and '20%' in p.inner_text('#detail')
         assert not p.locator('#plot [aria-label^="1880 "]').count()
         local=ev("""()=>{
           const p=byID.get('M4809003');
@@ -68,7 +68,7 @@ with sync_playwright() as pw:
             assert all(float(r['historic_coverage_percent'])>=20 for r in rows)
             assert {r['fixed_area_id'] for r in rows}=={'URS21_belgrade'}
         click('#layers');click('#finer');click('#layers')
-        assert ev("!finerBorders&&!selectedTile&&rejectedAreas.get(comparison.id).share<.053")
+        assert ev("!finerBorders&&!selectedTile&&rejectedAreas.get(comparison.id).share<.096")
         click('#layers');click('#finer');click('#layers')
         click('#areas')
         assert ev("tileByID.get('M4809003').r[3]===1044&&tileByID.get('M4809001').r[3]===1440")

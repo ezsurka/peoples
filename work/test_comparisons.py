@@ -116,12 +116,23 @@ with sync_playwright() as pw:
         if not mobile:
             checks=ev("""()=>{
   const counts={},issues=[],owners=new Map();
-  let duplicates=0,mixed=0,miss=0,places=0,partials=0,series=0,dates=0,different=0;
+  let excluded=0,duplicates=0,mixed=0,miss=0,places=0,partials=0,series=0,dates=0,different=0;
   for (const id of historicMembers.keys()){
    if(!historicContributors.has(id))continue;
    const ch=tileHistory(id,null,true),rows=[...ch.profile.areas.values()],years=new Set(rows.map(a=>a.r[0]));
    if(years.size<2)miss++;
-   if(!rows.length){issues.push([id,'no records']);continue}
+   if(!rows.length){
+      // Boletice's sole reporting tile covers only 18% of the reference.
+      const parts=[];
+      for(const p of historicContributors.get(id))for(const r of p[5]){
+        if(historicID(resolvedID(p,r,boundaryFor(p,r),true),r)===id)parts.push({p,r})
+      }
+      const share=landShare(id,parts);
+      if(id!=='UCZ21_545422'||!parts.length||parts.some(a=>a.r[0]!==1910)||
+         Math.abs(share-.18046891)>1e-6||meetsLandMinimum(share))issues.push([id,'no records',share]);
+      excluded++;
+      continue
+   }
    const group=id[0]==='U'?id.slice(1,3):id[0];
    counts[group]=(counts[group]||0)+1;
    if(rows.some(a=>a.origins)&&rows.some(a=>!a.origins||a.outline.partition&&[...a.origins.values()].some(k=>a.outline.partition.units.includes(k))))different++;
@@ -143,9 +154,9 @@ with sync_playwright() as pw:
    }
    series++;
   }
-  return {counts,series,dates,places,partials,different,miss,duplicates,mixed,problems:issues.length,issues:issues.slice(0,8)}
+  return {counts,excluded,series,dates,places,partials,different,miss,duplicates,mixed,problems:issues.length,issues:issues.slice(0,8)}
  }""")
-            assert checks['series']==ev('[...historicMembers.keys()].filter(k=>historicContributors.has(k)).length') and checks['different']>5000,checks
+            assert checks['excluded']==1 and checks['series']+checks['excluded']==ev('[...historicMembers.keys()].filter(k=>historicContributors.has(k)).length') and checks['different']>5000,checks
             assert not any(checks[x] for x in ('duplicates','mixed','problems')),checks
             print('Disjoint, single-question histories',checks['series'],checks['dates'],checks['places'],flush=True)
         assert not errors,errors
