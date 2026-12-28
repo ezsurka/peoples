@@ -128,7 +128,7 @@ function landShare(id,members){
   // the actual Tiles assignment of each contributing record for land.
   for(const {p,r} of members)for(const k of reportingCells(p,r)){
     if(cells.has(k))continue;
-    const g=areaShape(k,r);
+    const g=surveyShape(k,r);
     if(!g)continue;
     if(g.paths===base.paths)return 1;
     cells.set(k,g)

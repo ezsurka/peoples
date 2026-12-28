@@ -72,6 +72,17 @@ function occupiedLand(tiles){
   }
   return {insert,nearby}
 }
+// Independently rounded intersections can leave a triangle smaller than
+// one square of the frontier coordinate grid. Do not assign a second
+// area and click target to that residue. This applies only to shading.
+function visibleBorderRemainder(f){
+  const ring=f.rings[0];
+  let twice=0;
+  for(let i=2;i<ring.length;i+=2){
+    twice+=(ring[i-2]-ring[0])*(ring[i+1]-ring[1])-(ring[i]-ring[0])*(ring[i-1]-ring[1])
+  }
+  return Math.abs(twice)>=2*(1e4/coordinateScale)**2
+}
 function unoccupiedPaths(g,covered){
   let cache=remainderPaths.get(g.paths);
   if(!cache)remainderPaths.set(g.paths,cache=new Map());
@@ -81,7 +92,8 @@ function unoccupiedPaths(g,covered){
     // touch along a shared edge, and do not belong in the subtraction.
     const masks=covered.filter(f=>landIntersection(g,[{paths:[f]}],y=>y)>1e-12);
     const result=polygonClipping.difference(g.paths.map(clippingPolygon),...masks.map(clippingPolygon));
-    cache.set(signature,mapPolygons(g.fixedID,result))
+    const paths=mapPolygons(g.fixedID,result);
+    cache.set(signature,g.trimmed?paths.filter(visibleBorderRemainder):paths)
   }
   return cache.get(signature)
 }

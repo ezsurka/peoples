@@ -82,8 +82,16 @@ function indexRefinements(g,include){
     g.territory=region;
     // A one-cell union has no duplicated rings. Its local edge repair
     // can vary by year even when the bounding box and ID do not.
+    const fills=parts?db.borderFills?.areas[g.fixedID]:db.borderFills?.local[cells[0]];
+    const repaired=fills&&new Map();
     for(const t of dates){
-      g.editions.set(t,parts?variant:{...variant});
+      const fill=fills?.find(v=>v[0].includes(t));
+      if(fill&&!repaired.has(fill)){
+        const [l,top,r,b]=fill[2];
+        cellsIn({l:l/1e4,t:top/1e4,r:r/1e4,b:b/1e4},include);
+        repaired.set(fill,{...variant,parts:parts?fill[1]:null,cut:true})
+      }
+      g.editions.set(t,fill?repaired.get(fill):parts?variant:{...variant});
       if(cells.length>1)addCandidate(compoundEditions,t,g)
     }
     const [l,t,r,b]=bounds;

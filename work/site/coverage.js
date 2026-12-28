@@ -20,10 +20,12 @@ function indexCoverage(){
     }else add(pointCells,Math.floor(p.x)*1024+Math.floor(p.y),p)
   }
   for(const [id,dates] of outlines)for(const g of dates.values()){
-    const entry={id,g},seen=new Set();
-    for(const f of g.paths)cellsIn({l:f.a,r:f.c,t:f.b,b:f.d},cell=>{
+    const fills=db.borderFills?.local[id],entry={id,g,fills},seen=new Set();
+    const include=cell=>{
       if(!seen.has(cell)){seen.add(cell);add(outlineCells,cell,entry)}
-    })
+    };
+    for(const f of g.paths)cellsIn({l:f.a,r:f.c,t:f.b,b:f.d},include);
+    for(const [,,[l,t,r,b]] of fills||[])cellsIn({l:l/1e4,t:t/1e4,r:r/1e4,b:b/1e4},include)
   }
 }
 function inFrame(x,y,v){return x>=v.l&&x<=v.r&&y>=v.t&&y<=v.b}
@@ -140,7 +142,10 @@ function censusCoverage(v){
     for(const entry of outlineCells.get(cell)||[]){
       if(!officialFirst&&entry.g.unit||visited.has(entry))continue;
       visited.add(entry);
-      if(!touches(entry.g))continue;
+      // A viewport can be entirely inside the restored strip. The
+      // date-specific polygon still has to pass visibleUnit above.
+      if(!touches(entry.g)&&!entry.fills?.some(([,,[l,t,r,b]])=>
+        l<v.r*1e4&&r>v.l*1e4&&t<v.b*1e4&&b>v.t*1e4))continue;
       if(officialFirst){
         const id=historicID(entry.g.shape||entry.id);
         if(visited.has(id))continue;

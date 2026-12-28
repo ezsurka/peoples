@@ -1,0 +1,109 @@
+"""Look up formerly empty land in the 1960s Tiles window and the earlier survey."""
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+target = sys.argv[1] if len(sys.argv) > 1 else '../index.html'
+url = target if target.startswith('http') else Path(target).resolve().as_uri()
+
+# Some strips span the frontier. Test both sides of Battonya, Kiszombor
+# and the tripoint independently, including a cell with historic shading.
+locations = [
+    (21.08792, 46.24969, 'M4406007', 1966, 8289),
+    (21.07100, 46.24692, 'M4406007', 1966, 8289),
+    (21.08396, 46.25716, 'KHU332', 1960, 467861),
+    (21.31524, 46.43942, 'M4404010', 1966, 2612),
+    (21.17737, 46.30160, 'M4406003', 1966, 2274),
+    (20.95287, 46.26381, 'M4406001', 1966, 1491),
+    (20.60515, 46.14434, 'M4808005', 1966, 5614),
+    (20.52886, 46.17113, 'M4808005', 1966, 5614),
+    (20.38461, 46.14589, 'M4813013', 1966, 1607),
+    (20.39281, 46.15392, 'KHU333', 1960, 434046),
+    (20.27655, 46.11495, 'URS21_80276', 1961, 22223),
+    (20.29015, 46.09629, 'URO21_155724', 1966, None),
+]
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    for width, height in [(1900, 967), (390, 844)]:
+        mobile = width < 500
+        p = browser.new_page(viewport={'width': width, 'height': height},
+                             is_mobile=mobile, has_touch=mobile, reduced_motion='reduce')
+        errors = []
+        p.on('pageerror', lambda e: errors.append(str(e)))
+        if url.startswith('file:'):
+            p.context.set_offline(True)
+        p.goto(url+'#turnu-1966-areas', timeout=150000)
+        p.wait_for_selector('#loading', state='hidden', timeout=150000)
+        ev = p.evaluate
+
+        def sync():
+            p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding', timeout=30000)
+            assert not errors, errors
+
+        def click(selector):
+            (p.tap if mobile else p.click)(selector)
+            sync()
+
+        sync()
+        assert ev("mapStyle==='area'&&!historicTiles&&periodTitle()==='1960–1970'&&selectedTile.r[3]===1370")
+        assert ev("""locations=>{
+          for(const [x,lat,id,t,total] of locations){
+            const y=merc(lat),inside=f=>x>=f.a&&x<=f.c&&y>=f.b&&y<=f.d&&
+              queryPath.isPointInPath(f.p,x,y,'evenodd');
+            const hits=areaPaintOrder.filter(a=>a.outline.paths.some(inside));
+            const a=hits[0];
+            if(hits.length!==1||geometryID(a)!==id||a.r[0]!==t)
+              throw Error('Wrong border at '+x+' '+lat+' '+hits.map(geometryID));
+            if(total===null){
+              if(!a.context||mapped.includes(a))throw Error('Counted historic shading');
+            }else if(tileByID.get(id)!==a||a.r[3]!==total||surveyShape(id,a.r).paths.some(inside))
+              throw Error('Changed reporting surface '+id);
+          }
+          return true
+        }""", locations)
+        if not mobile:
+            assert ev("""()=>{
+              const x=21.08792,y=merc(46.24969),v={l:x-.00002,r:x+.00002,t:y-.00002,b:y+.00002};
+              censusCoverage(v);
+              const dates=visibleYears.slice();
+              coverageKey='';refreshCoverage();
+              return dates.includes(1966)&&!dates.includes(1960)
+            }""")
+            # Hit restored land clear of the clickable Turnu label, with borders off.
+            click('#layers')
+            p.select_option('#borders','off')
+            click('#layers')
+            x,y = ev("""()=>{
+              const b=$('symbols').getBoundingClientRect();
+              const [x,y]=screen(21.071,merc(46.24692));
+              return [b.left+x,b.top+y]
+            }""")
+            p.mouse.move(x,y)
+            assert 'Pecica' in p.inner_text('#hint'), p.inner_text('#hint')
+            p.mouse.click(x,y)
+            sync()
+            assert ev("selectedTile===tileByID.get('M4406007')&&selectedTile.r[3]===8289")
+        click('#historic')
+        assert ev("""()=>{
+          const inside=f=>queryPath.isPointInPath(f.p,21.08792,merc(46.24969),'evenodd');
+          return historicTiles&&tileByID.get('URO21_11584').outline.paths.some(inside)
+        }""")
+        click('#areas')
+        click('#pies')
+        assert ev("selectedBoundary()===localTile(selected).outline")
+        click('#areas')
+        p.locator('#year').evaluate("""el=>{
+          const i=steps.findIndex(t=>firstYear(t)===1910);
+          if(i<0)throw Error('No 1910 step');
+          el.value=i;el.dispatchEvent(new Event('input',{bubbles:true}))
+        }""")
+        sync()
+        assert ev("""()=>{
+          const a=tileByID.get('M4501001');
+          return a.r[0]===1910&&a.outline===surveyShape('M4501001',a.r)&&
+            a.outline.paths.some(f=>queryPath.isPointInPath(f.p,21.08792,merc(46.24969),'evenodd'))
+        }""")
+        print(width, 'both sides, tripoint, historic shading, selection and 1910 footprint passed', flush=True)
+        p.close()
+    browser.close()

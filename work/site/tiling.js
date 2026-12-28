@@ -254,6 +254,17 @@ function sourceID(p,r,outline){
 // Local paths and their dissolved historic outlines were built from
 // the same dated edges. Never apply the fixed reference's 2021 trim here.
 function areaShape(id,r){
+  const fill=db.borderFills?.local[id]?.find(v=>v[0].includes(r[0]));
+  if(!fill)return surveyShape(id,r);
+  if(!fill.shape){
+    fill.shape={...surveyShape(id,r),trimmed:true,paths:fill[1].map(rings=>polygon(rings,id))};
+    fill[1]=null
+  }
+  return fill.shape
+}
+// A frontier repair changes the drawing, never the land for which
+// a census actually reported. Keep that footprint for the 20% test.
+function surveyShape(id,r){
   const t=r[0],divided=db.frontiers.divided?.[id];
   const swiss=swissGeometries.get(id);
   const g=divided?comparisonOutline(id):

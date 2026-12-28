@@ -702,6 +702,19 @@ def check_boundaries():
     assert ('RO',1956) not in cells and ('UA',1941) in cells and ('RS',1931) in cells
     salonta={t:(ids,cut) for dates_,_,_,ids,_,_,cut,_ in geo['areas']['URO21_26975'] for t in dates_}
     assert salonta[1880]==(['M3712009'],False) and salonta[1920]==(['M3712009'],True)
+    fills=read('borderFills')
+    for layer,changes in fills.items():
+        assert layer in ('local','areas')
+        for uid,variants in changes.items():
+            used=set()
+            for years,rings,box in variants:
+                assert years and min(years)>1910 and used.isdisjoint(years)
+                assert rings and len(box)==4 and box[0]<box[2] and box[1]<box[3]
+                if layer=='areas':
+                    assert all(any(t in dates and parts and set(ids)&fills['local'].keys()
+                                   for dates,_,_,ids,parts,*_ in geo['areas'][uid]) for t in years)
+                used.update(years)
+    print('Local outlines extended to the border',len(fills['local']))
     names=read('placeNames')
     assert set(names['places'])<=set(p[6] for p in ps)
     assert names['places']['M3700001'][2]['de']=='Großwardein'

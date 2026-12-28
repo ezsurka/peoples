@@ -6,6 +6,12 @@
     "map": "palota-1930-historic"
   },
   {
+    "at": "2026-12-28T16:35:44Z",
+    "title": "Tiles meet at the national border",
+    "note": "On the map around Turnu and Battonya, village and county colors now reach the border from their own side. The same repair follows the adjoining borders with Serbia. Census figures and the land used for the 20% coverage test stay the same.",
+    "map": "turnu-1966-areas"
+  },
+  {
     "at": "2026-12-28T14:07:22Z",
     "title": "Historic Tiles with partial coverage",
     "note": "Arad now has a result in the 1900, 1920, 1930 and 1940 windows. Testing each compatible set of local returns against the 20% land minimum fills 139 more gaps across 46 historic areas. Stripes identify local evidence that adds no second population total.",

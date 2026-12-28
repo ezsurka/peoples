@@ -95,14 +95,15 @@ with sync_playwright() as pw:
         outside=[(21.643,47.0327),(21.7288,47.0999)]
         for x,y in outside:
             assert not contains(x,y)
-        # Test all four children, plus a location previously filled only
-        # by reference land outside this edition's cadastral coverage.
+        # All four children retain their land. The strip at the border
+        # appears in both drawings, but adds no surveyed land.
         for point in [(21.69377,47.027),(21.72579,47.06113),(21.76739,47.03698),(21.79553,47.06018)]:
             assert contains(*point),point
         assert ev('''()=>{const g=selectedTile.outline;
-          return !g.fineTiles.some(id=>areaShape(id,[1977]).paths.some(f=>
-            queryPath.isPointInPath(f.p,21.7159,merc(47.0132),'evenodd')))}''')
-        assert not contains(21.7159,47.0132)
+          const inside=f=>queryPath.isPointInPath(f.p,21.7159,merc(47.0132),'evenodd');
+          return !g.fineTiles.some(id=>surveyShape(id,[1977]).paths.some(inside))&&
+            g.fineTiles.filter(id=>areaShape(id,[1977]).paths.some(inside)).join()==='M3705009'}''')
+        assert contains(21.7159,47.0132)
         if not mobile:
             rows=history()
             assert all(r['border_year']=='1977' and r['fixed_area_id']==giris for r in rows if r['year']=='1977')

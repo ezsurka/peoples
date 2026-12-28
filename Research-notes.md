@@ -222,6 +222,14 @@ At [Girișu de Criș in 1910](https://peoples-of-europe.vercel.app/#giris-1910-a
 
 HistoGIS and CShapes supply dated land frontiers. The atlas substitutes detailed modern borders along shared stretches and after 2019. Where a changed frontier splits a polygon in Tiles, the map retains the piece containing the reporting point or, when that cannot be established, the largest piece. Detached parcels across shared frontiers are clipped too. The series uses year-end boundaries and omits some wartime changes, including the 1941 frontier in Northern Transylvania. The border overlay remains independent of the fixed areas. The history CSV includes `fixed_area_id` and `outline_tiles` for the reference area and its components. `border_year` identifies a border adjustment where applicable.
 
+#### Border gaps
+
+In [Tiles near Turnu and Battonya](https://peoples-of-europe.vercel.app/#turnu-1966-areas), the 1960–1970 window combines Hungary’s 1960 counties, Serbia’s 1961 municipalities and Romania’s 1966 settlements. An earlier village polygon can extend across a later frontier. Trimming it on one side can leave a strip uncovered on the other. The coarser boundaries can also stop short of the national line.
+
+For dates after the 1910 survey, the atlas checks the shared frontiers between Hungary, Romania and Serbia against the dated border layer. On each side it subtracts the local grid from the national polygon, including cells without a return. Where a gap meets the frontier, the reference municipalities divide it into smaller pieces. A neighboring tile in the same municipality has priority. Where several tiles qualify, the one with the longest shared edge inland takes the piece. Where the municipal outline stops short, the same edge rule applies among neighbors on that side. A piece without a local neighbor stays empty.
+
+These edges are estimates for the map. Selecting a filled strip opens its tile. Stripes still identify areas with only a historic mix. The atlas uses the original reporting land for the 20% test and keeps the population, source records and earlier boundaries intact.
+
 #### Borod and Gepiu
 
 The [Borod tile in 1900](https://peoples-of-europe.vercel.app/#borod-1900-areas) records **2,558** residents. [Historic Tiles](https://peoples-of-europe.vercel.app/#borod-1900-historic) adds Borozel (628), Cetea (549), Valea Mare de Criș (446) and Cornițel (534), giving **4,715**. The 2021 GISCO reference outline shows the [1956 total of 5,262](https://peoples-of-europe.vercel.app/#borod-1956-historic). See [Varga’s Bihor tables, p. 27](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=27).

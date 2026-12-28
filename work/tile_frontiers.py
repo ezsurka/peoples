@@ -17,6 +17,7 @@ from modern import gpkg, project, features, clipped, scale
 from spatial import read, polygon
 
 ROOT = Path('built')
+SHARED_DISTANCE = .10  # projected degrees from a shared historical line
 
 
 def polygons(g):
@@ -297,7 +298,7 @@ def compile_borders():
                 if not other:
                     continue
                 line=now.geometries[i].intersection(extent)
-                replacements[other].update(int(j) for j in old.query(line,predicate='dwithin',distance=.10*scale)
+                replacements[other].update(int(j) for j in old.query(line,predicate='dwithin',distance=SHARED_DISTANCE*scale)
                      if periods[j][2])
                 replacements[other].add(-1)
         if not replacements and not dated:
