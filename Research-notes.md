@@ -385,7 +385,7 @@ The census questions changed. The [2011 census](https://www.instat.gov.al/media/
 
 ### Bulgaria in 2011 and 2021
 
-[Explore 2011](https://peoples-of-europe.vercel.app/#bulgaria-2011-pies) · [Compare 2021](https://peoples-of-europe.vercel.app/#bulgaria-2021-historic)
+[Explore 2011](https://peoples-of-europe.vercel.app/#bulgaria-2011) · [Compare 2021](https://peoples-of-europe.vercel.app/#bulgaria-2021-historic)
 
 The [2011 settlement and municipal table](https://pop-stat.mashke.org/bulgaria-ethnic-loc2011.htm) and [2021 municipal table](https://pop-stat.mashke.org/bulgaria-ethnic2021.htm) give 264 and 265 municipalities respectively across 28 provinces. Both population totals agree with Bulgaria’s National Statistical Institute [2011 results](https://www.nsi.bg/census2011/npdocs/census2011final.pdf#page=10) and [2021 results](https://www.nsi.bg/file/24017/Census2021_ethnos-1.pdf#page=1). Suppressed counts stay in an undetailed balance. A missing declaration stays separate from a named group.
 

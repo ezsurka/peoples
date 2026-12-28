@@ -17,7 +17,7 @@ The [European source guide](European-source-guide.md) distinguishes available la
 - [Croatia](https://peoples-of-europe.vercel.app/#croatia-2021-historic) uses 506 common areas in 2001, 2011 and 2021. Compare 546 municipal units in 2001 with 556 at the next two censuses. In 2011 Pie charts retain available settlements and the two area views use complete totals.
 - [Albania, 2011](https://peoples-of-europe.vercel.app/#albania-2011-areas) covers all 373 communes and municipalities. [Historic Tiles](https://peoples-of-europe.vercel.app/#albania-2023-historic) compares the 12 counties in 2011 and 2023. The census language question changed between the two dates.
 - [Osijek in 1900](https://peoples-of-europe.vercel.app/#osijek-1900-historic) includes 24,930 residents in the city and 34,070 across the fixed area. See the [complete Croatia-Slavonia census transcription](work/croatia-1900.csv).
-- [Bulgaria in 2011](https://peoples-of-europe.vercel.app/#bulgaria-2011-pies) has 5,114 located settlements. Compare the municipality totals in [Historic Tiles](https://peoples-of-europe.vercel.app/#bulgaria-2011-historic) with [2021](https://peoples-of-europe.vercel.app/#bulgaria-2021-historic).
+- [Bulgaria in 2011](https://peoples-of-europe.vercel.app/#bulgaria-2011) has 5,114 located settlements. Compare the municipality totals in [Historic Tiles](https://peoples-of-europe.vercel.app/#bulgaria-2011-historic) with [2021](https://peoples-of-europe.vercel.app/#bulgaria-2021-historic).
 - [Hunedoara, 1956](https://peoples-of-europe.vercel.app/#hunedoara-1956-historic) covers 38,330 residents on the municipal map. Switch to mother tongue for the smaller reporting area. [The data checks](Research-notes.md#checks-on-apparent-population-jumps) trace this and other abrupt changes to the underlying records.
 - [Ukraine, 2001](https://peoples-of-europe.vercel.app/#ukraine-2001-areas) has 29,186 Datatowel settlement returns in each view. [Moldova, 2024](https://peoples-of-europe.vercel.app/#moldova-2024-historic) uses whole district and municipal totals in the area views.
 - Compare [Sarajevo](https://peoples-of-europe.vercel.app/#bosnia-2013-historic), [Montenegro](https://peoples-of-europe.vercel.app/#montenegro-2023-historic), [Kosovo](https://peoples-of-europe.vercel.app/#kosovo-2024-areas) and [Belgrade](https://peoples-of-europe.vercel.app/#yugoslavia-1961-historic). Earlier urban returns sometimes span several modern municipalities.
@@ -60,7 +60,7 @@ Use the following fragments with the HTML file. The same addresses work on a sta
 
 - `index.html#albania-2011-areas`
 - `index.html#albania-2023-historic`
-- `index.html#himare-2011-pies`
+- `index.html#himare-2011`
 - `index.html#osijek-1900-historic`
 - `index.html#levice-1900-historic`
 - `index.html#esztergom-1920-historic`
