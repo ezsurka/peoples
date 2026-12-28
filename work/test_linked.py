@@ -77,7 +77,7 @@ with sync_playwright() as pw:
             result=ev("[grouped,windowSize,selectedTile?.r[0],selectedTile?.r[3],comparison?.id,!!selectedTile?.linked,periodTitle()]")
             start=year//20*20
             assert result==[True,20,year,total,'URO21_60026',False,f'{start}–{start+20}'],result
-            if year==1930:assert ev("!tileByID.has('URO21_59238')&&rejectedAreas.get('URO21_59238').share>.47&&rejectedAreas.get('URO21_59238').share<.5")
+            if year==1930:assert ev("!rejectedAreas.has('URO21_59238')&&tileByID.get('URO21_59238').landShare>.47&&tileByID.get('URO21_59238').landShare<.5")
         click('.linkedHistory summary')
         click('.linkedHistory [data-y="1920"]')
         verify()

@@ -32,13 +32,13 @@ with sync_playwright() as pw:
           const shape=(...rings)=>({paths:[polygon(rings,'test')]});
           const ref=shape(rect(0,10));
           const ratio=(...cells)=>landIntersection(ref,cells);
-          const almost=ratio(shape(rect(-10,4.99999)));
-          const half=ratio(shape(rect(-10,3)),shape(rect(2,5)));
-          return !meetsLandMinimum(almost)&&meetsLandMinimum(half)&&
-            Math.abs(half-.5)<1e-10&&
-            !meetsLandMinimum(ratio(shape(rect(0,4)),shape(rect(0,4))))&&
+          const almost=ratio(shape(rect(-10,1.99999)));
+          const fifth=ratio(shape(rect(-10,1.5)),shape(rect(1,2)));
+          return minimumLandShare===.2&&!meetsLandMinimum(almost)&&meetsLandMinimum(fifth)&&
+            Math.abs(fifth-.2)<1e-10&&
+            !meetsLandMinimum(ratio(shape(rect(0,1.5)),shape(rect(0,1.5))))&&
             meetsLandMinimum(ratio(shape(rect(0,2)),shape(rect(7,10))))&&
-            !meetsLandMinimum(ratio(shape(rect(0,10),rect(1,9,1,9))))&&
+            !meetsLandMinimum(ratio(shape(rect(0,10),rect(.4,9.6,.4,9.6))))&&
             Math.abs(ratio(shape([0,0,10,10,0,10,0,0]),shape([10,0,0,10,10,10,10,0]))-.75)<1e-10
         }""")
         assert ev("""()=>{
@@ -46,9 +46,9 @@ with sync_playwright() as pw:
           return year===1880&&historicTiles&&comparison.id===id&&!selectedTile&&
             !tileByID.has(id)&&!linkedTiles.has(id)&&Math.abs(r.share-.052278)<1e-6&&
             comparison.profile[5][0][0]===1921&&comparison.profile[5].every(r=>r[0]>=1921)&&
-            [...comparison.profile.areas.values(),...mapped,...linkedTiles.values()].every(a=>a.landShare>=.5-1e-12)
+            [...comparison.profile.areas.values(),...mapped,...linkedTiles.values()].every(a=>meetsLandMinimum(a.landShare))
         }""")
-        assert '5.2%' in p.inner_text('#detail') and '50%' in p.inner_text('#detail')
+        assert '5.2%' in p.inner_text('#detail') and '20%' in p.inner_text('#detail')
         assert not p.locator('#plot [aria-label^="1880 "]').count()
         local=ev("""()=>{
           const p=byID.get('M4809003');
@@ -65,7 +65,7 @@ with sync_playwright() as pw:
             with open(save.value.path(),encoding='utf-8-sig') as file:
                 rows=list(csv.DictReader(file))
             assert min(int(r['year']) for r in rows)==1921
-            assert all(float(r['historic_coverage_percent'])>=50 for r in rows)
+            assert all(float(r['historic_coverage_percent'])>=20 for r in rows)
             assert {r['fixed_area_id'] for r in rows}=={'URS21_belgrade'}
         click('#layers');click('#finer');click('#layers')
         assert ev("!finerBorders&&!selectedTile&&rejectedAreas.get(comparison.id).share<.053")
@@ -78,7 +78,7 @@ with sync_playwright() as pw:
         assert ev("!selectedTile&&comparison.id==='URS21_belgrade'")
         for year,total in [(1921,183217),(1961,908879)]:
             click(f'#plot [aria-label^="{year} "]')
-            assert ev("[selectedTile.r[0],selectedTile.r[3],selectedTile.landShare>=.5,grouped,windowSize]")==[year,total,True,True,10]
+            assert ev("[selectedTile.r[0],selectedTile.r[3],meetsLandMinimum(selectedTile.landShare),grouped,windowSize]")==[year,total,True,True,10]
         print(w,'Belgrade coverage, original settlements and comparable years verified')
         p.close()
     browser.close()

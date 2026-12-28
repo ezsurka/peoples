@@ -38,47 +38,62 @@ def record(year,measure,src,totals,line,note):
     return [year,measure,src,sum(totals.values()),pairs,line,note]
 
 
-def vulcan(add,place):
-    # The town table uses unnumbered subheadings, missed by the numbered
-    # village extractor. Do not copy the parent subtotal or infer a 1956 split.
-    content=Path('pdf/hd.txt').read_text()
-    page=content.split('\f')[33]
-    section=page.split('Jiu-Coroieşti - Zsilykorojesd(a)')[1].split('(a) 1956-ban')[0]
-    expected={'1850n':323,'1900a':513,'1920n':657,'1930a':1238,'1930n':1238,
-              '1941n':921,'1966a':564,'1966n':564}
-    for line in section.splitlines():
-        fields=re.sub(r'\([a-z]\)','',line).split()
-        if not fields or fields[0]not in expected:continue
-        date,size,*values=fields
-        assert int(size)==expected.pop(date)
-        m='N'if date[-1]=='n'else'L'
-        numbers=[0 if x in ('.','-') else int(x)for x in values]
-        groups=['ro','hu','de','ot','jw'if m=='N'else'yi','rm','ua','sr','sk']
-        totals=Counter(dict(zip(groups,numbers,strict=True)))
-        totals['ot']-=sum(numbers[4:])
-        assert min(totals.values())>=0 and sum(totals.values())==int(size)
-        add('M5507012','URO21_87175',record(int(date[:4]),m,'vhd',+totals,34,'Jiu-Coroiești'))
-    assert not expected
+def former_settlements(add,census,folder=Path('pdf')):
+    """Recover unnumbered sections of Varga's tables before incorporation.
 
-    # Extend the published crosswalk too. Check the original four columns
-    # rather than accepting a new link based on spelling or coordinates.
-    earlier=next(line.split() for line in section.splitlines() if line.startswith('1910a'))
-    orig=next(r for r in place[5] if r[2]=='h10')
-    values=dict(zip(orig[4][::2],orig[4][1::2]))
-    assert [orig[3],values['ro'],values['hu'],values['de']]==list(map(int,earlier[1:5]))
-    newer=next(line.split() for line in section.splitlines() if line.startswith('1920n'))
+    Check each 1910 fingerprint against GISta. Never copy a municipal
+    subtotal or infer a split from the 1956 population-only rows.
+    """
+    arad=(folder/'ar.txt').read_text().split('\f')
+    hunedoara=(folder/'hd.txt').read_text().split('\f')
+    entries=[]
+    dates=['1900a','1920n','1930a','1930n','1941n','1966a','1966n']
+    for pid,unit,county,page,title,expected in [
+        ('M5507012','87175','hd',34,'Jiu-Coroieşti - Zsilykorojesd(a)',['1850n',*dates]),
+        ('M4709015','9262','ar',2,'Aradu Nou - Újarad',dates[:5]),
+        ('M4401007','9262','ar',2,'Micălaca - Mikelaka',dates[:2]),
+        ('M4401015','9262','ar',3,'Mureşel - Zsigmondháza',dates[:5]),
+        ('M4709004','9262','ar',3,'Sânnicolaul Mic - Kisszentmiklós',dates[:5]),
+        ('M4406002','11584','ar',68,'Rovine - Magyarpécska',dates)
+    ]:
+        place=census[pid]
+        block=(arad if county=='ar' else hunedoara)[page-1]
+        section=block.split(title+'\n')[1].split('\n\n')[0]
+        rows={}
+        for line in section.splitlines():
+            date,*fields=re.sub(r'\([a-z]\)','',line).split()
+            if date in (*dates,'1850n','1910a'):
+                assert date not in rows
+                rows[date]=[0 if x in ('.','-') else int(x) for x in fields]
+        orig=next(r for r in place[5] if r[2]=='h10')
+        values=dict(zip(orig[4][::2],orig[4][1::2]))
+        assert [orig[3],values['ro'],values['hu'],values['de']]==rows.pop('1910a')[:4],pid
+        assert list(rows)==expected,(pid,rows)
+        if county=='hd':
+            assert [v[0] for v in rows.values()]==[323,513,657,1238,1238,921,564,564]
+        for date,(population,*values) in rows.items():
+            measure='L' if date[-1]=='a' else 'N'
+            groups=['ro','hu','de','ot','yi' if measure=='L' else 'jw','rm','ua','sr','sk']
+            if county=='ar':groups.append('bg')
+            counts=Counter(dict(zip(groups,values,strict=True)))
+            counts['ot']-=sum(values[4:])
+            assert min(counts.values())>=0 and sum(counts.values())==population
+            name='Jiu-Coroiești' if county=='hd' else place[0]
+            add(pid,'URO21_'+unit,record(int(date[:4]),measure,'v'+county,+counts,page,name))
+        entries.append([place[0],place[1],pid,*place[3:5],orig[3],orig[3],rows['1920n'][0],'',
+                        '1910 total and Romanian, Hungarian, German columns agree',
+                        f'https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/{county}etn02.pdf#page={page}'])
+
     comparison=Path('Transylvania-1910-1920.csv')
     with comparison.open(encoding='utf-8-sig',newline='') as stream:
         header,*report=csv.reader(stream)
-    report=[r for r in report if r[2]!=place[6]]
-    assert len(report)==3942
-    report.append([place[0],place[1],place[6],*place[3:5],orig[3],earlier[1],newer[1],'',
-                   '1910 total and Romanian, Hungarian, German columns agree',
-                   'https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/hdetn02.pdf#page=34'])
+    keys={row[2] for row in entries}
+    report=[r for r in report if r[2] not in keys]
+    assert len(report)==3942 and len(keys)==len(entries)
     with comparison.open('w',encoding='utf-8-sig',newline='') as stream:
         writer=csv.writer(stream)
         writer.writerow(header)
-        writer.writerows(sorted(report))
+        writer.writerows(sorted(report+entries))
 
 
 def rediu(add):
@@ -196,7 +211,7 @@ def generate(data):
         if src not in links.get(pid,{}):
             data['links'].setdefault(pid,{})[src]=[unit,'parent']
         else:assert links[pid][src][0]==unit
-    vulcan(add,census['M5507012'])
+    former_settlements(add,census)
     rediu(add)
     refs=read('ext')
     cache={}

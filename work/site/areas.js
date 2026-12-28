@@ -67,6 +67,7 @@ function areaPlan(rows,historic=historicTiles){
   planTiling();
   const counts=new Map(),pending=[],units=new Map();
   for(const a of rows){
+    if(officialFirst&&parallelReturns.has(a.r))continue;
     const place=placement(a.p,a.r,a.outline,historic);
     if(!place)continue;
     const {fine,parent,visit,native}=place;
@@ -103,7 +104,8 @@ function areaPlan(rows,historic=historicTiles){
   }
   const output=[];
   for(const [id,g] of units){
-    const parts=g.parts,outline=areaShape(id,g.first),p=localSeat(id,outline,parts);
+    const parts=g.parts,base=areaShape(id,g.first),p=localSeat(id,base,parts);
+    const outline=!historic&&parts.some(a=>a.p[6]===id)?reportingOutline(id,g.first,base,units):base;
     if(parts.length===1&&p===parts[0].p&&!g.large){
       const a=parts[0];
       output.push({...a,outline,lead:a.r[4][0],value:selectedValue(a.r)});continue
@@ -116,7 +118,7 @@ function areaPlan(rows,historic=historicTiles){
 const areaCount=a=>a.parts?.length||1;
 const areaSubtitle=a=>a.linked?'Linked local returns':a.parts?fmt(areaCount(a))+' mapped '+(a.parts.length===1?'entry':'entries'):noteBySrc(a.r[2]);
 const historicName=formatPlace;
-const areaName=a=>historicTiles&&a.outline?.fixedID?
+const areaName=a=>(historicTiles||a.context)&&a.outline?.fixedID?
   historicName(historicSeat(a.outline.fixedID,a.outline)):formatPlace(a.p);
 function censusPool(dates){
   return dates.length===1?byYear[dates[0]]:new Set(dates.flatMap(t=>byYear[t]))
@@ -171,7 +173,7 @@ function displayBoundary(p,r){
   if(choose(point,year)===r)return localTile(point,r)?.outline;
   // Other dates in a download use the same precomputed regional rule.
   const key=resolvedID(point,r,undefined,false);
-  return key?areaShape(key,r):null
+  return key?reportingOutline(key,r,areaShape(key,r)):null
 }
 function planDisplay(){
   if(historicTiles)initFixed();
@@ -185,9 +187,11 @@ function planDisplay(){
     tileByID.set(geometryID(a),a);
     if(historicTiles||!a.parts)tileByPlace.set(a.p,a);
     if(a.parts)for(const part of a.parts)tileByPlace.set(part.p,a)
+    if(a.outline.joined)for(const k of a.outline.joined)tileByPlace.set(anchorFor(k),a)
   }
   planLinkedTiles();
-  areaPaintOrder=[...tiles,...linkedTiles.values()].sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6]));
+  gapTiles=planGaps();
+  areaPaintOrder=[...tiles,...linkedTiles.values(),...gapTiles].sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6]));
   syncTile()
 }
 const mapSelection=()=>mapStyle==='area'?visibleTile?.p:selected;
@@ -224,9 +228,8 @@ function entryName(p,r,tile){
 function areaNotes(tile){
   const {r,parts,large}=tile;
   const text=tile.linked?'The shading combines these local records. The population chart uses only the historic area’s own figures.':db.chapter||nativeCensus(tile.outline)?comparisonMethod(tile):tile.wider?'These entries belong to the larger commune in the 1956 table.':tile.origins?comparisonMethod(tile)+' Percentages measure overlap with the reference boundary.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
-  const coverage=tile.landShare==null?'':' Reporting tiles cover '+(100*tile.landShare).toFixed(1)+'% of the full historic area. The minimum is '+minimumLandShare*100+'%.';
   const weighting=sharesOnly(r[2])&&parts.length>1?' Published shares are weighted by population.':'';
   return `<details id="members"><summary>`+esc(areaSubtitle(tile))+` · View sources</summary>
-    <p class="small">`+text+weighting+coverage+` The reporting area can differ from the displayed outline.</p>
+    <p class="small">`+text+weighting+` The reporting area can differ from the displayed outline.</p>
     <div class="componentList">`+parts.map(({p:q,r:v})=>`<div><button class="link" data-village="${esc(q[6])}" title="See this entry in Pie charts">${esc(entryName(q,v,tile))}<small>${esc(assignmentNote(q,tile))}</small></button><span>${fmt(v[3])}</span><button class="componentSource" data-notes="${esc(q[6])}" title="View census source" aria-label="Source for ${esc(q[0])}">${icon('book')}</button></div>`).join('')+`</div></details>`
 }

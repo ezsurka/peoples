@@ -186,6 +186,8 @@ const featured={
  'sinteu-1977':['Șinteu · 1977','sinteu',1977,'c','RO666909'],
  'sinteu-1910':['Șinteu · 1910','sinteu',1910,'c','M3711003'],
  'hunedoara-1956':['Hunedoara · 1956','hunedoara',1956,'c','M5514000'],
+ 'arad-1900':['Arad · 1900','arad',1900,'c','M4400001'],
+ 'arad-1977':['Arad · 1977','arad',1977,'c','M4400001'],
  'oradea-1977':['Oradea · 1977','oradea',1977,'c','M3700001'],
  'giris-1977':['Girișu de Criș · 1977','oradea',1977,'c','M3709021'],
  'giris-1910':['Girișu de Criș · 1910','oradea',1910,'c','M3709021'],
@@ -291,6 +293,7 @@ const regions={
  frauenkirchen:['Frauenkirchen & Lake Neusiedl',16.65,47.68,17.19,48.00],
  carasova:['Carașova & Reșița',21.60,45.07,22.07,45.38],
  sinteu:['Șinteu & Aleșd',22.2,46.998,22.72,47.293],
+ arad:['Arad & Pecica',20.95,46.039,21.50,46.32],
  oradea:['Oradea & Girișu de Criș',21.55,46.866,22.17,47.26],
  gepiu:['Gepiu & Cefa',21.54,46.79,22.03,47.025],
  dobresti:['Dobrești',22.08,46.737,22.53,46.974],
@@ -561,7 +564,7 @@ function updateStyle(){
     (finerBorders&&db.refinements?`Historic Tiles join local boundaries. Reporting tiles must cover at least ${minimumLandShare*100}% of the full reference area.`:`Historic Tiles keep one reference outline. Reporting tiles must cover at least ${minimumLandShare*100}% of it.`):
     !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':
     mapStyle==='pie'?'Pie charts show individual returns with the same outlines as Tiles.':
-    'Tiles keep published boundaries. For settlement records, the atlas uses the finest regional grid that matches at least 75% of the places.';
+    'Tiles keep published boundaries. Settlement grids aim to match at least 75% of places. Stripes show the historic area mix where a local return is missing.';
   $('sizeRow').hidden=mode!=='c'||mapStyle==='area';
   $('noData').querySelector('span').textContent=historicTiles?'No comparable returns here. Try Tiles for larger reporting units.':mapStyle==='area'?'No mapped areas in this view.':'No census records in this view.';
   $('showArea').hidden=mapped.length===0

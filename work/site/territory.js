@@ -1,9 +1,13 @@
 // The comparison denominator is the complete, stable reference. The
 // dated outline can itself cover only the surveyed side of a frontier.
-const minimumLandShare=.5;
+const minimumLandShare=.2;
 const rejectedAreas=new Map(),rejectedSeats=new Map();
 const landCache=new WeakMap(),surfaceKeys=new WeakMap();
 let nextSurface=0;
+function surfaceKey(paths){
+  if(!surfaceKeys.has(paths))surfaceKeys.set(paths,++nextSurface);
+  return surfaceKeys.get(paths)
+}
 
 // Cylindrical equal-area ordinate on the WGS84 ellipsoid. Atlas rings
 // store Web Mercator in 1/10000 degree units. Scale factors cancel in
@@ -12,16 +16,16 @@ function equalAreaY(y){
   const e=.08181919084262149,s=Math.tanh(y*Math.PI/1800000);
   return s/(1-e*e*s*s)+Math.atanh(e*s)/e
 }
-function landIntersection(reference,surfaces){
+function landIntersection(reference,surfaces,ordinate=equalAreaY){
   const edges=[];
   let paths=0;
   function add(shape){
     for(const f of shape.paths){
       const path=paths++;
       for(const ring of f.rings){
-        let x=ring.at(-2),y=equalAreaY(ring.at(-1));
+        let x=ring.at(-2),y=ordinate(ring.at(-1));
         for(let i=0;i<ring.length;i+=2){
-          const u=ring[i],v=equalAreaY(ring[i+1]);
+          const u=ring[i],v=ordinate(ring[i+1]);
           if(y!==v){
             const low=y<v;
             edges.push({path,lo:low?y:v,hi:low?v:y,x:low?x:u,end:low?u:x,
@@ -94,13 +98,21 @@ function landIntersection(reference,surfaces){
   }
   return total?Math.min(1,covered/total):0
 }
-// Source-defined reporting areas take precedence over a borrowed seat
-// polygon. Varga, Bihor pp. 1–3 (oradea.py) records both incorporations
-// by 1956. The city row is one observation covering all three old cells.
+// First census including a former settlement in the seat's own return.
+// Varga, Arad pp. 2–3 and 68, Bihor pp. 1–3. These are reporting facts,
+// independent of whether historic context is drawn in the remaining gaps.
+const incorporations=new Map([
+  ['M4400001',[[1930,'M4401007'],[1948,'M4401015'],[1956,'M4709004'],[1956,'M4709015']]],
+  ['M4406007',[[1977,'M4406002']]],
+  ['M3700001',[[1956,'M3709005'],[1956,'M3709043']]]
+]);
+function incorporatedCells(k,t){
+  return incorporations.get(k)?.filter(([since])=>t>=since).map(([,id])=>id)||[]
+}
 function reportingCells(p,r){
   const k=resolvedID(p,r,undefined,false);
   if(!k)return [];
-  if(k==='M3700001'&&r[0]>=1956&&p[6]===k)return [k,'M3709005','M3709043'];
+  if(k===p[6]&&incorporations.has(k))return [k,...incorporatedCells(k,r[0])];
   // officialFor distinguishes the earlier settlement series from the
   // published borough unions in the Slovak city tables.
   if(r[2].startsWith('tksk')){
@@ -123,10 +135,7 @@ function landShare(id,members){
   }
   if(!cells.size)return 0;
   const keys=[];
-  for(const {paths} of cells.values()){
-    if(!surfaceKeys.has(paths))surfaceKeys.set(paths,++nextSurface);
-    keys.push(surfaceKeys.get(paths))
-  }
+  for(const {paths} of cells.values())keys.push(surfaceKey(paths));
   const key=keys.length===1?keys[0]:keys.sort((a,b)=>a-b).join('/');
   let seen=landCache.get(base);
   if(!seen)landCache.set(base,seen=new Map());

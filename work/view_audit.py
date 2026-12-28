@@ -16,6 +16,7 @@ with sync_playwright() as pw:
       const list=[],bySource={},windows=[],seen=new Map(),sw=Array.from(swissYears);
       let baseDates=0,groups=new Set(),territories=new Set();
       const gaps=[],jumps=[],labels=new Map(),unstable=[];
+      const below='below '+minimumLandShare*100+'%';
       for(const t of years){
         year=t;
         const locals=new Map();
@@ -83,7 +84,7 @@ with sync_playwright() as pw:
                 const {share,parts}=excluded;
                 if(meetsLandMinimum(share)||linkedTiles.has(id)||tileByID.has(id))throw Error('Invalid exclusion '+id);
                 const cells=[...new Set(parts.flatMap(({p,r})=>reportingCells(p,r)))];
-                gaps.push([t,id,historicSeat(id,g)[0],'below 50%',ids?.length??'',cells.length,
+                gaps.push([t,id,historicSeat(id,g)[0],below,ids?.length??'',cells.length,
                   cells.map(k=>anchorFor(k)?.[0]||locals.get(k)?.p[0]||k).join(' / '),
                   cells.join(' '),'','','',[...new Set(parts.map(a=>source(a.r)[1]))].join(' '),
                   (100*share).toFixed(6)]);
@@ -98,7 +99,7 @@ with sync_playwright() as pw:
               const share=landShare(id,parts);
               const state=owners.some(k=>!k)?'unassigned':owners.some(k=>fixedOutlines.get(k).co!==g.co)?
                 'across border':found.length<ids.length?'partial inventory':!meetsLandMinimum(share)?
-                'linked below 50%':shared?'linked returns':'review';
+                'linked '+below:shared?'linked returns':'review';
               if(shared){
                 if(!meetsLandMinimum(shared.landShare)||state!=='linked returns'||shared.outline!==historicOutline(id,t)||
                    shared.r[3]!==parts.reduce((n,q)=>n+q.r[3],0)||

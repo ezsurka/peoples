@@ -131,9 +131,10 @@ with sync_playwright() as pw:
         # Bihor has only seven recorded places in 1850. All seven match,
         # regardless of how many other polygons exist in the inventory.
         feature('sinteu-1850')
-        assert ev("""historicTiles&&comparison.id==='URO21_31379'&&!selectedTile&&
-          rejectedAreas.get(comparison.id).share<.5&&
-          !fullHistory(comparison.profile).some(r=>r[0]===1850)""")
+        assert ev("""historicTiles&&comparison.id==='URO21_31379'&&selectedTile.fragment&&
+          Math.abs(selectedTile.landShare-.2387537)<1e-6&&
+          fullHistory(comparison.profile).some(r=>r[0]===1850)""")
+        assert p.locator('#plot [aria-label^="1850 "][data-partial]').count()==1
         click('#areas')
         check('M4203008',1850,240,1)
         assert ev("""()=>{
@@ -159,7 +160,7 @@ with sync_playwright() as pw:
         check('M3711003',1900,579,1)
         compare_pies()
         click('#historic')
-        assert ev("comparison.id==='URO21_31379'&&!selectedTile&&rejectedAreas.get(comparison.id).share<.5")
+        assert ev("comparison.id==='URO21_31379'&&selectedTile.r[3]===1822&&selectedTile.partial===4&&Math.abs(selectedTile.landShare-.3897149)<1e-6")
         assert ev("""()=>{
           const {paths,fineTiles}=historicOutline(comparison.id,1900);
           return fineTiles.length===3&&paths.length===1&&paths[0].rings.length===1&&

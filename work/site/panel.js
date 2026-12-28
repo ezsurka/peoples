@@ -98,7 +98,7 @@ function historyStacks(order,series){
     return parts
   })
 }
-function allHistory(p){
+function fullHistory(p){
   let out=[],used=new Set();
   for(let r of p[5]){
     if(used.has(r[0]))continue;
@@ -107,19 +107,13 @@ function allHistory(p){
   }
   return out
 }
-function fullHistory(p){
-  return allHistory(p).filter(r=>!p.areas?.get(r)?.fragment)
-}
-function incompleteHistory(p){
-  if(!p.areas)return '';
-  const limited=allHistory(p).filter(r=>p.areas.get(r)?.fragment);
-  if(!limited.length)return '';
-  const links=limited.map(r=>`<button class="link" data-y="${r[0]}">${r[0]} · ${fmt(r[3])}</button>`).join(' · ');
-  return `<details class="incomplete"><summary>Partial coverage (${limited.length})</summary><p class="small">These returns cover only part of the area and are listed separately from the chart.</p>${links}</details>`
+function chartCoverage(area){
+  return area?.scopeNote||(area?.fragment||area?.partial?'Partial coverage':'')
 }
 function histChart(p){
   let arr=fullHistory(p),order=placeOrder(p);
-  if(arr.length<2)return '';
+  const coverage=arr.map(r=>chartCoverage(p.areas?.get(r)));
+  if(arr.length<2&&!coverage.some(Boolean))return '';
   const stacks=historyStacks(order,arr.map(r=>pairs(r[4])));
   let max=Math.max(...arr.map(x=>x[3])),prefer=chartType==='people',axis=[...new Set([0,Math.floor((arr.length-1)/2),arr.length-1])];
   let btn=`<div class="tabs">${arr.length>1?`<button id="playPlace" title="${playTimer?'Pause':'Play place history'}" aria-label="${playTimer?'Pause':'Play place history'}">${icon(playTimer?'pause':'play')}</button>`:''}<button id="number" aria-pressed="${prefer}" title="Population counts">Count</button><button id="percent" aria-pressed="${!prefer}" title="Population shares">%</button></div>`;
@@ -128,17 +122,14 @@ function histChart(p){
   if(prefer&&(multi||shares))msg+='Bar height shows population. ';
   if(multi)msg+='For multiple answers, colors show each group’s share of responses.';
   if(shares)msg+=arr.some(r=>declaration(r[2]))?'Colors show shares of valid declarations.':'The 1989 shares are rounded.';
-  if(arr.some(r=>p.areas?.get(r)?.scopeNote))msg+="Striped bars mark incomplete coverage or different census boundaries. ";
-  else if(arr.some(r=>p.areas?.get(r)?.partial))msg+="Striped bars have partial tile coverage. ";
   if(!multi&&!shares)msg+='Select a bar to change the census.';
+  if(coverage.some(Boolean))msg=msg.trim()+' Striped bars mark incomplete coverage or different census boundaries.';
   return `<div class="rule"></div><div class="row"><h3>Through time</h3>${btn}</div>${arr.length?`<div id="plot" role="group" aria-label="Population at available censuses">${arr.map((r,j)=>{
     let [t,m,s,n,v]=r;
     const total=responseTotal(v),height=prefer?100*n/max:100;
     let text=t+' · '+question(r)+' · '+fmt(n)+(multiple(m,s)?' people · '+fmt(total)+' responses':'');
-    const area=p.areas?.get(r),partial=area?.partial||area?.scopeNote;
-    if(area?.scopeNote)text+=' · '+area.scopeNote;
-    else if(partial)text+=' · Partial tile coverage';
-    return `<button data-index="${j}" ${partial?'data-partial':''} class="${!selectedTile?.linked&&choose(p,year)===r?'this':''} ${m==='L'||m==='U'?'language':''}" aria-label="${text}" title="${text}">${stacks[j].reverse().map(([k,v])=>`<b data-group="${k}" style="height:${height*v/total}%;background:${color(k)}"></b>`).join('')}</button>`
+    if(coverage[j])text+=' · '+coverage[j];
+    return `<button data-index="${j}" ${coverage[j]?'data-partial':''} class="${!selectedTile?.linked&&choose(p,year)===r?'this':''} ${m==='L'||m==='U'?'language':''}" aria-label="${esc(text)}" title="${esc(text)}">${stacks[j].reverse().map(([k,v])=>`<b data-group="${k}" style="height:${height*v/total}%;background:${color(k)}"></b>`).join('')}</button>`
   }).join('')}</div><div id="axis">${axis.map(j=>`<span>${arr[j][0]}</span>`).join('')}</div>`:''}
   <div id="chartNote">${msg}</div>`
 }
@@ -199,6 +190,11 @@ function detail(){
       else if(label)out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}"><span class="outlineCue">${esc(label)}</span></p>`;
       else out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}">${t} outline · ${esc(outline.source)}</p>`
     }
+    if(outline?.joined)out+='<p class="small">'+esc(geometryDetails(outline,r))+'</p>';
+    if(historicTiles&&selectedTile?.landShare!=null){
+      const share=selectedTile.landShare;
+      out+=`<p class="small">Reporting tiles cover ${(100*share).toFixed(1)}% of the reference area. The minimum is ${minimumLandShare*100}%.${share<.9995?' Figures cover the reported population only.':''}</p>`
+    }
     if(historicTiles&&outline?.fineTiles){
       const ids=outline.fineTiles;
       const names=ids.map(k=>anchorFor(k)?.[0]||swissGeometries.get(k)?.seat?.[0]||(k.startsWith('X')?'Unnamed tile '+k:k));
@@ -206,7 +202,7 @@ function detail(){
     }
     if(mapStyle==='area'&&!historicTiles&&outline?.trimmed)out+=`<p class="small">Follows the ${t} national border.</p>`;
     if(historicTiles&&selectedTile?.comparisonID==='URO21_31379'){
-      out+=`<p class="small">Before 1930, Peștiș included Șinteu. The earlier village returns cover less than half this area. See Tiles for those figures. ${anchor(kia+'erd2002/bhetn02.pdf#page=143','Bihor, pp. 143–144')}</p>`
+      out+=`<p class="small">Before 1930, Peștiș included Șinteu. The earlier figures cover only the reporting villages. ${anchor(kia+'erd2002/bhetn02.pdf#page=143','Bihor, pp. 143–144')}</p>`
     }
     if(historicTiles&&selectedTile?.comparisonID==='URO21_26564'&&t>=1956){
       const note=t===1956?' The separate Podgoria return is excluded.':'';
@@ -229,7 +225,7 @@ function detail(){
    }
    const same=mapStyle==='area'?[]:p.nearby.filter(a=>a!==p&&a.x===p.x&&a.y===p.y&&choose(a,year));
    if(same.length)out+=`<p class="small">Same mapped coordinates · ${same.map(a=>`<button class="link" data-place="${esc(a[6])}">${esc(a[0])} (${fmt(choose(a,year)[3])})</button>`).join(' · ')}</p>`;
-   out+=histChart(p)+incompleteHistory(p)+linkedHistory(comparison?.id)+communeDetails(p,r);
+   out+=histChart(p)+linkedHistory(comparison?.id)+communeDetails(p,r);
    if(r)out+=regionalView()?regionalNotes(p,r):selectedTile?.parts?areaNotes(selectedTile):sourceLine(selectedTile?.p||p,r);
    out+=nameIndex(names)
  }
@@ -263,10 +259,11 @@ function detail(){
    let arr=fullHistory(p),msg=$('chartNote').innerHTML;
    for(let b of $('plot').children){
      let r=arr[+b.dataset.index];
+     const coverage=chartCoverage(p.areas?.get(r));
      const describe=(k,v)=>{
        const number=sharesOnly(r[2])?'':fmt(v)+' · ';
        const multipleNote=multiple(r[1],r[2])?' of residents · '+pct(v,responseTotal(r[4]))+' of responses':'';
-       $('chartNote').innerHTML=`<strong>${r[0]} · ${fmt(r[3])}</strong> · ${question(r)}<br>${dot(k)} ${esc(label(k,r[1]))} · ${number}${groupPct(v,groupTotal(r),r[2])}${multipleNote}`
+       $('chartNote').innerHTML=`<strong>${r[0]} · ${fmt(r[3])}</strong> · ${question(r)}<br>${dot(k)} ${esc(label(k,r[1]))} · ${number}${groupPct(v,groupTotal(r),r[2])}${multipleNote}${coverage?'<br>'+esc(coverage):''}`
      };
      b.onmouseenter=b.onfocus=()=>describe(r[4][0],r[4][1]);
      const values=new Map(pairs(r[4]));
@@ -287,6 +284,12 @@ function reveal(){
 }
 function select(p,pan,tile=null){
  stop();showMore=false;hideSearch();closePops();
+ if(tile?.context){
+   requestedStyle='historic';selected=p;
+   comparison=tileHistory(tile.comparisonID,null,true);
+   changeYear(tile.r[0],false,true);
+   reveal();return
+ }
  if(regionalView()){
    if(pan){openRegions(p.layout,p.region,year);fitRegions([p])}
    else selected=p;

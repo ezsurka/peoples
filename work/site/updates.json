@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-28T12:57:18Z",
+    "title": "Arad’s census boundaries and wider historic coverage",
+    "note": "Arad has five separate local returns in 1900 and one combined return in 1977. In Tiles, stripes show the historic mix where a local return is missing. In Historic Tiles, the new 20% land minimum adds 2,703 results across 1,026 areas. Select a result to see its coverage.",
+    "map": "arad-1977-areas"
+  },
+  {
     "at": "2026-12-28T11:55:25Z",
     "title": "Regional history on the map",
     "note": "Select one of 13 regions to explore its census history from 1880 onward. Switch between present and historical territories to compare different boundaries. Each layout keeps its regions separate. Earlier estimates and enumerations remain in Regional tables.",

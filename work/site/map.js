@@ -68,12 +68,14 @@ function referenceFor(p,r){
 const hasArea=a=>!!a.outline;
 const borrowed=a=>hasArea(a)&&a.outline.year!==a.r[0];
 function geometryNote(g,r){
+  if(g?.joined)return g.joined.length+' local cells · '+g.year+' '+g.source+' outline for '+r[0]+' data';
   if(!g||g.year===r[0])return '';
   if(g.year===null)return 'Modern cadastre · 1910 units';
   return g.year+' '+g.source+' outline for '+r[0]+' data'
 }
 function geometryDetails(g,r){
   if(!g)return '';
+  if(g.joined)return 'The '+r[0]+' return for '+anchorFor(g.joined[0])[0]+' includes '+g.joined.slice(1).map(k=>anchorFor(k)[0]).join(', ')+'. These places share one total.';
   if(g.divided)return 'This part of the 1910 settlement lies across the dated border from its former seat. Each side has its own returns.';
   if(g.fineTiles)return refinedDescription(g);
   if(nativeCensus(g))return g.year+' '+g.source+' · '+(g.co==='GB'?'Middle layer Super Output Area':'electoral division')+' '+g.code+'. Each symbol represents the whole statistical unit.';
@@ -365,7 +367,7 @@ function fillAreas(c){
         c.fillStyle=key?color(key):mixColor(a.r);
         if(key)c.globalAlpha=groupOpacity(a);
         c.fill(f.p,'evenodd');
-        if(a.linked)hatchLinked(c,f);
+        if(a.linked||a.context)hatchLinked(c,f);
         if(!key){c.strokeStyle=c.fillStyle;c.lineWidth=.56/z;c.stroke(f.p)}
       }
     }
@@ -391,7 +393,8 @@ function areaKey(){
   const current=refs.delete(null);
   const years=Array.from(refs).sort().join(', ');
   const shared=areaHits.some(({a})=>a.linked);
-  const next=[years?years+' outlines':'',current?'Modern cadastre':'',shared?'Stripes · local returns':''].filter(Boolean).join(' · ');
+  const gaps=mapStyle==='area'&&areaHits.some(({a})=>a.context);
+  const next=[years?years+' outlines':'',current?'Modern cadastre':'',shared?'Stripes · local returns':'',gaps?'Stripes · historic area mix':''].filter(Boolean).join(' · ');
   if(reusedKey!==next){reusedKey=next;borderKey()}
 }
 function selectedBoundary(){
@@ -580,7 +583,7 @@ function drawNames(){
   // At village scale names still identify contributors. Their entire polygon
   // has one hit target. No circle or label changes its underlying tally.
   if(mode==='c'&&mapStyle==='area'&&z>=1800){
-    const visible=new Set(areaHits.map(h=>h.a));
+    const visible=new Set(areaHits.filter(h=>!h.a.context).map(h=>h.a));
     for(const a of visible)for(const {p} of a.parts||[]){
       if(p===a.p)continue;
       const [x,y]=screen(p.x,p.y);
@@ -779,9 +782,10 @@ function tooltip(x,y){
   if(item?.empty&&regionalView())h.innerHTML=`<strong>${esc(item.p[0])}</strong><small>No return · ${periodTitle()}</small><small>Select to see available years</small>`;
   else if(item?.empty)h.innerHTML=`<strong>${esc(areaName(item))}</strong><small>${coverageExplanation(item.outline.fixedID)||`No comparable return · ${periodTitle()}`}</small><small>Select to see available years</small>`;
   else{
-  const [title,subtitle,data,total,kind]=item?[areaName(item),areaSubtitle(item)+' · '+fmt(item.r[3])+' people',pairs(item.r[4]),item.r[3],item.r[1]]:[coords(lon,lat),'HEG · Regional estimate',lst,1000,'E'];
+  const subtitleFor=a=>a.context?'Historic area mix · '+(100*a.landShare).toFixed(1)+'% land coverage':areaSubtitle(a)+' · '+fmt(a.r[3])+' people';
+  const [title,subtitle,data,total,kind]=item?[areaName(item),subtitleFor(item),pairs(item.r[4]),item.r[3],item.r[1]]:[coords(lon,lat),'HEG · Regional estimate',lst,1000,'E'];
   let arr=key&&data.some(([k])=>k===key)?[data.find(([k])=>k===key),...data.filter(([k])=>k!==key)]:data;
-  h.innerHTML=`<strong>${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item?.linked?'<small class="caution">Already counted in '+[...item.linked].map(k=>esc(areaName(tileByID.get(k)))).join(' · ')+'</small>':''}${item&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!multiple(kind,item.r[2])?bar(data,item?.r[2]):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k)}${esc(label(k,kind))} <b style="padding-left:12px">${groupPct(v,item?groupTotal(item.r):total,item?.r[2])}</b></div>`).join('')}`;
+  h.innerHTML=`<strong>${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item?.context?'<small class="caution">No separate local return. Select to open Historic Tiles.</small>':''}${item?.linked?'<small class="caution">Already counted in '+[...item.linked].map(k=>esc(areaName(tileByID.get(k)))).join(' · ')+'</small>':''}${item&&!item.context&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&!item.context&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!multiple(kind,item.r[2])?bar(data,item?.r[2]):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k)}${esc(label(k,kind))} <b style="padding-left:12px">${groupPct(v,item?groupTotal(item.r):total,item?.r[2])}</b></div>`).join('')}`;
   }
   h.hidden=false;h.style.left=clamp(x+18+h.offsetWidth<W?x+18:x-18-h.offsetWidth,4,W-4-h.offsetWidth)+'px';
   h.style.top=clamp(y-25,5,H-h.offsetHeight-6)+'px';$('symbols').style.cursor='pointer'

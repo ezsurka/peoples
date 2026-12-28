@@ -516,16 +516,25 @@ with open('Transylvania-1910-1920.csv',encoding='utf-8-sig',newline='')as f:
     comparisons1920=list(csv.DictReader(f))
 matched={row['GISta_1910_ID']:row for row in comparisons1920 if row['GISta_1910_ID']}
 returns={p[6]:r for p in ps for r in p[5]if v1920(r)}
-assert len(returns)==len(comparisons1920)==3943
-assert len(matched)==3938 and set(matched)==set(returns)&unit_ids
+assert len(returns)==len(comparisons1920)==3948
+assert len(matched)==3943 and set(matched)==set(returns)&unit_ids
 for key,entry in matched.items():
     earlier=next(r for r in published[key][5]if r[2]=='h10')
     assert earlier[3]==int(entry['GISta_1910_population'])
     assert returns[key][3]==int(entry['Varga_1920_population'])
 print('Transylvania',len(returns),'returns in 1920,',len(matched),'direct 1910 links verified')
 assert len({r[0]for p in ps for r in p[5]})==70
-assert sum(len(p[5])for p in ps)==561720
-assert sum(len({r[0] for r in p[5]})for p in ps)==472149
+# Varga, Arad pp. 1–3. Earlier returns for separate settlements must
+# reconcile to the retrospective municipal total without adding it again.
+for year,measure,total,names in [
+    (1900,'L',69307,5),(1920,'N',76008,5),(1930,'L',87662,4),(1930,'N',87662,4),
+    (1941,'N',97407,4),(1966,'N',126000,1),(1977,'N',171193,1)
+]:
+    members=[r for pid in ('M4400001','M4401007','M4401015','M4709004','M4709015')
+             for r in published[pid][5] if r[:2]==[year,measure]]
+    assert len(members)==names and sum(r[3] for r in members)==total,(year,members)
+assert sum(len(p[5])for p in ps)==561744
+assert sum(len({r[0] for r in p[5]})for p in ps)==472168
 assert all(p[5] and sorted(p[5],key=lambda r:(r[0],r[1]=='L'))==p[5]for p in ps)
 n=Counter()
 for p in supplement['census']+[published[k]for k in supplement['amendments']]:
@@ -533,7 +542,7 @@ for p in supplement['census']+[published[k]for k in supplement['amendments']]:
     for r in p[5]:
         y,m,s,count,pairs=r[:5]
         if p[6] in supplement['amendments'] and r not in supplement['amendments'][p[6]]:continue
-        assert (y,m) not in seen and (s in ext or s in pp or s in tk or s in ('vhd','hr','hr00')), (p[6],y,m,s)
+        assert (y,m) not in seen and (s in ext or s in pp or s in tk or s in ('var','vhd','hr','hr00')), (p[6],y,m,s)
         seen.add((y,m))
         assert count==sum(split(pairs).values()) and pairs[1]==max(pairs[1::2])
         if s in ('hr','hr00'):
@@ -700,6 +709,6 @@ def check_boundaries():
     print('Compared',len(evidence),'regional inventories,',len(choices),'finer fits, checked',len(dates),'region-years')
     print('Checked names for',len(names['places']),'places and dated outlines for',sum(dates.values()),'historic area-years')
 check_boundaries()
-print('Published inventory',len(ps),'identifiers, 561720 observations, 472149 place-years, 70 years')
+print('Published inventory',len(ps),'identifiers, 561744 observations, 472168 place-years, 70 years')
 print('Municipal totals, component replacements, council membership and additional source labels checked')
 print('All checks passed')

@@ -76,9 +76,8 @@ with sync_playwright() as pw:
         totals('URO21_156767',[4413,2393],['M4604020','M4604008','M4601024'])
         assert ev("""visibleTile.r[3]===4413&&selectedTile.r[4][3]===1934&&
             new Set(selectedTile.parts.map(a=>mixColor(a.r))).size===3&&
-            document.querySelectorAll('.incomplete button').length===2 && !document.querySelector('#plot [aria-label^=\"1880\"]')""")
-        click('.incomplete summary')
-        click('.incomplete button[data-y=\"1880\"]')
+            document.querySelector('#plot [data-partial][aria-label^=\"1880 \"]')!==null""")
+        bar(1880)
         assert ev("selectedTile.partial===3&&selectedTile.parts.length===2&&selectedTile.r[3]===1995")
         bar(1920)
         assert ev("selectedTile.r[3]===4005&&selectedTile.r[4][1]===2282")

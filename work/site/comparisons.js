@@ -211,9 +211,8 @@ function flagFragments(id,rows,outline){
     }
   }
 }
-// A fixed drawing cannot make unequally enumerated areas comparable.
-// Keep verified fragments accessible outside the trend. Distinguish
-// historical catchments with uncertain extents from known omissions.
+// Mark changes in reporting scope, including known omissions and historical
+// catchments with uncertain extents.
 function checkReportingScope(id,rows){
   for(const a of rows){
     const [year,,src]=a.r;
@@ -294,7 +293,8 @@ function syncTile(){
   }
   const {id,profile}=comparison;
   const direct=tileByID.get(id)||linkedTiles.get(id);
-  if(historicTiles)comparison.outline=direct?.outline||historicOutline(id,year,grouped);
+  if(direct)comparison.outline=direct.outline;
+  else if(historicTiles)comparison.outline=historicOutline(id,year,grouped);
   if(!direct)return;
   visibleTile=selectedTile=direct;
   const row=profile[5].find(r=>r[0]===direct.r[0]&&areaQuestion(r)===areaQuestion(direct.r));

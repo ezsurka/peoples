@@ -96,7 +96,7 @@ function censusCoverage(v){
         return visibleGroup(id,r[0],asWindow).some(a=>geometryID(a)===id&&touches(a.outline))
       }
       if(historicMembers.has(id)&&asWindow)return visibleGroup(id,r[0],true).some(a=>touches(a.outline));
-      return touches(areaShape(k,r))
+      return touches(reportingOutline(k,r,areaShape(k,r)))
     }
     if(g?.unit||g?.shape)return touches(datedShape(g.unit||g.shape,g,r[0]));
     const a=placement(p,r,g);
@@ -169,6 +169,26 @@ function censusCoverage(v){
       }
     }
   });
+  // The entire viewport can lie inside the unreported part of a dated
+  // outline. Its source and all of the reporting seats may be off screen.
+  if(areas&&!historicTiles&&officialFirst&&db.refinements){
+    function showsContext(g,t,asWindow){
+      const tile=contextReturn(g.fixedID,t,asWindow);
+      if(!tile||visibleGroup(g.fixedID,t,asWindow).some(a=>geometryID(a)===g.fixedID))return false;
+      return g.editions.get(t).cells.some(k=>visibleGroup(historicID(k),t,asWindow)
+        .some(a=>geometryID(a)===k&&sameReturn(a,tile)))
+    }
+    eachFixed(v,g=>{
+      if(!g.editions||nativeCensus(g))return;
+      for(const [t,edition] of g.editions){
+        if(edition.cells.length<2)continue;
+        const lo=firstYear(t),single=!yearsHere.has(t),span=grouped&&!windows.has(lo);
+        if(!(single||span)||!touches(historicOutline(g.fixedID,t,false,true)))continue;
+        if(single&&showsContext(g,t,false))yearsHere.add(t);
+        if(span&&showsContext(g,t,true))windows.set(lo,t)
+      }
+    })
+  }
   visibleYears=years.filter(t=>yearsHere.has(t));
   if(!grouped)return visibleYears;
   // Use the last local date as the slider's representative year. All sources

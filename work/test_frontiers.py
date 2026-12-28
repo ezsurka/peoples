@@ -83,7 +83,7 @@ with sync_playwright() as pw:
         bar(1977)
         click('#areas')
         check('M3700001',1977,170531)
-        assert not contains(21.89547,47.10355)
+        assert contains(21.89547,47.10355) and contains(21.95349,47.0393)
         click('#historic')
         p.select_option('#jump','giris-1977')
         check(giris,1977,6453)

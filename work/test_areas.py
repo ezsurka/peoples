@@ -54,8 +54,8 @@ with sync_playwright() as pw:
             const rows=all.filter(a=>a.r[2].startsWith('v')&&a.r[0]===1920);
             const parts=mapped.flatMap(a=>a.parts||[a]).filter(a=>a.r[2].startsWith('v')&&a.r[0]===1920);
             const recovered=rows.find(a=>a.p[6]==='M5507012');
-            return parts.length===3943&&new Set(parts.map(a=>a.p)).size===3943&&
-              recovered?.r[3]===657&&recovered.outline.year===1910&&rows.length===3943 && rows.filter(borrowed).length===3938 &&
+            return parts.length===3948&&new Set(parts.map(a=>a.p)).size===3948&&
+              recovered?.r[3]===657&&recovered.outline.year===1910&&rows.length===3948 && rows.filter(borrowed).length===3943 &&
               !rows.find(a=>a.p[6]==='RO662134').outline
         }""")
         assert ev("""()=>{

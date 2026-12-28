@@ -37,6 +37,7 @@ function indexVintages(g,dates,include){
 // filter, population, or the order in which polygons are painted.
 let finerBorders=true;
 const editionCache=new Map();
+const compoundEditions=new Map();
 function indexRefinements(g,include){
   const variants=db.refinements?.areas[g.fixedID];
   if(!variants)return;
@@ -47,7 +48,10 @@ function indexRefinements(g,include){
     g.territory=region;
     // A one-cell union has no duplicated rings. Its local edge repair
     // can vary by year even when the bounding box and ID do not.
-    for(const t of dates)g.editions.set(t,parts?variant:{...variant});
+    for(const t of dates){
+      g.editions.set(t,parts?variant:{...variant});
+      if(cells.length>1)addCandidate(compoundEditions,t,g)
+    }
     const [l,t,r,b]=bounds;
     cellsIn({l:l/1e4,t:t/1e4,r:r/1e4,b:b/1e4},include)
   }
@@ -68,9 +72,9 @@ function windowEdition(country,t){
   editionCache.set(key,date);
   return date
 }
-function historicOutline(id,t,asWindow=false){
+function historicOutline(id,t,asWindow=false,fine=finerBorders){
   const g=fixedOutlines.get(id);
-  if(!finerBorders||!g?.editions)return g;
+  if(!fine||!g?.editions)return g;
   const stamp=asWindow?windowEdition(g.territory,t):t;
   const version=g.editions.get(stamp);
   if(!version)return g;

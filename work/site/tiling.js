@@ -2,6 +2,7 @@
 // depend on the census, never on a selection or the current viewport.
 const resolutionPlans=new Map(),regionsByUnit=new Map(),unitsByRegion=new Map();
 const tileChoices=new WeakMap(),localContributors=new Map(),historicContributors=new Map();
+const parallelReturns=new WeakSet();
 let planned=false,historicTiles=false;
 const minimumCoverage=.75;
 function chooseLayer(layers){
@@ -140,12 +141,24 @@ function planTiling(){
   // visit happens to be a manual historical-reference comparison.
   const preference=officialFirst;officialFirst=true;
   const batches=new Map(),published=new Map(),unlinked=[];
+  // The Slovak longitudinal series can repeat a municipal return under
+  // the old settlement ID. Match on municipality, census, question AND
+  // population. A name match or a shared outline alone is insufficient.
+  const municipalities=new Map(),series=[];
   const pointLevels=new Set(['Settlement','Locality / municipality','Historic commune','Local committee']);
   for(const p of places){
     const id=p[6],refs=db.official.links[id],old=db.spatial.targets[id]||id;
     const owner=historicID(old),parent=officialOutlines.get(owner);
     for(const r of p[5]){
       const source=r[2],co=censusTerritory(r)||officialOutlines.get(refs?.[source]?.[0])?.co;
+      if(co==='SK'){
+        const unit=officialFor(p,r)?.unit||(officialOutlines.has(id)?id:null);
+        if(unit){
+          const key=[unit,r[0],areaQuestion(r),r[3]].join('|');
+          if(source.startsWith('tksk'))series.push({key,id,r,unit});
+          else if(noteBySrc(source)==='Municipality')municipalities.set(key,id)
+        }
+      }
       // A published municipality cannot be disaggregated to its seat.
       // Keep supplementary towns on its grid for that entire edition.
       if(!pointLevels.has(noteBySrc(source))){
@@ -200,6 +213,12 @@ function planTiling(){
   for(const [key,r] of unlinked)if(published.has(key))tileChoices.set(r,null);
   districtSurveys();
   nestedTiling();
+  for(const {key,id,r,unit} of series){
+    const primary=municipalities.get(key);
+    if(!primary||primary===id)continue;
+    parallelReturns.add(r);
+    tileChoices.set(r,unit)
+  }
   indexHistoricAreas();
   for(const p of places)for(const r of p[5]){
     const g=boundaryFor(p,r),id=resolvedID(p,r,g,false);
@@ -260,7 +279,7 @@ function selectedValue(r){
 // A window may include a new administrative edition. Never fill gaps in
 // that edition with earlier, overlapping units in the same comparison.
 function latestTiles(tiles){
-  const dates=new Map();
+  const dates=new Map(),absorbed=new Set();
   function edition(a){
     return nativeCensus(a.outline)?a.r[2]:a.outline.shape?'Swiss':a.outline.unit?'local':'early'
   }
@@ -269,10 +288,16 @@ function latestTiles(tiles){
     if(country&&comparisonOutline(id)?.co&&country!==comparisonOutline(id).co)continue;
     if(dateRank(dates.get(id)?.t||0)<dateRank(t))dates.set(id,{t,edition:edition(a)})
   }
-  return tiles.filter(a=>{
+  const current=tiles.filter(a=>{
     const id=historicID(geometryID(a)),country=censusTerritory(a.r);
     if(country&&comparisonOutline(id)?.co&&country!==comparisonOutline(id).co)return !historicTiles;
     const ref=dates.get(id);
     return !ref||a.r[0]===ref.t||!historicTiles&&ref.t!==preferredYear&&edition(a)===ref.edition
-  })
+  });
+  // A window can straddle a merger. An older constituent already
+  // included by a selected seat cannot also appear independently.
+  for(const a of current)if(a.outline.joined){
+    for(const k of a.outline.joined.slice(1))absorbed.add(k)
+  }
+  return absorbed.size?current.filter(a=>!absorbed.has(geometryID(a))):current
 }

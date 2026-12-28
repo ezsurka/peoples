@@ -139,18 +139,17 @@ with sync_playwright() as pw:
             assert ev("comparison.id==='ZCH00_5442' && visibleTile.r[3]===2749 && selectedTile.r[3]===2749")
             bar(1900)
             assert ev("selectedTile.r[3]===2504")
-            # A fragment on one GISCO edition also stays outside the graph.
+            # A fragment on one GISCO edition is marked in the same graph.
             ev("selectDate(1992)")
             sync()
             ev("select(byID.get('RO663146'),true)")
             sync()
             assert ev("selectedTile.fragment && selectedTile.r[3]===24 && comparison")
             assert 'Partial coverage' in p.inner_text('#detail')
-            assert not p.locator('#plot [aria-label^="1992 "]').count()
+            assert p.locator('#plot [aria-label^="1992 "][data-partial]').count()==1
             bar(2002)
             assert ev("selectedTile.r[3]===2867")
-            click('.incomplete summary')
-            click('.incomplete [data-y="1992"]')
+            bar(1992)
             assert ev("selectedTile.fragment && selectedTile.r[3]===24")
             print('Lens, Icogne and Părteștii de Jos verified',flush=True)
         assert not errors,errors
