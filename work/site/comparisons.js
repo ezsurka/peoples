@@ -73,7 +73,10 @@ function indexHistoricAreas(){
   for(const [k,id] of Object.entries(db.fixed.owners))addCandidate(historicMembers,id,k)
 }
 function historicSeat(id,g){
-  return byID.get(g.seat)||swissGeometries.get(id)?.seat||anchorFor(id)
+  return byID.get(g?.seat)||swissGeometries.get(id)?.seat||anchorFor(id)
+}
+function historicLabel(g){
+  return g.labelPlace||historicSeat(g.fixedID,g)
 }
 // A joined 1900 commune covers the same components as its 1910
 // successors. Never count the union as another missing settlement.
@@ -266,7 +269,7 @@ function checkReportingScope(id,rows){
 function tileHistory(id,seed,historic){
   if(historic)initFixed();
   const outline=historic?fixedOutlines.get(id):seed.outline;
-  const seat=historic?historicSeat(id,outline):seed.p;
+  const label=historic?historicLabel(outline):seed.p;
   const series=new Map(),rows=[];
   const candidates=officialFirst?(historic?historicContributors:localContributors).get(id):
     groupCandidates([id,seed.p[6]]);
@@ -290,7 +293,7 @@ function tileHistory(id,seed,historic){
   else if(officialFirst)flagLocalFragments(id,rows,outline);
   checkReportingScope(id,rows);
   rows.sort((a,b)=>a.r[0]-b.r[0]||areaPriority(a.r)-areaPriority(b.r));
-  const profile=Object.assign([...seat],{x:seat.x,y:seat.y,nearby:[],areas:new Map(rows.map(a=>[a.r,a]))});
+  const profile=Object.assign([...label],{x:label.x,y:label.y,nearby:[],areas:new Map(rows.map(a=>[a.r,a]))});
   profile[5]=rows.map(a=>a.r);
   return {id,outline,profile,selected,austrianView,historic,officialFirst,finerBorders}
 }

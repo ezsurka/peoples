@@ -226,7 +226,7 @@ function detail(){
     else if(selectedTile?.fragment)out+='<p class="small">Partial coverage. This return covers only part of the area.</p>';
     else if(selectedTile?.partial)out+='<p class="small">The full historic outline is shown. Only some component tiles have separate returns for this date.</p>';
     if(mapStyle==='area'&&!selectedTile)out+='<p class="small">This record has no area fill. Switch to Pie charts for its location.</p>';
-    let warning=cautions(p,r);
+    let warning=cautions(selectedTile?.outline.labelPlace?selectedTile.p:p,r);
     if(warning)out+=`<p class="caution">${esc(warning)}</p>`;
     else if(/sum of [0-9]+ city parts/.test(r[6]||''))out+=`<p class="small">${esc(r[6].split(' · ').at(-1).replace('sum of','Sum of'))}. The area covered can change between censuses.</p>`;
    }else{
@@ -244,7 +244,13 @@ function detail(){
  bindNameLine(p,names);
  if($('regionTable'))$('regionTable').onclick=()=>archive(Number(selectedTile.r[2].slice(2)));
  if($('unpick'))$('unpick').onclick=()=>{stop();if(mode==='c')selected=null;else pin=null;legend();detail();requestMap(true)};
- if($('center'))$('center').onclick=()=>{if(regionalView()){fitRegions([selected]);return}cx=mode==='c'?selected.x:pin[0];cy=mode==='c'?selected.y:merc(pin[1]);z=Math.max(z,mode==='c'?250:68);free();requestMap(true)};
+ if($('center'))$('center').onclick=()=>{
+   if(regionalView()){fitRegions([selected]);return}
+   const outline=comparison?.outline;
+   const point=outline?.labelPlace?labelPoint({p:selected,outline}):selected;
+   cx=mode==='c'?point.x:pin[0];cy=mode==='c'?point.y:merc(pin[1]);
+   z=Math.max(z,mode==='c'?250:68);free();requestMap(true)
+ };
  if($('more'))$('more').onclick=()=>{showMore=!showMore;detail()};
  if($('number'))for(const id of ['number','percent'])$(id).onclick=()=>{chartType=id==='number'?'people':'share';detail()};
  for(const b of $('detail').querySelectorAll('[data-owner]'))b.onclick=()=>{

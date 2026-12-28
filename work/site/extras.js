@@ -112,7 +112,7 @@ function sources(section='data'){
  <h3>Budapest and the 1950 boundary change</h3>
  <p>${anchor(kalmar+'#page=308','Ella Kalmár, A „statisztikai” Nagy-Budapest')} (2002), Tables 5 and 5/a. These distinguish Budapest and the surrounding municipalities. ${anchor(kocsis+'#page=20','Károly Kocsis, Földrajzi Értesítő 43')} (1994), Table 3, gives the enlarged area for 1880–1990. Regional history retains that entire series. From 1960 through 1990 the map uses KSH’s territorial volumes for Budapest and all 19 counties.</p>
  <h3>Two checks in Bihor</h3>
- <p>The ${anchor(kia+'erd2002/bhetn02.pdf#page=135','Sântandrei and Palota tables')} give 1,881 and 643 residents in 1910. Most of the land on the old Sântandrei tile now lies in Oradea. The comparison follows the two villages. In 2002, ${anchor(kia+'erd2002/bhetn02.pdf#page=25','Tămășeu')} still appears under Biharia. Its 1,020 residents bring the total for the four villages of today’s commune to 2,010.</p>
+ <p>The ${anchor(kia+'erd2002/bhetn02.pdf#page=135','Sântandrei and Palota tables')} give 1,881 and 643 residents in 1910. The old Sântandrei tile joins Oradea’s historic outline. Palota names the remaining area. Its 1910 total still includes both villages. In 2002, ${anchor(kia+'erd2002/bhetn02.pdf#page=25','Tămășeu')} still appears under Biharia. Its 1,020 residents bring the total for the four villages of today’s commune to 2,010.</p>
  <h3>Transylvania, 1850–2002</h3>
  <p>Árpád E. Varga, ${anchor(kia+'erd2002.htm','Erdély etnikai és felekezeti statisztikája')}. These county tables distinguish mother tongue (a) from nationality (n). The atlas uses numbered places, excludes subtotals and most component settlements, and preserves separate returns when both measures exist.</p>
  <details><summary>Open a county PDF</summary><div class="links">${Object.entries(county).map(([k,n])=>anchor(kia+'erd2002/'+k+'etn02.pdf',n)).join('')}</div></details>
@@ -232,18 +232,22 @@ function exportCSV(history,components=false){
    // exported boundary and both identifiers belong to the counting unit.
    const reporting=area?.linked?reportingTile(area,p):area;
    const g=regionalView()?p.outline:mapStyle==='pie'?displayBoundary(p,r):reporting?.outline||(area?.linked?areaShape(resolvedID(p,r,undefined,false),r):displayBoundary(p,r));
-   const [x,y]=p.swiss?db.swiss[r[7]]:[p[3],p[4]],name=p.swiss&&!historicTiles?r[6].split(' · ')[0]:p[0];
+   const title=item?.outline?.labelPlace||p;
+   const [x,y]=p.swiss?db.swiss[r[7]]:[p[3],p[4]],name=p.swiss&&!historicTiles?r[6].split(' · ')[0]:title[0];
    const notes=regionalView()?p.outline.note:area?.linked?assignmentNote(p,area)+' · Shown at '+area.comparisonID+'.':area?.wider?'Village membership in the larger 1956 return.':area?.origins?(parent?assignmentNote(p,parent):comparisonMethod(area)) : parts?'Grouped by linked boundary, nearby name or coordinates. Coverage may be partial.'+(sharesOnly(r[2])?' Population-weighted shares.':''):[r[6],parent&&assignmentNote(p,parent),cautions(p,r),db.ext[r[2]]?.[5],db.ext[r[2]]?.[6]].filter(Boolean).join(' · ');
    const ids=parts?parts.map(a=>a.p[6]).join(' '):p[6];
    const origins=area?.origins?(parent?[area.origins.get(p)]:[...new Set(area.origins.values())]):[];
    const owner=regionalView()?p[6]:reporting?.comparisonID||(history&&historicTiles&&comparison?comparison.id:'');
    const percentages=origins.map(k=>db.comparisons[owner]?.[k]??'');
-   for(const [k,v] of pairs(r[4]))rows.push([name,name===p[0]?p[1]:p[0],p[6],x,y,r[0],regionalView()?'Region':area&&!parent?(historicTiles?'Historic area':'Tile'):noteBySrc(r[2]),question(r),r[3],label(k,r[1]),sharesOnly(r[2])?'':v,(100*v/shareBase(r)).toFixed(4),n,url,[notes,g?.joined&&geometryDetails(g,r),parts&&reportedTotals(r),area?.scopeNote].filter(Boolean).join(' '),g?.year,g?.source==='Galicia'?'Ostafin et al. · Galicia cadastre':g?.source,g?(g.year===r[0]?'no':'yes'):'',g?g.unit||g.shape||g.paths[0].match:'',parts?.length||1,ids,owner,origins.join(' '),percentages.join(' '),area?.partial||area?.fragment?'yes':'',g?.trimmed?(g.localCells?reporting?.edition??r[0]:g.fixedID?2021:r[0]):'',g?.components?.join(' ')||'',g?.fixedID||'',reporting?.edition??(g?.joined?r[0]:''),(g?.joined||g?.localCells||g?.fineTiles)?.join(' ')||'',g?.base?.year??'',g?.base?.source??'',reporting?.landShare==null?'':(100*reporting.landShare).toFixed(4)])
+   for(const [k,v] of pairs(r[4]))rows.push([name,name===title[0]?title[1]:title[0],p[6],x,y,r[0],regionalView()?'Region':area&&!parent?(historicTiles?'Historic area':'Tile'):noteBySrc(r[2]),question(r),r[3],label(k,r[1]),sharesOnly(r[2])?'':v,(100*v/shareBase(r)).toFixed(4),n,url,[notes,g?.joined&&geometryDetails(g,r),parts&&reportedTotals(r),area?.scopeNote].filter(Boolean).join(' '),g?.year,g?.source==='Galicia'?'Ostafin et al. · Galicia cadastre':g?.source,g?(g.year===r[0]?'no':'yes'):'',g?g.unit||g.shape||g.paths[0].match:'',parts?.length||1,ids,owner,origins.join(' '),percentages.join(' '),area?.partial||area?.fragment?'yes':'',g?.trimmed?(g.localCells?reporting?.edition??r[0]:g.fixedID?2021:r[0]):'',g?.components?.join(' ')||'',g?.fixedID||'',reporting?.edition??(g?.joined?r[0]:''),(g?.joined||g?.localCells||g?.fineTiles)?.join(' ')||'',g?.base?.year??'',g?.base?.source??'',reporting?.landShare==null?'':(100*reporting.landShare).toFixed(4)])
  }
  if(components){
    for(const a of selectedTile.parts)add(a.p,a.r,null,selectedTile)
  }else if(history){
-   for(const r of profile[5])add(profile,r,profile.areas?.get(r))
+   // The historic title may come from a different tile. Preserve the
+   // reporting ID and coordinates in both area exports.
+   const point=comparison?.outline.labelPlace?historicSeat(comparison.id,comparison.outline):profile;
+   for(const r of profile[5])add(point,r,profile.areas?.get(r))
  }else{
    const visible=new Set(areaHits.map(h=>h.a));
    for(const a of mapped)if(mapStyle==='area'?visible.has(a):a.p.x>=mapArea.l&&a.p.x<=mapArea.r&&a.p.y>=mapArea.t&&a.p.y<=mapArea.b)add(a.p,a.r,a)

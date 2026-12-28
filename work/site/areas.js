@@ -117,9 +117,7 @@ function areaPlan(rows,historic=historicTiles){
 }
 const areaCount=a=>a.parts?.length||1;
 const areaSubtitle=a=>a.linked?'Linked local returns':a.parts?fmt(areaCount(a))+' mapped '+(a.parts.length===1?'entry':'entries'):noteBySrc(a.r[2]);
-const historicName=formatPlace;
-const areaName=a=>(historicTiles||a.context)&&a.outline?.fixedID?
-  historicName(historicSeat(a.outline.fixedID,a.outline)):formatPlace(a.p);
+const areaName=a=>formatPlace(a.outline?.fixedID?historicLabel(a.outline):a.p);
 function censusPool(dates){
   return dates.length===1?byYear[dates[0]]:new Set(dates.flatMap(t=>byYear[t]))
 }

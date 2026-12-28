@@ -205,7 +205,7 @@ const featured={
  'debrecen-1910':['Debrecen · 1910','debrecen',1910,'c','M3800001'],
  'salonta-1880':['Salonta · 1880','salonta',1880,'c','M3712009'],
  'salonta-1910':['Salonta · 1910','salonta',1910,'c','M3712009'],
- 'santandrei-1910':['Sântandrei · 1910','santandrei',1910,'c','M3709006'],
+ 'santandrei-1910':['Sântandrei & Palota · 1910','santandrei',1910,'c','M3709006'],
  'tamaseu-2002':['Tămășeu · 2002','tamaseu',2002,'c','M3714021'],
  'nusfalau-1920':['Nușfalău · 1920','nusfalau',1920,'c','M4203032'],
  'dumbrava-1920':['Dumbrava · 1920','timis',1920,'c','M4604020'],

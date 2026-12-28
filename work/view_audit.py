@@ -61,7 +61,7 @@ with sync_playwright() as pw:
             }
             if(a.r[3]!==residents)throw Error('Count mismatch '+unit);
             if(historicTiles){
-              const prior=seen.get(unit),name=a.p[0];
+              const prior=seen.get(unit),name=(a.outline.labelPlace||a.p)[0];
               if(prior&&prior[0]+12>=t&&Math.min(prior[1],residents)>0&&Math.max(prior[1],residents)>5000&&
                  Math.max(prior[1],residents)>4*Math.min(prior[1],residents)){
                   jumps.push([unit,name,...prior,t,residents,parts.length,a.r[2]])
@@ -84,7 +84,7 @@ with sync_playwright() as pw:
                 const {share,parts}=excluded;
                 if(meetsLandMinimum(share)||linkedTiles.has(id)||tileByID.has(id))throw Error('Invalid exclusion '+id);
                 const cells=[...new Set(parts.flatMap(({p,r})=>reportingCells(p,r)))];
-                gaps.push([t,id,historicSeat(id,g)[0],below,ids?.length??'',cells.length,
+                gaps.push([t,id,historicLabel(g)[0],below,ids?.length??'',cells.length,
                   cells.map(k=>anchorFor(k)?.[0]||locals.get(k)?.p[0]||k).join(' / '),
                   cells.join(' '),'','','',[...new Set(parts.map(a=>source(a.r)[1]))].join(' '),
                   (100*share).toFixed(6),'','']);
@@ -113,7 +113,7 @@ with sync_playwright() as pw:
                 check.add(id)
               }
               const used=shared?found.filter(a=>(a.parts||[a]).some(q=>parts.some(v=>q.r===v.r))):found;
-              gaps.push([t,id,historicSeat(id,g)[0],state,ids.length,used.length,
+              gaps.push([t,id,historicLabel(g)[0],state,ids.length,used.length,
                 used.map(a=>areaName(a)).join(' / '),used.map(geometryID).join(' '),
                 owners.map(k=>k?areaName(tileByID.get(k)):'').join(' / '),owners.join(' '),
                 shared?.r[3]??'', [...new Set(parts.map(a=>source(a.r)[1]))].join(' '),(100*share).toFixed(6),

@@ -40,6 +40,32 @@ with sync_playwright() as pw:
 
         borod='URO21_27560'
         check(borod,1941,7008,5)
+        if not mobile:
+            # Test ownership across the full inventory, including settlements
+            # whose returns count in a different area from their polygon.
+            labels=ev("""()=>{
+              const owners=new Map(),changes={};
+              for(const [id,g] of fixedOutlines)for(const v of g.editions?.values()||[]){
+                for(const k of v.tiles||[]){
+                  if(owners.has(k)&&owners.get(k)!==id)throw Error('Multiple owners for '+k);
+                  owners.set(k,id)
+                }
+              }
+              for(const [id,g] of fixedOutlines){
+                if(!g.labelPlace)continue;
+                const key=historicSeat(id,g)[6],old=owners.has(key)?key:db.spatial.targets[key];
+                if(!owners.has(old)||owners.get(old)===id||owners.get(g.labelPlace[6])!==id)
+                  throw Error('Wrong name source for '+id);
+                const name=formatPlace(g.labelPlace);
+                if(orderedNames(tileHistory(id,null,true).profile).title!==name)throw Error('Title mismatch '+id);
+                if(name!==formatPlace(historicSeat(id,g)))changes[id]=name
+              }
+              return changes
+            }""")
+            assert labels['URO21_26653']=='Palota' and labels['URO21_114453']=='Curteni'
+            assert labels['UPL21_1001121200102']=='Łapczyca' and labels['ZHU21_16203']=='Zsurk'
+            assert 'ZHU21_05449' not in labels and 'URO21_31379' not in labels
+            print(len(labels),'distinct historic area names changed',flush=True)
         assert '5 local tiles · 1910 GISta' in p.inner_text('#detail')
         click('.edgeSource summary')
         assert all(k in p.inner_text('.edgeSource') for k in ('Borozel','Borod','Cetea','Valea Mare de Criș','Cornițel'))

@@ -49,8 +49,8 @@ function datedShape(id,g,t){
 // Some historical gazetteer points fall on the far side of the frontier.
 // Reposition only the tile label, keeping census and pie coordinates intact.
 function labelPoint(a){
-  const {p,outline:g}=a;
-  if(mapStyle!=='area'||!g?.trimmed)return p;
+  const g=a.outline,p=g?.labelPlace||a.p;
+  if(mapStyle!=='area'||!(g?.trimmed||g?.labelPlace))return p;
   if(g.labelFor===p)return g.labelPoint;
   g.labelFor=p;
   if(g.paths.some(f=>queryPath.isPointInPath(f.p,p.x,p.y,'evenodd')))return g.labelPoint=p;

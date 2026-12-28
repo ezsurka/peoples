@@ -48,7 +48,10 @@ function initFixed(){
     else indexRefinements(g,include)
   }
   delete db.fixed.edits;delete db.official.unions;
-  if(db.refinements)delete db.refinements.areas
+  if(db.refinements){
+    indexHistoricLabels();
+    delete db.refinements.areas
+  }
 }
 function eachFixed(v,visit){
   if(v.r-v.l>18){

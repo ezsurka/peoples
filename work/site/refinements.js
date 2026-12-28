@@ -38,6 +38,46 @@ function indexVintages(g,dates,include){
 let finerBorders=true;
 const editionCache=new Map();
 const compoundEditions=new Map();
+
+// A seat can supply census returns to one area while its local polygon
+// belongs to another. Choose the title once across all detailed editions.
+// The reporting seat and the point-to-area selection index stay intact.
+function indexHistoricLabels(){
+  const owners=new Map();
+  for(const [id,g] of fixedOutlines){
+    for(const v of g.editions?.values()||[])for(const k of v.tiles||[]){
+      // Cells that change owner cannot supply a stable name.
+      owners.set(k,owners.has(k)&&owners.get(k)!==id?null:id)
+    }
+  }
+  for(const [id,g] of fixedOutlines){
+    if(!g.editions||nativeCensus(g))continue;
+    const seat=historicSeat(id,g),key=seat[6];
+    // A borrowed polygon containing a point is insufficient evidence.
+    // Use the tile ID or the gazetteer's checked name link.
+    const original=db.spatial.named[key]&&!owners.has(key)?db.spatial.targets[key]:key;
+    if(!owners.has(original)||owners.get(original)===id)continue;
+    const retained=new Set();
+    for(const v of g.editions.values())for(const k of v.tiles||[]){
+      if(owners.get(k)===id)retained.add(k)
+    }
+    const choices=[];
+    for(const k of [...retained].sort()){
+      const p=historicSeat(k,comparisonOutline(k));
+      if(!p||!p[0]||p[0]==='?'||p[0].startsWith('GISta area '))continue;
+      // A separately mapped side of a divided settlement can still
+      // carry the original name. Otherwise follow partition.py's
+      // historical population ranking, breaking ties by tile ID.
+      const priority=p===seat?2:p[0]===seat[0]?1:0;
+      const size=p[5].reduce((n,r)=>r[0]<=1910?Math.max(n,r[3]):n,0);
+      choices.push({p,priority,size})
+    }
+    // With no named local remainder, the reference tile keeps its name.
+    const best=choices.sort((a,b)=>b.priority-a.priority||b.size-a.size)[0]?.p;
+    if(best&&best!==seat)g.labelPlace=best
+  }
+}
+
 function indexRefinements(g,include){
   const variants=db.refinements?.areas[g.fixedID];
   if(!variants)return;

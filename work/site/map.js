@@ -588,7 +588,7 @@ function drawNames(){
   if(mode==='c'&&mapStyle==='area'&&z>=1800){
     const visible=new Set(areaHits.filter(h=>!h.a.context).map(h=>h.a));
     for(const a of visible)for(const {p} of a.parts||[]){
-      if(p===a.p)continue;
+      if(p===a.p||p===a.outline.labelPlace)continue;
       const [x,y]=screen(p.x,p.y);
       put(x,y,formatPlace(p),'550 12px "Source Sans",sans-serif','#3d4c48',7,3,a)
     }

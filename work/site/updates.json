@@ -6,6 +6,12 @@
     "map": "arad-1900-historic"
   },
   {
+    "at": "2026-12-28T13:07:14Z",
+    "title": "Palota and other historic area names",
+    "note": "When a local tile joins another historic area, a tile that stays behind supplies the name. This changes 50 area names. In 1910 the Palota area still counts 1,881 residents in Sântandrei and 643 in Palota.",
+    "map": "santandrei-1910-historic"
+  },
+  {
     "at": "2026-12-28T12:57:18Z",
     "title": "Arad’s census boundaries and wider historic coverage",
     "note": "Arad has five separate local returns in 1900 and one combined return in 1977. In Tiles, stripes show the historic mix where a local return is missing. In Historic Tiles, the new 20% land minimum adds 2,703 results across 1,026 areas. Select a result to see its coverage.",

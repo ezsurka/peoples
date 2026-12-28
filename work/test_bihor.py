@@ -36,6 +36,8 @@ with sync_playwright() as pw:
             print(width,v,flush=True)
             assert v==[id,t,n,n,id,parts]
             assert f'{n:,}' in p.inner_text('#detail')
+            if id=='URO21_26653':
+                assert ev("areaName(selectedTile)")==p.inner_text('#detail h2')=='Palota'
 
         def stack():
             # DOM starts at the top. Published counts must not be merged.
@@ -51,6 +53,24 @@ with sync_playwright() as pw:
         unit='URO21_26653'
         sync()
         check(unit,1910,2524,2)
+        assert ev("""()=>selectedTile.outline.fineTiles.join()==='M3709037'&&
+            tileByID.get('URO21_26564').outline.fineTiles.includes('M3709006')&&
+            areaName(tileByID.get('URO21_26564'))==='Oradea'&&
+            labelPoint(selectedTile)===byID.get('M3709037')""")
+        p.select_option('#nameLanguage','hu')
+        sync()
+        assert ev("areaName(selectedTile)")==p.inner_text('#detail h2')=='Újpalota'
+        assert 'Palota' in p.inner_text('#placeAliases')
+        p.select_option('#nameLanguage','en')
+        sync()
+        for fine in (False,True):
+            click('#layers');click('#finer');click('#layers')
+            assert ev("finerBorders")==fine
+            check(unit,1910,2524,2)
+        bar(2021)
+        assert p.inner_text('#detail h2')=='Palota' and ev("selectedTile.r[3]")==9025
+        bar(1910)
+        check(unit,1910,2524,2)
         assert ev("visibleTile.r[3]===2524 && selectedTile.parts.find(a=>a.p[6]==='M3709037').r[3]===643")
         assert ev("Object.fromEntries(pairs(selectedTile.r[4]))")=={'hu':758,'ro':1268,'de':466,'sr':30,'sk':2}
         assert ev("""()=>!tileHistory('URO21_26564',null,true).profile.areas.values().toArray()
@@ -63,7 +83,21 @@ with sync_playwright() as pw:
         click('#dismiss')
         click('#members summary')
         if not mobile:
+            for button in ('saveHistory','saveView','saveEntries'):
+                click('#download')
+                with p.expect_download() as save:
+                    click('#'+button)
+                with open(save.value.path(),encoding='utf-8-sig') as f:
+                    rows=[r for r in csv.DictReader(f) if r['fixed_area_id']==unit and r['year']=='1910']
+                assert rows
+                if button=='saveEntries':
+                    assert {(r['place'],r['population']) for r in rows}=={('Sântandrei','1881'),('Palota','643')}
+                else:
+                    assert all(r['place']=='Palota' and r['other_name']=='Újpalota' and
+                               r['atlas_id']=='M3709006' and r['population']=='2524' and
+                               set(r['entry_ids'].split())=={'M3709006','M3709037'} for r in rows)
             click('#areas')
+            assert p.inner_text('#detail h2')=='Sântandrei'
             xy=ev("""()=>{const b=$('symbols').getBoundingClientRect();
               const v=byID.get('M3709037'),[x,y]=screen(v.x,v.y);
               for(let d=0;d<120;d+=4)for(let [x0,y0] of [[x+d,y],[x-d,y],[x,y+d],[x,y-d]]){
@@ -74,6 +108,11 @@ with sync_playwright() as pw:
             sync()
             assert ev("selected[6]==='M3709037' && visibleTile.r[3]===643")
             click('#historic')
+            check(unit,1910,2524,2)
+            p.mouse.move(*xy)
+            assert p.inner_text('#hint strong')=='Palota'
+            p.mouse.click(*xy)
+            sync()
             check(unit,1910,2524,2)
         bar(1920)
         check(unit,1920,1329,2)
