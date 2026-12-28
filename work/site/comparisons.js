@@ -361,12 +361,12 @@ function comparisonMethod(tile){
     'Published village membership takes precedence where names, population and three language counts match. Other tiles use the largest land overlap.':
     'Tiles are grouped by largest land overlap.'
 }
-function comparisonNote(p,tile){
+function comparisonNote(p,tile,formatOverlap=value=>value+'% of tile inside reference area'){
   const id=tile.origins.get(p),pct=tileOverlap(tile.comparisonID,id);
   const source=outlines.get(id)?.get(tile.r[0])||comparisonOutline(id);
   const ref=db.villageRefs.owners[id];
   const match=namesakeMatch(tile.comparisonID,id);
   const nameReason=match?tr('Name match')+' · '+match[1].toLocaleString(nameLanguage,{maximumFractionDigits:2})+' km · ':'';
   const why=ref?'Village confirmed · Varga p. '+ref[3]+' · ':db.partition.seats[id]?'Seat confirmed · ':'';
-  return nameReason+why+(source.year?source.year+' ':'')+source.source+(pct==null?'':' · '+pct+'% of tile inside reference area')
+  return nameReason+why+(source.year?source.year+' ':'')+source.source+(pct==null?'':' · '+formatOverlap(pct))
 }

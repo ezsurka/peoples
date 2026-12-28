@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-28T19:37:57Z",
+    "title": "Clearer labels for historical areas",
+    "note": "In Hungarian, the atlas now uses “Történelmi terület” consistently. The source notes explain in the selected language how much of each local area lies within the reference boundary.",
+    "map": "santandrei-1910-historic"
+  },
+  {
     "at": "2026-12-28T19:20:18Z",
     "title": "A guide to the atlas",
     "note": "The homepage now opens with an illustrated guide. Choose a map view or go straight to search, the timeline, the legend or layers. Uncheck Show on startup to skip the guide on future visits. The question mark on the map reopens it."
