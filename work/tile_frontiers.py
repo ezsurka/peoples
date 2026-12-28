@@ -189,6 +189,67 @@ def cut_old(g,edges,anchor):
     return clean(geo.union_all(result))
 
 
+
+def detached_parts(edits):
+    """Keep the other side of a divided settlement when it has its own returns.
+
+    The original edit keeps the part containing the historical seat. A
+    separate polygon needs an independently identified location in the
+    former territory, a compatible dated cut and a matching country.
+    """
+    targets=read('spatial')['targets']
+    links=read('official')['links']
+    rows={p[6]:p for p in read('census') if p[6] in targets and targets[p[6]] in edits}
+    raw=defaultdict(list)
+    for k,rings in read('detail'):
+        if k in edits:raw[k].append(rings)
+    full={key:footprint(parts) for key,parts in raw.items()}
+    owned={}
+    codes=set()
+    for pid,p in rows.items():
+        key=targets[pid]
+        if key not in full:continue
+        point=geo.Point(project(np.array([[p[3],p[4]]]))[0]*scale)
+        if not full[key].covers(point):continue
+        countries={native(ref[0],{}) for ref in links.get(pid,{}).values()}
+        countries.discard(None)
+        if len(countries)!=1:continue
+        co=countries.pop()
+        codes.add(co)
+        owned[pid]=key,co,point
+    countries=state_polygons(codes)
+    candidates=defaultdict(set)
+    for pid,(key,co,point) in owned.items():
+        if co not in countries or not countries[co].covers(point):continue
+        for i,(years,_) in enumerate(edits[key]):
+            if any(r[0] in years for r in rows[pid][5]):
+                candidates[key,i,co].add(pid)
+
+    divided={}
+    for (key,i,co),places in sorted(candidates.items()):
+        years,packed=edits[key][i]
+        parts=[]
+        for rings in packed:
+            shell,*holes=[np.cumsum(np.array(r).reshape((-1,2)),axis=0) for r in rings]
+            parts.append(geo.Polygon(shell,holes))
+        seat=clean(geo.union_all(parts))
+        foreign=sorted(p for p in places if not seat.covers(owned[p][2]))
+        if not foreign:continue
+        country=local(countries[co],full[key])
+        # Do not keep land that still belongs to the principal side.
+        if seat.intersection(country).area>seat.area*.001:continue
+        piece=clean(geo.difference(full[key],seat,grid_size=1))
+        piece=clean(geo.intersection(piece,country,grid_size=1))
+        if piece.is_empty or not all(piece.covers(owned[p][2])for p in foreign):continue
+        assert geo.intersection(piece,seat,grid_size=1).area==0
+        # The largest recorded settlement supplies the label. Its counts
+        # never determine the border or the eligibility of another place.
+        lead=max(foreign,key=lambda p:max(r[3] for r in rows[p][5] if r[0]in years))
+        id=f'{key}_{co}_{i}'
+        divided[id]=[key,co,lead,foreign,[years,encode(piece)]]
+    print('Additional sides of dated borders',len(divided),sum(len(d[3])for d in divided.values()))
+    return divided
+
 def compile_borders():
     raw=source_shapes()
     ids=sorted(raw)
@@ -264,7 +325,7 @@ def compile_borders():
         if versions:
             overrides[k]=[[sorted(dates),json.loads(data)] for data,dates in versions.items()]
     print('Trimmed',len(overrides),stats,flush=True)
-    return dict(years=years,edits=overrides)
+    return dict(years=years,edits=overrides,divided=detached_parts(overrides))
 
 
 if __name__=='__main__':

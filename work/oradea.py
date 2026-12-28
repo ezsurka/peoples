@@ -56,7 +56,8 @@ def main():
     with comparison.open(encoding='utf-8-sig',newline='') as stream:
         header,*report=csv.reader(stream)
     report=[r for r in report if r[2] not in SUBURBS.values()]
-    assert len(report)==3940
+    # A previous full refresh may already include the Vulcan supplement.
+    assert sum(r[2]!='M5507012' for r in report)==3940
     for title,k in SUBURBS.items():
         p=places[k]
         earlier=rows[k,'1910a']

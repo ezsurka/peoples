@@ -146,7 +146,7 @@ function planTiling(){
 }
 function resolvedID(p,r,outline=boundaryFor(p,r),historic=historicTiles){
   if(historic)return fixedSource(p,r,outline);
-  if(officialFirst&&tileChoices.has(r))return tileChoices.get(r);
+  if(officialFirst&&tileChoices.has(r))return datedOwner(p[6],r[0],tileChoices.get(r));
   if(outline?.shape)return outline.shape;
   if(outline?.unit)return outline.unit;
   const id=p[6],fine=db.spatial.targets[id]||id;
@@ -155,16 +155,18 @@ function resolvedID(p,r,outline=boundaryFor(p,r),historic=historicTiles){
     if(fine.startsWith('H')&&/^\+(BA|SI)/.test(r[2]))return null;
     if(officialFor(anchorFor(fine),r))return null
   }
-  return fine
+  return datedOwner(id,r[0],fine)
 }
 function areaShape(id,r){
+  if(db.frontiers.divided?.[id])return comparisonOutline(id);
   const swiss=swissGeometries.get(id);
   const g=swiss?(swiss.places.size===1?referenceFor(swiss.seat,r):swiss.outline):
     officialOutlines.get(id)||referenceFor(anchorFor(id),r);
   return datedShape(id,g,r[0])
 }
 function localSeat(id,g,parts){
-  if(parts.length===1&&db.ext[parts[0].r[2]]?.[4]==='municipal')return parts[0].p;
+  if(g.divided)return parts.find(a=>a.p[6]===g.seat)?.p||parts[0].p;
+  if(parts.length===1&&municipalReturn(parts[0].r))return parts[0].p;
   return parts.find(a=>a.p[6]===(g.seat||id))?.p||
     (g.shape?parts[0].p:anchorFor(id))
 }

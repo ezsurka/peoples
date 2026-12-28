@@ -205,6 +205,34 @@ function flagFragments(id,rows,outline){
     }
   }
 }
+// A fixed drawing cannot make unequally enumerated areas comparable.
+// Keep verified fragments accessible outside the trend. Distinguish
+// historical catchments with uncertain extents from known omissions.
+function checkReportingScope(id,rows){
+  for(const a of rows){
+    const [year,,src]=a.r;
+    if(id==='URO21_86810'&&src==='vhd'&&(year===1948||year===1956)){
+      a.partial=true;
+      a.scopeNote=year===1948?'Only the town has a return in 1948. The 1956 city count includes additional settlements.':
+        'This town return excludes Hășdat and Peștișu Mare. The municipal nationality table includes both.'
+    }else if(id==='URO21_87219'&&year<=1920&&membersOf(a).every(k=>k==='M5507001')){
+      a.fragment=true;
+      a.scopeNote='Only Iscroni has a separate return here. Aninoasa was counted with Livezeni.'
+    }else if(['URS21_70963','URS21_70351'].includes(id)&&[1991,2011].includes(year)){
+      a.fragment=true;
+      a.scopeNote='Many residents did not participate. These are enumerated returns only.'
+    }else if(id==='USI21_050'&&year===1953&&!membersOf(a).includes('SI3197753')){
+      a.fragment=true;
+      a.scopeNote='The mapped 1953 returns omit Koper itself.'
+    }else if(id==='UBA13_43093233B33554401135407'&&year>=1961&&year<=1991&&areaCount(a)===1){
+      a.fragment=true;
+      a.scopeNote='Only the settlement of Bužim is represented here.'
+    }else if(/^\+(HR|BA|SI|XK|RS|MK|ME)(1921|1948|1953)[NL]$/.test(src)||src==='wYV53'){
+      const label=year===1948?'local committees':'communes';
+      a.scopeNote='The '+year+' census counted '+label+'. Their seats locate the returns. Their boundaries may differ from this outline.'
+    }
+  }
+}
 // Pin the polygon identity on click. Equal names, shared seats and nearby
 // coordinates are insufficient to join two different local geometries.
 function tileHistory(id,seed,historic){
@@ -232,6 +260,7 @@ function tileHistory(id,seed,historic){
   }
   if(historic&&historicMembers.has(id))flagFragments(id,rows,outline);
   else if(officialFirst)flagLocalFragments(id,rows,outline);
+  checkReportingScope(id,rows);
   rows.sort((a,b)=>a.r[0]-b.r[0]||areaPriority(a.r)-areaPriority(b.r));
   const profile=Object.assign([...seat],{x:seat.x,y:seat.y,nearby:[],areas:new Map(rows.map(a=>[a.r,a]))});
   profile[5]=rows.map(a=>a.r);
@@ -264,7 +293,8 @@ function syncTile(){
   const row=profile[5].find(r=>r[0]===direct.r[0]&&areaQuestion(r)===areaQuestion(direct.r));
   const item=profile.areas.get(row);
   if(item?.fragment)direct.fragment=true;
-  if(item?.partial)direct.partial=item.partial
+  if(item?.partial)direct.partial=item.partial;
+  if(item?.scopeNote)direct.scopeNote=item.scopeNote
 }
 function comparisonLabel(a){
   const g=a.outline;

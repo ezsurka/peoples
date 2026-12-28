@@ -86,7 +86,11 @@ function areaPlan(rows,historic=historicTiles){
         if(group.native&&isDistrict(other))continue;
         if(!(native&&isDistrict(r))){
           if(areaQuestion(r)===areaQuestion(other)){
-            group.parts.push(a);continue
+            // Replace a settlement subtotal with the whole municipality
+            // regardless of the input order. Never sum both levels.
+            if(municipalReturn(r)===municipalReturn(other))group.parts.push(a);
+            else if(municipalReturn(r))units.set(id,{first:r,parts:[a],large,native});
+            continue
           }
           if(areaPriority(r)>=areaPriority(other))continue
         }
@@ -139,6 +143,7 @@ function areaProfile(tile){
 function assignmentNote(p,tile){
   if(tile.wider)return 'Village or municipality on the larger commune footprint';
   if(tile.origins)return comparisonNote(p,tile);
+  if(tile.outline.divided)return 'Inside this side of the dated border';
   const k=p[6],name=db.spatial.named[k];
   if(tile.outline.unit){
     const why=Object.values(db.official.links[k]||{}).find(link=>link[0]===tile.outline.unit)?.[1];

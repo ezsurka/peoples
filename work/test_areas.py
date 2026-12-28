@@ -34,12 +34,28 @@ with sync_playwright() as pw:
         sync()
         click('#layers');p.select_option('#reference','historic');click('#layers')
         assert ev('!officialFirst')
+        assert ev("""()=>{
+            const linked=(a,p)=>(a.parts||[a]).some(q=>q.p===p);
+            return [['RO665362','M3908009',1086,5399],['RO674396','M3909005',1008,1297],
+              ['RO684496','M3909006',965,5576]].every(([south,north,a,b])=>{
+                const q=byID.get(south),p=byID.get(north),x=tileByPlace.get(q),y=tileByPlace.get(p);
+                const contains=(g,t)=>g.paths.some(f=>queryPath.isPointInPath(f.p,t.x,t.y,'evenodd'));
+                const series=tileHistory(geometryID(x),x,false).profile;
+                return x.r[3]===a&&y.r[3]===b&&x.outline.divided&&x.outline.trimmed&&y.outline.trimmed&&
+                  contains(x.outline,q)&&!contains(y.outline,q)&&contains(y.outline,p)&&!contains(x.outline,p)&&
+                  linked(x,q)&&linked(y,p)&&!series[5].some(r=>r[0]<=1910||r[0]===1921)&&
+                  series[5].some(r=>r[0]===1920&&r[3]===a)
+              })
+        }""")
         assert ev("mapStyle==='area'&&grouped&&areaHits.length>3000&&selected[6]==='M5700001'")
         assert '1910 outlines' in p.inner_text('#carto')
         assert '1910 GISta outline for 1920 data' in p.inner_text('#detail')
         assert ev("""()=>{
             const rows=all.filter(a=>a.r[2].startsWith('v')&&a.r[0]===1920);
-            return rows.length===3942 && rows.filter(borrowed).length===3937 &&
+            const parts=mapped.flatMap(a=>a.parts||[a]).filter(a=>a.r[2].startsWith('v')&&a.r[0]===1920);
+            const recovered=rows.find(a=>a.p[6]==='M5507012');
+            return parts.length===3943&&new Set(parts.map(a=>a.p)).size===3943&&
+              recovered?.r[3]===657&&recovered.outline.year===1910&&rows.length===3943 && rows.filter(borrowed).length===3938 &&
               !rows.find(a=>a.p[6]==='RO662134').outline
         }""")
         assert ev("""()=>{

@@ -80,7 +80,9 @@ Varga 1992 N 5228
 Common areas 300 joined histories 49
 Verified village links 70 recovered 2002 rows 14
 Comparison outlines 13935 unique subordinate geometries 30274
-Dated border edits 6854 fixed reference areas 34458 component units 34883
-Published inventory 114705 identifiers, 526265 observations, 437488 place-years, 70 years
+Dated border edits 6854 fixed reference areas 34448 component units 34873
+Transylvania 3943 returns in 1920, 3938 direct 1910 links verified
+Croatia municipal returns, Yugoslav settlement corrections and Romanian villages checked
+Published inventory 115403 identifiers, 527787 observations, 438426 place-years, 70 years
 Municipal totals, component replacements, council membership and additional source labels checked
 All checks passed

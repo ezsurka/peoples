@@ -64,6 +64,7 @@ function geometryNote(g,r){
 }
 function geometryDetails(g,r){
   if(!g)return '';
+  if(g.divided)return 'This part of the 1910 settlement lies across the dated border from its former seat. Each side has its own returns.';
   if(g.fixedID)return 'Every census uses the same reference boundary. The original reporting territory can differ.';
   if(g.source==='Atlas Fontium')return g.year+' district reconstruction · Atlas Fontium. A shared district can use its identical 1921 outline in 1931.';
   if(g.year===2010&&r[2].startsWith('ksh'))return 'Eurostat GISCO · NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.';
@@ -363,7 +364,12 @@ function areaKey(){
 function selectedBoundary(r=choose(selected,year)){
   const local=officialFor(selected,r);
   if(local)return datedShape(local.unit,local,r[0]);
-  const id=selected[6],point=db.spatial.named[id]?anchorFor(db.spatial.targets[id]):selected;
+  const id=selected[6],parent=db.spatial.targets[id];
+  if(parent&&r){
+    const owner=datedOwner(id,r[0],parent);
+    if(owner!==parent)return comparisonOutline(owner)
+  }
+  const point=db.spatial.named[id]?anchorFor(parent):selected;
   const g=boundaryFor(point,r);
   return g?datedShape(g.shape||point[6],g,r[0]):g
 }

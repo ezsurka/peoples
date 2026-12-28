@@ -60,12 +60,14 @@ function cautions(p,r){
   if(t===1910&&p[6]==='M3705003'&&historicTiles&&selectedTile?.comparisonID==='RO56_M3705003'&&selectedTile.units===8)return 'Eight whole village tiles. Varga’s later commune total also includes 298 people in Tiszaradványpuszta, then part of the Geszt tile.';
   if(p[6]==='M3709006'&&[1920,1930,1941].includes(t))return 'The published counts fluctuate sharply. Ioșia became part of Oradea between the wars. The same village names can cover different territory.';
   if(t===1920&&reportedTotals(r))return reportedTotals(r);
+  if(s==='wRO1956N')return 'Includes Hășdat and Peștișu Mare. The 1956 mother tongue return covers the town only.';
   if(s==='RC1956'&&widerNote(p,r))return widerNote(p,r);
   if(historicTiles&&t<1970&&['USK21_bratislava','USK21_kosice'].includes(selectedTile?.outline.fixedID))return 'The present city covers several former settlements. Only places with a return for this date and question contribute.';
   if(s==='h41')return 'Provisional city return. The 1910 outline approximates the city limits in 1941.';
   if(s.startsWith('ksh')&&t===1970)return 'KSH’s 1970 regional figures conflict. Other includes Croatian and Serbian speakers. See Notes for the checks.';
   if(s.startsWith('ksh')&&s!=='ksh01')return 'County total. Individual villages can have different proportions.';
   if(s.startsWith('wGR'))return t===1920?'Published regional subset. Language categories differ by prefecture.':'Prefecture totals grouped on a 2010 reference map. Local boundaries have changed.';
+  if(t===2011&&s.startsWith('wHR'))return 'Municipal total. Pie charts show the available settlements separately.';
   if(s==='wFI11rm')return 'The municipal division of January 2026 applies throughout. Unpublished language counts stay in the balance.';
   if(s==='wXK2024N'||s==='wXK2024L')return 'Only enumerated residents are included. The separate estimate for missed residents in northern Kosovo is excluded.';
   if(s==='wXK2011N'||s==='wXK2011L')return 'Participation in the north was incomplete. No municipal total is inferred for missing areas.';
@@ -145,6 +147,7 @@ const featured={
  'ohaba-lunga-1910':['Ohaba Lungă · 1910','timis',1910,'c','M4601016'],
  'sinteu-1977':['Șinteu · 1977','sinteu',1977,'c','RO666909'],
  'sinteu-1910':['Șinteu · 1910','sinteu',1910,'c','M3711003'],
+ 'hunedoara-1956':['Hunedoara · 1956','hunedoara',1956,'c','M5514000'],
  'oradea-1977':['Oradea · 1977','oradea',1977,'c','M3700001'],
  'giris-1977':['Girișu de Criș · 1977','oradea',1977,'c','M3709021'],
  'giris-1910':['Girișu de Criș · 1910','oradea',1910,'c','M3709021'],
@@ -183,6 +186,9 @@ const featured={
  'hungary-1900':['Hungary · 1900','hungary',1900,'c','M2400002',10],
  'galicia-1900':['Galicia · 1900','galicia',1900,'c','GALG702550'],
  'adriatic-1910':['Adriatic · 1910','adria',1910,'c','IT3165185'],
+ 'croatia-2001':['Croatia · 2001','croatia',2001,'c','H7200001'],
+ 'croatia-2011':['Croatia · 2011','croatia',2011,'c','H7200001'],
+ 'croatia-2021':['Croatia · 2021','croatia',2021,'c','H7200001'],
  'bosnia-2013':['Bosnia and Herzegovina · 2013','bih',2013,'c','BA3191281'],
  'bosnia-1991':['Bosnia and Herzegovina · 1991','bih',1991,'c','BA3191281'],
  'montenegro-2023':['Montenegro · 2023','montenegro',2023,'c','ME3193044'],
@@ -217,6 +223,7 @@ function jump(k){
  $('inspector').scrollTop=0;go(area);changeYear(y)
 }
 const regions={
+ hunedoara:['Hunedoara',22.64,45.606,23.13,45.89],
  sinteu:['Șinteu & Aleșd',22.2,46.998,22.72,47.293],
  oradea:['Oradea & Girișu de Criș',21.55,46.866,22.17,47.26],
  gepiu:['Gepiu & Cefa',21.54,46.79,22.03,47.025],
@@ -235,11 +242,12 @@ const regions={
  ukraine:['Ukraine',22,44.22,40.31,52.46],moldova:['Moldova',26.52,45.42,30.23,48.57],baltic:['Baltic states',20.85,53.79,28.55,59.86],
  finland:['Finland',19.06,59.68,31.62,70.15],
  greece:['Greece',19.3,34.83,27.3,41.91],yugo:['Yugoslavia',13.37,40.8,23.2,46.92],southeast:['Balkans',13.2,39.4,28.8,46.6],adria:['Adriatic',12.23,41.64,19.5,46.63],
+ croatia:['Croatia',13.37,42.28,19.5,46.6],
  bih:['Bosnia and Herzegovina',15.63,42.45,19.63,45.36],serbia:['Serbia',18.87,42.18,23.04,46.2],montenegro:['Montenegro',18.43,41.80,20.36,43.65],slovenia:['Slovenia',13.32,45.39,16.62,46.92],bulgaria:['Bulgaria',22.16,41.16,28.74,44.31],macedonia:['North Macedonia',20.37,40.8,23.15,42.42],kosovo:['Kosovo',19.96,41.81,21.82,43.35],albania:['Albania',19.11,39.53,21.14,42.75],moravia:['Moravia',15.04,48.69,18.55,50.1],buk:['Bukovina',24.7,47.1,26.8,48.7],
  basin:['Carpathian Basin',15.8,44.55,26.8,49.6],empire:['Austria-Hungary',9.4,42,26.7,51.25],europe:['Europe',-12,35,43,65.8],
  apuseni:['Apuseni',22.842,46.366,23.086,46.560],trans:['Transylvania',20.15,44.4,26.7,48.15],szek:['Székely Land',24.3,45.55,26.5,47.26],partium:['Partium',21,46.6,23.5,48.1],banat:['Banat',19.85,44.62,22.64,46.5],
  hungary:['Hungary',16,45.6,23,48.6],bud:['Budapest',18.86,47.35,19.36,47.65],cluj:['Cluj & surroundings',23.15,46.5,24.07,47.05],austria:['Austria',9.42,46.28,17.2,49.14],
- slovak:['Slovakia',16.72,47.7,22.68,49.64],bohemia:['Czech lands',12,48.44,18.9,51.2],prek:['Prekmurje',15.84,46.43,16.65,46.9],voiv:['Vojvodina',18.77,44.7,21.6,46.25],galicia:['Galicia',18.8,47.85,26.65,50.7],ukr:['Transcarpathia',22,47.84,24.7,49.08],croatia:['Croatia & Slavonia',13.35,44.2,19.9,46.6],balkan:['Western Balkans',13.4,39.57,23.2,46.84],romania:['Romania',20.16,43.58,29.81,48.25]};
+ slovak:['Slovakia',16.72,47.7,22.68,49.64],bohemia:['Czech lands',12,48.44,18.9,51.2],prek:['Prekmurje',15.84,46.43,16.65,46.9],voiv:['Vojvodina',18.77,44.7,21.6,46.25],galicia:['Galicia',18.8,47.85,26.65,50.7],ukr:['Transcarpathia',22,47.84,24.7,49.08],slavonia:['Croatia & Slavonia',13.35,44.2,19.9,46.6],balkan:['Western Balkans',13.4,39.57,23.2,46.84],romania:['Romania',20.16,43.58,29.81,48.25]};
 let priorView=null,borderYear=1910,requestedStyle='pie',mapStyle='pie';
 let db,places,byID,byYear,years,ranked,all=[],topYear,stat,ready=false,focus=null,selected=null,mode='c',year=1910,basis='auto',key='',pin=null,showMore=false,chartType='people',activeArea='basin',links=[];
 let W=0,H=0,dpr=1,cx=20.8,cy=merc(47.28),z=78,viewWidth=12,mapArea,relief,drawId=0,dirty=true,hit=[],labelHits=[],highlight=null,pxMap,bg,fg,playTimer=null,coarse=false;
@@ -264,10 +272,17 @@ const municipalYears=new Set(),municipalDates=new Set();
 function useMunicipal(){
   return (requestedStyle==='historic'||requestedStyle==='area'&&officialFirst)
 }
+// A full national table can replace a country-wide settlement series.
+// A local subtotal applies only to the same tile, year and question.
+function municipalReturn(r){
+  const level=db.ext[r[2]]?.[4];
+  return level==='municipal'||level==='localTotal'
+}
 function resolutionVisible(r){
+  if(r[2]==='HR2011')return !useMunicipal();
   if(r[2]==='wMK2021D')return requestedStyle==='historic';
   if(r[2]==='+MK2021N')return requestedStyle!=='historic';
-  if(db.ext[r[2]]?.[4]==='municipal')return useMunicipal();
+  if(municipalReturn(r))return useMunicipal();
   if(useMunicipal()&&(r[2][0]==='+'||r[2].startsWith('wMD'))&&municipalYears.has(r[2].slice(1,3)+r[0]))return false;
   if(r[2].startsWith('+GR'))return !greekRegional();
   if(r[2].startsWith('wGR')&&r[0]!==1951)return greekRegional();
@@ -348,7 +363,10 @@ function loadData(raw){
     p.x=p[3];p.y=merc(p[4]);p.pop=0;p.idx=[norm(p[0]),norm(p[1])];
     const seen=new Set();
     for(let r of p[5]){
-      if(db.ext[r[2]]?.[4]==='municipal'){municipalYears.add(r[2].slice(1,3)+r[0]);municipalDates.add(r[0])}
+      if(municipalReturn(r)){
+        municipalDates.add(r[0]);
+        if(db.ext[r[2]][4]==='municipal')municipalYears.add(r[2].slice(1,3)+r[0])
+      }
       if(r[2].startsWith('wCH')){
         p.swiss=true;swissYears.add(r[0]);
         const n=norm(r[6].split(' · ')[0]);if(!p.idx.includes(n))p.idx.push(n)
@@ -378,7 +396,7 @@ function loadData(raw){
   detailDistricts=new Set(db.detailDistricts);selected=byID.get(configureChapter()||'M5700001');
   pin=[selected[3],selected[4],selected[0]];
   $('jump').innerHTML=chapterChoices()+'<optgroup label="Featured maps">'+Object.entries(featured).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><optgroup label="Regions · keep year">'+Object.entries(regions).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><option value="free" disabled>Custom view</option>';
-  buildPaths();indexLocations();indexCommunes();indexComparisons();indexCoverage();if(!db.chapter)prepareGrid();
+  buildPaths();indexDivisions();indexLocations();indexCommunes();indexComparisons();indexCoverage();if(!db.chapter)prepareGrid();
 }
 function updateRecords(){
   all=[];ranked={};let types=new Set();

@@ -460,7 +460,13 @@ for t,n in [(1900,54109),(1920,73025),(1930,88830),(1941,98621)]:
         assert sum(next(r[3] for r in lookup[k][5] if r[:2]==[t,m]) for k in members)==n
 check('M3700001',1977,'N',170531,ro=91925,hu=75125)
 frontiers=read('frontiers')
-for items in [frontiers['edits']]:
+sections=frontiers['divided']
+assert len(sections)==16 and sum(len(s[3])for s in sections.values())==19
+for id,(old,co,lead,members,version) in sections.items():
+    assert old in frontiers['edits'] and lead in members and all(k in lookup for k in members)
+    assert 1910 not in version[0] and any(x[0]==version[0]for x in frontiers['edits'][old])
+    assert id not in unit_ids
+for items in [frontiers['edits'],{k:[s[4]] for k,s in sections.items()}]:
     for k,variants in items.items():
         seen=set()
         for timestamps,polys in variants:
@@ -495,18 +501,30 @@ supplements(catalog)
 ps=catalog['census']
 categories.update(catalog['extraLabels'])
 published={p[6]:p for p in ps}
-assert len(published)==len(ps)==114705
+assert len(published)==len(ps)==115403
+# Check the finished archive too, including additions from new_tables.
+with open('Transylvania-1910-1920.csv',encoding='utf-8-sig',newline='')as f:
+    comparisons1920=list(csv.DictReader(f))
+matched={row['GISta_1910_ID']:row for row in comparisons1920 if row['GISta_1910_ID']}
+returns={p[6]:r for p in ps for r in p[5]if v1920(r)}
+assert len(returns)==len(comparisons1920)==3943
+assert len(matched)==3938 and set(matched)==set(returns)&unit_ids
+for key,entry in matched.items():
+    earlier=next(r for r in published[key][5]if r[2]=='h10')
+    assert earlier[3]==int(entry['GISta_1910_population'])
+    assert returns[key][3]==int(entry['Varga_1920_population'])
+print('Transylvania',len(returns),'returns in 1920,',len(matched),'direct 1910 links verified')
 assert len({r[0]for p in ps for r in p[5]})==70
-assert sum(len(p[5])for p in ps)==526265
-assert sum(len({r[0] for r in p[5]})for p in ps)==437488
+assert sum(len(p[5])for p in ps)==527787
+assert sum(len({r[0] for r in p[5]})for p in ps)==438426
 assert all(p[5] and sorted(p[5],key=lambda r:(r[0],r[1]=='L'))==p[5]for p in ps)
 n=Counter()
 for p in supplement['census']+[published[k]for k in supplement['amendments']]:
     seen=set()
     for r in p[5]:
         y,m,s,count,pairs=r[:5]
-        if s not in supplement['ext'] and r not in supplement['amendments'].get(p[6],[]):continue
-        assert (y,m) not in seen and s in ext
+        if p[6] in supplement['amendments'] and r not in supplement['amendments'][p[6]]:continue
+        assert (y,m) not in seen and (s in ext or s in pp or s=='vhd'), (p[6],y,m,s)
         seen.add((y,m))
         assert count==sum(split(pairs).values()) and pairs[1]==max(pairs[1::2])
         assert links[p[6]][s][0] in tiles
@@ -515,6 +533,8 @@ for co,year,expected in [('BA',2013,3531159),('ME',2003,620145),('ME',2011,62002
                          ('XK',2011,1739825),('XK',2024,1585566),('MD',2004,3383332),('MD',2014,2804801),('MD',2024,2409207)]:
     for m in 'N' if year==2004 else 'NL':
         assert n['w'+co+str(year)+('D'if co=='MD'else '')+m,year]==expected
+assert n['wRO1956N',1956]==38330
+assert [r[3]for r in published['M5514000'][5]if r[0]==1956]==[36498,36498]
 assert n['wMK2021D',2021]==1836713
 assert [n['wGR'+str(t),t] for t in (1907,1920,1928,1951)]==[2631952,2908272,6204684,7632801]
 assert n['wFI11rm',2025]==5652881 and all(n['wFI11rm',t]>4900000 for t in range(1990,2026))
@@ -523,13 +543,29 @@ for pid,y,expected in [('RS792680',1953,470172),('RS787657',1953,60704),('H72000
                        ('M2300003',1981,170020),('SI3195506',1961,82530),('HR3190586',1981,47583),
                        ('MD618426',2014,339079)]:
     assert next(r[3] for r in published[pid][5] if r[0]==y)==expected
-assert len(fixed['units'])==34458
+assert len(fixed['units'])==34448
 assert len(catalog['municipalGroups']['USK21_bratislava'])==17 and len(catalog['municipalGroups']['USK21_kosice'])==22
 assert fixed['owners']['M1900001']=='USK21_bratislava' and fixed['owners']['M2800001']=='USK21_kosice'
-assert all(fixed['owners'].get(k)==root for k,root in supplement['owners'].items())
+assert all(fixed['owners'].get(k)==supplement['largerUnions'].get(root,root) for k,root in supplement['owners'].items())
 assert fixed['owners']['M2909000']==links['M2909000']['tkuk'][0]
 assert len([k for k in fixed['units'] if k.startswith('UMK11_')])==71
 assert sum(1 for p in ps for r in p[5] if r[2]=='wUA01' and links[p[6]][r[2]][0] in tiles)==29186
-print('Published inventory',len(ps),'identifiers, 526265 observations, 437488 place-years, 70 years')
+# The atlas and audit share the exact same withdrawals and replacements.
+for src,size,expected in [('+HR2001N',546,4437460),('wHR2011N',556,4284889),('wHR2011L',556,4284889),('+HR2021N',556,3871833)]:
+    rows=[(links[p[6]][src][0],r)for p in ps for r in p[5] if r[2]==src]
+    assert len(rows)==len(set(uid for uid,r in rows))==size
+    assert len(set(fixed['owners'].get(uid,uid)for uid,r in rows))==506
+    assert sum(r[3]for _,r in rows)==expected
+    assert all(r[3]==sum(r[4][1::2])for _,r in rows)
+for pid,src,total in [('HR3188498','+HR1991N',7718),('BA3203653','+BA1981N',12055),
+                      ('BA3202081','+BA1948N',9098),('XK787157','+XK1953N',21709),
+                      ('RO669013','RO2011',1889),('RO675997','RO2011',1078)]:
+    assert next(r[3]for r in published[pid][5]if r[2]==src)==total
+for source in ['+XK1953N','+XK1961N','+XK1971N','+XK1981N']:
+    assert tiles[links['XK784875'][source][0]][0]=='Drenas'
+    assert tiles[links['XK784874'][source][0]][0]=='Peja'
+assert sum(1 for p in ps if len({r[0]for r in p[5]})>1)==61254
+print('Croatia municipal returns, Yugoslav settlement corrections and Romanian villages checked')
+print('Published inventory',len(ps),'identifiers, 527787 observations, 438426 place-years, 70 years')
 print('Municipal totals, component replacements, council membership and additional source labels checked')
 print('All checks passed')

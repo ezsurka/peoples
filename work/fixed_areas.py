@@ -136,7 +136,9 @@ def compile_map(tiles,extra,raw):
     strata=defaultdict(list)
     # Complete municipal totals and finer village returns may use different
     # divisions. Only the dissolved footprint belongs in the fixed atlas.
-    joint=read('new_tables')['owners']
+    supplement=read('new_tables')
+    joint=supplement['owners']
+    wider=supplement['largerUnions']
     # A previous two-borough comparison in Košice is nested in
     # the complete city. Only the larger footprint remains selectable.
     for key,group in groups.items():
@@ -147,6 +149,15 @@ def compile_map(tiles,extra,raw):
     # City municipalities can already own earlier villages, e.g. Zemun.
     for child,parent in owners.items():
         owners[child]=joint.get(parent,parent)
+    # A 2001 reporting unit can straddle two descendants, one of
+    # which already belongs to a larger historic comparison. Dissolve
+    # the complete set of children once. Keep the 2001 handle as an
+    # alias, never as a second overlapping polygon.
+    for child,parent in wider.items():
+        assert child in joint.values() and parent in groups
+        owners[child]=parent
+        for key,dest in list(owners.items()):
+            if dest==child:owners[key]=parent
     for k in sorted(tiles):
         if k in joint:continue
         if not k.startswith(('UBG11','UEE11','UEL21')):

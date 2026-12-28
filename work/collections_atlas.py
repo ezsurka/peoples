@@ -9,6 +9,11 @@ def supplements(data):
         extra=data.pop(key)
         assert not main['tiles'].keys() & extra['tiles'].keys()
         main['tiles'].update(extra['tiles'])
+        # A reported place can have the same name as a village in
+        # another county. Retire the obsolete link before adding its
+        # replacement, even when both refer to the same table.
+        for pid,src,_ in extra.get('withdraw',[]):
+            main['links'].get(pid,{}).pop(src,None)
         for pid,sources in extra['links'].items():
             record=main['links'].setdefault(pid,{})
             assert not sources.keys() & record.keys()
@@ -39,24 +44,53 @@ def supplements(data):
             # Remove individual ward lines only when their city subtotal
             # has been checked against *all* wards, group by group.
             replaced={(src,i) for src,start,end in extra['replaced']for i in range(start,end+1)}
+            withdraw={(pid,src):line for pid,src,line in extra['withdraw']}
+            for pid,src,prior,dest in extra['relink']:
+                refs=main['links'].setdefault(pid,{})
+                assert refs.get(src,[None])[0]==prior and dest in main['tiles']
+                refs[src]=[dest,'municipality']
             amended=set()
             for place in data['census']:
                 pid=place[6]
                 if any(r[0] in (1948,1953) for r in place[5]):
                     place[5]=[r for r in place[5] if not (r[2].startswith('+') and (r[2],r[5]) in replaced)]
+                if any((pid,r[2]) in withdraw for r in place[5]):
+                    keep=[]
+                    for row in place[5]:
+                        ref=(pid,row[2])
+                        if ref not in withdraw:
+                            keep.append(row)
+                            continue
+                        assert row[5]==withdraw.pop(ref)
+                    place[5]=keep
                 if pid in extra['amendments']:
                     for row in extra['amendments'][pid]:
                         assert not any(r[:2]==row[:2]for r in place[5])
                         place[5].append(row)
                     place[5].sort(key=lambda r:(r[0],r[1]=='L'))
                     amended.add(pid)
-            assert amended==extra['amendments'].keys()
+            assert not withdraw and amended==extra['amendments'].keys()
             # Seven PMR locations lie in districts covered by a different
             # 2004 enumeration. Retain the local observations only in Pies.
             for record in main['links'].values():
                 if 'wPMR04' in record and record['wPMR04'][0] in data['municipal']:
                     del record['wPMR04']
-            data['census']=[p for p in data['census'] if p[5]]+extra['census']
+            for p in data['census']:
+                if p[6] not in extra['moves']:continue
+                previous=p[6]
+                p[6],p[3],p[4],unit=extra['moves'][previous]
+                assert p[6] not in main['links'] and unit in main['tiles']
+                refs=main['links'].pop(previous)
+                for k,ref in refs.items():
+                    tile=main['tiles'][ref[0]]
+                    if tile[6]==previous:tile[6]=None
+                    refs[k]=[unit,'inside']
+                main['links'][p[6]]=refs
+            valid=[p for p in data['census'] if p[5]]
+            retired={p[6]for p in data['census'] if not p[5]}
+            for tile in main['tiles'].values():
+                if tile[6] in retired:tile[6]=None
+            data['census']=valid+extra['census']
             data['ext'].update(extra['ext'])
             data['extraLabels'].update(extra['labels'])
 

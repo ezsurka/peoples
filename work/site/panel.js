@@ -84,14 +84,16 @@ function histChart(p){
   if(prefer&&(multi||shares))msg+='Bar height shows population. ';
   if(multi)msg+='For multiple answers, colors show each group’s share of responses.';
   if(shares)msg+=arr.some(r=>declaration(r[2]))?'Colors show shares of valid declarations.':'The 1989 shares are rounded.';
-  if(arr.some(r=>p.areas?.get(r)?.partial))msg+="Striped bars have partial tile coverage. ";
+  if(arr.some(r=>p.areas?.get(r)?.scopeNote))msg+="Striped bars mark incomplete coverage or different census boundaries. ";
+  else if(arr.some(r=>p.areas?.get(r)?.partial))msg+="Striped bars have partial tile coverage. ";
   if(!multi&&!shares)msg+='Select a bar to change year.';
   return `<div class="rule"></div><div class="row"><h3>Through time</h3>${btn}</div>${arr.length?`<div id="plot" role="group" aria-label="Population at available censuses">${arr.map((r,j)=>{
     let [t,m,s,n,v]=r;
     const total=responseTotal(v),height=prefer?100*n/max:100;
     let text=t+' · '+question(r)+' · '+fmt(n)+(multiple(m,s)?' people · '+fmt(total)+' responses':'');
-    const partial=p.areas?.get(r)?.partial;
-    if(partial)text+=' · Partial tile coverage';
+    const area=p.areas?.get(r),partial=area?.partial||area?.scopeNote;
+    if(area?.scopeNote)text+=' · '+area.scopeNote;
+    else if(partial)text+=' · Partial tile coverage';
     return `<button data-index="${j}" ${partial?'data-partial':''} class="${choose(p,year)===r?'this':''} ${m==='L'||m==='U'?'language':''}" aria-label="${text}" title="${text}">${stackParts(order,pairs(v)).reverse().map(([k,v])=>`<b data-group="${k}" style="height:${height*v/total}%;background:${color(k)}"></b>`).join('')}</button>`
   }).join('')}</div><div id="axis">${axis.map(j=>`<span>${arr[j][0]}</span>`).join('')}</div>`:''}
   <div id="chartNote">${msg}</div>`
@@ -155,7 +157,9 @@ function detail(){
     if(mapStyle==='area'&&outline?.source==='geoBoundaries'&&selectedTile?.parts){
       out+='<p class="small">Only mapped entries contribute. Place coverage can change across censuses.</p>'
     }
-    if(selectedTile?.fragment)out+='<p class="small">Partial coverage. This return covers only part of the area.</p>';
+    if(selectedTile?.outline.divided)out+='<p class="small">The border divided this settlement. Only returns on this side contribute.</p>';
+    if(selectedTile?.scopeNote)out+='<p class="small">'+esc(selectedTile.scopeNote)+'</p>';
+    else if(selectedTile?.fragment)out+='<p class="small">Partial coverage. This return covers only part of the area.</p>';
     else if(selectedTile?.partial)out+='<p class="small">The full historic outline is shown. Only some component tiles have separate returns for this date.</p>';
     if(mapStyle==='area'&&!selectedTile)out+='<p class="small">This record has no area fill. Switch to Pie charts for its location.</p>';
     let warning=cautions(p,r);

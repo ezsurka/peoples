@@ -75,7 +75,7 @@ with sync_playwright() as pw:
           const {profile}=tileHistory(id,null,true);
           const flags=new Map();
           for(const [r,a] of profile.areas){
-            if(!flags.has(r[0]))flags.set(r[0],a.fragment?'fragment':a.partial?'partial':'review')
+            if(!flags.has(r[0]))flags.set(r[0],a.fragment?'fragment':a.partial?'partial':a.scopeNote?'boundary change':'review')
           }
           chartFlags.set(id,flags)
         }

@@ -15,6 +15,25 @@ function borderPaths(version,id){
   }
   return version.paths
 }
+// A settlement cut by a frontier may have returns on *both* banks.
+// Keep separate, dated identities for the independently reported portions.
+// Do not give the new portion the seat or history of the original tile.
+const dividedByPlace=new Map();
+function indexDivisions(){
+  for(const [id,[old,co,seat,places,version]] of Object.entries(db.frontiers.divided||{})){
+    const base=outlines.get(old).get(1910);
+    const g={...base,co,seat,divided:true,trimmed:true,paths:borderPaths(version,id)};
+    outlines.set(id,new Map([[base.year,g]]));
+    const dates=new Set(version[0]);
+    for(const pid of places){
+      if(!dividedByPlace.has(pid))dividedByPlace.set(pid,[]);
+      dividedByPlace.get(pid).push({old,id,dates})
+    }
+  }
+}
+function datedOwner(pid,year,old){
+  return dividedByPlace.get(pid)?.find(x=>x.old===old&&x.dates.has(year))?.id||old
+}
 function datedShape(id,g,t){
   if(!g)return g;
   const key=id;
