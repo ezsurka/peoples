@@ -79,7 +79,7 @@ with sync_playwright() as pw:
                     ev("window.col1910=mixColor(choose(selected,year))")
                 if t==1920:
                     assert '83,542' in p.inner_text('#detail') and not p.is_visible('#other')
-                    assert ev("!grouped && all.find(a=>a.p===selected).outline===window.cluj1910 && window.col1910!==mixColor(choose(selected,year))")
+                    assert ev("grouped && all.find(a=>a.p===selected).outline===window.cluj1910 && window.col1910!==mixColor(choose(selected,year))")
             assert 'View mother tongue' in p.inner_text('#other')
             assert '74,871' in p.inner_text('#detail')
             click('#other')
@@ -104,6 +104,8 @@ with sync_playwright() as pw:
             assert ev("all.filter(a=>a.p.swiss&&a.outline.year===1880).length===3190&&areaHits.length>2900")
             assert 'Swiss FSO' in p.inner_text('#detail')
             click('#period');click('#ten');click('#period')
+            assert ev("preferredYear===1880&&grouped&&windowSize===10")
+            click('#plot [aria-label^="1888 "]')
             assert ev("all.filter(a=>a.p.swiss&&a.outline.year===1888).length===3188&&all.filter(a=>a.p.swiss).length===3188")
             p.select_option('#jump','switzerland-2000');sync()
             assert ev("all.filter(a=>a.p.swiss&&a.outline.year===2000).length===2896")

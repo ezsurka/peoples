@@ -34,7 +34,7 @@ function distribution(entries,total,m,src,other=null,history=null,denominator=to
 // Rank by each group's peak share, with unallocated categories at the top.
 // The detail table retains each return’s source ranking.
 function stackOrder(series){
-  const peak=new Map(),rest=new Set(['nonch','na','ot','su','ou','nc','ud','unlang','noans','refuse','admin']);
+  const peak=new Map(),rest=new Set(['ieu','nonch','na','ot','su','ou','nc','ud','unlang','noans','refuse','admin']);
   for(const [total,items] of series)for(const [k,n] of items){
     peak.set(k,Math.max(peak.get(k)||0,n/total))
   }
@@ -86,7 +86,7 @@ function histChart(p){
   if(shares)msg+=arr.some(r=>declaration(r[2]))?'Colors show shares of valid declarations.':'The 1989 shares are rounded.';
   if(arr.some(r=>p.areas?.get(r)?.scopeNote))msg+="Striped bars mark incomplete coverage or different census boundaries. ";
   else if(arr.some(r=>p.areas?.get(r)?.partial))msg+="Striped bars have partial tile coverage. ";
-  if(!multi&&!shares)msg+='Select a bar to change year.';
+  if(!multi&&!shares)msg+='Select a bar to change the census.';
   return `<div class="rule"></div><div class="row"><h3>Through time</h3>${btn}</div>${arr.length?`<div id="plot" role="group" aria-label="Population at available censuses">${arr.map((r,j)=>{
     let [t,m,s,n,v]=r;
     const total=responseTotal(v),height=prefer?100*n/max:100;
@@ -131,7 +131,7 @@ function detail(){
    out=head(historicTiles?'Historic area':'Tile',p[0],'',coords(p.x,p[4]))+'<p class="info">No matching tile in this time window. Switch to Pie charts to inspect individual returns.</p>'
  }else{
    const r=mapStyle==='area'?selectedTile?.r:choose(p,year),other=p[5].find(x=>r&&x[0]===r[0]&&x[1]!==r[1]);
-   let title=historicTiles?'Historic area':mapStyle==='area'?'Tile':r?noteBySrc(r[2]):'Selected place',name=formatPlace(p),sub=p.swiss&&name!==p[0]?p[0]:p[1]?(name===p[1]?p[0]:p[1]):'';
+   let title=historicTiles?'Historic area':mapStyle==='area'?'Tile':r?noteBySrc(r[2]):'Selected place',name=historicTiles?historicName(p):formatPlace(p),sub=p.swiss&&name!==p[0]?p[0]:p[1]?(name===p[1]?p[0]:p[1]):'';
    const reg=r? db.ext[r[2]]?.[1]||(r[2][0]==='b'||r[2].startsWith('ksh')?'Hungary':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?county[r[2].slice(1)]+' County · Romania':['hr','hr00'].includes(r[2])?'Croatia-Slavonia':r[2]==='at'?p[2]+' · Cisleithania':r[2][0]==='h'?p[2]+' County · Hungary':continents[r[2].slice(0,2)]):(p[2]||'');
    if(selectedTile?.parts){
      out=head(title,name,sub,areaSubtitle(selectedTile)+' · '+coords(p.x,p[4]))
@@ -145,6 +145,11 @@ function detail(){
       if(historicTiles)out+=`<p class="outlineText compare" title="${esc(geometryDetails(outline,r))}">${esc(comparisonLabel(selectedTile))}</p>`;
       else if(label)out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}"><span class="outlineCue">${esc(label)}</span></p>`;
       else out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}">${t} outline · ${esc(outline.source)}</p>`
+    }
+    if(historicTiles&&outline?.fineTiles){
+      const ids=outline.fineTiles;
+      const names=ids.map(k=>anchorFor(k)?.[0]||swissGeometries.get(k)?.seat?.[0]||(k.startsWith('X')?'Unnamed tile '+k:k));
+      out+=`<details class="edgeSource"><summary>How this outline was drawn</summary><p class="small">${esc(refinedDescription(outline,selectedTile.edition))}</p><p class="small">${names.map(esc).join(' · ')}</p></details>`
     }
     if(mapStyle==='area'&&!historicTiles&&outline?.trimmed)out+=`<p class="small">Follows the ${t} national border.</p>`;
     if(historicTiles&&selectedTile?.comparisonID==='URO21_31379'){
@@ -180,11 +185,11 @@ function detail(){
  if($('more'))$('more').onclick=()=>{showMore=!showMore;detail()};
  if($('number'))for(const id of ['number','percent'])$(id).onclick=()=>{chartType=id==='number'?'people':'share';detail()};
  const broader=$('detail').querySelector('[data-commune]');
- if(broader)broader.onclick=()=>{requestedStyle='historic';basis='auto';selected=byID.get(broader.dataset.commune);comparison=null;selectDate(1956)};
+ if(broader)broader.onclick=()=>{requestedStyle='historic';basis='auto';selected=byID.get(broader.dataset.commune);comparison=null;selectDate(1956,true)};
  if($('playPlace'))$('playPlace').onclick=playPlace;
  if($('other'))$('other').onclick=()=>{let m=(selectedTile?.r||choose(p,year))[1];setBasis(m==='N'||m==='X'?'lang':'eth')};
  if($('notes'))$('notes').onclick=$('record').onclick=()=>recordNotes(selectedTile?.p||p,selectedTile?.r||choose(p,year),selectedTile?.outline);
- for(let b of $('detail').querySelectorAll('[data-y]'))b.onclick=()=>{basis='auto';if(mode==='c')selectDate(+b.dataset.y);else changeYear(+b.dataset.y)};
+ for(let b of $('detail').querySelectorAll('[data-y]'))b.onclick=()=>{basis='auto';if(mode==='c')selectDate(+b.dataset.y,true);else changeYear(+b.dataset.y)};
  for(let b of $('detail').querySelectorAll('[data-place]'))b.onclick=()=>select(anchorFor(b.dataset.place),true);
  for(const b of $('detail').querySelectorAll('[data-village]'))b.onclick=()=>{
    const q=byID.get(b.dataset.village);
@@ -210,7 +215,7 @@ function detail(){
        segment.onmouseenter=()=>describe(group,values.get(group))
      }
      b.onmouseleave=b.onblur=()=>{$('chartNote').innerHTML=msg};
-     b.onclick=()=>{if(!exact(p,r[0]))basis='auto';selectDate(r[0])};
+     b.onclick=()=>{if(!exact(p,r[0]))basis='auto';selectDate(r[0],true)};
    }
  }
 }
@@ -229,7 +234,7 @@ function select(p,pan,tile=null){
    selected=p;comparison=tile?tileHistory(geometryID(tile),tile,historicTiles):null;
    if(pan&&p[5].length&&!choose(p,year)&&!tileByID.has(p[6])){
      basis='auto';
-     if(!choose(p,year)){year=nearest(year,p[5].map(r=>r[0]));showSource(p,year)}
+     if(!choose(p,year)){year=nearest(year,p[5].map(r=>r[0]));preferredYear=grouped?year:null;showSource(p,year)}
      updateRecords()
    }
  }

@@ -21,6 +21,9 @@ def check_exported_geometry():
         if parts is None:
             parts=unpack(current[k]) if k in current else raw[k]
         shapes[k]=geometry(parts)
+    west=read('west')
+    for k in west['fixed']['units']:
+        shapes[k]=geometry(west['tiles'][k][-1])
     verify(shapes)
     # Independent reference perimeters are available on a raw-data build.
     from modern import gpkg
@@ -60,12 +63,12 @@ def check_browser(url):
 
             def check(t,total):
                 sync()
-                result=ev("""()=>[comparison.id,selectedTile?.r[0],selectedTile?.r[3],
+                result=ev("""t=>[comparison.id,selectedTile?.r[0],selectedTile?.r[3],
                   comparison.outline===selectedTile?.outline,selectedTile===visibleTile,
-                  comparison.outline===fixedOutlines.get('URO21_31379'),
-                  [...comparison.profile.areas.values()].every(a=>a.outline===comparison.outline)]""")
+                  comparison.outline===historicOutline('URO21_31379',t),
+                  [...comparison.profile.areas.values()].every(a=>a.outline===historicOutline(comparison.id,a.r[0]))]""",t)
                 assert result==['URO21_31379',t,total,True,True,True,True],result
-                assert 'Fixed 2021 GISCO outline' in p.inner_text('#detail')
+                assert ('Fixed 2021 GISCO outline' if t in (1956,2021) else '3 local tiles · 1910 GISta') in p.inner_text('#detail')
                 assert f'{total:,}' in p.inner_text('#detail')
 
             check(1977,1868)
@@ -79,7 +82,12 @@ def check_browser(url):
                     rows=list(csv.DictReader(file))
                 assert {r['fixed_area_id'] for r in rows}=={'URO21_31379'}
                 assert {r['outline_tiles'] for r in rows}=={'URO21_31379'}
-                assert all(r['outline_year']=='2021' and r['outline_source']=='GISCO' for r in rows)
+                for row in rows:
+                    if row['year'] in ('1956','2021'):
+                        assert row['outline_source']=='GISCO' and row['outline_year']=='2021'
+                    else:
+                        assert row['outline_source']=='GISta' and row['outline_year']=='1910'
+                        assert row['reference_source']=='GISCO' and len(row['boundary_tiles'].split())==3
                 assert sum(int(r['count']) for r in rows if r['year']=='1977')==1868
             for t,n in [(1910,1870),(1920,2090),(1930,3171),(1941,4283),(1956,2112),
                         (1966,2072),(1992,1537),(2002,1287),(2011,1021),(2021,996),(1977,1868)]:
@@ -90,15 +98,14 @@ def check_browser(url):
             click('#historic')
             check(1977,1868)
             if not mobile:
-                # Click a piece of the commune absent from the borrowed
-                # three-village footprint. Its true owner must win again.
+                # Click the merged outline beyond the original seat polygon.
                 xy=ev("""()=>{const b=$('symbols').getBoundingClientRect(),g=selectedTile.outline;
                     const inside=(f,x,y)=>queryPath.isPointInPath(f.p,x,y,'evenodd');
-                    const early=[...historicMembers.get(comparison.id)].flatMap(k=>comparisonOutline(k).paths);
+                    const early=[...g.fineTiles].slice(0,1).flatMap(k=>comparisonOutline(k).paths);
                     for(const f of g.paths)for(let y=f.b+.01;y<f.d;y+=.006)
                       for(let x=f.a+.01;x<f.c;x+=.006)if(inside(f,x,y)&&!early.some(q=>inside(q,x,y))){
                         const [u,v]=screen(x,y);
-                        if(u>80&&u<W-80&&v>90&&v<H-100)return [u+b.left,v+b.top]
+                        if(u>80&&u<W-80&&v>90&&v<H-100&&at(u,v)===selectedTile)return [u+b.left,v+b.top]
                       }
                 }""")
                 assert xy
@@ -131,9 +138,10 @@ def check_browser(url):
                     const used=new Set(),people=new Set();
                     for(const a of poolHistoric(areaPlan(rows,true))){
                       const id=geometryID(a);
-                      if(used.has(id)||a.outline!==fixedOutlines.get(id)||
-                        feature.has(id)&&feature.get(id)!==a.outline)throw Error('Changing tile '+id);
-                      used.add(id);feature.set(id,a.outline);n++;
+                      const base=a.outline.base||a.outline;
+                      if(used.has(id)||a.outline!==historicOutline(id,t)||base!==fixedOutlines.get(id)||
+                        feature.has(id)&&feature.get(id)!==base)throw Error('Changing tile '+id);
+                      used.add(id);feature.set(id,base);n++;
                       for(const q of a.parts||[a]){
                         if(people.has(q.p))throw Error('Double count '+q.p[0]);
                         people.add(q.p)

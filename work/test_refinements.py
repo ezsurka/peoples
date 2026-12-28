@@ -1,0 +1,118 @@
+"""Follow the 1941 outlines through real map hits, chart dates, layers and CSV."""
+import csv
+from pathlib import Path
+import sys
+from playwright.sync_api import sync_playwright
+
+target=sys.argv[1] if len(sys.argv)>1 else '../index.html'
+url=target if target.startswith('http') else Path(target).resolve().as_uri()
+with sync_playwright() as pw:
+    browser=pw.chromium.launch()
+    for width,height in [(1460,950),(390,844)]:
+        mobile=width<500
+        p=browser.new_page(viewport={'width':width,'height':height},is_mobile=mobile,has_touch=mobile)
+        errors=[]
+        p.on('pageerror',lambda e: errors.append(str(e)))
+        if url.startswith('file:'):
+            p.context.set_offline(True)
+        p.goto(url+'#borod-1941-historic',timeout=120000)
+        p.wait_for_selector('#loading',state='hidden',timeout=120000)
+        p.context.set_offline(True)
+        ev=p.evaluate
+
+        def sync():
+            p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding',timeout=30000)
+            assert not errors,errors
+
+        def click(s):
+            (p.tap if mobile else p.click)(s,timeout=9000)
+            sync()
+
+        def check(name,t,n,count):
+            sync()
+            data=ev("""()=>[comparison.id,selectedTile?.r[0],selectedTile?.r[3],
+               selectedTile?.outline.fineTiles?.length||0,grouped,windowSize,selectedTile===visibleTile,
+               comparison.outline===historicOutline(comparison.id,year,grouped),periodTitle()]""")
+            start=t//10*10
+            assert data==[name,t,n,count,True,10,True,True,f'{start}–{start+10}'],data
+            assert f'{n:,}' in p.inner_text('#detail')
+            print(width,data,flush=True)
+
+        borod='URO21_27560'
+        check(borod,1941,7008,5)
+        assert '5 local tiles · 1910 GISta' in p.inner_text('#detail')
+        click('.edgeSource summary')
+        assert all(k in p.inner_text('.edgeSource') for k in ('Borozel','Borod','Cetea','Valea Mare de Criș','Cornițel'))
+        if not mobile:
+            click('#download')
+            with p.expect_download() as save:
+                click('#saveHistory')
+            with open(save.value.path(),encoding='utf-8-sig') as file:
+                rows=list(csv.DictReader(file))
+            assert {r['fixed_area_id'] for r in rows}=={borod}
+            line=next(r for r in rows if r['year']=='1941')
+            assert line['reference_year']=='2021' and line['outline_year']=='1910',line
+            assert line['boundary_edition']=='1941' and len(line['boundary_tiles'].split())==5,line
+        for t,n,count in [(1956,5262,0),(1900,4715,5),(1941,7008,5)]:
+            click(f'#plot [aria-label^="{t} "]')
+            check(borod,t,n,count)
+        for count in (0,5):
+            click('#layers');click('#finer');click('#layers')
+            check(borod,1941,7008,count)
+        p.select_option('#jump','dobresti-1941')
+        check('URO21_29154',1941,5894,7)
+        click('.edgeSource summary')
+        assert 'GISta area X18' in p.inner_text('.edgeSource')
+        assert ev("""!byID.has('X18')&&selectedTile.outline.fineTiles.includes('X18')&&
+          !selectedTile.parts.some(part=>db.spatial.targets[part.p[6]]==='X18')""")
+        # Hit a point strictly within the unreported polygon and check its owner.
+        if not mobile:
+            spot=ev("""()=>{
+              const b=$('symbols').getBoundingClientRect();
+              const f=townPaths.find(x=>x.id==='X18');
+              for(let i=1;i<30;i++)for(let j=1;j<30;j++){
+                const x=f.a+(f.c-f.a)*i/30,y=f.b+(f.d-f.b)*j/30;
+                const [u,v]=screen(x,y);
+                if(u<80||v<100||u>W-80||v>H-100)continue;
+                if(queryPath.isPointInPath(f.p,x,y,'evenodd')&&
+                   at(u,v)===selectedTile&&at(Math.round(u),Math.round(v))===selectedTile)
+                  return [u+b.left,v+b.top];
+              }
+            }""")
+            assert spot,spot
+            p.mouse.click(*spot)
+            check('URO21_29154',1941,5894,7)
+            assert ev("""()=>{
+              const byTile=new Map();
+              for(const [id,g] of fixedOutlines){
+                const variant=g.editions?.get(1941);
+                if(!variant?.tiles||g.territory!=='RO')continue;
+                for(const tile of variant.tiles){
+                  if(byTile.has(tile))throw Error('Two owners for '+tile);
+                  byTile.set(tile,id);
+                }
+              }
+              return byTile.size===4150&&new Set(byTile.values()).size===1121&&
+                [...byTile.keys()].filter(k=>k.startsWith('X')).length===23
+            }""")
+        # These surveys formerly went straight to the coarser boundaries.
+        # The comparison depends on matching places, not on country or year.
+        for link,t,tiles,score in [('vojvodina-1931',1931,3,'268 local tiles or 36 reference areas'),
+                                   ('prekmurje-1941',1941,11,'107 local tiles or 19 reference areas'),
+                                   ('transcarpathia-1941',1941,3,'441 local tiles or 294 reference areas')]:
+            p.select_option('#jump',link)
+            sync()
+            status=ev("""[year,selectedTile?.r[0],selectedTile?.outline.fineTiles?.length,
+               selectedTile?.outline.source,comparison.id,selectedTile?.r[3]]""")
+            print(width,link,status,flush=True)
+            assert status[:4]==[t,t,tiles,'GISta'],status
+            click('.edgeSource summary')
+            assert score in p.inner_text('.edgeSource'),p.inner_text('.edgeSource')
+            if not mobile:
+                click('#layers');click('#finer');click('#layers')
+                check(status[4],t,status[5],0)
+                click('#layers');click('#finer');click('#layers')
+                check(status[4],t,status[5],tiles)
+        assert not errors,errors
+        p.close()
+    browser.close()

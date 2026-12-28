@@ -105,6 +105,25 @@ def supplements(data):
             data['census']=valid+extra['census']
             data['ext'].update(extra['ext'])
             data['extraLabels'].update(extra['labels'])
+    if 'west' in data:
+        attach_west(data,data.pop('west'))
+
+
+def attach_west(data,western):
+    official=data['official']
+    for src,dest in [('tiles',official['tiles']),('links',official['links']),
+                     ('ext',data['ext']),('labels',data['extraLabels']),('titles',data['tableTitles'])]:
+        assert not dest.keys() & western[src].keys()
+        dest.update(western[src])
+    for k in ('units','owners'):
+        assert not data['fixed'][k].keys() & western['fixed'][k].keys()
+        data['fixed'][k].update(western['fixed'][k])
+    data['census'].extend(western['census'])
+    official['vintages']=western['vintages']
+    official['unions']=western['unions']
+    data['refinements']['calendars'].update(western['calendars'])
+    for vintages in official['vintages'].values():
+        delta_encode(dict(enumerate(vintages)))
 
 
 def delta_encode(tiles):

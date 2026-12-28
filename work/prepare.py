@@ -46,5 +46,10 @@ if __name__=='__main__':
         with open(table+'.csv','wb') as out:run('mdb-export','hu.accdb',table,stdout=out)
     with open('hr.csv','wb') as out:run('mdb-export','gi13','HOR_ETN_VALL_1910_POL_POLITIKAI_KOZSEGEK',stdout=out)
     for script in ['census','add_tk','regions','budapest','expand','augment','swiss','modern','geo','link_places','local_areas','boundary_detail','south_tyrol','spatial','romania_2021','official_areas','hungary_1900','hungary_interwar','compare_areas','hungary_counties','hungary_1941','romania_splits','romania_history','partition','oradea','tile_frontiers','regional','new_tables','fixed_areas','heg','terrain','audit']:
+        if script=='audit':
+            import tempfile
+            with tempfile.TemporaryDirectory() as tmp:
+                run(sys.executable,'western.py','western',tmp,'built/west.json')
+            run(sys.executable,'collect_refinements.py')
         run(sys.executable,script+'.py')
     run(sys.executable,'build.py','../index.html')

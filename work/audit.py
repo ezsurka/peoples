@@ -501,11 +501,12 @@ from collections_atlas import supplements
 supplement=read('new_tables')
 catalog={'official':official,'census':ps,'ext':ext,'regional':read('regional'),
          'extraLabels':read('extraLabels'),'new_tables':supplement}
+catalog.update(west=read('west'),fixed=fixed,tableTitles=read('tableTitles'),refinements={'calendars':{}})
 supplements(catalog)
 ps=catalog['census']
 categories.update(catalog['extraLabels'])
 published={p[6]:p for p in ps}
-assert len(published)==len(ps)==116187
+assert len(published)==len(ps)==127210
 # Check the finished archive too, including additions from new_tables.
 with open('Transylvania-1910-1920.csv',encoding='utf-8-sig',newline='')as f:
     comparisons1920=list(csv.DictReader(f))
@@ -519,8 +520,8 @@ for key,entry in matched.items():
     assert returns[key][3]==int(entry['Varga_1920_population'])
 print('Transylvania',len(returns),'returns in 1920,',len(matched),'direct 1910 links verified')
 assert len({r[0]for p in ps for r in p[5]})==70
-assert sum(len(p[5])for p in ps)==529823
-assert sum(len({r[0] for r in p[5]})for p in ps)==440252
+assert sum(len(p[5])for p in ps)==561720
+assert sum(len({r[0] for r in p[5]})for p in ps)==472149
 assert all(p[5] and sorted(p[5],key=lambda r:(r[0],r[1]=='L'))==p[5]for p in ps)
 n=Counter()
 for p in supplement['census']+[published[k]for k in supplement['amendments']]:
@@ -568,7 +569,7 @@ for pid,y,expected in [('RS792680',1953,470172),('RS787657',1953,60704),('H72000
                        ('M2300003',1981,170020),('SI3195506',1961,82530),('HR3190586',1981,47583),
                        ('MD618426',2014,339079)]:
     assert next(r[3] for r in published[pid][5] if r[0]==y)==expected
-assert len(fixed['units'])==34398
+assert len(fixed['units'])==44935
 assert len(catalog['municipalGroups']['USK21_bratislava'])==17 and len(catalog['municipalGroups']['USK21_kosice'])==22
 assert fixed['owners']['M1900001']=='USK21_bratislava' and fixed['owners']['M2800001']=='USK21_kosice'
 assert all(fixed['owners'].get(k)==supplement['largerUnions'].get(root,root) for k,root in supplement['owners'].items())
@@ -589,7 +590,7 @@ for pid,src,total in [('HR3188498','+HR1991N',7718),('BA3203653','+BA1981N',1205
 for source in ['+XK1953N','+XK1961N','+XK1971N','+XK1981N']:
     assert tiles[links['XK784875'][source][0]][0]=='Drenas'
     assert tiles[links['XK784874'][source][0]][0]=='Peja'
-assert sum(1 for p in ps if len({r[0]for r in p[5]})>1)==61452
+assert sum(1 for p in ps if len({r[0]for r in p[5]})>1)==72056
 print('Croatia municipal returns, Yugoslav settlement corrections and Romanian villages checked')
 for src,size,pop,units in [('+BG2011N',5114,7364475,4594),('wBG2011N',264,7364570,264),('+BG2021N',265,6519789,265)]:
     rows=[(links[p[6]][src][0],r)for p in ps for r in p[5] if r[2]==src]
@@ -621,6 +622,65 @@ for pid,first in [('AL11_133',245),('AL11_138',317)]:
     r=published[pid][5][0]
     assert r[3]==355 and split(r[4])['al']==first
 print('Albania, both census questions, 373 local units and 12 fixed counties verified')
-print('Published inventory',len(ps),'identifiers, 529823 observations, 440252 place-years, 70 years')
+# Reconcile all six local tables, each category and each comparison.
+assert not fixed['units'].keys() & fixed['owners'].keys()
+for tag,expected,size,pop in [
+        ('wGB2001N',7194,7142,52041984),('wGB2011N',7201,7142,56075912),
+        ('wGB2021N',7264,7142,59597771),('wIE2011N',3409,3395,4525281),
+        ('wIE2016N',3409,3395,4689921),('wIE2022N',3420,3395,5084879)]:
+    rows=[(links[p[6]][tag][0],r) for p in ps for r in p[5] if r[2]==tag]
+    assert len(rows)==len(set(uid for uid,r in rows))==expected
+    owners=set()
+    for k,r in rows:
+        assert r[3]==sum(split(r[4]).values()) and r[3]>0
+        assert k in tiles and (tiles[k][3]==r[0] or r[0] in {v[0] for v in official['vintages'][k]})
+        owner=fixed['owners'].get(k,k)
+        assert owner in fixed['units']
+        owners.add(owner)
+    assert len(owners)==size and sum(r[3] for k,r in rows)==pop
+    print(tag,expected,'units',size,'historic areas',pop,'usual residents')
+assert sum(len(set(r[0]for r in p[5]))>1 for p in ps)==72056
+assert [r[3] for r in published['PGB21_E02000001'][5]]==[7185,7375,8584]
+assert [r[3] for r in published['PIE22_2AE19629185813A3E055000000000001'][5]]==[4070,4463,4864]
+
+
+# Independent checks on every scored survey and every rendered edition.
+def check_boundaries():
+    with open('boundary-fit.csv',encoding='utf-8-sig') as file:
+        evidence=list(csv.DictReader(file))
+    choices=set()
+    for row in evidence:
+        finer=int(row['fine_cells'])>int(row['reference_areas'])
+        assert finer==(row['use_fine']=='True')
+        assert max(int(row[key])for key in ('fine_cells','reference_areas','direct_links'))<=int(row['matched_places'])
+        if finer:
+            choices.add((row['territory'],row['inventory'],row['vintage'],int(row['census'])))
+    geo=read('refinements')
+    seen=set()
+    cells=defaultdict(set)
+    dates=Counter()
+    for owner,variants in geo['areas'].items():
+        unit=fixed['units'][owner][0]
+        co='CH' if unit.startswith('F') else unit[1:3]
+        used=set()
+        for years,source,vintage,tiles,shape,extent in variants:
+            assert len(tiles)==len(set(tiles)) and shape and years
+            assert used.isdisjoint(years)
+            used.update(years)
+            for year in years:
+                if co!='CH':
+                    for survey in source.split(' + '):
+                        seen.add((co,survey,str(vintage or ''),year))
+                key=co,year
+                assert cells[key].isdisjoint(tiles)
+                cells[key].update(tiles)
+                dates[key]+=1
+    assert seen==choices,(seen-choices,choices-seen)
+    assert dates=={(co,int(t)):n for co,table in geo['counts'].items()for t,(n,_)in table.items()}
+    assert len(cells['RO',1941])==4150 and 'X18' in cells['RO',1941]
+    assert ('RO',1956) not in cells and ('UA',1941) in cells and ('RS',1931) in cells
+    print('Compared',len(evidence),'regional inventories, selected',len(choices),'finer surveys, checked',len(dates),'region-years')
+check_boundaries()
+print('Published inventory',len(ps),'identifiers, 561720 observations, 472149 place-years, 70 years')
 print('Municipal totals, component replacements, council membership and additional source labels checked')
 print('All checks passed')

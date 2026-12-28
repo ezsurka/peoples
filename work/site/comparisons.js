@@ -62,7 +62,7 @@ function censusTerritory(r){
   // Austria, Croatia and Poland. It has no single modern country code.
   if(['h20','h30','bg','bk','ksh01'].includes(s))return 'HU';
   if(s.startsWith('RC'))return 'RO';
-  const country=/^[+w]?(RO|HU|PL|SK|SI|CZ|HR|BA|RS|UA|AT|ME|XK|MD|FI|AL)\d/.exec(s);
+  const country=/^[+w]?(RO|HU|PL|SK|SI|CZ|HR|BA|RS|UA|AT|ME|XK|MD|FI|AL|GB|IE)\d/.exec(s);
   return country?.[1]
 }
 // An area owns entire constituent polygons. The wider published commune
@@ -79,7 +79,7 @@ function historicSeat(id,g){
 // successors. Never count the union as another missing settlement.
 const componentIDs=k=>db.hrUnions?.[k]||[k];
 function historicLayers(id,g){
-  if(g.partition?.swiss||swissGeometries.has(id))return null;
+  if(nativeCensus(g)||g.partition?.swiss||swissGeometries.has(id))return null;
   const modern=db.fixed.units[id]||[id];
   if(g.co==='SK'&&db.municipalGroups[id]){
     const early=[...(historicMembers.get(id)||[])].filter(k=>k.startsWith('M'));
@@ -117,7 +117,7 @@ function comparableTile(id,tiles){
   return {p,r,outline,parts,origins,comparisonID:id,units:tiles.length,partial,
     wider:!!base.group,lead:r[4][0],value:selectedValue(r)}
 }
-function poolHistoric(tiles){
+function poolHistoric(tiles,windowYear=null){
   const groups=new Map(),output=[];
   for(const a of tiles){
     const k=geometryID(a),id=historicID(k);
@@ -129,7 +129,7 @@ function poolHistoric(tiles){
     const prior=groups.get(id),r=a.r;
     if(prior){
       const other=prior[0].r;
-      if(r[0]<other[0])continue;
+      if(dateRank(r[0])<dateRank(other[0]))continue;
       if(r[0]===other[0]){
         if(areaQuestion(other)===areaQuestion(r)){prior.push(a);continue}
         if(areaPriority(other)<=areaPriority(r))continue
@@ -138,6 +138,7 @@ function poolHistoric(tiles){
     groups.set(id,[a])
   }
   for(const [id,items] of groups)output.push(comparableTile(id,items));
+  for(const tile of output)drawEdition(tile,windowYear);
   return output
 }
 function membersOf(a){
@@ -274,13 +275,13 @@ function tileHistory(id,seed,historic){
   rows.sort((a,b)=>a.r[0]-b.r[0]||areaPriority(a.r)-areaPriority(b.r));
   const profile=Object.assign([...seat],{x:seat.x,y:seat.y,nearby:[],areas:new Map(rows.map(a=>[a.r,a]))});
   profile[5]=rows.map(a=>a.r);
-  return {id,outline,profile,selected,austrianView,historic,officialFirst}
+  return {id,outline,profile,selected,austrianView,historic,officialFirst,finerBorders}
 }
 function syncTile(){
   selectedTile=visibleTile=null;
   if(mapStyle!=='area'||!selected){comparison=null;return}
   if(comparison?.selected!==selected||comparison?.austrianView!==austrianView||
-     comparison?.historic!==historicTiles||comparison?.officialFirst!==officialFirst)comparison=null;
+     comparison?.historic!==historicTiles||comparison?.finerBorders!==finerBorders||comparison?.officialFirst!==officialFirst)comparison=null;
   if(!comparison){
     let first=tileByPlace.get(selected)||tileByID.get(selected[6]);
     // A village selected in Pie charts still addresses its municipality
@@ -298,6 +299,7 @@ function syncTile(){
   }
   const {id,profile}=comparison;
   const direct=tileByID.get(id);
+  if(historicTiles)comparison.outline=direct?.outline||historicOutline(id,year,grouped);
   if(!direct)return;
   visibleTile=selectedTile=direct;
   const row=profile[5].find(r=>r[0]===direct.r[0]&&areaQuestion(r)===areaQuestion(direct.r));
@@ -308,6 +310,11 @@ function syncTile(){
 }
 function comparisonLabel(a){
   const g=a.outline;
+  if(nativeCensus(g)){
+    const n=g.fineTiles?.length||(g.annual?1:g.components.length);
+    return (n>1?n+' local areas · ':'')+g.year+' '+g.source+' outline'
+  }
+  if(g.fineTiles)return refinedLabel(g)+(a.edition!==a.r[0]?' · '+a.edition+' layer':'');
   const ref=g.year?g.year+' '+g.source:'Modern cadastre';
   if(db.chapter==='districts'&&g.components.length>1)return g.components.length+' districts · fixed '+ref+' outline';
   if(g.co==='SK'&&db.municipalGroups[g.fixedID])return db.municipalGroups[g.fixedID].length+' boroughs · fixed '+ref+' outline';
@@ -318,6 +325,7 @@ function comparisonLabel(a){
   return 'Fixed '+ref+' outline'
 }
 function comparisonMethod(tile){
+  if(nativeCensus(tile.outline))return 'The area joins whole census units across boundary changes. Earlier and later returns use the same comparison ID.';
   if(db.chapter==='districts')return 'Whole districts are pooled to cover the same area in both censuses.';
   if(db.chapter==='trentino')return 'Earlier municipalities are grouped on the 2021 boundary.';
   if(tile.outline.partition)return 'The historic area combines the same municipalities across years.';
@@ -328,7 +336,7 @@ function comparisonMethod(tile){
 }
 function comparisonNote(p,tile){
   const id=tile.origins.get(p),pct=db.comparisons[tile.comparisonID]?.[id];
-  const source=comparisonOutline(id);
+  const source=outlines.get(id)?.get(tile.r[0])||comparisonOutline(id);
   const ref=db.villageRefs.owners[id];
   const why=ref?'Village confirmed · Varga p. '+ref[3]+' · ':db.partition.seats[id]?'Seat confirmed · ':'';
   return why+(source.year?source.year+' ':'')+source.source+(pct==null?'':' · '+pct+'% of tile inside reference area')

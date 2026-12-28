@@ -1,6 +1,5 @@
 // Census resolution and comparison geography are independent. A reference
-// area owns one immutable outline. Its boundaries never depend on the date,
-// availability of a village, the question, or the choice of a time window.
+// area retains its identity when a dated edition refines a shared edge.
 const fixedOutlines=new Map(),fixedCells=new Map();
 function fixedID(id){return db.fixed.owners[id]||id}
 function fixedSource(p,r,g=boundaryFor(p,r)){
@@ -26,6 +25,7 @@ function initFixed(){
       paths:parts.map(r=>polygon(r,id))})
   }
   delete db.fixed.extra;
+  const vintages=prepareVintages();
   for(const [id,components] of Object.entries(db.fixed.units)){
     const raw=officialOutlines.get(id)||swissGeometries.get(id)?.outline||outlines.get(id)?.values().next().value;
     if(!raw)throw Error('Missing reference geometry '+id);
@@ -33,14 +33,18 @@ function initFixed(){
     const g={...base,fixedID:id,components,paths:adjusted?adjusted.map(r=>polygon(r,id)):base.paths};
     fixedOutlines.set(id,g);
     const seen=new Set();
-    for(const f of g.paths)cellsIn({l:f.a,r:f.c,t:f.b,b:f.d},cell=>{
+    const include=cell=>{
       if(seen.has(cell))return;
       seen.add(cell);
       if(!fixedCells.has(cell))fixedCells.set(cell,[]);
       fixedCells.get(cell).push(g)
-    })
+    };
+    for(const f of g.paths)cellsIn({l:f.a,r:f.c,t:f.b,b:f.d},include);
+    if(nativeCensus(g))indexVintages(g,vintages.get(id),include);
+    else indexRefinements(g,include)
   }
-  delete db.fixed.edits
+  delete db.fixed.edits;delete db.official.unions;
+  if(db.refinements)delete db.refinements.areas
 }
 function eachFixed(v,visit){
   if(v.r-v.l>18){
@@ -62,15 +66,16 @@ function drawUnreported(c){
   c.lineCap='round';c.setLineDash([.34/z,2.95/z]);
   eachFixed(mapArea,g=>{
     if(tileByID.has(g.fixedID))return;
-    for(const f of g.paths)if(intersects(f))c.stroke(f.p)
+    for(const f of historicOutline(g.fixedID,year,grouped).paths)if(intersects(f))c.stroke(f.p)
   });
   c.restore()
 }
 function unreportedAt(lon,y){
   const cell=Math.floor(lon)*1024+Math.floor(y);
-  for(const g of fixedCells.get(cell)||[]){
-    const id=g.fixedID;
+  for(const ref of fixedCells.get(cell)||[]){
+    const id=ref.fixedID;
     if(tileByID.has(id)||!historicContributors.has(id))continue;
+    const g=historicOutline(id,year,grouped);
     if(g.paths.some(f=>lon>=f.a&&lon<=f.c&&y>=f.b&&y<=f.d&&queryPath.isPointInPath(f.p,lon,y,'evenodd'))){
       return {p:historicSeat(id,g),outline:g,empty:true}
     }

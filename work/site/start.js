@@ -10,6 +10,7 @@ function attach(){
  for(const b of $('periodPopup').querySelectorAll('[data-years]'))b.onclick=()=>{
    const next=Number(b.dataset.years);
    if(next!==windowSize)offsetYear=0;
+   if(!grouped)preferredYear=year;
    windowSize=next;grouped=true;stop();updateRecords()
  };
  $('single').onclick=()=>{
@@ -90,6 +91,10 @@ function attach(){
    }
    if(db.chapter||key||shownYears().some(t=>[1907,1920,1928].includes(t)||municipalDates.has(t))){key='';updateRecords()}
    else{updateStyle();timeUI();legend();detail();requestMap(true)}
+ };
+ $('finer').onchange=()=>{
+   finerBorders=$('finer').checked;
+   updateStyle();timeUI();detail();requestMap(true)
  };
  for(let id of ['relief','rivers','local','labels','aliases'])$(id).onchange=()=>{requestMap(true);if(id==='aliases')detail()};
  document.addEventListener('click',e=>{

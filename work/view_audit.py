@@ -15,7 +15,7 @@ with sync_playwright() as pw:
       initFixed();planTiling();basis='auto';grouped=false;
       const list=[],bySource={},windows=[],seen=new Map(),sw=Array.from(swissYears);
       let baseDates=0,groups=new Set(),territories=new Set();
-      const jumps=[];
+      const jumps=[],labels=new Map(),unstable=[];
       for(const t of years){
         const counts={year:t,places:byYear[t].length,L:0,U:0,N:0,X:0};
         const metadata=(r)=>{
@@ -40,7 +40,13 @@ with sync_playwright() as pw:
           for(const a of items){
             const unit=style==='pie'?a.p[6]:geometryID(a);
             if(ids.has(unit))throw Error('Repeated area '+unit+' in '+t);ids.add(unit);
-            if(historicTiles&&a.outline!==fixedOutlines.get(unit))throw Error('Changed footprint '+unit);
+            if(historicTiles){
+              if(a.outline!==historicOutline(unit,t)||(a.outline.base||a.outline)!==fixedOutlines.get(unit))
+                throw Error('Wrong edition '+unit);
+              const name=areaName(a);
+              if(labels.has(unit)&&labels.get(unit)!==name)unstable.push([unit,labels.get(unit),name,t]);
+              labels.set(unit,name)
+            }
             if(style==='area'&&a.outline.unit)territories.add(a.outline.co);
             const parts=a.parts||[a],questionKey=areaQuestion(a.r);
             let residents=0;
@@ -93,9 +99,10 @@ with sync_playwright() as pw:
           windows.push({width,start,dates,count:active.length})
         }
       }
-      return {list,filled,sources:Object.values(bySource),windows,baseDates,jumps,territories:[...territories]}
+      return {unstable,list,filled,sources:Object.values(bySource),windows,baseDates,jumps,territories:[...territories]}
     }""")
     assert not errors,errors
+    assert not stats["unstable"],stats["unstable"][:10]
     b.close()
 out=Path(sys.argv[2])
 out.mkdir(parents=True,exist_ok=True)

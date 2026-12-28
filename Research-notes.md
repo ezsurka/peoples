@@ -39,11 +39,11 @@ Pie charts and Tiles retain eleven municipalities in 2001 and 2011, followed by 
 
 The timeline follows the visible map. Each bar starts at the year printed beside it. The left readout and hover label show the full interval. Individual dates use dots. It includes a census step when a point is in view in Pie charts, or when a filled polygon intersects the map in Tiles or Historic Tiles. A large polygon can cover the screen even when its label is elsewhere. The measure and Austrian level filters apply to this test. Regional estimates use occupied grid cells. Zooming or panning preserves the selected date, even if it has no data at the destination. The next and previous buttons, scrolling, the slider and playback use the new list of available dates. The history in the side panel remains specific to the selected place or area.
 
-The default timeline combines nearby enumerations. **1990–1995** includes every available year from January 1990 up to January 1995. The right edge belongs to the next window. This interval has 34,414 mapped places or units from 1990 through 1994. Each place appears once, using its latest eligible observation. Where two Swiss censuses fall in a window, the more recent Swiss census supplies the whole municipal layer so a merged municipality cannot overlap a predecessor. An earlier return remains available in the place history. In the automatic setting, ethnicity or nationality takes priority if a place has two questions in the same year. Filtering by language or ethnicity selects the latest return for that measure.
+The default timeline combines ten years. **1990–2000** includes 1990 through 1999. Each place appears once using its latest eligible observation. Selecting a history bar or a dated map gives that census priority. Places without a return that year can still show another observation in the window. Where several Swiss censuses fall in a window, one census supplies the whole municipal layer so a merged municipality cannot overlap a predecessor. In the automatic setting, ethnicity or nationality takes priority if a place has two questions in the same year.
 
-Open the date beside the play button to choose **Single year**, **5 years** or **10 years**. The default is five. The decade **1900–1910** includes 1900 through 1909. A census taken in 1910 belongs to the next interval. Shift the window by one year to compare 1905 and 1910 together. Reset returns to the nearest standard interval represented among the current dates. For example, shift **1975–1980** twice to the right for a comparison of the 1977, 1980 and 1981 censuses. Arrows on the main timeline move between nonempty windows. Empty periods are skipped and tick spacing is uniform. Presets reset the standard window alignment. Clicking a history bar or playing a place history selects individual census years.
+Open the date beside the play button to choose **Single year**, **5 years** or **10 years**. Shift the start by a year or reset it to standard alignment. Clicking a chart bar or playing a place history keeps the chosen duration and alignment. The map follows the interval containing each census. For example, 2011 and 2016 both fall in 2010–2020. Selecting 2022 moves to 2020–2030. Choose a specific year in the date menu to leave window mode. Timeline arrows skip periods without data in view. Presets reset the standard alignment.
 
-The dates beneath the window reflect the current map view and measure. Zoom out to see dates covered elsewhere. Open the date menu for a full list when only a count fits. Hover over a symbol or choose it to see its date and question. Place CSVs preserve every original observation. In Pie charts, the current-area CSV includes every location whose center falls in the view, including hidden symbols. In Tiles it includes totals and member IDs for outlines in view. Export the contributing entries to check individual counts and sources. The dashed border layer uses 31 December of the last census year in the window across the full collection through 2019. For instance, 1990–1995 shows the 1994 border reference alongside a 1991 return for Sarajevo. Use single years around frontier changes.
+The dates beneath the window reflect the current map view and measure. Zoom out to see dates covered elsewhere. Open the date menu for a full list when only a count fits. Hover over a symbol or choose it to see its date and question. Place CSVs preserve every original observation. In Pie charts, the current-area CSV includes every location whose center falls in the view, including hidden symbols. In Tiles it includes totals and member IDs for outlines in view. Export the contributing entries to check individual counts and sources. The dashed border layer follows the focused census, or the latest census year on file in the window, using year-end boundaries through 2019. Use single years around frontier changes.
 
 The atlas makes no estimates between census dates in this view. Blank space indicates missing coverage. A lightly printed context name can still appear in a blank area.
 
@@ -114,15 +114,37 @@ For the complete Albanian series see [Albania in 2011 and 2023](#albania-in-2011
 4. The atlas sums the population and each category for the same census year and question before calculating the shares and color. The timeline retains the latest matching return for a location, then the latest matching date for each area. Published district totals are kept separate from their local breakdowns. Ethnicity, language and multiple-response questions stay separate. If the source provides only percentages, the map weights them by resident population and leaves the category headcounts empty.
 5. Select a polygon in **Tiles** to see observations attached to exactly that tile. A name, shared seat or nearby point cannot connect a village with a later, larger municipality. Years with a different footprint are omitted. The same boundary can still have different numbers of contributing settlements. The panel lists the input locations and links to their sources. Counts are totals of mapped entries. They can omit unlocated settlements, cross modern borders or include territory beyond the polygon, especially where a coordinate represents a whole commune. A point inside an outline cannot establish that the census covered exactly that land.
 
-### Comparing a fixed area through time
+### Comparing a historic area through time
 
-Select **Historic Tiles** to compare the same area through time. A fixed reference map supplies every outline in this view. The fill, hover, selection, chart and export use the same area ID. The list of reporting places and the census question can change. Unfilled areas have no comparable return for that date. Select one to inspect any records it has for other years.
+Select **Historic Tiles** to follow a stable area name and identifier. The fill, hover, selection, chart and export use the same area ID. The list of reporting places and the census question can change. Select an unfilled area to inspect records from other years.
 
-The **Historic area** chart follows a common geographic unit across editions. The atlas measures polygon intersections in ETRS89-LAEA (EPSG 3035), preserving islands and holes. Each historic unit normally belongs to the municipality with which it shares the most land. If an independently linked municipal seat matches by place ID, full name and location inside the historical polygon, it can take precedence. This resolves 154 assignments. A later subdivision is included when most of it lies inside the parent or the parent contains its seat. Small intersections with the edge of a map do not establish membership.
+**Choosing a finer grid.** The [regional comparison table](https://peoples-of-europe.vercel.app/boundary-fit.csv) records 133 comparisons. Each comparison uses the same matched places in one survey region and census year. A place with both questions, or covered by several publishers, counts once. Direct boundary IDs and existing spatial links take priority. For a locality without such a link, the atlas checks whether its point falls in a candidate polygon. The test excludes unmatched locations and whole municipal totals represented only by a seat. The comparison uses the full survey extent, independent of filters or the current map position.
+
+If those places occupy more distinct fine cells than reference areas, the entire fine inventory is used for that survey. Otherwise the reference remains. The 75% rule applies to **Tiles** alone. The comparison measures how many places a grid separates. A higher number cannot establish the exact position of a historical boundary. The atlas chose the finer inventory in 113 comparisons. The dated Swiss, British and Irish boundary series have dedicated census editions.
+
+| Survey region and census | Matched places | Fine cells occupied | Reference areas occupied | Drawing |
+|---|---:|---:|---:|---|
+| [Vojvodina, 1931](https://peoples-of-europe.vercel.app/#vojvodina-1931-historic) | 271 | 268 | 36 | Combined local outlines |
+| [Prekmurje, 1941](https://peoples-of-europe.vercel.app/#prekmurje-1941-historic) | 107 | 107 | 19 | Combined local outlines |
+| [Transcarpathia, 1941](https://peoples-of-europe.vercel.app/#transcarpathia-1941-historic) | 441 | 441 | 294 | Combined local outlines |
+| [Romanian GISta coverage, 1941](https://peoples-of-europe.vercel.app/#transylvania-1941-historic) | 4,022 | 3,917 | 1,111 | Combined local outlines |
+| [Romanian GISta coverage, 1956](https://peoples-of-europe.vercel.app/#borod-1956-historic) | 140 | 139 | 140 | Common reference |
+
+The first three examples use László Sebők’s settlement series for [Vojvodina](https://kisebbsegkutato.tk.elte.hu/adatbazis/vajdasag-adatbazis), [Prekmurje](https://kisebbsegkutato.tk.elte.hu/adatbazis/muravidek-szlovenia-etnikai-statisztikaja-1870-2002) and [Transcarpathia](https://kisebbsegkutato.tk.elte.hu/adatbazis/sebok-laszlo-karpatalja-telepuleseinek-etnikai-es-felekezeti-adatai-1870-2001). Matched places form the comparison sample. The counts in the map come from the full set of verified statistical links, which includes units without a finer match.
+
+**How the outline is drawn.** The geographic inventory is independent of the census returns. In each eligible regional layer, the atlas assigns every fine polygon to the larger reference area with the greatest land intersection, measured in ETRS89-LAEA Europe (EPSG 3035). This includes unnamed polygons and villages with no observations at the chosen date. Ties use a stable identifier. The build lays the two sets of edges together, assigns every resulting land fragment once, then dissolves internal edges. It uses the reference shape at survey margins, along the outer perimeter and where no finer inventory applies. The build checks that adjacent shapes share edges without gaps or overlaps. A region uses one geography at a time, including in a window. A selected census takes priority. Otherwise the most widely reported date in that region supplies the geography, with the latest winning a tie.
+
+Across 15 countries, 15,204 historic areas have at least one such refinement. Under **Map layers** clear **Use finer historic outlines** to compare the original reference shapes. This changes the drawing alone. Open **How this outline was drawn** to see component names or map codes. The history CSV gives the applied census edition in `boundary_edition` and the fine polygon IDs in `boundary_tiles` when applicable. `outline_year` and `outline_source` identify the geography used, and `reference_year` and `reference_source` identify its underlying comparison geography when refined.
+
+**Romania in 1941.** The [Transylvania map](https://peoples-of-europe.vercel.app/#transylvania-1941-historic) combines 4,150 local polygons into 1,121 historic outlines, of which 947 combine multiple polygons. The borders are approximations using the [1910 GISta map](https://www.gistory.hu/g/en/gistory/otka). At [Borod](https://peoples-of-europe.vercel.app/#borod-1941-historic), the village return of 4,148 becomes 7,008 with Borozel, Cetea, Valea Mare de Criș and Cornițel. [Dobrești](https://peoples-of-europe.vercel.app/#dobresti-1941-historic) includes seven polygons. One, X18, contributes land despite having no separate 1941 return. The total stays at 5,894. [Varga’s Bihor tables](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf) supply the census observations.
+
+**How the people are counted.**
+
+The **Historic area** chart follows a common geographic unit across editions. The atlas measures polygon intersections in ETRS89-LAEA (EPSG 3035), preserving islands and holes. For population totals, each historic unit normally belongs to the municipality with which it shares the most land. If an independently linked municipal seat matches by place ID, full name and location inside the historical polygon, it can take precedence. This resolves 154 assignments. A later subdivision is included when most of it lies inside the parent or the parent contains its seat. Small intersections with the edge of a map do not establish membership.
 
 The initial crosswalk assigns **30,274** component geometries to **13,935** comparison outlines. The fixed map then selects one boundary edition per region, including the 2021 GISCO municipalities in Romania and Hungary, the 2000 Swiss municipal edition and earlier editions where no later local geography is available. The linked inventories now include 261 settlements in North Macedonia, 34 Slovak boroughs, Podstrana in Croatia and eight other previously missing cells. The fixed reference adds a further 242 units. At the edges of coverage, remaining historical inventories are restricted to their own regions. A county or district spanning multiple local areas without a usable allocation remains available in **Tiles**.
 
-The final reference contains **34,398 areas**. It combines split municipalities, the 49 wider Romanian communes and other linked reporting units. The 1956 communes and two split-town comparisons shared municipalities near Curtici and Dănești. The reference unites each connected group once. There are **3,115** fixed areas covering all 3,181 Romanian municipalities and **2,962** covering all 3,155 Hungarian municipalities. Along those countries’ outer edges, the fixed map follows the detailed national perimeter. A strip between two representations of the same line goes to its longest adjacent municipal edge. The build checks that no two final areas overlap. A geographic unit can have more than one component.
+The final reference contains **44,935 areas**. It combines split municipalities, the 49 wider Romanian communes and other linked reporting units. The 1956 communes and two split-town comparisons shared municipalities near Curtici and Dănești. The reference unites each connected group once. There are **3,115** fixed areas covering all 3,181 Romanian municipalities and **2,962** covering all 3,155 Hungarian municipalities. Along those countries’ outer edges, the fixed map follows the detailed national perimeter. A strip between two representations of the same line goes to its longest adjacent municipal edge. The build checks that no two final areas overlap. A geographic unit can have more than one component.
 
 **View sources** lists the source returns and, where measured, the percentage of each source tile inside its reference area. This is a measure of land overlap. A census records people, whose homes can be concentrated in just one part of a municipality. Administrative boundaries, the measured population and the census question can all change.
 
@@ -132,7 +154,7 @@ The atlas sums whole observed returns for one census year and one question at a 
 
 #### Șinteu
 
-[Șinteu in 1977](https://peoples-of-europe.vercel.app/#sinteu-1977-historic) combines Șinteu (776), Valea Târnei (597), Huta Voivozi (316) and Socet (179). Together they give **1,868** people, including 1,841 Slovaks. [Varga’s Bihor tables, pp. 143–144](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=143) reproduce the totals for 1930 (3,171), 1941 (4,283), 1956 (2,112), 1966 (2,072), 1977 (1,868), 1992 (1,537) and 2002 (1,287). Before 1930 the main settlement belonged to Peștiș. The earlier series through 1920 covers the other three villages. The atlas marks this limitation while keeping the same **RO 31379** outline throughout.
+[Șinteu in 1977](https://peoples-of-europe.vercel.app/#sinteu-1977-historic) combines Șinteu (776), Valea Târnei (597), Huta Voivozi (316) and Socet (179). Together they give **1,868** people, including 1,841 Slovaks. [Varga’s Bihor tables, pp. 143–144](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=143) reproduce the totals for 1930 (3,171), 1941 (4,283), 1956 (2,112), 1966 (2,072), 1977 (1,868), 1992 (1,537) and 2002 (1,287). Before 1930 the main settlement belonged to Peștiș. The earlier series through 1920 covers the other three villages. The atlas marks this limitation while keeping the same **RO 31379** identifier throughout. The 1977 shape uses three 1910 polygons.
 
 If the seat is missing and a village or set of villages is known to appear alongside that seat elsewhere, **Partial coverage** lists the available entries separately. The same applies to a historical footprint missing the main tile, a district represented by a lone village, or a spatially incomplete match without evidence of the seat. A census across a national border cannot fill in for a missing city. Selecting a partial date opens the original counts. The area CSV retains these rows and flags them. No observation is removed just because its population rose or fell.
 
@@ -148,7 +170,7 @@ HistoGIS and CShapes supply dated land frontiers. The atlas substitutes detailed
 
 #### Borod and Gepiu
 
-The [Borod tile in 1900](https://peoples-of-europe.vercel.app/#borod-1900-areas) records **2,558** residents. [Historic Tiles](https://peoples-of-europe.vercel.app/#borod-1900-historic) adds Borozel (628), Cetea (549), Valea Mare de Criș (446) and Cornițel (534), giving **4,715**. The same fixed commune outline shows the [1956 total of 5,262](https://peoples-of-europe.vercel.app/#borod-1956-historic). See [Varga’s Bihor tables, p. 27](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=27).
+The [Borod tile in 1900](https://peoples-of-europe.vercel.app/#borod-1900-areas) records **2,558** residents. [Historic Tiles](https://peoples-of-europe.vercel.app/#borod-1900-historic) adds Borozel (628), Cetea (549), Valea Mare de Criș (446) and Cornițel (534), giving **4,715**. The 2021 GISCO reference outline shows the [1956 total of 5,262](https://peoples-of-europe.vercel.app/#borod-1956-historic). See [Varga’s Bihor tables, p. 27](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=27).
 
 [Gepiu village](https://peoples-of-europe.vercel.app/#gepiu-1910-areas) had **1,621** residents in 1910. The [2021 commune](https://peoples-of-europe.vercel.app/#gepiu-2021-areas) with the same seat covered Gepiu and Bicaci and recorded **2,216**. The village and commune histories stay separate. The [historic Cefa area](https://peoples-of-europe.vercel.app/#gepiu-1910-historic) follows the wider 1956 commune. Eight whole 1910 settlement tiles give **9,952**. [Varga’s Bihor tables, pp. 49–51](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=49) give **10,250** on the later commune geography, including 298 residents of Tiszaradványpuszta, then part of the Geszt tile. The atlas leaves that tile intact. The historic area has 10,773 residents in 1956 and 7,066 across three successor municipalities in 2021.
 
@@ -181,7 +203,7 @@ The [KSH transcriptions](https://peoples-of-europe.vercel.app/hungary-interwar.c
 
 [Debrecen](https://peoples-of-europe.vercel.app/#debrecen-1910-historic) combines 92,729 residents of the city with 3,203 from two other tiles in 1910. [Salonta](https://peoples-of-europe.vercel.app/#salonta-1910-historic) no longer switches between the Romanian city and a smaller Hungarian return. In Switzerland, the former Lens municipality recorded 2,504 people in 1900. Its four successors together recorded 2,749 in 1910. Icogne alone accounted for 243. For Părteștii de Jos, the 1992 figure of 24 is for Varvata alone.
 
-The current audit checks that each historic component has one owner and that grouped returns contain a single year and question. It checks the 101,583 pairs of reference areas that touch or intersect for positive overlap. Across 70 dates, 34,200 areas have at least one usable return in the default view. It checks all 70 dates for duplicate locations and outlines. Population changes alone do not trigger reassignment. Large differences can reflect missing sources, population movement or genuine changes to a reporting unit. A successful geographic check does not validate the underlying census.
+The current audit checks that each historic component has one owner and that grouped returns contain a single year and question. It checks the 131,465 pairs of reference areas that touch or intersect for positive overlap. Across 70 dates, 44,737 areas have at least one usable return in the default view. It checks all 70 dates for duplicate locations and outlines. Population changes alone do not trigger reassignment. Large differences can reflect missing sources, population movement or genuine changes to a reporting unit. A successful geographic check does not validate the underlying census.
 
 #### Examples using settlement outlines
 
@@ -195,7 +217,7 @@ The current audit checks that each historic component has one owner and that gro
 | Albac | 25 | 5,719 | 5,715 Romanian, 3 Hungarian, 1 other |
 | Câmpeni | 12 | 4,996 | 4,912 Romanian, 41 Hungarian, 28 Roma, 8 German, 4 other, 3 Jewish |
 
-The default Tiles view covers **all 70 dates** somewhere in Europe, with 424,369 contributing entries across 275,988 area-year combinations. Historic Tiles has 412,926 contributions across 197,277 area-year combinations. The optional historical reference covers 37 dates. Original ID links cover 34 of them. The 1910 default view has **24,981 filled units**. The alternative district view for the Austrian lands gives 16,625 filled units across all regions.
+The default Tiles view covers **all 70 dates** somewhere in Europe, with 456,266 contributing entries across 307,885 area-year combinations. Historic Tiles has 444,823 contributions across 228,888 area-year combinations. The optional historical reference covers 37 dates. Original ID links cover 34 of them. The 1910 default view has **24,981 filled units**. The alternative district view for the Austrian lands gives 16,625 filled units across all regions.
 
 **Solid green-gray lines** show modern national borders from the 2025 edition of Large Scale International Boundaries on both census and regional maps. **Oak dashes** mark historical land borders. The date appears beside the dashed sample. Modern lines take precedence when a stretch is shared. Coastlines always follow the modern basemap. Where tracks nearly coincide, a display mask omits dashes within 2.75 screen pixels or 0.0225 projected degrees of the modern path, whichever is wider. To avoid apparent changes along generalized rivers, the renderer also suppresses segments identical to those in the final 2019 CShapes snapshot when the sampled path stays within 0.1 projected degrees of a modern outline. These are cartographic tolerances. Small border changes can disappear and differences in survey or resolution can remain visible.
 
@@ -381,6 +403,30 @@ The census questions changed. The [2011 census](https://www.instat.gov.al/media/
 **Checks.** All 373 published 2011 populations match the census boundary inventory. Matching uses the prefecture, name and population. In Kolonjë, Çlirim and Novoselë both had 355 residents. The reported Albanian counts were 245 and 317. The two places remain separate. Each local population and each disclosed cell must fit the published county totals. Local cells hidden by an asterisk stay in an undetailed balance. The fixed area uses the published county breakdown, which can have more detail. Each question independently reconciles to the national population. Each 2023 county also reconciles with the sum of its administrative units in the geographic file.
 
 **Example.** The 2011 Tiranë city figure was 418,495. Tiranë County recorded 749,365 and then 758,513 in 2023. [Himarë in 2011](https://peoples-of-europe.vercel.app/#himare-2011-areas) had 2,822 residents. Switch to Historic Tiles for Vlorë County, with 175,640 in 2011 and 146,681 in 2023. The county change cannot establish how the population of Himarë changed.
+
+
+### England, Wales and Ireland
+
+The atlas includes 31,897 local returns from six censuses. **Tiles** shows each census geography. **Historic Tiles** follows 7,142 groups in England and Wales and 3,395 in Ireland. The comparison groups connect whole areas over three censuses, including 156 British and 26 Irish groups that contain more than one reporting unit in at least one census. The record panel links each return to its source. These are counts by reported ethnic group or background. The questionnaires and categories differ between censuses.
+
+| Statistical office and census | Local geography | Returns | Sum of published local totals |
+|---|---|---:|---:|
+| [ONS 2001 KS006](https://www.nomisweb.co.uk/census/2001/ks006) | England and Wales, MSOAs | 7,194 | 52,041,984 |
+| [ONS 2011 KS201EW](https://www.nomisweb.co.uk/census/2011/ks201ew) | England and Wales, MSOAs | 7,201 | 56,075,912 |
+| [ONS 2021 TS021](https://www.ons.gov.uk/datasets/TS021/editions/2021/versions/1) | England and Wales, MSOAs | 7,264 | 59,597,771 |
+| [CSO 2011 SAPS](https://www.cso.ie/en/census/census2011reports/census2011smallareapopulationstatisticssaps/) | Ireland, electoral divisions | 3,409 | 4,525,281 |
+| [CSO 2016 SAPS](https://www.cso.ie/en/census/census2016reports/census2016smallareapopulationstatistics/) | Ireland, electoral divisions | 3,409 | 4,689,921 |
+| [CSO 2022 SAPS](https://www.cso.ie/en/census/census2022/census2022smallareapopulationstatistics/) | Ireland, electoral divisions | 3,420 | 5,084,879 |
+
+**England and Wales.** The ONS tables cover usual residents in Middle Layer Super Output Areas (MSOAs). The importer uses the 16, 18 and 19 mutually exclusive response categories. The 2011 census added separate Arab and Gypsy or Irish Traveller categories. Roma was separate in 2021. ONS publishes 59,597,542 in the 2021 country table, 229 fewer than the local sum. [Statistical disclosure controls](https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/methodologies/protectingpersonaldataincensus2021results) can give small differences across levels. Each published local value is preserved. Compare [London](https://peoples-of-europe.vercel.app/#london-2021-historic) and [Cardiff](https://peoples-of-europe.vercel.app/#cardiff-2011-historic).
+
+ONS Geography supplies [2001](https://www.arcgis.com/home/item.html?id=031f557814e74d978d68305601919587), [2011](https://www.arcgis.com/home/item.html?id=9338212abc324a209bb49d2047922ea0) and [2021](https://www.arcgis.com/home/item.html?id=b8fb1d3a978043c9831cdde3a1c25024) outlines. The [ONS lookup](https://www.arcgis.com/home/item.html?id=94b5259bdd5e4216b8b70c2a79932312) links the 2011 and 2021 areas. The 2001 and 2011 editions use common codes, then spatial links for changed codes. Contains National Statistics data and OS data © Crown copyright and database right 2026, [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
+**Ireland.** Small Area Population Statistics, Theme 2, Table 2.2 reports ethnic or cultural background for usual residents present in the State. The seven broad columns include those who did not state a background. Compare the 2011 and 2016 bars in [Carlow Urban](https://peoples-of-europe.vercel.app/#ireland-2011-historic). [Blarney](https://peoples-of-europe.vercel.app/#blarney-2022-historic) combines 673 and 5,184 residents in two 2022 divisions, giving 5,857. The corresponding 2011 and 2016 totals are 5,233 and 5,486.
+
+The [2011](https://www.cso.ie/en/census/census2011reports/census2011boundaryfiles/), [2016](https://www.arcgis.com/home/item.html?id=76087c31046544049fb324259a5699a9) and [2022](https://www.arcgis.com/home/item.html?id=deba50580cc24e4eb9cf50eb3cfebf69) CSO boundaries link to their matching census. The two Creeve divisions in Roscommon have reversed codes 30034 and 30084 between files. Location and 2011 population attributes identify the corresponding units. The later crosswalk uses normalized geographic identifiers and checks overlap in both directions, including changes around Cork. Irish data and boundaries © CSO and Tailte Éireann, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The atlas links each changed unit to the largest overlap in the adjacent edition and includes other overlaps covering at least 10% of either unit. It joins those links across the three dates to form disjoint comparisons. This step identifies the larger groups in these two series. A census unit contributes all its residents to one group. For display, the atlas simplifies shared edges together and dissolves all members of each group for each date. The names follow the largest reporting unit in the latest census. Compare the local and grouped views to inspect coverage near changed boundaries.
 
 
 ### Bulgaria in 2011 and 2021
@@ -606,9 +652,9 @@ Coverage remains partial. In particular, gaps remain in the Austrian half of the
 
 ## Coverage by date
 
-The census layer has **529,823 observations**, **440,252 place-year pairs** and **116,187 place or reporting-unit identifiers**. Of these, 61,452 have at least two years. Different questions in the same year yield more than one observation. Some populations occur at multiple geographic levels in the underlying records. Use the appropriate geographic level for the question. Summing all source rows will double-count people.
+The census layer has **561,720 observations**, **472,149 place-year pairs** and **127,210 place or reporting-unit identifiers**. Of these, 72,056 have at least two years. Different questions in the same year yield more than one observation. Some populations occur at multiple geographic levels in the underlying records. Use the appropriate geographic level for the question. Summing all source rows will double-count people.
 
-The tables below count records available throughout the atlas. Availability varies by place and question. For example, 2025 is available in Finland only. In each window, Pie charts use the latest eligible observation at each place. The interface filters the timeline to the current map. Each figure below precedes any visual filtering or obscured labels.
+The tables below count records available throughout the atlas. Availability varies by place and question. For example, 2025 is available in Finland only. The standard window counts use the latest eligible observation at each place. The interface filters the timeline to the current map. Each figure below precedes any visual filtering or obscured labels.
 
 ### Standard 5-year windows
 
@@ -638,11 +684,11 @@ The tables below count records available throughout the atlas. Availability vari
 | 1985–1990 | 1989 | 500 |
 | 1990–1995 | 1990, 1991, 1992, 1993, 1994 | 34,649 |
 | 1995–2000 | 1995, 1996, 1997, 1998, 1999 | 308 |
-| 2000–2005 | 2000, 2001, 2002, 2003, 2004 | 71,921 |
+| 2000–2005 | 2000, 2001, 2002, 2003, 2004 | 79,115 |
 | 2005–2010 | 2005, 2006, 2007, 2008, 2009 | 489 |
-| 2010–2015 | 2010, 2011, 2012, 2013, 2014 | 48,849 |
-| 2015–2020 | 2015, 2016, 2017, 2018, 2019 | 308 |
-| 2020–2025 | 2020, 2021, 2022, 2023, 2024 | 31,784 |
+| 2010–2015 | 2010, 2011, 2012, 2013, 2014 | 59,459 |
+| 2015–2020 | 2015, 2016, 2017, 2018, 2019 | 3,717 |
+| 2020–2025 | 2020, 2021, 2022, 2023, 2024 | 42,468 |
 | 2025–2030 | 2025 | 308 |
 
 ### Standard 10-year windows
@@ -662,9 +708,9 @@ The tables below count records available throughout the atlas. Availability vari
 | 1970–1980 | 1970, 1971, 1977 | 34,538 |
 | 1980–1990 | 1980, 1981, 1989 | 26,489 |
 | 1990–2000 | 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999 | 34,649 |
-| 2000–2010 | 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009 | 72,102 |
-| 2010–2020 | 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019 | 48,849 |
-| 2020–2030 | 2020, 2021, 2022, 2023, 2024, 2025 | 31,784 |
+| 2000–2010 | 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009 | 79,296 |
+| 2010–2020 | 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019 | 59,459 |
+| 2020–2030 | 2020, 2021, 2022, 2023, 2024, 2025 | 42,468 |
 
 ### Individual dates on file
 
@@ -719,7 +765,7 @@ The final five columns use the automatic measure and default map settings. Contr
 | 1998 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 1999 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2000 | 7,567 | 4,363 | 3,260 | 0 | 0 | 7,567 | 7,567 | 3,960 | 7,567 | 3,799 |
-| 2001 | 42,991 | 9,472 | 35,928 | 405 | 3,079 | 42,991 | 42,990 | 23,520 | 42,984 | 23,183 |
+| 2001 | 50,185 | 16,666 | 35,928 | 405 | 3,079 | 50,185 | 50,184 | 30,714 | 50,178 | 30,325 |
 | 2002 | 19,703 | 19,356 | 18,899 | 0 | 0 | 19,703 | 19,661 | 8,963 | 19,698 | 4,460 |
 | 2003 | 1,077 | 769 | 329 | 0 | 0 | 1,056 | 329 | 329 | 329 | 329 |
 | 2004 | 1,871 | 1,563 | 308 | 0 | 0 | 1,836 | 452 | 345 | 452 | 345 |
@@ -729,18 +775,18 @@ The final five columns use the automatic measure and default map settings. Contr
 | 2008 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2009 | 489 | 181 | 308 | 0 | 0 | 489 | 308 | 308 | 308 | 308 |
 | 2010 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
-| 2011 | 45,814 | 42,239 | 17,482 | 0 | 3,079 | 44,927 | 40,088 | 25,234 | 34,895 | 16,919 |
+| 2011 | 56,424 | 52,849 | 17,482 | 0 | 3,079 | 55,537 | 50,698 | 35,844 | 45,505 | 27,456 |
 | 2012 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2013 | 3,534 | 3,190 | 2,295 | 0 | 0 | 3,392 | 489 | 460 | 450 | 446 |
 | 2014 | 1,181 | 871 | 1,181 | 0 | 0 | 1,146 | 343 | 343 | 343 | 343 |
 | 2015 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
-| 2016 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
+| 2016 | 3,717 | 3,409 | 308 | 0 | 0 | 3,717 | 3,717 | 3,717 | 3,717 | 3,703 |
 | 2017 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2018 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2019 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2020 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
-| 2021 | 22,607 | 19,786 | 14,981 | 0 | 2,477 | 22,536 | 22,526 | 18,314 | 21,217 | 16,797 |
-| 2022 | 7,067 | 3,680 | 7,040 | 0 | 3,079 | 7,067 | 7,058 | 3,832 | 7,067 | 3,341 |
+| 2021 | 29,871 | 27,050 | 14,981 | 0 | 2,477 | 29,800 | 29,790 | 25,578 | 28,481 | 23,939 |
+| 2022 | 10,487 | 7,100 | 7,040 | 0 | 3,079 | 10,487 | 10,478 | 7,252 | 10,487 | 6,736 |
 | 2023 | 924 | 575 | 884 | 12 | 0 | 901 | 343 | 343 | 343 | 341 |
 | 2024 | 2,277 | 1,853 | 1,355 | 0 | 0 | 2,204 | 497 | 497 | 497 | 497 |
 | 2025 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
@@ -749,7 +795,7 @@ The final five columns use the automatic measure and default map settings. Contr
 
 The [review CSV](https://peoples-of-europe.vercel.app/coverage-flags.csv) flags 34 adjacent comparisons between positive counts at most 12 years apart where the larger count exceeds 5,000 and is more than four times the smaller one. **23** have a partial or fragment flag on at least one date. Eight further comparisons include an older reporting area with uncertain boundaries. The remaining three are the Swiss counts checked above. In the file, `fragment` means incomplete coverage that can leave a gap in the chart. `partial` marks missing components. `boundary change` warns of a difference in the original reporting geography. `review` means no automatic coverage flag was found for that date. The check compares default mapped populations, including changes in the question or publication. These flags are prompts for source review. No jump by itself alters the population. Most of the flagged Hungarian comparisons, for example, involve years where the town is absent and only nearby villages have a return.
 
-The [source inventory](https://peoples-of-europe.vercel.app/census-coverage.csv) lists 656 series-year combinations and links to a representative source record for each. The same source can have different URLs for different pages. See the area panel for the contributing locations and their records.
+The [source inventory](https://peoples-of-europe.vercel.app/census-coverage.csv) lists 662 series-year combinations and links to a representative source record for each. The same source can have different URLs for different pages. See the area panel for the contributing locations and their records.
 
 ## Cartography and sources for reuse
 

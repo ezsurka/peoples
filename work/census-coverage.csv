@@ -497,6 +497,7 @@
 2001,wAT018,Statistics Austria · Vorarlberg · Austria 2001,https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Vorarlberg.pdf#page=45,Political district / statutory city,4,4,3,3
 2001,wAT019,Statistics Austria · Vienna · Austria 2001,https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Wien.pdf#page=86,Vienna city district,23,23,23,23
 2001,wFI11rm,Statistics Finland · Finland 2001,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
+2001,wGB2001N,ONS · England and Wales 2001,https://www.nomisweb.co.uk/census/2001/ks006,Middle layer area,7194,7194,7194,7194
 2002,+SI2002L,Population Statistics · Slovenia 2002,https://pop-stat.mashke.org/slovenia-lang2002.htm,Municipality,133,35,35,35
 2002,+SI2002N,Population Statistics · Slovenia 2002,https://pop-stat.mashke.org/slovenia-ethnic2002.htm,Municipality,98,98,98,98
 2002,wPL02,Population Statistics · Poland 2002,https://pop-stat.mashke.org/poland-ethnic-comm2002.htm,Municipality,758,758,758,758
@@ -587,6 +588,8 @@
 2011,wAL2011L,Population Statistics · Albania 2011,https://pop-stat.mashke.org/albania-lang-comm2011.htm,County,12,0,0,0
 2011,+AL2011N,Population Statistics · Albania 2011,https://pop-stat.mashke.org/albania-ethnic-comm2011.htm,Commune,373,373,373,0
 2011,+AL2011L,Population Statistics · Albania 2011,https://pop-stat.mashke.org/albania-lang-comm2011.htm,Commune,373,0,0,0
+2011,wGB2011N,ONS · England and Wales 2011,https://www.nomisweb.co.uk/census/2011/ks201ew,Middle layer area,7201,7201,7201,7201
+2011,wIE2011N,CSO · Ireland 2011,https://www.cso.ie/en/census/census2011reports/census2011smallareapopulationstatisticssaps/,Electoral division,3409,3409,3409,3409
 2012,wFI11rm,Statistics Finland · Finland 2012,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 2013,BA2013,Population Statistics · Bosnia and Herzegovina 2013,https://pop-stat.mashke.org/bosnia-ethnic-loc2013.htm,Settlement,2588,2588,39,0
 2013,+BA2013L,Population Statistics · Bosnia and Herzegovina 2013,https://pop-stat.mashke.org/bosnia-lang-loc2013-fbih.htm,Settlement,1845,36,0,0
@@ -601,6 +604,7 @@
 2014,wMD2014DL,Population Statistics · Moldova 2014,https://pop-stat.mashke.org/moldova-lang-comm2014mt.htm,District or municipality,35,0,0,0
 2015,wFI11rm,Statistics Finland · Finland 2015,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 2016,wFI11rm,Statistics Finland · Finland 2016,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
+2016,wIE2016N,CSO · Ireland 2016,https://www.cso.ie/en/census/census2016reports/census2016smallareapopulationstatistics/,Electoral division,3409,3409,3409,3409
 2017,wFI11rm,Statistics Finland · Finland 2017,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 2018,wFI11rm,Statistics Finland · Finland 2018,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 2019,wFI11rm,Statistics Finland · Finland 2019,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
@@ -632,12 +636,14 @@
 2021,wLT2021,Population Statistics · Lithuania 2021,https://pop-stat.mashke.org/lithuania-ethnic-comm2021.htm,Eldership · sample survey,525,525,525,525
 2021,wFI11rm,Statistics Finland · Finland 2021,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 2021,wMK2021D,Population Statistics · North Macedonia 2021,https://pop-stat.mashke.org/macedonia-ethnic-loc2021.htm,Municipality,71,0,0,71
+2021,wGB2021N,ONS · England and Wales 2021,https://www.ons.gov.uk/datasets/TS021/editions/2021/versions/1,Middle layer area,7264,7264,7264,7264
 2022,HU2022,Population Statistics · Hungary 2022,https://pop-stat.mashke.org/hungary-ethnic-loc2022.htm,Municipality,3079,3079,3079,3079
 2022,wHU2022L,Population Statistics · Hungary 2022,https://pop-stat.mashke.org/hungary-lang-loc2022mt.htm,Municipality,3079,0,0,0
 2022,RS2022,Population Statistics · Serbia 2022,https://pop-stat.mashke.org/serbia-ethnic-loc2022.htm,Settlement,3130,3130,3121,3130
 2022,+RS2022L,Population Statistics · Serbia 2022,https://pop-stat.mashke.org/serbia-lang-loc2022.htm,Settlement,3653,0,0,0
 2022,+RS2022N,Population Statistics · Serbia 2022,https://pop-stat.mashke.org/serbia-ethnic-loc2022.htm,Settlement,550,550,550,550
 2022,wFI11rm,Statistics Finland · Finland 2022,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
+2022,wIE2022N,CSO · Ireland 2022,https://www.cso.ie/en/census/census2022/census2022smallareapopulationstatistics/,Electoral division,3420,3420,3420,3420
 2023,+ME2023N,Population Statistics · Montenegro 2023,https://pop-stat.mashke.org/montenegro-ethnic-loc2023.htm,Settlement,540,540,0,0
 2023,+ME2023L,Population Statistics · Montenegro 2023,https://pop-stat.mashke.org/montenegro-lang-loc2023.htm,Settlement,553,41,0,0
 2023,wFI11rm,Statistics Finland · Finland 2023,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308

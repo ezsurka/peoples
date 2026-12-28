@@ -22,7 +22,7 @@ function configureChapter(){
   if(!ch)return;
   const pl=ch==='districts';
   const id=pl?'districts-1931':'trentino-2021';
-  year=chapterDefaults[ch];activeArea=ch;grouped=false;
+  year=chapterDefaults[ch];activeArea=ch;
   requestedStyle='historic';
   for(const k in featured)delete featured[k];
   for(const [k,v] of Object.entries(chapterMaps))if(v[1]===ch)featured[k]=v;

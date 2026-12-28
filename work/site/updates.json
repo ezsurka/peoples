@@ -1,5 +1,17 @@
 [
   {
+    "at": "2026-12-28T08:42:25Z",
+    "title": "Complete historic outlines and ten-year windows",
+    "note": "Historic Tiles uses the finer grid when it separates more places in a census. Every local boundary contributes land, even with no return. Open the outline details to compare the grids. Chart selections keep your time window, which starts at ten years.",
+    "map": "borod-1941-historic"
+  },
+  {
+    "at": "2026-12-28T08:42:10Z",
+    "title": "Local census maps for England, Wales and Ireland",
+    "note": "Compare ethnic group counts across England and Wales in 2001, 2011 and 2021, and across Ireland in 2011, 2016 and 2022. Historic Tiles follows local areas across splits and mergers.",
+    "map": "london-2021-areas"
+  },
+  {
     "at": "2026-12-28T04:20:19Z",
     "title": "Albania’s 373 local census areas",
     "note": "Explore the 2011 census in every commune and municipality. Switch to Historic Tiles to compare the 12 counties with 2023. The census asked about mother tongue in 2011 and language usually spoken at home in 2023.",

@@ -40,8 +40,10 @@ with sync_playwright() as pw:
                   const units=mapped.filter(a=>a.outline.co===co);
                   return [year,units.length,new Set(units.map(a=>a.outline.unit)).size,
                     units.reduce((s,a)=>s+a.r[3],0),[...new Set(units.map(a=>a.r[1]))],
-                    units.every(a=>a.outline.year===2021&&a.outline.source==='GISCO'&&!a.parts)]
+                    units.every(a=>a.outline.year===2021&&a.outline.source==='GISCO'&&areaCount(a)===1)]
                 }""",country)
+                if not res[-1]:
+                    print(ev("""co=>mapped.filter(a=>a.outline.co===co&&(a.outline.year!==2021||a.outline.source!=='GISCO'||areaCount(a)!==1)).slice(0,5).map(a=>[a.outline.unit,a.outline.year,a.outline.source,areaCount(a)])""",country))
                 assert res==[2021,n,n,total,[measure],True],res
             print(width,label,'official units, both questions, population verified',flush=True)
         choose('#jump','gurani-2011')
@@ -50,7 +52,7 @@ with sync_playwright() as pw:
         assert ev("""selectedTile?.outline.unit==='URO21_30336'&&selectedTile.parts.length===7&&
           selectedTile.r[3]===3209&&tileByPlace.get(byID.get('M3717015'))===selectedTile&&
           new Map(pairs(selectedTile.r[4])).get('ro')===2911""")
-        assert 'Pietroasa' in p.inner_text('#detail h2') and 'Fixed 2021 GISCO outline' in p.inner_text('#detail')
+        assert 'Pietroasa' in p.inner_text('#detail h2') and '6 local tiles · 1910 GISta' in p.inner_text('#detail')
         click('#members summary')
         assert 'Gurani' in p.inner_text('#members') and 'Cociuba Mică' in p.inner_text('#members')
         click('#areas')
@@ -76,7 +78,7 @@ with sync_playwright() as pw:
                 const observations=byYear[t].map(p=>{const r=p[5].find(r=>r[0]===t);return {p,r,outline:boundaryFor(p,r)}})
                   .filter(({p,r})=>eligible(p,r));
                 const a=areaPlan(observations),rows=a.flatMap(q=>q.parts||[q]);
-                if(new Set(a.map(q=>q.p)).size!==a.length||new Set(a.map(q=>q.outline)).size!==a.length||
+                if(new Set(a.map(q=>geometryID(q))).size!==a.length||new Set(a.map(q=>q.outline)).size!==a.length||
                    new Set(rows.map(q=>q.p)).size!==rows.length)throw Error('Repeated area or entry in '+t);
                 if(t===1900){
                   // The 1900 volume covers land outside modern Hungary.
@@ -94,7 +96,7 @@ with sync_playwright() as pw:
               }
               return [dates,allAreas,assigned,regions.size]
             }""")
-            assert result[0]==70 and result[1]>240000 and result[2]>360000 and result[3]==22,result
+            assert result[0]==70 and result[1:]==[307885,456266,25],result
             print('Distinct areas and contributors across all dates',result,flush=True)
         assert not errors,errors
         p.close()

@@ -12,6 +12,7 @@ with sync_playwright() as pw:
     p.wait_for_selector('#loading',state='hidden')
     # Zoom out to include the full collection before checking every date.
     p.select_option('#jump','europe')
+    p.click('#period');p.click('#five');p.click('#period')
     p.wait_for_function('!drawId&&!dirty&&steps.length===30')
     for mode in ('windows','decades','exact','estimates'):
         if mode=='decades':
@@ -41,7 +42,7 @@ with sync_playwright() as pw:
                     if(grouped!==(width!==1)||grouped&&firstYear(year)!==start)return false;
                     for(let y=start;y<start+width;y++)for(let q of byYear[y]||[]){
                         if(skip.has(q[6])&&y===1910)continue;
-                        if(q[6].startsWith('TOTU')||q[6].startsWith('ELR')&&y!==1951)continue;
+                        if(q[6].startsWith('TOTU')&&!(q[6].startsWith('TOTUAL23_')&&y===2023)||q[6].startsWith('ELR')&&y!==1951)continue;
                         if(q.swiss&&[...swissYears].some(t=>t>y&&t<start+width))continue;
                         expected.set(q[6],q[5].find(r=>r[0]===y));
                     }

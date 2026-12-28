@@ -70,7 +70,7 @@ with sync_playwright() as pw:
             assert ev('Math.abs(selectedTile.value-17/3049)<1e-10')
             click('#legToggle');click('#clearKey')
         click('#plot [aria-label^="1910"]')
-        assert ev("!grouped&&year===1910&&selectedTile.r[2]==='h10'&&!selectedTile.parts")
+        assert ev("grouped&&year===1910&&selectedTile.r[2]==='h10'&&!selectedTile.parts")
         click('#plot [aria-label^="1966"]')
         assert ev(inside)
         p.locator('#symbols').scroll_into_view_if_needed()
@@ -113,8 +113,8 @@ with sync_playwright() as pw:
                 const tiles=areaPlan(rows),seen=new Set(),zones=new Set();
                 if(tiles.length)supported++;
                 for(const tile of tiles){
-                  if(!tile.outline||zones.has(tile.p[6]))throw Error('Missing or duplicate polygon '+y);
-                  zones.add(tile.p[6]);
+                  if(!tile.outline||zones.has(geometryID(tile)))throw Error('Missing or duplicate polygon '+y);
+                  zones.add(geometryID(tile));
                   const list=tile.parts||[tile];let count=0;
                   for(const part of list){
                     if(seen.has(part.p)||part.r[0]!==y||areaQuestion(part.r)!==areaQuestion(tile.r))throw Error('Repeated or incompatible row '+y);

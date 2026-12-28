@@ -32,11 +32,11 @@ with sync_playwright() as pw:
             sync()
         def totals(ref,vals,ids):
             data=ev("""()=>[comparison.id,selectedTile.r[3],new Map(pairs(selectedTile.r[4])).get('ro'),
-              selectedTile.parts.map(a=>a.p[6]).sort(),selectedTile.outline===fixedOutlines.get(comparison.id),
+              selectedTile.parts.map(a=>a.p[6]).sort(),selectedTile.outline.base===fixedOutlines.get(comparison.id),
               selectedTile.parts.every(a=>tileByPlace.get(a.p)===selectedTile),
               new Set(selectedTile.parts.map(a=>a.outline)).size]""")
             assert data==[ref,*vals,sorted(ids),True,True,len(ids)],data
-            assert 'Fixed 2021 GISCO outline' in p.inner_text('#detail')
+            assert f'{len(ids)} local tiles · 1910 GISta' in p.inner_text('#detail')
             assert ev("hit.every(a=>a.area)&&!document.querySelector('.donut')")
         sync()
         ref='URO21_157969'

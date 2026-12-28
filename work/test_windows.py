@@ -41,6 +41,7 @@ with sync_playwright() as pw:
    }""")
    assert result in ['hu','ro'],result
    return result
+  assert ev("grouped&&windowSize===10&&periodTitle()==='1910–1920'")
   order=check_plot()
   click('#percent');assert order==check_plot()
   if w>500:
@@ -49,6 +50,7 @@ with sync_playwright() as pw:
    p.hover('#plot [aria-label^="1910"] [data-group=ro]')
    assert all(term in p.inner_text('#chartNote') for term in ('1910','Romanian','7,562'))
   click('#plot [aria-label^="1992"]');assert order==check_plot()
+  assert ev("grouped&&windowSize===10&&preferredYear===1992&&periodTitle()==='1990–2000'")
   click('#other');assert order==check_plot()
   click('#number');assert order==check_plot()
   click('#period');click('#ten')
@@ -59,7 +61,9 @@ with sync_playwright() as pw:
   click('#period');click('#next');assert ev("periodTitle()==='2000–2010'&&shownYears().includes(2001)")
   click('#prev');assert ev("periodTitle()==='1990–2000'")
   click('#period');click('#five');assert ev("windowSize===5&&grouped")
-  click('#single');assert ev("!grouped&&$('single').getAttribute('aria-pressed')==='true'")
+  click('#period');click('#plot [aria-label^="1910"]')
+  assert ev("grouped&&windowSize===5&&periodTitle()==='1910–1915'")
+  click('#period');click('#single');assert ev("!grouped&&$('single').getAttribute('aria-pressed')==='true'")
   click('#ten');click('#period')
   if w>500:
    def featured(name):

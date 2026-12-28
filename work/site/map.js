@@ -18,21 +18,26 @@ function officialFor(p,r){
     // earlier tables. Whole-city returns on the borough union come later.
     return null
   }
-  return target&&officialOutlines.get(target[0])
+  return target&&(outlines.get(target[0])?.get(r[0])||officialOutlines.get(target[0]))
 }
 function indexOfficial(){
   for(const [unit,[name,x,y,year,co,code,seat,parts]] of Object.entries(db.official.tiles)){
     const p=[name,'',co,x,y,[],unit,''];
     Object.assign(p,{x,y:merc(y),nearby:[]});anchors.set(unit,p);
-    const source=unit.startsWith('C00H')?'GISta':db.chapter==='districts'?'Atlas Fontium':co==='AL'?'INSTAT':co==='LV'?'VZD':['BA','ME','XK','UA','MD'].includes(co)?'geoBoundaries':'GISCO';
-    for(const poly of parts)for(const ring of poly){
-      for(let i=2;i<ring.length;i++)ring[i]+=ring[i-2];
-      if(db.chapter)for(let i=0;i<ring.length;i++)ring[i]/=10
+    const source=co==='GB'?'ONS':co==='IE'?'CSO':unit.startsWith('C00H')?'GISta':db.chapter==='districts'?'Atlas Fontium':co==='AL'?'INSTAT':co==='LV'?'VZD':['BA','ME','XK','UA','MD'].includes(co)?'geoBoundaries':'GISCO';
+    const dates=new Map();
+    function add(year,code,parts){
+      for(const poly of parts)for(const ring of poly){
+        for(let i=2;i<ring.length;i++)ring[i]+=ring[i-2];
+        if(db.chapter)for(let i=0;i<ring.length;i++)ring[i]/=10
+      }
+      dates.set(year,{unit,year,co,code,seat,source,paths:parts.map(rings=>polygon(rings,unit))})
     }
-    const g={unit,year,co,code,seat,source,paths:parts.map(rings=>polygon(rings,unit))};
-    outlines.set(unit,new Map([[year,g]]));officialOutlines.set(unit,g)
+    add(year,code,parts);
+    for(const vintage of db.official.vintages?.[unit]||[])add(...vintage);
+    outlines.set(unit,dates);officialOutlines.set(unit,dates.get(year))
   }
-  delete db.official.tiles
+  delete db.official.tiles;delete db.official.vintages
 }
 function attachBoundary(id,year,source,paths){
   if(!outlines.has(id))outlines.set(id,new Map());
@@ -69,7 +74,9 @@ function geometryNote(g,r){
 function geometryDetails(g,r){
   if(!g)return '';
   if(g.divided)return 'This part of the 1910 settlement lies across the dated border from its former seat. Each side has its own returns.';
-  if(g.fixedID)return 'Every census uses the same reference boundary. The original reporting territory can differ.';
+  if(g.fineTiles)return refinedDescription(g);
+  if(nativeCensus(g))return g.year+' '+g.source+' · '+(g.co==='GB'?'Middle layer Super Output Area':'electoral division')+' '+g.code+'. Each symbol represents the whole statistical unit.';
+  if(g.fixedID)return 'Reference outline. The reporting territory may differ from this boundary.';
   if(g.source==='Atlas Fontium')return g.year+' district reconstruction · Atlas Fontium. A shared district can use its identical 1921 outline in 1931.';
   if(g.year===2010&&r[2].startsWith('ksh'))return 'Eurostat GISCO · NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.';
   if(g.group)return '1956 census on 1992 commune geography. Reconstructed from the listed villages and the union of their 2021 GISCO municipalities.';
@@ -356,6 +363,8 @@ function areaKey(){
     areaHits.some(({a})=>a.outline.source===source||a.outline.base?.source===source)||comparison?.outline.source===source:
     selected&&$('local').checked&&z>140&&selectedBoundary()?.source===source);
   const credit=[shown('Atlas Fontium')?'Atlas Fontium · IHPAN / PW · CC BY 4.0':'',
+    shown('ONS')?'ONS · Contains OS data © Crown copyright and database right 2026':'',
+    shown('CSO')?'Ireland · CSO / Tailte Éireann · CC BY 4.0':'',
     shown('INSTAT')?'Albania · INSTAT via ASIG / My Geocode, CC BY 4.0':'',
     shown('GISCO')?'© EuroGeographics for the administrative boundaries':'',
     shown('geoBoundaries')?'geoBoundaries · © OpenStreetMap contributors, Wikimedia Commons, UNHCR/OCHA':'',
@@ -561,7 +570,7 @@ function drawNames(){
       const chosen=a.p===mapSelection();
       if(!chosen&&count>=max)break;
       if(key&&!a.value&&!chosen)continue;
-      let n=formatPlace(a.p),pop=a.r[3],dist=!!a.parts?areaLevel(a.p[6])>0:isDistrict(a.r);
+      let n=areaName(a),pop=a.r[3],dist=!!a.parts?areaLevel(a.p[6])>0:isDistrict(a.r);
       if(!chosen&&guard.some(o=>o!==a&&o.radius>=a.radius&&(o.x-a.x)**2+(o.y-a.y)**2<(o.radius+1)**2))continue;
       if(!chosen&&(pop<Math.max(0,12000*(61/z)**2-700)||dist&&(pop<125000||/Land|Umgebung/.test(n+a.p[1]))&&z<120||n.length>32&&z<200))continue;
       const major=chosen||pop>100000||pop>50000&&!dist;

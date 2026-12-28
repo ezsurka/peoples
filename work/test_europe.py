@@ -69,7 +69,7 @@ with sync_playwright() as pw:
         ]:
             visit(key)
             click('#pies')
-            assert ev("mapStyle==='pie'&&!!choose(selected,year)&&all.every(a=>!a.p[6].startsWith('TOTU'))")
+            assert ev("mapStyle==='pie'&&!!choose(selected,year)&&all.every(a=>!a.p[6].startsWith('TOTU')||a.p[6].startsWith('TOTUAL23_'))")
             for mode,size in [('areas',count),('historic',fixed)]:
                 click('#'+mode)
                 v=totals(co)

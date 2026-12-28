@@ -68,6 +68,7 @@
       <label class="check"><input type="checkbox" checked id="relief">Shaded relief</label>
       <label class="check"><input type="checkbox" checked id="rivers">Rivers and lakes</label>
       <label class="check" id="localRow"><input type="checkbox" checked id="local">Local boundaries</label>
+      <label class="check" id="finerRow" hidden><input type="checkbox" checked id="finer">Use finer historic outlines</label>
       <small id="areaExplain"></small>
     </div>
     <div id="tools">
@@ -92,7 +93,7 @@
  </aside>
  <section id="time" aria-label="Timeline">
     <button type="button" class="readout" id="period" aria-haspopup="true" aria-expanded="false" aria-controls="periodPopup">
-     <span id="timeKind">5-year window</span><strong id="yearLabel">1910–1915</strong><small id="dateSummary"></small>
+     <span id="timeKind">10-year window</span><strong id="yearLabel">1910–1920</strong><small id="dateSummary"></small>
     </button>
     <div class="float pop" id="periodPopup" hidden>
       <div class="row"><h3>Census dates</h3><button data-close aria-label="Close census dates"><i data-i="close"></i></button></div>

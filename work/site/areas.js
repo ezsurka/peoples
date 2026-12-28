@@ -84,7 +84,7 @@ function areaPlan(rows,historic=historicTiles){
     // Successive dates and parallel questions are never added together.
     if(group){
       const other=group.first;
-      if(r[0]<other[0])continue;
+      if(dateRank(r[0])<dateRank(other[0]))continue;
       if(r[0]===other[0]){
         if(group.native&&isDistrict(other))continue;
         if(!(native&&isDistrict(r))){
@@ -115,7 +115,9 @@ function areaPlan(rows,historic=historicTiles){
 }
 const areaCount=a=>a.parts?.length||1;
 const areaSubtitle=a=>a.parts?fmt(areaCount(a))+' mapped '+(a.parts.length===1?'entry':'entries'):noteBySrc(a.r[2]);
-const areaName=a=>formatPlace(a.p);
+const historicName=p=>p.swiss?p[0]:formatPlace(p);
+const areaName=a=>historicTiles&&a.outline?.fixedID?
+  historicName(historicSeat(a.outline.fixedID,a.outline)):formatPlace(a.p);
 function planDisplay(){
   if(historicTiles)initFixed();
   tileByPlace.clear();tileByID.clear();
@@ -123,7 +125,7 @@ function planDisplay(){
   if(mapStyle==='area'){
     const tiles=areaPlan(all);
     mapped=grouped&&officialFirst?latestTiles(tiles):tiles;
-    if(historicTiles)mapped=poolHistoric(mapped);
+    if(historicTiles)mapped=poolHistoric(mapped,grouped?year:null);
     mapped.sort((a,b)=>b.r[3]-a.r[3]);
     for(const a of mapped){
       tileByID.set(geometryID(a),a);
@@ -166,7 +168,7 @@ function entryName(p,r,tile){
 }
 function areaNotes(tile){
   const {r,parts,large}=tile;
-  const text=db.chapter?comparisonMethod(tile):tile.wider?'These entries belong to the larger commune in the 1956 table.':tile.origins?comparisonMethod(tile)+' Percentages measure overlap with the reference boundary.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
+  const text=db.chapter||nativeCensus(tile.outline)?comparisonMethod(tile):tile.wider?'These entries belong to the larger commune in the 1956 table.':tile.origins?comparisonMethod(tile)+' Percentages measure overlap with the reference boundary.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
   const weighting=sharesOnly(r[2])&&parts.length>1?' Published shares are weighted by population.':'';
   return `<details id="members"><summary>`+esc(areaSubtitle(tile))+` · View sources</summary>
     <p class="small">`+text+weighting+` The reporting area can differ from the displayed outline.</p>

@@ -91,7 +91,7 @@ function censusCoverage(v){
       const k=resolvedID(p,r,g);
       if(!k)return false;
       const id=historicID(k);
-      if(historicTiles)return touches(fixedOutlines.get(id));
+      if(historicTiles)return touches(historicOutline(id,r[0],asWindow));
       if(historicMembers.has(id)&&asWindow)return visibleGroup(id,r[0],true);
       return touches(areaShape(k,r))
     }
@@ -124,7 +124,7 @@ function censusCoverage(v){
   if(historicTiles){
     eachFixed(v,g=>{
       const id=g.fixedID;
-      if(!touches(g))return;
+      if(!g.editions&&!touches(g))return;
       for(const q of historicContributors.get(id)||[])visit(q)
     })
   }
@@ -180,7 +180,7 @@ function gridCoverage(v){
   return dates
 }
 function viewSignature(){
-  return [mode,mapStyle,historicTiles,basis,austrianView,greekView,officialFirst,grouped,windowSize,offsetYear,cx,cy,z,W,H].join('/')
+  return [mode,mapStyle,historicTiles,finerBorders,basis,austrianView,greekView,officialFirst,grouped,windowSize,offsetYear,preferredYear,cx,cy,z,W,H].join('/')
 }
 function refreshCoverage(){
   const signature=viewSignature();

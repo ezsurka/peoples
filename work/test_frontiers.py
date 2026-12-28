@@ -91,7 +91,7 @@ with sync_playwright() as pw:
         assert ev("""()=>{const q=tileByPlace.get(byID.get('RO674673'));
           return q.comparisonID==='URO21_30149' && q.r[3]===5298 &&
             q.parts.some(x=>x.p[0]==='Livada de Bihor'&&x.r[3]===1171)}""")
-        assert 'fixed 2021 GISCO outline' in p.inner_text('#detail')
+        assert '4 local tiles · 1910 GISta' in p.inner_text('#detail')
         outside=[(21.643,47.0327),(21.7288,47.0999)]
         for x,y in outside:
             assert not contains(x,y)
@@ -110,7 +110,7 @@ with sync_playwright() as pw:
         bar(1910)
         check(giris,1910,6728)
         assert not any(contains(x,y) for x,y in outside)
-        assert ev('selectedTile.outline===fixedOutlines.get(comparison.id)')
+        assert ev('selectedTile.outline.base===fixedOutlines.get(comparison.id)')
         click('#areas')
         assert ev("""()=>tileByID.get('M3705009').outline.paths.some(
             f=>queryPath.isPointInPath(f.p,21.643,merc(47.0327),'evenodd'))""")

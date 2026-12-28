@@ -614,3 +614,5 @@ nav{gap:clamp(14px,1.42vw,24px)}
   #display i{display:none}
   #display button{padding:0 7px}
 }
+
+.edgeSource{margin:5px 0 7px;font-size:13px;color:var(--accent)}.edgeSource summary{cursor:pointer;font-weight:600}.edgeSource .small{line-height:1.45}

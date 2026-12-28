@@ -163,7 +163,7 @@ function areaShape(id,r){
   const swiss=swissGeometries.get(id);
   const g=swiss?(swiss.places.size===1?referenceFor(swiss.seat,r):swiss.outline):
     officialOutlines.get(id)||referenceFor(anchorFor(id),r);
-  return datedShape(id,g,r[0])
+  return datedShape(id,nativeCensus(g)?outlines.get(id).get(r[0])||g:g,r[0])
 }
 function localSeat(id,g,parts){
   if(g.divided)return parts.find(a=>a.p[6]===g.seat)?.p||parts[0].p;
@@ -179,17 +179,17 @@ function selectedValue(r){
 function latestTiles(tiles){
   const dates=new Map();
   function edition(a){
-    return a.outline.shape?'Swiss':a.outline.unit?'local':'early'
+    return nativeCensus(a.outline)?a.r[2]:a.outline.shape?'Swiss':a.outline.unit?'local':'early'
   }
   for(const a of tiles){
     const id=historicID(geometryID(a)),t=a.r[0],country=censusTerritory(a.r);
     if(country&&comparisonOutline(id)?.co&&country!==comparisonOutline(id).co)continue;
-    if((dates.get(id)?.t||0)<t)dates.set(id,{t,edition:edition(a)})
+    if(dateRank(dates.get(id)?.t||0)<dateRank(t))dates.set(id,{t,edition:edition(a)})
   }
   return tiles.filter(a=>{
     const id=historicID(geometryID(a)),country=censusTerritory(a.r);
     if(country&&comparisonOutline(id)?.co&&country!==comparisonOutline(id).co)return !historicTiles;
     const ref=dates.get(id);
-    return !ref||a.r[0]===ref.t||!historicTiles&&edition(a)===ref.edition
+    return !ref||a.r[0]===ref.t||!historicTiles&&ref.t!==preferredYear&&edition(a)===ref.edition
   })
 }

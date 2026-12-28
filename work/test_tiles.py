@@ -75,7 +75,7 @@ with sync_playwright() as pw:
         check('URO21_27560',1900,4715,5,True)
         assert ev("""()=>{
             const ids=['M3707004','M3707007','M3707017','M3707023','M3707035'];
-            return selectedTile.outline===fixedOutlines.get('URO21_27560')&&selectedTile.outline.components.join()==='URO21_27560'&&
+            return selectedTile.outline.base===fixedOutlines.get('URO21_27560')&&ids.every(id=>selectedTile.outline.fineTiles.includes(id))&&selectedTile.outline.components.join()==='URO21_27560'&&
               ids.every(k=>tileByPlace.get(byID.get(k))===selectedTile)&&
               new Set(selectedTile.parts.map(a=>a.p)).size===5&&
               selectedTile.parts.reduce((n,a)=>n+a.r[3],0)===4715&&
