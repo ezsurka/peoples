@@ -505,7 +505,7 @@ supplements(catalog)
 ps=catalog['census']
 categories.update(catalog['extraLabels'])
 published={p[6]:p for p in ps}
-assert len(published)==len(ps)==116008
+assert len(published)==len(ps)==116187
 # Check the finished archive too, including additions from new_tables.
 with open('Transylvania-1910-1920.csv',encoding='utf-8-sig',newline='')as f:
     comparisons1920=list(csv.DictReader(f))
@@ -519,8 +519,8 @@ for key,entry in matched.items():
     assert returns[key][3]==int(entry['Varga_1920_population'])
 print('Transylvania',len(returns),'returns in 1920,',len(matched),'direct 1910 links verified')
 assert len({r[0]for p in ps for r in p[5]})==70
-assert sum(len(p[5])for p in ps)==529441
-assert sum(len({r[0] for r in p[5]})for p in ps)==440061
+assert sum(len(p[5])for p in ps)==529823
+assert sum(len({r[0] for r in p[5]})for p in ps)==440252
 assert all(p[5] and sorted(p[5],key=lambda r:(r[0],r[1]=='L'))==p[5]for p in ps)
 n=Counter()
 for p in supplement['census']+[published[k]for k in supplement['amendments']]:
@@ -568,7 +568,7 @@ for pid,y,expected in [('RS792680',1953,470172),('RS787657',1953,60704),('H72000
                        ('M2300003',1981,170020),('SI3195506',1961,82530),('HR3190586',1981,47583),
                        ('MD618426',2014,339079)]:
     assert next(r[3] for r in published[pid][5] if r[0]==y)==expected
-assert len(fixed['units'])==34447
+assert len(fixed['units'])==34398
 assert len(catalog['municipalGroups']['USK21_bratislava'])==17 and len(catalog['municipalGroups']['USK21_kosice'])==22
 assert fixed['owners']['M1900001']=='USK21_bratislava' and fixed['owners']['M2800001']=='USK21_kosice'
 assert all(fixed['owners'].get(k)==supplement['largerUnions'].get(root,root) for k,root in supplement['owners'].items())
@@ -589,7 +589,7 @@ for pid,src,total in [('HR3188498','+HR1991N',7718),('BA3203653','+BA1981N',1205
 for source in ['+XK1953N','+XK1961N','+XK1971N','+XK1981N']:
     assert tiles[links['XK784875'][source][0]][0]=='Drenas'
     assert tiles[links['XK784874'][source][0]][0]=='Peja'
-assert sum(1 for p in ps if len({r[0]for r in p[5]})>1)==61440
+assert sum(1 for p in ps if len({r[0]for r in p[5]})>1)==61452
 print('Croatia municipal returns, Yugoslav settlement corrections and Romanian villages checked')
 for src,size,pop,units in [('+BG2011N',5114,7364475,4594),('wBG2011N',264,7364570,264),('+BG2021N',265,6519789,265)]:
     rows=[(links[p[6]][src][0],r)for p in ps for r in p[5] if r[2]==src]
@@ -607,6 +607,20 @@ for pid,src,total in [('HR3191055','+HR1921L',3036),('SI3191033','+SI1948N',2035
                       ('RS837140','+RS1953N',1625)]:
     assert next(r[3] for r in published[pid][5] if r[2]==src)==total
 print('Bulgaria national totals, geography and Yugoslav source corrections checked')
-print('Published inventory',len(ps),'identifiers, 529441 observations, 440061 place-years, 70 years')
+# The two levels come from the same census. Each series stands alone.
+for series,size,total in [('+AL2011N',373,2800138),('+AL2011L',373,2800138),
+                          ('wAL2011N',12,2800138),('wAL2011L',12,2800138),
+                          ('wAL2023N',12,2402113),('wAL2023U',12,2402113)]:
+    rows=[(links[p[6]][series][0],r) for p in ps for r in p[5]if r[2]==series]
+    assert len(rows)==len(set(uid for uid,r in rows))==size
+    assert sum(r[3]for uid,r in rows)==total
+    assert len(set(fixed['owners'].get(uid,uid) for uid,r in rows))==12
+assert {k for k in fixed['units'] if k.startswith('UAL')}=={'UAL23_'+str(j).zfill(2) for j in range(1,13)}
+assert not any(k.startswith('UAL21_') for k in tiles)
+for pid,first in [('AL11_133',245),('AL11_138',317)]:
+    r=published[pid][5][0]
+    assert r[3]==355 and split(r[4])['al']==first
+print('Albania, both census questions, 373 local units and 12 fixed counties verified')
+print('Published inventory',len(ps),'identifiers, 529823 observations, 440252 place-years, 70 years')
 print('Municipal totals, component replacements, council membership and additional source labels checked')
 print('All checks passed')

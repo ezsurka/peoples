@@ -50,7 +50,7 @@ function responseTotal(values){
 }
 const groupPct=(v,n,s)=>sharesOnly(s)?(v/100).toFixed(declaration(s)?2:1)+'%':pct(v,n);
 const rankingWeight=(v,r)=>sharesOnly(r[2])?v/10000*r[3]:v;
-const question=r=>r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]];
+const question=r=>r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wAL2023U'?'Language usually spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]];
 function cautions(p,r){
   const [t,,s]=r,cn=s.replace(/^\+/,'').slice(0,2);
   if(db.chapter==='districts')return '1921 records nationality. 1931 records mother tongue. The questions differ.';
@@ -72,6 +72,8 @@ function cautions(p,r){
   if(s.startsWith('ksh')&&t===1970)return 'KSH’s 1970 regional figures conflict. Other includes Croatian and Serbian speakers. See Notes for the checks.';
   if(s.startsWith('ksh')&&s!=='ksh01')return 'County total. Individual villages can have different proportions.';
   if(s.startsWith('wGR'))return t===1920?'Published regional subset. Language categories differ by prefecture.':'Prefecture totals grouped on a 2010 reference map. Local boundaries have changed.';
+  if(s.startsWith('wAL2011'))return 'Published county total. Participation varied in 2011. The language question asked for mother tongue in 2011 and language usually spoken at home in 2023.';
+  if(s.startsWith('wAL2023'))return 'County total. The census gives no local breakdown here. The language question changed from mother tongue to language usually spoken at home.';
   if(s==='wBG2011N')return 'The municipal total covers every settlement. The 2011 village map can omit places without a confirmed location.';
   if(s==='+BG2011N'&&p[6].startsWith('BGE'))return 'Location from the Bulgarian settlement register. Several villages can share a 2011 outline.';
   if(t===2011&&s.startsWith('wHR'))return 'Municipal total. Pie charts show the available settlements separately.';
@@ -152,6 +154,9 @@ const chapterMaps={
  'trentino-2001':['Trentino · 2001','trentino',2001,'c','CT022145']
 };
 const featured={
+ 'albania-2011':['Albania · 2011','albania',2011,'c','AL3183875'],
+ 'albania-2023':['Albania · 2023','albania',2023,'c','TOTUAL23_11'],
+ 'himare-2011':['Himarë · 2011','ionian',2011,'c','AL11_362'],
  'osijek-1900':['Osijek · 1900','osijek',1900,'c','H7100001'],
  'levice-1900':['Levice · 1900','levice',1900,'c','M1307000'],
  'esztergom-1920':['Esztergom · 1920','esztergom',1920,'c','M1403000'],
@@ -263,7 +268,7 @@ const regions={
  finland:['Finland',19.06,59.68,31.62,70.15],
  greece:['Greece',19.3,34.83,27.3,41.91],yugo:['Yugoslavia',13.37,40.8,23.2,46.92],southeast:['Balkans',13.2,39.4,28.8,46.6],adria:['Adriatic',12.23,41.64,19.5,46.63],
  croatia:['Croatia',13.37,42.28,19.5,46.6],
- bih:['Bosnia and Herzegovina',15.63,42.45,19.63,45.36],serbia:['Serbia',18.87,42.18,23.04,46.2],montenegro:['Montenegro',18.43,41.80,20.36,43.65],slovenia:['Slovenia',13.32,45.39,16.62,46.92],bulgaria:['Bulgaria',22.16,41.16,28.74,44.31],macedonia:['North Macedonia',20.37,40.8,23.15,42.42],kosovo:['Kosovo',19.96,41.81,21.82,43.35],albania:['Albania',19.11,39.53,21.14,42.75],moravia:['Moravia',15.04,48.69,18.55,50.1],buk:['Bukovina',24.7,47.1,26.8,48.7],
+ bih:['Bosnia and Herzegovina',15.63,42.45,19.63,45.36],serbia:['Serbia',18.87,42.18,23.04,46.2],montenegro:['Montenegro',18.43,41.80,20.36,43.65],slovenia:['Slovenia',13.32,45.39,16.62,46.92],bulgaria:['Bulgaria',22.16,41.16,28.74,44.31],macedonia:['North Macedonia',20.37,40.8,23.15,42.42],kosovo:['Kosovo',19.96,41.81,21.82,43.35],ionian:['Himarë and Vlorë',19.12,39.55,20.36,40.76],albania:['Albania',19.11,39.53,21.14,42.75],moravia:['Moravia',15.04,48.69,18.55,50.1],buk:['Bukovina',24.7,47.1,26.8,48.7],
  basin:['Carpathian Basin',15.8,44.55,26.8,49.6],empire:['Austria-Hungary',9.4,42,26.7,51.25],europe:['Europe',-12,35,43,65.8],
  apuseni:['Apuseni',22.842,46.366,23.086,46.560],trans:['Transylvania',20.15,44.4,26.7,48.15],szek:['Székely Land',24.3,45.55,26.5,47.26],partium:['Partium',21,46.6,23.5,48.1],banat:['Banat',19.85,44.62,22.64,46.5],
  hungary:['Hungary',16,45.6,23,48.6],bud:['Budapest',18.86,47.35,19.36,47.65],cluj:['Cluj & surroundings',23.15,46.5,24.07,47.05],austria:['Austria',9.42,46.28,17.2,49.14],
@@ -300,8 +305,8 @@ function municipalReturn(r){
 }
 function resolutionVisible(r){
   if(r[2]==='HR2011')return !useMunicipal();
-  if(r[2]==='wMK2021D'||r[2]==='wBG2011N')return requestedStyle==='historic';
-  if(r[2]==='+MK2021N'||r[2]==='+BG2011N')return requestedStyle!=='historic';
+  if(r[2].startsWith('wAL2011')||r[2]==='wMK2021D'||r[2]==='wBG2011N')return requestedStyle==='historic';
+  if(r[2].startsWith('+AL2011')||r[2]==='+MK2021N'||r[2]==='+BG2011N')return requestedStyle!=='historic';
   if(municipalReturn(r))return useMunicipal();
   if(useMunicipal()&&(r[2][0]==='+'||r[2].startsWith('wMD'))&&municipalYears.has(r[2].slice(1,3)+r[0]))return false;
   if(r[2].startsWith('+GR'))return !greekRegional();
@@ -349,6 +354,10 @@ function showSource(p,t){
      basis=r[1]==='L'||r[1]==='U'?'lang':'eth'
    }
  }
+ // The 2023 county pie includes its earlier published total in the
+ // history. A click on that bar must open the county comparison, since
+ // the local 2011 layer has no county markers.
+ if(r?.[2].startsWith('wAL2011')&&!resolutionVisible(r))requestedStyle='historic';
  if(r&&/^[+w]GR/.test(r[2])&&!resolutionVisible(r)&&requestedStyle!=='historic')greekView=r[2].startsWith('wGR')?'regional':'local';
  if(r&&actualDistrict(p,r))austrianView='district';
  if(r&&localReturn(r))austrianView='local'

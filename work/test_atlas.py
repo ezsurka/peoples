@@ -92,7 +92,7 @@ def run():
         if ev('steps.some(t=>firstYear(t)===2005)'):
             click('#next');see('2005–2010','#yearLabel')
         click('#next');see('2010–2015','#yearLabel')
-        assert ev("all.length===48682 && choose(selected,year)[0]===2013")
+        assert ev("all.length===48849 && choose(selected,year)[0]===2013")
         click('#next');assert ev("shownYears().join(',')==='2020,2021,2022,2023,2024'")
         search('Cegrane');click('#plot [aria-label^="1991"]');see('boycott','.caution')
         assert any('boycott' in row['notes'] and row['year']=='1991' for row in save('saveHistory'))

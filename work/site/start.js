@@ -77,10 +77,16 @@ function attach(){
      selected=selectedTile.parts[0].p
    }
    requestedStyle=button.dataset.view;
-   if(selected?.[6].startsWith('TOTU')&&!selected[5].some(resolutionVisible)){
+   // The timeline can advance from a commune to a year with only a
+   // county total. Keep the same visible record on a change of view.
+   if(selectedTile&&!selectedTile.parts&&selected&&!choose(selected,year)&&choose(selectedTile.p,year)){
+     selected=selectedTile.p
+   }
+   if(selected?.[6].startsWith('TOTU')&&!choose(selected,year)){
      const id=selected[6].slice(3);
      const originals=[...(families.get(id)||[]),...(db.municipalGroups[id]||[]).flatMap(k=>families.get(k)||[])];
-     selected=originals.find(q=>q!==selected&&choose(q,year))||originals.find(q=>q!==selected)||null
+     const countySeat=id.startsWith('UAL23_')&&originals.find(q=>q!==selected&&selected[0]===q[0]+' County'&&choose(q,year));
+     selected=countySeat||originals.find(q=>q!==selected&&choose(q,year))||originals.find(q=>q!==selected)||null
    }
    if(db.chapter||key||shownYears().some(t=>[1907,1920,1928].includes(t)||municipalDates.has(t))){key='';updateRecords()}
    else{updateStyle();timeUI();legend();detail();requestMap(true)}

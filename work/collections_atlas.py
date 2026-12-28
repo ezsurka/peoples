@@ -94,9 +94,14 @@ def supplements(data):
                     refs[k]=[unit,'inside']
                 main['links'][p[6]]=refs
             valid=[p for p in data['census'] if p[5]]
-            retired={p[6]for p in data['census'] if not p[5]}
+            retired={p[6]for p in data['census'] if not p[5]}-{p[6]for p in extra['census']}
             for tile in main['tiles'].values():
                 if tile[6] in retired:tile[6]=None
+            # All Albanian observations now link to INSTAT geographies.
+            # Remove former GISCO proxies, so no search or area lookup
+            # can accidentally recover an overlapping municipality.
+            for k in [k for k in main['tiles'] if k.startswith('UAL21_')]:
+                del main['tiles'][k]
             data['census']=valid+extra['census']
             data['ext'].update(extra['ext'])
             data['extraLabels'].update(extra['labels'])

@@ -80,11 +80,12 @@ Varga 1992 N 5228
 Common areas 300 joined histories 49
 Verified village links 70 recovered 2002 rows 14
 Comparison outlines 13935 unique subordinate geometries 30274
-Dated border edits 6854 fixed reference areas 34447 component units 34872
+Dated border edits 6854 fixed reference areas 34398 component units 34823
 Transylvania 3943 returns in 1920, 3938 direct 1910 links verified
 Croatia-Slavonia 1900, eight counties, four cities and all language columns verified
 Croatia municipal returns, Yugoslav settlement corrections and Romanian villages checked
 Bulgaria national totals, geography and Yugoslav source corrections checked
-Published inventory 116008 identifiers, 529441 observations, 440061 place-years, 70 years
+Albania, both census questions, 373 local units and 12 fixed counties verified
+Published inventory 116187 identifiers, 529823 observations, 440252 place-years, 70 years
 Municipal totals, component replacements, council membership and additional source labels checked
 All checks passed

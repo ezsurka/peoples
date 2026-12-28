@@ -30,7 +30,7 @@ def supplementary(registered):
     for (co,t),code,name,g in layers():
         if co in ('EE','BG') and t!=2021:
             continue
-        if co=='EL' or (co=='AT' and not code.startswith(('1','2'))):
+        if co in ('EL','AL') or (co=='AT' and not code.startswith(('1','2'))):
             continue
         k='U'+co+str(t)[2:]+'_'+code
         if k in registered:
@@ -45,7 +45,9 @@ def supplementary(registered):
 
 
 def assemble():
-    tiles=read('official')['tiles']
+    # The countrywide INSTAT inventory replaces the temporary 2021
+    # Albanian municipality proxies for the 2011 commune returns.
+    tiles={k:v for k,v in read('official')['tiles'].items() if not k.startswith('UAL21_')}
     additions={k:v for layer in ('regional','new_tables') for k,v in read(layer)['tiles'].items()}
     tiles.update(additions)
     extra=supplementary(tiles)

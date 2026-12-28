@@ -62,7 +62,7 @@ function censusTerritory(r){
   // Austria, Croatia and Poland. It has no single modern country code.
   if(['h20','h30','bg','bk','ksh01'].includes(s))return 'HU';
   if(s.startsWith('RC'))return 'RO';
-  const country=/^[+w]?(RO|HU|PL|SK|SI|CZ|HR|BA|RS|UA|AT|ME|XK|MD|FI)\d/.exec(s);
+  const country=/^[+w]?(RO|HU|PL|SK|SI|CZ|HR|BA|RS|UA|AT|ME|XK|MD|FI|AL)\d/.exec(s);
   return country?.[1]
 }
 // An area owns entire constituent polygons. The wider published commune
@@ -311,6 +311,7 @@ function comparisonLabel(a){
   const ref=g.year?g.year+' '+g.source:'Modern cadastre';
   if(db.chapter==='districts'&&g.components.length>1)return g.components.length+' districts · fixed '+ref+' outline';
   if(g.co==='SK'&&db.municipalGroups[g.fixedID])return db.municipalGroups[g.fixedID].length+' boroughs · fixed '+ref+' outline';
+  if(g.co==='AL')return 'Fixed '+ref+' county outline';
   if(g.co==='MK'&&db.municipalGroups[g.fixedID])return 'Fixed '+ref+' settlement union';
   if(db.municipalGroups[g.fixedID])return db.municipalGroups[g.fixedID].length+' municipalities · fixed '+ref+' outline';
   if(g.components?.length>1)return g.components.length+' municipalities · fixed '+ref+' outline';

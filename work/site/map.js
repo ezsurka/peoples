@@ -24,7 +24,7 @@ function indexOfficial(){
   for(const [unit,[name,x,y,year,co,code,seat,parts]] of Object.entries(db.official.tiles)){
     const p=[name,'',co,x,y,[],unit,''];
     Object.assign(p,{x,y:merc(y),nearby:[]});anchors.set(unit,p);
-    const source=unit.startsWith('C00H')?'GISta':db.chapter==='districts'?'Atlas Fontium':co==='LV'?'VZD':['BA','ME','XK','UA','MD'].includes(co)?'geoBoundaries':'GISCO';
+    const source=unit.startsWith('C00H')?'GISta':db.chapter==='districts'?'Atlas Fontium':co==='AL'?'INSTAT':co==='LV'?'VZD':['BA','ME','XK','UA','MD'].includes(co)?'geoBoundaries':'GISCO';
     for(const poly of parts)for(const ring of poly){
       for(let i=2;i<ring.length;i++)ring[i]+=ring[i-2];
       if(db.chapter)for(let i=0;i<ring.length;i++)ring[i]/=10
@@ -75,6 +75,9 @@ function geometryDetails(g,r){
   if(g.group)return '1956 census on 1992 commune geography. Reconstructed from the listed villages and the union of their 2021 GISCO municipalities.';
   if(g.partition?.swiss)return 'Swiss Federal Statistical Office · Combined municipal boundaries from '+g.year+'.';
   if(g.source==='GISta'&&g.unit)return 'Combined 1910 political communes · GISta '+g.code+'. These successors approximate one earlier reporting area.';
+  if(g.source==='INSTAT')return g.year===2011?
+    'INSTAT · 2011 local government unit '+g.code+'. A point locates the commune. Its figures cover the entire outline.':
+    'INSTAT · 2023 county '+g.code+'. The same county outline covers the 2011 and 2023 county totals in Historic Tiles.';
   if(g.source==='geoBoundaries')return g.year+' geoBoundaries · '+g.co+' '+g.code+'. The area combines recorded places. Their coverage varies by census.';
   if(g.unit)return g.year+' '+(g.co==='LV'?'Latvian State Land Service':'Eurostat GISCO')+' · '+g.co+' '+g.code+'. The totals cover the available returns in this unit. Historical boundaries and settlement coverage may differ.';
   if(g.year===null)return 'The shape groups modern ČÚZK cadastral areas according to the 1910 municipality. It approximates the historical unit. Later censuses can cover a larger or smaller territory.';
@@ -353,6 +356,7 @@ function areaKey(){
     areaHits.some(({a})=>a.outline.source===source||a.outline.base?.source===source)||comparison?.outline.source===source:
     selected&&$('local').checked&&z>140&&selectedBoundary()?.source===source);
   const credit=[shown('Atlas Fontium')?'Atlas Fontium · IHPAN / PW · CC BY 4.0':'',
+    shown('INSTAT')?'Albania · INSTAT via ASIG / My Geocode, CC BY 4.0':'',
     shown('GISCO')?'© EuroGeographics for the administrative boundaries':'',
     shown('geoBoundaries')?'geoBoundaries · © OpenStreetMap contributors, Wikimedia Commons, UNHCR/OCHA':'',
     shown('VZD')?'Latvia · VZD via geoBoundaries, CC BY 4.0':''].filter(Boolean).join(' · ');

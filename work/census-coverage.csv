@@ -569,8 +569,6 @@
 2011,+XK2011N,Population Statistics · Kosovo 2011,https://pop-stat.mashke.org/kosovo-ethnic-loc2011.htm,Settlement,888,888,0,0
 2011,+XK2011L,Population Statistics · Kosovo 2011,https://pop-stat.mashke.org/kosovo-lang-loc2011.htm,Settlement,888,0,0,0
 2011,+BG2011N,Population Statistics · Bulgaria 2011,https://pop-stat.mashke.org/bulgaria-ethnic-loc2011.htm,Settlement,5114,5114,5114,0
-2011,+AL2011N,Population Statistics · Albania 2011,https://pop-stat.mashke.org/albania-ethnic-comm2011.htm,Commune,206,206,206,206
-2011,+AL2011L,Population Statistics · Albania 2011,https://pop-stat.mashke.org/albania-lang-comm2011.htm,Commune,206,0,0,0
 2011,wIT2011,ASTAT / ISTAT · South Tyrol · Italy 2011,https://www.istat.it/it/files/2013/01/Volume-Bolzano-bilingue-completo-per-on-line.pdf#page=37,Municipality,116,116,116,116
 2011,wEE2011N,Population Statistics · Estonia 2011,https://pop-stat.mashke.org/estonia-ethnic-comm2011a.htm,Town,17,17,17,17
 2011,wEE2011L,Population Statistics · Estonia 2011,https://pop-stat.mashke.org/estonia-lang-comm2011.htm,Town,9,0,0,0
@@ -585,6 +583,10 @@
 2011,wHR2011N,Population Statistics · Croatia 2011,https://pop-stat.mashke.org/croatia-ethnic-loc2011.htm,Municipality,556,0,556,556
 2011,wHR2011L,Population Statistics · Croatia 2011,https://pop-stat.mashke.org/croatia-lang-loc2011.htm,Municipality,556,0,0,0
 2011,wBG2011N,Population Statistics · Bulgaria 2011,https://pop-stat.mashke.org/bulgaria-ethnic-loc2011.htm,Municipality,264,0,0,264
+2011,wAL2011N,Population Statistics · Albania 2011,https://pop-stat.mashke.org/albania-ethnic-comm2011.htm,County,12,0,0,12
+2011,wAL2011L,Population Statistics · Albania 2011,https://pop-stat.mashke.org/albania-lang-comm2011.htm,County,12,0,0,0
+2011,+AL2011N,Population Statistics · Albania 2011,https://pop-stat.mashke.org/albania-ethnic-comm2011.htm,Commune,373,373,373,0
+2011,+AL2011L,Population Statistics · Albania 2011,https://pop-stat.mashke.org/albania-lang-comm2011.htm,Commune,373,0,0,0
 2012,wFI11rm,Statistics Finland · Finland 2012,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 2013,BA2013,Population Statistics · Bosnia and Herzegovina 2013,https://pop-stat.mashke.org/bosnia-ethnic-loc2013.htm,Settlement,2588,2588,39,0
 2013,+BA2013L,Population Statistics · Bosnia and Herzegovina 2013,https://pop-stat.mashke.org/bosnia-lang-loc2013-fbih.htm,Settlement,1845,36,0,0
@@ -641,6 +643,8 @@
 2023,wFI11rm,Statistics Finland · Finland 2023,https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/,Municipality,308,308,308,308
 2023,wME2023N,Population Statistics · Montenegro 2023,https://pop-stat.mashke.org/montenegro-ethnic2023.htm,Municipality,23,0,23,23
 2023,wME2023L,Population Statistics · Montenegro 2023,https://pop-stat.mashke.org/montenegro-lang2023mt.htm,Municipality,23,0,0,0
+2023,wAL2023N,Population Statistics · Albania 2023,https://pop-stat.mashke.org/albania-ethnic2023.htm,County,12,12,12,12
+2023,wAL2023U,Population Statistics · Albania 2023,https://pop-stat.mashke.org/albania-lang2023sl.htm,County,12,0,0,0
 2024,+XK2024N,Population Statistics · Kosovo 2024,https://pop-stat.mashke.org/kosovo-ethnic-loc2024.htm,Settlement,922,922,0,0
 2024,wIT2024,ASTAT / ISTAT · South Tyrol · Italy 2024,https://assets-eu-01.kc-usercontent.com/b5376750-8076-01cf-17d2-d343e29778a7/775f53cb-b8b9-4c2b-b3f8-cd625a72b610/pressnote_1160211_mit56_2024.pdf#page=7,Municipality,116,116,116,116
 2024,wMD2024N,Population Statistics · Moldova 2024,https://pop-stat.mashke.org/moldova-ethnic-comm2024.htm,Commune / town,858,858,0,0

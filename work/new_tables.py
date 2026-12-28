@@ -6,7 +6,7 @@ import shapefile
 from shapely.geometry import shape
 from local_areas import merge
 from regional import outline
-import greek_regions,statfin,balkan_tables,city_returns,croatia,settlement_repairs,local_returns,croatia_1900,bulgaria
+import greek_regions,statfin,balkan_tables,city_returns,croatia,settlement_repairs,local_returns,croatia_1900,bulgaria,albania
 
 
 def languages(raw,labels):
@@ -91,4 +91,5 @@ if __name__=='__main__':
     local_returns.generate(data)
     croatia_1900.generate(data)
     bulgaria.generate(data)
+    albania.generate(data)
     Path('built/new_tables.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')))

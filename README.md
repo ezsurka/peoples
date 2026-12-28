@@ -12,9 +12,10 @@ The 116 South Tyrolean municipal outlines come from the [2021 Eurostat GISCO loc
 
 Under **Go to region → Other maps**, open [Interwar Poland](https://peoples-of-europe.vercel.app/poland-1921-1931.html#districts-1931-historic) or [Trentino](https://peoples-of-europe.vercel.app/trentino-2001-2021.html#trentino-2021-historic). Both have their own timelines and use the same map controls. The 524 Polish and 32 Italian observations are separate from the main atlas totals. [Methods and limitations](Research-notes.md#two-focused-comparisons) explain why ten Polish areas lack a complete 1921 comparison and how Pozza and Vigo di Fassa are pooled. See the [Polish district table](work/Poland-1921-1931.csv) and [Trentino municipal table](work/Trentino-2001-2021.csv).
 
-The [European source guide](European-source-guide.md) distinguishes available layers from further material for research. The [source catalogue](work/census-coverage.csv) tracks 652 series-year combinations. The [coverage review](work/coverage-flags.csv) lists 34 large changes for further checks. A flag can reflect a real change, a missing town, different census coverage or a change of question. See [the methods and credits](Research-notes.md#new-geography-and-verified-totals).
+The [European source guide](European-source-guide.md) distinguishes available layers from further material for research. The [source catalogue](work/census-coverage.csv) tracks 656 series-year combinations. The [coverage review](work/coverage-flags.csv) lists 34 large changes for further checks. A flag can reflect a real change, a missing town, different census coverage or a change of question. See [the methods and credits](Research-notes.md#new-geography-and-verified-totals).
 
 - [Croatia](https://peoples-of-europe.vercel.app/#croatia-2021-historic) uses 506 common areas in 2001, 2011 and 2021. Compare 546 municipal units in 2001 with 556 at the next two censuses. In 2011 Pie charts retain available settlements and the two area views use complete totals.
+- [Albania, 2011](https://peoples-of-europe.vercel.app/#albania-2011-areas) covers all 373 communes and municipalities. [Historic Tiles](https://peoples-of-europe.vercel.app/#albania-2023-historic) compares the 12 counties in 2011 and 2023. The census language question changed between the two dates.
 - [Osijek in 1900](https://peoples-of-europe.vercel.app/#osijek-1900-historic) includes 24,930 residents in the city and 34,070 across the fixed area. See the [complete Croatia-Slavonia census transcription](work/croatia-1900.csv).
 - [Bulgaria in 2011](https://peoples-of-europe.vercel.app/#bulgaria-2011-pies) has 5,114 located settlements. Compare the municipality totals in [Historic Tiles](https://peoples-of-europe.vercel.app/#bulgaria-2011-historic) with [2021](https://peoples-of-europe.vercel.app/#bulgaria-2021-historic).
 - [Hunedoara, 1956](https://peoples-of-europe.vercel.app/#hunedoara-1956-historic) covers 38,330 residents on the municipal map. Switch to mother tongue for the smaller reporting area. [The data checks](Research-notes.md#checks-on-apparent-population-jumps) trace this and other abrupt changes to the underlying records.
@@ -57,6 +58,9 @@ The [European source guide](European-source-guide.md) distinguishes available la
 
 Use the following fragments with the HTML file. The same addresses work on a static host.
 
+- `index.html#albania-2011-areas`
+- `index.html#albania-2023-historic`
+- `index.html#himare-2011-pies`
 - `index.html#osijek-1900-historic`
 - `index.html#levice-1900-historic`
 - `index.html#esztergom-1920-historic`
@@ -201,6 +205,7 @@ python3 test_fixed.py ../index.html
 python3 test_europe.py ../index.html
 python3 test_croatia.py ../index.html
 python3 test_returns.py ../index.html
+python3 test_albania.py ../index.html
 python3 view_audit.py ../index.html reports
 python3 test_updates.py ../index.html
 ```
@@ -209,7 +214,7 @@ The desktop and touch checks cover historical-name searches, chart controls, sou
 
 ### Optional raw-data refresh
 
-The 332 source snapshots total about 5.56 GB. The package includes the processed layers. Work in a fresh copy since a refresh rewrites intermediate tables and output files. Unpacking the global World Polygons data uses about 6 GB of extra space at its peak.
+The 336 source snapshots total about 5.58 GB. The package includes the processed layers. Work in a fresh copy since a refresh rewrites intermediate tables and output files. Unpacking the global World Polygons data uses about 6 GB of extra space at its peak.
 
 1. Install Poppler’s `pdftotext` and MDB Tools’ `mdb-export`. Create a Python environment, then install `requirements.txt` from the work folder. The pinned versions record the build environment.
 2. Read `sources.tsv` and `inputs-sha256.tsv`. Place the downloaded files at those relative paths, or run `python3 prepare.py --download` for sequential public downloads. For a cached run, use `python3 prepare.py`.
@@ -227,7 +232,8 @@ The scripts are specific to the source editions. The import order is `census.py`
 - `regional.py` imports the additional geoBoundaries inventories. `new_tables.py` uses `statfin.py`, `greek_regions.py`, `balkan_tables.py`, `city_returns.py`, `croatia.py` and `settlement_repairs.py` to link the dates, municipal returns and verified city components. `collections_atlas.py` combines them with the original observations before publication and losslessly delta-encodes the local geometry. The audit checks both the original import and the resulting combined dataset.
 - `view_audit.py` walks the default census views in a browser. It checks area and contributor identity, generates the coverage reports and marks large population changes for source review. Copy `coverage-sources.csv` to `census-coverage.csv` and `coverage-flags.csv` to the work folder after a data refresh.
 - `local_returns.py` and `tk_rows.py` link the additional Romanian and Slovak entries during the `new_tables.py` import. The documented municipal seats also inform `tile_frontiers.py`. `croatia_1900.py` verifies seven language columns and the population against county and city totals. `bulgaria.py` checks both national series and reconciles the 2011 settlements with their municipalities. The gazetteer attribution is in [the bundled license](work/bg-gazetteer-LICENSE.txt).
-- `fixed_areas.py` builds `fixed.json` from the geographic inventories and crosswalks. It incorporates 261 previously unlinked Macedonian settlements and 34 Slovak boroughs and adds 244 other reference cells, resolves conflicting owners and checks the final 34,447 polygons for positive-area overlaps. The map uses this one inventory across all years. `test_fixed.py` rechecks the encoded output, the national perimeters where the raw basemap is installed, and the same-area behavior in Chromium.
+- `albania.py` verifies the local and county returns against INSTAT geography, matches the two editions by largest land intersection and checks county membership. The 2023 polygons are grouped into counties. Source boundaries © INSTAT via ASIG and [My Geocode](https://www.mygeocode.com/download/albania/statistics/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [the methods](Research-notes.md#albania-in-2011-and-2023).
+- `fixed_areas.py` builds `fixed.json` from the geographic inventories and crosswalks. It incorporates 261 previously unlinked Macedonian settlements and 34 Slovak boroughs and adds 242 other reference cells, resolves conflicting owners and checks the final 34,398 polygons for positive-area overlaps. The map uses this one inventory across all years. `test_fixed.py` rechecks the encoded output, the national perimeters where the raw basemap is installed, and the same-area behavior in Chromium.
 - `compare_areas.py` builds the initial `comparisons.json` from the census-linked map polygons in an equal-area projection. The keys are reference units. The values give each source tile and its percentage inside the outline. `site/tiling.js` chooses the regional layer once per census and question. `site/comparisons.js` builds exact histories and combines returns by year and question for the historic map, chart and exports. `site/time-motion.js` interpolates disk areas and sector shares in a separate canvas, leaving selection, totals and exports on the target census.
 
 - `census.json` contains arrays of display name, other name, geographic context, longitude, latitude, observations, atlas identifier and optional GeoNames identifier. The other name can also identify the municipality that absorbed a place.
