@@ -52,19 +52,19 @@ function areaQuestion(r){
   return r[1]+' '+question(r)+' '+(sharesOnly(r[2])?'shares':multiple(r[1],r[2])?'multiple':'counts')
 }
 function areaPriority(r){return ['N','X','L','U'].indexOf(r[1])}
-function placement(p,r,outline){
-  const fine=resolvedID(p,r,outline);
+function placement(p,r,outline,historic=historicTiles){
+  const fine=resolvedID(p,r,outline,historic);
   if(!fine)return null;
   const native=!!outline&&(outline.unit||outline.shape||outline.year===r[0]||r[0]===1910||
     r[2].startsWith('ksh')||r[2].startsWith('wIT')||['h80','h90','h00','h20','h30','h41'].includes(r[2]));
   const parent=native||officialFirst?null:db.spatial.parents[p[6]];
   return {fine,parent,visit:parent||fine,native:!!native}
 }
-function areaPlan(rows){
+function areaPlan(rows,historic=historicTiles){
   planTiling();
   const counts=new Map(),pending=[],units=new Map();
   for(const a of rows){
-    const place=placement(a.p,a.r,a.outline);
+    const place=placement(a.p,a.r,a.outline,historic);
     if(!place)continue;
     const {fine,parent,visit,native}=place;
     counts.set(visit,(counts.get(visit)||0)+1);
@@ -110,6 +110,7 @@ const areaCount=a=>a.parts?.length||1;
 const areaSubtitle=a=>a.parts?fmt(areaCount(a))+' mapped '+(a.parts.length===1?'entry':'entries'):noteBySrc(a.r[2]);
 const areaName=a=>formatPlace(a.p);
 function planDisplay(){
+  if(historicTiles)initFixed();
   tileByPlace.clear();tileByID.clear();
   mapped=all;
   if(mapStyle==='area'){

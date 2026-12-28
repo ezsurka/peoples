@@ -71,12 +71,15 @@ with sync_playwright() as pw:
         assert '4 villages' in p.inner_text('#detail')
         assert ev("""()=>{
             const list=mapped.filter(a=>a.outline.group);
-            const ids=new Set(list.flatMap(a=>a.outline.group.units));
-            return list.length===49&&ids.size===102&&!mapped.some(a=>ids.has(a.outline.unit))&&list.every(a=>{
+            const ids=new Set(list.flatMap(a=>a.outline.components));
+            const joined={'RO56_M5201003':2667,'RO56_M4401004':2244};
+            return list.length===49&&ids.size===104&&!mapped.some(a=>ids.has(a.outline.unit))&&list.every(a=>{
                 const hist=tileHistory(geometryID(a),a,true);
                 const r=hist.profile[5].find(r=>r[0]===1956);
-                return r===a.r&&hist.profile[5].length>2&&
-                Object.values(a.outline.group.villages).reduce((n,[k,v])=>n+v,0)===a.r[3]
+                const base=Object.values(a.outline.group.villages).reduce((n,[k,v])=>n+v,0);
+                const other=joined[a.comparisonID]||0;
+                return hist.profile[5].length>2&&r[3]===a.r[3]&&a.r[3]===base+other&&
+                    (other?a.parts.length===2&&a.parts.some(v=>v.r[3]===other):r===a.r)
             })
         }""")
         bar(1920)

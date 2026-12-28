@@ -1,0 +1,78 @@
+// Census resolution and comparison geography are independent. A reference
+// area owns one immutable outline. Its boundaries never depend on the date,
+// availability of a village, the question, or the choice of a time window.
+const fixedOutlines=new Map(),fixedCells=new Map();
+function fixedID(id){return db.fixed.owners[id]||id}
+function fixedSource(p,r,g=boundaryFor(p,r)){
+  // Administrative links (including the commune of a published village)
+  // outrank a point that happens to lie in a borrowed historical tile.
+  // Never use a neighboring seat for a published county-only observation.
+  const source=g?.unit||g?.shape||resolvedID(p,r,g,false);
+  const local=source||db.spatial.targets[p[6]]||p[6];
+  const id=fixedID(local);
+  if(!db.fixed.units[id]||!comparisonOutline(local))return null;
+  const co=censusTerritory(r);
+  const ref=officialOutlines.get(id);
+  if(co&&ref?.co&&ref.co!==co)return null;
+  return local
+}
+function initFixed(){
+  if(fixedOutlines.size)return;
+  for(const [id,[name,x,y,year,co,code,parts]] of Object.entries(db.fixed.extra)){
+    const p=[name,'',co,x,y,[],id,''];
+    Object.assign(p,{x,y:merc(y),nearby:[]});anchors.set(id,p);
+    officialOutlines.set(id,{unit:id,year,co,code,source:co==='LV'?'VZD':'GISCO',
+      paths:parts.map(r=>polygon(r,id))})
+  }
+  delete db.fixed.extra;
+  for(const [id,components] of Object.entries(db.fixed.units)){
+    const raw=officialOutlines.get(id)||swissGeometries.get(id)?.outline||outlines.get(id)?.values().next().value;
+    if(!raw)throw Error('Missing reference geometry '+id);
+    const base=datedShape(id,raw,2021),adjusted=db.fixed.edits[id];
+    const g={...base,fixedID:id,components,paths:adjusted?adjusted.map(r=>polygon(r,id)):base.paths};
+    fixedOutlines.set(id,g);
+    const seen=new Set();
+    for(const f of g.paths)cellsIn({l:f.a,r:f.c,t:f.b,b:f.d},cell=>{
+      if(seen.has(cell))return;
+      seen.add(cell);
+      if(!fixedCells.has(cell))fixedCells.set(cell,[]);
+      fixedCells.get(cell).push(g)
+    })
+  }
+  delete db.fixed.edits
+}
+function eachFixed(v,visit){
+  if(v.r-v.l>18){
+    for(const g of fixedOutlines.values())visit(g);
+    return
+  }
+  const seen=new Set();
+  cellsIn(v,cell=>{
+    for(const g of fixedCells.get(cell)||[]){
+      if(seen.has(g))continue;
+      seen.add(g);visit(g)
+    }
+  })
+}
+function drawUnreported(c){
+  if(!historicTiles||!$('local').checked)return;
+  c.save();
+  c.strokeStyle='#756d595c';c.lineWidth=.85/z;
+  c.lineCap='round';c.setLineDash([.34/z,2.95/z]);
+  eachFixed(mapArea,g=>{
+    if(tileByID.has(g.fixedID))return;
+    for(const f of g.paths)if(intersects(f))c.stroke(f.p)
+  });
+  c.restore()
+}
+function unreportedAt(lon,y){
+  const cell=Math.floor(lon)*1024+Math.floor(y);
+  for(const g of fixedCells.get(cell)||[]){
+    const id=g.fixedID;
+    if(tileByID.has(id)||!historicContributors.has(id))continue;
+    if(g.paths.some(f=>lon>=f.a&&lon<=f.c&&y>=f.b&&y<=f.d&&queryPath.isPointInPath(f.p,lon,y,'evenodd'))){
+      return {p:historicSeat(id,g),outline:g,empty:true}
+    }
+  }
+  return null
+}

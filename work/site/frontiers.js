@@ -1,6 +1,6 @@
 // Border intersections are calculated in the data build. Decode a changed
 // outline once, on demand, and share it across renderer, hit tests and charts.
-const datedShapes=new WeakMap(),datedGroups=new WeakMap();
+const datedShapes=new WeakMap();
 function borderPaths(version,id){
   if(!version.paths){
     version.paths=version[1].map(rings=>polygon(rings.map(deltas=>{
@@ -17,7 +17,7 @@ function borderPaths(version,id){
 }
 function datedShape(id,g,t){
   if(!g)return g;
-  const key=comparisonEdges.get(id)===g?'@'+id:id;
+  const key=id;
   const version=db.frontiers.edits[key]?.find(v=>v[0].includes(t));
   if(!version)return g;
   let cache=datedShapes.get(g);
@@ -26,20 +26,6 @@ function datedShape(id,g,t){
     cache.set(version,{...g,paths:borderPaths(version,id),trimmed:true})
   }
   return cache.get(version)
-}
-function datedComparison(id,g,t){
-  if(!g.composite)return datedShape(id,g,t);
-  let cache=datedGroups.get(g);
-  if(!cache)datedGroups.set(g,cache=new Map());
-  if(cache.has(t))return cache.get(t);
-  const items=g.composite.map(k=>datedShape(k,comparisonOutline(k),t));
-  const extension=db.frontiers.extensions[id]?.find(v=>v[0].includes(t));
-  const trimmed=items.some(v=>v.trimmed)||!!extension;
-  const paths=trimmed?items.flatMap(v=>v.paths):null;
-  if(extension)paths.push(...borderPaths(extension,id));
-  const result=trimmed?{...g,paths,trimmed,extended:!!extension,border:null}:g;
-  cache.set(t,result);
-  return result
 }
 // Some historical gazetteer points fall on the far side of the frontier.
 // Reposition only the tile label, keeping census and pie coordinates intact.

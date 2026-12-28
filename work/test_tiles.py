@@ -75,7 +75,7 @@ with sync_playwright() as pw:
         check('URO21_27560',1900,4715,5,True)
         assert ev("""()=>{
             const ids=['M3707004','M3707007','M3707017','M3707023','M3707035'];
-            return selectedTile.outline.composite.join()===ids.join()&&
+            return selectedTile.outline===fixedOutlines.get('URO21_27560')&&selectedTile.outline.components.join()==='URO21_27560'&&
               ids.every(k=>tileByPlace.get(byID.get(k))===selectedTile)&&
               new Set(selectedTile.parts.map(a=>a.p)).size===5&&
               selectedTile.parts.reduce((n,a)=>n+a.r[3],0)===4715&&
@@ -93,11 +93,11 @@ with sync_playwright() as pw:
             assert sum(int(row['count']) for row in rows if row['year']=='1900')==4715
         bar(1956)
         check('URO21_27560',1956,5262,1,True)
-        assert ev("selectedTile.outline.composite.length===5&&selectedTile.r[2]==='RC1956'")
+        assert ev("selectedTile.outline===fixedOutlines.get('URO21_27560')&&selectedTile.r[2]==='RC1956'")
         click('#areas')
         check('URO21_27560',1956,5262,1)
         assert not p.locator('#plot [aria-label^="1900 "]').count()
-        assert ev('!selectedTile.outline.composite')
+        assert ev('!selectedTile.outline.fixedID')
         feature('gepiu-1910')
         check('M3705006',1910,1621,1)
         assert not p.locator('#plot [aria-label^="2021 "]').count()

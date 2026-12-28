@@ -1,7 +1,7 @@
 // The crosswalk assigns one geographic owner to each underlying tile.
 const swissGeometries=new Map();
 let comparison=null,visibleTile=null;
-const thinCoverage=new Set(),comparisonEdges=new Map();
+const thinCoverage=new Set();
 function indexComparisons(){
   for(const id of db.partition.thin)thinCoverage.add(id);
   for(const [unit,group] of Object.entries(db.partition.unions)){
@@ -25,16 +25,13 @@ function indexComparisons(){
     delete group.rings;
     officialOutlines.set(unit,outline)
   }
-  for(const [id,parts] of Object.entries(db.partition.clipped)){
-    comparisonEdges.set(id,{...comparisonOutline(id),paths:parts.map(rings=>polygon(rings,id))})
-  }
   delete db.partition.clipped;
 }
 function geometryID(tile){
-  return tile.outline.unit||tile.outline.shape||tile.outline.paths[0].match
+  return tile.outline.fixedID||tile.outline.unit||tile.outline.shape||tile.outline.paths[0].match
 }
 function comparisonOutline(id){
-  return comparisonEdges.get(id)||officialOutlines.get(id)||swissGeometries.get(id)?.outline||outlines.get(id)?.values().next().value
+  return officialOutlines.get(id)||swissGeometries.get(id)?.outline||outlines.get(id)?.values().next().value
 }
 function groupCandidates(ids){
   const pool=new Set();
@@ -70,105 +67,30 @@ function censusTerritory(r){
 }
 // An area owns entire constituent polygons. The wider published commune
 // wins over each of its later subdivisions in every year.
-const historicOwners=new Map(),historicMembers=new Map(),mergedShapes=new Map();
-const historicID=k=>historicOwners.get(k)||k;
+const historicMembers=new Map();
+const historicID=fixedID;
 function indexHistoricAreas(){
-  for(const [id,members] of Object.entries(db.comparisons)){
-    for(const k of Object.keys(members))historicOwners.set(k,id)
-  }
-  for(const [seat,group] of Object.entries(db.communes)){
-    const id='RO56_'+seat;
-    for(const u of group.units)historicOwners.set(u,id);
-    for(const k of Object.keys(group.villages))if(outlines.has(k))historicOwners.set(k,id)
-  }
-  // Split municipalities can also be children of an earlier joint unit.
-  // Assign each original tile once, including the full 1956 returns.
-  for(const [k,id] of historicOwners){
-    if(widerByUnit.has(id))historicOwners.set(k,widerByUnit.get(id).unit)
-  }
-  for(const [k,id] of historicOwners)addCandidate(historicMembers,id,k)
+  for(const [k,id] of Object.entries(db.fixed.owners))addCandidate(historicMembers,id,k)
 }
 function historicSeat(id,g){
   return byID.get(g.seat)||swissGeometries.get(id)?.seat||anchorFor(id)
 }
 function historicLayers(id,g){
   if(g.partition?.swiss||swissGeometries.has(id))return null;
-  const modern=g.group?.units||g.partition?.units||[id];
+  const modern=db.fixed.units[id]||[id];
   const early=[...(historicMembers.get(id)||[])].filter(k=>!modern.includes(k));
   return {modern,early}
 }
-// Keep each fill/hit polygon intact. Only the outside of the combined
-// footprint gets an inked line. Edges shared by two polygons cancel.
-function exterior(g){
-  if(!g.composite)return null;
-  if(g.border)return g.border;
-  const edges=new Map();
-  for(const f of g.paths)for(const ring of f.rings){
-    let x=ring.at(-2),y=ring.at(-1);
-    for(let i=0;i<ring.length;i+=2){
-      const u=ring[i],v=ring[i+1];
-      if(x===u&&y===v)continue;
-      const key=x<u||x===u&&y<v?[x,y,u,v].join(','):[u,v,x,y].join(',');
-      if(!edges.delete(key))edges.set(key,[x,y,u,v,f]);
-      x=u;y=v
-    }
-  }
-  const path=new Path2D();
-  // GISta simplified adjacent rings independently. An interior line
-  // can therefore have slightly different endpoints on the two sides.
-  // Check the two sides of each remaining segment without moving any
-  // observation, polygon vertex or hit target.
-  for(const [x,y,u,v,own] of edges.values()){
-    if(g.source==='GISta'&&g.paths.length>1){
-      const mx=(x+u)/2e4,my=(y+v)/2e4;
-      const d=Math.hypot(u-x,v-y);
-      const offset=Math.min(8,d/3)/1e4,dx=offset*(y-v)/d,dy=offset*(u-x)/d;
-      if(g.paths.some(f=>f!==own&&f.a-offset<mx&&f.c+offset>mx&&f.b-offset<my&&f.d+offset>my&&
-        (queryPath.isPointInPath(f.p,mx+dx,my+dy,'evenodd')||queryPath.isPointInPath(f.p,mx-dx,my-dy,'evenodd'))))continue
-    }
-    path.moveTo(x/1e4,y/1e4);path.lineTo(u/1e4,v/1e4)
-  }
-  return g.border=path
-}
-function combinedShape(id,base,keys){
-  if(!keys.length)return base;
-  const sorted=[...keys].sort(),cacheKey=id+'|'+sorted.join('|');
-  let g=mergedShapes.get(cacheKey);
-  if(g)return g;
-  const pieces=sorted.map(comparisonOutline);
-  if(pieces.some(q=>!q))return base;
-  const {source,year}=pieces[0];
-  g={...base,unit:id,source,year,composite:sorted,base,
-    paths:pieces.flatMap(q=>q.paths)};
-  mergedShapes.set(cacheKey,g);
-  return g
-}
-function historicShape(id,base,keys,layers){
-  if(!layers){
-    // Swiss geometries are dated. Use only this census's edition.
-    return keys.includes(id)?base:combinedShape(id,base,keys)
-  }
-  const {modern,early}=layers;
-  // A later city often reports once for several former settlements.
-  // Ownership comes from the full regional crosswalk, never from which
-  // components happen to have their own row in the selected year.
-  if(keys.every(k=>early.includes(k)))return combinedShape(id,base,early);
-  // A coarser native return may still use the combined outline. Use
-  // a common fine reference throughout the matching regional inventory.
-  const region=unitsByRegion.get(regionsByUnit.get(modern[0]));
-  if(early.length&&region&&region.early.size>=region.local.size&&
-     !thinCoverage.has(id)&&early.every(k=>regionsByUnit.get(k)===regionsByUnit.get(modern[0]))){
-    return combinedShape(id,base,early)
-  }
-  return base
-}
 function comparableTile(id,tiles){
-  const base=comparisonOutline(id);
+  const base=fixedOutlines.get(id);
   const p=historicSeat(id,base),layers=historicLayers(id,base);
-  const whole=tiles.find(a=>geometryID(a)===id);
-  if(whole)tiles=[whole];
+  // A published complete return replaces a component breakdown. A
+  // settlement tagged with a municipal code is still one component.
+  const direct=tiles.find(a=>geometryID(a)===id);
+  const complete=direct&&(!base.group||base.group.units.length===base.components.length);
+  const whole=direct&&(tiles.length===1||(complete&&!['Settlement','Locality / municipality'].includes(noteBySrc(direct.r[2]))))?direct:null;
   const keys=tiles.map(geometryID);
-  const outline=datedComparison(id,historicShape(id,base,keys,layers),tiles[0].r[0]);
+  const outline=base;
   if(whole){
     const parts=whole.parts||(p!==whole.p?[whole]:undefined);
     return {...whole,p,parts,outline,comparisonID:id}
@@ -183,10 +105,7 @@ function comparableTile(id,tiles){
   const r=mergeArea(parts);
   const modern=layers&&keys.some(k=>layers.modern.includes(k));
   const expected=layers?(modern?layers.modern:layers.early).length:0;
-  // Varga explicitly records both suburban annexations at Oradea by
-  // 1956. The published city return covers the three linked settlements.
-  const unified=id==='URO21_26564'&&r[0]>=1956&&origins.has(p);
-  const partial=!unified&&tiles.length<expected?expected:0;
+  const partial=tiles.length<expected?expected:0;
   return {p,r,outline,parts,origins,comparisonID:id,units:tiles.length,partial,
     wider:!!base.group,lead:r[4][0],value:selectedValue(r)}
 }
@@ -194,7 +113,9 @@ function poolHistoric(tiles){
   const groups=new Map(),output=[];
   for(const a of tiles){
     const k=geometryID(a),id=historicID(k);
-    if(!historicMembers.has(id)){output.push(a);continue}
+    const fixed=fixedOutlines.get(id);
+    if(!fixed)continue;
+    if(!historicMembers.has(id)){output.push({...a,outline:fixed,comparisonID:id});continue}
     const country=censusTerritory(a.r),base=comparisonOutline(id);
     if(country&&base.co&&country!==base.co)continue;
     const prior=groups.get(id),r=a.r;
@@ -247,6 +168,22 @@ function flagLocalFragments(id,rows,outline){
   }
 }
 function flagFragments(id,rows,outline){
+  // The Bihor tables on pp. 143–144 reproduce the three-village
+  // totals through 1920. Șinteu was then included in Peștiș. Keep the
+  // early series visible but mark the territorial limitation explicitly.
+  if(id==='URO21_31379'){
+    for(const a of rows){
+      const ids=membersOf(a);
+      if(a.r[0]<1930){
+        if(['M3711003','M3711021','M4203008'].every(k=>ids.includes(k)))a.partial=4;
+        else a.fragment=true
+      }
+    }
+    return
+  }
+  if(id==='URO21_26564'){
+    for(const a of rows)if(a.r[0]===1948&&areaCount(a)===1)a.partial=3
+  }
   const core=db.partition.cores[id];
   if(!core){
     if(thinCoverage.has(id))for(const a of rows)if(a.origins)a.fragment=true;
@@ -267,7 +204,8 @@ function flagFragments(id,rows,outline){
 // Pin the polygon identity on click. Equal names, shared seats and nearby
 // coordinates are insufficient to join two different local geometries.
 function tileHistory(id,seed,historic){
-  const outline=historic?comparisonOutline(id):seed.outline;
+  if(historic)initFixed();
+  const outline=historic?fixedOutlines.get(id):seed.outline;
   const seat=historic?historicSeat(id,outline):seed.p;
   const series=new Map(),rows=[];
   const candidates=officialFirst?(historic?historicContributors:localContributors).get(id):
@@ -276,7 +214,7 @@ function tileHistory(id,seed,historic){
     if(austrianView==='district'?localReturn(r):actualDistrict(q,r))continue;
     const g=boundaryFor(q,r);
     if(officialFirst){
-      const k=resolvedID(q,r,g);
+      const k=resolvedID(q,r,g,historic);
       if((historic?historicID(k):k)!==id)continue
     }
     const key=r[0]+'|'+areaQuestion(r);
@@ -284,7 +222,7 @@ function tileHistory(id,seed,historic){
     series.get(key).push({p:q,r,outline:g})
   }
   for(const batch of series.values()){
-    const local=areaPlan(batch);
+    const local=areaPlan(batch,historic);
     const item=(historic?poolHistoric(local):local).find(a=>geometryID(a)===id);
     if(item)rows.push(item)
   }
@@ -311,18 +249,14 @@ function syncTile(){
   visibleTile=selectedTile=direct;
   const row=profile[5].find(r=>r[0]===direct.r[0]&&areaQuestion(r)===areaQuestion(direct.r));
   const item=profile.areas.get(row);
-  if(item?.fragment)direct.fragment=true
+  if(item?.fragment)direct.fragment=true;
+  if(item?.partial)direct.partial=item.partial
 }
 function comparisonLabel(a){
   const g=a.outline;
   const ref=g.year?g.year+' '+g.source:'Modern cadastre';
-  if(g.composite){
-    const n=g.composite.length;
-    return (n>1?n+' combined tiles · ':'')+ref+' outline'
-  }
-  if(g.group)return '1956 commune · '+g.group.units.length+' municipalities';
-  if(g.partition)return g.partition.units.length+' municipalities · '+ref;
-  return ref+' outline'
+  if(g.components?.length>1)return g.components.length+' municipalities · fixed '+ref+' outline';
+  return 'Fixed '+ref+' outline'
 }
 function comparisonMethod(tile){
   if(tile.outline.partition)return 'The historic area combines the same municipalities across years.';

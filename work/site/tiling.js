@@ -137,14 +137,15 @@ function planTiling(){
     }
   }
   for(const p of places)for(const r of p[5]){
-    const id=resolvedID(p,r);
-    if(!id)continue;
-    addCandidate(localContributors,id,p);
-    addCandidate(historicContributors,historicID(id),p)
+    const g=boundaryFor(p,r),id=resolvedID(p,r,g,false);
+    if(id)addCandidate(localContributors,id,p);
+    const ref=fixedSource(p,r,g);
+    if(ref)addCandidate(historicContributors,fixedID(ref),p)
   }
   officialFirst=preference;planned=true
 }
-function resolvedID(p,r,outline=boundaryFor(p,r)){
+function resolvedID(p,r,outline=boundaryFor(p,r),historic=historicTiles){
+  if(historic)return fixedSource(p,r,outline);
   if(officialFirst&&tileChoices.has(r))return tileChoices.get(r);
   if(outline?.shape)return outline.shape;
   if(outline?.unit)return outline.unit;

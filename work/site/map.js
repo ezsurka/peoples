@@ -55,7 +55,7 @@ function geometryNote(g,r){
 }
 function geometryDetails(g,r){
   if(!g)return '';
-  if(g.composite)return 'Combined '+g.composite.length+' '+g.source+' outlines. The outline uses all linked tiles, even when fewer entries are reported.';
+  if(g.fixedID)return 'Every census uses the same reference boundary. The original reporting territory can differ.';
   if(g.year===2010&&r[2].startsWith('ksh'))return 'Eurostat GISCO · NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.';
   if(g.group)return '1956 census on 1992 commune geography. Reconstructed from the listed villages and the union of their 2021 GISCO municipalities.';
   if(g.partition?.swiss)return 'Swiss Federal Statistical Office · Combined municipal boundaries from '+g.year+'.';
@@ -360,12 +360,7 @@ function markBoundaries(c){
   c.strokeStyle=z>90?'#604669ae':'#60466986';
   c.lineWidth=clamp(.62+z/570,.72,1.3)/z;
   c.lineCap='round';c.setLineDash([.34/z,2.95/z]);
-  const seen=new Set();
-  for(const {a,f} of areaHits){
-    if(!a.outline.composite){c.stroke(f.p);continue}
-    if(seen.has(a))continue;
-    seen.add(a);c.stroke(exterior(a.outline))
-  }
+  for(const {f} of areaHits)c.stroke(f.p);
   c.restore()
 }
 function ground(c=bg,px=0,py=0){
@@ -405,7 +400,7 @@ function ground(c=bg,px=0,py=0){
       for(const v of adminPaths)if(intersects(v))stroke(v.p,'#706c5659',z>100?.7:.48,[3,2]);
     }
   }
-  markBoundaries(c);
+  drawUnreported(c);markBoundaries(c);
   if($('rivers').checked){
     for(const h of hydroPaths)if(intersects(h)){
       if(h.rank>(z<13?5:z<27?8:z<50?10:20))continue;
@@ -419,10 +414,9 @@ function ground(c=bg,px=0,py=0){
   }
   makeBorders(borderCanvas,c,intersects,z,borderMode,borderYear,1,coast.ink);
   if(mode==='c'&&selected&&mapStyle==='area'){
-    const g=selectedTile?.outline;
+    const g=selectedTile?.outline||(historicTiles&&comparison?.outline);
     function highlight(path){stroke(path,'#fffdf4',4.4);stroke(path,'#123e3d',2.1)}
-    if(g?.composite)highlight(exterior(g));
-    else for(const f of g?.paths||[])if(intersects(f))highlight(f.p)
+    for(const f of g?.paths||[])if(intersects(f))highlight(f.p)
   }else if(mode==='c'&&selected&&$('local').checked){
     const r=choose(selected,year),g=selectedBoundary(r);
     if(g&&z>140)for(const f of g.paths)if(intersects(f)){
@@ -717,7 +711,7 @@ function paint(){
   $('minus').disabled=z<=(Math.max(3,Math.min(W/103,H/90))+.01)
 }
 function at(x,y){
-  for(const v of labelHits)if(x>=v.l&&x<=v.x&&y>=v.y&&y<=v.b)return v.item;
+  if(!historicTiles)for(const v of labelHits)if(x>=v.l&&x<=v.x&&y>=v.y&&y<=v.b)return v.item;
   let best=null,dd=49;
   for(let a of hit){
     if(a.area)continue;
@@ -732,15 +726,19 @@ function at(x,y){
       if(lon>=f.a&&lon<=f.c&&my>=f.b&&my<=f.d&&queryPath.isPointInPath(f.p,lon,my,'evenodd'))return a
     }
   }
+  if(historicTiles&&!best)return unreportedAt(cx+(x-W/2)/z,cy+(y-H/2)/z);
   return best
 }
 function tooltip(x,y){
   let h=$('hint'),item=mode==='c'?at(x,y):null;
   let lon=cx+(x-W/2)/z,lat=latAt(cy+(y-H/2)/z),lst=mode==='e'?gridInfo(lon,lat):[];
   if(!item&&!lst.length){h.hidden=true;$('symbols').style.cursor='grab';return}
+  if(item?.empty)h.innerHTML=`<strong>${esc(areaName(item))}</strong><small>No comparable return · ${periodTitle()}</small><small>Select to see available years</small>`;
+  else{
   const [title,subtitle,data,total,kind]=item?[areaName(item),areaSubtitle(item)+' · '+fmt(item.r[3])+' people',pairs(item.r[4]),item.r[3],item.r[1]]:[coords(lon,lat),'HEG · Regional estimate',lst,1000,'E'];
   let arr=key&&data.some(([k])=>k===key)?[data.find(([k])=>k===key),...data.filter(([k])=>k!==key)]:data;
   h.innerHTML=`<strong>${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!multiple(kind,item.r[2])?bar(data,item?.r[2]):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k)}${esc(label(k,kind))} <b style="padding-left:12px">${groupPct(v,item?groupTotal(item.r):total,item?.r[2])}</b></div>`).join('')}`;
+  }
   h.hidden=false;h.style.left=clamp(x+18+h.offsetWidth<W?x+18:x-18-h.offsetWidth,4,W-4-h.offsetWidth)+'px';
   h.style.top=clamp(y-25,5,H-h.offsetHeight-6)+'px';$('symbols').style.cursor='pointer'
 }

@@ -32,11 +32,11 @@ with sync_playwright() as pw:
             sync()
         def totals(ref,vals,ids):
             data=ev("""()=>[comparison.id,selectedTile.r[3],new Map(pairs(selectedTile.r[4])).get('ro'),
-              selectedTile.parts.map(a=>a.p[6]).sort(),selectedTile.outline.base.unit===comparison.id,
+              selectedTile.parts.map(a=>a.p[6]).sort(),selectedTile.outline===fixedOutlines.get(comparison.id),
               selectedTile.parts.every(a=>tileByPlace.get(a.p)===selectedTile),
               new Set(selectedTile.parts.map(a=>a.outline)).size]""")
             assert data==[ref,*vals,sorted(ids),True,True,len(ids)],data
-            assert 'combined tiles · 1910 GISta outline' in p.inner_text('#detail')
+            assert 'Fixed 2021 GISCO outline' in p.inner_text('#detail')
             assert ev("hit.every(a=>a.area)&&!document.querySelector('.donut')")
         sync()
         ref='URO21_157969'
@@ -119,6 +119,7 @@ with sync_playwright() as pw:
   const counts={},issues=[],owners=new Map();
   let duplicates=0,mixed=0,miss=0,places=0,partials=0,series=0,dates=0,different=0;
   for (const id of historicMembers.keys()){
+   if(!historicContributors.has(id))continue;
    const ch=tileHistory(id,null,true),rows=[...ch.profile.areas.values()],years=new Set(rows.map(a=>a.r[0]));
    if(years.size<2)miss++;
    if(!rows.length){issues.push([id,'no records']);continue}
@@ -145,7 +146,7 @@ with sync_playwright() as pw:
   }
   return {counts,series,dates,places,partials,different,miss,duplicates,mixed,problems:issues.length,issues:issues.slice(0,8)}
  }""")
-            assert checks['series']==ev('historicMembers.size') and checks['different']>5000,checks
+            assert checks['series']==ev('[...historicMembers.keys()].filter(k=>historicContributors.has(k)).length') and checks['different']>5000,checks
             assert not any(checks[x] for x in ('duplicates','mixed','problems')),checks
             print('Disjoint, single-question histories',checks['series'],checks['dates'],checks['places'],flush=True)
         assert not errors,errors

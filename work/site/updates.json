@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-28T00:51:42Z",
+    "title": "Fixed historic areas across censuses",
+    "note": "Historic Tiles now keeps the same boundaries as you change years. Unfilled areas can show data for other dates. Șinteu’s 1977 total includes all four villages, and Livada de Bihor is counted with Nojorid.",
+    "map": "sinteu-1977-historic"
+  },
+  {
     "at": "2026-12-28T00:33:17Z",
     "title": "Oradea and historic borders",
     "note": "Historic Tiles now keeps the full linked outline when a city reports once for several former villages. Oradea also gains 12 earlier census records. Tiles follow the national border for each census year where the atlas has a boundary.",

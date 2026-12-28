@@ -43,8 +43,10 @@ function communeDetails(p,r){
   if(g?.group){
     const {villages,page,source}=g.group;
     const link=r?.[0]===1910&&g.seat==='M3705003'?anchor(kia+'erd2002/bhetn02.pdf#page=50','Varga · Geszt boundary note, p. 50'):'';
+    const combined=g.components?.length>g.group.units.length;
+    const context=combined?'This area also includes a municipality that shared a historic tile. The list below covers the 1956 commune only.':'This chart follows the larger commune in the 1956 table.';
     const list=Object.entries(villages).map(([k,[uid,n]])=>`<div class="share"><span>${esc(byID.get(k)[0])}</span><span>${fmt(n)}</span></div>`).join('');
-    return `<p class="small">This chart follows the larger commune in the 1956 table. ${link}</p>
+    return `<p class="small">${context} ${link}</p>
       <details><summary>Village populations in 1956</summary>${list}
       <p class="small">${anchor(kia+'erd2002/'+source.slice(1)+'etn02.pdf#page='+page,'Varga · '+county[source.slice(1)]+' · p. '+page)}</p></details>`
   }

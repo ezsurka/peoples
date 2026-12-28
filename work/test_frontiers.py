@@ -54,7 +54,7 @@ with sync_playwright() as pw:
         city='URO21_26564'
         giris='RO56_M3709021'
         check(city,1977,170531)
-        assert ev("historicTiles&&areaCount(selectedTile)===1&&!selectedTile.partial&&selectedTile.outline.composite.length===3")
+        assert ev("historicTiles&&areaCount(selectedTile)===1&&!selectedTile.partial&&selectedTile.outline.components.join()==='URO21_26564'")
         assert 'Episcopia Bihorului' in p.inner_text('#detail')
         assert ev("""()=>{
             const a=tileByID.get('URO21_54109'),point=labelPoint(a);
@@ -75,7 +75,7 @@ with sync_playwright() as pw:
                 assert len(measures)==(2 if t in (1930,1941) else 1),(t,measures)
                 for measure in measures:
                     assert sum(int(r['count']) for r in subset if r['measure']==measure)==n,(t,measure)
-                assert all(len(r['outline_tiles'].split())==3 and int(r['entry_count'])==(1 if t==1977 else 3) for r in subset)
+                assert all(r['outline_tiles']==city and r['fixed_area_id']==city and int(r['entry_count'])==(1 if t==1977 else 3) for r in subset)
         bar(1920)
         check(city,1920,73025)
         bar(1956)
@@ -86,29 +86,36 @@ with sync_playwright() as pw:
         assert not contains(21.89547,47.10355)
         click('#historic')
         p.select_option('#jump','giris-1977')
-        check(giris,1977,7624)
-        assert ev('selectedTile.outline.trimmed&&selectedTile.outline.extended')
-        assert '1977 national border' in p.inner_text('#detail')
+        check(giris,1977,6453)
+        assert ev('selectedTile.outline.trimmed&&selectedTile.outline.components.length===2')
+        assert ev("""()=>{const q=tileByPlace.get(byID.get('RO674673'));
+          return q.comparisonID==='URO21_30149' && q.r[3]===5298 &&
+            q.parts.some(x=>x.p[0]==='Livada de Bihor'&&x.r[3]===1171)}""")
+        assert 'fixed 2021 GISCO outline' in p.inner_text('#detail')
         outside=[(21.643,47.0327),(21.7288,47.0999)]
         for x,y in outside:
             assert not contains(x,y)
         assert contains(21.7159,47.0132)  # Local land on the newly separated side.
         if not mobile:
             rows=history()
-            assert all(r['border_year']=='1977' and r['border_gap_filled']=='yes' for r in rows if r['year']=='1977')
-            assert all(not r['border_year'] for r in rows if r['year']=='1910')
+            assert all(r['border_year']=='2021' and r['fixed_area_id']==giris for r in rows if r['year']=='1977')
+            assert len({r['outline_tiles'] for r in rows})==1 and all(r['border_year']=='2021' for r in rows)
             click('#layers')
             p.select_option('#borders','off')
             click('#layers')
             assert not contains(*outside[0])
             assert ev("""()=>{const x=21.643,y=merc(47.0327),before=visibleYears;
                 const ys=censusCoverage({l:x-.0001,r:x+.0001,t:y-.0001,b:y+.0001});
-                visibleYears=before;return ys.includes(1910)&&!ys.includes(1977)}""")
+                visibleYears=before;return !ys.includes(1977)}""")
         bar(1910)
         check(giris,1910,6728)
-        assert all(contains(x,y) for x,y in outside)
-        assert not ev('!!selectedTile.outline.trimmed')
-        for t,n in [(1920,6720),(1956,6570),(1977,7624),(2021,5822)]:
+        assert not any(contains(x,y) for x,y in outside)
+        assert ev('selectedTile.outline===fixedOutlines.get(comparison.id)')
+        click('#areas')
+        assert ev("""()=>tileByID.get('M3705009').outline.paths.some(
+            f=>queryPath.isPointInPath(f.p,21.643,merc(47.0327),'evenodd'))""")
+        click('#historic')
+        for t,n in [(1920,6720),(1956,6570),(1977,6453),(2021,5822)]:
             bar(t)
             check(giris,t,n)
             assert not any(contains(x,y) for x,y in outside)

@@ -123,6 +123,8 @@ const merc=lat=>-180/Math.PI*Math.asinh(Math.tan(clamp(lat,-85,85)*Math.PI/180))
 const latAt=y=>-180/Math.PI*Math.atan(Math.sinh(y*Math.PI/180));
 const featured={
  'ohaba-lunga-1910':['Ohaba Lungă · 1910','timis',1910,'c','M4601016'],
+ 'sinteu-1977':['Șinteu · 1977','sinteu',1977,'c','RO666909'],
+ 'sinteu-1910':['Șinteu · 1910','sinteu',1910,'c','M3711003'],
  'oradea-1977':['Oradea · 1977','oradea',1977,'c','M3700001'],
  'giris-1977':['Girișu de Criș · 1977','oradea',1977,'c','M3709021'],
  'giris-1910':['Girișu de Criș · 1910','oradea',1910,'c','M3709021'],
@@ -184,6 +186,7 @@ function jump(k){
  $('inspector').scrollTop=0;go(area);changeYear(y)
 }
 const regions={
+ sinteu:['Șinteu & Aleșd',22.2,46.998,22.72,47.293],
  oradea:['Oradea & Girișu de Criș',21.55,46.866,22.17,47.26],
  gepiu:['Gepiu & Cefa',21.54,46.79,22.03,47.025],
  borod:['Borod',22.42,46.90,22.80,47.109],
@@ -369,12 +372,12 @@ function updateStyle(){
   $('referenceRow').hidden=mode!=='c'||historicTiles;
   $('areaExplain').hidden=mode!=='c';
   $('areaExplain').textContent=historicTiles?
-    'Historic Tiles combine smaller units into a common area across years. Select a tile to see the returns behind its total.':
+    'Historic Tiles keep the same boundaries every year. Unfilled areas lack a comparable return. Select an area to see its history.':
     !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':
     mapStyle==='pie'?'Pie charts show individual returns. Select a place to see its reference outline.':
     'Tiles keep the census boundaries where available. For point data the atlas tries the finest layer with returns in at least 75% of tiles, then falls back to coarser boundaries.';
   $('sizeRow').hidden=mode!=='c'||mapStyle==='area';
-  $('noData').querySelector('span').textContent=mapStyle==='area'?'No mapped areas in this view.':'No census records in this view.';
+  $('noData').querySelector('span').textContent=historicTiles?'No comparable returns here. Try Tiles for larger reporting units.':mapStyle==='area'?'No mapped areas in this view.':'No census records in this view.';
   $('showArea').hidden=mapped.length===0
 }
 function borderKey(){

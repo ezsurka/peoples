@@ -80,5 +80,5 @@ Varga 1992 N 5228
 Common areas 300 joined histories 49
 Verified village links 70 recovered 2002 rows 14
 Comparison outlines 13935 unique subordinate geometries 30274
-Dated border edits 6854 reconstructed historic border areas 596
+Dated border edits 6854 fixed reference areas 28414 component units 28840
 All checks passed

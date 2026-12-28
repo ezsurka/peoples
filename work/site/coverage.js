@@ -63,7 +63,8 @@ function censusCoverage(v){
   function visibleGroup(id,t,asWindow){
     const key=id+'|'+(asWindow?'w'+firstYear(t):t);
     if(seenGroups.has(key))return seenGroups.get(key);
-    const members=historicContributors.get(id);
+    const members=new Set(localContributors.get(id));
+    for(const k of historicMembers.get(id)||[])for(const p of localContributors.get(k)||[])members.add(p);
     const rows=[];
     for(const p of members||[]){
       const r=choose(p,t,asWindow);
@@ -73,7 +74,7 @@ function censusCoverage(v){
     }
     const parts=areaPlan(rows);
     const tiles=asWindow?latestTiles(parts):parts;
-    const visible=(historicTiles?poolHistoric(tiles):tiles).some(a=>touches(a.outline));
+    const visible=tiles.some(a=>touches(a.outline));
     seenGroups.set(key,visible);
     return visible
   }
@@ -90,7 +91,8 @@ function censusCoverage(v){
       const k=resolvedID(p,r,g);
       if(!k)return false;
       const id=historicID(k);
-      if(historicMembers.has(id)&&(asWindow||historicTiles))return visibleGroup(id,r[0],asWindow);
+      if(historicTiles)return touches(fixedOutlines.get(id));
+      if(historicMembers.has(id)&&asWindow)return visibleGroup(id,r[0],true);
       return touches(areaShape(k,r))
     }
     if(g?.unit||g?.shape)return touches(datedShape(g.unit||g.shape,g,r[0]));
@@ -119,8 +121,15 @@ function censusCoverage(v){
       if(chosen&&visibleUnit(p,chosen,true))windows.set(lo,chosen[0])
     }
   }
+  if(historicTiles){
+    eachFixed(v,g=>{
+      const id=g.fixedID;
+      if(!touches(g))return;
+      for(const q of historicContributors.get(id)||[])visit(q)
+    })
+  }
   const visited=new Set();
-  cellsIn(v,cell=>{
+  if(!historicTiles)cellsIn(v,cell=>{
     if(!areas){
       for(const p of pointCells.get(cell)||[])visit(p);
       return
@@ -133,7 +142,8 @@ function censusCoverage(v){
         const id=historicID(entry.g.shape||entry.id);
         if(visited.has(id))continue;
         visited.add(id);
-        for(const q of historicContributors.get(id)||[])visit(q);
+        for(const q of localContributors.get(id)||[])visit(q);
+        for(const k of historicMembers.get(id)||[])for(const q of localContributors.get(k)||[])visit(q);
         continue
       }
       visit(byID.get(entry.id));

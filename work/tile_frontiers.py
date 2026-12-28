@@ -189,56 +189,6 @@ def cut_old(g,edges,anchor):
     return clean(geo.union_all(result))
 
 
-def recover_edges(shapes,owners,removed):
-    """A historical border village may have left land on the other side.
-
-    Only recover fragments actually removed by a dated land boundary and
-    covered by a local administrative area. Protect all local fine polygons.
-    No demographic observation or source tile ownership changes here.
-    """
-    partitions=read('partition')
-    parents={k:u for u,row in partitions['unions'].items() for k in row['units']}
-    for k,row in read('communes').items():
-        parents.update({uid:'RO56_'+k for uid in row['units']})
-    fine={k:co for k,co in owners.items() if k.startswith(('M','H','X','BOH','CZ','GAL')) and k in shapes}
-    regions={parents.get(k,k) for k,keys in read('comparisons').items() if any(q in fine for q in keys)}
-    coarse=sorted(regions)
-    def base(k):
-        return shapes.get('@'+k,shapes[k])
-    upper=geo.STRtree([base(k) for k in coarse])
-    lower=geo.STRtree([shapes[k] for k in fine])
-    codes=list(fine.values())
-    pieces=defaultdict(list)
-    for k,co,g,times in removed:
-        if k not in fine or fine[k]==co:
-            continue
-        for ix in upper.query(g,predicate='intersects'):
-            unit=coarse[ix]
-            if native(unit,owners)!=co:
-                continue
-            piece=clean(geo.intersection(g,upper.geometries[ix]))
-            if piece.area<1000:
-                continue
-            occupied=[lower.geometries[j] for j in lower.query(piece,predicate='intersects') if codes[j]==co]
-            if occupied:
-                piece=clean(geo.difference(piece,geo.union_all(occupied)))
-            if piece.area>=1000:
-                pieces[unit].append((times,piece))
-    patches={}
-    for unit,items in pieces.items():
-        combinations=defaultdict(list)
-        for t in sorted(set().union(*(dates for dates,_ in items))):
-            mask=tuple(i for i,(dates,_) in enumerate(items) if t in dates)
-            combinations[mask].append(t)
-        for mask,times in combinations.items():
-            shape=clean(geo.union_all([items[i][1] for i in mask]))
-            paths=encode(shape)
-            if paths:
-                patches.setdefault(unit,[]).append([times,paths])
-    return patches
-
-
-
 def compile_borders():
     raw=source_shapes()
     ids=sorted(raw)
@@ -258,7 +208,6 @@ def compile_borders():
     shapes={k:footprint(raw[k]) for k in ids}
     del raw
     overrides={}
-    removed=[]
     stats=Counter()
     for k,g in shapes.items():
         # A detached parcel can lie wholly across a later frontier, so no
@@ -303,10 +252,6 @@ def compile_borders():
             shape=g
             for other in foreign:
                 domain=local(countries[other],g)
-                if k in owners and owners[k]!=other:
-                    part=clean(geo.intersection(shape,domain))
-                    if part.area>=1000 and shape.area-part.area>1:
-                        removed.append((k,other,part,times))
                 shape=clean(geo.difference(shape,domain))
             if cuts and not shape.is_empty:
                 shape=cut_old(shape,[old.geometries[j] for j in cuts],anchors.get(k))
@@ -319,9 +264,7 @@ def compile_borders():
         if versions:
             overrides[k]=[[sorted(dates),json.loads(data)] for data,dates in versions.items()]
     print('Trimmed',len(overrides),stats,flush=True)
-    patches=recover_edges(shapes,owners,removed)
-    print('Reconstructed border areas',len(patches),flush=True)
-    return dict(years=years,edits=overrides,extensions=patches)
+    return dict(years=years,edits=overrides)
 
 
 if __name__=='__main__':

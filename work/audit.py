@@ -460,7 +460,7 @@ for t,n in [(1900,54109),(1920,73025),(1930,88830),(1941,98621)]:
         assert sum(next(r[3] for r in lookup[k][5] if r[:2]==[t,m]) for k in members)==n
 check('M3700001',1977,'N',170531,ro=91925,hu=75125)
 frontiers=read('frontiers')
-for items in [frontiers['edits'],frontiers['extensions']]:
+for items in [frontiers['edits']]:
     for k,variants in items.items():
         seen=set()
         for timestamps,polys in variants:
@@ -474,6 +474,15 @@ for items in [frontiers['edits'],frontiers['extensions']]:
 for k in ['M3705009','M3705018','M3709024','M3704007','M4404009']:
     years_cut=set(t for dates,_ in frontiers['edits'][k] for t in dates)
     assert 1910 not in years_cut and {1920,1956,1977,2021}<=years_cut
-assert any(1977 in dates and 1910 not in dates for dates,_ in frontiers['extensions']['RO56_M3709021'])
-print('Dated border edits',len(frontiers['edits']),'reconstructed historic border areas',len(frontiers['extensions']))
+fixed=read('fixed')
+assert set(fixed['units']).isdisjoint(fixed['owners'])
+assert set(fixed['owners'].values())<=set(fixed['units'])
+parts=[k for units in fixed['units'].values() for k in units]
+assert len(parts)==len(set(parts))
+assert len([k for k in parts if k.startswith('URO21_')])==3181
+assert len([k for k in parts if k.startswith('UHU21_')])==3155
+assert fixed['units']['URO21_31379']==['URO21_31379']
+assert fixed['units']['RO56_M3709021']==['URO21_29467','URO21_32201']
+assert all(fixed['owners'].get(k)=='URO21_31379' for k in ['M3711003','M3711021','M4203008'])
+print('Dated border edits',len(frontiers['edits']),'fixed reference areas',len(fixed['units']),'component units',len(parts))
 print('All checks passed')
