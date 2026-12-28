@@ -38,11 +38,29 @@ function preferredName(local,info,language){
   return info[2][language]||info[3].find(([k,,old])=>k===language&&!old)?.[1]||
     info[3].find(([k])=>k===language)?.[1]||local
 }
-function formatPlace(p){
-  if(p.region!=null)return tr(p[0]);
-  const info=placeInfo(p);
-  return preferredName(localName(p,info),info,nameLanguage)
+function presentCountry(p){
+  if(p.swiss)return 'CH';
+  const id=p[6],country=officialOutlines.get(fixedID(id))?.co;
+  if(country)return country;
+  for(const unit of familyOf.get(id)||[]){
+    const co=officialOutlines.get(unit)?.co;
+    if(co)return co
+  }
+  // Some gazetteer points have a country-prefixed ID but no outline.
+  return /^([A-Z]{2})\d/.exec(id)?.[1]
 }
+// Only an actual alternate in the requested language can be an exonym.
+// The modern country also covers places without a tagged local spelling.
+function placeLabel(p,fallback){
+  if(p.region!=null)return {text:tr(p[0]),italic:false};
+  const info=placeInfo(p),local=localName(p,info);
+  const text=preferredName(local,info,nameLanguage);
+  if(text===local)return {text:nameLanguage===info?.[0]?local:fallback??local,italic:false};
+  const languages=catalogue.mapLanguages[presentCountry(p)];
+  return {text,italic:languages?!languages.includes(nameLanguage):!!info[0]}
+}
+const formatPlace=p=>placeLabel(p).text;
+const labelFont=(label,font)=>label.italic?'italic '+font:font;
 function nameRanking(p){
   // Use one complete breakdown, never piece together shares from different
   // dates. Prefer nationality/affiliation, falling back to language where
@@ -170,8 +188,17 @@ function initNames(){
   $('namePicker').hidden=false;
   syncNameControl();
   if(!data)return;
-  for(const [k,[,local,main,extra]] of Object.entries(data.places)){
+  // Context cities have no census ID. Use the same name and 3 km check
+  // as the gazetteer, and require a unique GeoNames ID before using it.
+  const cities=new Map();
+  for(const city of db.cities)addCandidate(cities,city.idx[0],city);
+  for(const [k,[,local,main,extra,uid]] of Object.entries(data.places)){
     const p=byID.get(k);if(!p)continue;
+    if(uid)for(const city of cities.get(p.idx[0])||[]){
+      if(Math.hypot((city[1]-p[3])*Math.cos(p[4]*Math.PI/180),city[2]-p[4])*111.2>catalogue.nameMatchKm)continue;
+      if(city.labelPlace===undefined)city.labelPlace=p;
+      else if(city.labelPlace&&placeInfo(city.labelPlace)[4]!==uid)city.labelPlace=null
+    }
     for(const text of [local,...Object.values(main),...extra.map(a=>a[1])]){
       const v=norm(text);
       if(v&&!p.idx.includes(v))p.idx.push(v)

@@ -174,6 +174,8 @@ async function loadBundle(){
 }
 async function boot(){
  if(!('DecompressionStream' in window))throw Error('Open the atlas in a recent version of Chrome, Firefox, Edge or Safari.');
+ // Canvas-only fonts need an explicit request for both Latin subsets.
+ const italicLabels=document.fonts.load('italic 600 14px "Source Sans"','AŐ');
  const flat=await new Response((await loadBundle()).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  let v=new DataView(flat),n=v.getUint32(0,true),b=v.getUint32(4,true),m=v.getUint32(8,true);
  let obj=JSON.parse(new TextDecoder().decode(new Uint8Array(flat,12,n)));
@@ -183,7 +185,7 @@ async function boot(){
  relief.src=URL.createObjectURL(new Blob([new Uint8Array(flat,12+n+b+m)],{type:'image/webp'}));
  loadData(obj);await initRegions();ready=true;attach();resize();updateRecords();
  openFeatured(location.hash.slice(1));
- await Promise.all([relief.decode(),document.fonts.ready]);legend();timeUI();dirty=true;paint();$('loading').hidden=true
+ await Promise.all([relief.decode(),italicLabels,document.fonts.ready]);legend();timeUI();dirty=true;paint();$('loading').hidden=true
 }
 boot().catch(err=>{$('loading').firstElementChild.textContent=tr(err.message);console.error(err)});
 

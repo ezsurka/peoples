@@ -65,19 +65,21 @@ function transylvaniaSheet(){
   for(let a of records){
     if(a.r[3]<6000)break;
     const big=a.r[3]>=80000,font=big?28:a.r[3]>23000?22:17;
-    const n=formatPlace(a.p),alias=big?(n===a.p[0]?a.p[1]:a.p[0]):'';
-    c.font=`660 ${font}px ${sans}`;
-    let w=Math.max(c.measureText(n).width,alias?c.measureText(alias).width*.72:0);
+    const label=placeLabel(a.p),n=label.text,alias=big?(n===a.p[0]?a.p[1]:a.p[0]):'';
+    const primaryFont=labelFont(label,`690 ${font}px ${sans}`),aliasFont=`550 20px ${sans}`;
+    c.font=primaryFont;
+    let w=c.measureText(n).width;
+    if(alias){c.font=aliasFont;w=Math.max(w,c.measureText(alias).width)}
     let h=alias?font*1.86:font;
     for(let dir of [1,-1]){
       let x=a.x,y=a.y+dir*(a.radius+h/2+5);
       if(block(x,y,w,h))continue;
       if(records.slice(0,55).some(b=>b!==a&&b.radius>a.radius&&Math.abs(b.x-x)<w/2+b.radius&&Math.abs(b.y-y)<h/2+b.radius))continue;
-      const name=(str,b,f,wt)=>{
-        c.font=`${wt} ${f}px ${sans}`;c.lineWidth=big?6:4.7;c.textAlign='center';c.textBaseline='middle';
+      const name=(str,b,face)=>{
+        c.font=face;c.lineWidth=big?6:4.7;c.textAlign='center';c.textBaseline='middle';
         c.strokeStyle='#fffdf1f5';c.strokeText(str,x,b);c.fillStyle='#193736';c.fillText(str,x,b)
       };
-      name(n,y-(alias?10:0),font,690);if(alias)name(alias,y+15,20,550);
+      name(n,y-(alias?10:0),primaryFont);if(alias)name(alias,y+15,aliasFont);
       boxes.push([x,y,w,h]);break
     }
   }

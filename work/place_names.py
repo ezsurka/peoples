@@ -23,6 +23,15 @@ LOCAL=dict(x.split(':') for x in (
     'AT:de AL:sq BG:bg BY:be CZ:cs DE:de EE:et ES:es FI:fi GR:el HR:hr HU:hu IT:it LT:lt LV:lv '
     'MD:ro MK:mk PL:pl RO:ro RS:sr SI:sl SK:sk UA:uk').split())
 
+# The gazetteer has one preferred title, but a country can have several
+# present-day languages. These sets only control the map's typography.
+# https://www.unicode.org/cldr/charts/49/supplemental/territory_language_information.html
+MAP_LANGUAGES={co:[lang] for co,lang in LOCAL.items()}
+MAP_LANGUAGES.update(BA=['bs','hr','sr'],BY=['be','ru'],CH=['de','fr','it','rm'],
+                     EL=MAP_LANGUAGES['GR'],FI=['fi','sv'],GB=['en'],IE=['ga','en'],
+                     ME=['sr'],XK=['sq','sr'])
+NAME_MATCH_KM=3
+
 
 def norm(s):
     return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold().replace('ł','l').replace('đ','d')) if c.isalnum())
@@ -62,7 +71,7 @@ def names(folder):
             if kind=='P':
                 for p in missing.get(norm(name),[]):
                     distance=math.hypot((x-p[3])*math.cos(math.radians(y)),y-p[4])*111.2
-                    if distance<=3:near[p[6]].add(uid)
+                    if distance<=NAME_MATCH_KM:near[p[6]].add(uid)
             gaz[uid]=(co,clean(name),x,y)
     aliases=defaultdict(list)
     for path in sorted(folder.glob('??.zip')):

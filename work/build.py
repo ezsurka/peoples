@@ -2,6 +2,7 @@
 import sys,base64,gzip,struct,json,shutil
 from pathlib import Path
 import updates, icons
+from place_names import MAP_LANGUAGES, NAME_MATCH_KM
 log=updates.load()
 src=Path('site');built=Path('built')
 code='\n'.join((src/f).read_text() for f in ('atlas.js','i18n.js','polygon-clipping.umd.min.js','regions.js','names.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','territory.js','areas.js','comparisons.js','gaps.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','updates.js','start.js'))
@@ -17,19 +18,19 @@ for lang,values in translations.items():
  if required-values.keys():raise ValueError(f'{lang} is missing {sorted(required-values.keys())}')
  if not all(isinstance(v,str) and v.strip() for v in values.values()):raise ValueError(f'Empty translation in {lang}')
 messages=sorted(set().union(*translations.values()))
-catalogue={'languages':languages,'messages':messages,
+catalogue={'languages':languages,'mapLanguages':MAP_LANGUAGES,'nameMatchKm':NAME_MATCH_KM,'messages':messages,
            'strings':{lang:[values.get(key) for key in messages] for lang,values in translations.items()}}
 code=code.replace('/*LANGUAGES*/null',json.dumps(catalogue,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c'))
 html=(src/'template.html').read_text().replace('/*FEED*/',updates.FEED)
 code=code.replace('/*RELEASES*/',updates.embedded(log))
 code=code.replace('/*BULGARIA_LICENSE*/',Path('bg-gazetteer-LICENSE.txt').read_text().strip().replace('\n\n','</p><p>'))
 fonts=''
-for family in ('sans-3','serif-4'):
+for family,style in [('sans-3','normal'),('sans-3','italic'),('serif-4','normal')]:
  for typ in ('latin','latin-ext'):
-  file=next(Path('fonts/package/files').glob('*'+family+'-'+typ+'-wght-normal.woff2'))
+  file=Path('fonts/package/files')/f'source-{family}-{typ}-wght-{style}.woff2'
   label='Source Sans' if family=='sans-3' else 'Source Serif'
   ranges='U+0100-024F,U+0300-036F,U+1E00-1EFF,U+20A0-20AB,U+2C60-2C7F,U+A720-A7FF' if typ=='latin-ext' else 'U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212'
-  fonts+='@font-face{font-family:"'+label+'";src:url(data:font/woff2;base64,'+base64.b64encode(file.read_bytes()).decode()+') format("woff2");font-weight:200 900;font-display:swap;unicode-range:'+ranges+'}\n'
+  fonts+='@font-face{font-family:"'+label+'";font-style:'+style+';src:url(data:font/woff2;base64,'+base64.b64encode(file.read_bytes()).decode()+') format("woff2");font-weight:200 900;font-display:swap;unicode-range:'+ranges+'}\n'
 css=(src/'atlas.css').read_text().replace('/*FONTS*/',fonts)
 import study_pages
 if '--chapters' in sys.argv or '--web' in sys.argv:

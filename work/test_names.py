@@ -12,6 +12,17 @@ with sync_playwright() as pw:
         p=browser.new_page(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
         errors=[]
         p.on('pageerror',lambda e: errors.append(str(e)))
+        # Record the actual canvas lettering and halo, including exported maps.
+        p.add_init_script("""{
+          window.lettering=new Map();
+          for(const method of ['fillText','strokeText']){
+            const proto=CanvasRenderingContext2D.prototype,draw=proto[method];
+            proto[method]=function(text,...args){
+              lettering.set([this.canvas.id,method,text].join('|'),this.font);
+              return draw.call(this,text,...args)
+            }
+          }
+        }""")
         if url.startswith('file:'):p.context.set_offline(True)
         p.goto(url+'#oradea-1977-historic',timeout=120000)
         def ready():
@@ -23,9 +34,16 @@ with sync_playwright() as pw:
             p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding',timeout=30000)
             assert not errors,errors
 
+        def drawn(title,italic):
+            fonts=ev("""t=>['strokeText','fillText'].map(m=>lettering.get('labelInk|'+m+'|'+t))""",title)
+            assert fonts[0] and fonts[0]==fonts[1] and fonts[0].startswith('italic ')==italic,(title,fonts)
+
         def check(lang,title,sub):
+            ev("lettering.clear()")
             p.select_option('#nameLanguage',lang,timeout=7500)
             sync()
+            drawn(title,lang in ('hu','de'))
+            assert ev("getComputedStyle(document.querySelector('#detail h2')).fontStyle==='normal'")
             ui=ev("""()=>[document.documentElement.lang,$('nameLanguage').options[0].text,
                 document.querySelector('.brand h1').textContent,$('query').placeholder,
                 $('layers').getAttribute('aria-label'),$('number').textContent,
@@ -68,6 +86,7 @@ with sync_playwright() as pw:
             assert 'Nagyvárad' in p.inner_text('.names')
             assert ev("document.querySelector('#nameLanguage').getBoundingClientRect().width>40")
         sync()
+        assert ev("""[...document.fonts].filter(f=>f.family==='Source Sans'&&f.style==='italic'&&f.status==='loaded').length===2""")
         for style in ('historic','areas','pies'):
             (p.tap if mobile else p.click)('#'+style,timeout=10000)
             sync()
@@ -78,6 +97,21 @@ with sync_playwright() as pw:
             check('en','Oradea','Nagyvárad, Veľký Varadín')
             assert ev("[selected[6],year,preferredYear,(selectedTile?.r||choose(selected,year))[3]]")==snapshot
             print(w,style,snapshot,'title, aliases and order verified',flush=True)
+        p.select_option('#nameLanguage','hu');sync()
+        assert ev("""()=>{
+          const label=id=>placeLabel(byID.get(id));
+          return !label('M2700001').italic&&!label('M2710003').italic&&
+            label('M3310000').italic&&label('M0707032').italic&&
+            !placeLabel(['No alternate','','',0,0,[],'dummy']).italic
+        }""")
+        ev('lettering.clear()')
+        p.click('#est');sync()
+        drawn('Nagyvárad',True)
+        drawn('Debrecen',False)
+        p.select_option('#nameLanguage','fr');sync()
+        assert ev("placeLabel(byID.get('CH2701')).text==='Bâle'&&!placeLabel(byID.get('CH2701')).italic")
+        p.select_option('#nameLanguage','en');sync()
+        p.click('#cens');sync()
         assert ev("""()=>{
           const describe=(code,de,hu)=>{
             const p=[...byID.get('M3700001')];
@@ -88,6 +122,21 @@ with sync_playwright() as pw:
           return ['ro','en'].every(code=>describe(code,80,20)==='Großwardein, Nagyvárad'&&
             describe(code,20,80)==='Nagyvárad, Großwardein'&&describe(code,50,50)==='Großwardein, Nagyvárad')
         }""")
+        # Older censuses still use today's language rule, including the
+        # constituent settlements drawn separately at close zoom.
+        if not mobile:
+            p.click('#historic');sync()
+            p.select_option('#jump','oradea-1977');sync()
+            p.click('#plot [aria-label^="1941 "]');sync()
+            for _ in range(10):
+                if ev('z>=1800'):break
+                p.click('#plus');sync()
+            for lang,names in [('hu',('Nagyvárad','Biharpüspöki','Váradszőllős')),
+                               ('ro',('Oradea','Episcopia Bihorului','Seleuș'))]:
+                ev('lettering.clear()')
+                p.select_option('#nameLanguage',lang);sync()
+                for name in names:drawn(name,lang=='hu')
+            p.select_option('#nameLanguage','en');sync()
         p.select_option('#jump','transylvania-1910')
         sync()
         for style in ('historic','areas','pies'):
@@ -138,7 +187,13 @@ with sync_playwright() as pw:
             p.click('#download')
             assert p.inner_text('#modalHead h2')=='Exportálás'
             assert 'Térkép képként' in p.inner_text('#saveMap')
-            p.click('#dismiss')
+            for action in ('saveMap','saveSheet'):
+                if action=='saveSheet':p.click('#download')
+                ev("lettering.clear()")
+                with p.expect_download(timeout=60000) as item:
+                    p.click('#'+action)
+                assert item.value.path().stat().st_size>10000
+                assert ev("lettering.get('|strokeText|Nagyvárad')?.startsWith('italic ')"),action
             p.click('#regional')
             sync()
             assert p.get_attribute('#query','placeholder')=='Régió keresése'

@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-28T18:57:48Z",
+    "title": "Italics for nonlocal place names",
+    "note": "Switch to Hungarian to see Nagyvárad in italics for Oradea in Romania. Debrecen in Hungary stays upright. The map uses present-day languages for this distinction across all census years.",
+    "map": "oradea-1977-historic"
+  },
+  {
     "at": "2026-12-28T18:56:14Z",
     "title": "Additional census datasets",
     "note": "Open Sources and choose Additional census datasets to search 59 tables under review, including 34 for Eastern Europe and the Balkans. Check the original sources and see which totals agree. The map figures are unchanged."

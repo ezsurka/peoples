@@ -602,8 +602,9 @@ function drawNames(){
   const blocked=(l,u,w,h)=>l<4||l+w>W-4||u<5||u+h>H-5||boxes.some(([x,y,a,b])=>l<x+a&&l+w>x&&u<y+b&&u+h>y);
   function put(x,y,text,font,clr,space,halo,target=null){
     if(!text||seen.has(text))return false;
-    c.font=font;
-    const m=c.measureText(text),w=m.width,h=+font.match(/(\d+)px/)[1];
+    c.font=font;c.textAlign='center';c.textBaseline='middle';
+    const m=c.measureText(text),h=+font.match(/(\d+)px/)[1];
+    const w=font.startsWith('italic ')?Math.max(m.width,2*m.actualBoundingBoxLeft,2*m.actualBoundingBoxRight):m.width;
     let l=x-w/2,u=y-h/2;
     if(blocked(l-space,u-space*.43,w+2*space,h+.86*space))return false;
     if(target&&target.p!==mapSelection()&&guard.some(other=>{
@@ -614,7 +615,7 @@ function drawNames(){
     boxes.push([l-3,u-3,w+6,h+6]);
     if(target)labelHits.push({l:l-3,x:l+w+3,y:u-4,b:u+h+4,item:target});
     seen.add(text);
-    c.lineWidth=halo;c.lineJoin='round';c.strokeStyle='#fffdf2f5';c.textAlign='center';c.textBaseline='middle';
+    c.lineWidth=halo;c.lineJoin='round';c.strokeStyle='#fffdf2f5';
     c.strokeText(text,x,y);c.fillStyle=clr;c.fillText(text,x,y);return true
   }
   const frame=$('map').getBoundingClientRect();
@@ -632,14 +633,15 @@ function drawNames(){
       const chosen=a.p===mapSelection();
       if(!chosen&&count>=max)break;
       if(key&&!a.value&&!chosen)continue;
-      let n=regionalView()?tr(regionLabel(a.p)):areaName(a),pop=a.r[3],dist=!!a.parts?areaLevel(a.p[6])>0:isDistrict(a.r);
+      const label=regionalView()?{text:tr(regionLabel(a.p))}:placeLabel(areaPlace(a));
+      const n=label.text,pop=a.r[3],dist=!!a.parts?areaLevel(a.p[6])>0:isDistrict(a.r);
       if(!chosen&&guard.some(o=>o!==a&&o.radius>=a.radius&&(o.x-a.x)**2+(o.y-a.y)**2<(o.radius+1)**2))continue;
       if(!chosen&&(pop<Math.max(0,12000*(61/z)**2-700)||dist&&(pop<125000||/Land|Umgebung/.test(n+a.p[1]))&&z<120||n.length>32&&z<200))continue;
       const major=chosen||pop>100000||pop>50000&&!dist;
       let size=(major?15:pop>20000?13:12)+(chosen?1:0)-(mobile?1:0);
       if(z>200)size+=1;
       const offset=a.radius+size*.6+(chosen?7:2);
-      let font=`${major?700:620} ${size}px "Source Sans",sans-serif`;
+      const font=labelFont(label,`${major?700:620} ${size}px "Source Sans",sans-serif`);
       let go=(x,y)=>put(x,y,n,font,chosen?'#102f33':'#22312e',chosen?0:z>200?6:11,major?4.5:3.3,a);
       if((a.area&&(regionalView()||a.location!==a.p)&&go(a.x,a.y))||go(a.x,a.y+offset)||go(a.x,a.y-offset))count++;
       else if(major&&a.radius>10){
@@ -654,8 +656,8 @@ function drawNames(){
     const visible=new Set(areaHits.filter(h=>!h.a.context).map(h=>h.a));
     for(const a of visible)for(const {p} of a.parts||[]){
       if(p===a.p||p===a.outline.labelPlace)continue;
-      const [x,y]=screen(p.x,p.y);
-      put(x,y,formatPlace(p),'550 12px "Source Sans",sans-serif','#3d4c48',7,3,a)
+      const [x,y]=screen(p.x,p.y),label=placeLabel(p);
+      put(x,y,label.text,labelFont(label,'550 12px "Source Sans",sans-serif'),'#3d4c48',7,3,a)
     }
   }
   if(regionalView()){
@@ -674,8 +676,9 @@ function drawNames(){
     let [x,y]=screen(p.x,p.y);
     if(mode==='c'&&hit.some(a=>Math.abs(x-a.x)<35&&Math.abs(y-a.y)<25))continue;
     if(!p[4]&&p[3]<(z<17?1100000:z<40?430000:z<90?190000:z<170?80000:15000))continue;
-    let font=`${p[4]?640:560} ${p[4]?14:12}px "Source Sans",sans-serif`;
-    if(put(x,y+12,p[0],font,'#445954',14,3.4)){
+    const label=nameLanguage!=='en'&&p.labelPlace?placeLabel(p.labelPlace,p[0]):{text:p[0]};
+    const font=labelFont(label,`${p[4]?640:560} ${p[4]?14:12}px "Source Sans",sans-serif`);
+    if(put(x,y+12,label.text,font,'#445954',14,3.4)){
       c.beginPath();c.arc(x,y,p[4]?2.85:2,0,7);c.fillStyle='#536768';c.fill();c.strokeStyle='#fff8e9';c.lineWidth=1;c.stroke()
     }
   }
