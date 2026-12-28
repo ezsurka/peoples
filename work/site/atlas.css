@@ -708,3 +708,44 @@ nav{gap:clamp(14px,1.42vw,24px)}
   #regionOptions{padding-inline:13px}
   #regionOptions .tabs button{font-size:13px}
 }
+
+/* Translations need room for two lines, particularly in the map toolbar. */
+html:not([lang=en]) .brand{min-width:0;flex-shrink:.15;white-space:normal;line-height:1.04}
+html:not([lang=en]) .brand h1{overflow-wrap:anywhere;text-wrap:balance;font-size:clamp(21px,1.9vw,29px)}
+html:not([lang=en]) #searchBox{min-width:110px}
+html:not([lang=en]) #location{min-width:0}
+html:not([lang=en]) #locText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not([lang=en]) :is(#mode,#display) button,
+html:not([lang=en]) :is(.measureActions .link,#regionOptions .tabs button,#periodPopup .tabs button){
+  min-width:0;white-space:normal;line-height:1.08;overflow-wrap:anywhere
+}
+html:not([lang=en]) #timeKind{letter-spacing:.035em;line-height:1.1}
+html:not([lang=en]) .mapactions{flex-shrink:0}
+html:not([lang=en]) #display{max-width:100%;height:auto;align-items:stretch}
+html:not([lang=en]) #display button{min-height:34px;height:auto}
+@media(min-width:681px) and (max-width:1330px){
+  html:not([lang=en]) nav{gap:12px}
+  html:not([lang=en]) :is(#updates,#archive) span{display:none}
+}
+@media(max-width:680px){
+  html:not([lang=en]) .brand h1{font-size:clamp(16px,5vw,22px)}
+  html:not([lang=en]) .mark{flex:none}
+  html:not([lang=en]) #mode button{padding-inline:4px;font-size:12px}
+  html:not([lang=en]) #mode #cens{flex-shrink:.1}
+  html:not([lang=en]) #location{max-width:23vw}
+}
+@container(max-width:1140px){
+  html:not([lang=en]) #display{position:absolute;top:calc(100% + 8px);left:0;padding:3px;max-width:calc(100% - 45px)}
+  html:not([lang=en]) #display button{font-size:13px;padding:2px 6px;min-height:31px}
+  html:not([lang=en]) #display i{display:none}
+}
+@container(max-width:500px){
+  html:not([lang=en]) #display button{font-size:12px;padding-inline:4px;hyphens:auto}
+  html:not([lang=en]) #display :is(#areas,#regional){flex-shrink:.2}
+}
+/* Geographic positions, chronological axes and their hit targets run left to right. */
+[dir=rtl] :is(.atlas,#plot,#axis,.mixLine,.transit,#track,#yearLabel,#rangeSpan,#dateSummary){direction:ltr}
+[dir=rtl] :is(#inspector,.maptools,.pop,#hint,#legend,#period,#noData){direction:rtl}
+[dir=rtl] :is(#results button,#inspector .link,.choose,.pop label,#period){text-align:start}
+[dir=rtl] :is(#yearLabel,#dateSummary){unicode-bidi:isolate;text-align:right}
+[dir=rtl] #results{left:auto;right:0}

@@ -9,7 +9,7 @@ function transylvaniaSheet(){
   const serif='"Source Serif",serif',sans='"Source Sans",sans-serif';
   const text=(x,y,n,sz=20,clr=ink,weight=500,font=sans,align='left',maxW=pw)=>{
     c.font=`${weight} ${sz}px ${font}`;c.fillStyle=clr;c.textAlign=align;c.textBaseline='alphabetic';
-    c.fillText(n,x,y,maxW)
+    c.fillText(typeof n==='string'?uiText(n):n,x,y,maxW)
   };
   const rect=(x,y,w,h,fill)=>{c.fillStyle=fill;c.fillRect(x,y,w,h)};
   const circle=(x,y,r,fill,line)=>{
@@ -65,7 +65,7 @@ function transylvaniaSheet(){
   for(let a of records){
     if(a.r[3]<6000)break;
     const big=a.r[3]>=80000,font=big?28:a.r[3]>23000?22:17;
-    const n=a.p[0],alias=big?a.p[1]:'';
+    const n=formatPlace(a.p),alias=big?(n===a.p[0]?a.p[1]:a.p[0]):'';
     c.font=`660 ${font}px ${sans}`;
     let w=Math.max(c.measureText(n).width,alias?c.measureText(alias).width*.72:0);
     let h=alias?font*1.86:font;
@@ -92,8 +92,8 @@ function transylvaniaSheet(){
     const p=byID.get(id),series=p[5].filter((r,j,v)=>!j||v[j-1][0]!==r[0]),max=Math.max(...series.map(r=>r[3]));
     const order=placeOrder(p).filter(k=>groups.includes(k)&&k!=='ot').concat('ot');
     const barArea=267,step=barArea/series.length,base=y+247;
-    text(x,y+35,p[0],30,ink,620,serif,'left',277);
-    if(p[1])text(x,y+64,p[1],21,sub,470);
+    text(x,y+35,formatPlace(p),30,ink,620,serif,'left',277);
+    if(p[1])text(x,y+64,formatPlace(p)===p[0]?p[1]:p[0],21,sub,470);
     const total=series.find(r=>r[0]===1992)[3];
     text(x,y+100,'1992',20,rust,680);
     text(x+barArea,y+100,fmt(total)+' people',21,ink,600,sans,'right');
@@ -123,7 +123,7 @@ function transylvaniaSheet(){
   for(let i=0;i<5;i++){city(west[i],42,top+312*i);city(east[i],pw-310,top+312*i)}
   let x=43;
   for(let k of groups){
-    let n=label(k);circle(x+10,1789,10,color(k),'#635f554a');
+    let n=groupLabel(k);circle(x+10,1789,10,color(k),'#635f554a');
     text(x+32,1797,n,24,ink,560);
     x+=c.measureText(n).width+67
   }

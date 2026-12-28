@@ -29,7 +29,7 @@ function svg(k){return `<svg viewBox="0 0 24 24" aria-hidden="true">${art[k]}</s
 function icon(k){return `<i data-i="${k}">${svg(k)}</i>`}
 document.querySelectorAll('i[data-i]').forEach(e=>e.innerHTML=svg(e.dataset.i));
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=x=>x.toLocaleString('en-US'), pct=(n,total)=>n&&n/total<0.0005?'<0.1%':(100*n/total).toFixed(1)+'%';
+const fmt=x=>numberFormat.format(x), pct=(n,total)=>n&&n/total<0.0005?'<'+formatShare(.1):formatShare(100*n/total);
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/đ/g,'d').replace(/ß/g,'ss').replace(/[^\p{L}\p{N}]/gu,'');
 const measure={L:'Mother tongue',U:'Language of daily use',N:'Ethnicity / nationality',X:'Ethnic affiliations'};
@@ -50,7 +50,7 @@ function responseTotal(values){
   for(let i=1;i<values.length;i+=2)n+=values[i];
   return n
 }
-const groupPct=(v,n,s)=>sharesOnly(s)?(v/100).toFixed(declaration(s)?2:1)+'%':pct(v,n);
+const groupPct=(v,n,s)=>sharesOnly(s)?formatShare(v/100,declaration(s)?2:1):pct(v,n);
 const rankingWeight=(v,r)=>sharesOnly(r[2])?v/10000*r[3]:v;
 const question=r=>r[2].startsWith('RG')?r[6]:r[2].startsWith('wGB')?'Ethnic group':r[2].startsWith('wIE')?'Ethnic or cultural background':r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wAL2023U'?'Language usually spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]];
 function cautions(p,r){
@@ -431,7 +431,9 @@ function dateOptions(){
  $('rangeSpan').textContent=rangeLabel(year);
  $('earlier').disabled=!inRange(lo-1);$('later').disabled=!inRange(lo+1);
  $('align').hidden=!offsetYear;
- $('windowNote').textContent=grouped?`Includes ${lo} through ${lo+windowSize-1}. ${preferredYear!=null?'Showing '+preferredYear+' where available, then the latest matching return.':'Each place shows its latest matching return.'} Select a date below for a single year.`:'The timeline follows this view. Choose a window to combine dates.';
+ const range=nameLanguage==='en'?`Includes ${lo} through ${lo+windowSize-1}. `:`${lo}–${lo+windowSize-1}. `;
+ const preferred=preferredYear==null?'':nameLanguage==='en'?'Showing '+preferredYear+' where available, then the latest matching return.':tr('Year selected')+' '+preferredYear+'.';
+ $('windowNote').textContent=grouped?range+(preferred||tr('Each place shows its latest matching return.'))+' '+tr('Select a date below for a single year.'):'The timeline follows this view. Choose a window to combine dates.';
  $('datesList').innerHTML=list.map(t=>`<button data-exact="${t}"><b>${t}</b><span>View this census</span>${icon('right')}</button>`).join('');
  for(const b of $('datesList').children)b.onclick=()=>selectDate(+b.dataset.exact);
 }
@@ -484,6 +486,7 @@ function loadData(raw){
   detailDistricts=new Set(db.detailDistricts);selected=byID.get(configureChapter()||'M5700001');
   pin=[selected[3],selected[4],selected[0]];
   $('jump').innerHTML=chapterChoices()+'<optgroup label="Featured maps">'+Object.entries(featured).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><optgroup label="Regions · keep year">'+Object.entries(regions).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><option value="free" disabled>Custom view</option>';
+  localize($('jump'));localize(document.querySelector('header'));localize($('mode'));
   initNames();buildPaths();indexDivisions();indexLocations();indexCommunes();indexComparisons();indexCoverage();if(!db.chapter)prepareGrid();
 }
 function updateRecords(){
@@ -538,6 +541,7 @@ function updateRecords(){
   $('limitedArea').hidden=!limited;
   if(limited)$('limitedArea').textContent=all.length===1?'Budapest only':'Budapest area only';
   $('hint').hidden=true;showMore=false;
+  localize($('limitedArea'));
   timeUI();legend();detail();requestMap(true);
 }
 function updateStyle(){
@@ -548,34 +552,40 @@ function updateStyle(){
     for(const a of all)a.outline=boundaryFor(a.p,a.r)
   }
   planDisplay();
+  styleControls()
+}
+function styleControls(){
   $('display').hidden=mode!=='c';
   for(const button of $('display').children)button.setAttribute('aria-pressed',button.dataset.view===requestedStyle);
   const regional=regionalView();
   $('referenceRow').hidden=!!db.chapter||mode!=='c'||historicTiles||regional;
   $('regionRow').hidden=$('regionOptions').hidden=!regional;
   $('regionLayout').value=regionLayout;
-  if(regional)$('regionCount').textContent=all.length+' of '+currentRegions().length+' mapped';
+  if(regional)$('regionCount').textContent=all.length+(nameLanguage==='en'?' of '+currentRegions().length+' mapped':' / '+currentRegions().length);
   for(const button of $('regionOptions').querySelectorAll('[data-layout]'))
     button.setAttribute('aria-pressed',button.dataset.layout===regionLayout);
   if(!db.chapter)$('query').placeholder=regional?'Search regions':'Search places';
   $('finerRow').hidden=!historicTiles||!db.refinements;
   $('areaExplain').hidden=mode!=='c';
   $('areaExplain').textContent=regional?'Each region uses a published census total. Alternate territories have separate boundaries and histories. Blank outlines have no return for this date and measure.':historicTiles?
+    nameLanguage!=='en'?tr(finerBorders&&db.refinements?'Historic Tiles join local boundaries.':'Historic Tiles keep one reference outline.')+' '+tr('Coverage')+' ≥ '+minimumLandShare*100+'%':
     (finerBorders&&db.refinements?`Historic Tiles join local boundaries. Reporting tiles must cover at least ${minimumLandShare*100}% of the full reference area.`:`Historic Tiles keep one reference outline. Reporting tiles must cover at least ${minimumLandShare*100}% of it.`):
     !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':
     mapStyle==='pie'?'Pie charts show individual returns with the same outlines as Tiles.':
     'Tiles keep published boundaries. Settlement grids aim to match at least 75% of places. Stripes show the historic area mix where a local return is missing.';
   $('sizeRow').hidden=mode!=='c'||mapStyle==='area';
   $('noData').querySelector('span').textContent=historicTiles?'No comparable returns here. Try Tiles for larger reporting units.':mapStyle==='area'?'No mapped areas in this view.':'No census records in this view.';
-  $('showArea').hidden=mapped.length===0
+  $('showArea').hidden=mapped.length===0;
+  for(const id of ['query','regionCount','noData','settings'])localize($(id))
 }
 function borderKey(){
   const value=$('borders').value,old=value==='auto'&&cPaths.some(item=>item.lo<=borderYear&&item.hi>=borderYear);
   borderMode=value==='off'?'off':old?'both':'modern';
   const why=old?'Oak dashes show differing borders on 31 December '+borderYear+'. Shared sections appear in the modern color.':value==='auto'?'The historical series ends in 2019. This date has modern borders only.':'Only modern borders are shown.'
-  $('borderExplain').textContent=borderMode==='off'?'National borders hidden.':why;
+  $('borderExplain').textContent=borderMode==='off'?'National borders hidden.':old&&nameLanguage!=='en'?borderYear+' · '+tr('The dashed lines show the historical borders on 31 December. Shared sections use the modern color.'):why;
   $('carto').innerHTML=(borderMode==='off'?'Borders off':'<span class="modernLine">Modern</span>')+(old?'<span class="oakLine">'+borderYear+'</span>':'')+(mode==='e'?'<span>HEG</span>':mapStyle==='area'&&reusedKey?'<span class="outlineCue">'+reusedKey+'</span>':'')+'<span class="credits">Map credits</span>';
   $('carto').title=$('borderExplain').textContent+(mapStyle==='area'&&reusedKey?' Dots show local tile boundaries. '+reusedKey+'.':'')+' Open map credits';
+  localize($('carto'));localize($('borderExplain'));
 }
 function changeYear(t,auto=false,focusCensus=false){
   if(!auto)stop();
@@ -607,6 +617,7 @@ function stop(){
   if(playTimer){clearInterval(playTimer);playTimer=null}
   if($('playPlace')){$('playPlace').innerHTML=icon('play');$('playPlace').setAttribute('aria-label','Play place history');$('playPlace').title='Play place history'}
   $('play').innerHTML=icon('play');$('play').title='Play timeline';$('play').setAttribute('aria-label','Play timeline');
+  localize($('play'));localize($('playPlace'));
 }
 function advance(s,auto=false){
   refreshCoverage();
@@ -624,7 +635,7 @@ function playPlace(){
  let index=seq.findIndex(t=>t>curr);
  changeYear(curr,false,true);
  if(index<0){basis='auto';showSource(profile,seq[0]);changeYear(seq[0],false,true);index=1}
- $('play').innerHTML=icon('pause');$('play').title='Pause';$('play').setAttribute('aria-label','Pause timeline');
+ $('play').innerHTML=icon('pause');$('play').title='Pause';$('play').setAttribute('aria-label','Pause timeline');localize($('play'));
  playTimer=setInterval(()=>{
    const t=seq[index++];if(!exact(profile,t))basis='auto';showSource(profile,t);
    if(index===seq.length)stop();
@@ -638,7 +649,7 @@ function autoplay(){
   if(!steps.length)return;
   if(adjacentStep(1)<0)changeYear(steps[0]);
   if(steps.length===1)return;
-  $('play').innerHTML=icon('pause');$('play').title='Pause';$('play').setAttribute('aria-label','Pause timeline');
+  $('play').innerHTML=icon('pause');$('play').title='Pause';$('play').setAttribute('aria-label','Pause timeline');localize($('play'));
   playTimer=setInterval(()=>advance(1,true),mode==='e'?450:1700)
 }
 function intervalTicks(width,current,pos){
@@ -698,7 +709,8 @@ function timeUI(){
     ticks+=`<span class="${active?'current':i<pos?'done':''} ${!show&&!isC?'micro':''}" style="left:${limit===0?50:100*i/span}%">${show?t:''}</span>`;
   }
   $('ticks').innerHTML=ticks||'<small>No dates in this view</small>';
-  $('year').setAttribute('aria-label','Dates with data in the map view')
+  $('year').setAttribute('aria-label','Dates with data in the map view');
+  localize($('time'))
 }
 let legendTimer=null,legendOrder=[];
 function localOrder(){
@@ -714,7 +726,7 @@ function localOrder(){
 function legend(){
   const priority=mode==='e'?[...(pin?gridInfo(pin[0],pin[1]).map(a=>a[0]):[]),'hu','ro','de','sk','fr','pl','it','ua','es','ru','sr','hr','sl','cz','en']:localOrder();
   const list=Array.from(new Set([key,...priority,...links])).filter(k=>k&&ranked[k]);
-  legendOrder=list;const item=k=>`<button class="key ${k===key?'activeKey':''}" data-key="${k}">${dot(k)}${esc(label(k,topYear))}${k===key?' ×':''}</button>`;
+  legendOrder=list;const item=k=>`<button class="key ${k===key?'activeKey':''}" data-key="${k}">${dot(k)}${esc(groupLabel(k,topYear))}${k===key?' ×':''}</button>`;
   const keys=$('keys');
   keys.innerHTML='';
   for(let k of list.slice(0,8)){
@@ -730,6 +742,7 @@ function legend(){
     (all.some(a=>declaration(a.r[2]))?'South Tyrol shows shares of valid language group declarations. ':'')+
     (all.some(a=>multiple(a.r[1],a.r[2]))?(mapStyle==='area'?'Multiple responses blend by answer count.':'Multiple responses divide circles by answer count.'):''));
   if(regionalView())$('keyInfo').textContent='Each color combines the group shares reported for that region. Select a group to focus on its share. Blank regions have no return for the chosen date.';
+  localize($('keyInfo'));
   populationKey();
   $('clearKey').disabled=!key
 }

@@ -208,6 +208,7 @@ function populationKey(){
   const unit=circleUnit();
   const samples=populationSamples(unit);
   el.setAttribute('aria-label','People per circle, at this scale. '+samples.map(fmt).join(', '));
+  localize(el);
   el.innerHTML=samples.map(n=>`<span><i style="--d:${2*populationRadius(n,unit)}px"></i>${fmt(n)}</span>`).join('')
 }
 function cellAt(x,y){
@@ -284,7 +285,8 @@ function go(k){
   activeArea=k;
   let [n,l,b,r,t]=regions[k];
   fitBounds(l,merc(t),r,merc(b),k==='gurani'?maxZoom:k==='apuseni'?3600:1500);
-  $('jump').value=k;$('locText').textContent=W<600?({basin:'Basin',empire:'Empire',trans:'Transylvania',cluj:'Cluj',bohemia:'Czech lands',ukr:'Transcarpathia',bih:'Bosnia & Herz.',southeast:'Balkans',macedonia:'N. Macedonia',croatia:'Croatia',balkan:'Balkans'}[k]||n):n
+  $('jump').value=k;$('locText').textContent=W<600?({basin:'Basin',empire:'Empire',trans:'Transylvania',cluj:'Cluj',bohemia:'Czech lands',ukr:'Transcarpathia',bih:'Bosnia & Herz.',southeast:'Balkans',macedonia:'N. Macedonia',croatia:'Croatia',balkan:'Balkans'}[k]||n):n;
+  localize($('locText'))
 }
 function fitBounds(l,u,r,b,limit=1500){
   const extra=regionalView()?Math.min(H*.4,W<=900?222:186):db.chapter?(H<570?Math.min(H*.37,180):174):H<510?106:144;
@@ -292,7 +294,7 @@ function fitBounds(l,u,r,b,limit=1500){
   cx=(l+r)/2;cy=(u+b)/2+7/z;requestMap(true)
 }
 function free(){
-  activeArea='free';$('locText').textContent='Go to region';$('jump').value='free'
+  activeArea='free';$('locText').textContent='Go to region';localize($('locText'));$('jump').value='free'
 }
 function fit(){
   if(regionalView()){fitRegions();return}
@@ -300,7 +302,7 @@ function fit(){
   if(!$('limitedArea').hidden){go('bud');return}
   let l=180,r=-180,u=180,b=-180;
   for(const a of mapped){let p=a.p;l=Math.min(l,p.x);r=Math.max(r,p.x);u=Math.min(u,p.y);b=Math.max(b,p.y)}
-  if(mapped.length){free();fitBounds(l-.18,u-.2,r+.18,b+.2);$('locText').textContent='All records'}
+  if(mapped.length){free();fitBounds(l-.18,u-.2,r+.18,b+.2);$('locText').textContent='All records';localize($('locText'))}
 }
 function zoom(f,x=W/2,y=H/2,direct=false){
   const prev=z,next=clamp(z*f,Math.max(3,Math.min(W/103,H/90)),maxZoom);
@@ -386,7 +388,8 @@ function areaKey(){
     shown('geoBoundaries')?'geoBoundaries · © OpenStreetMap contributors, Wikimedia Commons, UNHCR/OCHA':'',
     shown('VZD')?'Latvia · VZD via geoBoundaries, CC BY 4.0':''].filter(Boolean).join(' · ');
   $('lauCredit').hidden=!credit;
-  if($('lauCredit').textContent!==credit)$('lauCredit').textContent=credit;
+  const creditLabel=uiText(credit);
+  if($('lauCredit').textContent!==creditLabel)$('lauCredit').textContent=creditLabel;
   // The key describes only the boundaries actually visible in this viewport.
   const refs=new Set();
   for(const {a} of areaHits)if(borrowed(a))refs.add(a.outline.year);
@@ -564,7 +567,7 @@ function drawNames(){
       const chosen=a.p===mapSelection();
       if(!chosen&&count>=max)break;
       if(key&&!a.value&&!chosen)continue;
-      let n=regionalView()?regionLabel(a.p):areaName(a),pop=a.r[3],dist=!!a.parts?areaLevel(a.p[6])>0:isDistrict(a.r);
+      let n=regionalView()?tr(regionLabel(a.p)):areaName(a),pop=a.r[3],dist=!!a.parts?areaLevel(a.p[6])>0:isDistrict(a.r);
       if(!chosen&&guard.some(o=>o!==a&&o.radius>=a.radius&&(o.x-a.x)**2+(o.y-a.y)**2<(o.radius+1)**2))continue;
       if(!chosen&&(pop<Math.max(0,12000*(61/z)**2-700)||dist&&(pop<125000||/Land|Umgebung/.test(n+a.p[1]))&&z<120||n.length>32&&z<200))continue;
       const major=chosen||pop>100000||pop>50000&&!dist;
@@ -596,7 +599,7 @@ function drawNames(){
     for(const p of currentRegions()){
       if(tileByPlace.has(p))continue;
       const [x,y]=screen(p.x,p.y);
-      put(x,y,regionLabel(p),'italic 600 13px "Source Sans",sans-serif','#626b68',5,3,
+      put(x,y,tr(regionLabel(p)),'italic 600 13px "Source Sans",sans-serif','#626b68',5,3,
         {p,outline:p.outline,empty:true})
     }
     if(z<160)return
@@ -779,14 +782,15 @@ function tooltip(x,y){
   let h=$('hint'),item=mode==='c'?at(x,y):null;
   let lon=cx+(x-W/2)/z,lat=latAt(cy+(y-H/2)/z),lst=mode==='e'?gridInfo(lon,lat):[];
   if(!item&&!lst.length){h.hidden=true;$('symbols').style.cursor='grab';return}
-  if(item?.empty&&regionalView())h.innerHTML=`<strong>${esc(item.p[0])}</strong><small>No return · ${periodTitle()}</small><small>Select to see available years</small>`;
-  else if(item?.empty)h.innerHTML=`<strong>${esc(areaName(item))}</strong><small>${coverageExplanation(item.outline.fixedID)||`No comparable return · ${periodTitle()}`}</small><small>Select to see available years</small>`;
+  if(item?.empty&&regionalView())h.innerHTML=`<strong translate="no">${esc(formatPlace(item.p))}</strong><small>No return · ${periodTitle()}</small><small>Select to see available years</small>`;
+  else if(item?.empty)h.innerHTML=`<strong translate="no">${esc(areaName(item))}</strong><small>${coverageExplanation(item.outline.fixedID)||`No comparable return · ${periodTitle()}`}</small><small>Select to see available years</small>`;
   else{
-  const subtitleFor=a=>a.context?'Historic area mix · '+(100*a.landShare).toFixed(1)+'% land coverage':areaSubtitle(a)+' · '+fmt(a.r[3])+' people';
+  const subtitleFor=a=>a.context?'Historic area mix · '+formatShare(100*a.landShare)+' land coverage':areaSubtitle(a)+' · '+fmt(a.r[3])+' people';
   const [title,subtitle,data,total,kind]=item?[areaName(item),subtitleFor(item),pairs(item.r[4]),item.r[3],item.r[1]]:[coords(lon,lat),'HEG · Regional estimate',lst,1000,'E'];
   let arr=key&&data.some(([k])=>k===key)?[data.find(([k])=>k===key),...data.filter(([k])=>k!==key)]:data;
-  h.innerHTML=`<strong>${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item?.context?'<small class="caution">No separate local return. Select to open Historic Tiles.</small>':''}${item?.linked?'<small class="caution">Already counted in '+[...item.linked].map(k=>esc(areaName(tileByID.get(k)))).join(' · ')+'</small>':''}${item&&!item.context&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&!item.context&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!multiple(kind,item.r[2])?bar(data,item?.r[2]):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k)}${esc(label(k,kind))} <b style="padding-left:12px">${groupPct(v,item?groupTotal(item.r):total,item?.r[2])}</b></div>`).join('')}`;
+  h.innerHTML=`<strong translate="no">${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item?.context?'<small class="caution">No separate local return. Select to open Historic Tiles.</small>':''}${item?.linked?'<small class="caution">Already counted in '+[...item.linked].map(k=>esc(areaName(tileByID.get(k)))).join(' · ')+'</small>':''}${item&&!item.context&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&!item.context&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!multiple(kind,item.r[2])?bar(data,item?.r[2]):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k)}${esc(groupLabel(k,kind))} <b style="padding-left:12px">${groupPct(v,item?groupTotal(item.r):total,item?.r[2])}</b></div>`).join('')}`;
   }
+  localize(h);
   h.hidden=false;h.style.left=clamp(x+18+h.offsetWidth<W?x+18:x-18-h.offsetWidth,4,W-4-h.offsetWidth)+'px';
   h.style.top=clamp(y-25,5,H-h.offsetHeight-6)+'px';$('symbols').style.cursor='pointer'
 }

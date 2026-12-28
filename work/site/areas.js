@@ -217,7 +217,7 @@ function assignmentNote(p,tile){
   if(tile.large)return 'Single return in the larger area';
   if(k===tile.p[6])return 'Linked boundary';
   if(!name)return 'Inside the boundary';
-  return (name[0]==='exact'?'Exact name':'Name matches without accents')+' · '+name[1].toLocaleString('en-US',{maximumFractionDigits:2})+' km between map points'
+  return (name[0]==='exact'?'Exact name':'Name matches without accents')+' · '+name[1].toLocaleString(nameLanguage,{maximumFractionDigits:2})+' km between map points'
 }
 function entryName(p,r,tile){
   // The GISta modern-name column can give two old settlements the same
@@ -231,5 +231,5 @@ function areaNotes(tile){
   const weighting=sharesOnly(r[2])&&parts.length>1?' Published shares are weighted by population.':'';
   return `<details id="members"><summary>`+esc(areaSubtitle(tile))+` · View sources</summary>
     <p class="small">`+text+weighting+` The reporting area can differ from the displayed outline.</p>
-    <div class="componentList">`+parts.map(({p:q,r:v})=>`<div><button class="link" data-village="${esc(q[6])}" title="See this entry in Pie charts">${esc(entryName(q,v,tile))}<small>${esc(assignmentNote(q,tile))}</small></button><span>${fmt(v[3])}</span><button class="componentSource" data-notes="${esc(q[6])}" title="View census source" aria-label="Source for ${esc(q[0])}">${icon('book')}</button></div>`).join('')+`</div></details>`
+    <div class="componentList">`+parts.map(({p:q,r:v})=>`<div><button class="link" data-village="${esc(q[6])}" title="See this entry in Pie charts"><bdi>${esc(entryName(q,v,tile))}</bdi><small>${esc(assignmentNote(q,tile))}</small></button><span>${fmt(v[3])}</span><button class="componentSource" data-notes="${esc(q[6])}" title="View census source" aria-label="Source for ${esc(q[0])}">${icon('book')}</button></div>`).join('')+`</div></details>`
 }

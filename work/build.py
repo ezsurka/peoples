@@ -4,7 +4,22 @@ from pathlib import Path
 import updates, icons
 log=updates.load()
 src=Path('site');built=Path('built')
-code='\n'.join((src/f).read_text() for f in ('atlas.js','polygon-clipping.umd.min.js','regions.js','names.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','territory.js','areas.js','comparisons.js','gaps.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','updates.js','start.js'))
+code='\n'.join((src/f).read_text() for f in ('atlas.js','i18n.js','polygon-clipping.umd.min.js','regions.js','names.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','territory.js','areas.js','comparisons.js','gaps.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','updates.js','start.js'))
+# Include the language catalogue in all editions, including the two smaller
+# maps that do not carry the full place-name gazetteer. Store each key once.
+languages=json.loads((built/'placeNames.json').read_text())['languages']
+translations={lang:json.loads((src/'locales'/f'{lang}.json').read_text())
+              for lang in languages if lang!='en'}
+required={'Language','Peoples of Europe','Search places','Sources','Export','Update log','Subscribe',
+          'Censuses','Regional estimates','Map layers','Legend','Census dates','Through time',
+          'Mother tongue','Ethnicity / nationality','Pie charts','Tiles','Historic Tiles','Regional history'}
+for lang,values in translations.items():
+ if required-values.keys():raise ValueError(f'{lang} is missing {sorted(required-values.keys())}')
+ if not all(isinstance(v,str) and v.strip() for v in values.values()):raise ValueError(f'Empty translation in {lang}')
+messages=sorted(set().union(*translations.values()))
+catalogue={'languages':languages,'messages':messages,
+           'strings':{lang:[values.get(key) for key in messages] for lang,values in translations.items()}}
+code=code.replace('/*LANGUAGES*/null',json.dumps(catalogue,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c'))
 html=(src/'template.html').read_text().replace('/*FEED*/',updates.FEED)
 code=code.replace('/*RELEASES*/',updates.embedded(log))
 code=code.replace('/*BULGARIA_LICENSE*/',Path('bg-gazetteer-LICENSE.txt').read_text().strip().replace('\n\n','</p><p>'))

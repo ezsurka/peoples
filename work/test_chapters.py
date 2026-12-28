@@ -82,6 +82,15 @@ with sync_playwright() as pw:
             click('#download')
             assert page.locator('#saveSheet').count()==0
             click('#dismiss')
+            assert page.locator('#nameLanguage option').first.text_content()=='English'
+            language='pl' if pl else 'it'
+            page.select_option('#nameLanguage',language)
+            page.wait_for_function(ready)
+            assert ev('document.documentElement.lang')==language
+            assert page.inner_text('#cens')==('Cała Europa' if pl else 'Tutta l’Europa')
+            click('#sources')
+            assert page.inner_text('#modalHead h2')==('Źródła i metody' if pl else 'Fonti e metodi')
+            click('#dismiss')
             assert not errors,errors[:1]
             print(w,name,'all dates, totals, three views, fixed outlines and sources verified')
             page.close()

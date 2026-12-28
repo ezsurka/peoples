@@ -1,7 +1,5 @@
 const releases=/*RELEASES*/;
 const feedUrl=document.querySelector('link[type="application/atom+xml"]').href;
-const releaseDate=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-const releaseTime=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'});
 const atomLink=()=>`<a class="atomLink" target="_blank" rel="noopener noreferrer" href="${esc(feedUrl)}">${icon('feed')} Atom feed</a>`;
 
 function subscription(){
@@ -22,6 +20,9 @@ function subscription(){
 }
 const digestDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit'});
 function updateLog(id,day){
+  const locale=nameLanguage==='en'?'en-GB':nameLanguage;
+  const releaseDate=new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  const releaseTime=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',timeZone:'UTC'});
   const cards=releases.map(({at,title,note,map},i)=>{
     const dt=new Date(at),key=String(dt.getTime());
     const permalink=new URL('/?update='+key,feedUrl).href;

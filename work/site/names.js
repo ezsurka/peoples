@@ -1,10 +1,9 @@
 // Labels are independent of the year or question currently on the map.
-let nameLanguage='en';
-const namePreference='peoples.nameLanguage';
 const groupForLanguage={be:'by',bs:'bn',cs:'cz',cy:'wa',el:'gr',ga:'ie',lld:'lad',rm:'roh',
   rom:'rm',rue:'rt',rup:'ar',sl:'sl',sq:'al',uk:'ua'};
 const nameLabels=new Intl.DisplayNames(['en'],{type:'language',fallback:'none'});
-const languageLabel=k=>db.placeNames?.languages[k]||(k&&nameLabels.of(k))||'Source name';
+const sortingLabel=k=>catalogue.languages[k]||(k&&nameLabels.of(k))||'Source name';
+const languageLabel=k=>k?(messages.get(sortingLabel(k))||languageNames.of(k)||sortingLabel(k)):tr('Source name');
 function placeInfo(p){
   const k=p[6],info=db.placeNames?.places;
   if(!info||!k)return;
@@ -25,6 +24,7 @@ function preferredName(local,info,language){
     info[3].find(([k])=>k===language)?.[1]||local
 }
 function formatPlace(p){
+  if(p.region!=null)return tr(p[0]);
   const info=placeInfo(p);
   return preferredName(localName(p,info),info,nameLanguage)
 }
@@ -50,6 +50,7 @@ function nameRanking(p){
   return recent(own.nationality,newer.nationality)||recent(own.spoken,newer.spoken)
 }
 function orderedNames(p,language=nameLanguage){
+  if(p.region!=null)return {title:formatPlace(p),rows:[],alternatives:[],preview:[]};
   const r=nameRanking(p);
   const info=placeInfo(p),local=localName(p,info);
   const [native,,primary,more,uid]=info||['','',{},[],null];
@@ -60,7 +61,7 @@ function orderedNames(p,language=nameLanguage){
   const share=k=>counts.get(groupForLanguage[k]||k)||0;
   const rank=k=>language!=='en'&&k===language?0:k===native?1:2;
   const compare=([a],[b])=>rank(a)-rank(b)||share(b)-share(a)||
-    languageLabel(a).localeCompare(languageLabel(b),'en');
+    sortingLabel(a).localeCompare(sortingLabel(b),'en');
   const main=[[native,local],...Object.entries(primary)];
   if(p[1]&&!info)for(const alt of p[1].split(' · '))main.push(['',alt]);
   const all=[...main,...more];
@@ -118,7 +119,7 @@ function bindNameLine(place,names){
     }
     const expandable=expanded||!!line.querySelector('.ellipsis')||line.scrollWidth>line.clientWidth;
     line.disabled=!expandable;
-    if(expandable)line.title=expanded?'Collapse place names':'Show all place names';
+    if(expandable)line.title=tr(expanded?'Collapse place names':'Show all place names');
     else{line.removeAttribute('aria-expanded');line.removeAttribute('title')}
   };
   line.onclick=()=>{
@@ -139,21 +140,21 @@ function nameIndex({rows,uid}){
     <p>${forms.join(', ')}</p></section>`
 }
 function syncNameControl(){
+  const select=$('nameLanguage');
+  select.replaceChildren();
+  for(const [code,name] of Object.entries(catalogue.languages)){
+    const option=new Option(code==='en'?'English':nameLanguage==='en'?name:languageLabel(code),code);
+    select.add(option)
+  }
   $('nameLanguage').value=nameLanguage;
   $('nameCode').textContent=nameLanguage.toUpperCase();
-  $('namePicker').title='Place-name language · '+languageLabel(nameLanguage)
+  $('namePicker').title=tr('Language')+' · '+select.selectedOptions[0].text
 }
 function initNames(){
   const data=db.placeNames;
-  $('namePicker').hidden=!data;
-  if(!data)return;
-  $('nameLanguage').innerHTML=Object.entries(data.languages).map(([code,text])=>
-    `<option value="${code}">${esc(text)}${code==='en'?' · local names first':''}</option>`).join('');
-  try{
-    const code=localStorage.getItem(namePreference);
-    if(Object.hasOwn(data.languages,code))nameLanguage=code
-  }catch{}
+  $('namePicker').hidden=false;
   syncNameControl();
+  if(!data)return;
   for(const [k,[,local,main,extra]] of Object.entries(data.places)){
     const p=byID.get(k);if(!p)continue;
     for(const text of [local,...Object.values(main),...extra.map(a=>a[1])]){
@@ -163,10 +164,11 @@ function initNames(){
   }
 }
 function setNameLanguage(code){
-  if(!Object.hasOwn(db.placeNames.languages,code))return;
-  nameLanguage=code;
+  if(!Object.hasOwn(catalogue.languages,code))return;
+  useLanguage(code);
   try{localStorage.setItem(namePreference,code)}catch{}
   syncNameControl();
-  detail();requestMap(true);
+  $('hint').hidden=true;
+  styleControls();borderKey();timeUI();legend();detail();requestMap(true);
   if(!$('results').hidden)suggest()
 }

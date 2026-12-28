@@ -2,6 +2,7 @@ function modal(title,html,width=730){
   stop();closePops();hideSearch();$('hint').hidden=true;
   $('modalHead').querySelector('h2').textContent=title;
   $('modalContent').innerHTML=html;$('dialog').style.width='min(94vw,'+width+'px)';
+  localize($('dialog'));
   if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0
 }
 const gistFiles={
@@ -52,7 +53,7 @@ function recordNotes(p,r,outline=displayBoundary(p,r)){
  s[0]==='h'?'The Hungarian census recorded mother tongue. The 1880 and 1890 tables use GISta’s 1910 settlement IDs. Where municipalities merged, the combined count can differ from other local histories. The 1880 return keeps people unable to speak in a separate category. In 1910, subgroups of “other” are shown only when their sum reconciles.':
  s[0]==='v'?'The numbered locality in the county volume supplies this observation. The author marks mother tongue with a and nationality with n. The 1850 table identifies Székely and Saxon counts separately. Below the main columns, the remaining groups are subsets of the published other total. The atlas subtracts each published subgroup once. Suppressed and undetailed counts stay in the balance. The author reconstructed some small counts in 2002.':
  'The local table is a secondary transcription of census data. Dashes contribute no counts. Asterisks and ellipses indicate unavailable details. For exclusive responses the balance stays undivided. See the table for exact category wording.';
- modal(p[0]+' · '+r[0],`<h3>${question(r)}</h3><p>${noteBySrc(s)} · ${fmt(r[3])} ${s==='at'?'Austrian citizens':'people'}</p><p>${anchor(url,esc(n))} ${icon('external')}</p>
+ modal(formatPlace(p)+' · '+r[0],`<h3>${question(r)}</h3><p>${noteBySrc(s)} · ${fmt(r[3])} ${s==='at'?'Austrian citizens':'people'}</p><p>${anchor(url,esc(n))} ${icon('external')}</p>
  <p>${txt}</p>
  ${s==='h30'&&p[6]==='M2404000'?'<p>The Romanian count of six is confirmed by subtracting Csongrád from the two-city subtotal on printed page 161.</p>':''}
  ${s==='h20'&&p[6]==='M1403000'?'<p>On page 75 the county and the only surrounding district give the city counts by subtraction, including 17,463 Hungarian and 59 other speakers.</p>':''}
@@ -148,7 +149,7 @@ function sources(section='data'){
   <p>Dotted lines mark all local tile boundaries. The panel identifies the reference year. Blank areas lack a usable mapped return. Striped bars indicate partial coverage or a change of reporting area. A source may cover a different territory. Totals combine one date and question at a time. Published percentages are weighted by population.</p>
   <p>In years with parallel questions, the default shows ethnicity or nationality first. Use Map layers to limit the view to language. The timeline follows the map. It skips dates with no visible locations or filled areas for the chosen measure. Panning keeps your current date until you step forward or back. The history chart spaces recorded censuses equally and shows partial returns with stripes. Named groups keep the same order across years and measures. Where the source uses Ruthenian / Ukrainian, that label stays beside the separate Ruthenian and Ukrainian categories in the stack. When Other rises by at least 10 percentage points and one group falls by a similar amount, the gray band can move beside that group. Its label and value stay unchanged. This visual alignment does not identify anyone’s ethnicity. Select a bar for its exact year. Use the small play button beside Through time to skip years with no return for that place. Underlined bars mark language questions. In multiple-response years, the colors in bars and disks divide the recorded answers. Disk area and count-bar height use population. The individual percentages in the table use residents and can sum to more than 100%. Shifting boundaries or categories can change the figures.</p>
   <p>Participation varied by area. See ${anchor('https://iwpr.net/global-voices/macedonia-albanian-census-fears','North Macedonia in 1991 and 1994')}, the ${anchor('https://www.stat.gov.rs/en-us/vesti/20240222-uporedni-pregled-br-stanovnika-i-domacinstava/?a=0&s=09','Serbian statistical office’s census notes')} and the table notes for northern Kosovo and Albania. The small totals in some places can reflect nonparticipation.</p>
-  <p><b>Place names</b> come from the census tables, historical gazetteers and ${anchor('https://download.geonames.org/export/dump/alternatenames/','GeoNames alternate names')} (CC BY 4.0). Choose a language to the right of Subscribe. English keeps the local title. Other settings show the chosen language first when available, followed by the local name. The remaining names follow the latest available nationality shares, largest first. Where only language data exist, the latest language shares determine the order. Ties follow alphabetical order by language. The order stays the same as you change years. Click the line beneath the title to expand the ellipsis into one name per language. The list below the chart includes historical forms and other spellings. A name alone tells us nothing about the identity of the residents.</p>
+  <p><b>Place names</b> come from the census tables, historical gazetteers and ${anchor('https://download.geonames.org/export/dump/alternatenames/','GeoNames alternate names')} (CC BY 4.0). <span>Choose the language of the atlas and its place names to the right of Subscribe.</span> <span>English keeps the local title. Other settings show the chosen language first when available, followed by the local name.</span> The remaining names follow the latest available nationality shares, largest first. Where only language data exist, the latest language shares determine the order. Ties follow alphabetical order by language. The order stays the same as you change years. Click the line beneath the title to expand the ellipsis into one name per language. The list below the chart includes historical forms and other spellings. A name alone tells us nothing about the identity of the residents.</p>
   <p>Geocoding uses GISta identifiers and GeoNames. Additional matches within 10 km require supporting place names or historical records. Of 3,948 mapped Transylvanian returns from 1920, 3,943 have a direct 1910 match. All 3,948 enter a geographic total. The 1910 census recorded mother tongue and the 1920 table reports nationality. For 27 villages Varga’s notes confirm that the population and sum of groups differ. The atlas retains both. The colored shares use the group sum. Where verified commune returns span multiple modern municipalities, the 1956 map combines their outlines. Ambiguous names, incomplete tables and inconsistent totals leave gaps. An apparent change at a place can also reflect a merger or a larger reporting area. Avoid summing the map to infer national totals.</p>
   <table><thead><tr><th>Year</th><th>Coverage</th><th>Places</th></tr></thead><tbody>${years.map(y=>{let codes=new Set();for(let p of byYear[y])for(let r of p[5])if(r[0]===y)codes.add(db.ext[r[2]]?.[1]||(r[2].startsWith('ksh')?'Hungary · counties':r[2][0]==='b'?'Budapest area':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?'Transylvania':r[2]==='at'?'Austrian districts':['hr','hr00'].includes(r[2])?'Croatia-Slavonia':r[2][0]==='h'?'Historical Hungary':continents[r[2].slice(0,2)]));return `<tr><td><button class="link" data-goto="${y}">${y}</button></td><td>${[...codes].join(' · ')}</td><td>${fmt(byYear[y].length)}</td></tr>`}).join('')}</tbody></table>
   <p>The table counts each stored location once per census year. The 1910 inventory includes Austrian district and local alternatives. Use Map layers to switch between local coverage with district fallback and the original district view. Avoid adding both levels together. Coverage is partial in every region. The 1948 Romanian returns cover a small set of towns. Only Budapest and nearby places appear for 1949. The 1960 and 1990 layers cover Switzerland and Hungary. Hungarian counts from 1960 to 1990 cover counties and the capital. Elsewhere, blank entries include unavailable, suppressed and unmatched records. Romanian commune series use 1992 geography for 1930, 1956, 1966 and 1977, and contemporary municipalities in 2021.</p>`;
@@ -191,7 +192,7 @@ function archive(index=0){
  let body=`<label class="eyebrow" for="series">Territory in the source</label><select id="series">${db.regions.map(([n,,,v],i)=>`<option value="${i}" ${i===index?'selected':''}>${esc(n)} · ${v[0][0]}–${v.at(-1)[0]}</option>`).join('')}</select>
  <p>${esc(desc)}</p><button id="showRegion" class="link">${icon('regions')} View census years on map ${icon('right')}</button>
  <p>The map omits early estimates and enumerations. Select a table row for its breakdown.</p>
- <div class="links">${categories.map(k=>`<span class="key">${dot(k)}${esc(k==='rt'?'Ruthenian / Ukrainian':label(k,series[0][1]==='Mother tongue'?'L':''))}</span>`).join('')}</div>
+ <div class="links">${categories.map(k=>`<span class="key">${dot(k)}${esc(k==='rt'?tr('Ruthenian / Ukrainian'):groupLabel(k,series[0][1]==='Mother tongue'?'L':''))}</span>`).join('')}</div>
  <div class="rTable">${series.map(([y,type,n,v],i)=>`<button data-ri="${i}" class="rrow"><b>${y}</b>${bar(stackParts(categories,pairs(v)))}<span>${fmt(n)}</span><small>${esc(type)}${onMap(series[i])?``:` · table only`}</small></button>`).join('')}</div>
  <p id="rnote"></p><p>${anchor(url,'Original table and notes')} · ${file.startsWith('https://www.ksh.hu/')?'Hungarian Central Statistical Office, 2011 census, volume 9.':file.startsWith('https://')?'Károly Kocsis, Földrajzi Értesítő (1994), Table 3.':'Kocsis and collaborators, Geographical Research Institute. Any remaining population is shown in gray.'}</p>`;
  modal('Regional tables',body,790);
@@ -206,8 +207,9 @@ function archive(index=0){
      const [t,m,n,v]=series[+btn.dataset.ri];
      let prior=$('rowStats'),current=prior?.previousElementSibling===btn;prior?.remove();
      if(!current){
-       let rows=pairs(v).map(([k,value])=>`<div class="share"><span class="key">${dot(k)}${esc(k==='rt'?'Ruthenian / Ukrainian':label(k,series[0][1]==='Mother tongue'?'L':''))}</span><span>${fmt(value)}</span><strong>${pct(value,n)}</strong></div>`).join('');
-       btn.insertAdjacentHTML('afterend',`<div id="rowStats"><div class="shares">${rows}</div></div>`)
+       let rows=pairs(v).map(([k,value])=>`<div class="share"><span class="key">${dot(k)}${esc(k==='rt'?tr('Ruthenian / Ukrainian'):groupLabel(k,series[0][1]==='Mother tongue'?'L':''))}</span><span>${fmt(value)}</span><strong>${pct(value,n)}</strong></div>`).join('');
+       btn.insertAdjacentHTML('afterend',`<div id="rowStats"><div class="shares">${rows}</div></div>`);
+       localize($('rowStats'))
      }
    }
  }
@@ -264,19 +266,20 @@ function exportImage(){
  }
  c.scale(factor,factor);c.translate(0,H);
  c.fillStyle='#fffcf4';c.fillRect(0,0,W,foot+1);c.fillStyle='#173e42';
- const title='Peoples of Europe   /   '+(regions[activeArea]?.[0]?regions[activeArea][0]+'   /   ':'')+periodTitle();
- const style=key?'Share of '+label(key,topYear):regionalView()?'Regional history · '+regionalLabel():historicTiles?'Historic Tiles':mapStyle==='area'?'Tiles':'Pie charts';
- const sub=mode==='c'?style+(grouped?'   ·   '+shownYears().join(', '):''):'Regional estimates';
+ const title=tr('Peoples of Europe')+'   /   '+(regions[activeArea]?.[0]?tr(regions[activeArea][0])+'   /   ':'')+periodTitle();
+ const style=key?'Share of '+groupLabel(key,topYear):regionalView()?'Regional history · '+regionalLabel():historicTiles?'Historic Tiles':mapStyle==='area'?'Tiles':'Pie charts';
+ const sub=mode==='c'?uiText(style)+(grouped?'   ·   '+shownYears().join(', '):''):tr('Regional estimates');
  c.font='600 20px "Source Serif"';c.fillText(title+(short?'':'   /   '+sub),16,27,W-32);
  c.font='550 14px "Source Sans"';
  if(short){c.fillText(sub,16,48,W-32);c.translate(0,19)}
  let x=16;
  for(let k of key?[key]:legendOrder){
-   let n=label(k,topYear),w=c.measureText(n).width+29;if(x+w>W-7)break;
+   let n=groupLabel(k,topYear),w=c.measureText(n).width+29;if(x+w>W-7)break;
    c.fillStyle=color(k);c.beginPath();c.arc(x+5,50,5,0,7);c.fill();c.fillStyle='#264448';c.fillText(n,x+16,55);x+=w
  }
  x=16;
  function sample(text,ink,dash){
+   text=uiText(text);
    c.beginPath();c.moveTo(x,81);c.lineTo(x+31,81);c.strokeStyle=ink;c.lineWidth=2;
    c.setLineDash(dash);c.stroke();c.setLineDash([]);
    c.fillStyle=ink;c.fillText(text,x+39,86);x+=c.measureText(text).width+62
@@ -291,7 +294,7 @@ function exportImage(){
  if(!short&&mode==='c'&&!$('sizeRow').hidden){
    const unit=circleUnit();
    x=Math.max(x+10,320);
-   c.fillText('People',x,86);x+=56;
+   c.fillText(tr('People'),x,86);x+=c.measureText(tr('People')).width+12;
    for(const n of populationSamples(unit)){
      const r=populationRadius(n,unit);
      c.beginPath();c.arc(x+r,81,r,0,2*Math.PI);
@@ -302,7 +305,7 @@ function exportImage(){
  const census=regionalView()?'Regional census tables · Kocsis et al. · KSH · GISta · Eurostat GISCO':db.chapter==='districts'?'Population Statistics · Atlas Fontium · Institute of History PAS and Warsaw University of Technology (CC BY 4.0, simplified and grouped)':db.chapter==='trentino'?'ISTAT / ISPAT · Eurostat GISCO © EuroGeographics for the administrative boundaries':'GISta · Á. E. Varga · TK · Population Statistics · E. Kalmár · K. Kocsis · europeanpeoplesatlas.org · GUS · Datatowel · ASTAT · ISTAT · Statistics Austria · Swiss FSO · ČÚZK · Ostafin et al.';
  const borders=borderMode==='both'?(borderYear<1886?'HistoGIS · ÖAW (CC BY 4.0) · ':'CShapes 2.0 · '):'';
  c.font=(short?'12':'14')+'px "Source Sans"';
- c.fillText(mode==='c'?census:'HEG · Müller-Crepon, Schvitz & Cederman · Regional map evidence',16,112,W-32);
+ c.fillText(uiText(mode==='c'?census:'HEG · Müller-Crepon, Schvitz & Cederman · Regional map evidence'),16,112,W-32);
  c.fillText(borders+'U.S. Dept. of State LSIB & World Polygons 11.4 · GeoNames · Natural Earth · NOAA ETOPO1'+(short?'':'   /   Noncommercial · see atlas for licenses and data notes'),16,134,W-32);
  if(short)c.fillText('Noncommercial · see atlas for licenses and data notes',16,152,W-32);
  if(!$('lauCredit').hidden)c.fillText($('lauCredit').textContent,16,short?171:154,W-32);
@@ -310,7 +313,7 @@ function exportImage(){
 }
 function exportsMenu(){
  const action=(id,k,title,text)=>`<button class="choose" id="${id}">${icon(k)}<span>${title}<small>${esc(text)}</small></span></button>`;
- let data=mode==='c'?((selected&&areaProfile(selectedTile)[5].length?action('saveHistory','history',(regionalView()?'Region':selectedTile?'Area':'Place')+' history · CSV',areaProfile(selectedTile)[0]+' · all years and measures'):'')+
+ let data=mode==='c'?((selected&&areaProfile(selectedTile)[5].length?action('saveHistory','history',(regionalView()?'Region':selectedTile?'Area':'Place')+' history · CSV',formatPlace(areaProfile(selectedTile))+' · all years and measures'):'')+
      (selectedTile?.parts?action('saveEntries','table','Contributing entries · CSV',areaSubtitle(selectedTile)+' · '+selectedTile.r[0]+' · original counts and sources'):'')+
      action('saveView','table','Current area · CSV',periodTitle()+(mapStyle==='area'?' · visible areas with totals and contributing IDs':' · all mapped records in view, including small places'))):pin?action('saveGrid','table','Grid cell history · CSV','Model periods at '+coords(pin[0],pin[1])):'';
  modal('Export',action('saveMap','picture','Map image · PNG','High resolution with year, colors and credits')+(db.chapter?'':action('saveSheet','picture','Transylvania 1992 · PNG','Print map with ten city histories'))+data+'<p>For noncommercial use. Retain sources and attribution. See Sources for methods and licenses.</p>',480);

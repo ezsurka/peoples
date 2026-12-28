@@ -1,4 +1,4 @@
-"""Place labels, sorting, persistence and alternate-name searches in all map styles."""
+"""Interface language, place labels, persistence and alternate-name searches."""
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
@@ -26,6 +26,17 @@ with sync_playwright() as pw:
         def check(lang,title,sub):
             p.select_option('#nameLanguage',lang,timeout=7500)
             sync()
+            ui=ev("""()=>[document.documentElement.lang,$('nameLanguage').options[0].text,
+                document.querySelector('.brand h1').textContent,$('query').placeholder,
+                $('layers').getAttribute('aria-label'),$('number').textContent,
+                $('sources').title,$('legend').querySelector('#legToggle span').textContent]""")
+            expected={
+                'en':['Peoples of Europe','Search places','Map layers','Count','Sources and methods','Legend'],
+                'hu':['Európa népei','Település keresése','Térképrétegek','Létszám','Források és módszerek','Jelmagyarázat'],
+                'de':['Völker Europas','Orte suchen','Kartenebenen','Anzahl','Quellen und Methoden','Legende'],
+                'ro':['Popoarele Europei','Caută localități','Straturi de hartă','Număr','Surse și metode','Legendă']
+            }
+            assert ui==[lang,'English',*expected[lang]],ui
             actual=ev("""()=>[document.querySelector('#detail h2').textContent,
                 Array.from(document.querySelectorAll('#placeAliases bdi'),n=>n.firstChild.data).slice(0,2).join(', '),$('nameCode').textContent.toLowerCase(),
                 document.body.scrollWidth<=innerWidth+1,
@@ -44,7 +55,7 @@ with sync_playwright() as pw:
             assert len(items)==len(set(n for k,n,l in items)) and len(items)>=12
             languages=[l for k,n,labels in items for l in labels.split(', ')]
             assert len(languages)==len(set(languages))
-            assert 'Russian' in languages and 'Ukrainian' in languages and 'Yiddish' in languages
+            assert set(ev("['ru','uk','yi'].map(languageLabel)")).issubset(languages)
             assert title not in {n for k,n,l in items}
             assert items[0][1]==sub.split(', ')[0]
             ranking=[n for k,n,l in items if k in ('hu','sk','de')]
@@ -122,6 +133,20 @@ with sync_playwright() as pw:
             ready()
             sync()
             assert ev("nameLanguage==='hu'&&$('nameCode').textContent.toLowerCase()==='hu'&&$('nameLanguage').value==='hu'")
+            assert p.inner_text('.brand h1')=='Európa népei'
+            assert p.get_attribute('#query','placeholder')=='Település keresése'
+            p.click('#download')
+            assert p.inner_text('#modalHead h2')=='Exportálás'
+            assert 'Térkép képként' in p.inner_text('#saveMap')
+            p.click('#dismiss')
+            p.click('#regional')
+            sync()
+            assert p.get_attribute('#query','placeholder')=='Régió keresése'
+            assert p.inner_text('#regionOptions button[data-layout=modern]')=='Mai területek'
+            p.select_option('#nameLanguage','en')
+            sync()
+            assert p.get_attribute('#query','placeholder')=='Search regions'
+            assert p.inner_text('#regionOptions button[data-layout=modern]')=='Present territories'
         assert not errors,errors
         p.close()
     browser.close()

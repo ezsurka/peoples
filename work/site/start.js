@@ -1,6 +1,6 @@
 function toggleWide(){
  document.body.classList.toggle('wide');
- $('expand').title=document.body.classList.contains('wide')?'Show details':'Expand map';$('expand').setAttribute('aria-label',$('expand').title)
+ $('expand').title=document.body.classList.contains('wide')?'Show details':'Expand map';$('expand').setAttribute('aria-label',$('expand').title);localize($('expand'))
 }
 function attach(){
  events();searchEvents();
@@ -147,7 +147,7 @@ async function loadBundle(){
          const bytes=await response.arrayBuffer();
          if(!bytes.byteLength)throw Error('Empty response');
          parts[i]=bytes;done+=bytes.byteLength;
-         message.nodeValue=done>=total?'Drawing the map…':'Loading the atlas · '+Math.floor(100*done/total)+'%';
+         message.nodeValue=done>=total?tr('Drawing the map…'):tr('Loading the atlas')+' · '+Math.floor(100*done/total)+'%';
          break
        }catch(e){
          if(attempt===2)throw Error('The atlas could not load. Check your connection and reload the page.');
@@ -173,5 +173,5 @@ async function boot(){
  openFeatured(location.hash.slice(1));
  await Promise.all([relief.decode(),document.fonts.ready]);legend();timeUI();dirty=true;paint();$('loading').hidden=true
 }
-boot().catch(err=>{$('loading').firstElementChild.textContent=err.message;console.error(err)});
+boot().catch(err=>{$('loading').firstElementChild.textContent=tr(err.message);console.error(err)});
 

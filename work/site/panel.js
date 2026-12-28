@@ -1,8 +1,8 @@
 function coords(x,y){return `${Math.abs(y).toFixed(3)}°${y<0?'S':'N'}  ${Math.abs(x).toFixed(3)}°${x<0?'W':'E'}`}
-function bar(arr,src){return `<span class="line">${arr.map(([k,v])=>`<b style="background:${color(k)};flex:${v}" title="${esc(label(k))} · ${sharesOnly(src)?groupPct(v,0,src):fmt(v)}"></b>`).join('')}</span>`}
+function bar(arr,src){return `<span class="line">${arr.map(([k,v])=>`<b style="background:${color(k)};flex:${v}" title="${esc(groupLabel(k))} · ${sharesOnly(src)?groupPct(v,0,src):fmt(v)}"></b>`).join('')}</span>`}
 function measureActions(entries,other,history){
   const canExpand=entries.length>4;
-  const more=canExpand?`<button class="more link" id="more" aria-expanded="${showMore}">${showMore?'Show fewer':'Show all '+entries.length+' groups'} ${icon(showMore?'up':'arrow')}</button>`:'';
+  const more=canExpand?`<button class="more link" id="more" aria-expanded="${showMore}">${showMore?'Show fewer':nameLanguage==='en'?'Show all '+entries.length+' groups':`Show all groups (${entries.length})`} ${icon(showMore?'up':'arrow')}</button>`:'';
   if(!history||selectedTile?.linked)return more;
   const hasActions=history.some(r=>r[4].length>8)||new Set(history.map(r=>r[0])).size<history.length;
   if(!hasActions)return '';
@@ -10,7 +10,8 @@ function measureActions(entries,other,history){
   if(other){
     const full='View '+question(other).toLowerCase();
     const text=other[1]==='N'?'View ethnicity':other[1]==='X'?'View affiliations':full.length>19?'View language':full;
-    change=`<button id="other" class="link" aria-label="${esc(full)}" title="${esc(full)}">${esc(text)} ${icon('right')}</button>`
+    const accessible=nameLanguage==='en'?full:tr(text)+' · '+tr(question(other));
+    change=`<button id="other" class="link" aria-label="${esc(accessible)}" title="${esc(accessible)}">${esc(text)} ${icon('right')}</button>`
   }
   return `<div class="measureActions">${more}${change}</div>`
 }
@@ -22,12 +23,12 @@ function distribution(entries,total,m,src,other=null,history=null,denominator=to
     let a=u;u+=360*v/base;return `${color(k)} ${a}deg ${u}deg`
   });
   let ring=multi||mapStyle==='area'?'':`<div class="donut" style="background:conic-gradient(${stops.join(',')})" aria-hidden="true"></div>`;
-  let num=grid?`<span>Strongest map evidence</span><strong style="font-size:23px">${esc(label(entries[0][0]))}</strong>`:`<span>${selectedTile?.linked?'Population in linked returns':selectedTile?.parts?'Population in mapped entries':share?'Resident population':m==='U'&&src==='at'?'Citizens enumerated':'Recorded population'}</span><strong>${fmt(total)}</strong>`;
+  let num=grid?`<span>Strongest map evidence</span><strong style="font-size:23px">${esc(groupLabel(entries[0][0]))}</strong>`:`<span>${selectedTile?.linked?'Population in linked returns':selectedTile?.parts?'Population in mapped entries':share?'Resident population':m==='U'&&src==='at'?'Citizens enumerated':'Recorded population'}</span><strong>${fmt(total)}</strong>`;
   return `<div class="dist">${ring}<div class="num">${num}</div></div>
   ${mapStyle==='area'&&!multi?'<div class="mixLine">'+bar(entries,src)+'</div>':''}
   ${share?'<p class="small">'+(declaration(src)?'Shares use valid declarations. Population includes all residents.':'The source gives rounded shares and total population only.')+'</p>':''}
   ${multi?'<p class="small">People could give multiple answers. The percentages may exceed 100% in total.</p>':''}
-  <div class="shares" ${rowCount?`style="--share-rows:${rowCount}"`:''}>${rows.map(([k,v])=>`<div class="share"><span class="key">${dot(k)}${esc(label(k,m))}</span><span>${grid||share?'':fmt(v)}</span><strong>${groupPct(v,denominator,src)}</strong></div>`).join('')}</div>
+  <div class="shares" ${rowCount?`style="--share-rows:${rowCount}"`:''}>${rows.map(([k,v])=>`<div class="share"><span class="key" translate="no">${dot(k)}${esc(groupLabel(k,m))}</span><span>${grid||share?'':fmt(v)}</span><strong>${groupPct(v,denominator,src)}</strong></div>`).join('')}</div>
   ${measureActions(entries,other,history)}`
 }
 // Rank named groups by peak share across measures, with unallocated categories at the top.
@@ -138,17 +139,17 @@ function histChart(p){
     if(coverage[j])text+=' · '+coverage[j];
     return `<button data-index="${j}" ${coverage[j]?'data-partial':''} class="${!selectedTile?.linked&&choose(p,year)===r?'this':''} ${m==='L'||m==='U'?'language':''}" aria-label="${esc(text)}" title="${esc(text)}">${stacks[j].reverse().map(([k,v])=>`<b data-group="${k}" style="height:${height*v/total}%;background:${color(k)}"></b>`).join('')}</button>`
   }).join('')}</div><div id="axis">${axis.map(j=>`<span>${arr[j][0]}</span>`).join('')}</div>`:''}
-  <div id="chartNote">${msg}</div>`
+  <div id="chartNote">${esc(msg.split(/(?<=\.) /).map(tr).join(' '))}</div>`
 }
 function sourceLine(p,r){
- let [n,url]=source(r),desc=r[2][0]==='v'?r[6]+' · '+(r[1]==='L'?'a':'n')+' series':r[2][0]==='h'||r[2]==='at'?p[6].replace(/^A/,'')+' · '+(r[6]||p[1]||p[0]):r[6]||'Census table · '+noteBySrc(r[2]).toLowerCase();
+ let [n,url]=source(r),desc=r[2][0]==='v'?r[6]+' · '+(r[1]==='L'?'a':'n')+' series':r[2][0]==='h'||r[2]==='at'?p[6].replace(/^A/,'')+' · '+(r[6]||p[1]||p[0]):r[6]||'Census table · '+tr(noteBySrc(r[2])).toLocaleLowerCase(nameLanguage);
  const diff=r[0]===1992&&r[2]==='vbh'&&['Diosig','Mihai Bravu'].includes(p[0]);
  return `<div id="source"><div class="sourceLine">${icon('book')}<button id="record">${esc(n)}</button>${anchor(url,icon('external')+'<span class="a11y">Open source</span>')}</div>
  <small>${esc(desc)} · <button class="link" id="notes">Notes</button></small>${diff?'<p class="info">Two entries differ between sources. See notes.</p>':''}</div>`
 }
 function head(title,n,names,sub){
  return `<div class="meta"><span class="eyebrow">${icon('pin')}${esc(title)}</span><div><button id="center" aria-label="Center selection" title="Center selection">${icon('focus')}</button><button id="unpick" aria-label="Clear selection" title="Clear selection">${icon('close')}</button></div></div>
- <h2>${esc(n)}</h2>${names?.alternatives.length?'<button type="button" class="alt" id="placeAliases"></button>':''}<p class="minor">${esc(sub)}</p><div class="rule"></div>`
+ <h2 translate="no">${esc(n)}</h2>${names?.alternatives.length?'<button type="button" class="alt" id="placeAliases"></button>':''}<p class="minor">${esc(sub)}</p><div class="rule"></div>`
 }
 function gridPanel(){
   if(!pin)return `<h2>Regional estimates</h2><p class="info">Select any colored grid cell to see the mix of groups recorded on historical maps for ${year}.</p><div class="rule"></div><h3>Map evidence</h3><p class="info">An estimate can stay unchanged for many years. Zoom out for Europe or search for a place.</p>`;
@@ -170,7 +171,7 @@ function detail(){
    out=`<h2>Regional history</h2><p class="info">Select a region to explore its census history. A blank outline has no return for this date and measure.</p>`
  }
  else if(!p){
-   out=`<div class="eyebrow">${icon('pie')} Census map</div><h2>${periodTitle()}</h2><p class="info">Select a place on the map or search for a historic name to see its population and census history.</p><div class="rule"></div><h3>${fmt(mapped.length)} mapped ${mapStyle==='area'?'areas':'places'}</h3><div class="quick">${mapped.slice(0,7).map(a=>`<button data-place="${esc(a.p[6])}"><span>${esc(formatPlace(a.p))}</span>${fmt(a.r[3])}</button>`).join('')}</div>
+   out=`<div class="eyebrow">${icon('pie')} Census map</div><h2>${periodTitle()}</h2><p class="info">Select a place on the map or search for a historic name to see its population and census history.</p><div class="rule"></div><h3>${fmt(mapped.length)} mapped ${mapStyle==='area'?'areas':'places'}</h3><div class="quick">${mapped.slice(0,7).map(a=>`<button data-place="${esc(a.p[6])}"><span translate="no">${esc(areaName(a))}</span>${fmt(a.r[3])}</button>`).join('')}</div>
     <p class="info">${mapStyle==='area'?'Select a colored area to inspect its census entries.':'Circle area is proportional to the recorded population. Zoom in to separate nearby villages.'}</p>`;
  }else if(!p[5].length&&!selectedTile?.linked){
    names=orderedNames(p);
@@ -200,12 +201,14 @@ function detail(){
     if(outline?.joined)out+='<p class="small">'+esc(geometryDetails(outline,r))+'</p>';
     if(historicTiles&&selectedTile?.landShare!=null){
       const share=selectedTile.landShare;
-      out+=`<p class="small">Reporting tiles cover ${(100*share).toFixed(1)}% of the reference area. The minimum is ${minimumLandShare*100}%.${share<.9995?' Figures cover the reported population only.':''}</p>`
+      const coverage=nameLanguage==='en'?`Reporting tiles cover ${formatShare(100*share)} of the reference area. The minimum is ${minimumLandShare*100}%.`:
+        `${tr('Coverage')} ${formatShare(100*share)} (${tr('minimum')} ${minimumLandShare*100}%).`;
+      out+=`<p class="small">${esc(coverage)}${share<.9995?' Figures cover the reported population only.':''}</p>`
     }
     if(historicTiles&&outline?.fineTiles){
       const ids=outline.fineTiles;
       const names=ids.map(k=>anchorFor(k)?.[0]||swissGeometries.get(k)?.seat?.[0]||(k.startsWith('X')?'Unnamed tile '+k:k));
-      out+=`<details class="edgeSource"><summary>How this outline was drawn</summary><p class="small">${esc(refinedDescription(outline,selectedTile.edition))}</p><p class="small">${names.map(esc).join(' · ')}</p></details>`
+      out+=`<details class="edgeSource"><summary>How this outline was drawn</summary><p class="small">${esc(refinedDescription(outline,selectedTile.edition))}</p><p class="small" translate="no">${names.map(esc).join(' · ')}</p></details>`
     }
     if(mapStyle==='area'&&!historicTiles&&outline?.trimmed)out+=`<p class="small">Follows the ${t} national border.</p>`;
     if(historicTiles&&selectedTile?.comparisonID==='URO21_31379'){
@@ -231,12 +234,13 @@ function detail(){
     out+=`<h3>No matching record · ${periodTitle()}</h3><p class="info">${mapStyle==='area'?coverageExplanation(comparison?.id)||'This exact area has no matching return.':'This place has no record in the current map and measure.'} The chart below shows available returns.</p><button class="switch" data-y="${best}">Show ${best} ${icon('right')}</button>`;
    }
    const same=mapStyle==='area'?[]:p.nearby.filter(a=>a!==p&&a.x===p.x&&a.y===p.y&&choose(a,year));
-   if(same.length)out+=`<p class="small">Same mapped coordinates · ${same.map(a=>`<button class="link" data-place="${esc(a[6])}">${esc(a[0])} (${fmt(choose(a,year)[3])})</button>`).join(' · ')}</p>`;
+   if(same.length)out+=`<p class="small">Same mapped coordinates · ${same.map(a=>`<button class="link" translate="no" data-place="${esc(a[6])}">${esc(a[0])} (${fmt(choose(a,year)[3])})</button>`).join(' · ')}</p>`;
    out+=histChart(p)+linkedHistory(comparison?.id)+communeDetails(p,r);
    if(r)out+=regionalView()?regionalNotes(p,r):selectedTile?.parts?areaNotes(selectedTile):sourceLine(selectedTile?.p||p,r);
    out+=nameIndex(names)
  }
  $('detail').innerHTML=out;
+ localize($('detail'));
  bindNameLine(p,names);
  if($('regionTable'))$('regionTable').onclick=()=>archive(Number(selectedTile.r[2].slice(2)));
  if($('unpick'))$('unpick').onclick=()=>{stop();if(mode==='c')selected=null;else pin=null;legend();detail();requestMap(true)};
@@ -270,7 +274,8 @@ function detail(){
      const describe=(k,v)=>{
        const number=sharesOnly(r[2])?'':fmt(v)+' · ';
        const multipleNote=multiple(r[1],r[2])?' of residents · '+pct(v,responseTotal(r[4]))+' of responses':'';
-       $('chartNote').innerHTML=`<strong>${r[0]} · ${fmt(r[3])}</strong> · ${question(r)}<br>${dot(k)} ${esc(label(k,r[1]))} · ${number}${groupPct(v,groupTotal(r),r[2])}${multipleNote}${coverage?'<br>'+esc(coverage):''}`
+       $('chartNote').innerHTML=`<strong>${r[0]} · ${fmt(r[3])}</strong> · ${question(r)}<br>${dot(k)} ${esc(groupLabel(k,r[1]))} · ${number}${groupPct(v,groupTotal(r),r[2])}${multipleNote}${coverage?'<br>'+esc(coverage):''}`
+       localize($('chartNote'))
      };
      b.onmouseenter=b.onfocus=()=>describe(r[4][0],r[4][1]);
      const values=new Map(pairs(r[4]));
@@ -335,6 +340,7 @@ function suggest(){
      else if(v.startsWith(q))score=Math.max(70,score);
      else if(v.includes(q)&&q.length>=3)score=Math.max(10,score);
    }
+   if(regionalView()&&q&&norm(formatPlace(p)).includes(q))score=Math.max(70,score);
    if(!score)continue;
    if(q)score+=Math.log10(1+p.pop)+(p.town?-11:choose(p,year)?4:0);
    found.push({p,score})
@@ -351,8 +357,9 @@ function suggest(){
    const a=p.town?[]:p[5],n=p.town||mode==='e'?'Regional estimates':`${esc(p[2])}${isDistrict(a[0])?' · '+noteBySrc(a[0][2]):''} · ${a[0][0]}${a.at(-1)[0]!==a[0][0]?'–'+a.at(-1)[0]:''}${mode==='c'&&!choose(p,year)?' · Opens '+nearest(year,a.map(x=>x[0])):''}`;
    const primary=p.town?p[0]:formatPlace(p);
    const other=p.town?'':primary!==p[0]?p[0]:p[1];
-   return `<button type="button" role="option" id="result${j}" data-j="${j}">${icon(p.town?'grid':'pin')}<span><strong>${esc(primary)}${other?' · '+esc(other):''}</strong><small>${n}</small></span></button>`
+   return `<button type="button" role="option" id="result${j}" data-j="${j}">${icon(p.town?'grid':'pin')}<span><strong translate="no">${esc(primary)}${other?' · '+esc(other):''}</strong><small>${n}</small></span></button>`
  }).join('')||'<p>No matching places. Try a shorter name.</p>');
+ localize(list);
  for(let b of list.querySelectorAll('button'))b.onclick=()=>takeResult(+b.dataset.j);
  list.hidden=false;input.setAttribute('aria-expanded',true)
 }

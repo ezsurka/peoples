@@ -161,6 +161,10 @@ function coverageExplanation(id){
   if(!item)return '';
   const limit=minimumLandShare*100;
   const pct=(item.share*100).toFixed(1);
+  if(nameLanguage!=='en'){
+    const covered=Number(pct)===limit?'< '+limit+'%':formatShare(item.share*100);
+    return `${item.year} · ${tr('Coverage')} ${covered} (${tr('minimum')} ${limit}%). → ${tr('Tiles')}`
+  }
   const fraction=Number(pct)===limit?'just under '+limit:pct;
   return 'The '+item.year+' reporting tiles cover '+fraction+'% of the historic area. At least '+limit+'% is required. See Tiles for local returns.'
 }
