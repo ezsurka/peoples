@@ -30,6 +30,10 @@ with sync_playwright() as pw:
         }""")
         assert out[0]>0 and math.isclose(out[1],out[2],rel_tol=1e-10),out
         return out[1]
+    # The default decade now includes 1919. Use the 1910-only window for
+    # the reference disk colors and local area inventory below.
+    assert ev("borderMode==='both'&&borderYear===1919&&mapStyle==='pie'")
+    click('period');click('five');click('period')
     units=scale()
     assert ev('hit.some(a=>isDistrict(a.r))&&hit.some(a=>a.r[3]<100)&&hit.some(a=>a.r[3]>1800000)')
     assert ev("borderMode==='both'&&borderYear===1910&&mapStyle==='pie'")
@@ -45,7 +49,7 @@ with sync_playwright() as pw:
         }""")
     wedges=pixels()
     assert wedges[0]!=wedges[1],wedges
-    assert ev("Array.from($('display').children,b=>b.dataset.view).join(',')==='pie,area,historic'")
+    assert ev("Array.from($('display').children,b=>b.dataset.view).join(',')==='pie,area,historic,regional'")
     click('areas')
     assert ev("areaHits.length>6000 && hit.length>0&&hit.every(a=>a.area&&!a.radius)&&mapped.every(hasArea)&&!$('detail').querySelector('.donut')")
     click('pies')
@@ -128,7 +132,7 @@ with sync_playwright() as pw:
     print('Full-resolution modern line verified at two zooms',flush=True)
     page.select_option('#jump','basin');sync()
     click('areas')
-    assert ev("mapStyle==='area'&&mapped.length===24981&&mapped.every(hasArea)&&areaHits.length>6000")
+    assert ev("mapStyle==='area'&&mapped.length===24953&&mapped.every(hasArea)&&areaHits.length>6000")
     page.select_option('#jump','cluj');sync()
     assert ev("areaHits.length>70&&hit.every(a=>a.area)&&$('noData').hidden")
     # Pick a polygon well away from its symbol center, then check its record.
@@ -153,13 +157,16 @@ with sync_playwright() as pw:
     assert ev('fmt(selectedTile.r[3])') in page.inner_text('#detail')
     assert ev("visibleTile.r[3]===selectedTile.r[3]||selectedTile.origins?.get(visibleTile.p)===geometryID(visibleTile)")
     click('pies');scale()
+    # Local outlines remain available for pies. Only disks carry colors.
+    assert ev("$('local').checked&&areaHits.length>0&&hit.every(a=>!a.area)")
+    click('layers');click('local');click('layers')
     assert ev('hit[0].p===selected&&areaHits.length===0')
     page.select_option('#jump','empire-1910');sync()
     click('areas');click('layers');page.select_option('#austria','district');sync()
     assert ev('mapped.length===16625&&mapped.every(hasArea)&&hit.every(a=>a.area)')
     click('layers')
     page.select_option('#jump','balkans-1990');sync()
-    assert ev("mapStyle==='area'&&!$('display').hidden&&areaHits.length>0&&borderYear===1994")
+    assert ev("mapStyle==='area'&&!$('display').hidden&&areaHits.length>0&&preferredYear===1991&&borderYear===1991")
     click('pies');scale()
     click('period');click('earlier')
     assert ev("borderYear===1993&&periodTitle()==='1989–1994'")
@@ -174,12 +181,16 @@ with sync_playwright() as pw:
     print('Area selection',ident,name,total,'districts, shifted dates and estimates OK',flush=True)
     page.close()
     page=load(390,844,True)
-    assert page.locator('#display button').count()==3
+    assert page.locator('#display button').count()==4
     assert page.get_attribute('#pies','aria-pressed')=='true'
     page.tap('#areas');sync()
     assert page.get_attribute('#areas','aria-pressed')=='true'
+    page.tap('#legToggle')
+    assert page.is_visible('#blendMode')
+    page.tap('#legToggle')
     page.tap('#pies');sync()
     page.tap('#legToggle')
+    assert not page.is_visible('#blendMode')
     assert page.locator('#samples span').count()==3
     page.tap('#legToggle')
     for w in [320,360,375,390,680,768,881,1040,1150,1230,1400,1536]:

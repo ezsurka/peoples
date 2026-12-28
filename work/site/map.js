@@ -173,7 +173,8 @@ function prepareGrid(){
   palette=gridGroups.map(rgb);
 }
 // Share the atlas palette (including computed HSL colors) with the HEG grid.
-const rgbCache=new Map(),mixCache=new WeakMap();
+const rgbCache=new Map();
+let mixCache=new WeakMap();
 const well=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
 function rgb(k){
   if(!rgbCache.has(k)){
@@ -182,17 +183,45 @@ function rgb(k){
   }
   return rgbCache.get(k)
 }
-function mixColor(record){
-  const v=record[4];
-  if(v.length===2)return color(v[0]);
-  if(mixCache.has(record))return mixCache.get(record);
-  // Blend the current observation, including all responses for a multiple-answer table.
-  let r=0,g=0,b=0,sum=0;
+// Only the paint weights change. The legend, inspector and share highlights
+// still have every observation, including multiple answers and rounded HEG shares.
+const excludedColors=new Set(),emptyBlend=[209,212,210];
+const blendStorage='peoples.excludedColors';
+function loadBlend(){
+  try{
+    for(const k of JSON.parse(sessionStorage.getItem(blendStorage)||'[]')){
+      if(typeof k==='string'&&Object.hasOwn(labels,k))excludedColors.add(k)
+    }
+  }catch{}
+}
+function changeBlend(k,include){
+  if(!k)excludedColors.clear();
+  else if(include)excludedColors.delete(k);
+  else excludedColors.add(k);
+  try{sessionStorage.setItem(blendStorage,JSON.stringify([...excludedColors]))}catch{}
+  mixCache=new WeakMap();
+  contextView=null;
+  if(mode==='e')drawGrid();
+  legend();requestMap(true)
+}
+function blendChannels(v,grid=false){
+  let r=0,g=0,b=0,sum=0,removed=false;
   for(let i=0;i<v.length;i+=2){
-    const n=v[i+1],channels=rgb(v[i]);
+    const id=v[i],name=grid?gridGroups[id]:id;
+    if(excludedColors.has(name)){removed=true;continue}
+    const n=grid?v[i+1]/1000:v[i+1],channels=grid?palette[id]:rgb(name);
     r+=n*channels[0];g+=n*channels[1];b+=n*channels[2];sum+=n
   }
-  const fill=sum?`rgb(${Math.round(r/sum)},${Math.round(g/sum)},${Math.round(b/sum)})`:color('na');
+  if(!sum)return removed?emptyBlend:rgb('na').slice(0,3);
+  // Preserve the published thousandths in cells untouched by the filter.
+  const base=grid&&!removed?1:sum;
+  return [Math.round(r/base),Math.round(g/base),Math.round(b/base)]
+}
+function mixColor(record){
+  const v=record[4];
+  if(v.length===2&&!excludedColors.has(v[0]))return color(v[0]);
+  if(mixCache.has(record))return mixCache.get(record);
+  const fill='rgb('+blendChannels(v).join(',')+')';
   mixCache.set(record,fill);return fill
 }
 const populationRadius=(n,unit)=>Math.sqrt(n)*unit;
@@ -235,6 +264,7 @@ function cellHistory(x,y){
   return steps.map(([t,id],j)=>[t,(steps[j+1]?.[0]||2021)-1,pairs(gridData[id]).map(([k,n])=>[gridGroups[k],n])])
 }
 function drawGrid(){
+  ranked={};
   cellIndex.fill(0);
   for(let t=0;t<=year-1886;t++){
     let s=gridSteps[t];
@@ -244,21 +274,17 @@ function drawGrid(){
   for(let k of cellIndex)counts[k]++;
   for(let k=1;k<counts.length;k++){
     if(!counts[k])continue;
-    let r=0,g=0,b=0,a=216;
-    let v=gridData[k];
+    const v=gridData[k];
+    let [r,g,b]=key?[0,0,0]:blendChannels(v,true),a=key?0:216;
     for(let j=0;j<v.length;j+=2){
       let id=v[j],w=v[j+1],name=gridGroups[id];
       ranked[name]=(ranked[name]||0)+w*counts[k];
-      if(key&&name!==key)continue;
-      let rgb=palette[id],u=w/1000;
-      if(key){a=30+220*u;u=1}
-      r+=rgb[0]*u;g+=rgb[1]*u;b+=rgb[2]*u
+      if(key===name){[r,g,b]=palette[id];a=30+220*w/1000}
     }
-    if(key&&!r)a=0;
-    lut[k]=(a<<24)|(Math.round(b)<<16)|(Math.round(g)<<8)|Math.round(r)
+    lut[k]=(a<<24)|(b<<16)|(g<<8)|r
   }
   links=Object.keys(ranked).sort((a,b)=>ranked[b]-ranked[a]);
-  if(key&&!links.includes(key)){key='';ranked={};return drawGrid()}
+  if(key&&!links.includes(key)){key='';return drawGrid()}
   let c=gridCanvas.getContext('2d'),im=c.createImageData(1121,2160),pixels=new Uint32Array(im.data.buffer);
   for(let j=0;j<2160;j++){
     const start=cellAt(-24.5,latAt(-120+(j+.5)/24));

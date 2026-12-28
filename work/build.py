@@ -11,7 +11,7 @@ languages=json.loads((built/'placeNames.json').read_text())['languages']
 translations={lang:json.loads((src/'locales'/f'{lang}.json').read_text())
               for lang in languages if lang!='en'}
 required={'Language','Peoples of Europe','Search places','Sources','Export','Update log','Subscribe',
-          'Censuses','Regional estimates','Map layers','Legend','Census dates','Through time',
+          'Censuses','Regional estimates','Map layers','Legend','Highlight','Color blend','Include all','Census dates','Through time',
           'Mother tongue','Ethnicity / nationality','Pie charts','Tiles','Historic Tiles','Regional history'}
 for lang,values in translations.items():
  if required-values.keys():raise ValueError(f'{lang} is missing {sorted(required-values.keys())}')

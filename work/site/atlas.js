@@ -496,6 +496,7 @@ function loadData(raw){
   $('jump').innerHTML=chapterChoices()+'<optgroup label="Featured maps">'+Object.entries(featured).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><optgroup label="Regions · keep year">'+Object.entries(regions).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><option value="free" disabled>Custom view</option>';
   localize($('jump'));localize(document.querySelector('header'));localize($('mode'));
   initNames();buildPaths();indexDivisions();indexLocations();indexCommunes();indexComparisons();indexCoverage();if(!db.chapter)prepareGrid();
+  loadBlend()
 }
 function updateRecords(){
   all=[];ranked={};let types=new Set();
@@ -720,7 +721,46 @@ function timeUI(){
   $('year').setAttribute('aria-label','Dates with data in the map view');
   localize($('time'))
 }
-let legendTimer=null,legendOrder=[];
+let legendTimer=null,legendOrder=[],editingBlend=false;
+const canBlend=()=>mode==='e'||mapStyle==='area';
+const filteredBlend=()=>canBlend()&&!key&&excludedColors.size>0;
+const blendNote=()=>tr('Excluded from blend')+' · '+[...excludedColors].map(k=>groupLabel(k,topYear)).join(', ');
+function legendMode(edit){
+  editingBlend=edit;
+  $('blendSearch').value='';
+  if(edit&&key){key='';updateRecords()}
+  else legend()
+}
+function searchBlend(){
+  const query=norm($('blendSearch').value);
+  const box=$('blendKeys');
+  for(const row of box.querySelectorAll('label'))row.hidden=!norm(row.textContent).includes(query);
+  $('blendEmpty').hidden=!!box.querySelector('label:not([hidden])')
+}
+function blendControls(list){
+  if(!canBlend()||key)editingBlend=false;
+  $('legendMode').hidden=!canBlend();
+  $('highlightMode').setAttribute('aria-pressed',!editingBlend);
+  $('blendMode').setAttribute('aria-pressed',editingBlend);
+  $('blendTools').hidden=$('blendKeys').hidden=!editingBlend;
+  $('keyInfo').hidden=$('allKeys').hidden=editingBlend;
+  $('blendBadge').hidden=!filteredBlend();
+  $('blendBadge').textContent='−'+excludedColors.size;
+  $('legToggle').title=filteredBlend()?blendNote():tr('Legend');
+  $('legToggle').setAttribute('aria-label',tr('Legend')+(filteredBlend()?' · '+blendNote():''));
+  $('clearKey').textContent=tr(canBlend()&&excludedColors.size?'Color blend':'Show all groups');
+  if(!editingBlend)return;
+  $('resetBlend').disabled=!excludedColors.size;
+  // Keep the focused checkbox and scroll position when a repaint refreshes the legend.
+  const box=$('blendKeys'),groups=[...new Set([...list,...excludedColors])];
+  const order=[nameLanguage,topYear,...groups].join('|');
+  if(box.dataset.order!==order){
+    box.dataset.order=order;
+    $('blendOptions').innerHTML=groups.map(k=>`<label>${dot(k)}${esc(groupLabel(k,topYear))}<input type="checkbox" value="${esc(k)}"></label>`).join('')
+  }
+  for(const input of box.querySelectorAll('input'))input.checked=!excludedColors.has(input.value);
+  searchBlend()
+}
 function localOrder(){
   const priority={};
   if(mode==='c')for(const a of mapped){
@@ -734,10 +774,12 @@ function localOrder(){
 function legend(){
   const priority=mode==='e'?[...(pin?gridInfo(pin[0],pin[1]).map(a=>a[0]):[]),'hu','ro','de','sk','fr','pl','it','ua','es','ru','sr','hr','sl','cz','en']:localOrder();
   const list=Array.from(new Set([key,...priority,...links])).filter(k=>k&&ranked[k]);
-  legendOrder=list;const item=k=>`<button class="key ${k===key?'activeKey':''}" data-key="${k}">${dot(k)}${esc(groupLabel(k,topYear))}${k===key?' ×':''}</button>`;
+  blendControls(list);
+  legendOrder=filteredBlend()?list.filter(k=>!excludedColors.has(k)):list;
+  const item=k=>`<button class="key ${k===key?'activeKey':''}" data-key="${k}">${dot(k)}${esc(groupLabel(k,topYear))}${k===key?' ×':''}</button>`;
   const keys=$('keys');
   keys.innerHTML='';
-  for(let k of list.slice(0,8)){
+  for(let k of legendOrder.slice(0,8)){
     keys.insertAdjacentHTML('beforeend',item(k));
     if(keys.scrollWidth>keys.clientWidth+1){keys.lastElementChild.remove();break}
   }

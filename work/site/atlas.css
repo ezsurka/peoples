@@ -447,6 +447,22 @@ dialog{max-height:91dvh}
 #clearKey:disabled{display:none}
 #keyPopup{overflow:auto}
 #keyPopup p,#keyPopup .row,#clearKey{flex:none}
+#legendMode{margin:12px 0 4px;flex:none}
+#legendMode button{flex:1;min-width:0;min-height:32px;height:auto;padding:5px;font-size:14px;overflow-wrap:anywhere}
+#blendBadge{padding:2px 6px;border-radius:10px;font-size:12px;font-weight:650;background:#f8e6d9;color:#923715;direction:ltr}
+#keys:empty{display:none}
+#blendTools{flex:none}
+#blendTools>div{display:flex;align-items:center;gap:12px;margin:10px 0 7px}
+#blendSearch{min-width:0;flex:1;padding:6px 9px;border:1px solid #cbd4ce;border-radius:6px;background:var(--pale);font-size:16px}
+#resetBlend{color:var(--teal);font-size:14px;min-height:34px;max-width:48%}
+#blendKeys{height:360px;min-height:84px;overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--rule)}
+#blendEmpty{text-align:center;padding-top:22px}
+#blendKeys label{display:flex;gap:8px;align-items:center;cursor:pointer;padding:7px 5px;min-height:36px;font-size:14.5px}
+#blendKeys label:hover,#blendKeys label:focus-within{background:#edf2ed}
+#blendKeys input{margin:0;margin-inline-start:auto;width:17px;height:17px;flex:none;cursor:pointer}
+#blendKeys label:has(input:not(:checked)){color:var(--muted);text-decoration:line-through}
+#keyPopup:has(#blendTools:not([hidden]))>small{order:1;margin-top:8px}
+@media(pointer:coarse){#blendKeys label{min-height:43px}}
 @container(max-width:1030px){
   #display button{padding:0 9px}
   #display i{display:none}

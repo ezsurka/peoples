@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-28T18:36:13Z",
+    "title": "Choose which groups contribute to map colors",
+    "note": "Open Legend and select Color blend. Uncheck groups to see the mix among those that remain in Tiles, Historic Tiles, Regional history and Regional estimates. Gray marks areas where no group remains. Pie charts, counts and percentages stay unchanged.",
+    "map": "oradea-1977-areas"
+  },
+  {
     "at": "2026-12-28T17:32:00Z",
     "title": "Nearby namesakes in Historic Tiles",
     "note": "Sântandrei and Palota now share a historic area. A matching full name within 20 km takes priority over land overlap. In Recaș, the history chart lines up related Slavic categories and keeps each census’s published labels and counts.",

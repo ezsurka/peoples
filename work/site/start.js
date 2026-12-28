@@ -4,7 +4,19 @@ function toggleWide(){
 }
 function attach(){
  events();searchEvents();
- $('layers').onclick=()=>popup('settings','layers');$('legToggle').onclick=()=>popup('keyPopup','legToggle');
+ $('layers').onclick=()=>popup('settings','layers');
+ $('legToggle').onclick=()=>{
+   popup('keyPopup','legToggle');
+   if(!$('keyPopup').hidden){
+     legendMode(filteredBlend());
+     $('blendKeys').scrollTop=0
+   }
+ };
+ $('highlightMode').onclick=()=>legendMode(false);
+ $('blendMode').onclick=()=>legendMode(true);
+ $('blendSearch').oninput=searchBlend;
+ $('blendKeys').onchange=e=>changeBlend(e.target.value,e.target.checked);
+ $('resetBlend').onclick=()=>{ $('blendSearch').value='';changeBlend() };
  $('cens').onclick=()=>{if(db.chapter)location.href=$('cens').dataset.href;else setMode('c')};$('est').onclick=()=>setMode('e');
  $('period').onclick=()=>popup('periodPopup','period');
  for(const b of $('periodPopup').querySelectorAll('[data-years]'))b.onclick=()=>{

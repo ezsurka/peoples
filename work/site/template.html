@@ -86,10 +86,22 @@
     <div id="noData" class="float" hidden><span>No census records in this view.</span><button id="showArea">Show coverage <i data-i="right"></i></button></div>
     <div id="scale"></div><button id="carto" class="mapCredit"></button>
     <span id="lauCredit" hidden>© EuroGeographics for the administrative boundaries</span>
-    <div id="legend" class="float"><button id="legToggle" aria-expanded="false"><i data-i="legend"></i><span>Legend</span><i data-i="up"></i></button><div id="keys"></div></div>
+    <div id="legend" class="float"><button id="legToggle" aria-label="Legend" aria-expanded="false" aria-controls="keyPopup"><i data-i="legend"></i><span>Legend</span><b id="blendBadge" hidden></b><i data-i="up"></i></button><div id="keys"></div></div>
     <div class="float pop" id="keyPopup" hidden>
       <div class="row"><h3>Map legend</h3><button data-close aria-label="Close legend"><i data-i="close"></i></button></div>
-      <p id="keyInfo"></p><small>© EuroGeographics for the administrative boundaries. Latvia · State Land Service via geoBoundaries.</small><div id="samples" role="img"></div><button class="reset" id="clearKey">Show all groups</button><div id="allKeys"></div>
+      <div id="legendMode" class="tabs" role="group" aria-label="Map legend" hidden>
+        <button id="highlightMode" aria-pressed="true" aria-controls="allKeys">Highlight</button>
+        <button id="blendMode" aria-pressed="false" aria-controls="blendKeys">Color blend</button>
+      </div>
+      <p id="keyInfo"></p><small>© EuroGeographics for the administrative boundaries. Latvia · State Land Service via geoBoundaries.</small><div id="samples" role="img"></div>
+      <button class="reset" id="clearKey">Show all groups</button><div id="allKeys"></div>
+      <div id="blendTools" hidden>
+        <p id="blendInfo">Uncheck groups to mix the remaining colors. Gray means none remain. Counts stay the same.</p>
+        <div><input id="blendSearch" type="search" placeholder="Search" aria-label="Search" aria-controls="blendKeys" autocomplete="off"><button id="resetBlend">Include all</button></div>
+      </div>
+      <div id="blendKeys" role="group" aria-labelledby="blendMode" aria-describedby="blendInfo" hidden>
+        <div id="blendOptions"></div><p id="blendEmpty" role="status" hidden>No results</p>
+      </div>
     </div>
   </div>
  </section>

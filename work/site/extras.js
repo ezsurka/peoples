@@ -250,11 +250,22 @@ function exportCSV(history,components=false){
 }
 function exportImage(){
  const result=document.createElement('canvas'),factor=Math.max(2,Math.min(4,Math.floor(5600/W)));
- const short=W<710,foot=(short?182:150)+($('lauCredit').hidden?0:20);
+ const c=result.getContext('2d'),lines=[];
+ const legendFont='550 14px "Source Sans"';
+ if(filteredBlend()){
+   c.font=legendFont;
+   let line='';
+   for(const word of blendNote().split(' ')){
+     const next=line?line+' '+word:word;
+     if(c.measureText(next).width>W-32&&line){lines.push(line);line=word}
+     else line=next
+   }
+   lines.push(line)
+ }
+ const short=W<710,foot=(short?182:150)+($('lauCredit').hidden?0:20)+lines.length*20;
  const before=[dpr,bg,fg];dpr=factor;
  result.width=Math.round(W*dpr);result.height=Math.round((H+foot)*dpr);
  function blank(){let canvas=document.createElement('canvas');canvas.width=result.width;canvas.height=Math.round(H*dpr);return canvas.getContext('2d')}
- const c=result.getContext('2d');
  try{
    bg=blank();fg=blank();dirty=true;paint();
    c.drawImage(bg.canvas,0,0);c.drawImage(fg.canvas,0,0);
@@ -268,13 +279,14 @@ function exportImage(){
  const style=key?'Share of '+groupLabel(key,topYear):regionalView()?'Regional history · '+regionalLabel():historicTiles?'Historic Tiles':mapStyle==='area'?'Tiles':'Pie charts';
  const sub=mode==='c'?uiText(style)+(grouped?'   ·   '+shownYears().join(', '):''):tr('Regional estimates');
  c.font='600 20px "Source Serif"';c.fillText(title+(short?'':'   /   '+sub),16,27,W-32);
- c.font='550 14px "Source Sans"';
+ c.font=legendFont;
  if(short){c.fillText(sub,16,48,W-32);c.translate(0,19)}
  let x=16;
  for(let k of key?[key]:legendOrder){
    let n=groupLabel(k,topYear),w=c.measureText(n).width+29;if(x+w>W-7)break;
    c.fillStyle=color(k);c.beginPath();c.arc(x+5,50,5,0,7);c.fill();c.fillStyle='#264448';c.fillText(n,x+16,55);x+=w
  }
+ for(const line of lines){c.translate(0,20);c.fillText(line,16,55,W-32)}
  x=16;
  function sample(text,ink,dash){
    text=uiText(text);

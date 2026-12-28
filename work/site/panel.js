@@ -420,7 +420,7 @@ function searchEvents(){
  };
  document.addEventListener('keydown',e=>{
    if($('dialog').open)return;
-   if(e.key==='/'&&document.activeElement!==input){e.preventDefault();input.focus()}
+   if(e.key==='/'&&document.activeElement!==input&&e.target!==$('blendSearch')){e.preventDefault();input.focus()}
    if(e.key==='Escape'){closePops();hideSearch();if(document.body.classList.contains('wide'))toggleWide()}
  })
 }
