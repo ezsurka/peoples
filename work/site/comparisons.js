@@ -108,7 +108,7 @@ function comparableTile(id,tiles){
   }
   const r=mergeArea(parts);
   const modern=layers&&keys.some(k=>layers.modern.includes(k));
-  const expected=layers?(modern?layers.modern:layers.early).length:0;
+  const expected=db.chapter==='districts'?0:layers?(modern?layers.modern:layers.early).length:0;
   const partial=tiles.length<expected?expected:0;
   return {p,r,outline,parts,origins,comparisonID:id,units:tiles.length,partial,
     wider:!!base.group,lead:r[4][0],value:selectedValue(r)}
@@ -118,7 +118,7 @@ function poolHistoric(tiles){
   for(const a of tiles){
     const k=geometryID(a),id=historicID(k);
     const fixed=fixedOutlines.get(id);
-    if(!fixed)continue;
+    if(!fixed||db.incomplete?.[id]===a.r[0])continue;
     if(!historicMembers.has(id)){output.push({...a,outline:fixed,comparisonID:id});continue}
     const country=censusTerritory(a.r),base=comparisonOutline(id);
     if(country&&base.co&&country!==base.co)continue;
@@ -269,6 +269,7 @@ function syncTile(){
 function comparisonLabel(a){
   const g=a.outline;
   const ref=g.year?g.year+' '+g.source:'Modern cadastre';
+  if(db.chapter==='districts'&&g.components.length>1)return g.components.length+' districts · fixed '+ref+' outline';
   if(g.co==='SK'&&db.municipalGroups[g.fixedID])return db.municipalGroups[g.fixedID].length+' boroughs · fixed '+ref+' outline';
   if(g.co==='MK'&&db.municipalGroups[g.fixedID])return 'Fixed '+ref+' settlement union';
   if(db.municipalGroups[g.fixedID])return db.municipalGroups[g.fixedID].length+' municipalities · fixed '+ref+' outline';
@@ -276,6 +277,8 @@ function comparisonLabel(a){
   return 'Fixed '+ref+' outline'
 }
 function comparisonMethod(tile){
+  if(db.chapter==='districts')return 'Whole districts are pooled to cover the same area in both censuses.';
+  if(db.chapter==='trentino')return 'Earlier municipalities are grouped on the 2021 boundary.';
   if(tile.outline.partition)return 'The historic area combines the same municipalities across years.';
   if([...tile.origins.values()].some(k=>db.partition.seats[k]))return 'The municipal seat matches by place identifier, name and location. Other tiles use the largest land overlap.';
   return [...tile.origins.values()].some(k=>db.villageRefs.owners[k])?

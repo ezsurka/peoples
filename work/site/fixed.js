@@ -10,7 +10,7 @@ function fixedSource(p,r,g=boundaryFor(p,r)){
   const source=g?.unit||g?.shape||resolvedID(p,r,g,false);
   const local=source||db.spatial.targets[p[6]]||p[6];
   const id=fixedID(local);
-  if(!db.fixed.units[id]||!comparisonOutline(local))return null;
+  if(db.incomplete?.[id]===r[0]||!db.fixed.units[id]||!comparisonOutline(local))return null;
   const co=censusTerritory(r);
   const ref=officialOutlines.get(id);
   if(co&&ref?.co&&ref.co!==co)return null;

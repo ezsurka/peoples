@@ -5,7 +5,7 @@ function toggleWide(){
 function attach(){
  events();searchEvents();
  $('layers').onclick=()=>popup('settings','layers');$('legToggle').onclick=()=>popup('keyPopup','legToggle');
- $('cens').onclick=()=>setMode('c');$('est').onclick=()=>setMode('e');
+ $('cens').onclick=()=>{if(db.chapter)location.href=$('cens').dataset.href;else setMode('c')};$('est').onclick=()=>setMode('e');
  $('period').onclick=()=>popup('periodPopup','period');
  for(const b of $('periodPopup').querySelectorAll('[data-years]'))b.onclick=()=>{
    const next=Number(b.dataset.years);
@@ -70,7 +70,10 @@ function attach(){
  $('borders').onchange=()=>{borderKey();requestMap(true)};
  $('size').oninput=()=>{populationKey();requestMap(!!panLayer)};
  for(const button of $('display').children)button.onclick=()=>{
-   if(button.dataset.view!==requestedStyle&&selectedTile?.parts&&!choose(selected,year)){
+   if(button.dataset.view!==requestedStyle&&db.chapter&&selectedTile?.parts&&
+      (selectedTile.parts.every(a=>a.p!==selected)||!choose(selected,year))){
+     selected=selectedTile.parts[0].p
+   }else if(button.dataset.view!==requestedStyle&&selectedTile?.parts&&!choose(selected,year)){
      selected=selectedTile.parts[0].p
    }
    requestedStyle=button.dataset.view;
@@ -79,7 +82,7 @@ function attach(){
      const originals=[...(families.get(id)||[]),...(db.municipalGroups[id]||[]).flatMap(k=>families.get(k)||[])];
      selected=originals.find(q=>q!==selected&&choose(q,year))||originals.find(q=>q!==selected)||null
    }
-   if(key||shownYears().some(t=>[1907,1920,1928].includes(t)||municipalDates.has(t))){key='';updateRecords()}
+   if(db.chapter||key||shownYears().some(t=>[1907,1920,1928].includes(t)||municipalDates.has(t))){key='';updateRecords()}
    else{updateStyle();timeUI();legend();detail();requestMap(true)}
  };
  for(let id of ['relief','rivers','local','labels','aliases'])$(id).onchange=()=>{requestMap(true);if(id==='aliases')detail()};

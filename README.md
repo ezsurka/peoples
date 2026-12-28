@@ -10,7 +10,9 @@ The 116 South Tyrolean municipal outlines come from the [2021 Eurostat GISCO loc
 
 ## Explore
 
-The [source catalogue](work/census-coverage.csv) tracks 647 series-year combinations. The [coverage review](work/coverage-flags.csv) lists 78 large changes for further checks. A flag can reflect a real change, a missing town, different census coverage or a change of question. See [the methods and credits](Research-notes.md#new-geography-and-verified-totals).
+Under **Go to region → Other maps**, open [Interwar Poland](https://peoples-of-europe.vercel.app/poland-1921-1931.html#districts-1931-historic) or [Trentino](https://peoples-of-europe.vercel.app/trentino-2001-2021.html#trentino-2021-historic). Both have their own timelines and use the same map controls. The 524 Polish and 32 Italian observations are separate from the main atlas totals. [Methods and limitations](Research-notes.md#two-focused-comparisons) explain why ten Polish areas lack a complete 1921 comparison and how Pozza and Vigo di Fassa are pooled. See the [Polish district table](work/Poland-1921-1931.csv) and [Trentino municipal table](work/Trentino-2001-2021.csv).
+
+The [European source guide](European-source-guide.md) distinguishes available layers from further material for research. The [source catalogue](work/census-coverage.csv) tracks 647 series-year combinations. The [coverage review](work/coverage-flags.csv) lists 78 large changes for further checks. A flag can reflect a real change, a missing town, different census coverage or a change of question. See [the methods and credits](Research-notes.md#new-geography-and-verified-totals).
 
 - [Ukraine, 2001](https://peoples-of-europe.vercel.app/#ukraine-2001-areas) has 29,186 Datatowel settlement returns in each view. [Moldova, 2024](https://peoples-of-europe.vercel.app/#moldova-2024-historic) uses whole district and municipal totals in the area views.
 - Compare [Sarajevo](https://peoples-of-europe.vercel.app/#bosnia-2013-historic), [Montenegro](https://peoples-of-europe.vercel.app/#montenegro-2023-historic), [Kosovo](https://peoples-of-europe.vercel.app/#kosovo-2024-areas) and [Belgrade](https://peoples-of-europe.vercel.app/#yugoslavia-1961-historic). Earlier urban returns sometimes span several modern municipalities.
@@ -129,6 +131,7 @@ To announce a user-visible change, run the following command from `work/` after 
 python3 updates.py "Title of the change" "What readers can now explore." --map transylvania-1920-areas
 python3 build.py --web ../public
 python3 build.py ../index.html
+python3 build.py --chapters ..
 python3 test_updates.py ../index.html
 ```
 
@@ -142,7 +145,10 @@ From this directory, the following commands use only the processed data, embedde
 cd work
 python3 audit.py
 python3 build.py ../index.html
+python3 build.py --chapters ..
 ```
+
+Keep the two regional HTML files and CSVs beside the main file. The distributed offline main file is named `Peoples-of-Europe.html`. Use that name when rebuilding locally so the **All Europe** link can find it. Web builds emit the maps and their smaller bundles automatically. Run `python3 test_chapters.py ..` after installing the browser test dependencies. From the directory holding the input snapshots, `python3 case_studies.py` reproduces the tables and `built/chapters.json`. The two editions use the files under `v24/raw` and the archived 2011 and 2021 GISCO inputs. Source URLs and SHA-256 digests are in `sources.tsv` and `inputs-sha256.tsv`.
 
 The build joins the HTML, CSS and JavaScript in `site/` to a gzip bundle of the data in `built/` and font files in `fonts/`. The standalone HTML uses no external script imports. To preview changes without overwriting the packaged site, pass another output filename.
 
@@ -230,4 +236,3 @@ The scripts are specific to the source editions. The import order is `census.py`
 - The other vector layers use integers representing projected angular coordinates multiplied by 10,000. The background relief is calculated from ETOPO1. See `geo.py`, `terrain.py` and `site/map.js` for projection and rendering.
 - `borders.json` stores the first and last year of each line, its coordinates, and optional indices of segments that trace a modern boundary. The 1850 and 1880 state lines derive from [HistoGIS](https://github.com/acdh-oeaw/histogis-data/tree/60c7453a5ebbf276fe7af3f975f6db2b519c1f08), Austrian Academy of Sciences, CC BY 4.0. The remaining lines derive from CShapes 2.0, CC BY-NC-SA 4.0. `detail.json` and `prov.json` preserve the inner rings of GISta polygons. See the research notes for how the display treats overlap.
 - Keep the data attribution, font licenses and the license supplied for hegdata with their respective materials. The data sources have separate terms. The atlas includes noncommercial geographic layers.
-

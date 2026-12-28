@@ -1,10 +1,10 @@
 """Rebuild the standalone HTML from the atlas sources and compact data."""
-import sys,base64,gzip,struct,json,hashlib,shutil
+import sys,base64,gzip,struct,json,shutil
 from pathlib import Path
 import updates, icons
 log=updates.load()
 src=Path('site');built=Path('built')
-code='\n'.join((src/f).read_text() for f in ('atlas.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','tiling.js','areas.js','comparisons.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','updates.js','start.js'))
+code='\n'.join((src/f).read_text() for f in ('atlas.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','tiling.js','areas.js','comparisons.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','updates.js','start.js'))
 html=(src/'template.html').read_text().replace('/*FEED*/',updates.FEED)
 code=code.replace('/*RELEASES*/',updates.embedded(log))
 fonts=''
@@ -15,7 +15,11 @@ for family in ('sans-3','serif-4'):
   ranges='U+0100-024F,U+0300-036F,U+1E00-1EFF,U+20A0-20AB,U+2C60-2C7F,U+A720-A7FF' if typ=='latin-ext' else 'U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212'
   fonts+='@font-face{font-family:"'+label+'";src:url(data:font/woff2;base64,'+base64.b64encode(file.read_bytes()).decode()+') format("woff2");font-weight:200 900;font-display:swap;unicode-range:'+ranges+'}\n'
 css=(src/'atlas.css').read_text().replace('/*FONTS*/',fonts)
-data={f.stem:json.loads(f.read_text()) for f in sorted(built.glob('*.json')) if f.stem not in ('land','roCodes')}
+import study_pages
+if '--chapters' in sys.argv or '--web' in sys.argv:
+ study_pages.publish(Path(sys.argv[2]) if len(sys.argv)>2 else Path('../public'),code,css,html,'--web' in sys.argv)
+ if '--chapters' in sys.argv:sys.exit(0)
+data={f.stem:json.loads(f.read_text()) for f in sorted(built.glob('*.json')) if f.stem not in ('land','roCodes','chapters')}
 from collections_atlas import supplements,delta_encode
 supplements(data)
 delta_encode(data['official']['tiles'])
@@ -34,22 +38,14 @@ if '--web' in sys.argv:
  api=root.parent/'api'
  api.mkdir(parents=True,exist_ok=True)
  (api/'digest.mjs').write_text(updates.function(log))
- files=[]
- size=768*1024
- for j in range(0,len(compressed),size):
-  chunk=compressed[j:j+size]
-  file='assets/'+hashlib.sha256(chunk).hexdigest()[:24]+'.bin'
-  (root/file).write_bytes(chunk)
-  files.append(file)
- html=html.replace('"bundle"',f'''"bundle" data-bytes="{len(compressed)}" data-manifest='{json.dumps(files,separators=(',',':'))}' ''')
+ html=study_pages.manifest(root,html,compressed)
  icons.publish(root)
  html=html.replace('</head>',icons.browser_tags()+'\n</head>')
- for origin,dest in [('../Research-notes.md','research-notes.md'),('census-coverage.csv','census-coverage.csv'),('coverage-flags.csv','coverage-flags.csv'),('hungary-1900.csv','hungary-1900.csv'),('hungary-interwar.csv','hungary-interwar.csv'),('hungary-cities-1941.csv','hungary-cities-1941.csv'),('Transylvania-1910-1920.csv','transylvania-1910-1920.csv'),('licenses/hegdata-GPL-3.txt','hegdata-GPL-3.txt'),('licenses/hegdata-readme.md','hegdata-readme.md'),('heg.py','heg-conversion.py.txt')]:
+ for origin,dest in [('../Research-notes.md','research-notes.md'),('../European-source-guide.md','european-source-guide.md'),('census-coverage.csv','census-coverage.csv'),('coverage-flags.csv','coverage-flags.csv'),('hungary-1900.csv','hungary-1900.csv'),('hungary-interwar.csv','hungary-interwar.csv'),('hungary-cities-1941.csv','hungary-cities-1941.csv'),('Transylvania-1910-1920.csv','transylvania-1910-1920.csv'),('licenses/hegdata-GPL-3.txt','hegdata-GPL-3.txt'),('licenses/hegdata-readme.md','hegdata-readme.md'),('heg.py','heg-conversion.py.txt')]:
   shutil.copyfile(origin,root/dest)
- code=code.replace('<h3>Reuse</h3>', '<p><a href="/research-notes.md" target="_blank" rel="noopener">Research notes and coverage</a> · <a href="/census-coverage.csv" download>Sources by year and view (CSV)</a> · <a href="/coverage-flags.csv" download>Population changes to review (CSV)</a> · <a href="/hungary-1900.csv" download>Hungary 1900 census rows (CSV)</a> · <a href="/hungary-interwar.csv" download>Hungary 1920 and 1930 census rows (CSV)</a> · <a href="/hungary-cities-1941.csv" download>Hungary 1941 city returns (CSV)</a> · <a href="/transylvania-1910-1920.csv" download>Transylvania 1910–1920 matches (CSV)</a></p><h3>Reuse</h3><p>HEG adaptation · <a href="/hegdata-GPL-3.txt">License</a> · <a href="/hegdata-readme.md">Documentation</a> · <a href="/heg-conversion.py.txt" download>Conversion code</a></p>')
+ code=code.replace('<h3>Reuse</h3>', '<p><a href="/research-notes.md" target="_blank" rel="noopener">Research notes and coverage</a> · <a href="/european-source-guide.md" target="_blank" rel="noopener">European source guide</a> · <a href="/census-coverage.csv" download>Sources by year and view (CSV)</a> · <a href="/coverage-flags.csv" download>Population changes to review (CSV)</a> · <a href="/hungary-1900.csv" download>Hungary 1900 census rows (CSV)</a> · <a href="/hungary-interwar.csv" download>Hungary 1920 and 1930 census rows (CSV)</a> · <a href="/hungary-cities-1941.csv" download>Hungary 1941 city returns (CSV)</a> · <a href="/transylvania-1910-1920.csv" download>Transylvania 1910–1920 matches (CSV)</a></p><h3>Reuse</h3><p>HEG adaptation · <a href="/hegdata-GPL-3.txt">License</a> · <a href="/hegdata-readme.md">Documentation</a> · <a href="/heg-conversion.py.txt" download>Conversion code</a></p>')
  packed=''
  f=root/'index.html'
- print(len(files),'compressed assets,',len(compressed),'bytes')
 else:
  html=html.replace('</head>',icons.offline_tag()+'\n</head>')
  packed=base64.b64encode(compressed).decode()

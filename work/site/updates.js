@@ -25,7 +25,7 @@ function updateLog(id,day){
   const cards=releases.map(({at,title,note,map},i)=>{
     const dt=new Date(at),key=String(dt.getTime());
     const permalink=new URL('/?update='+key,feedUrl).href;
-    const target=map?`<a class="releaseMap" href="#${esc(map)}" data-map="${esc(map)}">Open map ${icon('right')}</a>`:'';
+    const target=map?`<a class="releaseMap" href="${esc(mapLink(map))}" data-map="${esc(map)}">Open map ${icon('right')}</a>`:'';
     return `<li class="release${key===id||day===digestDate.format(dt)?' linked':''}" data-release="${key}">
        <div class="releaseMeta">${i===0?'<span>Latest</span>':''}<a href="${esc(permalink)}" aria-label="Permanent link to ${esc(title)}"><time datetime="${at}">${releaseDate.format(dt)} · ${releaseTime.format(dt)} UTC</time>${icon('link')}</a></div>
        <h3>${esc(title)}</h3><p>${esc(note)}</p>${target}
@@ -36,13 +36,14 @@ function updateLog(id,day){
   for(const a of document.querySelectorAll('.releaseMap'))a.onclick=event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     $('dialog').close();
-    if(ready&&location.hash===a.hash)openFeatured(a.dataset.map)
+    if(ready&&location.pathname===a.pathname&&location.hash===a.hash)openFeatured(a.dataset.map)
   };
   const entry=$('dialog').querySelector('.linked');
   if(entry) $('dialog').scrollTop=entry.offsetTop-$('modalHead').offsetHeight-5
 }
 function openFeatured(hash){
   const k=hash.replace(/-(areas|historic)$/,'');
+  if(Object.hasOwn(chapterMaps,k)&&chapterMaps[k][1]!==db.chapter){location.replace(mapLink(hash));return}
   if(Object.hasOwn(featured,k)){
     const interval=featured[k][5];
     if(interval)windowSize=interval;

@@ -158,9 +158,9 @@ function entryName(p,r,tile){
 }
 function areaNotes(tile){
   const {r,parts,large}=tile;
-  const text=tile.wider?'These entries belong to the larger commune in the 1956 table.':tile.origins?comparisonMethod(tile)+' Percentages measure overlap with the reference boundary.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
+  const text=db.chapter?comparisonMethod(tile):tile.wider?'These entries belong to the larger commune in the 1956 table.':tile.origins?comparisonMethod(tile)+' Percentages measure overlap with the reference boundary.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
   const weighting=sharesOnly(r[2])&&parts.length>1?' Published shares are weighted by population.':'';
   return `<details id="members"><summary>`+esc(areaSubtitle(tile))+` · View sources</summary>
-    <p class="small">`+text+weighting+` This is a geographic estimate. The census may cover a different area.</p>
+    <p class="small">`+text+weighting+` The reporting area can differ from the displayed outline.</p>
     <div class="componentList">`+parts.map(({p:q,r:v})=>`<div><button class="link" data-village="${esc(q[6])}" title="See this entry in Pie charts">${esc(entryName(q,v,tile))}<small>${esc(assignmentNote(q,tile))}</small></button><span>${fmt(v[3])}</span><button class="componentSource" data-notes="${esc(q[6])}" title="View census source" aria-label="Source for ${esc(q[0])}">${icon('book')}</button></div>`).join('')+`</div></details>`
 }

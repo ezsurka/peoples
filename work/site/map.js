@@ -24,9 +24,10 @@ function indexOfficial(){
   for(const [unit,[name,x,y,year,co,code,seat,parts]] of Object.entries(db.official.tiles)){
     const p=[name,'',co,x,y,[],unit,''];
     Object.assign(p,{x,y:merc(y),nearby:[]});anchors.set(unit,p);
-    const source=co==='LV'?'VZD':['BA','ME','XK','UA','MD'].includes(co)?'geoBoundaries':'GISCO';
+    const source=db.chapter==='districts'?'Atlas Fontium':co==='LV'?'VZD':['BA','ME','XK','UA','MD'].includes(co)?'geoBoundaries':'GISCO';
     for(const poly of parts)for(const ring of poly){
-      for(let i=2;i<ring.length;i++)ring[i]+=ring[i-2]
+      for(let i=2;i<ring.length;i++)ring[i]+=ring[i-2];
+      if(db.chapter)for(let i=0;i<ring.length;i++)ring[i]/=10
     }
     const g={unit,year,co,code,seat,source,paths:parts.map(rings=>polygon(rings,unit))};
     outlines.set(unit,new Map([[year,g]]));officialOutlines.set(unit,g)
@@ -64,6 +65,7 @@ function geometryNote(g,r){
 function geometryDetails(g,r){
   if(!g)return '';
   if(g.fixedID)return 'Every census uses the same reference boundary. The original reporting territory can differ.';
+  if(g.source==='Atlas Fontium')return g.year+' district reconstruction · Atlas Fontium. A shared district can use its identical 1921 outline in 1931.';
   if(g.year===2010&&r[2].startsWith('ksh'))return 'Eurostat GISCO · NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.';
   if(g.group)return '1956 census on 1992 commune geography. Reconstructed from the listed villages and the union of their 2021 GISCO municipalities.';
   if(g.partition?.swiss)return 'Swiss Federal Statistical Office · Combined municipal boundaries from '+g.year+'.';
@@ -266,7 +268,7 @@ function go(k){
   $('jump').value=k;$('locText').textContent=W<600?({basin:'Basin',empire:'Empire',trans:'Transylvania',cluj:'Cluj',bohemia:'Czech lands',ukr:'Transcarpathia',bih:'Bosnia & Herz.',southeast:'Balkans',macedonia:'N. Macedonia',croatia:'Croatia',balkan:'Balkans'}[k]||n):n
 }
 function fitBounds(l,u,r,b,limit=1500){
-  const extra=H<510?106:144;
+  const extra=db.chapter?(H<570?Math.min(H*.37,180):174):H<510?106:144;
   z=clamp(Math.min((W-45)/Math.max(.22,r-l),(H-extra)/Math.max(.18,b-u)),4,limit);
   cx=(l+r)/2;cy=(u+b)/2+7/z;requestMap(true)
 }
@@ -344,7 +346,8 @@ function areaKey(){
   const shown=source=>mode==='c'&&(mapStyle==='area'?
     areaHits.some(({a})=>a.outline.source===source||a.outline.base?.source===source)||comparison?.outline.source===source:
     selected&&$('local').checked&&z>140&&selectedBoundary()?.source===source);
-  const credit=[shown('GISCO')?'© EuroGeographics for the administrative boundaries':'',
+  const credit=[shown('Atlas Fontium')?'Atlas Fontium · IHPAN / PW · CC BY 4.0':'',
+    shown('GISCO')?'© EuroGeographics for the administrative boundaries':'',
     shown('geoBoundaries')?'geoBoundaries · © OpenStreetMap contributors, Wikimedia Commons, UNHCR/OCHA':'',
     shown('VZD')?'Latvia · VZD via geoBoundaries, CC BY 4.0':''].filter(Boolean).join(' · ');
   $('lauCredit').hidden=!credit;

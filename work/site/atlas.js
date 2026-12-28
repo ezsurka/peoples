@@ -50,9 +50,13 @@ function responseTotal(values){
 }
 const groupPct=(v,n,s)=>sharesOnly(s)?(v/100).toFixed(declaration(s)?2:1)+'%':pct(v,n);
 const rankingWeight=(v,r)=>sharesOnly(r[2])?v/10000*r[3]:v;
-const question=r=>r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]];
+const question=r=>r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]];
 function cautions(p,r){
   const [t,,s]=r,cn=s.replace(/^\+/,'').slice(0,2);
+  if(db.chapter==='districts')return '1921 records nationality. 1931 records mother tongue. The questions differ.';
+  if(db.chapter==='trentino')return t===2021?
+    'The 2021 questionnaire was voluntary. Remaining residents include people who did not respond.':
+    'The table reports declarations for one local language group. Other identities are unspecified.';
   if(t===1910&&p[6]==='M3705003'&&historicTiles&&selectedTile?.comparisonID==='RO56_M3705003'&&selectedTile.units===8)return 'Eight whole village tiles. Varga’s later commune total also includes 298 people in Tiszaradványpuszta, then part of the Geszt tile.';
   if(p[6]==='M3709006'&&[1920,1930,1941].includes(t))return 'The published counts fluctuate sharply. Ioșia became part of Oradea between the wars. The same village names can cover different territory.';
   if(t===1920&&reportedTotals(r))return reportedTotals(r);
@@ -84,7 +88,7 @@ function cautions(p,r){
 }
 const isDistrict=r=>r[2]==='at'||['court','atdistrict'].includes(db.ext[r[2]]?.[4]);
 const labels={afr:'African',mhj:'Modern Hebrew / Jewish',k70:'Other incl. Croatian and Serbian',bss:'Bunjevci, Šokci & related groups',wr:'English, French, German & Russian',ts:'Tsakonian',sv:'Swedish',pt:'Portuguese',jp:'Japanese',jes:'Spanish / Judeo-Spanish',nl:'Dutch',cant:'Unable to determine',foreign:'Foreigners',unlang:'No language count',roar:'Romanian & Aromanian',um:'Undeclared Muslims',yud:'Yugoslav, undeclared',osl:'Other Slavic',onsl:'Other non-Slavic',eg:'Balkan Egyptian',sme:'Serbian–Montenegrin',mes:'Montenegrin–Serbian',mum:'Muslim–Montenegrin',mem:'Montenegrin–Muslim',mub:'Muslim–Bosniak',bum:'Bosniak–Muslim',onat:'Other nationalities',refuse:'Declined to answer',scr:'Serbo-Croatian',hrs:'Croato-Serbian',rlang:'Regional languages',native:'Reported as “mother tongue”',mefour:'Montenegrin / Serbian / Bosnian / Croatian',bok:'Boka dialect',olang:'Other languages',admin:'Administrative records',ash:'Ashkali',noans:'No response',heb:'Hebrew',combo:'Other / combined languages',rua:'Ruthenian / Ukrainian',cms:'Czech, Moravian & Silesian',stateless:'Stateless',cslo:'Czechoslovak',south:'Other South Slavic',southall:'South Slavic',hu:'Hungarian',ro:'Romanian',de:'German',sk:'Slovak',rt:'Ruthenian / Rusyn',hr:'Croatian',sr:'Serbian',bg:'Bulgarian',bu:'Bunjevac',rm:'Roma',cm:'Czech–Moravian',il:'Illyrian–Dalmatian',kr:'Krashovan',pl:'Polish',it:'Italian',so:'Šokac',sl:'Slovene',ot:'Other',of:'Other foreign',ns:'Unable to speak',csm:'Czech, Moravian & Slovak',sc:'Serbian & Croatian',itl:'Italian & Ladin',jw:'Jewish',ua:'Ukrainian',yi:'Yiddish',se:'Székely',sx:'Saxon',am:'Armenian',ar:'Aromanian',mr:'Macedo-Romanian',sw:'Swabian',rl:'Russian-Lipovan',tr:'Turkish',ta:'Tatar',gr:'Greek',cz:'Czech',cs:'Csángó',cn:'Chinese',ud:'Undeclared',na:'Unknown / unavailable',mk:'Macedonian',al:'Albanian',mo:'Moravian',si:'Silesian',ou:'Other / unknown',ru:'Russian',vi:'Vietnamese',fr:'French',en:'English',at:'Austrian',ko:'Korean',ie:'Irish',ir:'Iranian',ca:'Canadian',ab:'Arabic',es:'Spanish',yh:'Yiddish or Hebrew',ss:'Slovak sign language',du:'Other / dual',mn:'Mongolian',by:'Belarusian',md:'Moldovan',bs:'Bosniak',me:'Montenegrin',vl:'Vlach',ra:'Regional affiliation',fa:'Religious affiliation',nc:'Unclassified',mu:'Muslim',go:'Gorani',yu:'Yugoslav',bn:'Bosnian',bh:'Bosnian-Herzegovinian',or:'Orthodox',su:'Undetailed balance',rest:'Remaining population',skcz:'Slovak & Czech',ssr:'Serb, Croat & Slovene'};
-const colors={fi:'#287bad',sv:'#efb840',sami:'#c15454',fiBalance:'#a1aaa5',slav51:'#9670ad',pomak:'#608cad',jwlang:'#5d408c',k70:'#a8aba5',bss:'#589993',et:'#45837b',lv:'#b65c39',lt:'#7e9f3c',lad:'#9b5793',nonet:'#b3a5bd',nonlt:'#a28da9',md:'#c9803a',gag:'#747bb8',foreign:'#aeb2aa',unlang:'#b7bcb8',al:'#c84275',mk:'#bf8435',mu:'#8365ad',me:'#a04963',yu:'#637897',scr:'#aa8062',admin:'#c5c7c3',refuse:'#b4b6b5',noans:'#babfbc',eg:'#a1763e',ash:'#cb846b',rua:'#7565ad',cms:'#458c9b',cslo:'#348e95',south:'#aa9b65',southall:'#7e9761',stateless:'#b3aead',hu:'#db5734',ro:'#edbf38',de:'#3479ad',sk:'#2b9d91',rt:'#7962aa',hr:'#d5809d',sr:'#4c9560',bg:'#9d8c49',rm:'#a16a38',pl:'#a53964',it:'#86ad51',sl:'#9b7234',ot:'#a6aaa2',of:'#727e82',ns:'#b6b9b1',csm:'#68a5ba',sc:'#ac776e',itl:'#85aa53',jw:'#59387b',ua:'#6959a1',yi:'#775196',se:'#df7c47',sx:'#3f95b7',cz:'#66aaba',cm:'#588993',ud:'#b0b4ab',na:'#bcbdb8',ou:'#868d89',du:'#8c928e',ru:'#9e627a',bs:'#9284bd',su:'#939f9e',rest:'#b5b7b0',fr:'#bb5264',roh:'#da993c',nonch:'#959497',en:'#c47960',es:'#e5b55c',tr:'#d9786f',gr:'#408d98',mo:'#4f9b72',al:'#c84275',by:'#a59157',ar:'#daa74d'};
+const colors={local21:'#497a72',rl31:'#669688',heb:'#994cad',cimb:'#2a8b7b',moch:'#ca7830',fi:'#287bad',sv:'#efb840',sami:'#c15454',fiBalance:'#a1aaa5',slav51:'#9670ad',pomak:'#608cad',jwlang:'#5d408c',k70:'#a8aba5',bss:'#589993',et:'#45837b',lv:'#b65c39',lt:'#7e9f3c',lad:'#9b5793',nonet:'#b3a5bd',nonlt:'#a28da9',md:'#c9803a',gag:'#747bb8',foreign:'#aeb2aa',unlang:'#b7bcb8',al:'#c84275',mk:'#bf8435',mu:'#8365ad',me:'#a04963',yu:'#637897',scr:'#aa8062',admin:'#c5c7c3',refuse:'#b4b6b5',noans:'#babfbc',eg:'#a1763e',ash:'#cb846b',rua:'#7565ad',cms:'#458c9b',cslo:'#348e95',south:'#aa9b65',southall:'#7e9761',stateless:'#b3aead',hu:'#db5734',ro:'#edbf38',de:'#3479ad',sk:'#2b9d91',rt:'#7962aa',hr:'#d5809d',sr:'#4c9560',bg:'#9d8c49',rm:'#a16a38',pl:'#a53964',it:'#86ad51',sl:'#9b7234',ot:'#a6aaa2',of:'#727e82',ns:'#b6b9b1',csm:'#68a5ba',sc:'#ac776e',itl:'#85aa53',jw:'#59387b',ua:'#6959a1',yi:'#775196',se:'#df7c47',sx:'#3f95b7',cz:'#66aaba',cm:'#588993',ud:'#b0b4ab',na:'#bcbdb8',ou:'#868d89',du:'#8c928e',ru:'#9e627a',bs:'#9284bd',su:'#939f9e',rest:'#b5b7b0',fr:'#bb5264',roh:'#da993c',nonch:'#959497',en:'#c47960',es:'#e5b55c',tr:'#d9786f',gr:'#408d98',mo:'#4f9b72',al:'#c84275',by:'#a59157',ar:'#daa74d'};
 function color(k){if(!colors[k]){let t=0;for(let ch of k)t=(t*29+ch.charCodeAt(0))%360;colors[k]=`hsl(${t} 40% 49%)`}return colors[k]}
 function label(k,m=''){return k==='mu'&&m==='N'?'Muslim (nationality)':m==='L'&&k==='rm'?'Romani':m==='L'&&k==='ir'?'Persian':m==='L'&&k==='rt'?'Ruthenian':labels[k]||k}
 const dot=k=>`<span class="dot" style="--color:${color(k)}"></span>`;
@@ -129,6 +133,14 @@ const source=(r)=>{
 const anchor=(url,n)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${n}</a>`;
 const merc=lat=>-180/Math.PI*Math.asinh(Math.tan(clamp(lat,-85,85)*Math.PI/180));
 const latAt=y=>-180/Math.PI*Math.atan(Math.sinh(y*Math.PI/180));
+const chapterDefaults={districts:1931,trentino:2021};
+const chapterMaps={
+ 'districts-1931':['Poland · Districts, 1921–1931','districts',1931,'c','PD21_8401'],
+ 'districts-1921':['Poland · 1921 nationality','districts',1921,'c','PD21_8401'],
+ 'trentino-2021':['Trentino · 2001–2021','trentino',2021,'c','CT022250'],
+ 'trentino-2011':['Trentino · 2011','trentino',2011,'c','CT022145'],
+ 'trentino-2001':['Trentino · 2001','trentino',2001,'c','CT022145']
+};
 const featured={
  'ohaba-lunga-1910':['Ohaba Lungă · 1910','timis',1910,'c','M4601016'],
  'sinteu-1977':['Șinteu · 1977','sinteu',1977,'c','RO666909'],
@@ -194,9 +206,13 @@ const featured={
  'europe-1910':['Europe · 1910 estimates','europe',1910,'e','M5700001']
 };
 function jump(k){
+ if(k==='full-atlas'){location.href=atlasPage('');return}
+ if(Object.hasOwn(chapterMaps,k)&&chapterMaps[k][1]!==db.chapter){
+   location.href=atlasPage(chapterMaps[k][1],k+'-historic');return
+ }
  if(!Object.hasOwn(featured,k)){go(k);return}
  let [n,area,y,m,i]=featured[k];
- closePops();hideSearch();stop();comparison=null;offsetYear=0;grouped=true;austrianView='local';greekView='auto';mode=m;key='';basis='auto';selected=byID.get(i);
+ closePops();hideSearch();stop();comparison=null;offsetYear=0;grouped=!db.chapter;austrianView='local';greekView='auto';mode=m;key='';basis='auto';selected=byID.get(i);
  pin=[selected[3],selected[4],selected[0]];priorView=null;
  $('inspector').scrollTop=0;go(area);changeYear(y)
 }
@@ -359,10 +375,10 @@ function loadData(raw){
   places.sort((a,b)=>b.pop-a.pop);
   years=Object.keys(byYear).map(Number);
   for(let c of db.cities){c.idx=[norm(c[0])];c.x=c[1];c.y=merc(c[2]);c.town=true;c.pop=c[3]}
-  detailDistricts=new Set(db.detailDistricts);selected=byID.get('M5700001');
+  detailDistricts=new Set(db.detailDistricts);selected=byID.get(configureChapter()||'M5700001');
   pin=[selected[3],selected[4],selected[0]];
-  $('jump').innerHTML='<optgroup label="Featured maps">'+Object.entries(featured).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><optgroup label="Regions · keep year">'+Object.entries(regions).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><option value="free" disabled>Custom view</option>';
-  buildPaths();indexLocations();indexCommunes();indexComparisons();indexCoverage();prepareGrid();
+  $('jump').innerHTML=chapterChoices()+'<optgroup label="Featured maps">'+Object.entries(featured).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><optgroup label="Regions · keep year">'+Object.entries(regions).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><option value="free" disabled>Custom view</option>';
+  buildPaths();indexLocations();indexCommunes();indexComparisons();indexCoverage();if(!db.chapter)prepareGrid();
 }
 function updateRecords(){
   all=[];ranked={};let types=new Set();
@@ -425,7 +441,8 @@ function updateStyle(){
   planDisplay();
   $('display').hidden=mode!=='c';
   for(const button of $('display').children)button.setAttribute('aria-pressed',button.dataset.view===requestedStyle);
-  $('referenceRow').hidden=mode!=='c'||historicTiles;
+  $('referenceRow').hidden=!!db.chapter||mode!=='c'||historicTiles;
+  if(db.chapter)$('altRow').hidden=true;
   $('areaExplain').hidden=mode!=='c';
   $('areaExplain').textContent=historicTiles?
     'Historic Tiles keep the same boundaries every year. Unfilled areas lack a comparable return. Select an area to see its history.':
@@ -451,6 +468,7 @@ function changeYear(t,auto=false){
 }
 const nearest=(n,arr)=>arr.reduce((a,b)=>Math.abs(a-n)<=Math.abs(b-n)?a:b);
 function setMode(m){
+  if(db.chapter)return;
   if(mode===m)return;
   stop();mode=m;key='';basis='auto';closePops();
   if(mode==='e'){

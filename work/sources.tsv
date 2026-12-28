@@ -321,3 +321,10 @@ v23/raw/fi2018.json	https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/vaerak/11rm.p
 v23/raw/fi2020.json	https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/vaerak/11rm.px#years=2020,2021
 v23/raw/fi2022.json	https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/vaerak/11rm.px#years=2022,2023
 v23/raw/fi2024.json	https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/vaerak/11rm.px#years=2024,2025
+v24/raw/it10	https://statweb.provincia.tn.it/pubblicazioniHTML/Annuari%20e%20altre%20pubblicazioni%20di%20carattere%20generale/Annuari%20statistici/Annuario%20statistico%202010/capitolo01/t01_005.html
+v24/raw/it19	https://statweb.provincia.tn.it/pubblicazioniHTML/Annuari%20e%20altre%20pubblicazioni%20di%20carattere%20generale/Annuari%20statistici/Annuario%20statistico%202019/capitolo01/t01_005.html
+v24/raw/it22	https://statweb.provincia.tn.it/pubblicazioniHTML/Annuari%20e%20altre%20pubblicazioni%20di%20carattere%20generale/Annuari%20statistici/Annuario%20statistico%202022/capitolo01/t01_005.html
+v24/raw/p1921-shape.zip	https://data.atlasfontium.pl/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typename=geonode%3Ap_19210&outputFormat=SHAPE-ZIP&srs=EPSG%3A2180&format_options=charset%3AUTF-8
+v24/raw/p1932-shape.zip	https://data.atlasfontium.pl/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typename=geonode%3Ap_19320&outputFormat=SHAPE-ZIP&srs=EPSG%3A2180&format_options=charset%3AUTF-8
+v24/raw/poland-ethnic1921.htm	https://pop-stat.mashke.org/poland-ethnic1921.htm
+v24/raw/poland-lang1931.htm	https://pop-stat.mashke.org/poland-lang1931.htm

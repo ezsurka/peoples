@@ -18,7 +18,7 @@ function recordNotes(p,r,outline=boundaryFor(p,r)){
  const village=db.villageRefs.returns[p[6]+m],owner=db.villageRefs.owners[p[6]];
  const check=r[0]===2002&&village?village:owner&&['h80','h90','h10'].includes(s)?owner.slice(2,4):null;
  let txt=extra?.length>5?
- (esc(extra[5])+' '+(s.startsWith('wCH')?'See the original language columns starting at row '+fmt(r[5])+' in the '+anchor('https://dam-api.bfs.admin.ch/hub/api/dam/assets/32067221/master','Swiss FSO CSV')+'. The boundary is keyed to the census year, municipality and canton.':s.startsWith('wAT01')?'See PDF page '+r[5]+'.':declaration(s)?'See page '+r[5]+' and the '+anchor(extra[6],r[0]<=1991?'ASTAT population table':'ISTAT population table')+'.':s.startsWith('wPL21')?'The return starts at row '+fmt(r[5])+' in the workbook.':extra[4]==='municipal'?'The original row is '+fmt(r[5])+'.':s==='wFI11rm'?'The record contains the municipality code in the original table.':s.startsWith('wGR')?'The first component is table row '+fmt(r[5])+'.':s==='wUA01'?'See line '+fmt(r[5])+' in the '+anchor('https://datatowel.in.ua/wp-content/pages/metro-ranges/lsetls.js','settlement file')+'.':'See line '+fmt(r[5])+' of the linked Population Statistics transcription. Suppressed cells are not reassigned to named groups.')):
+ (esc(extra[5])+' '+(s.startsWith('tn2')?'The reference uses the municipal row for '+esc(r[6])+'.':s.startsWith('wCH')?'See the original language columns starting at row '+fmt(r[5])+' in the '+anchor('https://dam-api.bfs.admin.ch/hub/api/dam/assets/32067221/master','Swiss FSO CSV')+'. The boundary is keyed to the census year, municipality and canton.':s.startsWith('wAT01')?'See PDF page '+r[5]+'.':declaration(s)?'See page '+r[5]+' and the '+anchor(extra[6],r[0]<=1991?'ASTAT population table':'ISTAT population table')+'.':s.startsWith('wPL21')?'The return starts at row '+fmt(r[5])+' in the workbook.':extra[4]==='municipal'?'The original row is '+fmt(r[5])+'.':s==='wFI11rm'?'The record contains the municipality code in the original table.':s.startsWith('wGR')?'The first component is table row '+fmt(r[5])+'.':s==='wUA01'?'See line '+fmt(r[5])+' in the '+anchor('https://datatowel.in.ua/wp-content/pages/metro-ranges/lsetls.js','settlement file')+'.':'See line '+fmt(r[5])+' of the linked Population Statistics transcription. Suppressed cells are not reassigned to named groups.')):
  extra?(m==='U'?
  'The Austrian census grouped people by language in everyday use. Shares here use everyone enumerated. People outside the language categories remain separate.'+
  (extra[4]==='gal'||extra[4]==='buk'?' The 1900 municipality totals exclude separate estate rows. A missing language count stays unassigned.':' Foreigners form a separate category.')+
@@ -68,6 +68,7 @@ function recordNotes(p,r,outline=boundaryFor(p,r)){
  $('toSources').onclick=()=>sources()
 }
 function sources(section='data'){
+ if(db.chapter)return chapterNotes();
  const total=places.reduce((s,p)=>s+p[5].length,0);
  const b=(id,n)=>`<button data-section="${id}" aria-pressed="${id===section}">${n}</button>`;
  let html=`<div class="tabs">${b('data','Sources')}${b('limits','Coverage')}${b('map','Map credits')}</div>`;
@@ -76,6 +77,7 @@ function sources(section='data'){
  const pubLinks=Object.entries(db.poplinks).map(([k,url])=>anchor(url,continents[k.slice(0,2)]+' '+k.slice(2,6)+(k.endsWith('L')?' · language':k.startsWith('RC')||k==='RO2021'?' · communes':''))).join('');
  if(section==='data')html+=`
  <p>${fmt(total)} census records across ${fmt(places.length)} mapped places and reporting units. Select a symbol, then open its source notes to check the original table.</p>
+ <h3>Regional comparisons</h3><p>${anchor(atlasPage('districts','districts-1931-historic'),'Poland by district · 1921 and 1931')} and ${anchor(atlasPage('trentino','trentino-2021-historic'),'Trentino · 2001, 2011 and 2021')} have separate timelines. Both maps offer all three views.</p>
  <h3>Hungary and the Habsburg lands</h3>
  <p>${anchor(gist,'GISta Hungarorum · OTKA K 111766')} supplies the 1910 geography, the Hungarian settlement tables for 1880, 1890 and 1910, and the 1910 Croatian-Slavonian and Cisleithanian returns. Adapted under CC BY-NC. The project identifies the historical census publications and its administrative crosswalks.</p>
  <div class="links">${[['8_/','Hungary'],['13_HOR_1910_settlement.accdb','Croatia-Slavonia · Access'],['15_/15_OMM-1910_3%20feladat.xlsx','Austria · Excel'],['1_MO-HOR_Shp/','Settlement geography'],['3_OMM_Shp/','District geography']].map(([p,n])=>anchor('https://www.gistory.hu/docs/'+p,n)).join('')}</div>
@@ -261,7 +263,7 @@ function exportImage(){
      c.fillStyle='#264448';c.fillText(fmt(n),x+2*r+7,86);x+=2*r+23+c.measureText(fmt(n)).width
    }
  }
- const census='GISta · Á. E. Varga · TK · Population Statistics · E. Kalmár · K. Kocsis · europeanpeoplesatlas.org · GUS · Datatowel · ASTAT · ISTAT · Statistics Austria · Swiss FSO · ČÚZK · Ostafin et al.';
+ const census=db.chapter==='districts'?'Population Statistics · Atlas Fontium · Institute of History PAS and Warsaw University of Technology (CC BY 4.0, simplified and grouped)':db.chapter==='trentino'?'ISTAT / ISPAT · Eurostat GISCO © EuroGeographics for the administrative boundaries':'GISta · Á. E. Varga · TK · Population Statistics · E. Kalmár · K. Kocsis · europeanpeoplesatlas.org · GUS · Datatowel · ASTAT · ISTAT · Statistics Austria · Swiss FSO · ČÚZK · Ostafin et al.';
  const borders=borderMode==='both'?(borderYear<1886?'HistoGIS · ÖAW (CC BY 4.0) · ':'CShapes 2.0 · '):'';
  c.font=(short?'12':'14')+'px "Source Sans"';
  c.fillText(mode==='c'?census:'HEG · Müller-Crepon, Schvitz & Cederman · Regional map evidence',16,112,W-32);
@@ -275,6 +277,6 @@ function exportsMenu(){
  let data=mode==='c'?((selected&&areaProfile(selectedTile)[5].length?action('saveHistory','history',(selectedTile?'Area':'Place')+' history · CSV',areaProfile(selectedTile)[0]+' · all years and measures'):'')+
      (selectedTile?.parts?action('saveEntries','table','Contributing entries · CSV',areaSubtitle(selectedTile)+' · '+selectedTile.r[0]+' · original counts and sources'):'')+
      action('saveView','table','Current area · CSV',periodTitle()+(mapStyle==='area'?' · visible areas with totals and contributing IDs':' · all mapped records in view, including small places'))):pin?action('saveGrid','table','Grid cell history · CSV','Model periods at '+coords(pin[0],pin[1])):'';
- modal('Export',action('saveMap','picture','Map image · PNG','High resolution with year, colors and credits')+action('saveSheet','picture','Transylvania 1992 · PNG','Print map with ten city histories')+data+'<p>For noncommercial use. Retain sources and attribution. See Sources for methods and licenses.</p>',480);
+ modal('Export',action('saveMap','picture','Map image · PNG','High resolution with year, colors and credits')+(db.chapter?'':action('saveSheet','picture','Transylvania 1992 · PNG','Print map with ten city histories'))+data+'<p>For noncommercial use. Retain sources and attribution. See Sources for methods and licenses.</p>',480);
  for(let [id,fn] of Object.entries({saveMap:exportImage,saveSheet:exportSheet,saveHistory:()=>exportCSV(true),saveEntries:()=>exportCSV(false,true),saveView:()=>exportCSV(false),saveGrid:()=>csv([['longitude','latitude','from_year','through_year','group','map_evidence_percent','source'],...cellHistory(pin[0],pin[1]).flatMap(([a,b,v])=>v.map(([k,n])=>[pin[0],pin[1],a,b,label(k),n/10,hgurl]))],'HEG-history')}))if($(id))$(id).onclick=()=>{$('dialog').close();fn()}
 }

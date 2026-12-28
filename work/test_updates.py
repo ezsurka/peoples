@@ -99,8 +99,8 @@ def check_page(url,screens=None):
             assert p.inner_text('#modalHead h2')=='Update log'
             assert ev("$('dialog').scrollWidth<=$('dialog').clientWidth+1")
             shot('updates')
-            target=next(item['map'] for item in releases if 'map' in item)
-            click('.releaseMap')
+            target=next(item['map'] for item in releases if 'map' in item and not item['map'].startswith(('districts-', 'trentino-')))
+            click('.releaseMap[data-map="'+target+'"]')
             p.wait_for_function("""target=>location.hash==='#'+target&&
                 activeArea===featured[target.replace(/-(areas|historic)$/,'')][1]&&
                 mapStyle===(/-(areas|historic)$/.test(target)?'area':'pie')&&!drawId&&!dirty&&!$('dialog').open""",arg=target)
