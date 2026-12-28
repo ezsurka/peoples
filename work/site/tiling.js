@@ -158,8 +158,9 @@ function resolvedID(p,r,outline=boundaryFor(p,r)){
 }
 function areaShape(id,r){
   const swiss=swissGeometries.get(id);
-  if(swiss)return swiss.places.size===1?referenceFor(swiss.seat,r):swiss.outline;
-  return officialOutlines.get(id)||referenceFor(anchorFor(id),r)
+  const g=swiss?(swiss.places.size===1?referenceFor(swiss.seat,r):swiss.outline):
+    officialOutlines.get(id)||referenceFor(anchorFor(id),r);
+  return datedShape(id,g,r[0])
 }
 function localSeat(id,g,parts){
   return parts.find(a=>a.p[6]===(g.seat||id))?.p||

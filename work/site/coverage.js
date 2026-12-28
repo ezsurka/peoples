@@ -93,12 +93,12 @@ function censusCoverage(v){
       if(historicMembers.has(id)&&(asWindow||historicTiles))return visibleGroup(id,r[0],asWindow);
       return touches(areaShape(k,r))
     }
-    if(g?.unit||g?.shape)return touches(g);
+    if(g?.unit||g?.shape)return touches(datedShape(g.unit||g.shape,g,r[0]));
     const a=placement(p,r,g);
     if(!a)return false;
-    const fine=touches(referenceFor(anchorFor(a.fine),r));
+    const fine=touches(areaShape(a.fine,r));
     if(!a.parent)return fine;
-    const outer=touches(referenceFor(anchorFor(a.parent),r));
+    const outer=touches(areaShape(a.parent,r));
     if(outer===fine)return fine;
     const multiple=families.get(a.parent).some(q=>{
       if(q===p)return false;

@@ -123,6 +123,9 @@ const merc=lat=>-180/Math.PI*Math.asinh(Math.tan(clamp(lat,-85,85)*Math.PI/180))
 const latAt=y=>-180/Math.PI*Math.atan(Math.sinh(y*Math.PI/180));
 const featured={
  'ohaba-lunga-1910':['Ohaba Lungă · 1910','timis',1910,'c','M4601016'],
+ 'oradea-1977':['Oradea · 1977','oradea',1977,'c','M3700001'],
+ 'giris-1977':['Girișu de Criș · 1977','oradea',1977,'c','M3709021'],
+ 'giris-1910':['Girișu de Criș · 1910','oradea',1910,'c','M3709021'],
  'gepiu-1910':['Gepiu · 1910','gepiu',1910,'c','M3705006'],
  'gepiu-2021':['Gepiu · 2021','gepiu',2021,'c','M3705006'],
  'borod-1900':['Borod · 1900','borod',1900,'c','M3707035'],
@@ -181,6 +184,7 @@ function jump(k){
  $('inspector').scrollTop=0;go(area);changeYear(y)
 }
 const regions={
+ oradea:['Oradea & Girișu de Criș',21.55,46.866,22.17,47.26],
  gepiu:['Gepiu & Cefa',21.54,46.79,22.03,47.025],
  borod:['Borod',22.42,46.90,22.80,47.109],
  szentes:['Szentes & Nagytőke',19.89,46.43,20.72,46.92],
@@ -505,7 +509,8 @@ let legendTimer=null,legendOrder=[];
 function localOrder(){
   const priority={};
   if(mode==='c')for(const a of mapped){
-    if(Math.abs(a.p.x-cx)*z>W/2||Math.abs(a.p.y-cy)*z>H/2)continue;
+    const point=labelPoint(a);
+    if(Math.abs(point.x-cx)*z>W/2||Math.abs(point.y-cy)*z>H/2)continue;
     const c=a.r[4];
     for(let i=0;i<c.length;i+=2)priority[c[i]]=(priority[c[i]]||0)+rankingWeight(c[i+1],a.r);
   }

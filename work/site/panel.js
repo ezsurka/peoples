@@ -144,8 +144,13 @@ function detail(){
       else if(label)out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}"><span class="outlineCue">${esc(label)}</span></p>`;
       else out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}">${t} outline · ${esc(outline.source)}</p>`
     }
+    if(mapStyle==='area'&&outline?.trimmed)out+=`<p class="small">Follows the ${t} national border.${outline.extended?' Local boundaries fill gaps along the border.':''}</p>`;
+    if(historicTiles&&selectedTile?.comparisonID==='URO21_26564'&&t>=1956){
+      const note=t===1956?' The separate Podgoria return is excluded.':'';
+      out+=`<p class="small">Oradea included Episcopia Bihorului and Seleuș by 1956.${note} ${anchor(kia+'erd2002/bhetn02.pdf#page=2','Varga · Bihor, p. 2')}</p>`
+    }
     if(selectedTile?.fragment)out+='<p class="small">Partial coverage. This return covers only part of the area.</p>';
-    else if(selectedTile?.partial)out+='<p class="small">Only some linked tiles have a return for this date. The total covers those tiles.</p>';
+    else if(selectedTile?.partial)out+='<p class="small">The full historic outline is shown. Only some component tiles have separate returns for this date.</p>';
     if(mapStyle==='area'&&!selectedTile)out+='<p class="small">This record has no area fill. Switch to Pie charts for its location.</p>';
     let warning=cautions(p,r);
     if(warning)out+=`<p class="caution">${esc(warning)}</p>`;

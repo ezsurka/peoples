@@ -251,10 +251,10 @@ for ref,(co,page) in recovered.items():
     assert row[2]==('RO2002' if m=='N' else 'RO2002L') and row[5]>0 and page>0
 check('M3714021',2002,'N',1020,hu=931,ro=62,rm=24,su=3)
 check('M3714021',2002,'L',1020,hu=959,ro=54,rm=5,su=2)
-assert len(linked)==162105+len(interwar)+3+len(new_cities)+len(footnoted)+len(recovered)
+assert len(linked)==162105+len(interwar)+3+len(new_cities)+len(footnoted)+len(recovered)+12
 v1920=lambda r: r[0]==1920 and r[1]=='N' and r[2].startswith('v')
-assert sum(v1920(r) for p in ps for r in p[5])==3940
-assert sum(v1920(r) for p,r in linked)==3935
+assert sum(v1920(r) for p in ps for r in p[5])==3942
+assert sum(v1920(r) for p,r in linked)==3937
 assert sum(r[2].startswith('v') and r[0]==1992 and r[1]=='N' for p,r in linked)==3961
 assert sum(r[0]==1992 for p,r in linked if r[1]=='N')==3971
 assert all(p[6] in unit_ids for p in [lookup['M5700001'],lookup['M2700001']])
@@ -453,4 +453,27 @@ for unit,names,totals in [
     assert [sum(r[3] for p in villages for r in p[5] if r[0]==t and r[1]==('N' if t==1920 else 'L'))
             for t in (1880,1890,1900,1910,1920)]==totals
 print('Comparison outlines',len(comparisons),'unique subordinate geometries',len(children))
+for t,n in [(1900,54109),(1920,73025),(1930,88830),(1941,98621)]:
+    members=comparisons['URO21_26564']
+    assert len(members)==3
+    for m in ['L'] if t==1900 else ['N'] if t==1920 else ['N','L']:
+        assert sum(next(r[3] for r in lookup[k][5] if r[:2]==[t,m]) for k in members)==n
+check('M3700001',1977,'N',170531,ro=91925,hu=75125)
+frontiers=read('frontiers')
+for items in [frontiers['edits'],frontiers['extensions']]:
+    for k,variants in items.items():
+        seen=set()
+        for timestamps,polys in variants:
+            assert not seen.intersection(timestamps) and set(timestamps)<=set(frontiers['years'])
+            seen.update(timestamps)
+            assert polys and all(rings for rings in polys)
+            for rings in polys:
+                for deltas in rings:
+                    assert len(deltas)>=8 and not len(deltas)%2
+                    assert not sum(deltas[2::2]) and not sum(deltas[3::2])
+for k in ['M3705009','M3705018','M3709024','M3704007','M4404009']:
+    years_cut=set(t for dates,_ in frontiers['edits'][k] for t in dates)
+    assert 1910 not in years_cut and {1920,1956,1977,2021}<=years_cut
+assert any(1977 in dates and 1910 not in dates for dates,_ in frontiers['extensions']['RO56_M3709021'])
+print('Dated border edits',len(frontiers['edits']),'reconstructed historic border areas',len(frontiers['extensions']))
 print('All checks passed')

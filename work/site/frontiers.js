@@ -1,0 +1,72 @@
+// Border intersections are calculated in the data build. Decode a changed
+// outline once, on demand, and share it across renderer, hit tests and charts.
+const datedShapes=new WeakMap(),datedGroups=new WeakMap();
+function borderPaths(version,id){
+  if(!version.paths){
+    version.paths=version[1].map(rings=>polygon(rings.map(deltas=>{
+      const points=new Float64Array(deltas.length);
+      let x=0,y=0;
+      for(let i=0;i<points.length;i+=2){
+        x+=deltas[i];y+=deltas[i+1];points[i]=x/10;points[i+1]=y/10
+      }
+      return points
+    }),id));
+    version[1]=null
+  }
+  return version.paths
+}
+function datedShape(id,g,t){
+  if(!g)return g;
+  const key=comparisonEdges.get(id)===g?'@'+id:id;
+  const version=db.frontiers.edits[key]?.find(v=>v[0].includes(t));
+  if(!version)return g;
+  let cache=datedShapes.get(g);
+  if(!cache)datedShapes.set(g,cache=new Map());
+  if(!cache.has(version)){
+    cache.set(version,{...g,paths:borderPaths(version,id),trimmed:true})
+  }
+  return cache.get(version)
+}
+function datedComparison(id,g,t){
+  if(!g.composite)return datedShape(id,g,t);
+  let cache=datedGroups.get(g);
+  if(!cache)datedGroups.set(g,cache=new Map());
+  if(cache.has(t))return cache.get(t);
+  const items=g.composite.map(k=>datedShape(k,comparisonOutline(k),t));
+  const extension=db.frontiers.extensions[id]?.find(v=>v[0].includes(t));
+  const trimmed=items.some(v=>v.trimmed)||!!extension;
+  const paths=trimmed?items.flatMap(v=>v.paths):null;
+  if(extension)paths.push(...borderPaths(extension,id));
+  const result=trimmed?{...g,paths,trimmed,extended:!!extension,border:null}:g;
+  cache.set(t,result);
+  return result
+}
+// Some historical gazetteer points fall on the far side of the frontier.
+// Reposition only the tile label, keeping census and pie coordinates intact.
+function labelPoint(a){
+  const {p,outline:g}=a;
+  if(mapStyle!=='area'||!g?.trimmed)return p;
+  if(g.labelFor===p)return g.labelPoint;
+  g.labelFor=p;
+  if(g.paths.some(f=>queryPath.isPointInPath(f.p,p.x,p.y,'evenodd')))return g.labelPoint=p;
+  // Find an interior span on a horizontal line through each polygon. The
+  // even-odd pairs exclude holes, just as in the fill and hit test.
+  let best=Infinity,point=p;
+  for(const f of g.paths){
+    const y=(f.b+f.d)*5000,xs=[];
+    for(const ring of f.rings){
+      for(let i=2;i<ring.length;i+=2){
+        const x0=ring[i-2],y0=ring[i-1],x1=ring[i],y1=ring[i+1];
+        if((y0>y)!==(y1>y))xs.push(x0+(y-y0)*(x1-x0)/(y1-y0))
+      }
+    }
+    xs.sort((l,r)=>l-r);
+    for(let i=1;i<xs.length;i+=2){
+      const x=(xs[i]+xs[i-1])/2e4,d=(x-p.x)**2+(y/1e4-p.y)**2;
+      if(d<best&&xs[i]>xs[i-1]&&queryPath.isPointInPath(f.p,x,y/1e4,'evenodd')){
+        point={x,y:y/1e4};best=d
+      }
+    }
+  }
+  return g.labelPoint=point
+}

@@ -84,7 +84,7 @@ The additional official layers link **58,736 locations to 26,567 units** in 16 c
 
 ### Comparing a fixed area through time
 
-Select **Historic Tiles** to compare a wider area. The map uses the same pooled returns for the color, hover, selection, chart and export. Where several smaller tiles belong to a larger area, the atlas draws their combined exterior, with the internal lines removed. A matching fine layer can supply this outline even when the census publishes a single coarser total. If the fine reconstruction cannot be matched, the coarser reference supplies the shape. A different set of contributing tiles can change the outline for a particular year.
+Select **Historic Tiles** to compare a wider area. The map uses the same pooled returns for the color, hover, selection, chart and export. Where several smaller tiles belong to a larger area, the atlas draws their combined exterior, with the internal lines removed. A matching fine layer can supply this outline even when the census publishes a single coarser total. If the fine reconstruction cannot be matched, the coarser reference supplies the shape. When a component stops reporting separately, the linked area retains its full perimeter. An area with no returns remains blank. A change of edition or a national border can still change its shape.
 
 The **Historic area** chart follows a common geographic unit across editions. The atlas measures polygon intersections in ETRS89-LAEA (EPSG 3035), preserving islands and holes. Each historic unit normally belongs to the municipality with which it shares the most land. If an independently linked municipal seat matches by place ID, full name and location inside the historical polygon, it can take precedence. This resolves 154 assignments. A later subdivision is included when most of it lies inside the parent or the parent contains its seat. Small intersections with the edge of a map do not establish membership.
 
@@ -97,6 +97,16 @@ For **70 Transylvanian villages**, a documented administrative link takes priori
 The atlas sums whole observed returns for one census year and one question at a time. Where the same population is published in a total and a breakdown, the whole-unit return is counted once. The mapped outline can still follow the finer subdivision. Missing observations contribute no estimated population. Striped bars flag dates with returns for only some of the linked tiles in a two-edition comparison. An absent tile may reflect a later subdivision, a new settlement or incomplete coverage. Swiss source units change by edition, so the two-edition indicator does not apply. Categories and survey questions also change. The outlines show an approximation and cannot establish individual ethnicity or migration.
 
 If the seat is missing and a village or set of villages is known to appear alongside that seat elsewhere, **Partial coverage** lists the available entries separately. The same applies to a historical footprint missing the main tile, a district represented by a lone village, or a spatially incomplete match without evidence of the seat. A census across a national border cannot fill in for a missing city. Selecting a partial date opens the original counts. The area CSV retains these rows and flags them. No observation is removed just because its population rose or fell.
+
+#### Oradea and the Romanian frontier
+
+[Oradea in 1977](https://peoples-of-europe.vercel.app/#oradea-1977-historic) has a single census return of **170,531**. Historic Tiles displays that figure across the combined polygons of Oradea, Episcopia Bihorului and Seleuș. [Varga’s Bihor tables, pp. 1–3](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=2) record both incorporations by 1956. The city row for 1956 excludes the separate Podgoria return of 713. The 1948 table supplies only partial coverage of the comparison area.
+
+The atlas also includes 12 observations for the two former settlements from the unnumbered sections of the same volume. The city and its two neighbors reproduce the wider population and the counts in each category for **1900** (54,109), **1920** (73,025), **1930** (88,830) and **1941** (98,621). The last two dates have separate language and nationality tables. These measures remain separate.
+
+At [Girișu de Criș in 1910](https://peoples-of-europe.vercel.app/#giris-1910-historic) the village polygons extend across the present frontier. In [1977](https://peoples-of-europe.vercel.app/#giris-1977-historic) the same historic area stops at the border and represents five mapped entries totaling **7,624**. The map uses the year of each return to trim Tiles and Historic Tiles. The national border switch changes the overlay only. Dated lines come from HistoGIS and CShapes, with modern World Polygons and LSIB geometry on shared stretches and after 2019. Where the frontier changed, a split retains the piece containing the reporting point or, when that cannot be established, the largest piece. Detached parcels across shared frontiers are clipped too. The atlas follows the source’s year-end geography. It cannot resolve every wartime change, including the 1941 status of Northern Transylvania.
+
+When the later frontier cuts a fine tile, Historic Tiles can fill a resulting gap on the opposite side only within a matching administrative outline that has data. Existing local fine tiles take priority. Neither clipping nor filling adds a census return or allocates population by land area. The area history CSV lists the combined outline IDs in `outline_tiles`, the census year of a border adjustment in `border_year` and whether land was recovered in `border_gap_filled`.
 
 #### Borod and Gepiu
 
@@ -147,7 +157,7 @@ The current audit checks that each historic component has one owner and that gro
 | Albac | 25 | 5,719 | 5,715 Romanian, 3 Hungarian, 1 other |
 | Câmpeni | 12 | 4,996 | 4,912 Romanian, 41 Hungarian, 28 Roma, 8 German, 4 other, 3 Jewish |
 
-The default Tiles view covers **47 of 50 census years**, with 368,657 contributing entries across 254,070 area-year combinations. The historical reference covers 37 census years. Original ID links cover 34 of them. The 2004, 2009 and 2014 censuses have no area fills in this release. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
+The default Tiles view covers **47 of 50 census years**, with 368,665 contributing entries across 254,078 area-year combinations. The historical reference covers 37 census years. Original ID links cover 34 of them. The 2004, 2009 and 2014 censuses have no area fills in this release. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
 
 **Solid green-gray lines** show modern national borders from the 2025 edition of Large Scale International Boundaries on both census and regional maps. **Oak dashes** mark historical land borders. The date appears beside the dashed sample. Modern lines take precedence when a stretch is shared. Coastlines always follow the modern basemap. Where tracks nearly coincide, a display mask omits dashes within 2.75 screen pixels or 0.0225 projected degrees of the modern path, whichever is wider. To avoid apparent changes along generalized rivers, the renderer also suppresses segments identical to those in the final 2019 CShapes snapshot when the sampled path stays within 0.1 projected degrees of a modern outline. These are cartographic tolerances. Small border changes can disappear and differences in survey or resolution can remain visible.
 
@@ -344,11 +354,11 @@ The atlas verifies 49 such wider returns comprising 211 villages in 102 present-
 
 #### Checking Transylvania between 1910 and 1920
 
-Select **Historical reference** to reproduce this comparison. Of **3,940 mapped localities** with a 1920 nationality return in [Varga’s county volumes](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002.htm), **3,935** link to a 1910 GISta settlement. Of these, 3,871 originally shared an identifier, 37 were linked during the name review and 27 come from the restored footnoted rows. The atlas places linked years at a common point, so coincident markers alone cannot confirm a match. The [locality comparison](https://peoples-of-europe.vercel.app/transylvania-1910-1920.csv) includes census totals, match notes and a link to each printed table. It also appears in the source archive as `work/Transylvania-1910-1920.csv`.
+Select **Historical reference** to reproduce this comparison. Of **3,942 mapped localities** with a 1920 nationality return in [Varga’s county volumes](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002.htm), **3,937** link to a 1910 GISta settlement. Of these, 3,871 originally shared an identifier, 37 were linked during the name review, 27 come from the restored footnoted rows and two were recovered from unnumbered sections of the Oradea table. The atlas places linked years at a common point, so coincident markers alone cannot confirm a match. The [locality comparison](https://peoples-of-europe.vercel.app/transylvania-1910-1920.csv) includes census totals, match notes and a link to each printed table. It also appears in the source archive as `work/Transylvania-1910-1920.csv`.
 
-- For 3,924 links, Varga’s **1910** population and Romanian, Hungarian and German language counts all agree with GISta’s 1910 figures. These two transcriptions share an underlying census.
+- For 3,926 links, Varga’s **1910** population and Romanian, Hungarian and German language counts all agree with GISta’s 1910 figures. These two transcriptions share an underlying census.
 - Nine links have different 1910 population totals. Border adjustments explain some differences, for example [Borș in Bihor](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=29). Two more lack a separate 1910 comparison in the matched entry.
-- Five places lack a direct historical match. Zorile and Rovinița Mică became separate settlements after 1910. Teceu Mic, Lunca la Tisa and Bocicoiu Mare cover parts of municipalities divided by the new border. Geographic pooling includes all five by location. Across Transylvania all 3,940 returns contribute to 3,937 geographic areas. The 1910 outline can extend across a later border.
+- Five places lack a direct historical match. Zorile and Rovinița Mică became separate settlements after 1910. Teceu Mic, Lunca la Tisa and Bocicoiu Mare cover parts of municipalities divided by the new border. Geographic pooling includes all five by location. Across Transylvania all 3,942 returns contribute to 3,939 geographic areas. The atlas trims reused outlines to the dated land frontier.
 
 [Cluj-Napoca, page 2](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cjetn02.pdf#page=2) illustrates the change of question. In 1910, 50,704 of 60,808 people reported Hungarian as their mother tongue. In 1920, 41,583 of 83,542 were recorded as Hungarian by nationality. The same 1910 outline is available for both. In 1992, **3,961 of 5,228** mapped Varga nationality returns have a direct link. Geographic grouping includes **5,225** of those 5,228 mapped returns.
 
@@ -424,7 +434,7 @@ Coverage remains partial. In particular, gaps remain in the Austrian half of the
 
 ## Coverage by date
 
-The census layer has **514,278 observations**, **425,855 place-year pairs** and **114,059 place or reporting-unit identifiers**. Of these, 60,691 have at least two years. Different questions in the same year yield more than one observation. Some regions have records at multiple geographic levels, so summing the map can count people more than once.
+The census layer has **514,290 observations**, **425,863 place-year pairs** and **114,059 place or reporting-unit identifiers**. Of these, 60,691 have at least two years. Different questions in the same year yield more than one observation. Some regions have records at multiple geographic levels, so summing the map can count people more than once.
 
 Counts below apply to the default local layer and automatic measure before hiding overlapping symbols. The single-year view can recover a return superseded by a later one in the same window.
 
@@ -436,15 +446,15 @@ Counts below apply to the default local layer and automatic measure before hidin
 | 1880–1885 | 1880 | 15,578 |
 | 1885–1890 | 1888 | 3,188 |
 | 1890–1895 | 1890 | 12,459 |
-| 1900–1905 | 1900 | 21,132 |
+| 1900–1905 | 1900 | 21,134 |
 | 1905–1910 | 1907 | 68 |
 | 1910–1915 | 1910 | 30,836 |
 | 1915–1920 | 1919 | 107 |
-| 1920–1925 | 1920, 1921, 1922 | 19,280 |
+| 1920–1925 | 1920, 1921, 1922 | 19,282 |
 | 1925–1930 | 1925, 1926, 1928 | 359 |
-| 1930–1935 | 1930, 1931, 1934 | 16,589 |
+| 1930–1935 | 1930, 1931, 1934 | 16,591 |
 | 1935–1940 | 1935 | 372 |
-| 1940–1945 | 1941 | 8,581 |
+| 1940–1945 | 1941 | 8,583 |
 | 1945–1950 | 1948, 1949 | 6,397 |
 | 1950–1955 | 1950, 1953 | 6,400 |
 | 1955–1960 | 1956 | 2,795 |
@@ -467,11 +477,11 @@ Counts below apply to the default local layer and automatic measure before hidin
 | 1850–1860 | 1850 | 2,581 |
 | 1880–1890 | 1880, 1888 | 15,576 |
 | 1890–1900 | 1890 | 12,459 |
-| 1900–1910 | 1900, 1907 | 21,200 |
+| 1900–1910 | 1900, 1907 | 21,202 |
 | 1910–1920 | 1910, 1919 | 30,943 |
-| 1920–1930 | 1920, 1921, 1922, 1925, 1926, 1928 | 19,620 |
-| 1930–1940 | 1930, 1931, 1934, 1935 | 16,595 |
-| 1940–1950 | 1941, 1948, 1949 | 14,708 |
+| 1920–1930 | 1920, 1921, 1922, 1925, 1926, 1928 | 19,622 |
+| 1930–1940 | 1930, 1931, 1934, 1935 | 16,597 |
+| 1940–1950 | 1941, 1948, 1949 | 14,710 |
 | 1950–1960 | 1950, 1953, 1956 | 9,195 |
 | 1960–1970 | 1960, 1961, 1966 | 31,543 |
 | 1970–1980 | 1970, 1971, 1977 | 34,509 |
@@ -493,21 +503,21 @@ The original links column counts the earlier ID-based geography before the offic
 | 1880 | 15,578 | 0 | 15,578 | 0 | 0 | 15,578 | 15,578 | 15,578 |
 | 1888 | 3,188 | 0 | 3,188 | 0 | 0 | 3,188 | 3,188 | 3,188 |
 | 1890 | 12,459 | 0 | 12,459 | 0 | 0 | 12,459 | 12,459 | 12,459 |
-| 1900 | 21,132 | 0 | 15,386 | 5,746 | 0 | 20,602 | 21,128 | 20,739 |
+| 1900 | 21,134 | 0 | 15,388 | 5,746 | 0 | 20,604 | 21,130 | 20,741 |
 | 1907 | 68 | 0 | 68 | 0 | 0 | 0 | 68 | 68 |
 | 1910 | 31,065 | 0 | 16,254 | 14,811 | 0 | 25,123 | 30,826 | 24,980 |
 | 1919 | 107 | 107 | 0 | 0 | 0 | 0 | 7 | 5 |
-| 1920 | 10,071 | 3,940 | 6,131 | 0 | 0 | 10,046 | 10,071 | 10,068 |
+| 1920 | 10,073 | 3,942 | 6,131 | 0 | 0 | 10,048 | 10,073 | 10,070 |
 | 1921 | 9,039 | 5,281 | 3,758 | 0 | 0 | 4,559 | 7,894 | 5,969 |
 | 1922 | 170 | 170 | 0 | 0 | 0 | 0 | 170 | 112 |
 | 1925 | 295 | 295 | 0 | 0 | 0 | 0 | 295 | 295 |
 | 1926 | 15 | 15 | 0 | 0 | 0 | 0 | 15 | 15 |
 | 1928 | 49 | 0 | 49 | 0 | 0 | 0 | 49 | 49 |
-| 1930 | 15,972 | 9,886 | 10,099 | 0 | 0 | 13,827 | 15,967 | 15,890 |
+| 1930 | 15,974 | 9,888 | 10,101 | 0 | 0 | 13,829 | 15,969 | 15,892 |
 | 1931 | 440 | 0 | 440 | 0 | 0 | 431 | 440 | 205 |
 | 1934 | 177 | 177 | 0 | 0 | 0 | 0 | 177 | 115 |
 | 1935 | 372 | 372 | 0 | 0 | 0 | 0 | 372 | 372 |
-| 1941 | 8,581 | 5,451 | 6,266 | 0 | 0 | 8,456 | 8,575 | 8,201 |
+| 1941 | 8,583 | 5,453 | 6,268 | 0 | 0 | 8,458 | 8,577 | 8,203 |
 | 1948 | 6,373 | 6,325 | 48 | 0 | 0 | 856 | 5,626 | 2,198 |
 | 1949 | 24 | 0 | 24 | 0 | 0 | 20 | 24 | 20 |
 | 1950 | 3,101 | 0 | 3,101 | 0 | 0 | 3,101 | 3,101 | 3,101 |

@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-28T00:33:17Z",
+    "title": "Oradea and historic borders",
+    "note": "Historic Tiles now keeps the full linked outline when a city reports once for several former villages. Oradea also gains 12 earlier census records. Tiles follow the national border for each census year where the atlas has a boundary.",
+    "map": "oradea-1977-historic"
+  },
+  {
     "at": "2026-12-27T23:44:01Z",
     "title": "Gepiu village and the wider Cefa area",
     "note": "Gepiu’s 1,621 residents in 1910 now have their own tile history. Historic Tiles combines eight villages for a total of 9,952. A source note explains the difference from the later commune boundary.",

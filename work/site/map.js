@@ -55,7 +55,7 @@ function geometryNote(g,r){
 }
 function geometryDetails(g,r){
   if(!g)return '';
-  if(g.composite)return 'Combined '+g.composite.length+' '+g.source+' outlines. Each source tile contributes to one historic area. The shape can vary with coverage.';
+  if(g.composite)return 'Combined '+g.composite.length+' '+g.source+' outlines. The outline uses all linked tiles, even when fewer entries are reported.';
   if(g.year===2010&&r[2].startsWith('ksh'))return 'Eurostat GISCO · NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.';
   if(g.group)return '1956 census on 1992 commune geography. Reconstructed from the listed villages and the union of their 2021 GISCO municipalities.';
   if(g.partition?.swiss)return 'Swiss Federal Statistical Office · Combined municipal boundaries from '+g.year+'.';
@@ -349,9 +349,10 @@ function areaKey(){
 }
 function selectedBoundary(r=choose(selected,year)){
   const local=officialFor(selected,r);
-  if(local)return local;
-  const id=selected[6];
-  return boundaryFor(db.spatial.named[id]?anchorFor(db.spatial.targets[id]):selected,r)
+  if(local)return datedShape(local.unit,local,r[0]);
+  const id=selected[6],point=db.spatial.named[id]?anchorFor(db.spatial.targets[id]):selected;
+  const g=boundaryFor(point,r);
+  return g?datedShape(g.shape||point[6],g,r[0]):g
 }
 function markBoundaries(c){
   if(!areaHits.length||!$('local').checked)return;
@@ -483,7 +484,8 @@ function markerLayout(extraX=0,extraY=0,origin=null){
   const ox=origin?(cx-origin.x)*z:0,oy=origin?(cy-origin.y)*z:0;
   let choices=[],selectedMark;
   for(const a of mapped){
-    let x=(a.p.x-cx)*z+W/2,y=(a.p.y-cy)*z+H/2;
+    const location=labelPoint(a);
+    let x=(location.x-cx)*z+W/2,y=(location.y-cy)*z+H/2;
     const area=mapStyle==='area';
     const radius=area?0:populationRadius(a.r[3],unit),pad=radius+8;
     if(x< -pad-extraX||y< -pad-extraY||x>W+pad+extraX||y>H+pad+extraY)continue;
@@ -493,7 +495,7 @@ function markerLayout(extraX=0,extraY=0,origin=null){
       if(occupied.has(id)&&!special)continue;
       occupied.add(id)
     }
-    const item={...a,x,y,radius,area};
+    const item={...a,x,y,radius,area,location};
     if(special)selectedMark=item;
     else choices.push(item)
   }
@@ -546,7 +548,7 @@ function drawNames(){
       const offset=a.radius+size*.6+(chosen?7:2);
       let font=`${major?700:620} ${size}px "Source Sans",sans-serif`;
       let go=(x,y)=>put(x,y,n,font,chosen?'#102f33':'#22312e',chosen?0:z>200?6:11,major?4.5:3.3,a);
-      if(go(a.x,a.y+offset)||go(a.x,a.y-offset))count++;
+      if((a.area&&a.location!==a.p&&go(a.x,a.y))||go(a.x,a.y+offset)||go(a.x,a.y-offset))count++;
       else if(major&&a.radius>10){
         const off=a.radius+6+c.measureText(n).width/2;
         if(go(a.x+off,a.y)||go(a.x-off,a.y))count++;
@@ -650,7 +652,7 @@ function showPan(){
   areaHits=v.areas.filter(({f})=>intersects(f));
   hit=[];
   for(const a of v.marks){
-    const x=(a.p.x-cx)*z+W/2,y=(a.p.y-cy)*z+H/2,pad=a.radius+8;
+    const x=(a.location.x-cx)*z+W/2,y=(a.location.y-cy)*z+H/2,pad=a.radius+8;
     if(x< -pad||y< -pad||x>W+pad||y>H+pad)continue;
     a.x=x;a.y=y;hit.push(a)
   }

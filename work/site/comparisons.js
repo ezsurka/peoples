@@ -149,7 +149,10 @@ function historicShape(id,base,keys,layers){
     return keys.includes(id)?base:combinedShape(id,base,keys)
   }
   const {modern,early}=layers;
-  if(keys.every(k=>early.includes(k)))return combinedShape(id,base,keys);
+  // A later city often reports once for several former settlements.
+  // Ownership comes from the full regional crosswalk, never from which
+  // components happen to have their own row in the selected year.
+  if(keys.every(k=>early.includes(k)))return combinedShape(id,base,early);
   // A coarser native return may still use the combined outline. Use
   // a common fine reference throughout the matching regional inventory.
   const region=unitsByRegion.get(regionsByUnit.get(modern[0]));
@@ -157,7 +160,6 @@ function historicShape(id,base,keys,layers){
      !thinCoverage.has(id)&&early.every(k=>regionsByUnit.get(k)===regionsByUnit.get(modern[0]))){
     return combinedShape(id,base,early)
   }
-  if(keys.length<modern.length&&!keys.includes(id))return combinedShape(id,base,keys);
   return base
 }
 function comparableTile(id,tiles){
@@ -166,7 +168,7 @@ function comparableTile(id,tiles){
   const whole=tiles.find(a=>geometryID(a)===id);
   if(whole)tiles=[whole];
   const keys=tiles.map(geometryID);
-  const outline=historicShape(id,base,keys,layers);
+  const outline=datedComparison(id,historicShape(id,base,keys,layers),tiles[0].r[0]);
   if(whole){
     const parts=whole.parts||(p!==whole.p?[whole]:undefined);
     return {...whole,p,parts,outline,comparisonID:id}
@@ -181,7 +183,10 @@ function comparableTile(id,tiles){
   const r=mergeArea(parts);
   const modern=layers&&keys.some(k=>layers.modern.includes(k));
   const expected=layers?(modern?layers.modern:layers.early).length:0;
-  const partial=tiles.length<expected?expected:0;
+  // Varga explicitly records both suburban annexations at Oradea by
+  // 1956. The published city return covers the three linked settlements.
+  const unified=id==='URO21_26564'&&r[0]>=1956&&origins.has(p);
+  const partial=!unified&&tiles.length<expected?expected:0;
   return {p,r,outline,parts,origins,comparisonID:id,units:tiles.length,partial,
     wider:!!base.group,lead:r[4][0],value:selectedValue(r)}
 }

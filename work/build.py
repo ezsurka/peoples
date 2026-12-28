@@ -4,7 +4,7 @@ from pathlib import Path
 import updates, icons
 log=updates.load()
 src=Path('site');built=Path('built')
-code='\n'.join((src/f).read_text() for f in ('atlas.js','modern.js','map.js','motion.js','time-motion.js','tiling.js','areas.js','comparisons.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','updates.js','start.js'))
+code='\n'.join((src/f).read_text() for f in ('atlas.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','tiling.js','areas.js','comparisons.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','updates.js','start.js'))
 html=(src/'template.html').read_text().replace('/*FEED*/',updates.FEED)
 code=code.replace('/*RELEASES*/',updates.embedded(log))
 fonts=''
