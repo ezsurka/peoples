@@ -41,6 +41,10 @@ def describe(r):
     if r['register_matches']:
         facts.append(f"{n('register_matches'):,} of {n('rows'):,} places matched in the "
                      + link('https://github.com/hadjek/ru_emp_adm', '1897 administrative register'))
+        facts.append('All 589 county populations agree with the figures published by Demoscope Weekly. '
+                     'This checks population totals only. '
+                     '<a href="1897-provinces.csv" download>60 provincial checks (CSV)</a> · '
+                     '<a href="1897-register-review.csv" download>35 register discrepancies (CSV)</a>')
     official = not r['file'].endswith('.htm')
     fields = {k: escape(v) for k, v in r.items()}
     return '''<details class="record" data-region="{region}" data-question="{question}" data-check="{check}"
@@ -76,7 +80,8 @@ def publish(root):
     for key, value in values.items():
         page = page.replace('{{' + key + '}}', f'{value:,}' if isinstance(value, int) else value)
     (root / 'additional-datasets.html').write_text(page, encoding='utf-8')
-    shutil.copyfile(HERE / CATALOGUE, root / CATALOGUE)
+    for filename in (CATALOGUE, '1897-provinces.csv', '1897-register-review.csv'):
+        shutil.copyfile(HERE / filename, root / filename)
 
 
 if __name__ == '__main__':

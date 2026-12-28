@@ -75,7 +75,7 @@ footer{padding:24px 0 48px;max-width:82ch}
 <label>What it adds<select id="type"><option value="">All types</option></select></label>
 <label>Arithmetic<select id="check"><option value="">All checks</option></select></label>
 <label>Source<select id="publisher"><option value="">All sources</option></select></label>
-<button type="reset">Clear filters</button>
+<button type="button" id="clear">Clear filters</button>
 </form>
 <div class="results"><span id="count" role="status">{{tables}} tables · {{rows}} records</span>
 <select id="order" aria-label="Sort tables" hidden><option value="region">By region</option><option value="year">Oldest first</option><option value="recent">Newest first</option><option value="rows">Most records</option></select></div>
@@ -119,7 +119,7 @@ function sort(){
 }
 form.addEventListener('submit',e=>e.preventDefault());
 form.addEventListener('input',filter);
-form.addEventListener('reset',()=>{order.value='region';sort();queueMicrotask(filter)});
+byId('clear').addEventListener('click',()=>{form.reset();order.value='region';sort();filter()});
 order.addEventListener('change',sort);
 form.hidden=order.hidden=false;
 filter();

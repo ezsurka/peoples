@@ -1,6 +1,7 @@
 """Check the local extracts after running collect.py with --check."""
 from pathlib import Path
 import csv
+import hashlib
 import sys
 from collections import Counter
 
@@ -66,3 +67,31 @@ assert {c['category']: c['sum_minus_published'] for c in controls
 }
 print('Verified', len(index), 'sources and', len(controls), 'controls, including cross-question comparisons')
 print('Dates outside current coverage', sorted({s['year'] for s in index} - {s['year'] for s in mapped}))
+
+# Compare the full set of county populations with the independently
+# tabulated provincial checks. Equal grand totals alone can hide a swap.
+here = Path(__file__).parent
+provinces = read(here / '1897-provinces.csv')
+review = read(here / '1897-register-review.csv')
+counties = rows('empire1897-lang-counties-cities.htm')
+assert {e['parent'] for e in counties} == {p['province'] for p in provinces}
+assert len(provinces) == len({p['url'] for p in provinces}) == 60
+for p in provinces:
+    units = [e for e in counties if e['parent'] == p['province']]
+    counts = sorted(int(e['population']) for e in units)
+    assert len(set(counts)) == len(units) == int(p['units']) == int(p['matched_populations'])
+    assert hashlib.sha256(','.join(map(str, counts)).encode('ascii')).hexdigest() == p['unit_counts_sha256']
+    assert sum(counts) == int(p['population'])
+    assert p['units_minus_control'] == p['male_plus_female_minus_total'] == '0'
+    assert sum(bool(e['register_row']) for e in units) == int(p['register_matches'])
+assert {(r['source_row'], r['province'], r['county']) for r in review} == {
+    (e['source_row'], e['parent'], e['place']) for e in counties if not e['register_row']}
+assert Counter(r['review'] for r in review) == {
+    'Name variant': 22, 'Different population': 7, 'Reassigned totals': 6,
+}
+assert not {r['candidate_register_row'] for r in review} & {e['register_row'] for e in counties}
+assert all(r['control_minus_census'] == '0' for r in review)
+for province in {r['province'] for r in review if r['review'] == 'Reassigned totals'}:
+    cycle = [r for r in review if r['province'] == province and r['review'] == 'Reassigned totals']
+    assert len(cycle) == 3 and sum(int(r['register_minus_census']) for r in cycle) == 0
+print('Verified all 60 provinces and all 35 unmatched register entries')

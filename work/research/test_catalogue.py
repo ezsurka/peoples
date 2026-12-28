@@ -39,7 +39,8 @@ with sync_playwright() as pw:
         assert '556 of 556 places' in row.inner_text()
         assert '3,871,833' in row.inner_text()
         assert row.locator('a').first.get_attribute('href').startswith('https://podaci.dzs.hr/')
-        page.click('button[type=reset]')
+        page.click('#clear')
+        assert page.inner_text('#count') == '59 tables · 25,216 records'
         page.select_option('#region', 'Eastern Europe')
         assert page.inner_text('#count') == '16 tables · 4,010 records'
         page.select_option('#order', 'year')
@@ -48,20 +49,32 @@ with sync_playwright() as pw:
         assert page.inner_text('#count') == '2 tables · 2,046 records'
         page.select_option('#check', 'Balanced')
         assert page.is_visible('#none')
-        page.click('button[type=reset]')
+        page.click('#clear')
+        assert page.inner_text('#count') == '59 tables · 25,216 records'
         page.select_option('#check', 'Balanced')
         assert page.inner_text('#count') == '44 tables · 20,565 records'
-        page.click('button[type=reset]')
+        page.click('#clear')
+        assert page.inner_text('#count') == '59 tables · 25,216 records'
         page.select_option('#publisher', 'Statistical office')
         assert page.inner_text('#count').startswith('6 tables')
-        page.click('button[type=reset]')
+        page.click('#clear')
+        assert page.inner_text('#count') == '59 tables · 25,216 records'
+        page.fill('#search', '1897')
+        assert page.inner_text('#count') == '1 table · 589 records'
+        page.locator('.record:visible summary').click()
+        assert 'All 589 county populations agree' in page.locator('.record:visible').inner_text()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        links = page.locator('a[download]')
+        assert links.count() == 3
+        for link in links.all():
+            filename = link.get_attribute('href')
+            with page.expect_download() as downloading:
+                link.click()
+            assert downloading.value.path().read_bytes() == csv_path.with_name(filename).read_bytes()
+        page.click('#clear')
         page.evaluate("document.querySelectorAll('details').forEach(el=>el.open=true)")
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        with page.expect_download() as downloading:
-            page.locator('a[download]').click()
-        download = downloading.value
-        assert download.path().read_bytes() == csv_path.read_bytes()
         assert not errors, errors
-        print(width, page.url, page.inner_text('#count'), 'CSV identical')
+        print(width, page.url, 'Catalogue and both 1897 checks match the release')
         context.close()
     browser.close()

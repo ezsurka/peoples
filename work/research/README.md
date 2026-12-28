@@ -14,6 +14,16 @@
 
 The catalogue has 36 tables for additional years within a series or territory, 11 for additional questions, seven for other geographic levels and five for comparison totals. Eight dates are absent from the [mapped series catalogue](https://peoples-of-europe.vercel.app/census-coverage.csv) at the time of this survey. They are 1881, 1891, 1901 and 1911 in Cyprus, 1897 in the European sections of the Russian Empire, 1940 and 1975 in Finland, and 1947 in the Dodecanese. Source URLs were checked for exact duplicates. The same population can still appear in another publication or at a different geographic level.
 
+## Checking the 1897 counties
+
+The [60 provincial checks](https://peoples-of-europe.vercel.app/1897-provinces.csv) link to the [Demoscope Weekly census tables](https://www.demoscope.ru/weekly/ssp/rus_gub_97.php). For each province, take the total for each full county or equivalent, omitting embedded towns, rural remainders and subtotals. When a label repeats, keep the full territorial row with land area. The sum of the male counts, the sum of the female counts and the overall sum each reproduce their corresponding provincial totals.
+
+All 589 population counts agree with the language table, including cases with spelling variants. Each population is unique within its province. We checked the names as well as the counts. To reproduce unit_counts_sha256, sort the county populations numerically within each province, join their decimal representations with commas and hash the ASCII string without a trailing newline. These checks cover population totals. They do not establish the accuracy of the language breakdown or the extent of the county.
+
+The [35 cases requiring review](https://peoples-of-europe.vercel.app/1897-register-review.csv) have no automatic register link. In 22 cases, the population agrees and the name differs. In seven cases the population differs by one to 90 people. In the remaining six the same three totals appear under different county labels within [Podolia](https://www.demoscope.ru/weekly/ssp/rus_gub_97.php?reg=32) and within [Chernihiv](https://www.demoscope.ru/weekly/ssp/rus_gub_97.php?reg=48). The suggested register rows are leads for manual review. They leave the source files and accepted matches intact.
+
+Two further sources could help check boundaries. The [Ristat historical GIS edition](https://doi.org/10.34894/NQOASN) describes district and provincial geometry for 1897 under dataset-specific terms. The [Heidelberg collection](https://doi.org/10.11588/DATA/10064) describes provincial shapefiles and demographic attributes for 1897 and 1926. We checked the catalogue metadata only. The geometry still requires inspection before use.
+
 ## Reading the files
 
 - **additional-datasets.csv** is the catalogue. It gives the census question, geography, original URL, publisher, any further reference, the source SHA-256, the reporting level, notes and results. Six files come from statistical offices. The 53 HTML tables are [Tim Bespyatov’s Population Statistics](https://pop-stat.mashke.org/) transcriptions. References provide context or a route to original publications. Treat transcriptions as secondary evidence and check the original before publication.
