@@ -152,7 +152,9 @@ Run the following from the repository root to verify the processed data and buil
 python3 -m http.server 8090 --bind 127.0.0.1 --directory public
 ```
 
-The local HTTP server serves the map in `public/`. The hosted release also uses `api/digest.mjs` and the `/updates.xml` rewrite in `vercel.json`. The web build generates the function beside `public/`. Deploy both together. The atlas uses a separate production deployment after the private repository is updated.
+The local HTTP server serves the map in `public/`. The hosted release also uses `api/digest.mjs` and the `/updates.xml` rewrite in `vercel.json`. The web build generates the function beside `public/`.
+
+The [peoples-atlas project](https://vercel.com/ezsurkas-projects/peoples-atlas/settings/git) should build and publish pushes to `ezsurka/peoples` on `main` automatically. Follow the [release checks](AGENTS.md) to verify the Git connection, production commit and live map. To check the 20% land rule on the deployed map, run `python3 work/test_gaps.py https://peoples-of-europe.vercel.app/` with the browser test dependencies installed.
 
 ## Publishing an atlas update
 
@@ -168,7 +170,7 @@ python3 build.py --chapters ..
 python3 test_updates.py ../index.html
 ```
 
-Deploy `public/`, `api/digest.mjs` and `vercel.json` to the existing Vercel project. Keep the UTC timestamp of an existing log entry when fixing its text. Individual links continue to use `?update=` with the timestamp in milliseconds. Each daily link uses `?digest=YYYY-MM-DD`. Pre-digest items retain their original IDs to avoid repeat alerts. The digest tests use Node.js 18 or later to simulate publication across midnight without sending email or subscribing a reader.
+Commit the update log and generated `api/digest.mjs` together. Keep the UTC timestamp of an existing log entry when fixing its text. Individual links continue to use `?update=` with the timestamp in milliseconds. Each daily link uses `?digest=YYYY-MM-DD`. Pre-digest items retain their original IDs to avoid repeat alerts. The digest tests use Node.js 18 or later to simulate publication across midnight without sending email or subscribing a reader.
 
 ## Rebuild the offline website
 

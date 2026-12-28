@@ -104,6 +104,9 @@ with sync_playwright() as pw:
               const p=byID.get(k);return at(...screen(p.x,p.y))===city
             })
         }""",[start,t,total,share]),start
+    detail=p.inner_text('#detail')
+    assert '87,291' in detail and '59.7%' in detail and 'The minimum is 20%.' in detail,detail
+    assert 'At least 50% is required' not in detail
     bar(1941)
     assert ev("selectedTile.r[0]===1941&&selectedTile.r[3]===97407&&periodTitle()==='1940–1950'")
     bar(1977)
