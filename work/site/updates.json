@@ -1,5 +1,17 @@
 [
   {
+    "at": "2026-12-28T10:53:28Z",
+    "title": "Choose the language of place names",
+    "note": "Choose a place-name language in the selection panel or Map layers. Click the line under a place name to see one spelling per language in Pie charts, Tiles and Historic Tiles. Other recorded spellings appear below the chart.",
+    "map": "oradea-1977-historic"
+  },
+  {
+    "at": "2026-12-28T10:43:23Z",
+    "title": "Dated boundaries and aligned history bars",
+    "note": "Select a pie to see the same boundary as in Tiles. Historic Tiles now combines those local outlines using the borders of each census. See Salonta before and after 1920. The gray Other band can move alongside a matching shift in a named group, with all reported values preserved.",
+    "map": "salonta-1880-historic"
+  },
+  {
     "at": "2026-12-28T10:08:00Z",
     "title": "Shared outlines for Pie charts and Tiles",
     "note": "Tiles now uses the finest regional grid that matches at least 75% of recorded places. Pie charts show the same outlines. At Șinteu, the seven Bihor records from 1850 now use village boundaries. Historic Tiles keeps its comparison areas with narrow gaps along shared edges repaired.",

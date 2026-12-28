@@ -660,30 +660,45 @@ def check_boundaries():
         if finer:
             choices.add((row['territory'],row['inventory'],row['vintage'],int(row['census'])))
     geo=read('refinements')
-    seen=set()
+    # Fit scores are useful diagnostics. The edition itself follows the
+    # actual regional inventory selected by the local Tiles planner.
     cells=defaultdict(set)
+    used_by_year=defaultdict(set)
     dates=Counter()
     for owner,variants in geo['areas'].items():
-        unit=fixed['units'][owner][0]
-        co='CH' if unit.startswith('F') else unit[1:3]
+        assert owner in fixed['units']
         used=set()
-        for years,source,vintage,tiles,shape,extent in variants:
-            assert len(tiles)==len(set(tiles)) and shape and years
-            assert used.isdisjoint(years)
+        for years,source,vintage,tiles,shape,extent,cut,co in variants:
+            assert tiles and len(tiles)==len(set(tiles)) and (shape or len(tiles)==1)
+            assert years and used.isdisjoint(years) and len(extent)==4 and isinstance(cut,bool)
             used.update(years)
             for year in years:
-                if co!='CH':
-                    for survey in source.split(' + '):
-                        seen.add((co,survey,str(vintage or ''),year))
+                assert used_by_year[year].isdisjoint(tiles)
+                used_by_year[year].update(tiles)
                 key=co,year
-                assert cells[key].isdisjoint(tiles)
-                cells[key].update(tiles)
+                if source:cells[key].update(tiles)
                 dates[key]+=1
-    assert seen==choices,(seen-choices,choices-seen)
     assert dates=={(co,int(t)):n for co,table in geo['counts'].items()for t,(n,_)in table.items()}
-    assert len(cells['RO',1941])==4150 and 'X18' in cells['RO',1941]
+    for uid,variants in geo['local'].items():
+        used=set()
+        for years,rings in variants:
+            assert rings and years and used.isdisjoint(years)
+            # A one-cell edition equal to its base uses the reference path.
+            assert all(uid in used_by_year[t] or uid in fixed['units'] for t in years)
+            used.update(years)
+    # Four detached returns have their own bounded tiles after 1920.
+    assert len(cells['RO',1910])==4150 and len(cells['RO',1941])==4154
+    assert 'X18' in cells['RO',1941]
+    assert all(k.endswith('_RO_0') for k in cells['RO',1941]-cells['RO',1910])
     assert ('RO',1956) not in cells and ('UA',1941) in cells and ('RS',1931) in cells
-    print('Compared',len(evidence),'regional inventories, selected',len(choices),'finer surveys, checked',len(dates),'region-years')
+    salonta={t:(ids,cut) for dates_,_,_,ids,_,_,cut,_ in geo['areas']['URO21_26975'] for t in dates_}
+    assert salonta[1880]==(['M3712009'],False) and salonta[1920]==(['M3712009'],True)
+    names=read('placeNames')
+    assert set(names['places'])<=set(p[6] for p in ps)
+    assert names['places']['M3700001'][2]['de']=='Großwardein'
+    assert names['places']['M3700001'][2]['hu']=='Nagyvárad'
+    print('Compared',len(evidence),'regional inventories,',len(choices),'finer fits, checked',len(dates),'region-years')
+    print('Checked names for',len(names['places']),'places and dated outlines for',sum(dates.values()),'historic area-years')
 check_boundaries()
 print('Published inventory',len(ps),'identifiers, 561720 observations, 472149 place-years, 70 years')
 print('Municipal totals, component replacements, council membership and additional source labels checked')

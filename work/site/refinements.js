@@ -42,17 +42,20 @@ function indexRefinements(g,include){
   if(!variants)return;
   g.editions=new Map();
   for(const entry of variants){
-    const [dates,source,vintage,tiles,parts,bounds]=entry;
-    const variant={source,vintage,tiles,parts};
-    for(const t of dates)g.editions.set(t,variant);
+    const [dates,source,vintage,cells,parts,bounds,cut,region]=entry;
+    const variant={source,vintage,cells,tiles:source?cells:null,parts,cut};
+    g.territory=region;
+    // A one-cell union has no duplicated rings. Its local edge repair
+    // can vary by year even when the bounding box and ID do not.
+    for(const t of dates)g.editions.set(t,parts?variant:{...variant});
     const [l,t,r,b]=bounds;
     cellsIn({l:l/1e4,t:t/1e4,r:r/1e4,b:b/1e4},include)
   }
-  g.territory=g.components[0].startsWith('F')?'CH':g.components[0].slice(1,3)
 }
 function windowEdition(country,t){
   const start=firstYear(t);
   const table=db.refinements.calendars[country];
+  if(!table||!country)return t;
   if(preferredYear!=null&&firstYear(preferredYear)===start&&table[preferredYear])return preferredYear;
   const key=country+'|'+start+'|'+windowSize;
   if(editionCache.has(key))return editionCache.get(key);
@@ -72,9 +75,10 @@ function historicOutline(id,t,asWindow=false){
   const version=g.editions.get(stamp);
   if(!version)return g;
   if(!version.shape){
-    const {parts,source,vintage,tiles}=version;
-    const paths=parts.map(rings=>polygon(rings,id));
-    version.shape={...g,base:g,source,year:vintage,fineTiles:tiles,paths,trimmed:true};
+    const {parts,source,vintage,tiles,cells,cut}=version;
+    const paths=parts?parts.map(rings=>polygon(rings,id)):areaShape(cells[0],[stamp]).paths;
+    version.shape={...g,base:g,source:source||g.source,year:source?vintage:g.year,
+      fineTiles:tiles,localCells:cells,paths,trimmed:cut};
     delete version.parts
   }
   return version.shape
@@ -84,7 +88,7 @@ function drawEdition(tile,windowYear){
   const t=windowYear??tile.r[0];
   const outline=historicOutline(id,t,windowYear!=null);
   tile.outline=outline;
-  if(outline.fineTiles||outline.annual)tile.edition=windowYear!=null?windowEdition(outline.territory,t):t;
+  if(outline.localCells||outline.annual)tile.edition=windowYear!=null?windowEdition(outline.territory,t):t;
   return tile
 }
 function refinedLabel(g){
@@ -94,9 +98,10 @@ function refinedLabel(g){
 }
 function refinedDescription(g,edition){
   const n=g.fineTiles.length;
-  const ref=g.base.year?g.base.year+' '+g.base.source:'the reference map';
   if(nativeCensus(g))return 'The outline combines '+n+' local boundaries from this census. The area ID follows the same group through splits and mergers.';
   const fit=db.refinements.fits[[g.territory,g.source,g.year,edition].join('|')];
   const reason=fit?'Across this survey in '+edition+', the same places occupy '+fmt(fit[0])+' local tiles or '+fmt(fit[1])+' reference areas. ':'';
-  return reason+'Each local tile joins the historic area it overlaps most, even when it has no return. '+ref+' fills land outside the finer coverage. Only recorded returns count toward the population.'
+  const year=edition||'this census';
+  return reason+'The outline joins the local cells from Tiles for '+year+'. Each cell contributes land to one area, normally by greatest overlap. Only recorded returns count toward the population.'+
+    (g.trimmed?' The outline follows the frontier in force at that census.':'')
 }

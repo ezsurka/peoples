@@ -115,7 +115,7 @@ function areaPlan(rows,historic=historicTiles){
 }
 const areaCount=a=>a.parts?.length||1;
 const areaSubtitle=a=>a.linked?'Linked local returns':a.parts?fmt(areaCount(a))+' mapped '+(a.parts.length===1?'entry':'entries'):noteBySrc(a.r[2]);
-const historicName=p=>p.swiss?p[0]:formatPlace(p);
+const historicName=formatPlace;
 const areaName=a=>historicTiles&&a.outline?.fixedID?
   historicName(historicSeat(a.outline.fixedID,a.outline)):formatPlace(a.p);
 function censusPool(dates){
@@ -124,7 +124,6 @@ function censusPool(dates){
 // Pie charts retain individual observations even where Tiles displays a
 // complete municipal table. Build the map of outlines once per edition,
 // never while hovering, drawing, panning or inspecting a different point.
-const pieByPlace=new Map(),pieByID=new Map();
 function tileRows(){
   const dates=shownYears();
   if(mapStyle==='area'||!dates.some(t=>municipalDates.has(t)||[1907,1920,1928].includes(t)))return all;
@@ -150,17 +149,26 @@ function municipalSelection(p,index,historic){
   }
   return found
 }
+// The census member, not the label used to name a polygon, owns the
+// point-to-tile link. Both map styles resolve selections through this index.
+function localTile(p,r=choose(p,year,grouped,'pie')){
+  const id=p[6],point=byID.get(id)||p;
+  const direct=tileByPlace.get(point);
+  if(direct)return direct;
+  if(!r)return tileByID.get(id)||municipalSelection(point,tileByID,false);
+  const greek=db.greekParents?.[id]?.[r[0]];
+  if(greek&&greekRegional('area'))return tileByPlace.get(byID.get(greek));
+  if(!resolutionVisible(r,'area')){
+    const parent=tileByID.get(officialFor(point,r)?.unit)||municipalSelection(point,tileByID,false);
+    if(parent)return parent
+  }
+  const key=resolvedID(point,r,undefined,false);
+  return tileByID.get(key)||municipalSelection(point,tileByID,false)
+}
 function displayBoundary(p,r){
   if(mapStyle!=='pie'||!r)return boundaryFor(p,r);
-  const id=p[6],point=byID.get(id)||p;
-  if(choose(point,year)===r){
-    const direct=pieByPlace.get(id);
-    if(direct)return direct;
-    const greek=db.greekParents?.[id]?.[r[0]];
-    const unit=officialFor(point,r)?.unit;
-    return pieByPlace.get(greek)||pieByID.get(unit)||pieByID.get(resolvedID(point,r,undefined,false))||
-      municipalSelection(point,pieByID,false)
-  }
+  const point=byID.get(p[6])||p;
+  if(choose(point,year)===r)return localTile(point,r)?.outline;
   // Other dates in a download use the same precomputed regional rule.
   const key=resolvedID(point,r,undefined,false);
   return key?areaShape(key,r):null
@@ -168,28 +176,18 @@ function displayBoundary(p,r){
 function planDisplay(){
   if(historicTiles)initFixed();
   tileByPlace.clear();tileByID.clear();
-  pieByPlace.clear();pieByID.clear();
-  mapped=all;
   const plan=mode==='c'?areaPlan(tileRows()):[];
   const edition=grouped&&officialFirst?latestTiles(plan):plan;
-  if(mapStyle==='pie'){
-    for(const a of edition){
-      pieByID.set(geometryID(a),a.outline);
-      if(a.parts)for(const part of a.parts)pieByPlace.set(part.p[6],a.outline);
-      else pieByPlace.set(a.p[6],a.outline)
-    }
-  }else{
-    mapped=edition;
-    if(historicTiles)mapped=poolHistoric(mapped,grouped?year:null);
-    mapped.sort((a,b)=>b.r[3]-a.r[3]);
-    for(const a of mapped){
-      tileByID.set(geometryID(a),a);
-      tileByPlace.set(a.p,a);
-      if(a.parts)for(const part of a.parts)tileByPlace.set(part.p,a)
-    }
+  const tiles=historicTiles?poolHistoric(edition,grouped?year:null):edition;
+  tiles.sort((a,b)=>b.r[3]-a.r[3]);
+  mapped=mapStyle==='pie'?all:tiles;
+  for(const a of tiles){
+    tileByID.set(geometryID(a),a);
+    if(historicTiles||!a.parts)tileByPlace.set(a.p,a);
+    if(a.parts)for(const part of a.parts)tileByPlace.set(part.p,a)
   }
   planLinkedTiles();
-  areaPaintOrder=mapStyle==='area'?[...mapped,...linkedTiles.values()].sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6])):[];
+  areaPaintOrder=[...tiles,...linkedTiles.values()].sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6]));
   syncTile()
 }
 const mapSelection=()=>mapStyle==='area'?visibleTile?.p:selected;
@@ -221,7 +219,7 @@ function entryName(p,r,tile){
   // The GISta modern-name column can give two old settlements the same
   // label. Use the original name next to its contribution in that case.
   if(p[1]&&r[2].startsWith('h')&&tile.parts.some(a=>a.p!==p&&a.p[0]===p[0]))return p[1];
-  return p[0]
+  return formatPlace(p)
 }
 function areaNotes(tile){
   const {r,parts,large}=tile;

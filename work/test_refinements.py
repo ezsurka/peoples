@@ -92,7 +92,8 @@ with sync_playwright() as pw:
                   byTile.set(tile,id);
                 }
               }
-              return byTile.size===4150&&new Set(byTile.values()).size===1121&&
+              return byTile.size===4154&&new Set(byTile.values()).size===1121&&
+                [...byTile.keys()].filter(k=>k.endsWith('_RO_0')).length===4&&
                 [...byTile.keys()].filter(k=>k.startsWith('X')).length===23
             }""")
         # These surveys formerly went straight to the coarser boundaries.

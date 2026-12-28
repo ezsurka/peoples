@@ -354,11 +354,12 @@ function hatchLinked(c,f){
 }
 function fillAreas(c){
   areaHits=[];
-  if(mode==='c'&&mapStyle==='area'){
+  if(mode==='c'&&(mapStyle==='area'||$('local').checked)){
     for(const a of areaPaintOrder){
       for(const f of a.outline.paths){
         if(!intersects(f))continue;
         areaHits.push({f,a});
+        if(mapStyle==='pie')continue;
         c.fillStyle=key?color(key):mixColor(a.r);
         if(key)c.globalAlpha=groupOpacity(a);
         c.fill(f.p,'evenodd');
@@ -370,9 +371,9 @@ function fillAreas(c){
   }
 }
 function areaKey(){
-  const shown=source=>mode==='c'&&(mapStyle==='area'?
-    areaHits.some(({a})=>a.outline.source===source||a.outline.base?.source===source)||comparison?.outline.source===source:
-    selected&&$('local').checked&&z>140&&selectedBoundary()?.source===source);
+  const shown=source=>mode==='c'&&(
+    areaHits.some(({a})=>a.outline.source===source||a.outline.base?.source===source)||
+    selectedBoundary()?.source===source);
   const credit=[shown('Atlas Fontium')?'Atlas Fontium · IHPAN / PW · CC BY 4.0':'',
     shown('ONS')?'ONS · Contains OS data © Crown copyright and database right 2026':'',
     shown('CSO')?'Ireland · CSO / Tailte Éireann · CC BY 4.0':'',
@@ -391,8 +392,11 @@ function areaKey(){
   const next=[years?years+' outlines':'',current?'Modern cadastre':'',shared?'Stripes · local returns':''].filter(Boolean).join(' · ');
   if(reusedKey!==next){reusedKey=next;borderKey()}
 }
-function selectedBoundary(r=choose(selected,year)){
-  return r?displayBoundary(selected,r):null
+function selectedBoundary(){
+  if(!selected)return null;
+  if(mapStyle==='area')return selectedTile?.outline||(historicTiles&&comparison?.outline);
+  const r=choose(selected,year);
+  return r?localTile(selected,r)?.outline:null
 }
 function markBoundaries(c){
   if(!areaHits.length||!$('local').checked)return;
@@ -426,13 +430,6 @@ function ground(c=bg,px=0,py=0){
   function stroke(a,col,width,dash=[]){
     c.lineWidth=width/z;c.strokeStyle=col;c.setLineDash(dash.map(k=>k/z));c.stroke(a);if(dash.length)c.setLineDash([])
   }
-  if($('local').checked&&mode==='c'&&mapStyle==='pie'){
-    c.save();
-    c.strokeStyle='#675d4a84';c.lineWidth=(z>175?.8:.55)/z;
-    c.lineCap='round';c.setLineDash([.34/z,2.95/z]);
-    for(const g of pieByID.values())for(const f of g.paths)if(intersects(f))c.stroke(f.p);
-    c.restore()
-  }
   drawUnreported(c);markBoundaries(c);
   if($('rivers').checked){
     for(const h of hydroPaths)if(intersects(h)){
@@ -446,15 +443,9 @@ function ground(c=bg,px=0,py=0){
     }
   }
   makeBorders(borderCanvas,c,intersects,z,borderMode,borderYear,1,coast.ink);
-  if(mode==='c'&&selected&&mapStyle==='area'){
-    const g=selectedTile?.outline||(historicTiles&&comparison?.outline);
-    function highlight(path){stroke(path,'#fffdf4',4.4);stroke(path,'#123e3d',2.1)}
-    for(const f of g?.paths||[])if(intersects(f))highlight(f.p)
-  }else if(mode==='c'&&selected&&$('local').checked){
-    const r=choose(selected,year),g=selectedBoundary(r);
-    if(g&&z>140)for(const f of g.paths)if(intersects(f)){
-      c.fillStyle='#244e5030';c.fill(f.p,'evenodd');
-      if(g.year!==r[0])stroke(f.p,referenceInk,1.55,[.4,3.4]);else stroke(f.p,'#13494e',1.65)
+  if(mode==='c'&&selected){
+    for(const f of selectedBoundary()?.paths||[])if(intersects(f)){
+      stroke(f.p,'#fffdf4',4.4);stroke(f.p,'#123e3d',2.1)
     }
   }
 }
@@ -752,7 +743,7 @@ function at(x,y){
     if(d<=a.radius*a.radius)return a;
     if(d<dd){best=a;dd=d}
   }
-  if(areaHits.length){
+  if(mapStyle==='area'&&areaHits.length){
     const lon=cx+(x-W/2)/z,my=cy+(y-H/2)/z;
     for(let i=areaHits.length-1;i>=0;i--){
       const {f,a}=areaHits[i];

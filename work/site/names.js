@@ -1,0 +1,157 @@
+// A spelling belongs to a place, never to the people in its pie. The
+// active census can change the order of the alternatives, never their text.
+let nameLanguage='en';
+const namePreference='peoples.nameLanguage';
+const groupForLanguage={be:'by',bs:'bn',cs:'cz',cy:'wa',el:'gr',ga:'ie',lld:'lad',rm:'roh',
+  rom:'rm',rue:'rt',rup:'ar',sl:'sl',sq:'al',uk:'ua'};
+const nameLabels=new Intl.DisplayNames(['en'],{type:'language',fallback:'none'});
+const languageLabel=k=>db.placeNames?.languages[k]||(k&&nameLabels.of(k))||'Source name';
+function placeInfo(p){
+  const k=p[6],info=db.placeNames?.places;
+  if(!info||!k)return;
+  if(info[k])return info[k];
+  // A published municipality can have its own census row. Accept the
+  // gazetteer of its named seat only when the names themselves agree.
+  if(!k.startsWith('TOTU'))return;
+  const unit=k.slice(3);
+  const seat=families.get(unit)?.find(q=>q!==p&&norm(q[0])===norm(p[0])&&info[q[6]]);
+  return seat&&info[seat[6]]
+}
+function localName(p,info){
+  return p.censusName||info?.[1]||p[0]
+}
+function preferredName(local,info,language){
+  if(!info||language==='en'||language===info[0])return local;
+  return info[2][language]||info[3].find(([k,,old])=>k===language&&!old)?.[1]||
+    info[3].find(([k])=>k===language)?.[1]||local
+}
+function formatPlace(p){
+  const info=placeInfo(p);
+  return preferredName(localName(p,info),info,nameLanguage)
+}
+function orderedNames(p,r,language=nameLanguage){
+  const info=placeInfo(p),local=localName(p,info);
+  const [native,,primary,more,uid]=info||['','',{},[],null];
+  const title=preferredName(local,info,language);
+  const counts=new Map(r?pairs(r[4]):[]);
+  // Same denominator within a return. A combined category gives no
+  // evidence for apportioning its count to its component languages.
+  const share=k=>counts.get(groupForLanguage[k]||k)||0;
+  const rank=k=>language!=='en'&&k===language?0:k===native?1:2;
+  const compare=([a],[b])=>rank(a)-rank(b)||(language==='en'?0:share(b)-share(a))||
+    languageLabel(a).localeCompare(languageLabel(b),'en');
+  const main=[[native,local],...Object.entries(primary)];
+  if(p[1]&&!info)for(const alt of p[1].split(' · '))main.push(['',alt]);
+  const all=[...main,...more];
+  if(!all.some(([,n])=>n===title))all.push([language,title]);
+  // The title already represents one language. Pick one preferred form
+  // per remaining language, retaining other spellings in the source index.
+  const titleLanguage=title===local?native:language;
+  const rows=all.sort(compare).filter(([lang,text],i,a)=>text&&a.findIndex(
+    ([l,n])=>l===lang&&n===text)===i);
+  const preferred=new Map();
+  for(const [lang,text,old] of rows){
+    if(lang&&lang===titleLanguage||text===title)continue;
+    const key=lang||text;
+    if(!preferred.has(key)||preferred.get(key).old&&!old)
+      preferred.set(key,{lang,text,old})
+  }
+  // Several languages may share a spelling. Print it once, with all
+  // corresponding languages available on hover and to screen readers.
+  const distinct=new Map();
+  for(const {lang,text} of preferred.values()){
+    const item=distinct.get(text)||{text,languages:[],main:false};
+    item.languages.push(lang);
+    item.main||=main.some(([code,n])=>lang===code&&n===text);
+    distinct.set(text,item)
+  }
+  const alternatives=[...distinct.values()];
+  // Keep the principal local and gazetteer forms visible in a short
+  // English preview. Both sets use the same language comparator.
+  const principal=alternatives.filter(a=>a.main);
+  const preview=language==='en'&&alternatives.length>3&&principal.length>=2?principal:alternatives;
+  return {title,alternatives,preview:preview.slice(0,3),rows,uid}
+}
+function nameText({text,languages}){
+  const tags=languages.map(languageLabel).join(', ');
+  return `<bdi title="${esc(tags)}" lang="${esc(languages[0]||'und')}">${esc(text)}<span class="a11y"> (${esc(tags)})</span></bdi>`
+}
+let openNamesFor=null;
+const nameWidth=new ResizeObserver(([entry])=>{
+  const line=entry?.target;
+  if(line?.isConnected&&line.clientWidth!==line.measured)line.fit?.()
+});
+function bindNameLine(place,names){
+  nameWidth.disconnect();
+  const line=$('placeAliases');
+  const id=place?.[6];
+  if(id!==openNamesFor)openNamesFor=null;
+  if(!line)return;
+  const full=names.alternatives.map(nameText),short=names.preview.map(nameText);
+  let expanded=openNamesFor!=null;
+  line.fit=()=>{
+    line.measured=line.clientWidth;
+    line.setAttribute('aria-expanded',String(expanded));
+    if(expanded)line.innerHTML=full.join(', ');
+    else{
+      let n=short.length;
+      do{
+        line.innerHTML=short.slice(0,n).join(', ')+(n<full.length?'<span class="ellipsis"> …</span>':'');
+        n--
+      }while(n>0&&line.scrollWidth>line.clientWidth)
+    }
+    const expandable=expanded||!!line.querySelector('.ellipsis')||line.scrollWidth>line.clientWidth;
+    line.disabled=!expandable;
+    if(expandable)line.title=expanded?'Collapse place names':'Show all place names';
+    else{line.removeAttribute('aria-expanded');line.removeAttribute('title')}
+  };
+  line.onclick=()=>{
+    expanded=!expanded;
+    openNamesFor=expanded?id:null;
+    line.fit();
+    if(expanded)line.scrollIntoView({block:'nearest',inline:'nearest'})
+    else document.querySelector('#detail h2').scrollIntoView({block:'nearest'})
+  };
+  line.fit();
+  nameWidth.observe(line)
+}
+function nameIndex({rows,uid}){
+  if(rows.length<2)return '';
+  const link=uid?anchor('https://www.geonames.org/'+uid+'/','GeoNames '+icon('external')):'';
+  const forms=rows.map(([lang,text,old])=>`<bdi title="${esc(languageLabel(lang))}" lang="${esc(lang||'und')}">${esc(text)}</bdi>${old?' <small>historic</small>':''}`);
+  return `<section class="names"><div class="rule"></div><div class="row"><h3>Recorded spellings</h3>${link}</div>
+    <p>${forms.join(', ')}</p></section>`
+}
+function nameControl(){
+  if(!db.placeNames)return '';
+  return `<label class="nameControl" title="Place-name language · ${esc(languageLabel(nameLanguage))}">
+    ${icon('languages')}<span>${nameLanguage.toUpperCase()}</span>${icon('arrow')}
+    <select id="nameLanguage" aria-label="Place-name language">${$('aliases').innerHTML}</select></label>`
+}
+function initNames(){
+  const data=db.placeNames;
+  $('altRow').hidden=!data;
+  if(!data)return;
+  $('aliases').innerHTML=Object.entries(data.languages).map(([code,text])=>
+    `<option value="${code}">${esc(text)}${code==='en'?' · local names first':''}</option>`).join('');
+  try{
+    const code=localStorage.getItem(namePreference);
+    if(Object.hasOwn(data.languages,code))nameLanguage=code
+  }catch{}
+  $('aliases').value=nameLanguage;
+  for(const [k,[,local,main,extra]] of Object.entries(data.places)){
+    const p=byID.get(k);if(!p)continue;
+    for(const text of [local,...Object.values(main),...extra.map(a=>a[1])]){
+      const v=norm(text);
+      if(v&&!p.idx.includes(v))p.idx.push(v)
+    }
+  }
+}
+function setNameLanguage(code){
+  if(!Object.hasOwn(db.placeNames.languages,code))return;
+  nameLanguage=code;
+  try{localStorage.setItem(namePreference,code)}catch{}
+  $('aliases').value=code;
+  detail();requestMap(true);
+  if(!$('results').hidden)suggest()
+}

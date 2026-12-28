@@ -231,12 +231,22 @@ function sourceID(p,r,outline){
   }
   return datedOwner(id,r[0],fine)
 }
+// Local paths and their dissolved historic outlines were built from
+// the same dated edges. Never apply the fixed reference's 2021 trim here.
 function areaShape(id,r){
-  if(db.frontiers.divided?.[id])return comparisonOutline(id);
+  const t=r[0],divided=db.frontiers.divided?.[id];
   const swiss=swissGeometries.get(id);
-  const g=swiss?(swiss.places.size===1?referenceFor(swiss.seat,r):swiss.outline):
+  const g=divided?comparisonOutline(id):
+    swiss?(swiss.places.size===1?referenceFor(swiss.seat,r):swiss.outline):
     officialOutlines.get(id)||referenceFor(anchorFor(id),r);
-  return datedShape(id,nativeCensus(g)?outlines.get(id).get(r[0])||g:g,r[0])
+  const base=divided?g:datedShape(id,nativeCensus(g)?outlines.get(id).get(t)||g:g,t);
+  const patch=db.refinements?.local?.[id]?.find(entry=>entry[0].includes(t));
+  if(!patch)return base;
+  if(!patch.shape){
+    patch.shape={...base,paths:patch[1].map(rings=>polygon(rings,id))};
+    patch[1]=null
+  }
+  return patch.shape
 }
 function localSeat(id,g,parts){
   if(g.divided)return parts.find(a=>a.p[6]===g.seat)?.p||parts[0].p;

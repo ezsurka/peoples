@@ -30,11 +30,12 @@ function distribution(entries,total,m,src,other=null,history=null,denominator=to
   <div class="shares" ${rowCount?`style="--share-rows:${rowCount}"`:''}>${rows.map(([k,v])=>`<div class="share"><span class="key">${dot(k)}${esc(label(k,m))}</span><span>${grid||share?'':fmt(v)}</span><strong>${groupPct(v,denominator,src)}</strong></div>`).join('')}</div>
   ${measureActions(entries,other,history)}`
 }
-// A place has one fixed stack, built from its full history across measures.
+// Named groups keep their rank across measures. Only the displayed Other band can move.
 // Rank by each group's peak share, with unallocated categories at the top.
 // The detail table retains each return’s source ranking.
+const residualGroups=new Set(['ieu','nonch','na','ot','su','ou','nc','ud','unlang','noans','refuse','admin']);
 function stackOrder(series){
-  const peak=new Map(),rest=new Set(['ieu','nonch','na','ot','su','ou','nc','ud','unlang','noans','refuse','admin']);
+  const peak=new Map(),rest=residualGroups;
   for(const [total,items] of series)for(const [k,n] of items){
     peak.set(k,Math.max(peak.get(k)||0,n/total))
   }
@@ -54,6 +55,48 @@ function placeOrder(p){
 function stackParts(order,items){
   const values=new Map(items);
   return order.filter(k=>values.has(k)).map(k=>[k,values.get(k)])
+}
+// Compare fractions of the drawn bar, including in multiple-response years.
+// Only an unambiguous offset at a run's edge can move Other. Look from
+// both ends so a middle year can keep the same alignment. No reclassification.
+function historyStacks(order,series){
+  const shares=series.map(items=>{
+    const total=items.reduce((sum,[,n])=>sum+n,0);
+    return new Map(items.map(([k,n])=>[k,total?n/total:0]))
+  });
+  const targets=[];
+  for(const [i,base] of shares.entries()){
+    for(const dir of [1,-1]){
+      for(let j=i+dir;shares[j];j+=dir){
+        const row=shares[j],gain=(row.get('ot')||0)-(base.get('ot')||0);
+        if(gain<.10-1e-10)break;
+        const matches=order.filter(k=>{
+          if(residualGroups.has(k)||k==='ns'||k==='of')return false;
+          const loss=(base.get(k)||0)-(row.get(k)||0);
+          return Math.min(gain,loss)>=.8*Math.max(gain,loss)-1e-10
+        });
+        if(matches.length!==1)break;
+        const key=matches[0],distance=Math.abs(j-i);
+        if(distance>1&&targets[j-dir]?.key!==key)break;
+        if(!targets[j]||targets[j].distance>distance)targets[j]={key,distance}
+      }
+    }
+  }
+  return series.map((items,i)=>{
+    const parts=stackParts(order,items);
+    if(!targets[i])return parts;
+    const {key}=targets[i],other=parts.findIndex(([k])=>k==='ot');
+    const [band]=parts.splice(other,1);
+    // Keep the Hungarian/Jewish pair together. Negligible remnants of a
+    // formerly dominant group should not lift Other off the baseline.
+    const rank=order.indexOf(key==='hu'&&order.includes('jw')?'jw':key);
+    let at=0,below=0;
+    while(at<parts.length&&order.indexOf(parts[at][0])<=rank){
+      below+=shares[i].get(parts[at++][0])
+    }
+    parts.splice(below<.01?0:at,0,band);
+    return parts
+  })
 }
 function allHistory(p){
   let out=[],used=new Set();
@@ -77,6 +120,7 @@ function incompleteHistory(p){
 function histChart(p){
   let arr=fullHistory(p),order=placeOrder(p);
   if(arr.length<2)return '';
+  const stacks=historyStacks(order,arr.map(r=>pairs(r[4])));
   let max=Math.max(...arr.map(x=>x[3])),prefer=chartType==='people',axis=[...new Set([0,Math.floor((arr.length-1)/2),arr.length-1])];
   let btn=`<div class="tabs">${arr.length>1?`<button id="playPlace" title="${playTimer?'Pause':'Play place history'}" aria-label="${playTimer?'Pause':'Play place history'}">${icon(playTimer?'pause':'play')}</button>`:''}<button id="number" aria-pressed="${prefer}" title="Population counts">Count</button><button id="percent" aria-pressed="${!prefer}" title="Population shares">%</button></div>`;
   let msg=arr.some(r=>r[1]==='L'||r[1]==='U')?'Underlined bars show language. ':'';
@@ -94,7 +138,7 @@ function histChart(p){
     const area=p.areas?.get(r),partial=area?.partial||area?.scopeNote;
     if(area?.scopeNote)text+=' · '+area.scopeNote;
     else if(partial)text+=' · Partial tile coverage';
-    return `<button data-index="${j}" ${partial?'data-partial':''} class="${!selectedTile?.linked&&choose(p,year)===r?'this':''} ${m==='L'||m==='U'?'language':''}" aria-label="${text}" title="${text}">${stackParts(order,pairs(v)).reverse().map(([k,v])=>`<b data-group="${k}" style="height:${height*v/total}%;background:${color(k)}"></b>`).join('')}</button>`
+    return `<button data-index="${j}" ${partial?'data-partial':''} class="${!selectedTile?.linked&&choose(p,year)===r?'this':''} ${m==='L'||m==='U'?'language':''}" aria-label="${text}" title="${text}">${stacks[j].reverse().map(([k,v])=>`<b data-group="${k}" style="height:${height*v/total}%;background:${color(k)}"></b>`).join('')}</button>`
   }).join('')}</div><div id="axis">${axis.map(j=>`<span>${arr[j][0]}</span>`).join('')}</div>`:''}
   <div id="chartNote">${msg}</div>`
 }
@@ -104,14 +148,14 @@ function sourceLine(p,r){
  return `<div id="source"><div class="sourceLine">${icon('book')}<button id="record">${esc(n)}</button>${anchor(url,icon('external')+'<span class="a11y">Open source</span>')}</div>
  <small>${esc(desc)} · <button class="link" id="notes">Notes</button></small>${diff?'<p class="info">Two entries differ between sources. See notes.</p>':''}</div>`
 }
-function head(title,n,secondary,sub){
- return `<div class="meta"><span class="eyebrow">${icon('pin')}${esc(title)}</span><div><button id="center" aria-label="Center selection" title="Center selection">${icon('focus')}</button><button id="unpick" aria-label="Clear selection" title="Clear selection">${icon('close')}</button></div></div>
- <h2>${esc(n)}</h2>${secondary?`<div class="alt">${esc(secondary)}</div>`:''}<p class="minor">${esc(sub)}</p><div class="rule"></div>`
+function head(title,n,names,sub){
+ return `<div class="meta"><span class="eyebrow">${icon('pin')}${esc(title)}</span><div>${mode==='c'?nameControl():''}<button id="center" aria-label="Center selection" title="Center selection">${icon('focus')}</button><button id="unpick" aria-label="Clear selection" title="Clear selection">${icon('close')}</button></div></div>
+ <h2>${esc(n)}</h2>${names?.alternatives.length?'<button type="button" class="alt" id="placeAliases"></button>':''}<p class="minor">${esc(sub)}</p><div class="rule"></div>`
 }
 function gridPanel(){
   if(!pin)return `<h2>Regional estimates</h2><p class="info">Select any colored grid cell to see the mix of groups recorded on historical maps for ${year}.</p><div class="rule"></div><h3>Map evidence</h3><p class="info">An estimate can stay unchanged for many years. Zoom out for Europe or search for a place.</p>`;
   let [x,y,n]=pin,arr=gridInfo(x,y),past=cellHistory(x,y);
-  let out=head('Regional estimate',n||'Selected area','',coords(x,y)+' · 5′ grid cell');
+  let out=head('Regional estimate',n||'Selected area',null,coords(x,y)+' · 5′ grid cell');
   if(!arr.length)out+=`<h3>No estimate for ${year}</h3><p class="info">Pick a colored cell inside the study area.</p>`;
   else out+=`<div class="subrow"><h3>Map evidence</h3><span class="stamp">${year}</span></div>${distribution(arr,1000,'E')}<p class="info">Shares reflect the historical maps used in the model. A cell can cover several villages.</p>`;
   if(past.length>0){
@@ -122,20 +166,22 @@ function gridPanel(){
 }
 function detail(){
  syncTile();
- let p=areaProfile(selectedTile),out='';
+ let p=areaProfile(selectedTile),names,out='';
  if(mode==='e')out=gridPanel();
  else if(!p){
    out=`<div class="eyebrow">${icon('pie')} Census map</div><h2>${periodTitle()}</h2><p class="info">Select a place on the map or search for a historic name to see its population and census history.</p><div class="rule"></div><h3>${fmt(mapped.length)} mapped ${mapStyle==='area'?'areas':'places'}</h3><div class="quick">${mapped.slice(0,7).map(a=>`<button data-place="${esc(a.p[6])}"><span>${esc(formatPlace(a.p))}</span>${fmt(a.r[3])}</button>`).join('')}</div>
     <p class="info">${mapStyle==='area'?'Select a colored area to inspect its census entries.':'Circle area is proportional to the recorded population. Zoom in to separate nearby villages.'}</p>`;
  }else if(!p[5].length&&!selectedTile?.linked){
-   out=head(historicTiles?'Historic area':'Tile',p[0],'',coords(p.x,p[4]))+'<p class="info">No matching tile in this time window. Switch to Pie charts to inspect individual returns.</p>'
+   names=orderedNames(p);
+   out=head(historicTiles?'Historic area':'Tile',names.title,names,coords(p.x,p[4]))+'<p class="info">No matching tile in this time window. Switch to Pie charts to inspect individual returns.</p>'
  }else{
    const r=mapStyle==='area'?selectedTile?.r:choose(p,year),other=p[5].find(x=>r&&x[0]===r[0]&&x[1]!==r[1]);
-   let title=historicTiles?'Historic area':mapStyle==='area'?'Tile':r?noteBySrc(r[2]):'Selected place',name=historicTiles?historicName(p):formatPlace(p),sub=p.swiss&&name!==p[0]?p[0]:p[1]?(name===p[1]?p[0]:p[1]):'';
+   const title=historicTiles?'Historic area':mapStyle==='area'?'Tile':r?noteBySrc(r[2]):'Selected place';
+   names=orderedNames(p,r);
    const reg=r? db.ext[r[2]]?.[1]||(r[2][0]==='b'||r[2].startsWith('ksh')?'Hungary':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?county[r[2].slice(1)]+' County · Romania':['hr','hr00'].includes(r[2])?'Croatia-Slavonia':r[2]==='at'?p[2]+' · Cisleithania':r[2][0]==='h'?p[2]+' County · Hungary':continents[r[2].slice(0,2)]):(p[2]||'');
    if(selectedTile?.parts){
-     out=head(title,name,sub,areaSubtitle(selectedTile)+' · '+coords(p.x,p[4]))
-   }else out=head(title,name,sub,reg+' · '+coords(p.x,p[4]));
+     out=head(title,names.title,names,areaSubtitle(selectedTile)+' · '+coords(p.x,p[4]))
+   }else out=head(title,names.title,names,reg+' · '+coords(p.x,p[4]));
    if(r){
     let [t,m,s,total,counts]=r;
     if(selectedTile?.linked)out+=linkedNote(selectedTile);
@@ -178,9 +224,15 @@ function detail(){
    const same=mapStyle==='area'?[]:p.nearby.filter(a=>a!==p&&a.x===p.x&&a.y===p.y&&choose(a,year));
    if(same.length)out+=`<p class="small">Same mapped coordinates · ${same.map(a=>`<button class="link" data-place="${esc(a[6])}">${esc(a[0])} (${fmt(choose(a,year)[3])})</button>`).join(' · ')}</p>`;
    out+=histChart(p)+incompleteHistory(p)+linkedHistory(comparison?.id)+communeDetails(p,r);
-   if(r)out+=selectedTile?.parts?areaNotes(selectedTile):sourceLine(selectedTile?.p||p,r)
+   if(r)out+=selectedTile?.parts?areaNotes(selectedTile):sourceLine(selectedTile?.p||p,r);
+   out+=nameIndex(names)
  }
  $('detail').innerHTML=out;
+ bindNameLine(p,names);
+ if($('nameLanguage')){
+   $('nameLanguage').value=nameLanguage;
+   $('nameLanguage').onchange=e=>setNameLanguage(e.target.value)
+ }
  if($('unpick'))$('unpick').onclick=()=>{stop();if(mode==='c')selected=null;else pin=null;legend();detail();requestMap(true)};
  if($('center'))$('center').onclick=()=>{cx=mode==='c'?selected.x:pin[0];cy=mode==='c'?selected.y:merc(pin[1]);z=Math.max(z,mode==='c'?250:68);free();requestMap(true)};
  if($('more'))$('more').onclick=()=>{showMore=!showMore;detail()};
@@ -237,7 +289,7 @@ function select(p,pan,tile=null){
    pin=[p.x,latAt(p.y),p[0]];
  }else{
    selected=p;comparison=tile?tileHistory(geometryID(tile),tile,historicTiles):null;
-   if(pan&&p[5].length&&!choose(p,year)&&!tileByID.has(p[6])&&!linkedSeats.has(p)){
+   if(pan&&p[5].length&&!choose(p,year)&&!(mapStyle==='area'&&tileByID.has(p[6]))&&!linkedSeats.has(p)){
      basis='auto';
      if(!choose(p,year)){year=nearest(year,p[5].map(r=>r[0]));preferredYear=grouped?year:null;showSource(p,year)}
      updateRecords()
@@ -279,7 +331,9 @@ function suggest(){
  pick=-1;
  list.innerHTML=(q?'':'<p class="eyebrow">Explore a place</p>')+(results.map((p,j)=>{
    const a=p.town?[]:p[5],n=p.town||mode==='e'?'Regional estimates':`${esc(p[2])}${isDistrict(a[0])?' · '+noteBySrc(a[0][2]):''} · ${a[0][0]}${a.at(-1)[0]!==a[0][0]?'–'+a.at(-1)[0]:''}${mode==='c'&&!choose(p,year)?' · Opens '+nearest(year,a.map(x=>x[0])):''}`;
-   return `<button type="button" role="option" id="result${j}" data-j="${j}">${icon(p.town?'grid':'pin')}<span><strong>${esc(p[0])}${!p.town&&p[1]?' · '+esc(p[1]):''}</strong><small>${n}</small></span></button>`
+   const primary=p.town?p[0]:formatPlace(p);
+   const other=p.town?'':primary!==p[0]?p[0]:p[1];
+   return `<button type="button" role="option" id="result${j}" data-j="${j}">${icon(p.town?'grid':'pin')}<span><strong>${esc(primary)}${other?' · '+esc(other):''}</strong><small>${n}</small></span></button>`
  }).join('')||'<p>No matching places. Try a shorter name.</p>');
  for(let b of list.querySelectorAll('button'))b.onclick=()=>takeResult(+b.dataset.j);
  list.hidden=false;input.setAttribute('aria-expanded',true)

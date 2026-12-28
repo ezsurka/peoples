@@ -1,8 +1,5 @@
-"""Dissolve complete local inventories on a stable historic-area crosswalk.
-
-All edits are transfers within one reference partition. Each patch leaves
-one area and enters its neighbour in the same edition. Missing villages
-cannot punch holes in the map. A source footprint never changes a count.
+"""Match complete inventories to stable statistical areas, then dissolve the
+local polygons selected by Tiles, including the frontier edits for that census.
 """
 from pathlib import Path
 import json
@@ -22,7 +19,11 @@ def inventory():
     for layer in ('regional','new_tables'):
         raw.update({k:v[-1] for k,v in read(layer)['tiles'].items()})
     raw.update({k:v[-1] for k,v in data['extra'].items()})
-    frontier=read('frontiers')['edits']
+    raw.update({k:v[-1] for k,v in read('new_tables')['hrTiles'].items()})
+    frontiers=read('frontiers')
+    for k,entry in frontiers['divided'].items():
+        raw[k]=unpack(entry[-1][1])
+    frontier=frontiers['edits']
     versions={k:{y:i for i,(years,_) in enumerate(changes) for y in years} for k,changes in frontier.items()}
 
     @lru_cache(None)
@@ -33,6 +34,7 @@ def inventory():
         return shape(k,versions.get(k,{}).get(t))
 
     local.keys=raw.keys
+    local.version=lambda k,t:versions.get(k,{}).get(t)
 
     @lru_cache(None)
     def base(k):
@@ -43,26 +45,6 @@ def inventory():
 def union(parts):
     if len(parts)==1:return parts[0]
     return clean(geo.union_all(parts))
-
-
-def check(changes,base):
-    # Every active edition starts with a previously validated disjoint
-    # reference. Verify each changed shape is inside the previous coverage
-    # of its peers and their union still covers that same region.
-    if not changes:return
-    keys=list(changes)
-    tree=geo.STRtree(list(changes.values()))
-    for i,k in enumerate(keys):
-        g=changes[k]
-        assert g.is_valid and g.area>0,k
-        for j in tree.query(g):
-            if j<i and not g.relate_pattern(changes[keys[j]],'F********'):
-                overlap=g.intersection(changes[keys[j]]).area
-                assert overlap<EPS,(k,keys[j],overlap)
-    old=union([base(k) for k in keys])
-    now=union(list(changes.values()))
-    error=old.symmetric_difference(now).area
-    assert error<max(1e-4,old.area*1e-11),error
 
 
 def match_complete(fixed,base,local,choices):
@@ -131,122 +113,73 @@ def match_complete(fixed,base,local,choices):
     return result
 
 
-def close_seams(faces,old,new,limit):
-    """Allocate narrow cracks between independently simplified local tiles.
+def dated_inventory(choices,fixed):
+    """Expand the actual census map to the complete local grids it uses.
 
-    Only adjust faces INSIDE the reference footprint with no local claim.
-    An intact local polygon, an island and a hole outside the inventory
-    cannot be taken from their owner. Work on the common noded network
-    so the two sides of a corrected edge always use the same vertices.
+    A reporting cell selects an inventory, never just that cell. A unit
+    which the census publishes at the coarser level keeps that geography.
+    A later return across a border cannot activate a neighbouring survey.
     """
-    import numpy as np
-    # In 1/10000 projected degrees, twice area / perimeter estimates
-    # the width of a strip. Require a narrow face and substantial common
-    # edges with real local polygons, not just a corner or a short edge.
-    missing=np.flatnonzero((old<limit)&(new==limit))
-    perimeter=geo.length(faces[missing])
-    narrow=missing[(perimeter>0)&(2*geo.area(faces[missing])<=8*perimeter)]
-    if not len(narrow):return
-    small,other=geo.STRtree(faces).query(faces[narrow],predicate='touches')
-    keep=(old[other]<limit)&(new[other]<limit)
-    small,other=narrow[small[keep]],other[keep]
-    lengths=geo.length(geo.intersection(geo.boundary(faces[small]),geo.boundary(faces[other])))
-    contacts=defaultdict(Counter)
-    for i,j,length in zip(small,other,lengths):
-        if length>0:contacts[i][new[j]]+=length
-    for i,cells in contacts.items():
-        if sum(cells.values())>=.4*faces[i].length:
-            new[i]=max(cells,key=lambda k:(cells[k],-k))
-
-
-def combined(assignment,base,local):
-    """Node the source and reference edges together, then dissolve faces.
-
-    Each face is used once. Source edges win wherever the fine layer
-    exists, including places without returns. On a sheet margin or in
-    a region too coarse to supply a successor, use the reference land.
-    Borders of the reference region are never crossed.
-    """
-    import numpy as np
-    keys=sorted(assignment)
-    source=np.array([union([local(i,None) for i in assignment[k]])for k in keys])
-    ref=np.array([base(k) for k in keys])
-    # Make one topology, not a series of independent clipped polygons.
-    # Shared intersections must have identical coordinates on both sides.
-    boundaries=geo.boundary(np.concatenate((ref,source)))
-    network=geo.union_all(boundaries)
-    faces=geo.get_parts(geo.polygonize(geo.get_parts(network)))
-    points=geo.point_on_surface(faces)
-    def owners(polys):
-        face,owner=geo.STRtree(polys).query(points,predicate='covered_by')
-        result=np.full(len(faces),len(keys),dtype='int32')
-        np.minimum.at(result,face,owner)
-        return result
-    old=owners(ref)
-    new=owners(source)
-    close_seams(faces,old,new,len(keys))
-    chosen=np.where((old<len(keys))&(new<len(keys)),new,old)
-    pieces=defaultdict(list)
-    for i,face in zip(chosen,faces):
-        if i<len(keys):pieces[keys[i]].append(face)
-    result={}
-    for k in keys:
-        assert pieces[k],k
-        g=clean(geo.coverage_union_all(pieces[k]))
-        assert g.area>EPS and g.is_valid,k
-        if len(assignment[k])>1 or g.symmetric_difference(base(k)).area>EPS:
-            result[k]=g
-    return result
-
-
-
-def layers_for(choices,regions):
-    """Use a single mesh when adjoining surveys meet in a census year."""
-    bydate=defaultdict(list)
-    for label,(co,src,vintage,dates) in choices['sources'].items():
-        if regions and co not in regions:continue
+    shown=defaultdict(dict)
+    for territory,dates,cells in json.loads(Path('tile-inventory.json').read_text()):
         for t in dates:
-            bydate[co,t].append(label)
-    editions=defaultdict(list)
-    for (co,t),labels in bydate.items():
-        editions[tuple(labels)].append(t)
-    for labels,dates in editions.items():
-        merged=defaultdict(list)
-        metadata=defaultdict(list)
-        for label in labels:
-            co,src,vintage,_=choices['sources'][label]
-            for k,ids in choices['layers'][label].items():
-                merged[k].extend(ids)
-                metadata[k].append((src,vintage))
-        assert all(len(set(ids))==len(ids) for ids in merged.values())
-        yield co,dates,merged,metadata
+            for k in cells:
+                shown[t][k]=territory
+    tables=read('new_tables')
+    groups=tables['hrUnions']
+    aggregate=tables['skopje']
+    divided=read('frontiers')['divided']
+    links=read('official')['links']
+    assigned=fixed['owners']
+    for label,grid in choices['layers'].items():
+        co,source,vintage,_=choices['sources'][label]
+        children={i for ids in grid.values() for i in ids}
+        for t,local in sorted(shown.items()):
+            if source=='Swiss FSO' and t!=vintage:continue
+            live={k for k in children.intersection(local) if local[k] in ('',co)}
+            if not live:continue
+            choices['calendars'][co].setdefault(str(t),len(live))
+            # The 1900 Croatian political communes were reported before
+            # their successors split. Use the actual 1900 boundary once.
+            merged={k:groups[k] for k in groups.keys()&local.keys() if children.intersection(groups[k])}
+            replaced={x for ids in merged.values() for x in ids}
+            # A published city and the ten geographic pieces it supersedes
+            # describe the same land. Retain the census unit exactly once.
+            for child,parent in aggregate.items():
+                replaced.add(child if parent in local else parent)
+            additions=defaultdict(list)
+            for k,ids in merged.items():
+                target=assigned.get(k)
+                if target not in grid:
+                    # No common owner. Keep its local surface together.
+                    targets=Counter(a for a,items in grid.items() for i in items if i in ids)
+                    target=max(targets,key=targets.get)
+                additions[target].append(k)
+            for k,(old,territory,seat,points,(years,_)) in divided.items():
+                if co!=territory or source!='GISta' or t not in years:continue
+                # After the division, the separately enumerated side
+                # has its own municipal link. Do not copy its parent.
+                targets={assigned.get(unit,unit) for pid in points for unit,*_ in links.get(pid,{}).values()
+                         if unit.startswith('U'+co)}
+                if len(targets)==1:
+                    target=next(iter(targets))
+                    if target in fixed['units']:additions[target].append(k)
+            for owner in sorted(grid.keys()|additions.keys()):
+                ids=grid.get(owner,[])
+                if not live.intersection(ids) and not additions.get(owner) and (
+                        owner in local or any(k in local for k in fixed['units'][owner])):
+                    continue
+                members=sorted([k for k in ids if k not in replaced]+additions.get(owner,[]))
+                if members:yield t,owner,co,source,vintage,members
 
 
-def refine(choices,regions=()):
-    fixed,base,local=inventory()
-    versions=defaultdict(list)
-    counts={}
-    for co,dates,entries,metadata in layers_for(choices,regions):
-        if not any(len(ids)>1 for ids in entries.values()):continue
-        changed=combined(entries,base,local)
-        check(changed,base)
-        groups=sum(len(x)>1 for x in entries.values())
-        print(co,dates,len(changed),'outlines',groups,'grouped',flush=True)
-        for k,g in changed.items():
-            src=' + '.join(x[0] for x in metadata[k])
-            (vintage,)={x[1] for x in metadata[k]}
-            versions[k].append([dates,src,vintage,entries[k],encode(geo.normalize(g))])
-        for t in dates:
-            counts.setdefault(co,{})[t]=[len(changed),groups]
-    return dict(areas=dict(versions),counts=counts,calendars=choices['calendars'])
-
-
-
-if __name__=='__main__':
-    import sys
-    choices=json.loads(Path(sys.argv[1]).read_text())
-    if '--match' in sys.argv:
-        result=match_complete(*inventory(),choices)
-    else:
-        result=refine(choices,sys.argv[3:])
-    Path(sys.argv[2]).write_text(json.dumps(result,separators=(',',':'),ensure_ascii=False))
+def schedules(plan,fixed):
+    output=defaultdict(dict)
+    for t,owner,co,src,vintage,members in dated_inventory(plan,fixed):
+        if owner in output[t]:
+            region,other,y,ids=output[t][owner]
+            assert co==region and y==vintage
+            src=other+' + '+src
+            members=ids+members
+        output[t][owner]=(co,src,vintage,members)
+    return output

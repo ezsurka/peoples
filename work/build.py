@@ -4,7 +4,7 @@ from pathlib import Path
 import updates, icons
 log=updates.load()
 src=Path('site');built=Path('built')
-code='\n'.join((src/f).read_text() for f in ('atlas.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','areas.js','comparisons.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','updates.js','start.js'))
+code='\n'.join((src/f).read_text() for f in ('atlas.js','names.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','areas.js','comparisons.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','updates.js','start.js'))
 html=(src/'template.html').read_text().replace('/*FEED*/',updates.FEED)
 code=code.replace('/*RELEASES*/',updates.embedded(log))
 code=code.replace('/*BULGARIA_LICENSE*/',Path('bg-gazetteer-LICENSE.txt').read_text().strip().replace('\n\n','</p><p>'))

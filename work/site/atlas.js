@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const art={
+ languages:'<path d="M3 5h12M9 3v2m3 0c-.5 5-4 9-9 12m2-9c1.7 3.2 4.2 5.3 7 6.7M12 21l4.8-12L22 21m-8.3-4h6.6"/>',
  mail:'<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.3 6 8.7 6.5L20.7 6"/>',
  log:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>',
  feed:'<circle cx="5" cy="19" r="1.5" fill="currentColor"/><path d="M4 10a10 10 0 0 1 10 10M4 4a16 16 0 0 1 16 16"/>',
@@ -29,7 +30,7 @@ document.querySelectorAll('i[data-i]').forEach(e=>e.innerHTML=svg(e.dataset.i));
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=x=>x.toLocaleString('en-US'), pct=(n,total)=>n&&n/total<0.0005?'<0.1%':(100*n/total).toFixed(1)+'%';
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/đ/g,'d').replace(/[^a-z0-9а-яіїєґ]/g,'');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/đ/g,'d').replace(/ß/g,'ss').replace(/[^\p{L}\p{N}]/gu,'');
 const measure={L:'Mother tongue',U:'Language of daily use',N:'Ethnicity / nationality',X:'Ethnic affiliations'};
 const multiple=(m,s)=>m==='X'||db.ext[s]?.[4]==='manylang';
 const declaration=s=>db.ext[s]?.[4]==='shares';
@@ -177,6 +178,8 @@ const featured={
  'esztergom-1920':['Esztergom · 1920','esztergom',1920,'c','M1403000'],
  'campulung-1992':['Câmpulung · 1992','campulung',1992,'c','RO681850'],
  'ohaba-lunga-1910':['Ohaba Lungă · 1910','timis',1910,'c','M4601016'],
+ 'frauenkirchen-1910':['Frauenkirchen · 1910','frauenkirchen',1910,'c','M0502002'],
+ 'carasova-2011':['Carașova · 2011','carasova',2011,'c','M4611017'],
  'sinteu-1850':['Șinteu · 1850','sinteu',1850,'c','M4203008'],
  'sinteu-1900':['Șinteu · 1900','sinteu',1900,'c','M3711003'],
  'sinteu-1977':['Șinteu · 1977','sinteu',1977,'c','RO666909'],
@@ -197,6 +200,7 @@ const featured={
  'szentes-1910':['Szentes · 1910','szentes',1910,'c','M2404000'],
  'szentes-2011':['Szentes · 2011','szentes',2011,'c','M2404000'],
  'debrecen-1910':['Debrecen · 1910','debrecen',1910,'c','M3800001'],
+ 'salonta-1880':['Salonta · 1880','salonta',1880,'c','M3712009'],
  'salonta-1910':['Salonta · 1910','salonta',1910,'c','M3712009'],
  'santandrei-1910':['Sântandrei · 1910','santandrei',1910,'c','M3709006'],
  'tamaseu-2002':['Tămășeu · 2002','tamaseu',2002,'c','M3714021'],
@@ -277,6 +281,8 @@ const regions={
  campulung:['Câmpulung',24.81,45.125,25.28,45.398],
  osijek:['Osijek',18.31,45.345,19.01,45.751],
  hunedoara:['Hunedoara',22.64,45.606,23.13,45.89],
+ frauenkirchen:['Frauenkirchen & Lake Neusiedl',16.65,47.68,17.19,48.00],
+ carasova:['Carașova & Reșița',21.60,45.07,22.07,45.38],
  sinteu:['Șinteu & Aleșd',22.2,46.998,22.72,47.293],
  oradea:['Oradea & Girișu de Criș',21.55,46.866,22.17,47.26],
  gepiu:['Gepiu & Cefa',21.54,46.79,22.03,47.025],
@@ -419,7 +425,6 @@ function dateOptions(){
  $('datesList').innerHTML=list.map(t=>`<button data-exact="${t}"><b>${t}</b><span>View this census</span>${icon('right')}</button>`).join('');
  for(const b of $('datesList').children)b.onclick=()=>selectDate(+b.dataset.exact);
 }
-const formatPlace=p=>p.censusName?p.censusName:$('aliases').checked&&p[1]&&p[6][0]==='M'&&!['Budapest','Bratislava','Cluj-Napoca','Košice','Oradea','Sibiu','Satu Mare','Timișoara','Brașov'].includes(p[1])?p[1]:p[0];
 function loadData(raw){
   db=raw;places=db.census;Object.assign(labels,db.extraLabels||{});
   byID=new Map();byYear={};stat={};
@@ -469,7 +474,7 @@ function loadData(raw){
   detailDistricts=new Set(db.detailDistricts);selected=byID.get(configureChapter()||'M5700001');
   pin=[selected[3],selected[4],selected[0]];
   $('jump').innerHTML=chapterChoices()+'<optgroup label="Featured maps">'+Object.entries(featured).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><optgroup label="Regions · keep year">'+Object.entries(regions).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><option value="free" disabled>Custom view</option>';
-  buildPaths();indexDivisions();indexLocations();indexCommunes();indexComparisons();indexCoverage();if(!db.chapter)prepareGrid();
+  initNames();buildPaths();indexDivisions();indexLocations();indexCommunes();indexComparisons();indexCoverage();if(!db.chapter)prepareGrid();
 }
 function updateRecords(){
   all=[];ranked={};let types=new Set();
@@ -537,7 +542,7 @@ function updateStyle(){
   $('finerRow').hidden=!historicTiles||!db.refinements;
   $('areaExplain').hidden=mode!=='c';
   $('areaExplain').textContent=historicTiles?
-    (finerBorders&&db.refinements?'Historic Tiles keep each area’s name and history. Shared edges follow smaller local tiles where available.':'Historic Tiles use one reference outline per area throughout the timeline.'):
+    (finerBorders&&db.refinements?'Historic Tiles combine the local boundaries for each census. Each area keeps its name and history.':'Historic Tiles use one reference outline per area throughout the timeline.'):
     !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':
     mapStyle==='pie'?'Pie charts show individual returns with the same outlines as Tiles.':
     'Tiles keep published boundaries. For settlement records, the atlas uses the finest regional grid that matches at least 75% of the places.';

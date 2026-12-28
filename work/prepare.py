@@ -51,5 +51,6 @@ if __name__=='__main__':
             with tempfile.TemporaryDirectory() as tmp:
                 run(sys.executable,'western.py','western',tmp,'built/west.json')
             run(sys.executable,'collect_refinements.py')
+            run(sys.executable,'place_names.py')
         run(sys.executable,script+'.py')
     run(sys.executable,'build.py','../index.html')

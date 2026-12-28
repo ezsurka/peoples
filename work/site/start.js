@@ -72,7 +72,11 @@ function attach(){
  $('borders').onchange=()=>{borderKey();requestMap(true)};
  $('size').oninput=()=>{populationKey();requestMap(!!panLayer)};
  for(const button of $('display').children)button.onclick=()=>{
-   if(button.dataset.view!==requestedStyle&&db.chapter&&selectedTile?.parts&&
+   if(button.dataset.view==='pie'&&mapStyle==='area'&&!historicTiles&&selectedTile?.parts&&
+      selectedTile.parts.every(a=>a.p!==selected)&&!selected[6].startsWith('TOTU')){
+     const member=selectedTile.parts.find(a=>choose(a.p,year,grouped,'pie'));
+     if(member)selected=member.p
+   }else if(button.dataset.view!==requestedStyle&&db.chapter&&selectedTile?.parts&&
       (selectedTile.parts.every(a=>a.p!==selected)||!choose(selected,year))){
      selected=selectedTile.parts[0].p
    }else if(button.dataset.view!==requestedStyle&&selectedTile?.parts&&!choose(selected,year)){
@@ -97,7 +101,8 @@ function attach(){
    finerBorders=$('finer').checked;
    updateStyle();timeUI();detail();requestMap(true)
  };
- for(let id of ['relief','rivers','local','labels','aliases'])$(id).onchange=()=>{requestMap(true);if(id==='aliases')detail()};
+ $('aliases').onchange=e=>setNameLanguage(e.target.value);
+ for(let id of ['relief','rivers','local','labels'])$(id).onchange=()=>requestMap(true);
  document.addEventListener('click',e=>{
    let b=e.target.closest('[data-key]');
    if(b)filterKey(b.dataset.key);

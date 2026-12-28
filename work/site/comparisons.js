@@ -286,10 +286,9 @@ function syncTile(){
   if(comparison?.selected!==selected||comparison?.austrianView!==austrianView||
      comparison?.historic!==historicTiles||comparison?.finerBorders!==finerBorders||comparison?.officialFirst!==officialFirst)comparison=null;
   if(!comparison){
-    let first=linkedSeats.get(selected)||tileByPlace.get(selected)||tileByID.get(selected[6]);
-    // A village selected in Pie charts still addresses its municipality
-    // when the area view switches to the complete published total.
-    if(!first)first=municipalSelection(selected,tileByID,historicTiles)
+    const first=historicTiles?
+      linkedSeats.get(selected)||tileByPlace.get(selected)||tileByID.get(selected[6])||municipalSelection(selected,tileByID,true):
+      localTile(selected);
     if(!first)return;
     comparison=tileHistory(geometryID(first),first,historicTiles)
   }

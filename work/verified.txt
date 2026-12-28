@@ -93,7 +93,8 @@ wGB2021N 7264 units 7142 historic areas 59597771 usual residents
 wIE2011N 3409 units 3395 historic areas 4525281 usual residents
 wIE2016N 3409 units 3395 historic areas 4689921 usual residents
 wIE2022N 3420 units 3395 historic areas 5084879 usual residents
-Compared 133 regional inventories, selected 113 finer surveys, checked 122 region-years
+Compared 133 regional inventories, 113 finer fits, checked 190 region-years
+Checked names for 67024 places and dated outlines for 122647 historic area-years
 Published inventory 127211 identifiers, 561720 observations, 472149 place-years, 70 years
 Municipal totals, component replacements, council membership and additional source labels checked
 All checks passed

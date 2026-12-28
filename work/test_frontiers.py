@@ -95,11 +95,18 @@ with sync_playwright() as pw:
         outside=[(21.643,47.0327),(21.7288,47.0999)]
         for x,y in outside:
             assert not contains(x,y)
-        assert contains(21.7159,47.0132)  # Local land on the newly separated side.
+        # Test all four children, plus a location previously filled only
+        # by reference land outside this edition's cadastral coverage.
+        for point in [(21.69377,47.027),(21.72579,47.06113),(21.76739,47.03698),(21.79553,47.06018)]:
+            assert contains(*point),point
+        assert ev('''()=>{const g=selectedTile.outline;
+          return !g.fineTiles.some(id=>areaShape(id,[1977]).paths.some(f=>
+            queryPath.isPointInPath(f.p,21.7159,merc(47.0132),'evenodd')))}''')
+        assert not contains(21.7159,47.0132)
         if not mobile:
             rows=history()
-            assert all(r['border_year']=='2021' and r['fixed_area_id']==giris for r in rows if r['year']=='1977')
-            assert len({r['outline_tiles'] for r in rows})==1 and all(r['border_year']=='2021' for r in rows)
+            assert all(r['border_year']=='1977' and r['fixed_area_id']==giris for r in rows if r['year']=='1977')
+            assert len({r['outline_tiles'] for r in rows})==1 and all(not r['border_year'] for r in rows if int(r['year'])<1920)
             click('#layers')
             p.select_option('#borders','off')
             click('#layers')
@@ -109,7 +116,7 @@ with sync_playwright() as pw:
                 visibleYears=before;return !ys.includes(1977)}""")
         bar(1910)
         check(giris,1910,6728)
-        assert not any(contains(x,y) for x,y in outside)
+        assert contains(*outside[0])
         assert ev('selectedTile.outline.base===fixedOutlines.get(comparison.id)')
         click('#areas')
         assert ev("""()=>tileByID.get('M3705009').outline.paths.some(

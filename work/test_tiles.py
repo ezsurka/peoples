@@ -150,8 +150,8 @@ with sync_playwright() as pw:
             ev("""()=>{window.expectedTile=selectedTile.outline;
               window.expectedSet=new Map(mapped.map(a=>[geometryID(a),a.outline]))}""")
             click('#pies')
-            assert ev("""()=>selectedBoundary()===expectedTile&&pieByID.size===expectedSet.size&&
-              [...expectedSet].every(([k,g])=>pieByID.get(k)===g)""")
+            assert ev("""()=>selectedBoundary()===expectedTile&&tileByID.size===expectedSet.size&&
+              [...expectedSet].every(([k,g])=>tileByID.get(k)?.outline===g)""")
             click('#areas')
             assert ev('selectedTile.outline===expectedTile')
         compare_pies()

@@ -625,3 +625,21 @@ nav{gap:clamp(14px,1.42vw,24px)}
 }
 
 .edgeSource{margin:5px 0 7px;font-size:13px;color:var(--accent)}.edgeSource summary{cursor:pointer;font-weight:600}.edgeSource .small{line-height:1.45}
+
+/* The compact selector stays beside the selection tools on narrow screens. */
+#detail .meta>div{align-items:center}
+.nameControl{display:inline-flex;position:relative;align-items:center;gap:4px;padding:0 6px;margin-right:5px;height:27px;border:1px solid #d5dcd5;border-radius:6px;color:var(--teal);font-size:12px;font-weight:650;letter-spacing:.04em}
+.nameControl:hover,.nameControl:focus-within{background:#e5efeb;border-color:#76a29b}
+.nameControl select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.nameControl svg{height:16px;width:16px}
+.nameControl [data-i=arrow] svg{width:12px}
+#detail .names .row a{font-size:13px;font-weight:550;display:flex;align-items:center;gap:4px}
+#detail .names svg{height:13px;width:13px}
+.names p{font-size:14px;line-height:1.55;margin:9px 0;overflow-wrap:anywhere}
+.names small{color:#696e6a;font-size:12px;font-style:italic}
+#placeAliases{display:block;width:100%;min-width:0;flex:none;text-align:left;line-height:1.38;
+  font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#placeAliases .ellipsis{color:var(--teal);font-weight:600}
+#placeAliases[aria-expanded=true]{white-space:normal;overflow-wrap:anywhere}
+@media(hover:hover){#placeAliases:not(:disabled):hover{color:var(--teal);text-decoration:underline;text-underline-offset:3px}}
+#placeAliases:disabled{opacity:1;cursor:text;user-select:text}
