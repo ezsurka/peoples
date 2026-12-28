@@ -4,6 +4,10 @@
 
 The [main atlas](https://peoples-of-europe.vercel.app/) covers 70 individual census or register years somewhere in Europe between 1850 and 2025. Coverage varies by place. The [series catalogue](https://peoples-of-europe.vercel.app/census-coverage.csv) lists 662 combinations of date and source. Its last three columns count the source records contributing to each default view. A zero can indicate an alternative question or a more complete overlapping source. The [research notes](https://peoples-of-europe.vercel.app/research-notes.md) describe their selection. The two regional comparisons below use their own tables, so the districts do not double count the settlements already shown.
 
+### Sources under review
+
+The [additional census datasets](https://peoples-of-europe.vercel.app/additional-datasets.html) include other years, questions and geographic levels, with a focus on Eastern Europe and the Balkans. Each entry links to the table and explains the population counted. The [catalogue CSV](https://peoples-of-europe.vercel.app/additional-datasets.csv) records comparisons with published totals and, for selected series, the number of matches with the atlas or an independent register. These are research candidates. They do not contribute to any of the four map views.
+
 ### Settlement and municipal records
 
 - [Albania in 2011](https://peoples-of-europe.vercel.app/#albania-2011-areas) has 373 census units with ethnicity and mother tongue. The [2023 map](https://peoples-of-europe.vercel.app/#albania-2023-historic) uses the 12 counties. Historic Tiles compares both censuses on those same boundaries. The [2011 census](https://www.instat.gov.al/media/3058/main_results__population_and_housing_census_2011.pdf#page=72) asked about mother tongue. The [2023 census](https://instat.gov.al/media/13787/cens-2023.pdf#page=75) asked about language usually spoken at home. See the [matching checks](https://peoples-of-europe.vercel.app/research-notes.md#albania-in-2011-and-2023).

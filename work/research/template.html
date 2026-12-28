@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Additional census datasets · Peoples of Europe</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#193537;background:#f8f6ee;font:16px/1.5 system-ui,sans-serif;--teal:#115653;--line:#cfd8ce}
+body{margin:0}main,nav{max-width:1130px;margin:auto;padding:0 24px}
+header{background:#123d3b;color:white}nav,.results,.intro{display:flex;justify-content:space-between;align-items:center;gap:12px}
+a{color:var(--teal);text-underline-offset:.2em}
+nav{min-height:60px}nav a{color:white;font-size:.88rem}nav a:first-child{font:bold 1.18rem Georgia,serif;text-decoration:none}
+.intro{margin:36px 0 22px;gap:32px}.intro p{max-width:680px;margin:.6em 0}
+h1{font:normal clamp(2.1rem,5vw,3.4rem)/1.1 Georgia,serif;letter-spacing:-.03em;margin:8px 0 14px}
+.eyebrow,label,small,.year,.num,.badge{font-size:.84rem}.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-weight:bold;color:#995023}
+aside{border-left:3px solid #c87746;padding-left:22px;min-width:255px;font-size:.95rem}
+aside div{display:flex;gap:.8em;margin:.6em 0}aside b{font:bold 1.5rem Georgia,serif;color:var(--teal)}
+.guide{margin-bottom:22px;font-size:.93rem;max-width:77ch}.guide summary{color:var(--teal);font-weight:bold}
+form[hidden]{display:none}form{background:#e2ece4;border-radius:10px;padding:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;min-width:0}
+label:first-child{grid-column:span 2}
+select,input,button{font:400 1rem system-ui,sans-serif;color:inherit;background:#fffefa;border:1px solid #acbbb3;border-radius:5px;padding:9px;min-height:42px;width:100%;min-width:0}
+button,select,summary{cursor:pointer}button{align-self:end;color:var(--teal);font-weight:bold}
+:focus-visible{outline:3px solid #b75a23;outline-offset:2px}
+.results{margin:20px 0 12px;color:#3c5151;font-size:.95rem}.results select{width:auto;max-width:50%}
+#list{border-top:2px solid #54716b;background:#fffefa}.record{border-bottom:1px solid var(--line)}
+.record summary{padding:14px 16px;display:grid;align-items:center;grid-template-columns:60px minmax(0,1.3fr) minmax(0,1fr) 70px 164px 16px;gap:10px;list-style:none}
+.record summary::-webkit-details-marker{display:none}.record summary:after{content:'+';color:var(--teal);font-size:1.35rem}
+.record[open] summary:after{content:'−'}.record summary:hover,.record[open] summary,button:hover{background:#edf4ee}
+.record[open]{border-left:3px solid var(--teal)}.year,.num{font-weight:bold;font-variant-numeric:tabular-nums;font-size:1rem}
+.year{color:#93431e}.num{text-align:right;margin-right:.7em}
+small{display:block;color:#536768;font-weight:400}.badge{background:#f9ecd4;color:#774206;border-radius:4px;padding:4px 8px;justify-self:start}
+.ok{background:#e0f0e2;color:#1c603e}.more{padding:2px 6% 10px 86px;max-width:92ch}.facts,footer{font-size:.93rem;color:#425b5c}
+footer{padding:24px 0 48px;max-width:82ch}
+@media(max-width:850px){
+ .intro{display:block}aside{min-width:0;padding:0 0 0 12px}aside div{align-items:center}
+ form{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .record summary{grid-template-columns:52px minmax(0,1fr) 60px 14px;gap:6px;padding:12px}
+ .record summary>span:nth-child(3){grid-column:2/4;font-size:.92rem}.num{grid-area:1/3;margin:0}
+ .badge{grid-column:2/4}.record summary:after{grid-area:1/4}.more{padding:0 14px 8px}
+}
+@media(max-width:480px){
+ nav,main{padding:0 12px}nav a:first-child{font-size:1rem}nav a{font-size:.79rem}
+ .intro{margin-top:24px}form{padding:10px;gap:10px}.results{font-size:.86rem}
+ select{font-size:.9rem;padding-inline:5px}.results select{max-width:46%;font-size:.9rem}.record summary{font-size:.95rem;overflow-wrap:anywhere}
+}
+</style>
+</head>
+<body>
+<header><nav><a href="https://peoples-of-europe.vercel.app/">← Peoples of Europe</a>
+<a href="additional-datasets.csv" download>Catalogue (CSV) ↓</a></nav></header>
+<main>
+<section class="intro">
+<div><div class="eyebrow">Source research &nbsp; / &nbsp; {{start}}–{{end}}</div>
+<h1>Additional census datasets</h1>
+<p>Explore {{tables}} candidate tables covering {{rows}} local records. Each local record represents one place for one question in one year. The same people can appear in several tables.</p>
+<p>These figures are under review and do not change the map. Open a row for the source, population checks and geographic limits.</p></div>
+<aside aria-label="Catalogue highlights">
+<div><b>{{priority}}</b> Eastern Europe &amp; Balkans</div>
+<div><b>{{balanced}}</b> with all totals balanced</div>
+<div><b>{{official}}</b> statistical office downloads</div>
+</aside>
+</section>
+<details class="guide"><summary>How to read the checks</summary>
+<p>Each table uses a single set of reporting units. Where a table lists both a city and its districts, the selection counts the population once. “Balanced” means every row sums, every category agrees with the published control, and there are no missing cells. This checks arithmetic only.</p>
+<p>“Check totals” flags a discrepancy. “Unpublished cells” leaves suppressed counts unknown. “Selected groups” means only some categories appear. “Excluded population” identifies a separate population outside the selected rows. The CSV lists each check separately.</p>
+<p>“Additional year” refers to the territory and series. Comparison totals may cover the same residents as existing local records. A match requires a unique combination of normalized name and population in the same census series. Repeated names, including those in Finland and Yugoslavia, stay separate. A match alone cannot establish that the borders agree.</p>
+<p>Mother tongue, language used at home and ethnic affiliation answer different questions. Historical classifications reflect their period. Consult the questionnaire and the source’s terms before reusing data.</p>
+</details>
+<form id="filters" hidden>
+<label>Search places or years<input type="search" id="search" placeholder="Croatia, Ukraine, 1926…" autocomplete="off"></label>
+<label>Region<select id="region"><option value="">All regions</option></select></label>
+<label>Question<select id="question"><option value="">All questions</option></select></label>
+<label>What it adds<select id="type"><option value="">All types</option></select></label>
+<label>Arithmetic<select id="check"><option value="">All checks</option></select></label>
+<label>Source<select id="publisher"><option value="">All sources</option></select></label>
+<button type="reset">Clear filters</button>
+</form>
+<div class="results"><span id="count" role="status">{{tables}} tables · {{rows}} records</span>
+<select id="order" aria-label="Sort tables" hidden><option value="region">By region</option><option value="year">Oldest first</option><option value="recent">Newest first</option><option value="rows">Most records</option></select></div>
+<div id="list">{{records}}</div>
+<p id="none" hidden>No tables match. Try a broader search or clear the filters.</p>
+<footer>For the data currently shown on the map, see the <a href="https://peoples-of-europe.vercel.app/census-coverage.csv">atlas series catalogue</a> and the <a href="https://peoples-of-europe.vercel.app/european-source-guide.md">European source guide</a>.</footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const form=byId('filters'), order=byId('order'), list=byId('list');
+const records=Array.from(list.children), selects=Array.from(form.querySelectorAll('select'));
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+const aliases={
+  'Yugoslavia':'Serbia Croatia Slovenia Bosnia Herzegovina Kosovo Montenegro North Macedonia',
+  'Ukrainian SSR':'Ukraine', 'Byelorussian SSR':'Belarus',
+  'European Russia and Vistula provinces':'Poland Estonia Latvia Lithuania Moldova Ukraine Belarus',
+  'Northern Ireland':'UK United Kingdom', 'England and Wales':'UK United Kingdom'
+};
+const names=records.map(el=>{
+  const place=el.querySelector('strong').textContent;
+  return normalize([place,aliases[place],el.dataset.year,el.dataset.question,el.dataset.region,
+    el.querySelector('.more a').textContent].join(' '));
+});
+for(const select of selects){
+  for(const name of new Set(records.map(el=>el.dataset[select.id])))select.add(new Option(name,name));
+}
+function filter(){
+  const terms=normalize(byId('search').value).trim().split(/\s+/);
+  let rows=0, tables=0;
+  records.forEach((el,i)=>{
+    el.hidden=!(selects.every(s=>!s.value || s.value===el.dataset[s.id]) && terms.every(t=>names[i].includes(t)));
+    if(!el.hidden){rows+=Number(el.dataset.rows); tables++}
+  });
+  byId('count').textContent=tables+' table'+(tables===1?'':'s')+' · '+rows.toLocaleString('en-US')+' records';
+  byId('none').hidden=tables!==0;
+}
+function sort(){
+  const sorted=records.slice(), key=order.value;
+  if(key!=='region')sorted.sort((a,b)=>key==='year'?a.dataset.year-b.dataset.year:key==='recent'?b.dataset.year-a.dataset.year:b.dataset.rows-a.dataset.rows);
+  list.replaceChildren(...sorted);
+}
+form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('input',filter);
+form.addEventListener('reset',()=>{order.value='region';sort();queueMicrotask(filter)});
+order.addEventListener('change',sort);
+form.hidden=order.hidden=false;
+filter();
+</script>
+</body>
+</html>

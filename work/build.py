@@ -61,6 +61,9 @@ if '--web' in sys.argv:
  # cached across visits and retried individually on slow mobile connections.
  root=Path(sys.argv[2]) if len(sys.argv)>2 else Path('../public')
  (root/'assets').mkdir(parents=True,exist_ok=True)
+ from research.publish import publish as publish_datasets
+ publish_datasets(root)
+ code=code.replace('<h3>Regional comparisons</h3>', '<p><a href="/additional-datasets.html" target="_blank" rel="noopener">Additional census datasets</a> · Candidate tables and population checks</p><h3>Regional comparisons</h3>')
  # A Vercel function handles /updates.xml after each completed calendar day.
  api=root.parent/'api'
  api.mkdir(parents=True,exist_ok=True)

@@ -1,0 +1,43 @@
+# Additional European census datasets
+
+[Browse the catalogue](https://peoples-of-europe.vercel.app/additional-datasets.html) or open the accompanying HTML file offline. The inventory covers 59 tables and 25,216 place, year and question records. Eastern Europe and the Balkans account for 34 tables and 9,127 records. This research adds no observations to the atlas. The map, its population counts and the 20% reporting land rule are unchanged.
+
+## Where to start
+
+| Tables | What can be checked now | What still needs work |
+| --- | --- | --- |
+| [Croatia 2021](https://dzs.gov.hr/print.aspx?id=88&url=print) and [2001](https://pop-stat.mashke.org/croatia-lang2001.htm) | All 556 and 546 municipal mother tongue rows balance and match the atlas ethnicity series by name and population. In 2021 all 17 Zagreb districts reproduce the city row group by group. | Use the period geography. Keep both questions available separately. |
+| [Bulgaria 2021](https://pop-stat.mashke.org/bulgaria-lang2021.htm) and [2011](https://pop-stat.mashke.org/bulgaria-lang2011.htm) | All 265 and 264 municipalities match existing census records. The 2021 breakdown balances. | 33 rows have unpublished cells in 2011. Sarnitsa and Velingrad need different geography in the two years. |
+| [1897 mother tongue](https://pop-stat.mashke.org/empire1897-lang-counties-cities.htm) | The European Russia and Vistula sections total 102,845,117 people in 589 county-level rows. 554 also match the [historical register](https://github.com/hadjek/ru_emp_adm). | Check the remaining 35 separately. Use the census-era boundaries, including separate urban units where appropriate. |
+| [Ukraine](https://pop-stat.mashke.org/ussr-ethnic1926-ukraine.htm) and [Belarus](https://pop-stat.mashke.org/ussr-ethnic1926-belarus.htm) in 1926 | Ethnicity and language each report 1,023 units in the Ukrainian SSR and 234 in the Byelorussian SSR. Names, administrative levels and population totals agree across both questions. | Only some categories are printed. Rural rows exclude the urban places. Keep them separate when assigning boundaries. |
+| [Montenegro 2023](https://pop-stat.mashke.org/montenegro-lang2023sl.htm) | 22 municipalities match atlas records individually. | Review Podgorica, Tuzi and Zeta against the older municipal geography. Preserve suppressed counts. Usual language and mother tongue are separate questions. |
+
+The catalogue has 36 tables for additional years within a series or territory, 11 for additional questions, seven for other geographic levels and five for comparison totals. Eight dates are absent from the [mapped series catalogue](https://peoples-of-europe.vercel.app/census-coverage.csv) at the time of this survey. They are 1881, 1891, 1901 and 1911 in Cyprus, 1897 in the European sections of the Russian Empire, 1940 and 1975 in Finland, and 1947 in the Dodecanese. Source URLs were checked for exact duplicates. The same population can still appear in another publication or at a different geographic level.
+
+## Reading the files
+
+- **additional-datasets.csv** is the catalogue. It gives the census question, geography, original URL, publisher, any further reference, the source SHA-256, the reporting level, notes and results. Six files come from statistical offices. The 53 HTML tables are [Tim Bespyatov’s Population Statistics](https://pop-stat.mashke.org/) transcriptions. References provide context or a route to original publications. Treat transcriptions as secondary evidence and check the original before publication.
+- **data/** in a local extract has one CSV per source. Match the filename without its last .csv to the catalogue’s file field. The key is the source filename plus source_row. This is the one-based row number within the named sheet, CSV member or first HTML table, including headers. Preserve code fields as text. Names alone can repeat, including Novigrad in 1961 and several Finnish towns. Historical names and category labels follow the source and may be outdated or offensive.
+- **population** is the selected base. All following columns are the published counts at that level. Some populations have age, residence or citizenship restrictions. A dash in the selected editions denotes zero. An ellipsis, a suppression mark or an unpublished cell stays blank. Missing cells and population_minus_known expose incomplete or inconsistent breakdowns. Never assign those residuals to a named group. Age, citizenship, ethnicity, main language, home language and mother tongue are distinct concepts.
+- **controls.csv** gives the published value, the sum where every selected value is known and the difference for each population and group. Ordinal zero is the population. A blank comparison means the sum or control is unavailable. The 44 balanced tables pass all row and column checks. The remaining 15 have either unpublished cells, selected groups, excluded populations or differences. A table can have more than one issue. For instance, the Lithuanian 2021 language table has both missing cells and a difference of three people. The Yugoslav 1953 language table sums to the published total, with offsets of +2 and −2 in two categories. No figures have been adjusted to fit.
+- **atlas_series**, **atlas_place** and **atlas_tile** record the comparison series and matched identifiers for the five municipal series tested. Each match requires a unique normalized name and identical census population within that series. The matcher also accepts the official spelling, the alternate name, the Croatian city prefix and the 2011 Sofia city label. It rejects duplicate assignments. **register_row** refers to the CSV row of the [1897 register](https://raw.githubusercontent.com/hadjek/ru_emp_adm/master/adm2.csv) because its adm2_id repeats. A match requires the county name and type, the province name and the exact population. Record matches do not establish boundary equivalence.
+- **selection** identifies the extraction rule. For simple HTML tables, d means a data row and the suffixes a, b, i and p mark tags found in its first cell. Choose only the levels for that edition. Named rules in read_tables.py handle city totals, composite sections and statistical office files. The English and Welsh sheets omit 11 overlapping language subtotals each. The 2011 extract also omits 18 ward rows with no counts.
+- **Reuse** depends on the individual publisher. The hosted catalogue contains links and arithmetic checks. The extracted files are for local review. Check original licences, geographic definitions and attribution before distributing data. The [Nomis 2011](https://www.nomisweb.co.uk/census/2011/qs204ew) and [2021](https://www.nomisweb.co.uk/datasets/c2021ts024) statistics contain public sector information from the Office for National Statistics licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
+## Reproducing the checks
+
+Use Python 3.10+ and openpyxl from the atlas requirements. From the [atlas checkout](https://github.com/ezsurka/peoples/tree/main/work/research) run the following commands at the repository root. Choose directories outside the public web build.
+
+~~~sh
+python3 work/research/collect.py --cache /tmp/census-input --out /tmp/census-review --download --check
+python3 work/research/test_extracts.py /tmp/census-review
+python3 work/research/publish.py /tmp/census-review
+~~~
+
+Remove --download to use a local cache. The pinned source checksums and register checksum protect against silently using different editions. A provider can change a file or restrict automated access. In that case recover the exact edition from the publisher or review the new file and selection rules before replacing its checksum. Recheck every affected group and boundary.
+
+The standard web build publishes the catalogue from the committed CSV with no external requests. To check a running copy, use the browser test with Playwright and Chromium installed.
+
+~~~sh
+python3 work/research/test_catalogue.py http://127.0.0.1:8090/
+~~~
