@@ -98,27 +98,67 @@ const referenceInk='#604669';
 let reusedKey='';
 let areaHits=[];
 const screen=(x,y)=>[(x-cx)*z+W/2,(y-cy)*z+H/2];
-function path(arr,closed=false,skip=null){
+function path(arr,closed=false){
   const p=new Path2D();
   let a=180,b=180,c=-180,d=-180;
   for(let i=0;i<arr.length;i+=2){
     let x=arr[i]/1e4,y=arr[i+1]/1e4;
-    if(i===0||skip?.has(i/2-1))p.moveTo(x,y);else p.lineTo(x,y);
+    if(i===0)p.moveTo(x,y);else p.lineTo(x,y);
     a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)
   }
   if(closed)p.closePath();
   return {p,a,b,c,d};
 }
+// The detailed ink, fill and hit test all follow the same surveyed edge.
+// Original rings remain the basis for coverage and statistical operations.
+const surveyEdges=new Map();
+// Integer anchors are in 1/10,000 projected degrees. A fractional
+// endpoint belongs to a later cut and must never match by rounding.
+const vertexID=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)?x*2000000+y:NaN;
+function indexSurveyEdges(lines){
+  for(const row of lines){
+    const first=vertexID(row[0],row[1]),last=vertexID(row[2],row[3]);
+    let x=row[0]*coordinateScale/1e4,y=row[1]*coordinateScale/1e4;
+    for(let i=4;i<row.length;i+=2){
+      x+=row[i];y+=row[i+1];
+      row[i]=x*1e4/coordinateScale;row[i+1]=y*1e4/coordinateScale
+    }
+    if(!surveyEdges.has(first))surveyEdges.set(first,new Map());
+    surveyEdges.get(first).set(last,row)
+  }
+}
+function surveyRing(ring){
+  if(!surveyEdges.size)return ring;
+  let points=null,start=0;
+  let prev=vertexID(ring[0],ring[1]);
+  for(let i=2;i<ring.length;i+=2){
+    const a=prev;
+    prev=vertexID(ring[i],ring[i+1]);
+    const edge=surveyEdges.get(Math.min(a,prev))?.get(Math.max(a,prev));
+    if(!edge)continue;
+    if(!points)points=[];
+    for(;start<i;start++)points.push(ring[start]);
+    // A clipped edge no longer has the two original anchors. Only intact
+    // pairs match, and both neighboring polygons use the same bends.
+    if(a<prev)for(let j=4;j<edge.length;j+=2)points.push(edge[j],edge[j+1]);
+    else for(let j=edge.length-2;j>=4;j-=2)points.push(edge[j],edge[j+1])
+  }
+  if(!points)return ring;
+  for(;start<ring.length;start++)points.push(ring[start]);
+  return points
+}
 function polygon(rings,id){
-  const outer=path(rings[0],true);
-  for(let i=1;i<rings.length;i++)outer.p.addPath(path(rings[i],true).p);
+  const outer=path(surveyRing(rings[0]),true);
+  for(let i=1;i<rings.length;i++)outer.p.addPath(path(surveyRing(rings[i]),true).p);
   const match=/^\d{6}$/.test(id)?'A'+id:id;
 
   return {...outer,id,match,rings}
 }
 function buildPaths(){
   readModern(db.modern,db.modernInfo);
-  cPaths=db.borders.map(([lo,hi,arr,shared])=>({...path(arr,false,shared?new Set(shared):null),lo,hi}));
+  cPaths=historicBlocks(db.historicLines);
+  indexSurveyEdges(db.surveyLines||[]);
+  delete db.surveyLines;
   hydroPaths=db.hydro.map(([lake,rank,arr])=>({...path(arr,lake),lake,rank}));
   adminPaths=db.admin.map(a=>path(a));
   localPaths=db.prov.flatMap(([id,polys])=>polys.map(a=>polygon(a,id)));
@@ -150,7 +190,7 @@ function buildPaths(){
     }
   }
   for(const unit of Object.values(db.swiss))unit.length=3;
-  for(let key of ['modern','borders','hydro','admin','prov','detail'])delete db[key];
+  for(let key of ['modern','historicLines','hydro','admin','prov','detail'])delete db[key];
 }
 function prepareGrid(){
   const raw=db.heg[0],grid=db.heg[1];
@@ -356,7 +396,7 @@ function makeBorders(layer,ctx,visible,zoomLevel,choice,date,weight=1,shore=null
   }
   if(choice==='both'){
     const old=new Path2D();
-    for(const f of history)if(date>=f.lo&&date<=f.hi&&visible(f))old.addPath(f.p);
+    for(const f of history)if(date>=f.lo&&date<=f.hi&&visible(f))appendBoundary(old,f,tolerance);
     const dash=[6*weight,4*weight];
     line(old,'#fff9e2e8',3.3*weight,dash);
     line(old,oakInk,1.9*weight,dash);

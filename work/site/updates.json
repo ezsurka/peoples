@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-28T18:47:11Z",
+    "title": "Finer historical boundaries",
+    "note": "Zoom in to see more of the original bends in historical national borders and shared 1910 survey lines. Historic Tiles keep the same groups of places and the same census totals.",
+    "map": "santandrei-1910-historic"
+  },
+  {
     "at": "2026-12-28T18:36:13Z",
     "title": "Choose which groups contribute to map colors",
     "note": "Open Legend and select Color blend. Uncheck groups to see the mix among those that remain in Tiles, Historic Tiles, Regional history and Regional estimates. Gray marks areas where no group remains. Pie charts, counts and percentages stay unchanged.",

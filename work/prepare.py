@@ -52,6 +52,7 @@ if __name__=='__main__':
                 run(sys.executable,'western.py','western',tmp,'built/west.json')
             run(sys.executable,'collect_refinements.py')
             run(sys.executable,'border_fills.py')
+            run(sys.executable,'survey_lines.py')
             run(sys.executable,'place_names.py')
         run(sys.executable,script+'.py')
     run(sys.executable,'build.py','../index.html')

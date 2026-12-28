@@ -36,7 +36,8 @@ function touchesFrame(f,v){
   // A corner of the bounding box alone is insufficient. Clip each edge
   // against the visible rectangle, including shorelines of interior holes.
   const l=v.l*1e4,r=v.r*1e4,t=v.t*1e4,b=v.b*1e4;
-  for(const ring of f.rings){
+  for(const raw of f.rings){
+    const ring=surveyRing(raw);
     let x=ring[0],y=ring[1];
     for(let i=2;i<ring.length;i+=2){
       const u=ring[i],w=ring[i+1];

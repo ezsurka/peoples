@@ -287,6 +287,10 @@ The default Tiles view covers **all 70 dates** somewhere in Europe, with 455,974
 
 **Solid green-gray lines** show modern national borders from the 2025 edition of Large Scale International Boundaries on both census and regional maps. **Oak dashes** mark historical land borders. The date appears beside the dashed sample. Modern lines take precedence when a stretch is shared. Coastlines always follow the modern basemap. Where tracks nearly coincide, a display mask omits dashes within 2.75 screen pixels or 0.0225 projected degrees of the modern path, whichever is wider. To avoid apparent changes along generalized rivers, the renderer also suppresses segments identical to those in the final 2019 CShapes snapshot when the sampled path stays within 0.1 projected degrees of a modern outline. These are cartographic tolerances. Small border changes can disappear and differences in survey or resolution can remain visible.
 
+At close zoom the map draws all distinct vertices from the historical national boundary sources at the same coordinate precision as the modern layer (100,000 units per projected degree). The historical overlay contains 89,486 vertices across the dated lines. The sources differ in survey scale and accuracy. An originally straight stretch remains straight.
+
+The [1910 map at Sântandrei](https://peoples-of-europe.vercel.app/#santandrei-1910-historic) also shows bends restored from the GISta settlement survey. The atlas uses the original line where both neighbors agree on the endpoint pair and intervening path. A later cut or crossing can prevent restoration. Across the settlement, county and district inventories, 101,831 shared edges regain 717,661 interior points. Both sides use one sequence, reversed as needed. This changes the displayed outline and where a click lands along an edge. Tile membership, the census figures and the reference land used for the 20% coverage test stay fixed.
+
 ## What the sources support
 
 ### New geography and verified totals

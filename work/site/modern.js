@@ -28,14 +28,8 @@ function readModern(bytes,info){
     }
     const blocks=[];
     let a=180,b=180,c=-180,d=-180;
-    for(let from=0;from<points.length-2;from+=384){
-      const to=Math.min(from+384,points.length-2);
-      let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
-      for(let j=from;j<=to;j+=2){
-        x=points[j];y=points[j+1];
-        if(x<left)left=x;if(x>right)right=x;if(y<top)top=y;if(y>bottom)bottom=y
-      }
-      const block={points,from,to,rank,a:left/coordinateScale,b:top/coordinateScale,c:right/coordinateScale,d:bottom/coordinateScale};
+    for(const block of boundaryBlocks(points)){
+      block.rank=rank;
       if(rank)modernPaths.push(block);
       else blocks.push(block);
       a=Math.min(a,block.a);b=Math.min(b,block.b);c=Math.max(c,block.c);d=Math.max(d,block.d)
@@ -43,6 +37,35 @@ function readModern(bytes,info){
     if(!rank)coastRings.push({blocks,a,b,c,d});
     if(name)borderLabels.push({name,points,a,b,c,d})
   }
+}
+// All national lines use the same projected grid. End neighboring
+// blocks on the same vertex so zooming cannot open seams.
+function* boundaryBlocks(points,start=0,end=points.length-2){
+  for(let from=start;from<end;from+=384){
+    const to=Math.min(from+384,end);
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    for(let j=from;j<=to;j+=2){
+      const x=points[j],y=points[j+1];
+      if(x<left)left=x;if(x>right)right=x;if(y<top)top=y;if(y>bottom)bottom=y
+    }
+    yield {points,from,to,a:left/coordinateScale,b:top/coordinateScale,c:right/coordinateScale,d:bottom/coordinateScale}
+  }
+}
+function historicBlocks(lines){
+  const blocks=[];
+  for(const [lo,hi,arr,shared=[]] of lines){
+    const points=Int32Array.from(arr);
+    let start=0;
+    // Shared sections are already drawn from the more precise modern
+    // survey. Split before simplification to avoid bridging a skipped run.
+    for(const end of [...shared,points.length/2-1]){
+      for(const block of boundaryBlocks(points,start,2*end)){
+        block.lo=lo;block.hi=hi;blocks.push(block)
+      }
+      start=2*end+2
+    }
+  }
+  return blocks
 }
 // Douglas–Peucker screen-space tolerance, quantized for cache reuse. Use
 // every stored point for close inspection. The geometry is never resampled.

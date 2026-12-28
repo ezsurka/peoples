@@ -26,7 +26,7 @@ def publish(root,code,css,html,web):
     titles={'districts':'Explore interwar Poland by district. Compare nationality in 1921 with mother tongue in 1931 on fixed boundaries.',
             'trentino':'Compare municipal census returns for Ladin, Mòcheno and Cimbrian language groups in Trentino from 2001 to 2021.'}
     source=Path('built')
-    common={k:json.loads((source/(k+'.json')).read_text())for k in ('modernInfo','borders','cities','admin','hydro')}
+    common={k:json.loads((source/(k+'.json')).read_text())for k in ('modernInfo','historicLines','cities','admin','hydro')}
     common.update(detail=[],prov=[],detailDistricts=[],swiss={},localAreas={k:{}for k in ('czech','galicia','courts','tyrol','counties')},
                   spatial={'targets':{},'parents':{},'anchors':{},'named':{}},partition={'thin':[],'unions':{},'cores':{},'seats':{}},
                   poplinks={},frontiers={'edits':{}},villageRefs={'owners':{},'returns':{}},communes={},comparisons={},

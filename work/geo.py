@@ -5,7 +5,7 @@ from shapely.geometry import shape, box, MultiPolygon, Polygon, LineString
 from shapely import transform
 from shapely import line_merge, intersection, STRtree
 from shapely import from_geojson, segmentize, get_coordinates
-from modern import border_index
+from modern import border_index,project,scale
 import shapefile, pyproj
 from collections import defaultdict
 W=box(-28,29,69,76)
@@ -59,6 +59,7 @@ with zipfile.ZipFile('histogis.zip') as archive:
             edge=g.boundary.intersection(W)
             if not edge.is_empty:states.append((edge,year,year,p['id']))
 edges=defaultdict(list)
+full=defaultdict(list)
 index=STRtree([g for g,*_ in states])
 for i,(g,a,b,code) in enumerate(states):
     for j in sorted(index.query(g)):
@@ -67,16 +68,23 @@ for i,(g,a,b,code) in enumerate(states):
         start,end=max(a,c),min(b,d)
         if code==other or start>end:continue
         shared=line_merge(intersection(g,h,grid_size=.000001))
+        # Keep the survey cuts reproducible. Independently collect every
+        # source vertex for the overlay at the same precision as LSIB.
+        for part in feature(shared):
+            xy=np.rint(project(get_coordinates(part))*scale).astype(int)
+            xy=xy[np.r_[True,np.any(xy[1:]!=xy[:-1],axis=1)]]
+            if len(xy)>1:full[tuple(xy.ravel().tolist())].append((start,end))
         for arr in coords(shared,.0016,.0005):
             if len(arr)>=4:edges[tuple(arr)].append((start,end))
-borders=[]
-for arr,dates in edges.items():
-    intervals=[]
-    for a,b in sorted(dates):
-        if intervals and a<=intervals[-1][1]+1:
-            intervals[-1][1]=max(intervals[-1][1],b)
-        else:intervals.append([a,b])
-    for a,b in intervals:borders.append([a,b,arr])
+def series(edges):
+    for arr,dates in edges.items():
+        intervals=[]
+        for a,b in sorted(dates):
+            if intervals and a<=intervals[-1][1]+1:
+                intervals[-1][1]=max(intervals[-1][1],b)
+            else:intervals.append([a,b])
+        for a,b in intervals:yield [a,b,arr]
+
 # A coarse unchanged river trace may drift on and off the detailed modern
 # line at high zoom. Only treat an edge as unchanged if its exact endpoints
 # also occur together in the final CShapes snapshot, and the entire sampled
@@ -85,15 +93,22 @@ for arr,dates in edges.items():
 def segments(line):
     pts=list(zip(line[::2],line[1::2]))
     return [tuple(sorted(pair)) for pair in zip(pts,pts[1:])]
-def samples(line):
-    return get_coordinates(segmentize(LineString(np.asarray(line).reshape(-1,2)),max_segment_length=40))
 modern_index=border_index()
-lasting={edge for _,end,arr in borders if end==2019 for edge in segments(arr)}
-unchanged={e for e in lasting if max(modern_index.query(samples(e))[0])<1000}
-for row in borders:
-    skip=[j for j,seg in enumerate(segments(row[2])) if seg in unchanged]
-    if skip:row.append(skip)
-write('borders',borders)
+def mask_modern(edges,precision):
+    borders=list(series(edges))
+    lasting={edge for _,end,arr in borders if end==2019 for edge in segments(arr)}
+    def coincident(edge):
+        # The LSIB proximity index always uses 10,000 units per degree.
+        line=LineString(np.asarray(edge)*(10000/precision))
+        samples=get_coordinates(segmentize(line,max_segment_length=40))
+        return max(modern_index.query(samples)[0])<1000
+    unchanged={e for e in lasting if coincident(e)}
+    for row in borders:
+        skip=[j for j,seg in enumerate(segments(row[2])) if seg in unchanged]
+        if skip:row.append(skip)
+    return borders
+write('borders',mask_modern(edges,10000))
+write('historicLines',mask_modern(full,scale))
 hydro=[]
 for theme in ['rivers_lake_centerlines','rivers_europe','lakes','lakes_europe']:
     for g,r in get(theme):

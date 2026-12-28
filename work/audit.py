@@ -220,15 +220,32 @@ def inspect_modern():
     assert info['counts']['HU']==54506
     print('Modern land-border vertices',sum(vertices.values())-vertices[0],'shoreline',vertices[0],'Hungary',info['counts']['HU'])
 inspect_modern()
-edges=read('borders')
-dated=set()
-for lo,hi,arr,*excluded in edges:
-    assert lo<=hi and len(arr)>=4 and len(arr)%2==0
-    dated.update(range(lo,hi+1))
-    if excluded:
-        assert len(excluded)==1 and excluded[0]==sorted(set(excluded[0]))
-        assert all(0<=idx<len(arr)//2-1 for idx in excluded[0])
-assert dated=={1850,1880,*range(1886,2020)}
+def inspect_lines(name):
+    dated=set()
+    vertices=0
+    for lo,hi,arr,*excluded in read(name):
+        assert lo<=hi and len(arr)>=4 and len(arr)%2==0
+        dated.update(range(lo,hi+1))
+        vertices+=len(arr)//2
+        if excluded:
+            assert len(excluded)==1 and excluded[0]==sorted(set(excluded[0]))
+            assert all(0<=idx<len(arr)//2-1 for idx in excluded[0])
+    assert dated=={1850,1880,*range(1886,2020)}
+    return dated,vertices
+dated,reference_count=inspect_lines('borders')
+dates_drawn,full_count=inspect_lines('historicLines')
+assert dates_drawn==dated and full_count>reference_count
+def inspect_survey():
+    edges=set()
+    extra=0
+    for x,y,u,v,*delta in read('surveyLines'):
+        assert (x,y)<(u,v) and (x,y,u,v) not in edges
+        edges.add((x,y,u,v))
+        assert delta and len(delta)%2==0 and all(isinstance(d,int) for d in delta)
+        extra+=len(delta)//2
+    assert len(edges)>100000 and extra>700000
+    print('Historic boundary vertices',full_count,'shared survey edges',len(edges),'restored bends',extra)
+inspect_survey()
 unit_ids=set()
 def inspect_polygon(id,rings):
     assert rings

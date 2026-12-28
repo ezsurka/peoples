@@ -83,10 +83,9 @@ with sync_playwright() as pw:
         const base=document.createElement('canvas'),out=document.createElement('canvas');
         base.width=140;base.height=90;
         const m={rank:1,points:new Int32Array([2,30,130,30].map(v=>coordinateScale*v)),from:0,to:2};
-        const h=new Path2D();
-        h.moveTo(2,30);h.lineTo(62,30);h.lineTo(123,81);
+        const lines=historicBlocks([[1900,1930,[2,30,62,30,123,81].map(v=>coordinateScale*v)]]);
         function draw(choice,date){
-          makeBorders(out,base.getContext('2d'),()=>true,1,choice,date,1,new Path2D(),[m],[{p:h,lo:1900,hi:1930}]);
+          makeBorders(out,base.getContext('2d'),()=>true,1,choice,date,1,new Path2D(),[m],lines);
           return out.getContext('2d').getImageData(0,0,140,90).data
         }
         let a=draw('modern',1910),b=draw('both',1910),c=draw('both',1950),different=0;

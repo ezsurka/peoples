@@ -40,7 +40,7 @@ if '--chapters' in sys.argv or '--web' in sys.argv:
 code=code.replace('/*REGIONAL_GROUPS*/null',Path('regional-groups.json').read_text().strip())
 region_blob=gzip.compress(Path('regional-boundaries.json').read_bytes(),compresslevel=7,mtime=0)
 code=code.replace('/*REGIONAL_BOUNDARIES*/null',json.dumps(base64.b64encode(region_blob).decode()))
-data={f.stem:json.loads(f.read_text()) for f in sorted(built.glob('*.json')) if f.stem not in ('land','roCodes','chapters')}
+data={f.stem:json.loads(f.read_text()) for f in sorted(built.glob('*.json')) if f.stem not in ('land','roCodes','chapters','borders')}
 import csv
 with open('boundary-fit.csv',encoding='utf-8-sig') as file:
  data['refinements']['fits']={
