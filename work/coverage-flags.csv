@@ -1,31 +1,19 @@
 ﻿area_id,area_name,from_year,from_population,from_rows,from_source,to_year,to_population,to_rows,to_source,from_coverage,to_coverage
-USK21_502031,Levice,1890,8888,5,h90,1900,1298,3,tksk6,review,fragment
-UHR21_03123,Osijek,1900,614,2,h00,1910,40382,6,h10,fragment,review
-USK21_502031,Levice,1900,1298,3,tksk6,1910,11172,5,h10,fragment,review
+UHR21_03123,Osijek,1890,648,2,h90,1900,34070,6,h00,fragment,review
+URS21_belgrade,Belgrade,1890,3005,2,h90,1900,33130,7,hr00,fragment,fragment
 ZCH00_610,Kandergrund,1900,1098,1,wCH1900,1910,5886,2,wCH1910,review,review
-UHU21_25131,Esztergom,1910,18270,2,h10,1920,365,1,h20,review,fragment
-UHU21_25788,Salgótarján,1910,22233,6,h10,1920,3449,1,h20,review,fragment
 UHR21_06033,Dekanovec,1910,867,1,h10,1921,5187,1,+HR1921L,review,boundary change
-UHR21_03875,Senj,1910,12306,3,hr,1921,2780,1,+HR1921L,fragment,fragment
 UHR21_04731,Varaždinske Toplice,1910,7356,1,hr,1921,1705,1,+HR1921L,review,boundary change
-URS21_belgrade,Belgrade,1910,41196,10,h10,1921,183217,91,+RS1921L,partial,boundary change
-UHU21_04862,Paks,1920,14102,2,h20,1930,2227,1,h30,review,fragment
-UHU21_12575,Lenti,1920,902,3,h20,1930,5408,7,h30,fragment,review
-UHU21_25131,Esztergom,1920,365,1,h20,1930,17802,2,h30,fragment,review
-UHU21_25788,Salgótarján,1920,3449,1,h20,1930,23782,4,h30,fragment,partial
-UHU21_05120,Sátoraljaújhely,1920,22641,4,h20,1930,1763,3,h30,review,fragment
+URS21_belgrade,Belgrade,1910,41196,10,h10,1921,183217,91,+RS1921L,fragment,boundary change
 URO21_87219,Aninoasa,1920,951,1,vhd,1930,5318,2,vhd,fragment,review
 UHR21_01554,Imotski,1948,2115,1,+HR1948N,1953,28306,1,+HR1953N,boundary change,boundary change
 UHR21_05894,Prgomet,1948,1469,3,+HR1948N,1953,5948,1,+HR1953N,boundary change,boundary change
 UHR21_00221,Biograd Na Moru,1948,1806,1,+HR1948N,1953,8697,1,+HR1953N,boundary change,boundary change
-USI21_119,Šentjernej,1948,1330,2,+SI1948N,1953,9265,2,+SI1953N,fragment,boundary change
 URO21_86810,Hunedoara,1948,7018,1,vhd,1956,38330,1,wRO1956N,partial,review
 UHR21_01554,Imotski,1953,28306,1,+HR1953N,1961,3787,1,+HR1961N,boundary change,review
 UHR21_05894,Prgomet,1953,5948,1,+HR1953N,1961,1434,3,+HR1961N,boundary change,review
 UBA13_43093233B33554401135407,Bužim,1953,10123,1,+BA1953N,1961,1232,1,+BA1961N,boundary change,fragment
 UBA13_43093233B22511030794636,Donji Žabar,1953,11467,1,+BA1953N,1961,2117,2,+BA1961N,boundary change,review
-USI21_034,Hrastnik,1953,2461,1,+SI1953N,1961,10313,18,+SI1961N,fragment,review
-URS21_71340,Kostolac,1953,1830,1,+RS1953N,1961,9569,3,+RS1961N,fragment,review
 USI21_050,Koper,1953,5378,3,+SI1953N,1961,27409,96,+SI1961N,fragment,review
 F5613,Meyrin,1960,3215,1,wCH1960,1970,14255,1,wCH1970,review,review
 F5614,Onex,1960,2128,1,wCH1960,1970,13524,1,wCH1970,review,review
@@ -42,16 +30,6 @@ UMK11_MK00608,Tearce,1991,3990,9,+MK1991N,1994,20797,11,+MK1994N,partial,partial
 UMK11_MK00601,Bogovinje,1991,1717,8,+MK1991N,1994,23356,12,+MK1994N,partial,partial
 UMK11_MK00603,Vrapčište,1991,4879,9,+MK1991N,1994,23386,14,+MK1994N,partial,partial
 UMK11_MK00802,Aračinovo,1991,739,2,+MK1991N,1994,7016,2,+MK1994N,partial,partial
-URO21_13490,Câmpulung,1992,573,1,RO1992,2002,38209,2,RO2002,fragment,review
-URO21_37280,Flămânzi,1992,1265,2,RO1992,2002,11799,5,RO2002,fragment,review
-URO21_60801,Hârșova,1992,240,1,RO1992,2002,10097,2,RO2002,fragment,review
-URO21_105972,Vânătorii Mici,1992,1077,3,RO1992,2002,5049,8,RO2002,fragment,review
-URO21_150114,Râșca,1992,303,1,RO1992,2002,5076,5,RO2002,fragment,review
-URO21_13301,Mioveni,1992,4835,4,RO1992,2002,35801,5,RO2002,fragment,review
-URO21_125016,Vânători-Neamț,1992,1595,1,RO1992,2002,8825,4,RO2002,fragment,review
 URS21_70963,Preševo,1991,4028,16,+RS1991N,2002,32589,24,RS2002,fragment,review
-URO21_62360,Murfatlar,2002,1058,1,RO2002,2011,10216,2,RO2011,fragment,review
 URS21_70963,Preševo,2002,32589,24,RS2002,2011,2776,14,+RS2011L,review,fragment
-UBG21_PVN39,Кнежа,2011,1417,2,+BG2011N,2021,12937,1,+BG2021N,fragment,review
-UBG21_SFO25,Костенец,2011,1966,4,+BG2011N,2021,11062,1,+BG2021N,fragment,review
 URS21_70963,Preševo,2011,2776,14,+RS2011L,2022,31607,24,RS2022,fragment,review

@@ -7,6 +7,7 @@ function fixedSource(p,r,g=boundaryFor(p,r)){
   // Administrative links (including the commune of a published village)
   // outrank a point that happens to lie in a borrowed historical tile.
   // Never use a neighboring seat for a published county-only observation.
+  if(r[2]==='hr00'&&!r[8])return null;
   const source=g?.unit||g?.shape||resolvedID(p,r,g,false);
   const local=source||db.spatial.targets[p[6]]||p[6];
   const id=fixedID(local);

@@ -136,6 +136,10 @@ def country_codes():
             owners.update({c:unit[1:3] for c in children})
     for k,group in read('communes').items():
         owners.update({c:'RO' for c in group['villages']})
+    # Select the side containing the documented settlement. An estate
+    # crossing a later border may have its largest part abroad.
+    for pid,uid in read('new_tables')['referenceSeats'].items():
+        owners[pid]=uid[1:3]
     return owners
 
 

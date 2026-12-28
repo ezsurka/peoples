@@ -11,6 +11,42 @@ FIELDS = {
 # Table, PDF page and printed page for cities with municipal rights.
 CITIES = {1920: ('7a', 18, '29*'), 1930: ('11', 26, '23*')}
 SOURCES = {1920: 'h20', 1930: 'h30'}
+CHECKS = {
+    ('M1403000', 1920): 'county subtotal',
+    ('M1107024', 1920): 'district subtotal',
+    ('M3607003', 1920): 'district subtotal',
+    ('M0802003', 1930): 'district subtotal',
+}
+
+
+def verify_subtotals(records):
+    """Reconcile every column, including faint or conflicting printed cells."""
+    def control(year, units, expected):
+        counts = Counter()
+        for key in units:
+            row = records[key, year]
+            counts.update(dict(zip(row[4][::2], row[4][1::2])))
+        assert [counts[k] for k in FIELDS[year]] == expected, (year, units, counts)
+
+    # MSK 69 p. 75. County less the district, leaving the town alone.
+    county = [40175,8483,6846,25,0,28,9,227]
+    district = [22712,8206,6708,18,0,16,2,168]
+    control(1920, ['M1403000'], [a-b for a,b in zip(county,district)])
+    # The Novai district (pp. 65–67) also included Bördőce and Kerkaiklód.
+    nova = ['M1105' + k for k in ('007','017')] + [f'M1107{i:03}' for i in range(1,50)]
+    control(1920, nova, [27018,20,6,0,0,25,2,41])
+    for year, district, size, expected in [
+        (1920,'M2403',6,[25809,29,63,29,1,1,4,37]),
+        (1920,'M3606',4,[34442,49,11385,20,0,0,10,85]),
+        (1920,'M3607',4,[36406,57,68,32,1,0,2,22]),
+        (1930,'M3607',4,[39890,59,84,27,1,2,0,20]),
+    ]:
+        control(year, [f'{district}{i:03}' for i in range(1,size+1)], expected)
+    # MSK 83 pp. 111–113. The 1930 list places Madocsa after Kajdacs.
+    control(1930, [f'M0802{i:03}' for i in range(1,15) if i!=10],
+            [47544,6553,14,8,7,3,4,31])
+    # The Sátoraljaújhely subtotal includes the rural fringe on p. 231.
+    control(1930, ['M3513000'], [17216+838,161+6,137+2,1,0,1,1,68])
 
 
 def interwar_rows():
@@ -56,6 +92,8 @@ def interwar_rows():
                     other=dict(zip(csongrad[4][::2],csongrad[4][1::2]))
                     assert csongrad[3]+n==58907
                     assert [values[k]+other.get(k,0) for k in FIELDS[1930]]==[58683,76,36,6,4,3,0,99]
+                elif (key,year) in CHECKS:
+                    assert x['check'] == CHECKS[key,year]
                 else:
                     assert x['check'] == ('population table' if table == CITIES[year][0] else 'printed total')
                 if x['male'] and x['female']:
@@ -64,8 +102,9 @@ def interwar_rows():
             records[key, year] = [year, 'L', SOURCES[year], n, parts, page, x['settlement_1910'], ref, table]
             counts[year] += 1
             population[year] += n
-    assert counts == {1920:2955, 1930:2941}
-    assert population == {1920:5989841, 1930:6403012}
+    verify_subtotals(records)
+    assert counts == {1920:2999, 1930:2965}
+    assert population == {1920:6203664, 1930:6615242}
     return records
 
 

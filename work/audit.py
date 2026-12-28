@@ -77,13 +77,17 @@ print('Hungary 1900',by_source['h00'],'new returns, 8 county language totals che
 from hungary_interwar import interwar_rows
 interwar=interwar_rows()
 assert {(k,r[0]):r for k,p in lookup.items() for r in p[5] if r[2] in ('h20','h30')}==interwar
-assert len({k for k,y in interwar})==3216
+assert len({k for k,y in interwar})==3233
 check('M4505000',1920,'L',37141,hu=36501,de=189,sk=253,ro=78,rt=3,hr=5,sr=17,ot=95)
 check('M4505000',1930,'L',35824,hu=35366,de=112,sk=246,ro=36,hr=2,sr=11,ot=51)
 check('M2400002',1920,'L',119109,hu=115270,sr=319)
 check('M2400002',1930,'L',135071,hu=133054,bss=20)
 check('M0200001',1920,'L',39109,hu=38278)
 check('M0200001',1930,'L',40714,hu=40133)
+check('M1403000',1920,'L',17963,hu=17463,ot=59)
+check('M1107024',1920,'L',1766,hu=1755)
+check('M3607003',1920,'L',9460,hu=9428,sk=9,ot=2)
+check('M0802003',1930,'L',11340,ot=9)
 print('Hungary 1920 and 1930',by_source['h20'],by_source['h30'],'checked census returns')
 from hungary_1941 import additions
 new_cities=additions(lookup)
@@ -240,7 +244,7 @@ for p in ps:
         if s in {'h80','h90','h00','h10','h20','h30','h41','hr','at'}:
             assert p[6] in unit_ids,p[6]
             fills[t]+=1
-assert fills=={1880:12388,1890:12459,1900:3907,1910:13467,1920:2955,1930:2941,1941:23},fills
+assert fills=={1880:12388,1890:12459,1900:3907,1910:13467,1920:2999,1930:2965,1941:23},fills
 linked=[(p,r) for p in ps if p[6] in unit_ids for r in p[5]]
 village_refs=read('villageRefs')
 recovered=village_refs['returns']
@@ -461,7 +465,7 @@ for t,n in [(1900,54109),(1920,73025),(1930,88830),(1941,98621)]:
 check('M3700001',1977,'N',170531,ro=91925,hu=75125)
 frontiers=read('frontiers')
 sections=frontiers['divided']
-assert len(sections)==16 and sum(len(s[3])for s in sections.values())==19
+assert len(sections)==18 and sum(len(s[3])for s in sections.values())==21
 for id,(old,co,lead,members,version) in sections.items():
     assert old in frontiers['edits'] and lead in members and all(k in lookup for k in members)
     assert 1910 not in version[0] and any(x[0]==version[0]for x in frontiers['edits'][old])
@@ -501,7 +505,7 @@ supplements(catalog)
 ps=catalog['census']
 categories.update(catalog['extraLabels'])
 published={p[6]:p for p in ps}
-assert len(published)==len(ps)==115403
+assert len(published)==len(ps)==116008
 # Check the finished archive too, including additions from new_tables.
 with open('Transylvania-1910-1920.csv',encoding='utf-8-sig',newline='')as f:
     comparisons1920=list(csv.DictReader(f))
@@ -515,8 +519,8 @@ for key,entry in matched.items():
     assert returns[key][3]==int(entry['Varga_1920_population'])
 print('Transylvania',len(returns),'returns in 1920,',len(matched),'direct 1910 links verified')
 assert len({r[0]for p in ps for r in p[5]})==70
-assert sum(len(p[5])for p in ps)==527787
-assert sum(len({r[0] for r in p[5]})for p in ps)==438426
+assert sum(len(p[5])for p in ps)==529441
+assert sum(len({r[0] for r in p[5]})for p in ps)==440061
 assert all(p[5] and sorted(p[5],key=lambda r:(r[0],r[1]=='L'))==p[5]for p in ps)
 n=Counter()
 for p in supplement['census']+[published[k]for k in supplement['amendments']]:
@@ -524,11 +528,32 @@ for p in supplement['census']+[published[k]for k in supplement['amendments']]:
     for r in p[5]:
         y,m,s,count,pairs=r[:5]
         if p[6] in supplement['amendments'] and r not in supplement['amendments'][p[6]]:continue
-        assert (y,m) not in seen and (s in ext or s in pp or s=='vhd'), (p[6],y,m,s)
+        assert (y,m) not in seen and (s in ext or s in pp or s in tk or s in ('vhd','hr','hr00')), (p[6],y,m,s)
         seen.add((y,m))
         assert count==sum(split(pairs).values()) and pairs[1]==max(pairs[1::2])
-        assert links[p[6]][s][0] in tiles
+        if s in ('hr','hr00'):
+            assert p[6] in unit_ids or p[6]=='HR3191055'
+        else:
+            assert links[p[6]][s][0] in tiles
+            if s in tk:assert p[6] in unit_ids
         n[s,y]+=count
+from croatia_1900 import read_rows as political_communes
+assert {pid:r for pid,r,keys in political_communes()}=={p[6]:r for p in ps for r in p[5]if r[2]=='hr00'}
+assert n['hr00',1900]==2416304-3019
+assert len(supplement['hrTiles'])==len(supplement['hrUnions'])==21
+for uid,keys in supplement['hrUnions'].items():
+    dest={fixed['owners'].get(k,k) for k in keys}
+    assert (uid in fixed['owners'])==(len(dest)==1)
+    if len(dest)==1:assert fixed['owners'][uid] in dest
+for k,u in supplement['referenceSeats'].items():
+    assert fixed['owners'][k]==fixed['owners'].get(u,u)
+for pid,src,total in [('H7100001','hr00',24930),('H7200001','hr00',61002),
+                      ('HR3191055','hr00',3182),('HR3191055','hr',3296),
+                      ('RO681850','RO1992',43552),('RO7733099','RO1992',29062)]:
+    assert next(r[3] for r in published[pid][5] if r[2]==src)==total
+for pid,n1900 in [('M1307000',8488),('M1501023',344)]:
+    assert next(r[3] for r in published[pid][5] if r[2].startswith('tksk') and r[0]==1900)==n1900
+print('Croatia-Slavonia 1900, eight counties, four cities and all language columns verified')
 for co,year,expected in [('BA',2013,3531159),('ME',2003,620145),('ME',2011,620029),('ME',2023,623633),
                          ('XK',2011,1739825),('XK',2024,1585566),('MD',2004,3383332),('MD',2014,2804801),('MD',2024,2409207)]:
     for m in 'N' if year==2004 else 'NL':
@@ -543,7 +568,7 @@ for pid,y,expected in [('RS792680',1953,470172),('RS787657',1953,60704),('H72000
                        ('M2300003',1981,170020),('SI3195506',1961,82530),('HR3190586',1981,47583),
                        ('MD618426',2014,339079)]:
     assert next(r[3] for r in published[pid][5] if r[0]==y)==expected
-assert len(fixed['units'])==34448
+assert len(fixed['units'])==34447
 assert len(catalog['municipalGroups']['USK21_bratislava'])==17 and len(catalog['municipalGroups']['USK21_kosice'])==22
 assert fixed['owners']['M1900001']=='USK21_bratislava' and fixed['owners']['M2800001']=='USK21_kosice'
 assert all(fixed['owners'].get(k)==supplement['largerUnions'].get(root,root) for k,root in supplement['owners'].items())
@@ -564,8 +589,24 @@ for pid,src,total in [('HR3188498','+HR1991N',7718),('BA3203653','+BA1981N',1205
 for source in ['+XK1953N','+XK1961N','+XK1971N','+XK1981N']:
     assert tiles[links['XK784875'][source][0]][0]=='Drenas'
     assert tiles[links['XK784874'][source][0]][0]=='Peja'
-assert sum(1 for p in ps if len({r[0]for r in p[5]})>1)==61254
+assert sum(1 for p in ps if len({r[0]for r in p[5]})>1)==61440
 print('Croatia municipal returns, Yugoslav settlement corrections and Romanian villages checked')
-print('Published inventory',len(ps),'identifiers, 527787 observations, 438426 place-years, 70 years')
+for src,size,pop,units in [('+BG2011N',5114,7364475,4594),('wBG2011N',264,7364570,264),('+BG2021N',265,6519789,265)]:
+    rows=[(links[p[6]][src][0],r)for p in ps for r in p[5] if r[2]==src]
+    assert len(rows)==size and sum(r[3]for _,r in rows)==pop
+    assert len(set(k for k,r in rows))==units
+    assert len(set(r[5] for _,r in rows))==size
+    if src!='+BG2011N':assert len(set(fixed['owners'].get(k,k) for k,r in rows))==264
+assert links['BG728347']['+BG2021N'][0]=='UBG21_PVN23'
+assert links['BG732720']['+BG1956N'][0]=='UBG11_07603'
+assert links['BG732718']['+BG2021N'][0]=='UBG21_VAR05'
+assert links['BG732719']['+BG2021N'][0]=='UBG21_RSE04'
+assert {p[6] for p in ps if any(r[2]=='+BG2011N'and r[5]in (4462,4467)for r in p[5])}=={'BGE38902','BGE38916'}
+for pid,src,total in [('HR3191055','+HR1921L',3036),('SI3191033','+SI1948N',2035),
+                      ('SI3199297','+SI1953N',6761),('RS789210','+RS1953N',3669),
+                      ('RS837140','+RS1953N',1625)]:
+    assert next(r[3] for r in published[pid][5] if r[2]==src)==total
+print('Bulgaria national totals, geography and Yugoslav source corrections checked')
+print('Published inventory',len(ps),'identifiers, 529441 observations, 440061 place-years, 70 years')
 print('Municipal totals, component replacements, council membership and additional source labels checked')
 print('All checks passed')

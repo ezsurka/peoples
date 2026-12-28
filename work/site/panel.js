@@ -132,7 +132,7 @@ function detail(){
  }else{
    const r=mapStyle==='area'?selectedTile?.r:choose(p,year),other=p[5].find(x=>r&&x[0]===r[0]&&x[1]!==r[1]);
    let title=historicTiles?'Historic area':mapStyle==='area'?'Tile':r?noteBySrc(r[2]):'Selected place',name=formatPlace(p),sub=p.swiss&&name!==p[0]?p[0]:p[1]?(name===p[1]?p[0]:p[1]):'';
-   const reg=r? db.ext[r[2]]?.[1]||(r[2][0]==='b'||r[2].startsWith('ksh')?'Hungary':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?county[r[2].slice(1)]+' County · Romania':r[2]==='hr'?'Croatia-Slavonia':r[2]==='at'?p[2]+' · Cisleithania':r[2][0]==='h'?p[2]+' County · Hungary':continents[r[2].slice(0,2)]):(p[2]||'');
+   const reg=r? db.ext[r[2]]?.[1]||(r[2][0]==='b'||r[2].startsWith('ksh')?'Hungary':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?county[r[2].slice(1)]+' County · Romania':['hr','hr00'].includes(r[2])?'Croatia-Slavonia':r[2]==='at'?p[2]+' · Cisleithania':r[2][0]==='h'?p[2]+' County · Hungary':continents[r[2].slice(0,2)]):(p[2]||'');
    if(selectedTile?.parts){
      out=head(title,name,sub,areaSubtitle(selectedTile)+' · '+coords(p.x,p[4]))
    }else out=head(title,name,sub,reg+' · '+coords(p.x,p[4]));

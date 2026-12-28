@@ -24,7 +24,7 @@ function indexOfficial(){
   for(const [unit,[name,x,y,year,co,code,seat,parts]] of Object.entries(db.official.tiles)){
     const p=[name,'',co,x,y,[],unit,''];
     Object.assign(p,{x,y:merc(y),nearby:[]});anchors.set(unit,p);
-    const source=db.chapter==='districts'?'Atlas Fontium':co==='LV'?'VZD':['BA','ME','XK','UA','MD'].includes(co)?'geoBoundaries':'GISCO';
+    const source=unit.startsWith('C00H')?'GISta':db.chapter==='districts'?'Atlas Fontium':co==='LV'?'VZD':['BA','ME','XK','UA','MD'].includes(co)?'geoBoundaries':'GISCO';
     for(const poly of parts)for(const ring of poly){
       for(let i=2;i<ring.length;i++)ring[i]+=ring[i-2];
       if(db.chapter)for(let i=0;i<ring.length;i++)ring[i]/=10
@@ -41,7 +41,11 @@ function attachBoundary(id,year,source,paths){
   dates.get(year).paths.push(...paths)
 }
 function boundaryFor(p,r){
-  return officialFor(p,r)||referenceFor(p,r)
+  if(r?.[2]==='hr00')return r[8]?comparisonOutline(r[8]):null;
+  // A city such as Senj has a modern point ID with its 1910 commune
+  // registered in the same crosswalk that the Tiles view uses.
+  return officialFor(p,r)||referenceFor(p,r)||
+    (r?.[2]==='hr'?comparisonOutline(db.spatial.targets[p[6]]):null)
 }
 function referenceFor(p,r){
   const dates=outlines.get(p[6]);
@@ -70,6 +74,7 @@ function geometryDetails(g,r){
   if(g.year===2010&&r[2].startsWith('ksh'))return 'Eurostat GISCO · NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.';
   if(g.group)return '1956 census on 1992 commune geography. Reconstructed from the listed villages and the union of their 2021 GISCO municipalities.';
   if(g.partition?.swiss)return 'Swiss Federal Statistical Office · Combined municipal boundaries from '+g.year+'.';
+  if(g.source==='GISta'&&g.unit)return 'Combined 1910 political communes · GISta '+g.code+'. These successors approximate one earlier reporting area.';
   if(g.source==='geoBoundaries')return g.year+' geoBoundaries · '+g.co+' '+g.code+'. The area combines recorded places. Their coverage varies by census.';
   if(g.unit)return g.year+' '+(g.co==='LV'?'Latvian State Land Service':'Eurostat GISCO')+' · '+g.co+' '+g.code+'. The totals cover the available returns in this unit. Historical boundaries and settlement coverage may differ.';
   if(g.year===null)return 'The shape groups modern ČÚZK cadastral areas according to the 1910 municipality. It approximates the historical unit. Later censuses can cover a larger or smaller territory.';

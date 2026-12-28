@@ -42,9 +42,9 @@ with sync_playwright() as pw:
             print(width, p.inner_text('#yearLabel'), out, flush=True)
             assert p.inner_text('#yearLabel') == (f'{t}–{t+10}' if decade else str(t))
             if t == 1920:
-                assert out == [2955,2955,5989841,True,'Makó',37141,37141,'90',True,39109,119109,'area']
+                assert out == [2999,2999,6203664,True,'Makó',37141,37141,'90',True,39109,119109,'area']
             else:
-                assert out == [2941,2941,6403012,True,'Makó',35824,35824,'110',True,40714,135071,'area']
+                assert out == [2965,2965,6615242,True,'Makó',35824,35824,'110',True,40714,135071,'area']
             assert 'Mother tongue' in p.inner_text('#detail')
             assert '1910 GISta outline' in p.inner_text('#detail')
             if not mobile:

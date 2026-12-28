@@ -7,8 +7,14 @@ def supplements(data):
     main=data['official']
     for key in ('regional','new_tables'):
         extra=data.pop(key)
-        assert not main['tiles'].keys() & extra['tiles'].keys()
+        # Bulgaria's full 2011 inventory is simplified as a single layer
+        # including the previously missing cells, preserving shared edges.
+        for uid in main['tiles'].keys() & extra['tiles'].keys():
+            assert uid.startswith('UBG11_') and main['tiles'][uid][3:6]==extra['tiles'][uid][3:6]
         main['tiles'].update(extra['tiles'])
+        for unit,geometry in extra.get('hrTiles',{}).items():
+            assert unit not in main['tiles']
+            main['tiles'][unit]=geometry
         # A reported place can have the same name as a village in
         # another county. Retire the obsolete link before adding its
         # replacement, even when both refer to the same table.
@@ -20,6 +26,7 @@ def supplements(data):
             record.update(sources)
         if 'census' in extra:
             assert not extra['ext'].keys() & data['ext'].keys()
+            data['hrUnions']=extra['hrUnions']
             data['greekParents']=extra['greekParents']
             data['municipal']=extra['municipal']
             data['municipalGroups']={}

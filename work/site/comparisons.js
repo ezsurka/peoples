@@ -75,6 +75,9 @@ function indexHistoricAreas(){
 function historicSeat(id,g){
   return byID.get(g.seat)||swissGeometries.get(id)?.seat||anchorFor(id)
 }
+// A joined 1900 commune covers the same components as its 1910
+// successors. Never count the union as another missing settlement.
+const componentIDs=k=>db.hrUnions?.[k]||[k];
 function historicLayers(id,g){
   if(g.partition?.swiss||swissGeometries.has(id))return null;
   const modern=db.fixed.units[id]||[id];
@@ -82,7 +85,7 @@ function historicLayers(id,g){
     const early=[...(historicMembers.get(id)||[])].filter(k=>k.startsWith('M'));
     return {modern,early}
   }
-  const early=[...(historicMembers.get(id)||[])].filter(k=>!modern.includes(k));
+  const early=[...(historicMembers.get(id)||[])].filter(k=>!modern.includes(k)&&!db.hrUnions?.[k]);
   return {modern,early}
 }
 function comparableTile(id,tiles){
@@ -109,7 +112,8 @@ function comparableTile(id,tiles){
   const r=mergeArea(parts);
   const modern=layers&&keys.some(k=>layers.modern.includes(k));
   const expected=db.chapter==='districts'?0:layers?(modern?layers.modern:layers.early).length:0;
-  const partial=tiles.length<expected?expected:0;
+  const covered=keys.reduce((sum,k)=>sum+componentIDs(k).length,0);
+  const partial=covered<expected?expected:0;
   return {p,r,outline,parts,origins,comparisonID:id,units:tiles.length,partial,
     wider:!!base.group,lead:r[4][0],value:selectedValue(r)}
 }
@@ -196,7 +200,7 @@ function flagFragments(id,rows,outline){
   const [historic,modern]=core;
   const main=officialOutlines.get(modern)?.seat;
   for(const a of rows){
-    const units=a.origins?new Set(a.origins.values()):new Set([id]);
+    const units=a.origins?new Set([...a.origins.values()].flatMap(componentIDs)):new Set([id]);
     const current=units.has(modern)||outline.partition?.units.some(u=>units.has(u));
     if(!current){
       if(thinCoverage.has(id)||!units.has(historic)||missingSeat(a,rows,main,historic))a.fragment=true
@@ -211,7 +215,13 @@ function flagFragments(id,rows,outline){
 function checkReportingScope(id,rows){
   for(const a of rows){
     const [year,,src]=a.r;
-    if(id==='URO21_86810'&&src==='vhd'&&(year===1948||year===1956)){
+    if(id==='URS21_belgrade'&&year<=1910){
+      a.fragment=true;
+      a.scopeNote='The early returns cover only the former Hungarian and Croatia-Slavonia portions of this area. Belgrade city is missing.'
+    }else if(id==='UHR21_03123'&&year<1900){
+      a.fragment=true;
+      a.scopeNote='Only settlements across the Drava contribute here. Osijek city first appears in the 1900 table.'
+    }else if(id==='URO21_86810'&&src==='vhd'&&(year===1948||year===1956)){
       a.partial=true;
       a.scopeNote=year===1948?'Only the town has a return in 1948. The 1956 city count includes additional settlements.':
         'This town return excludes Hășdat and Peștișu Mare. The municipal nationality table includes both.'

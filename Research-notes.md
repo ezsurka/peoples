@@ -96,6 +96,8 @@ The original official crosswalk, before later city and district groupings, links
 | Slovakia | 2021 | 2,853 |
 | Slovenia | 2021 | 212 |
 
+For the revised Bulgarian inventories and complete municipal comparisons see [Bulgaria in 2011 and 2021](#bulgaria-in-2011-and-2021) below.
+
 #### Verification and limitations
 
 - [Romania in 2021](https://peoples-of-europe.vercel.app/#romania-2021-areas) covers all **3,181** reporting units. The [ethnicity table](https://pop-stat.mashke.org/romania-ethnic-comm2021.htm) and the [mother tongue table](https://pop-stat.mashke.org/romania-lang-comm2021.htm) each reconcile to **19,053,815 residents**. County, unit name and population link the data to SIRUTA codes from [ISPMN’s census map](https://ispmn.gov.ro/maps_2022/index.html) and its [geographic data](https://ispmn.gov.ro/maps_2022/data/uat_merged_simp02.json). Two spelling or seat variations are recorded in `romania_2021.py`. Three observations previously attached to namesakes were separated from the other village’s history. The import adds 72 ethnicity and 87 language observations. The atlas retains suppressed balances and unknown responses.
@@ -118,9 +120,9 @@ Select **Historic Tiles** to compare the same area through time. A fixed referen
 
 The **Historic area** chart follows a common geographic unit across editions. The atlas measures polygon intersections in ETRS89-LAEA (EPSG 3035), preserving islands and holes. Each historic unit normally belongs to the municipality with which it shares the most land. If an independently linked municipal seat matches by place ID, full name and location inside the historical polygon, it can take precedence. This resolves 154 assignments. A later subdivision is included when most of it lies inside the parent or the parent contains its seat. Small intersections with the edge of a map do not establish membership.
 
-The initial crosswalk assigns **30,274** component geometries to **13,935** comparison outlines. The fixed map then selects one boundary edition per region, including the 2021 GISCO municipalities in Romania and Hungary, the 2000 Swiss municipal edition and earlier editions where no later local geography is available. Of the 548 previously missing cells, 261 settlements in North Macedonia, 34 Slovak boroughs and Podstrana in Croatia now enter the linked inventories. The fixed reference adds the remaining 252. At the edges of coverage, remaining historical inventories are restricted to their own regions. A county or district spanning multiple local areas without a usable allocation remains available in **Tiles**.
+The initial crosswalk assigns **30,274** component geometries to **13,935** comparison outlines. The fixed map then selects one boundary edition per region, including the 2021 GISCO municipalities in Romania and Hungary, the 2000 Swiss municipal edition and earlier editions where no later local geography is available. The linked inventories now include 261 settlements in North Macedonia, 34 Slovak boroughs, Podstrana in Croatia and eight other previously missing cells. The fixed reference adds a further 244 units. At the edges of coverage, remaining historical inventories are restricted to their own regions. A county or district spanning multiple local areas without a usable allocation remains available in **Tiles**.
 
-The final reference contains **34,448 areas**. It combines split municipalities, the 49 wider Romanian communes and other linked reporting units. The 1956 communes and two split-town comparisons shared municipalities near Curtici and Dănești. The reference unites each connected group once. There are **3,115** fixed areas covering all 3,181 Romanian municipalities and **2,962** covering all 3,155 Hungarian municipalities. Along those countries’ outer edges, the fixed map follows the detailed national perimeter. A strip between two representations of the same line goes to its longest adjacent municipal edge. The build checks that no two final areas overlap. A geographic unit can have more than one component.
+The final reference contains **34,447 areas**. It combines split municipalities, the 49 wider Romanian communes and other linked reporting units. The 1956 communes and two split-town comparisons shared municipalities near Curtici and Dănești. The reference unites each connected group once. There are **3,115** fixed areas covering all 3,181 Romanian municipalities and **2,962** covering all 3,155 Hungarian municipalities. Along those countries’ outer edges, the fixed map follows the detailed national perimeter. A strip between two representations of the same line goes to its longest adjacent municipal edge. The build checks that no two final areas overlap. A geographic unit can have more than one component.
 
 **View sources** lists the source returns and, where measured, the percentage of each source tile inside its reference area. This is a measure of land overlap. A census records people, whose homes can be concentrated in just one part of a municipality. Administrative boundaries, the measured population and the census question can all change.
 
@@ -179,7 +181,7 @@ The [KSH transcriptions](https://peoples-of-europe.vercel.app/hungary-interwar.c
 
 [Debrecen](https://peoples-of-europe.vercel.app/#debrecen-1910-historic) combines 92,729 residents of the city with 3,203 from two other tiles in 1910. [Salonta](https://peoples-of-europe.vercel.app/#salonta-1910-historic) no longer switches between the Romanian city and a smaller Hungarian return. In Switzerland, the former Lens municipality recorded 2,504 people in 1900. Its four successors together recorded 2,749 in 1910. Icogne alone accounted for 243. For Părteștii de Jos, the 1992 figure of 24 is for Varvata alone.
 
-The current audit checks that each historic component has one owner and that grouped returns contain a single year and question. It checks the 101,725 pairs of reference areas that touch or intersect for positive overlap. Across 70 dates, 34,247 areas have at least one usable return in the default view. It checks all 70 dates for duplicate locations and outlines. Population changes alone do not trigger reassignment. Large differences can reflect missing sources, population movement or genuine changes to a reporting unit. A successful geographic check does not validate the underlying census.
+The current audit checks that each historic component has one owner and that grouped returns contain a single year and question. It checks the 101,722 pairs of reference areas that touch or intersect for positive overlap. Across 70 dates, 34,247 areas have at least one usable return in the default view. It checks all 70 dates for duplicate locations and outlines. Population changes alone do not trigger reassignment. Large differences can reflect missing sources, population movement or genuine changes to a reporting unit. A successful geographic check does not validate the underlying census.
 
 #### Examples using settlement outlines
 
@@ -193,7 +195,7 @@ The current audit checks that each historic component has one owner and that gro
 | Albac | 25 | 5,719 | 5,715 Romanian, 3 Hungarian, 1 other |
 | Câmpeni | 12 | 4,996 | 4,912 Romanian, 41 Hungarian, 28 Roma, 8 German, 4 other, 3 Jewish |
 
-The default Tiles view covers **all 70 dates** somewhere in Europe, with 422,827 contributing entries across 274,579 area-year combinations. Historic Tiles has 416,593 contributions across 196,843 area-year combinations. The optional historical reference covers 37 dates. Original ID links cover 34 of them. The 1910 default view has **24,980 filled units**. The alternative district view for the Austrian lands gives 16,624 filled units across all regions.
+The default Tiles view covers **all 70 dates** somewhere in Europe, with 424,190 contributing entries across 275,662 area-year combinations. Historic Tiles has 413,108 contributions across 197,312 area-year combinations. The optional historical reference covers 37 dates. Original ID links cover 34 of them. The 1910 default view has **24,981 filled units**. The alternative district view for the Austrian lands gives 16,625 filled units across all regions.
 
 **Solid green-gray lines** show modern national borders from the 2025 edition of Large Scale International Boundaries on both census and regional maps. **Oak dashes** mark historical land borders. The date appears beside the dashed sample. Modern lines take precedence when a stretch is shared. Coastlines always follow the modern basemap. Where tracks nearly coincide, a display mask omits dashes within 2.75 screen pixels or 0.0225 projected degrees of the modern path, whichever is wider. To avoid apparent changes along generalized rivers, the renderer also suppresses segments identical to those in the final 2019 CShapes snapshot when the sampled path stays within 0.1 projected degrees of a modern outline. These are cartographic tolerances. Small border changes can disappear and differences in survey or resolution can remain visible.
 
@@ -289,7 +291,7 @@ The Czech layer groups contemporary ČÚZK cadastral areas into 5,969 Bohemian a
 
 ### Reading the 1910 map
 
-The 1910 map contains **30,836 units** before hiding overlapping symbols. Of these, 3,157 are Swiss municipalities. The remaining 27,679 comprise 12,541 historical Hungarian settlements, 556 political communes in Croatia-Slavonia, 14,409 Austrian settlements or municipalities, 32 judicial districts and 141 political districts. **Map layers → Austrian lands → Districts only** restores all 370 political districts in place of local coverage. Dashed symbols mark districts. A city name on a dashed symbol can identify a much larger reporting area. The GISta Austrian percentages refer to citizens in that table. The other Austrian layer uses the full population including foreigners. Changing the layer can change the denominator even where the place name looks identical.
+The 1910 map contains **30,837 units** before hiding overlapping symbols. Of these, 3,157 are Swiss municipalities. The remaining 27,680 comprise 12,541 historical Hungarian settlements, 557 political communes in Croatia-Slavonia, 14,409 Austrian settlements or municipalities, 32 judicial districts and 141 political districts. **Map layers → Austrian lands → Districts only** restores all 370 political districts in place of local coverage. Dashed symbols mark districts. A city name on a dashed symbol can identify a much larger reporting area. The GISta Austrian percentages refer to citizens in that table. The other Austrian layer uses the full population including foreigners. Changing the layer can change the denominator even where the place name looks identical.
 
 The map hides each political district that contains smaller mapped returns. Where finer polygons are unavailable, tile fills can use the district outline with the available local counts. The 1900 Galicia and Bukovina counts stay in 1900. Their [1910 village volumes were never published](https://europeanpeoplesatlas.org/sources/austria-1900/). Coverage in Austrian Silesia and much of present-day Austria is still at district level. Hungary and Croatia-Slavonia report mother tongue. The 1880 table keeps the category for people unable to speak. Historical Hungary here describes the contemporary administrative unit. A language count cannot establish nationality.
 
@@ -310,19 +312,19 @@ The [GISta database](https://www.gistory.hu/docs/8_/8_MO_1865_1910_settlement.ac
 
 ### Hungary in 1920 and 1930
 
-[Explore 1920](https://peoples-of-europe.vercel.app/#hungary-1920-areas) · [Explore 1930](https://peoples-of-europe.vercel.app/#hungary-1930-areas) · [Download all 5,896 transcriptions](https://peoples-of-europe.vercel.app/hungary-interwar.csv)
+[Explore 1920](https://peoples-of-europe.vercel.app/#hungary-1920-areas) · [Explore 1930](https://peoples-of-europe.vercel.app/#hungary-1930-areas) · [Download all 5,964 transcriptions](https://peoples-of-europe.vercel.app/hungary-interwar.csv)
 
 The Royal Hungarian Central Statistical Office asked about mother tongue. These returns cover the population present at each census. Someone who could speak Hungarian could report a different mother tongue. The separate column on knowledge of Hungarian is excluded.
 
 | Census and KSH Library volume | Source pages | Additional settlements | Population in these rows |
 | --- | --- | ---: | ---: |
-| [1920, MSK 69](https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wNjkucGRm) | [Table 1](https://web.archive.org/web/20241125192535id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wNjkucGRm#page=25), columns 23–30 and [city table 7a](https://web.archive.org/web/20241125192535id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wNjkucGRm#page=18), columns 10–17 | 2,955 | 5,989,841 |
-| [1930, MSK 83](https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wODMucGRm) | [Table 2](https://web.archive.org/web/20250910004353id_/https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wODMucGRm#page=67), columns 24–31 and [city table 11](https://web.archive.org/web/20250910004353id_/https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wODMucGRm#page=26), columns 10–17 | 2,941 | 6,403,012 |
+| [1920, MSK 69](https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wNjkucGRm) | [Table 1](https://web.archive.org/web/20241125192535id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wNjkucGRm#page=25), columns 23–30 and [city table 7a](https://web.archive.org/web/20241125192535id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wNjkucGRm#page=18), columns 10–17 | 2,999 | 6,203,664 |
+| [1930, MSK 83](https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wODMucGRm) | [Table 2](https://web.archive.org/web/20250910004353id_/https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wODMucGRm#page=67), columns 24–31 and [city table 11](https://web.archive.org/web/20250910004353id_/https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wODMucGRm#page=26), columns 10–17 | 2,965 | 6,615,242 |
 
-The two editions yield 3,216 distinct historical settlement IDs, including 2,680 with a reading for both years. The figures here exclude the existing Budapest and suburban series. They do not represent national totals. Some settlements lie outside present-day Hungary. The outlines and reference names come from GISta’s 1910 settlement register. A changed municipal extent, name or border can affect comparisons. The map uses whole returns and flags partial comparison areas.
+The two editions yield 3,233 distinct historical settlement IDs, including 2,731 with a reading for both years. The figures here exclude the existing Budapest and suburban series. They do not represent national totals. Some settlements lie outside present-day Hungary. The outlines and reference names come from GISta’s 1910 settlement register. A changed municipal extent, name or border can affect comparisons. The map uses whole returns and flags partial comparison areas.
 
 - The scan transcription pairs each population row with its eight language counts on the facing page. The eight values must sum to the printed total. A total alone cannot identify a settlement. Name, geographic neighbors, row order and historical population sequences distinguish similar names, administrative summaries and city districts. The 1920 scan repeats a spread at PDF page 36. It contributes no extra rows.
-- Of the 5,832 machine-read rows, 5,025 also match both the printed male and female subtotals added together and the corresponding total in the [1930 retrospective population table](https://web.archive.org/web/20250910004353id_/https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wODMucGRm#page=33). Another 607 match the sex subtotals and 200 match the retrospective table. That table uses 1930 geography. A disagreement can be real. The two original language tables supply all language counts. Sixty-four further entries were transcribed manually, including ten cities in each census checked against the separate population tables. Inconclusive matches were left out. A transcription or historical link can still be wrong even when totals agree.
+- Of the 5,832 machine-read rows, 5,025 also match both the printed male and female subtotals added together and the corresponding total in the [1930 retrospective population table](https://web.archive.org/web/20250910004353id_/https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wODMucGRm#page=33). Another 607 match the sex subtotals and 200 match the retrospective table. That table uses 1930 geography. A disagreement can be real. The two original language tables supply all language counts. Another 132 entries were transcribed manually, including ten cities in each census checked against the separate population tables. Inconclusive matches were left out. A transcription or historical link can still be wrong even when totals agree.
 - The CSV includes the original PDF and printed page numbers, check columns, and the 1910 reference name. A blank language column means this edition had no separate category. `rt` identifies Ruthenian in 1920 and `bss` covers Bunjevci, Šokci and related groups in 1930. Zero means no people in that column. The eight published columns keep the narrower historical categories separate. The [1920 Makó row](https://web.archive.org/web/20241125192535id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wNjkucGRm#page=90) totals 37,141 and the [1930 Makó row](https://web.archive.org/web/20250910004353id_/https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wODMucGRm#page=110) totals 35,824. [Székesfehérvár’s 1920 city return](https://web.archive.org/web/20241125192535id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wNjkucGRm#page=18) gives 39,109. Its district is a separate reporting unit.
 - The linked files are archival copies of the KSH scans. SHA-256 for MSK 69 is `0c6b57a5d4834191af6284a4b6b28fadb7afbf1e1d1383347c419481b4495b14`. MSK 83 is `0c09f191f00b704fb4faaa366caae50b17188a7467a74cd157d9f88522d39dbf`.
 
@@ -347,6 +349,45 @@ The importer checks each cell against the male and female subtotals and compares
 The 19 county outlines use [Eurostat GISCO NUTS 3, 2010 edition](https://gisco-services.ec.europa.eu/distribution/v2/nuts/geojson/NUTS_RG_01M_2010_3035_LEVL_3.geojson). The capital uses the 2021 municipal outline after the 1950 enlargement. © EuroGeographics for the administrative boundaries. The dates on the reference outlines identify the geography used, which can differ from census-day boundaries.
 
 **Regional history** adds national [mother tongue](https://www.ksh.hu/docs/hun/xftp/idoszaki/nepsz2011/nepsz_09_2011.pdf#page=18) and [nationality](https://www.ksh.hu/docs/hun/xftp/idoszaki/nepsz2011/nepsz_09_2011.pdf#page=17) tables. KSH volume 9 gives 1941 and 1949 on the territory of modern Hungary. The 1949 population is 9,204,799. Local coverage for that year remains concentrated around Budapest. No national proportions are assigned to settlements.
+
+### Croatia-Slavonia in 1900
+
+[Open Osijek](https://peoples-of-europe.vercel.app/#osijek-1900-historic) · [Download all 533 rows](https://peoples-of-europe.vercel.app/croatia-1900.csv) · [1900 census, MSK 1, pp. 458–483](https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wMDEucGRm#page=258)
+
+The Royal Hungarian Central Statistical Office counted the population present, including military personnel. The historical territory extends into present-day Serbia. The transcription reconciles every language column and the population total separately with eight counties and four independent cities. The census combined Serbian and Croatian in a single mother-tongue column. A comparison with later censuses cannot tell how that group would have divided in 1900.
+
+| Population | Hungarian | German | Slovak | Romanian | Ruthenian | Serbian and Croatian | Other |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2,416,304 | 90,781 | 136,121 | 17,476 | 920 | 4,673 | 2,101,580 | 64,753 |
+
+- **Pie charts** represent 2,413,285 people at 529 locations. Pračno (3,019) lacks a secure geographic match and remains in the CSV. The table keeps Banija, Švarča and Karlovac separate, as well as Sladojevci and Slatina. The map pools each set once on its later reference geography. See the [Karlovac municipal study](https://www.karlovac.hr/wp-content/uploads/2024/05/Konzervatorska-KA2024_tekst.pdf#page=36).
+- **Tiles** uses 524 mapped units. Požeški Brestovac, Rešetari, Odra, Sesvete and Šestine lack sufficiently clear boundaries. Twenty-one units use a union of 1910 commune polygons to approximate the earlier extent. A union has its own identity so the history of the central village stays separate. The CSV gives the map reference name, PDF page, printed page, ID and all contributing outline IDs.
+- **Historic Tiles** accepts 515 contributions. Nine reconstructed footprints cross multiple fixed areas and cannot be allocated securely. The atlas never distributes their populations in proportion to land area.
+- [Osijek on p. 479](https://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wMDEucGRm#page=268) has 24,930 people in the city, of whom 12,436 reported German and 9,511 the combined Serbian and Croatian category. The wider fixed area combines six returns totaling 34,070. The 1890 comparison still covers only part of that area. The apparent jump merits a warning.
+
+### Bulgaria in 2011 and 2021
+
+[Explore 2011](https://peoples-of-europe.vercel.app/#bulgaria-2011-pies) · [Compare 2021](https://peoples-of-europe.vercel.app/#bulgaria-2021-historic)
+
+The [2011 settlement and municipal table](https://pop-stat.mashke.org/bulgaria-ethnic-loc2011.htm) and [2021 municipal table](https://pop-stat.mashke.org/bulgaria-ethnic2021.htm) give 264 and 265 municipalities respectively across 28 provinces. Both population totals agree with Bulgaria’s National Statistical Institute [2011 results](https://www.nsi.bg/census2011/npdocs/census2011final.pdf#page=10) and [2021 results](https://www.nsi.bg/file/24017/Census2021_ethnos-1.pdf#page=1). Suppressed counts stay in an undetailed balance. A missing declaration stays separate from a named group.
+
+| Year | Pie charts | Tiles | Historic Tiles | Municipal population |
+|---|---:|---:|---:|---:|
+| 2011 | 5,114 settlements | 4,594 local units | 264 comparisons | 7,364,570 |
+| 2021 | 265 municipalities | 265 municipalities | 264 comparisons | 6,519,789 |
+
+The 2011 location check matches settlement names and type within municipality and province using [EKATTE codes and coordinates](https://github.com/Kostadin/Places-in-Bulgaria) and GISCO geography. It separates Kostenets town (6,853) from Kostenets village (3,691), the two municipalities of Byala, and Dobrich city from the surrounding municipality. The [2011 settlement map](https://peoples-of-europe.vercel.app/#bulgaria-2011-areas) covers 7,364,475 people. Seven of the 5,121 positive returns, including two named Вълчовци, lack reliable locations. Their 95 residents count in the complete municipal totals used in Historic Tiles. The map does not add the settlement returns to those totals.
+
+Sarnitsa became a separate municipality in 2015. The [NSI register](https://www.nsi.bg/nrnm/reports/front-documents?orderBy=doc_date_act&page=159&sort=asc) records the change under Decree 177. Historic Tiles combines the two 2021 outlines for Sarnitsa and Velingrad in both years. Knezha’s fixed area gives 13,803 in 2011 and 12,937 in 2021. Its 2011 town alone has 10,500.
+
+### Checks on missing settlements and municipal seats
+
+- **Hungary.** The 68 additional manual readings in the interwar CSV include [Esztergom](https://peoples-of-europe.vercel.app/#esztergom-1920-historic), where the 365 residents of a smaller component had been shown without the city’s 17,963. The fixed area now totals 18,328. Other recovered seats include Lenti, Salgótarján, Paks and Sátoraljaújhely. Some components of modern municipalities were outside the enumeration territory. The check column documents the printed subtotals used to resolve indistinct cells or discrepancies at Esztergom (MSK 69, p. 75), Lenti (pp. 65–67), Szeghalom (p. 117) and Dunaföldvár (MSK 83, pp. 111–113).
+- **Slovakia.** Linking regional histories to the GISta county and settlement registers recovered 189 observations. There are 62 mother-tongue returns in 1900, 53 nationality returns in 1921, 50 in 1930 and 12 each for nationality and language in 1941. The checks use the county, name and population with the original 1910 language counts where needed. In [Levice](https://peoples-of-europe.vercel.app/#levice-1900-historic), [the 1900 town](https://kisebbsegkutato.tk.elte.hu/adatbazis/nyitrai-kerulet-1870-2021#record-1519) contributes 8,488. With Horša (344) and three other settlements (1,298 together) the fixed area has 10,130. See the [municipal history](https://www.levice.sk/download_file_f.php?id=687614#page=11).
+- **Romania.** County, commune and locality matches using identifiers and independent returns restore 235 village observations in [1992](https://pop-stat.mashke.org/romania-ethnic-loc1992.htm), seven each for [nationality](https://pop-stat.mashke.org/romania-ethnic-loc2002.htm) and [language](https://pop-stat.mashke.org/romania-lang-loc2002.htm) in 2002, and six for [2011](https://pop-stat.mashke.org/romania-ethnic-loc2011.htm). [Câmpulung in 1992](https://peoples-of-europe.vercel.app/#campulung-1992-historic) includes 43,552 under the older spelling Cîmpulung and 573 at Valea Rumâneștilor. The older Colibași and Basarabi headings match Mioveni and Murfatlar only within their verified municipalities.
+- **Yugoslavia.** The [1921 return](https://pop-stat.mashke.org/yugoslavia-lang-oldcomm1921.htm) for [Senj](https://peoples-of-europe.vercel.app/#senj-1921-historic) has 3,036 in the city. Together with Jablanac, Sveti Juraj and Krivi Put, the fixed area has 13,885. Additional checks recover Šentjernej and Hrastnik in [1948](https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm), Hrastnik in [1953](https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-slovenia.htm) and both the town and village of Kostolac in 1953.
+- **Border settlements.** A historic polygon can have its largest share across a later border from the seat it represented. Nineteen such assignments changed country after checking the seat against later place records, including Večelkov, Pusztafalu and Győröcske. The fixed areas keep the same reference geography at every date. A seat link assigns a whole return, so it remains an approximation when a territory was divided.
+
 
 ### Yugoslavia and the Balkans
 
@@ -385,7 +426,7 @@ The mapped returns come from public Population Statistics transcriptions. Nation
 | 1961, 1971, 1981 | Settlement tables for [1961](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm), [1971](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1971.htm) and [1981](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1981.htm) | 20,885, 20,797 and 19,983 additional returns across Bosnia and Herzegovina, Croatia, Kosovo, Montenegro, North Macedonia, Serbia and Slovenia. The earlier TK series has priority in a same-place, same-year overlap. |
 | 1991 | [Bosnia and Herzegovina](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991-bosnia.htm), [Croatia](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991-croatia.htm), [Macedonia](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991-macedonia.htm), [Serbia and Montenegro](https://pop-stat.mashke.org/yugoslavia-ethnic-loc1991.htm) | Separate nationality returns and, where available, language tables. Kosovo’s 1991 returns and estimated population rows are excluded. In several Yugoslav censuses **Muslim** is a nationality response. The category changes in meaning over time. |
 | 1994–2024 | [North Macedonia 2021](https://makstat.stat.gov.mk/PXWeb/pxweb/en/MakStat/MakStat__Popisi__Popis2021__NaselenieVkupno__PodatociNaselenie/T1503P21.px/), [Montenegro 2023](https://monstat.org/eng/novosti.php?id=4012), [Kosovo 2024](https://pop-stat.mashke.org/kosovo-ethnic-loc2024.htm), [Bosnia and Herzegovina census maps](https://popis.gov.ba/) | Settlement data for several census waves. The database distinguishes unreported values, withheld counts and administrative records where the original columns allow. The 2013 Bosnian language supplement covers the Federation only. |
-| 1926, 1956, 2011, 2021 | [Bulgarian settlement table](https://pop-stat.mashke.org/bulgaria-ethnic-loc2011.htm), [NSI 2021 municipal results](https://www.nsi.bg/index.php/infostat/2025) | 15 and 44 town returns for the two early years, 4,778 settlement returns in 2011 and 261 municipalities in 2021. |
+| 1926, 1956, 2011, 2021 | [Bulgarian settlement table](https://pop-stat.mashke.org/bulgaria-ethnic-loc2011.htm), [NSI 2021 municipal results](https://www.nsi.bg/index.php/infostat/2025) | 15 and 44 town returns for the two early years, 5,114 located settlements and 264 municipalities for 2011, all 265 municipalities for 2021. |
 | 1907, 1920, 1928 and 2011 | Greek language tables for [1907](https://pop-stat.mashke.org/greece-lang1907.htm), [1920](https://pop-stat.mashke.org/greece-lang1920.htm) and [1928](https://pop-stat.mashke.org/greece-lang1928.htm), and [Albanian communes](https://pop-stat.mashke.org/albania-ethnic-comm2011.htm) | 68, 19 and 49 selected Greek municipalities. Pie charts default to municipal entries for these dates. Points use the identified seat or a Greek administrative name match. Albania has 206 communes with separate ethnicity and language returns. |
 
 **Checks against the printed volumes.** Banovići and Banovići Selo are separate places. Population, Serb and Muslim nationality counts for both were compared with the federal settlement publications. Each pair of values below follows the order of the two names. The checks are repeated on the processed records by `audit.py`.
@@ -471,7 +512,7 @@ Select **Historical reference** to reproduce this comparison. Of **3,943 mapped 
 - Nine links have different 1910 population totals. Border adjustments explain some differences, for example [Borș in Bihor](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=29). Two more lack a separate 1910 comparison in the matched entry.
 - Five places lack a direct historical match. Zorile and Rovinița Mică became separate settlements after 1910. Teceu Mic, Lunca la Tisa and Bocicoiu Mare cover parts of municipalities divided by the new border. Geographic pooling includes all five by location. Across Transylvania all 3,943 returns contribute to 3,941 geographic areas. The atlas trims reused outlines to the dated land frontier.
 
-In a five-year window the 1921 returns of Tyachiv, Luh and Velykyy Bychkiv used to replace the 1920 returns across the Tisa. The atlas now intersects each 1910 settlement with the land on the other side of the dated border when both the point and the administrative link confirm that side. The two parts have separate identities and histories. The 1920 figures are 1,086 for Teceu Mic, 1,008 for Lunca la Tisa and 965 for Bocicoiu Mare. The same check identifies 16 separate pieces for 19 places across the former Kingdom of Hungary. These are geographic approximations. The fixed Historic Tiles layer retains its administrative reference areas.
+In a five-year window the 1921 returns of Tyachiv, Luh and Velykyy Bychkiv used to replace the 1920 returns across the Tisa. The atlas now intersects each 1910 settlement with the land on the other side of the dated border when both the point and the administrative link confirm that side. The two parts have separate identities and histories. The 1920 figures are 1,086 for Teceu Mic, 1,008 for Lunca la Tisa and 965 for Bocicoiu Mare. The same check identifies 18 separate pieces for 21 places across the former Kingdom of Hungary. These are geographic approximations. The fixed Historic Tiles layer retains its administrative reference areas.
 
 [Cluj-Napoca, page 2](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cjetn02.pdf#page=2) illustrates the change of question. In 1910, 50,704 of 60,808 people reported Hungarian as their mother tongue. In 1920, 41,583 of 83,542 were recorded as Hungarian by nationality. The same 1910 outline is available for both. In 1992, **3,961 of 5,228** mapped Varga nationality returns have a direct link. Geographic grouping includes **5,225** of those 5,228 mapped returns.
 
@@ -547,7 +588,7 @@ Coverage remains partial. In particular, gaps remain in the Austrian half of the
 
 ## Coverage by date
 
-The census layer has **527,787 observations**, **438,426 place-year pairs** and **115,403 place or reporting-unit identifiers**. Of these, 61,254 have at least two years. Different questions in the same year yield more than one observation. Some populations occur at multiple geographic levels in the underlying records. Use the appropriate geographic level for the question. Summing all source rows will double-count people.
+The census layer has **529,441 observations**, **440,061 place-year pairs** and **116,008 place or reporting-unit identifiers**. Of these, 61,440 have at least two years. Different questions in the same year yield more than one observation. Some populations occur at multiple geographic levels in the underlying records. Use the appropriate geographic level for the question. Summing all source rows will double-count people.
 
 The tables below count records available throughout the atlas. Availability varies by place and question. For example, 2025 is available in Finland only. In each window, Pie charts use the latest eligible observation at each place. The interface filters the timeline to the current map. Each figure below precedes any visual filtering or obscured labels.
 
@@ -559,17 +600,17 @@ The tables below count records available throughout the atlas. Availability vari
 | 1880–1885 | 1880 | 15,578 |
 | 1885–1890 | 1888 | 3,188 |
 | 1890–1895 | 1890 | 12,459 |
-| 1900–1905 | 1900 | 21,135 |
+| 1900–1905 | 1900 | 21,726 |
 | 1905–1910 | 1907 | 68 |
-| 1910–1915 | 1910 | 30,836 |
+| 1910–1915 | 1910 | 30,837 |
 | 1915–1920 | 1919 | 107 |
-| 1920–1925 | 1920, 1921, 1922 | 19,283 |
+| 1920–1925 | 1920, 1921, 1922 | 19,383 |
 | 1925–1930 | 1925, 1926, 1928 | 359 |
-| 1930–1935 | 1930, 1931, 1934 | 16,592 |
+| 1930–1935 | 1930, 1931, 1934 | 16,666 |
 | 1935–1940 | 1935 | 372 |
-| 1940–1945 | 1941 | 8,584 |
-| 1945–1950 | 1948, 1949 | 6,398 |
-| 1950–1955 | 1950, 1951, 1953 | 6,424 |
+| 1940–1945 | 1941 | 8,596 |
+| 1945–1950 | 1948, 1949 | 6,400 |
+| 1950–1955 | 1950, 1951, 1953 | 6,427 |
 | 1955–1960 | 1956 | 2,795 |
 | 1960–1965 | 1960, 1961 | 24,587 |
 | 1965–1970 | 1966 | 6,964 |
@@ -577,13 +618,13 @@ The tables below count records available throughout the atlas. Availability vari
 | 1975–1980 | 1977 | 6,975 |
 | 1980–1985 | 1980, 1981 | 25,989 |
 | 1985–1990 | 1989 | 500 |
-| 1990–1995 | 1990, 1991, 1992, 1993, 1994 | 34,414 |
+| 1990–1995 | 1990, 1991, 1992, 1993, 1994 | 34,649 |
 | 1995–2000 | 1995, 1996, 1997, 1998, 1999 | 308 |
-| 2000–2005 | 2000, 2001, 2002, 2003, 2004 | 71,914 |
+| 2000–2005 | 2000, 2001, 2002, 2003, 2004 | 71,921 |
 | 2005–2010 | 2005, 2006, 2007, 2008, 2009 | 489 |
-| 2010–2015 | 2010, 2011, 2012, 2013, 2014 | 48,340 |
+| 2010–2015 | 2010, 2011, 2012, 2013, 2014 | 48,682 |
 | 2015–2020 | 2015, 2016, 2017, 2018, 2019 | 308 |
-| 2020–2025 | 2020, 2021, 2022, 2023, 2024 | 31,768 |
+| 2020–2025 | 2020, 2021, 2022, 2023, 2024 | 31,772 |
 | 2025–2030 | 2025 | 308 |
 
 ### Standard 10-year windows
@@ -593,19 +634,19 @@ The tables below count records available throughout the atlas. Availability vari
 | 1850–1860 | 1850 | 2,582 |
 | 1880–1890 | 1880, 1888 | 15,576 |
 | 1890–1900 | 1890 | 12,459 |
-| 1900–1910 | 1900, 1907 | 21,203 |
-| 1910–1920 | 1910, 1919 | 30,943 |
-| 1920–1930 | 1920, 1921, 1922, 1925, 1926, 1928 | 19,623 |
-| 1930–1940 | 1930, 1931, 1934, 1935 | 16,598 |
-| 1940–1950 | 1941, 1948, 1949 | 14,712 |
-| 1950–1960 | 1950, 1951, 1953, 1956 | 9,219 |
+| 1900–1910 | 1900, 1907 | 21,794 |
+| 1910–1920 | 1910, 1919 | 30,944 |
+| 1920–1930 | 1920, 1921, 1922, 1925, 1926, 1928 | 19,723 |
+| 1930–1940 | 1930, 1931, 1934, 1935 | 16,672 |
+| 1940–1950 | 1941, 1948, 1949 | 14,726 |
+| 1950–1960 | 1950, 1951, 1953, 1956 | 9,222 |
 | 1960–1970 | 1960, 1961, 1966 | 31,551 |
 | 1970–1980 | 1970, 1971, 1977 | 34,538 |
 | 1980–1990 | 1980, 1981, 1989 | 26,489 |
-| 1990–2000 | 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999 | 34,414 |
-| 2000–2010 | 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009 | 72,095 |
-| 2010–2020 | 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019 | 48,340 |
-| 2020–2030 | 2020, 2021, 2022, 2023, 2024, 2025 | 31,768 |
+| 1990–2000 | 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999 | 34,649 |
+| 2000–2010 | 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009 | 72,102 |
+| 2010–2020 | 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019 | 48,682 |
+| 2020–2030 | 2020, 2021, 2022, 2023, 2024, 2025 | 31,772 |
 
 ### Individual dates on file
 
@@ -616,29 +657,29 @@ The final five columns use the automatic measure and default map settings. Contr
 | Year | Units | Ethnicity | Language | Daily language | Multiple affiliations | Pie charts | Tile contributors | Tiles | Historic contributors | Historic Tiles |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1850 | 2,582 | 2,582 | 0 | 0 | 0 | 2,582 | 2,580 | 2,392 | 2,582 | 704 |
-| 1880 | 15,578 | 0 | 15,578 | 0 | 0 | 15,578 | 15,578 | 15,578 | 15,578 | 10,195 |
+| 1880 | 15,578 | 0 | 15,578 | 0 | 0 | 15,578 | 15,578 | 15,578 | 15,578 | 10,204 |
 | 1888 | 3,188 | 0 | 3,188 | 0 | 0 | 3,188 | 3,188 | 3,188 | 3,188 | 2,872 |
-| 1890 | 12,459 | 0 | 12,459 | 0 | 0 | 12,459 | 12,459 | 12,459 | 12,459 | 7,357 |
-| 1900 | 21,135 | 0 | 15,389 | 5,746 | 0 | 21,135 | 21,131 | 20,602 | 20,824 | 11,863 |
+| 1890 | 12,459 | 0 | 12,459 | 0 | 0 | 12,459 | 12,459 | 12,459 | 12,459 | 7,367 |
+| 1900 | 21,726 | 0 | 15,980 | 5,746 | 0 | 21,726 | 21,715 | 21,117 | 21,401 | 12,156 |
 | 1907 | 84 | 0 | 84 | 0 | 0 | 68 | 16 | 16 | 16 | 16 |
-| 1910 | 31,065 | 0 | 16,254 | 14,811 | 0 | 30,836 | 30,826 | 24,980 | 25,995 | 15,755 |
+| 1910 | 31,066 | 0 | 16,255 | 14,811 | 0 | 30,837 | 30,827 | 24,981 | 25,996 | 15,765 |
 | 1919 | 107 | 107 | 0 | 0 | 0 | 107 | 7 | 5 | 7 | 5 |
-| 1920 | 10,090 | 3,943 | 6,147 | 0 | 0 | 10,074 | 10,071 | 10,068 | 10,066 | 6,553 |
-| 1921 | 9,039 | 5,281 | 3,758 | 0 | 0 | 9,039 | 8,779 | 5,969 | 8,783 | 4,729 |
+| 1920 | 10,134 | 3,943 | 6,191 | 0 | 0 | 10,118 | 10,115 | 10,112 | 10,114 | 6,586 |
+| 1921 | 9,095 | 5,334 | 3,761 | 0 | 0 | 9,095 | 8,834 | 6,020 | 8,839 | 4,757 |
 | 1922 | 170 | 170 | 0 | 0 | 0 | 170 | 170 | 112 | 170 | 58 |
 | 1925 | 295 | 295 | 0 | 0 | 0 | 295 | 295 | 295 | 295 | 295 |
 | 1926 | 15 | 15 | 0 | 0 | 0 | 15 | 15 | 15 | 15 | 14 |
 | 1928 | 83 | 0 | 83 | 0 | 0 | 49 | 34 | 34 | 34 | 34 |
-| 1930 | 15,975 | 9,889 | 10,102 | 0 | 0 | 15,975 | 15,970 | 15,750 | 15,966 | 11,660 |
+| 1930 | 16,049 | 9,939 | 10,126 | 0 | 0 | 16,049 | 16,043 | 15,822 | 16,043 | 11,707 |
 | 1931 | 440 | 0 | 440 | 0 | 0 | 440 | 440 | 205 | 439 | 55 |
 | 1934 | 177 | 177 | 0 | 0 | 0 | 177 | 177 | 115 | 177 | 59 |
 | 1935 | 372 | 372 | 0 | 0 | 0 | 372 | 372 | 372 | 372 | 372 |
-| 1941 | 8,584 | 5,454 | 6,268 | 0 | 0 | 8,584 | 8,578 | 8,060 | 8,560 | 4,991 |
-| 1948 | 6,374 | 6,326 | 48 | 0 | 0 | 6,374 | 6,350 | 1,790 | 6,363 | 1,140 |
+| 1941 | 8,596 | 5,466 | 6,280 | 0 | 0 | 8,596 | 8,590 | 8,066 | 8,572 | 4,996 |
+| 1948 | 6,376 | 6,328 | 48 | 0 | 0 | 6,376 | 6,352 | 1,790 | 6,365 | 1,140 |
 | 1949 | 24 | 0 | 24 | 0 | 0 | 24 | 24 | 20 | 24 | 1 |
 | 1950 | 3,101 | 0 | 3,101 | 0 | 0 | 3,101 | 3,101 | 3,101 | 3,101 | 2,872 |
 | 1951 | 35 | 0 | 35 | 0 | 0 | 35 | 35 | 35 | 35 | 35 |
-| 1953 | 3,288 | 3,288 | 0 | 0 | 0 | 3,288 | 3,279 | 1,295 | 3,285 | 966 |
+| 1953 | 3,291 | 3,291 | 0 | 0 | 0 | 3,291 | 3,282 | 1,295 | 3,288 | 966 |
 | 1956 | 2,796 | 2,796 | 83 | 0 | 0 | 2,795 | 2,795 | 2,795 | 2,795 | 2,782 |
 | 1960 | 3,115 | 20 | 3,115 | 0 | 0 | 3,115 | 3,115 | 3,115 | 3,096 | 2,873 |
 | 1961 | 21,472 | 21,472 | 0 | 0 | 0 | 21,472 | 21,383 | 3,218 | 21,435 | 1,127 |
@@ -651,7 +692,7 @@ The final five columns use the automatic measure and default map settings. Contr
 | 1989 | 500 | 500 | 0 | 0 | 0 | 500 | 500 | 499 | 500 | 499 |
 | 1990 | 3,349 | 20 | 3,349 | 0 | 0 | 3,349 | 3,349 | 3,349 | 3,330 | 3,181 |
 | 1991 | 18,318 | 17,683 | 10,214 | 0 | 0 | 18,318 | 18,020 | 6,029 | 18,067 | 4,020 |
-| 1992 | 13,258 | 12,950 | 561 | 0 | 0 | 13,258 | 13,231 | 6,149 | 13,258 | 3,284 |
+| 1992 | 13,493 | 13,185 | 561 | 0 | 0 | 13,493 | 13,466 | 6,171 | 13,493 | 3,306 |
 | 1993 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 1994 | 1,721 | 1,413 | 308 | 0 | 0 | 1,721 | 1,721 | 1,711 | 1,721 | 379 |
 | 1995 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
@@ -661,7 +702,7 @@ The final five columns use the automatic measure and default map settings. Contr
 | 1999 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2000 | 7,567 | 4,363 | 3,260 | 0 | 0 | 7,567 | 7,567 | 3,960 | 7,567 | 3,799 |
 | 2001 | 42,991 | 9,472 | 35,928 | 405 | 3,079 | 42,991 | 42,990 | 23,520 | 42,984 | 23,183 |
-| 2002 | 19,696 | 19,349 | 18,892 | 0 | 0 | 19,696 | 19,654 | 8,960 | 19,691 | 4,458 |
+| 2002 | 19,703 | 19,356 | 18,899 | 0 | 0 | 19,703 | 19,661 | 8,963 | 19,698 | 4,460 |
 | 2003 | 1,077 | 769 | 329 | 0 | 0 | 1,056 | 329 | 329 | 329 | 329 |
 | 2004 | 1,871 | 1,563 | 308 | 0 | 0 | 1,836 | 452 | 345 | 452 | 345 |
 | 2005 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
@@ -670,7 +711,7 @@ The final five columns use the automatic measure and default map settings. Contr
 | 2008 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2009 | 489 | 181 | 308 | 0 | 0 | 489 | 308 | 308 | 308 | 308 |
 | 2010 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
-| 2011 | 45,029 | 41,454 | 17,303 | 0 | 3,079 | 44,418 | 39,578 | 24,556 | 39,596 | 16,960 |
+| 2011 | 45,635 | 42,060 | 17,303 | 0 | 3,079 | 44,760 | 39,921 | 24,920 | 35,089 | 16,966 |
 | 2012 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2013 | 3,534 | 3,190 | 2,295 | 0 | 0 | 3,392 | 489 | 460 | 450 | 446 |
 | 2014 | 1,181 | 871 | 1,181 | 0 | 0 | 1,146 | 343 | 343 | 343 | 343 |
@@ -680,7 +721,7 @@ The final five columns use the automatic measure and default map settings. Contr
 | 2018 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2019 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
 | 2020 | 308 | 0 | 308 | 0 | 0 | 308 | 308 | 308 | 308 | 308 |
-| 2021 | 22,603 | 19,782 | 14,981 | 0 | 2,477 | 22,532 | 22,522 | 18,309 | 21,213 | 16,793 |
+| 2021 | 22,607 | 19,786 | 14,981 | 0 | 2,477 | 22,536 | 22,526 | 18,314 | 21,217 | 16,797 |
 | 2022 | 7,067 | 3,680 | 7,040 | 0 | 3,079 | 7,067 | 7,058 | 3,832 | 7,067 | 3,341 |
 | 2023 | 912 | 563 | 884 | 0 | 0 | 889 | 331 | 331 | 331 | 329 |
 | 2024 | 2,277 | 1,853 | 1,355 | 0 | 0 | 2,204 | 497 | 497 | 497 | 497 |
@@ -688,9 +729,9 @@ The final five columns use the automatic measure and default map settings. Contr
 
 ### Coverage review
 
-The [review CSV](https://peoples-of-europe.vercel.app/coverage-flags.csv) flags 56 adjacent comparisons between positive counts at most 12 years apart where the larger count exceeds 5,000 and is more than four times the smaller one. **45** have a partial or fragment flag on at least one date. Eight further comparisons include an older reporting area with uncertain boundaries. The remaining three are the Swiss counts checked above. In the file, `fragment` means incomplete coverage that can leave a gap in the chart. `partial` marks missing components. `boundary change` warns of a difference in the original reporting geography. `review` means no automatic coverage flag was found for that date. The check compares default mapped populations, including changes in the question or publication. These flags are prompts for source review. No jump by itself alters the population. Most of the flagged Hungarian comparisons, for example, involve years where the town is absent and only nearby villages have a return.
+The [review CSV](https://peoples-of-europe.vercel.app/coverage-flags.csv) flags 34 adjacent comparisons between positive counts at most 12 years apart where the larger count exceeds 5,000 and is more than four times the smaller one. **23** have a partial or fragment flag on at least one date. Eight further comparisons include an older reporting area with uncertain boundaries. The remaining three are the Swiss counts checked above. In the file, `fragment` means incomplete coverage that can leave a gap in the chart. `partial` marks missing components. `boundary change` warns of a difference in the original reporting geography. `review` means no automatic coverage flag was found for that date. The check compares default mapped populations, including changes in the question or publication. These flags are prompts for source review. No jump by itself alters the population. Most of the flagged Hungarian comparisons, for example, involve years where the town is absent and only nearby villages have a return.
 
-The [source inventory](https://peoples-of-europe.vercel.app/census-coverage.csv) lists 650 series-year combinations and links to a representative source record for each. The same source can have different URLs for different pages. See the area panel for the contributing locations and their records.
+The [source inventory](https://peoples-of-europe.vercel.app/census-coverage.csv) lists 652 series-year combinations and links to a representative source record for each. The same source can have different URLs for different pages. See the area panel for the contributing locations and their records.
 
 ## Cartography and sources for reuse
 

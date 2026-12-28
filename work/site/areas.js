@@ -24,6 +24,9 @@ function indexLocations(){
         familyOf.get(k).add(unit)
       }
     }
+    for(const r of p[5])if(r[2]==='hr00'&&db.hrUnions?.[r[8]]){
+      families.set(r[8],[p])
+    }
     const id=p[6],fine=targets[id]||id,parent=parents[id]||fine;
     if(!outlines.has(fine))continue;
     if(!families.has(parent))families.set(parent,[]);
@@ -56,7 +59,7 @@ function placement(p,r,outline,historic=historicTiles){
   const fine=resolvedID(p,r,outline,historic);
   if(!fine)return null;
   const native=!!outline&&(outline.unit||outline.shape||outline.year===r[0]||r[0]===1910||
-    r[2].startsWith('ksh')||r[2].startsWith('wIT')||['h80','h90','h00','h20','h30','h41'].includes(r[2]));
+    r[2].startsWith('ksh')||r[2].startsWith('wIT')||['h80','h90','h00','hr00','h20','h30','h41'].includes(r[2]));
   const parent=native||officialFirst?null:db.spatial.parents[p[6]];
   return {fine,parent,visit:parent||fine,native:!!native}
 }

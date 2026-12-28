@@ -258,6 +258,19 @@ def compile_map(tiles,extra,raw):
             unit=ref['tkuk'][0]
             assert unit in strata and unit.startswith('UUA21_')
             owners[pid]=unit
+    # Seat evidence resolves divided estates and historic spellings.
+    # Assign all periods together. Never change a polygon or separate
+    # the children of a dissolved comparison group.
+    for pid,unit in supplement['referenceSeats'].items():
+        dest=owners.get(unit,unit)
+        assert dest in strata and pid not in strata
+        owners[pid]=dest
+    # A 1900 political commune may have split before the 1910 survey.
+    # Only use its undivided return if every successor shares one owner.
+    for uid,keys in supplement['hrUnions'].items():
+        parents={owners.get(k,k) for k in keys}
+        if len(parents)==1:
+            owners[uid]=next(iter(parents))
     owners={u:k for u,k in sorted(owners.items()) if k in strata and u!=k}
     assert not set(strata).intersection(owners)
     print('Static units',len(shapes),'adjusted',len(redraw),'attached',len(owners),'too coarse',excluded,flush=True)

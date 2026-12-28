@@ -146,6 +146,7 @@ function planTiling(){
 }
 function resolvedID(p,r,outline=boundaryFor(p,r),historic=historicTiles){
   if(historic)return fixedSource(p,r,outline);
+  if(r[2]==='hr00')return r[8];
   if(officialFirst&&tileChoices.has(r))return datedOwner(p[6],r[0],tileChoices.get(r));
   if(outline?.shape)return outline.shape;
   if(outline?.unit)return outline.unit;

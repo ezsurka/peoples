@@ -57,6 +57,11 @@ function cautions(p,r){
   if(db.chapter==='trentino')return t===2021?
     'The 2021 questionnaire was voluntary. Remaining residents include people who did not respond.':
     'The table reports declarations for one local language group. Other identities are unspecified.';
+  if(s==='hr00'||(t===1900&&historicTiles&&selectedTile?.parts?.some(a=>a.r[2]==='hr00'))){
+    const grouped='Croatia-Slavonia reported Serbian and Croatian together in 1900. ';
+    if(r[8]===null)return grouped+'The 1910 boundary differs substantially. This return is shown only in Pie charts.';
+    return grouped+(historicTiles?'The comparison assigns each whole return using the 1910 communes.':'The 1910 outlines approximate the area counted.')
+  }
   if(t===1910&&p[6]==='M3705003'&&historicTiles&&selectedTile?.comparisonID==='RO56_M3705003'&&selectedTile.units===8)return 'Eight whole village tiles. Varga’s later commune total also includes 298 people in Tiszaradványpuszta, then part of the Geszt tile.';
   if(p[6]==='M3709006'&&[1920,1930,1941].includes(t))return 'The published counts fluctuate sharply. Ioșia became part of Oradea between the wars. The same village names can cover different territory.';
   if(t===1920&&reportedTotals(r))return reportedTotals(r);
@@ -67,6 +72,8 @@ function cautions(p,r){
   if(s.startsWith('ksh')&&t===1970)return 'KSH’s 1970 regional figures conflict. Other includes Croatian and Serbian speakers. See Notes for the checks.';
   if(s.startsWith('ksh')&&s!=='ksh01')return 'County total. Individual villages can have different proportions.';
   if(s.startsWith('wGR'))return t===1920?'Published regional subset. Language categories differ by prefecture.':'Prefecture totals grouped on a 2010 reference map. Local boundaries have changed.';
+  if(s==='wBG2011N')return 'The municipal total covers every settlement. The 2011 village map can omit places without a confirmed location.';
+  if(s==='+BG2011N'&&p[6].startsWith('BGE'))return 'Location from the Bulgarian settlement register. Several villages can share a 2011 outline.';
   if(t===2011&&s.startsWith('wHR'))return 'Municipal total. Pie charts show the available settlements separately.';
   if(s==='wFI11rm')return 'The municipal division of January 2026 applies throughout. Unpublished language counts stay in the balance.';
   if(s==='wXK2024N'||s==='wXK2024L')return 'Only enumerated residents are included. The separate estimate for missed residents in northern Kosovo is excluded.';
@@ -95,7 +102,7 @@ function color(k){if(!colors[k]){let t=0;for(let ch of k)t=(t*29+ch.charCodeAt(0
 function label(k,m=''){return k==='mu'&&m==='N'?'Muslim (nationality)':m==='L'&&k==='rm'?'Romani':m==='L'&&k==='ir'?'Persian':m==='L'&&k==='rt'?'Ruthenian':labels[k]||k}
 const dot=k=>`<span class="dot" style="--color:${color(k)}"></span>`;
 const pairs=v=>{let a=[];for(let i=0;i<v.length;i+=2)a.push([v[i],v[i+1]]);return a};
-const noteBySrc=s=>s.startsWith('ksh')?(s==='ksh01'?'Capital city':'County'):db.ext[s]?.[2]||(s.startsWith('tksk')?'Locality / municipality':s==='bg'||s==='h41'?'City':s==='bk'?'Municipality':s==='at'?'District':s==='hr'?'Political commune':s==='RO2021'||s.startsWith('RC')?'Municipality / commune':/^(SK|CZ|HU)/.test(s)?'Municipality':'Settlement');
+const noteBySrc=s=>s.startsWith('ksh')?(s==='ksh01'?'Capital city':'County'):db.ext[s]?.[2]||(s.startsWith('tksk')?'Locality / municipality':s==='bg'||s==='h41'?'City':s==='bk'?'Municipality':s==='at'?'District':s==='hr'||s==='hr00'?'Political commune':s==='RO2021'||s.startsWith('RC')?'Municipality / commune':/^(SK|CZ|HU)/.test(s)?'Municipality':'Settlement');
 const continents={RO:'Romania',SK:'Slovakia',HU:'Hungary',HR:'Croatia',RS:'Serbia',BA:'Bosnia and Herzegovina',CZ:'Czechia',RC:'Romania'};
 const county={ab:'Alba',ar:'Arad',bh:'Bihor',bn:'Bistrița-Năsăud',bv:'Brașov',cs:'Caraș-Severin',cj:'Cluj',cv:'Covasna',hr:'Harghita',hd:'Hunedoara',mm:'Maramureș',ms:'Mureș',sm:'Satu Mare',sj:'Sălaj',sb:'Sibiu',tm:'Timiș'};
 const gist='https://www.gistory.hu/g/en/gistory/otka',kia='https://www.kia.hu/kiakonyvtar/konyvtar/erdely/',original='https://hungarian-geography.hu/konyvtar/kiadv/etnika/',hgurl='https://github.com/carl-mc/hegdata',csurl='https://icr.ethz.ch/data/cshapes/';
@@ -121,6 +128,7 @@ const source=(r)=>{
  if(db.ext[s]){const [who,area,unit,url,kind]=db.ext[s];return [who.split(' · ')[0]+' · '+area+' '+y,declaration(s)||s.startsWith('wAT01')?url+'#page='+r[5]:url]}
  if(s==='h41')return ['Hungarian Statistical Yearbook · 1942 · pp. '+r[7],scan1941+'#page='+r[5]];
  if(interwarScans[s])return ['Hungarian census · '+y+' · p. '+r[7],interwarScans[s]+'#page='+r[5]];
+ if(s==='hr00')return ['Croatia-Slavonia · 1900 · p. '+r[7],scan1900+'#page='+r[5]];
  if(s==='h00')return ['Hungarian census · 1900 · p. '+r[7],scan1900+'#page='+r[5]];
  if(s.startsWith('ksh'))return ['KSH · '+y+' · Table 1.1.9',countyTable(s.slice(3))];
  if(s==='bk')return ['Ella Kalmár · p. '+(r[5]-2),kalmar+'#page='+r[5]];
@@ -144,6 +152,10 @@ const chapterMaps={
  'trentino-2001':['Trentino · 2001','trentino',2001,'c','CT022145']
 };
 const featured={
+ 'osijek-1900':['Osijek · 1900','osijek',1900,'c','H7100001'],
+ 'levice-1900':['Levice · 1900','levice',1900,'c','M1307000'],
+ 'esztergom-1920':['Esztergom · 1920','esztergom',1920,'c','M1403000'],
+ 'campulung-1992':['Câmpulung · 1992','campulung',1992,'c','RO681850'],
  'ohaba-lunga-1910':['Ohaba Lungă · 1910','timis',1910,'c','M4601016'],
  'sinteu-1977':['Șinteu · 1977','sinteu',1977,'c','RO666909'],
  'sinteu-1910':['Șinteu · 1910','sinteu',1910,'c','M3711003'],
@@ -186,6 +198,9 @@ const featured={
  'hungary-1900':['Hungary · 1900','hungary',1900,'c','M2400002',10],
  'galicia-1900':['Galicia · 1900','galicia',1900,'c','GALG702550'],
  'adriatic-1910':['Adriatic · 1910','adria',1910,'c','IT3165185'],
+ 'bulgaria-2011':['Bulgaria · 2011','bulgaria',2011,'c','BGE37376'],
+ 'bulgaria-2021':['Bulgaria · 2021','bulgaria',2021,'c','BG730286'],
+ 'senj-1921':['Senj · 1921','senj',1921,'c','HR3191055'],
  'croatia-2001':['Croatia · 2001','croatia',2001,'c','H7200001'],
  'croatia-2011':['Croatia · 2011','croatia',2011,'c','H7200001'],
  'croatia-2021':['Croatia · 2021','croatia',2021,'c','H7200001'],
@@ -223,6 +238,11 @@ function jump(k){
  $('inspector').scrollTop=0;go(area);changeYear(y)
 }
 const regions={
+ senj:['Senj',14.48,44.68,15.39,45.21],
+ esztergom:['Esztergom',18.47,47.646,18.99,47.92],
+ levice:['Levice',18.35,48.065,18.83,48.345],
+ campulung:['Câmpulung',24.81,45.125,25.28,45.398],
+ osijek:['Osijek',18.31,45.345,19.01,45.751],
  hunedoara:['Hunedoara',22.64,45.606,23.13,45.89],
  sinteu:['Șinteu & Aleșd',22.2,46.998,22.72,47.293],
  oradea:['Oradea & Girișu de Criș',21.55,46.866,22.17,47.26],
@@ -280,8 +300,8 @@ function municipalReturn(r){
 }
 function resolutionVisible(r){
   if(r[2]==='HR2011')return !useMunicipal();
-  if(r[2]==='wMK2021D')return requestedStyle==='historic';
-  if(r[2]==='+MK2021N')return requestedStyle!=='historic';
+  if(r[2]==='wMK2021D'||r[2]==='wBG2011N')return requestedStyle==='historic';
+  if(r[2]==='+MK2021N'||r[2]==='+BG2011N')return requestedStyle!=='historic';
   if(municipalReturn(r))return useMunicipal();
   if(useMunicipal()&&(r[2][0]==='+'||r[2].startsWith('wMD'))&&municipalYears.has(r[2].slice(1,3)+r[0]))return false;
   if(r[2].startsWith('+GR'))return !greekRegional();
@@ -371,7 +391,7 @@ function loadData(raw){
         p.swiss=true;swissYears.add(r[0]);
         const n=norm(r[6].split(' · ')[0]);if(!p.idx.includes(n))p.idx.push(n)
       }
-      if(r[2]==='h00'||r[2]==='h41'||interwarScans[r[2]])for(const v of r[6].split(' · ')[0].split(' + ')){
+      if(r[2]==='h00'||r[2]==='hr00'||r[2]==='h41'||interwarScans[r[2]])for(const v of r[6].split(' · ')[0].split(' + ')){
         const n=norm(v);if(n&&!p.idx.includes(n))p.idx.push(n)
       }
       if(r[2]==='wUA01')p.idx.push(norm(r[6].split(' · ')[0].replace(/^\S+ /,'')));

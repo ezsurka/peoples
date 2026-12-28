@@ -11,6 +11,8 @@ from city_returns import cells, COLUMNS
 from spatial import read
 
 CODES={
+    '+HR1921L':'sc sl de hu al roar tr cslo rt ru pl it fr en ou',
+    '+RS1953N':COLUMNS[1953,'RS'],
     '+XK1953N':'sr hr sl mk me yud al tr osl onsl',
     '+SI1953N':'sr hr sl mk me yud hu de it at osl onsl',
     '+HR1991N':'hr sr mu yu ot',
@@ -237,6 +239,16 @@ def generate(data):
     supply('BA3202081','+BA1948N',['Dervernta'],'Grad Dervernta',[4227])
     for pid,i,name in [('SI3200379',106,'Gorenja Vas'),('SI3192813',112,'Poljane')]:
         supply(pid,'+SI1953N',[name],'Kranj',[i])
+    # Senj had its own city line, followed separately by the three
+    # communes of the surrounding district on the same reference footprint.
+    supply('HR3191055','+HR1921L',['Senj'],'Senj, grad',[5506],'UHR21_03875')
+    supply('H6609001','+HR1921L',['Jablanac'],'Kotar Senj',[5544],'UHR21_03875')
+    supply('H6609003','+HR1921L',['Sveti Juraj'],'Kotar Senj',[5546],'UHR21_03875')
+    supply('SI3191033','+SI1948N',['Št. Jernej'],'Novo mesto',[955],'USI21_119')
+    supply('SI3199297','+SI1948N',['Hrastnik'],'Trbovlje',[1297],'USI21_034')
+    supply('SI3199297','+SI1953N',['Hrastnik'],'TRBOVLJE',[421],'USI21_034')
+    supply('RS789210','+RS1953N',['Kostolac-Grad'],'POŽAREVAČKI',[1239],'URS21_71340')
+    supply('RS837140','+RS1953N',['Kostolac-Selo'],'POŽAREVAČKI',[1240],'URS21_71340')
     # Gruda's former settlements were reported under Dubrovnik. Match
     # only unique names under that heading, using confirmed 1961 IDs.
     for src in ('+HR1971N','+HR1981N','+HR1991N','+HR1991L'):

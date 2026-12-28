@@ -1,21 +1,8 @@
 """Extend census.py's gazetteer with public TK settlement series. Run after census.py."""
-import re, json, html, collections, csv, zipfile, unicodedata, math
+import re, json, collections, csv, zipfile, math
 from collections import Counter, defaultdict
 from pathlib import Path
-def tables(c):
-    with open('elte'+c+'.html') as file:
-        header=[];row=[]
-        for s in file:
-            if '<tr id="record-' in s:row=[int(s.split('"')[1].split('-')[1])]
-            elif '</tr>' in s and row:
-                yield row
-                row=[]
-            elif '</td>' in s and row:
-                row.append(html.unescape(re.sub('<[^>]*>','',s)).strip())
-            elif '<td>' in s and not row:header.append(re.sub('<[^>]*>','',s).strip())
-            elif '</thead>' in s:yield [0]+header
-def norm(s):
-    return re.sub('[^0-9a-z]','',unicodedata.normalize("NFD",s.lower().replace('đ','dj').replace('ł','l')))
+from tk_rows import norm,tables
 def dist(p,q):return math.hypot((p[0]-q[0])*75,(p[1]-q[1])*111)
 places=json.load(open('built/census.json'))
 assert not any(r[2].startswith('tk') for p in places for r in p[5]),'Run census.py first'
