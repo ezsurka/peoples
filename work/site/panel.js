@@ -3,7 +3,7 @@ function bar(arr,src){return `<span class="line">${arr.map(([k,v])=>`<b style="b
 function measureActions(entries,other,history){
   const canExpand=entries.length>4;
   const more=canExpand?`<button class="more link" id="more" aria-expanded="${showMore}">${showMore?'Show fewer':'Show all '+entries.length+' groups'} ${icon(showMore?'up':'arrow')}</button>`:'';
-  if(!history)return more;
+  if(!history||selectedTile?.linked)return more;
   const hasActions=history.some(r=>r[4].length>8)||new Set(history.map(r=>r[0])).size<history.length;
   if(!hasActions)return '';
   let change='';
@@ -16,13 +16,13 @@ function measureActions(entries,other,history){
 }
 function distribution(entries,total,m,src,other=null,history=null,denominator=total){
   const share=sharesOnly(src),grid=m==='E',multi=multiple(m,src),rows=entries.slice(0,showMore?entries.length:4);
-  const rowCount=history?Math.min(4,Math.max(...history.map(r=>r[4].length/2))):0;
+  const rowCount=history?.length?Math.min(4,Math.max(...history.map(r=>r[4].length/2))):0;
   const base=share?entries.reduce((a,d)=>a+d[1],0):denominator;
   let u=0,stops=entries.map(([k,v])=>{
     let a=u;u+=360*v/base;return `${color(k)} ${a}deg ${u}deg`
   });
   let ring=multi||mapStyle==='area'?'':`<div class="donut" style="background:conic-gradient(${stops.join(',')})" aria-hidden="true"></div>`;
-  let num=grid?`<span>Strongest map evidence</span><strong style="font-size:23px">${esc(label(entries[0][0]))}</strong>`:`<span>${selectedTile?.parts?'Population in mapped entries':share?'Resident population':m==='U'&&src==='at'?'Citizens enumerated':'Recorded population'}</span><strong>${fmt(total)}</strong>`;
+  let num=grid?`<span>Strongest map evidence</span><strong style="font-size:23px">${esc(label(entries[0][0]))}</strong>`:`<span>${selectedTile?.linked?'Population in linked returns':selectedTile?.parts?'Population in mapped entries':share?'Resident population':m==='U'&&src==='at'?'Citizens enumerated':'Recorded population'}</span><strong>${fmt(total)}</strong>`;
   return `<div class="dist">${ring}<div class="num">${num}</div></div>
   ${mapStyle==='area'&&!multi?'<div class="mixLine">'+bar(entries,src)+'</div>':''}
   ${share?'<p class="small">'+(declaration(src)?'Shares use valid declarations. Population includes all residents.':'The source gives rounded shares and total population only.')+'</p>':''}
@@ -94,7 +94,7 @@ function histChart(p){
     const area=p.areas?.get(r),partial=area?.partial||area?.scopeNote;
     if(area?.scopeNote)text+=' · '+area.scopeNote;
     else if(partial)text+=' · Partial tile coverage';
-    return `<button data-index="${j}" ${partial?'data-partial':''} class="${choose(p,year)===r?'this':''} ${m==='L'||m==='U'?'language':''}" aria-label="${text}" title="${text}">${stackParts(order,pairs(v)).reverse().map(([k,v])=>`<b data-group="${k}" style="height:${height*v/total}%;background:${color(k)}"></b>`).join('')}</button>`
+    return `<button data-index="${j}" ${partial?'data-partial':''} class="${!selectedTile?.linked&&choose(p,year)===r?'this':''} ${m==='L'||m==='U'?'language':''}" aria-label="${text}" title="${text}">${stackParts(order,pairs(v)).reverse().map(([k,v])=>`<b data-group="${k}" style="height:${height*v/total}%;background:${color(k)}"></b>`).join('')}</button>`
   }).join('')}</div><div id="axis">${axis.map(j=>`<span>${arr[j][0]}</span>`).join('')}</div>`:''}
   <div id="chartNote">${msg}</div>`
 }
@@ -127,7 +127,7 @@ function detail(){
  else if(!p){
    out=`<div class="eyebrow">${icon('pie')} Census map</div><h2>${periodTitle()}</h2><p class="info">Select a place on the map or search for a historic name to see its population and census history.</p><div class="rule"></div><h3>${fmt(mapped.length)} mapped ${mapStyle==='area'?'areas':'places'}</h3><div class="quick">${mapped.slice(0,7).map(a=>`<button data-place="${esc(a.p[6])}"><span>${esc(formatPlace(a.p))}</span>${fmt(a.r[3])}</button>`).join('')}</div>
     <p class="info">${mapStyle==='area'?'Select a colored area to inspect its census entries.':'Circle area is proportional to the recorded population. Zoom in to separate nearby villages.'}</p>`;
- }else if(!p[5].length){
+ }else if(!p[5].length&&!selectedTile?.linked){
    out=head(historicTiles?'Historic area':'Tile',p[0],'',coords(p.x,p[4]))+'<p class="info">No matching tile in this time window. Switch to Pie charts to inspect individual returns.</p>'
  }else{
    const r=mapStyle==='area'?selectedTile?.r:choose(p,year),other=p[5].find(x=>r&&x[0]===r[0]&&x[1]!==r[1]);
@@ -138,8 +138,9 @@ function detail(){
    }else out=head(title,name,sub,reg+' · '+coords(p.x,p[4]));
    if(r){
     let [t,m,s,total,counts]=r;
+    if(selectedTile?.linked)out+=linkedNote(selectedTile);
     out+=`<div class="subrow"><h3>${question(r)}</h3><span class="stamp">${t}</span></div>${distribution(pairs(counts),total,m,s,other,p[5],groupTotal(r))}`;
-    const outline=selectedTile?.outline||boundaryFor(p,r);
+    const outline=selectedTile?.outline||displayBoundary(p,r);
     if(mapStyle==='area'&&outline){
       const label=geometryNote(outline,r);
       if(historicTiles)out+=`<p class="outlineText compare" title="${esc(geometryDetails(outline,r))}">${esc(comparisonLabel(selectedTile))}</p>`;
@@ -176,7 +177,7 @@ function detail(){
    }
    const same=mapStyle==='area'?[]:p.nearby.filter(a=>a!==p&&a.x===p.x&&a.y===p.y&&choose(a,year));
    if(same.length)out+=`<p class="small">Same mapped coordinates · ${same.map(a=>`<button class="link" data-place="${esc(a[6])}">${esc(a[0])} (${fmt(choose(a,year)[3])})</button>`).join(' · ')}</p>`;
-   out+=histChart(p)+incompleteHistory(p)+communeDetails(p,r);
+   out+=histChart(p)+incompleteHistory(p)+linkedHistory(comparison?.id)+communeDetails(p,r);
    if(r)out+=selectedTile?.parts?areaNotes(selectedTile):sourceLine(selectedTile?.p||p,r)
  }
  $('detail').innerHTML=out;
@@ -184,6 +185,10 @@ function detail(){
  if($('center'))$('center').onclick=()=>{cx=mode==='c'?selected.x:pin[0];cy=mode==='c'?selected.y:merc(pin[1]);z=Math.max(z,mode==='c'?250:68);free();requestMap(true)};
  if($('more'))$('more').onclick=()=>{showMore=!showMore;detail()};
  if($('number'))for(const id of ['number','percent'])$(id).onclick=()=>{chartType=id==='number'?'people':'share';detail()};
+ for(const b of $('detail').querySelectorAll('[data-owner]'))b.onclick=()=>{
+   const owner=tileByID.get(b.dataset.owner);
+   if(owner)select(owner.p,false,owner)
+ };
  const broader=$('detail').querySelector('[data-commune]');
  if(broader)broader.onclick=()=>{requestedStyle='historic';basis='auto';selected=byID.get(broader.dataset.commune);comparison=null;selectDate(1956,true)};
  if($('playPlace'))$('playPlace').onclick=playPlace;
@@ -197,7 +202,7 @@ function detail(){
  };
  for(const b of $('detail').querySelectorAll('[data-notes]'))b.onclick=()=>{
    const part=selectedTile.parts.find(a=>a.p[6]===b.dataset.notes);
-   recordNotes(part.p,part.r,selectedTile.wider?part.outline:selectedTile.origins?comparisonOutline(selectedTile.origins.get(part.p)):selectedTile.outline)
+   recordNotes(part.p,part.r,selectedTile.linked||selectedTile.wider?part.outline:selectedTile.origins?comparisonOutline(selectedTile.origins.get(part.p)):selectedTile.outline)
  };
  if($('plot')){
    let arr=fullHistory(p),msg=$('chartNote').innerHTML;
@@ -232,7 +237,7 @@ function select(p,pan,tile=null){
    pin=[p.x,latAt(p.y),p[0]];
  }else{
    selected=p;comparison=tile?tileHistory(geometryID(tile),tile,historicTiles):null;
-   if(pan&&p[5].length&&!choose(p,year)&&!tileByID.has(p[6])){
+   if(pan&&p[5].length&&!choose(p,year)&&!tileByID.has(p[6])&&!linkedSeats.has(p)){
      basis='auto';
      if(!choose(p,year)){year=nearest(year,p[5].map(r=>r[0]));preferredYear=grouped?year:null;showSource(p,year)}
      updateRecords()
@@ -249,7 +254,7 @@ function hideSearch(){
 }
 function suggest(){
  let input=$('query'),q=norm(input.value),list=$('results');
- let pool=q.length?[...places.filter(p=>!p[6].startsWith('TOTU')||p[5].some(resolutionVisible)),...db.cities]:['M5700001','M3700001','M2700001','M1900001','A101023','M5800001'].map(id=>byID.get(id));
+ let pool=q.length?[...places.filter(p=>!p[6].startsWith('TOTU')||p[5].some(r=>resolutionVisible(r))),...db.cities]:['M5700001','M3700001','M2700001','M1900001','A101023','M5800001'].map(id=>byID.get(id));
  let found=[];
  for(let p of pool){
    let score=0;

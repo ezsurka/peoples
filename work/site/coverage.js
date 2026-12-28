@@ -125,7 +125,14 @@ function censusCoverage(v){
     eachFixed(v,g=>{
       const id=g.fixedID;
       if(!g.editions&&!touches(g))return;
-      for(const q of historicContributors.get(id)||[])visit(q)
+      for(const q of historicContributors.get(id)||[])visit(q);
+      // A viewport entirely inside a shared outline may not intersect
+      // the reporting unit or any of its seats.
+      if(finerBorders)for(const entry of linkedByArea.get(id)||[]){
+        const t=entry.t,lo=firstYear(t);
+        if(!yearsHere.has(t)&&linkedVisible(entry,false,false)&&touches(historicOutline(id,t)))yearsHere.add(t);
+        if(grouped&&!windows.has(lo)&&linkedVisible(entry,true,false)&&touches(historicOutline(id,t,true)))windows.set(lo,t)
+      }
     })
   }
   const visited=new Set();

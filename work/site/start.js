@@ -65,6 +65,7 @@ function attach(){
  $('year').onpointerleave=$('year').onpointerdown=()=>$('peek').hidden=true;
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closePops()});let last=0;
  $('time').addEventListener('wheel',e=>{
+   if($('periodPopup').contains(e.target))return;
    e.preventDefault();if(performance.now()-last<128)return;last=performance.now();advance(Math.sign(Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX))
  },{passive:false});
  $('clearKey').onclick=()=>filterKey('');

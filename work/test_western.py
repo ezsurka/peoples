@@ -35,7 +35,7 @@ with sync_playwright() as pw:
         def bar(t):
             click(f'#plot [aria-label^="{t} "]')
 
-        def check(k,count):
+        def check(k,count,span=10):
             sync()
             t=year(k)
             co='IE' if k.startswith('ed') else 'GB'
@@ -48,9 +48,9 @@ with sync_playwright() as pw:
                 [...new Set(a.map(x=>x.r[0]))],[...new Set(a.map(x=>x.outline.year))]]
             }""",co)
             print(width,k,data,flush=True)
-            assert data==[True,10,t,count,regions if ev('historicTiles') else n,total,[t],[t]],data
-            first=t//10*10
-            assert ev("periodTitle()")==f'{first}–{first+10}'
+            assert data==[True,span,t,count,regions if ev('historicTiles') else n,total,[t],[t]],data
+            first=t//span*span
+            assert ev("periodTitle()")==f'{first}–{first+span}'
             assert f'{count:,}' in p.inner_text('#detail')
 
         check('ed11',4070)
@@ -77,6 +77,17 @@ with sync_playwright() as pw:
         check('ew21',8584)
         bar(2011);check('ew11',7375)
         bar(2001);check('ew01',7185)
+        click('#period');click('#twenty');click('#period')
+        check('ew01',7185,20)
+        bar(2011);check('ew11',7375,20)
+        click('#areas');check('ew11',7375,20)
+        bar(2001);check('ew01',7185,20)
+        click('#pies')
+        for tag in ('ew11','ew01'):
+            t=year(tag)
+            bar(t)
+            assert ev("()=>{let x=mapped.filter(a=>a.p.western==='GB');return [x.length,x.reduce((s,a)=>s+a.r[3],0),[...new Set(x.map(a=>a.r[0]))]]}")==[*SERIES[tag][2:],[t]]
+        click('#period');click('#ten');click('#period')
         click('#areas');check('ew01',7185)
         bar(2011);check('ew11',7375)
         bar(2021);check('ew21',8584)

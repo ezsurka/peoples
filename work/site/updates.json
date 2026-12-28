@@ -1,5 +1,17 @@
 [
   {
+    "at": "2026-12-28T10:08:00Z",
+    "title": "Shared outlines for Pie charts and Tiles",
+    "note": "Tiles now uses the finest regional grid that matches at least 75% of recorded places. Pie charts show the same outlines. At Șinteu, the seven Bihor records from 1850 now use village boundaries. Historic Tiles keeps its comparison areas with narrow gaps along shared edges repaired.",
+    "map": "sinteu-1850-areas"
+  },
+  {
+    "at": "2026-12-28T09:31:00Z",
+    "title": "Twenty-year windows and local returns in Historic Tiles",
+    "note": "The date menu now offers 20 years alongside the default 10. Striped outlines show local returns that already count toward another area. Open Valea Ierii in 1920 to see both village totals, then compare the commune’s own figures from 1930.",
+    "map": "valea-ierii-1920-historic"
+  },
+  {
     "at": "2026-12-28T08:42:25Z",
     "title": "Complete historic outlines and ten-year windows",
     "note": "Historic Tiles uses the finer grid when it separates more places in a census. Every local boundary contributes land, even with no return. Open the outline details to compare the grids. Chart selections keep your time window, which starts at ten years.",

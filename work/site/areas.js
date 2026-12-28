@@ -114,17 +114,72 @@ function areaPlan(rows,historic=historicTiles){
   return output
 }
 const areaCount=a=>a.parts?.length||1;
-const areaSubtitle=a=>a.parts?fmt(areaCount(a))+' mapped '+(a.parts.length===1?'entry':'entries'):noteBySrc(a.r[2]);
+const areaSubtitle=a=>a.linked?'Linked local returns':a.parts?fmt(areaCount(a))+' mapped '+(a.parts.length===1?'entry':'entries'):noteBySrc(a.r[2]);
 const historicName=p=>p.swiss?p[0]:formatPlace(p);
 const areaName=a=>historicTiles&&a.outline?.fixedID?
   historicName(historicSeat(a.outline.fixedID,a.outline)):formatPlace(a.p);
+function censusPool(dates){
+  return dates.length===1?byYear[dates[0]]:new Set(dates.flatMap(t=>byYear[t]))
+}
+// Pie charts retain individual observations even where Tiles displays a
+// complete municipal table. Build the map of outlines once per edition,
+// never while hovering, drawing, panning or inspecting a different point.
+const pieByPlace=new Map(),pieByID=new Map();
+function tileRows(){
+  const dates=shownYears();
+  if(mapStyle==='area'||!dates.some(t=>municipalDates.has(t)||[1907,1920,1928].includes(t)))return all;
+  const rows=[];
+  for(const p of censusPool(dates)){
+    const r=choose(p,year,grouped,'area');
+    if(r)rows.push({p,r,outline:boundaryFor(p,r)})
+  }
+  return rows.sort((a,b)=>b.r[3]-a.r[3])
+}
+// When a national return replaces village rows, the municipality link
+// may be on a different table for the same place. Require one displayed
+// parent. An ambiguous crosswalk cannot choose a polygon by list order.
+function municipalSelection(p,index,historic){
+  if(!useMunicipal(historic?'historic':'area'))return;
+  let found;
+  for(const [unit] of Object.values(db.official.links[p[6]]||{})){
+    const id=historic?fixedID(unit):unit;
+    if(!db.municipal[unit]&&!db.municipal[id])continue;
+    const match=index.get(id)||index.get(fixedID(unit));
+    if(match&&found&&match!==found)return;
+    if(match)found=match
+  }
+  return found
+}
+function displayBoundary(p,r){
+  if(mapStyle!=='pie'||!r)return boundaryFor(p,r);
+  const id=p[6],point=byID.get(id)||p;
+  if(choose(point,year)===r){
+    const direct=pieByPlace.get(id);
+    if(direct)return direct;
+    const greek=db.greekParents?.[id]?.[r[0]];
+    const unit=officialFor(point,r)?.unit;
+    return pieByPlace.get(greek)||pieByID.get(unit)||pieByID.get(resolvedID(point,r,undefined,false))||
+      municipalSelection(point,pieByID,false)
+  }
+  // Other dates in a download use the same precomputed regional rule.
+  const key=resolvedID(point,r,undefined,false);
+  return key?areaShape(key,r):null
+}
 function planDisplay(){
   if(historicTiles)initFixed();
   tileByPlace.clear();tileByID.clear();
+  pieByPlace.clear();pieByID.clear();
   mapped=all;
-  if(mapStyle==='area'){
-    const tiles=areaPlan(all);
-    mapped=grouped&&officialFirst?latestTiles(tiles):tiles;
+  const plan=mode==='c'?areaPlan(tileRows()):[];
+  const edition=grouped&&officialFirst?latestTiles(plan):plan;
+  if(mapStyle==='pie'){
+    for(const a of edition){
+      pieByID.set(geometryID(a),a.outline);
+      if(a.parts)for(const part of a.parts)pieByPlace.set(part.p[6],a.outline);
+      else pieByPlace.set(a.p[6],a.outline)
+    }
+  }else{
+    mapped=edition;
     if(historicTiles)mapped=poolHistoric(mapped,grouped?year:null);
     mapped.sort((a,b)=>b.r[3]-a.r[3]);
     for(const a of mapped){
@@ -133,7 +188,8 @@ function planDisplay(){
       if(a.parts)for(const part of a.parts)tileByPlace.set(part.p,a)
     }
   }
-  areaPaintOrder=mapStyle==='area'?mapped.slice().sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6])):[];
+  planLinkedTiles();
+  areaPaintOrder=mapStyle==='area'?[...mapped,...linkedTiles.values()].sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6])):[];
   syncTile()
 }
 const mapSelection=()=>mapStyle==='area'?visibleTile?.p:selected;
@@ -146,6 +202,7 @@ function areaProfile(tile){
   return Object.assign([...selected],{5:[],x:selected.x,y:selected.y,nearby:[]})
 }
 function assignmentNote(p,tile){
+  if(tile.linked)return 'Local return in '+areaName(reportingTile(tile,p));
   if(tile.wider)return 'Village or municipality on the larger commune footprint';
   if(tile.origins)return comparisonNote(p,tile);
   if(tile.outline.divided)return 'Inside this side of the dated border';
@@ -168,7 +225,7 @@ function entryName(p,r,tile){
 }
 function areaNotes(tile){
   const {r,parts,large}=tile;
-  const text=db.chapter||nativeCensus(tile.outline)?comparisonMethod(tile):tile.wider?'These entries belong to the larger commune in the 1956 table.':tile.origins?comparisonMethod(tile)+' Percentages measure overlap with the reference boundary.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
+  const text=tile.linked?'The shading combines these local records. The population chart uses only the historic area’s own figures.':db.chapter||nativeCensus(tile.outline)?comparisonMethod(tile):tile.wider?'These entries belong to the larger commune in the 1956 table.':tile.origins?comparisonMethod(tile)+' Percentages measure overlap with the reference boundary.':large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.';
   const weighting=sharesOnly(r[2])&&parts.length>1?' Published shares are weighted by population.':'';
   return `<details id="members"><summary>`+esc(areaSubtitle(tile))+` · View sources</summary>
     <p class="small">`+text+weighting+` The reporting area can differ from the displayed outline.</p>

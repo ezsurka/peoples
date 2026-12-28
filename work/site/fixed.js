@@ -7,7 +7,11 @@ function fixedSource(p,r,g=boundaryFor(p,r)){
   // outrank a point that happens to lie in a borrowed historical tile.
   // Never use a neighboring seat for a published county-only observation.
   if(r[2]==='hr00'&&!r[8])return null;
-  const source=g?.unit||g?.shape||resolvedID(p,r,g,false);
+  // A point with no national link can also have a competing district
+  // across a border. Retain the source district for the comparison,
+  // even when the new local layer leaves this point unassigned.
+  const parent=!g?.unit&&r[2].startsWith('+HR')&&db.spatial.parents[p[6]];
+  const source=parent||sourceID(p,r,g);
   const local=source||db.spatial.targets[p[6]]||p[6];
   const id=fixedID(local);
   if(db.incomplete?.[id]===r[0]||!db.fixed.units[id]||!comparisonOutline(local))return null;
@@ -65,7 +69,7 @@ function drawUnreported(c){
   c.strokeStyle='#756d595c';c.lineWidth=.85/z;
   c.lineCap='round';c.setLineDash([.34/z,2.95/z]);
   eachFixed(mapArea,g=>{
-    if(tileByID.has(g.fixedID))return;
+    if(tileByID.has(g.fixedID)||linkedTiles.has(g.fixedID))return;
     for(const f of historicOutline(g.fixedID,year,grouped).paths)if(intersects(f))c.stroke(f.p)
   });
   c.restore()

@@ -280,25 +280,21 @@ function tileHistory(id,seed,historic){
 function syncTile(){
   selectedTile=visibleTile=null;
   if(mapStyle!=='area'||!selected){comparison=null;return}
+  if(comparison?.selected===selected&&historicTiles&&comparison.historic&&comparison.finerBorders!==finerBorders){
+    comparison=tileHistory(comparison.id,null,true)
+  }
   if(comparison?.selected!==selected||comparison?.austrianView!==austrianView||
      comparison?.historic!==historicTiles||comparison?.finerBorders!==finerBorders||comparison?.officialFirst!==officialFirst)comparison=null;
   if(!comparison){
-    let first=tileByPlace.get(selected)||tileByID.get(selected[6]);
+    let first=linkedSeats.get(selected)||tileByPlace.get(selected)||tileByID.get(selected[6]);
     // A village selected in Pie charts still addresses its municipality
     // when the area view switches to the complete published total.
-    if(!first&&useMunicipal()){
-      for(const [unit] of Object.values(db.official.links[selected[6]]||{})){
-        const id=historicTiles?fixedID(unit):unit;
-        if(!db.municipal[unit]&&!db.municipal[id])continue;
-        const current=tileByID.get(id)||tileByID.get(fixedID(unit));
-        if(current){first=current;break}
-      }
-    }
+    if(!first)first=municipalSelection(selected,tileByID,historicTiles)
     if(!first)return;
     comparison=tileHistory(geometryID(first),first,historicTiles)
   }
   const {id,profile}=comparison;
-  const direct=tileByID.get(id);
+  const direct=tileByID.get(id)||linkedTiles.get(id);
   if(historicTiles)comparison.outline=direct?.outline||historicOutline(id,year,grouped);
   if(!direct)return;
   visibleTile=selectedTile=direct;

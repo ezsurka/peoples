@@ -61,21 +61,21 @@ PL,GISta,1910,1890,27,27,8,27,True,h90
 PL,GISta,1910,1900,23,23,7,23,True,h00
 PL,GISta,1910,1910,27,27,8,27,True,h10
 PL,Galicia,1910,1900,2771,2771,334,2771,True,+Gal00
-RO,GISta,1910,1850,2582,2545,704,0,True,vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm
+RO,GISta,1910,1850,2582,2545,703,0,True,vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm
 RO,GISta,1910,1880,4094,4094,1119,4094,True,h80
 RO,GISta,1910,1890,4111,4111,1118,4111,True,h90
 RO,GISta,1910,1900,3951,3943,1104,2,True,vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm vtm
 RO,GISta,1910,1910,4127,4127,1121,4127,True,h10
 RO,GISta,1910,1920,3937,3935,1105,2,True,vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm vtm
 RO,GISta,1910,1930,4008,3948,1111,2,True,vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm vtm
-RO,GISta,1910,1941,4022,3917,1111,2,True,vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm vtm
+RO,GISta,1910,1941,4022,3916,1111,2,True,vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm vtm
 RO,GISta,1910,1948,48,48,48,0,False,vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm vtm
 RO,GISta,1910,1956,140,139,140,0,False,vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm vtm
-RO,GISta,1910,1966,5242,3979,1119,0,True,vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm vtm
-RO,GISta,1910,1977,5253,3982,1119,0,True,RO1977 vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm vtm
-RO,GISta,1910,1992,5271,3985,1133,0,True,RO1992 vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm vtm wRO1992N
-RO,GISta,1910,2002,5266,3987,1134,0,True,RO2002 RO2002L vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm vtm wRO2002L wRO2002N
-RO,GISta,1910,2011,5218,3969,1134,0,True,RO2011 wRO2011N
+RO,GISta,1910,1966,5242,3978,1118,0,True,vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm vtm
+RO,GISta,1910,1977,5253,3981,1118,0,True,RO1977 vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm vtm
+RO,GISta,1910,1992,5271,3984,1132,0,True,RO1992 vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm vtm wRO1992N
+RO,GISta,1910,2002,5266,3986,1133,0,True,RO2002 RO2002L vab var vbh vbn vbv vcj vcs vcv vhd vhr vmm vms vsb vsj vsm vtm wRO2002L wRO2002N
+RO,GISta,1910,2011,5218,3968,1133,0,True,RO2011 wRO2011N
 RS,GISta,1910,1880,287,287,38,287,True,h80
 RS,GISta,1910,1890,289,289,38,289,True,h90
 RS,GISta,1910,1900,425,353,47,87,True,h00 hr00 tkva

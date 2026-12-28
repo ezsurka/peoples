@@ -59,11 +59,12 @@ with sync_playwright() as pw:
         check('M3707035',1900,2558,1)
         assert not p.locator('#plot [aria-label^="1956 "]').count()
         assert ev("""()=>{
-          const r=[...resolutionPlans].find(([k])=>k.startsWith('vbh|1900|'))[1];
-          const best=used=>chooseLayer([{name:'large',size:10,used:10},{name:'fine',size:100,used}]).name;
-          return r.choice.name==='early'&&r.choice.used>=.75*r.choice.size&&best(75)==='fine'&&best(74)==='large'&&
+          const r=resolutionPlans.get('vbh|1900');
+          const best=matched=>chooseLayer([{name:'large',size:10,matched:100,total:100},
+            {name:'fine',size:413,matched,total:100}]).name;
+          return r.choice.name==='early'&&r.choice.matched>=.75*r.choice.total&&best(75)==='fine'&&best(74)==='large'&&
             [...resolutionPlans.values()].every(({layers,choice})=>layers.every(
-              a=>a.size<=choice.size||a.used/a.size<.75))
+              a=>a.size<=choice.size||a.matched/a.total<.75))
         }""")
         dotted()
         bar(1910)
@@ -120,14 +121,55 @@ with sync_playwright() as pw:
         click('#areas')
         check('URO21_32195',2021,2216,1)
         assert not p.locator('#plot [aria-label^="1910 "]').count()
-        bar(1941)
-        check('URO21_32195',1941,3042,2)
-        assert ev("selectedTile.r[1]==='L'")
-        bar(2021)
+        # 1941 now uses the same village grid across both questions.
+        assert not p.locator('#plot [aria-label^="1941 "]').count()
+        assert ev("resolutionPlans.get('vbh|1941').choice.name==='early'")
         click('#historic')
         bar(1910)
         check('RO56_M3705003',1910,9952,8,True)
         dotted()
+        # Bihor has only seven recorded places in 1850. All seven match,
+        # regardless of how many other polygons exist in the inventory.
+        feature('sinteu-1850')
+        assert ev("""historicTiles&&comparison.id==='URO21_31379'&&selectedTile.fragment&&
+          selectedTile.r[0]===1850&&selectedTile.r[3]===240&&
+          !fullHistory(comparison.profile).some(r=>r[0]===1850)""")
+        click('#areas')
+        check('M4203008',1850,240,1)
+        assert ev("""()=>{
+          const {choice}=resolutionPlans.get('vbh|1850');
+          const entries=all.filter(a=>a.r[2]==='vbh');
+          return choice.name==='early'&&choice.size===413&&choice.total===7&&choice.matched===7&&
+            entries.length===7&&entries.every(a=>tileByPlace.get(a.p)?.outline.source==='GISta')&&
+            !tileByID.has('URO21_31379')&&
+            [...resolutionPlans].filter(([k])=>k.startsWith('v')&&k.endsWith('|1850')).every(([,v])=>v.choice.name==='early')
+        }""")
+        def compare_pies():
+            # Compare actual displayed geometry, including reused polygons,
+            # and ensure the background is the same complete collection.
+            ev("""()=>{window.expectedTile=selectedTile.outline;
+              window.expectedSet=new Map(mapped.map(a=>[geometryID(a),a.outline]))}""")
+            click('#pies')
+            assert ev("""()=>selectedBoundary()===expectedTile&&pieByID.size===expectedSet.size&&
+              [...expectedSet].every(([k,g])=>pieByID.get(k)===g)""")
+            click('#areas')
+            assert ev('selectedTile.outline===expectedTile')
+        compare_pies()
+        feature('sinteu-1900')
+        check('M3711003',1900,579,1)
+        compare_pies()
+        click('#historic')
+        check('URO21_31379',1900,1822,3,True)
+        assert ev("""()=>{
+          const {paths,fineTiles}=selectedTile.outline;
+          return fineTiles.length===3&&paths.length===1&&paths[0].rings.length===1&&
+            paths[0].a>=22.44369&&paths[0].a<22.45
+        }""")
+        feature('borod-1956')
+        click('#areas')
+        check('URO21_27560',1956,5262,1)
+        compare_pies()
+        print(width,'Shared Pie/Tiles outlines, point coverage and continuous Șinteu boundary passed',flush=True)
         if not mobile:
             for width_check in (320,360,375,390,680,850,881,960,1100,1190,1300,1450,1670):
                 p.set_viewport_size({'width':width_check,'height':930})

@@ -181,7 +181,7 @@ def window_count(t,width):
         ids.difference_update(read('detailDistricts'))
     return len(ids)
 print('New tables',len(set(item[3] for item in ext.values())), 'new observations',sum(by_source[k] for k in ext))
-for width in [5,10]:
+for width in [5,10,20]:
     print('Window counts',width,[(t,window_count(t,width)) for t in sorted(set(y//width*width for y in sites))])
 keys,mixes=read('heg')
 assert not mixes[0] and all(998<=sum(v[1::2])<=1003 and max(v[::2])<len(keys) for v in mixes[1:])
@@ -499,14 +499,18 @@ print('Dated border edits',len(frontiers['edits']),'fixed reference areas',len(f
 # preserved. Validate the final publication after the cross-source edits.
 from collections_atlas import supplements
 supplement=read('new_tables')
-catalog={'official':official,'census':ps,'ext':ext,'regional':read('regional'),
+catalog={'spatial':spatial,'official':official,'census':ps,'ext':ext,'regional':read('regional'),
          'extraLabels':read('extraLabels'),'new_tables':supplement}
 catalog.update(west=read('west'),fixed=fixed,tableTitles=read('tableTitles'),refinements={'calendars':{}})
 supplements(catalog)
 ps=catalog['census']
 categories.update(catalog['extraLabels'])
 published={p[6]:p for p in ps}
-assert len(published)==len(ps)==127210
+assert len(published)==len(ps)==127211
+assert {v[0] for v in official['links']['RO668838'].values()}=={'URO21_59238'}
+assert published['RO668838'][3:5]==published['RO668842'][3:5] and spatial['targets']['RO668838']=='M5701011'
+assert {r[0] for r in published['M4805003'][5]}=={1880,1890,1910}
+assert min(r[0] for r in published['RO680333'][5])==1941
 # Check the finished archive too, including additions from new_tables.
 with open('Transylvania-1910-1920.csv',encoding='utf-8-sig',newline='')as f:
     comparisons1920=list(csv.DictReader(f))
@@ -590,7 +594,7 @@ for pid,src,total in [('HR3188498','+HR1991N',7718),('BA3203653','+BA1981N',1205
 for source in ['+XK1953N','+XK1961N','+XK1971N','+XK1981N']:
     assert tiles[links['XK784875'][source][0]][0]=='Drenas'
     assert tiles[links['XK784874'][source][0]][0]=='Peja'
-assert sum(1 for p in ps if len({r[0]for r in p[5]})>1)==72056
+assert sum(1 for p in ps if len({r[0]for r in p[5]})>1)==72057
 print('Croatia municipal returns, Yugoslav settlement corrections and Romanian villages checked')
 for src,size,pop,units in [('+BG2011N',5114,7364475,4594),('wBG2011N',264,7364570,264),('+BG2021N',265,6519789,265)]:
     rows=[(links[p[6]][src][0],r)for p in ps for r in p[5] if r[2]==src]
@@ -639,7 +643,7 @@ for tag,expected,size,pop in [
         owners.add(owner)
     assert len(owners)==size and sum(r[3] for k,r in rows)==pop
     print(tag,expected,'units',size,'historic areas',pop,'usual residents')
-assert sum(len(set(r[0]for r in p[5]))>1 for p in ps)==72056
+assert sum(len(set(r[0]for r in p[5]))>1 for p in ps)==72057
 assert [r[3] for r in published['PGB21_E02000001'][5]]==[7185,7375,8584]
 assert [r[3] for r in published['PIE22_2AE19629185813A3E055000000000001'][5]]==[4070,4463,4864]
 

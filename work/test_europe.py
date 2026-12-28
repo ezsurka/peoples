@@ -35,7 +35,10 @@ with sync_playwright() as pw:
             }""",co)
         sync()
         assert ev("choose(selected,year)[3]===244680&&all.filter(a=>a.r[2]==='+GR1928L').length===49")
+        assert ev("all.filter(a=>a.r[2]==='+GR1928L').every(a=>displayBoundary(a.p,a.r)?.co==='EL')")
+        ev("window.pieShape=selectedBoundary()")
         click('#areas')
+        assert ev("selectedTile.outline===pieShape")
         assert totals('EL')==[34,6204684],totals('EL')
         assert ev("selectedTile.r[3]===539986")
         click('#historic')
@@ -70,6 +73,8 @@ with sync_playwright() as pw:
             visit(key)
             click('#pies')
             assert ev("mapStyle==='pie'&&!!choose(selected,year)&&all.every(a=>!a.p[6].startsWith('TOTU')||a.p[6].startsWith('TOTUAL23_'))")
+            if co=='BA':
+                assert ev("all.filter(a=>a.r[2]==='BA2013'&&displayBoundary(a.p,a.r)?.co==='BA').length>=2458")
             for mode,size in [('areas',count),('historic',fixed)]:
                 click('#'+mode)
                 v=totals(co)

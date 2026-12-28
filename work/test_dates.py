@@ -1,4 +1,4 @@
-"""Walk all four timelines via the real range input in an offline Chromium tab."""
+"""Walk all five timelines via the real range input in an offline Chromium tab."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import sys
@@ -14,14 +14,16 @@ with sync_playwright() as pw:
     p.select_option('#jump','europe')
     p.click('#period');p.click('#five');p.click('#period')
     p.wait_for_function('!drawId&&!dirty&&steps.length===30')
-    for mode in ('windows','decades','exact','estimates'):
+    for mode in ('windows','decades','twenty','exact','estimates'):
         if mode=='decades':
             p.click('#period');p.click('#ten');p.click('#period')
+        if mode=='twenty':
+            p.click('#period');p.click('#twenty');p.click('#period')
         if mode=='exact':
             p.click('#period');p.click('#single');p.click('#period')
         if mode=='estimates':p.click('#est')
         ticks=p.evaluate("mode==='c'?steps.map(t=>grouped?rangeLabel(t):String(t)):Array.from({length:135},(_,i)=>String(1886+i))")
-        assert len(ticks)=={'windows':30,'decades':16,'exact':70,'estimates':135}[mode]
+        assert len(ticks)=={'windows':30,'decades':16,'twenty':9,'exact':70,'estimates':135}[mode]
         p.press('#year','Home')
         for j,t in enumerate(ticks):
             if j:p.press('#year','ArrowRight')
@@ -44,12 +46,13 @@ with sync_playwright() as pw:
                         if(skip.has(q[6])&&y===1910)continue;
                         if(q[6].startsWith('TOTU')&&!(q[6].startsWith('TOTUAL23_')&&y===2023)||q[6].startsWith('ELR')&&y!==1951)continue;
                         if(q.swiss&&[...swissYears].some(t=>t>y&&t<start+width))continue;
+                        if(q.western&&[...westernYears.get(q.western)].some(t=>t>y&&t<start+width))continue;
                         expected.set(q[6],q[5].find(r=>r[0]===y));
                     }
                     if(expected.size!==all.length||new Set(all.map(a=>a.p[6])).size!==all.length)return false;
                     return all.every(a=>a.r===expected.get(a.p[6])&&!!question(a.r)&&!!noteBySrc(a.r[2])&&
                         source(a.r)[1].startsWith('https://')&&!source(a.r)[0].includes('undefined'))
-                }""",{'windows':5,'decades':10,'exact':1}[mode]),t
+                }""",{'windows':5,'decades':10,'twenty':20,'exact':1}[mode]),t
         print('Checked',len(ticks),mode,flush=True)
     assert not errors,errors
     b.close()

@@ -56,7 +56,7 @@ with sync_playwright() as pw:
                 assert after[0]>start[0]*2 if direction<0 else math.isclose(after[0],start[0],rel_tol=.0001)
                 assert ev("!$('labelInk').style.transform&&!$('ground').style.visibility&&panCanvas.style.display==='none'")
             print(w,view,'gesture frames, anchor, return zoom and map hits OK',flush=True)
-        for option in ('#five','#ten','#single'):
+        for option in ('#five','#ten','#twenty','#single'):
             choose('#period');choose(option)
             if p.is_visible('#periodPopup'):choose('#period')
             if option=='#single':
@@ -79,7 +79,7 @@ with sync_playwright() as pw:
                 (p.touchscreen.tap if mobile else p.mouse.click)(rect['x']+(i+.5)*rect['width']/n,rect['y']+16)
                 sync()
                 assert ev('timelineIndex')==i,(option,i,ev('timelineIndex'))
-        print(w,'5- and 10-year bars selectable, single-year dots preserved',flush=True)
+        print(w,'5-, 10- and 20-year bars selectable, single-year dots preserved',flush=True)
         assert not errors,errors
         p.close()
     b.close()

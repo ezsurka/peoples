@@ -177,6 +177,8 @@ const featured={
  'esztergom-1920':['Esztergom · 1920','esztergom',1920,'c','M1403000'],
  'campulung-1992':['Câmpulung · 1992','campulung',1992,'c','RO681850'],
  'ohaba-lunga-1910':['Ohaba Lungă · 1910','timis',1910,'c','M4601016'],
+ 'sinteu-1850':['Șinteu · 1850','sinteu',1850,'c','M4203008'],
+ 'sinteu-1900':['Șinteu · 1900','sinteu',1900,'c','M3711003'],
  'sinteu-1977':['Șinteu · 1977','sinteu',1977,'c','RO666909'],
  'sinteu-1910':['Șinteu · 1910','sinteu',1910,'c','M3711003'],
  'hunedoara-1956':['Hunedoara · 1956','hunedoara',1956,'c','M5514000'],
@@ -185,6 +187,7 @@ const featured={
  'giris-1910':['Girișu de Criș · 1910','oradea',1910,'c','M3709021'],
  'gepiu-1910':['Gepiu · 1910','gepiu',1910,'c','M3705006'],
  'gepiu-2021':['Gepiu · 2021','gepiu',2021,'c','M3705006'],
+ 'valea-ierii-1920':['Valea Ierii · 1920','valea',1920,'c','RO663730'],
  'borod-1900':['Borod · 1900','borod',1900,'c','M3707035'],
  'borod-1941':['Borod · 1941','borod',1941,'c','M3707035'],
  'dobresti-1941':['Dobrești · 1941','dobresti',1941,'c','M3710003'],
@@ -278,6 +281,7 @@ const regions={
  oradea:['Oradea & Girișu de Criș',21.55,46.866,22.17,47.26],
  gepiu:['Gepiu & Cefa',21.54,46.79,22.03,47.025],
  dobresti:['Dobrești',22.08,46.737,22.53,46.974],
+ valea:['Valea Ierii & Săvădisla',22.96,46.438,23.652,46.828],
  borod:['Borod',22.42,46.90,22.80,47.109],
  szentes:['Szentes & Nagytőke',19.89,46.43,20.72,46.92],
  debrecen:['Debrecen',21.05,47.19,22.26,47.8],
@@ -315,16 +319,18 @@ const matchMeasure=r=>basis==='auto'||(basis==='lang'?r[1]==='L'||r[1]==='U':r[1
 const exact=(p,y)=>p[5].find(r=>r[0]===y&&matchMeasure(r));
 const actualDistrict=(p,r)=>r[2]==='at'&&detailDistricts.has(p[6]);
 const localReturn=r=>r[1]==='U'&&r[0]===1910&&r[2]!=='at';
-const swissYears=new Set();
+// These complete national series change units between editions. Do not
+// leave an abolished unit in a window beside the places that replaced it.
+const swissYears=new Set(),westernYears=new Map();
 // Municipal rows are included in prefecture returns. Never draw or
 // aggregate both in one census. 1951 is published by prefecture only.
 let greekView='auto';
-const greekRegional=()=>requestedStyle==='historic'||(greekView==='auto'?requestedStyle!=='pie':greekView==='regional');
+const greekRegional=(style=requestedStyle)=>style==='historic'||(greekView==='auto'?style!=='pie':greekView==='regional');
 // Matched settlement lists are incomplete for these censuses. The full
 // municipal returns replace them in both area views, once per date.
 const municipalYears=new Set(),municipalDates=new Set();
-function useMunicipal(){
-  return (requestedStyle==='historic'||requestedStyle==='area'&&officialFirst)
+function useMunicipal(style=requestedStyle){
+  return (style==='historic'||style==='area'&&officialFirst)
 }
 // A full national table can replace a country-wide settlement series.
 // A local subtotal applies only to the same tile, year and question.
@@ -332,14 +338,14 @@ function municipalReturn(r){
   const level=db.ext[r[2]]?.[4];
   return level==='municipal'||level==='localTotal'
 }
-function resolutionVisible(r){
-  if(r[2]==='HR2011')return !useMunicipal();
-  if(r[2].startsWith('wAL2011')||r[2]==='wMK2021D'||r[2]==='wBG2011N')return requestedStyle==='historic';
-  if(r[2].startsWith('+AL2011')||r[2]==='+MK2021N'||r[2]==='+BG2011N')return requestedStyle!=='historic';
-  if(municipalReturn(r))return useMunicipal();
-  if(useMunicipal()&&(r[2][0]==='+'||r[2].startsWith('wMD'))&&municipalYears.has(r[2].slice(1,3)+r[0]))return false;
-  if(r[2].startsWith('+GR'))return !greekRegional();
-  if(r[2].startsWith('wGR')&&r[0]!==1951)return greekRegional();
+function resolutionVisible(r,style=requestedStyle){
+  if(r[2]==='HR2011')return !useMunicipal(style);
+  if(r[2].startsWith('wAL2011')||r[2]==='wMK2021D'||r[2]==='wBG2011N')return style==='historic';
+  if(r[2].startsWith('+AL2011')||r[2]==='+MK2021N'||r[2]==='+BG2011N')return style!=='historic';
+  if(municipalReturn(r))return useMunicipal(style);
+  if(useMunicipal(style)&&(r[2][0]==='+'||r[2].startsWith('wMD'))&&municipalYears.has(r[2].slice(1,3)+r[0]))return false;
+  if(r[2].startsWith('+GR'))return !greekRegional(style);
+  if(r[2].startsWith('wGR')&&r[0]!==1951)return greekRegional(style);
   return true
 }
 function matchGreekSelection(dates){
@@ -355,19 +361,19 @@ function matchGreekSelection(dates){
   }
   comparison=null
 }
-const eligible=(p,r)=>resolutionVisible(r)&&matchMeasure(r)&&!(austrianView==='district'?localReturn(r):actualDistrict(p,r));
-function choose(p,y,asWindow=grouped){
+const eligible=(p,r,style=requestedStyle)=>resolutionVisible(r,style)&&matchMeasure(r)&&!(austrianView==='district'?localReturn(r):actualDistrict(p,r));
+function choose(p,y,asWindow=grouped,style=requestedStyle){
   let t=asWindow?firstYear(y):y,last=asWindow?t+windowSize-1:t,found;
   for(let r of p[5]){
     if(r[0]<t)continue;
     if(r[0]>last)break;
-    if(!eligible(p,r))continue;
+    if(!eligible(p,r,style))continue;
     if(!found||(asWindow?dateRank(found[0])<dateRank(r[0]):found[0]<r[0]))found=r;
   }
   // For a complete national series, an older municipality can already have
   // merged into a newer return in this window. Avoid displaying both outlines.
-  if(found&&asWindow&&p.swiss){
-    for(const yr of swissYears)if(yr>=t&&yr<=last&&dateRank(yr)>dateRank(found[0]))return
+  if(found&&asWindow&&(p.swiss||p.western)){
+    for(const yr of p.swiss?swissYears:westernYears.get(p.western))if(yr>=t&&yr<=last&&dateRank(yr)>dateRank(found[0]))return
   }
   return found
 }
@@ -427,6 +433,9 @@ function loadData(raw){
         if(db.ext[r[2]][4]==='municipal')municipalYears.add(r[2].slice(1,3)+r[0])
       }
       if(db.ext[r[2]]?.[4]==='western'){
+        p.western=r[2].slice(1,3);
+        if(!westernYears.has(p.western))westernYears.set(p.western,new Set());
+        westernYears.get(p.western).add(r[0]);
         for(const v of r[6].split(' · ')){
           const id=norm(v);if(!p.idx.includes(id))p.idx.push(id)
         }
@@ -479,7 +488,7 @@ function updateRecords(){
     $('greekRow').hidden=requestedStyle==='historic'||!dates.some(t=>[1907,1920,1928].includes(t));
     $('greek').value=greekView;
     matchGreekSelection(dates);
-    const pool=dates.length===1?byYear[dates[0]]:new Set(dates.flatMap(t=>byYear[t]));
+    const pool=censusPool(dates);
     for(let p of pool){
       let r=choose(p,year);if(!r)continue;
       types.add(r[1]);
@@ -530,8 +539,8 @@ function updateStyle(){
   $('areaExplain').textContent=historicTiles?
     (finerBorders&&db.refinements?'Historic Tiles keep each area’s name and history. Shared edges follow smaller local tiles where available.':'Historic Tiles use one reference outline per area throughout the timeline.'):
     !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':
-    mapStyle==='pie'?'Pie charts show individual returns. Select a place to see its reference outline.':
-    'Tiles keep the census boundaries where available. For point data the atlas tries the finest layer with returns in at least 75% of tiles, then falls back to coarser boundaries.';
+    mapStyle==='pie'?'Pie charts show individual returns with the same outlines as Tiles.':
+    'Tiles keep published boundaries. For settlement records, the atlas uses the finest regional grid that matches at least 75% of the places.';
   $('sizeRow').hidden=mode!=='c'||mapStyle==='area';
   $('noData').querySelector('span').textContent=historicTiles?'No comparable returns here. Try Tiles for larger reporting units.':mapStyle==='area'?'No mapped areas in this view.':'No census records in this view.';
   $('showArea').hidden=mapped.length===0
@@ -637,7 +646,7 @@ function timeUI(){
   timelineIndex=j;
   $('period').disabled=!isC;$('time').classList.toggle('windows',win);
   const dates=win?visibleYears.filter(t=>firstYear(t)===firstYear(year)):[];
-  $('period').title=isC?'Single year, 5 years or 10 years'+(win?' · '+dates.join(', '):''):'Annual regional estimates';
+  $('period').title=isC?'Single year, 5 years, 10 years or 20 years'+(win?' · '+dates.join(', '):''):'Annual regional estimates';
   $('dateSummary').textContent=win&&preferredYear!=null&&dates.length>1&&dates.includes(preferredYear)?preferredYear+' selected':dates.length>(innerWidth<=660?3:4)?dates.length+' dates in view':dates.join(' · ');
   $('track').title=isC?'Census dates with data in this map view':'Years with regional estimates in this map view';
   if(isC)dateOptions();else $('periodPopup').hidden=true;
@@ -691,6 +700,7 @@ function legend(){
   $('keyInfo').textContent=mode==='e'?'Color blends the HEG map evidence in each grid cell. Choose a group to view its estimated share.':(
     (shownYears().length===1&&year===1910?'Mother tongue in Hungary and Croatia-Slavonia. The Austrian lands report language of daily use. ':topYear==='L'?(all.some(a=>a.r[1]==='U')?'The Austrian series reports everyday language. Other series use their census language question. ':'Reported language. '):all.some(a=>a.r[1]==='L')?'Ethnicity or nationality where available. Other places show language. ':'Ethnicity or nationality. ')+
     (key?'Darker colors show a larger share. ':mapStyle==='area'?'Colors combine counts assigned to each area. Dots show tile boundaries. Blank areas have no mapped total. ':'Slices show the share of each group. ')+
+    (historicTiles&&finerBorders?'Diagonal stripes show local returns already counted in another area. ':'')+
     (!$('sizeRow').hidden?'Circle area is proportional to population. ':'')+
     (all.some(a=>declaration(a.r[2]))?'South Tyrol shows shares of valid language group declarations. ':'')+
     (all.some(a=>multiple(a.r[1],a.r[2]))?(mapStyle==='area'?'Multiple responses blend by answer count.':'Multiple responses divide circles by answer count.'):''));

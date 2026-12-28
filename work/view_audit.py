@@ -15,8 +15,10 @@ with sync_playwright() as pw:
       initFixed();planTiling();basis='auto';grouped=false;
       const list=[],bySource={},windows=[],seen=new Map(),sw=Array.from(swissYears);
       let baseDates=0,groups=new Set(),territories=new Set();
-      const jumps=[],labels=new Map(),unstable=[];
+      const gaps=[],jumps=[],labels=new Map(),unstable=[];
       for(const t of years){
+        year=t;
+        const locals=new Map();
         const counts={year:t,places:byYear[t].length,L:0,U:0,N:0,X:0};
         const metadata=(r)=>{
           const id=r[2]+'|'+t;
@@ -64,7 +66,39 @@ with sync_playwright() as pw:
               seen.set(unit,[t,residents,parts.length,a.r[2]])
             }
           }
-          counts[style+'Entries']=entries.size
+          counts[style+'Entries']=entries.size;
+          if(style==='area')for(const a of items)locals.set(geometryID(a),a);
+          if(historicTiles){
+            tileByID=new Map(items.map(a=>[geometryID(a),a]));
+            const counted=new Map();
+            for(const a of items)for(const part of a.parts||[a])counted.set(part.p,geometryID(a));
+            planLinkedTiles();
+            const check=new Set();
+            for(const [id,g] of fixedOutlines){
+              const ids=g.editions?.get(t)?.tiles;
+              if(!ids||tileByID.has(id))continue;
+              const found=ids.map(k=>locals.get(k)).filter(Boolean);
+              if(!found.length)continue;
+              const parts=found.flatMap(a=>a.parts||[a]);
+              const owners=[...new Set(parts.map(q=>counted.get(q.p)))];
+              const shared=linkedTiles.get(id);
+              let state=owners.some(k=>!k)?'unassigned':owners.some(k=>fixedOutlines.get(k).co!==g.co)?
+                'across border':found.length<ids.length?'partial inventory':shared?'linked returns':'review';
+              if(shared){
+                if(state!=='linked returns'||shared.outline!==historicOutline(id,t)||
+                   shared.r[3]!==parts.reduce((n,q)=>n+q.r[3],0)||
+                   !parts.every(q=>shared.parts.some(a=>a.r===q.r&&a.p===q.p))||
+                   !shared.parts.every(a=>a.r[0]===t&&areaQuestion(a.r)===areaQuestion(shared.r)))
+                  throw Error('Invalid linked records '+id+' '+t);
+                check.add(id)
+              }
+              gaps.push([t,id,historicSeat(id,g)[0],state,ids.length,found.length,
+                found.map(a=>areaName(a)).join(' / '),found.map(geometryID).join(' '),
+                owners.map(k=>k?areaName(tileByID.get(k)):'').join(' / '),owners.join(' '),
+                shared?.r[3]??'', [...new Set(parts.map(a=>source(a.r)[1]))].join(' ')])
+            }
+            if(check.size!==linkedTiles.size)throw Error('Missing context audit '+t)
+          }
         }
         // Keep the earlier, historical-only reference setting separately measurable.
         requestedStyle='area';historicTiles=false;officialFirst=false;
@@ -90,7 +124,7 @@ with sync_playwright() as pw:
       }
       const filled=seen.size;
       requestedStyle='pie';historicTiles=false;mapStyle='pie';
-      for(const width of [5,10]){
+      for(const width of [5,10,20]){
         grouped=true;windowSize=width;
         for(const start of new Set(years.map(firstYear))){
           const dates=years.filter(y=>firstYear(y)===start);
@@ -99,7 +133,7 @@ with sync_playwright() as pw:
           windows.push({width,start,dates,count:active.length})
         }
       }
-      return {unstable,list,filled,sources:Object.values(bySource),windows,baseDates,jumps,territories:[...territories]}
+      return {gaps,unstable,list,filled,sources:Object.values(bySource),windows,baseDates,jumps,territories:[...territories]}
     }""")
     assert not errors,errors
     assert not stats["unstable"],stats["unstable"][:10]
@@ -118,6 +152,13 @@ with open(out/'coverage-flags.csv','w',encoding='utf-8-sig',newline='')as f:
     writer=csv.writer(f)
     writer.writerow(['area_id','area_name','from_year','from_population','from_rows','from_source','to_year','to_population','to_rows','to_source','from_coverage','to_coverage'])
     writer.writerows(stats['jumps'])
+with open(out/'linked-returns.csv','w',encoding='utf-8-sig',newline='')as f:
+    writer=csv.writer(f,lineterminator='\n')
+    writer.writerow(['year','area_id','area_name','status','local_tiles','local_tiles_reporting',
+                     'local_names','local_ids','counted_in','counted_in_ids','linked_population_non_additive','sources'])
+    writer.writerows(stats['gaps'])
+from collections import Counter
+print('Historic outlines with local data elsewhere',len(stats['gaps']),Counter(r[3] for r in stats['gaps']))
 print('Historic units reporting',stats['filled'])
 print('Jumps',len(stats['jumps']))
 for item in sorted(stats['jumps'],key=lambda j:-max(j[3],j[7]))[:12]:print(*item)

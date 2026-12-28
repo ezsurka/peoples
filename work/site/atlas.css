@@ -148,6 +148,12 @@ aside{background:var(--paper);border-left:1px solid #cfd4ce;overflow:auto;z-inde
 .more{margin-top:12px;align-self:start}
 .line{display:flex;height:9px;border-radius:2px;overflow:hidden;min-width:2px;background:#e5ebe6}
 .line b{height:100%}
+.linkedNote{font-size:14px;line-height:1.35;padding:9px 11px;margin:0 0 14px;background:#f4efe1;border-radius:6px;color:#50422d}
+.linkedNote b{display:flex;align-items:center;gap:6px}
+.linkedNote b>i{width:15px;height:13px;border-radius:2px;background:repeating-linear-gradient(135deg,#efd384 0 3px,#99713b 3px 4px)}
+.linkedNote p{margin:4px 0}
+.linkedNote .link{font-size:inherit;display:inline;white-space:normal;min-height:0;text-decoration:underline;text-underline-offset:2px}
+.linkedHistory .link{min-width:36px;min-height:36px}
 .tabs{gap:1px;padding:2px;background:#eff1ea;border-radius:6px;font-size:13px}
 .tabs button{height:24px;border-radius:5px;padding:0 8px;min-width:27px}
 #plot{display:flex;gap:4px;position:relative;height:118px;margin:14px 0 0;align-items:flex-end;border-bottom:1px solid #cbd3ca;background:repeating-linear-gradient(0deg,#e7ebe4 0,#e7ebe4 1px,transparent 1px, transparent 33.333%);justify-content:flex-start}
@@ -381,7 +387,7 @@ dialog{max-height:91dvh}
 .windows #period{width:181px;flex-shrink:0}
 .windows #yearLabel{font-size:35px;line-height:1.12;letter-spacing:-.048em}
 #peek{white-space:nowrap}
-#periodPopup{bottom:calc(100% - 1px);left:18px;max-height:min(480px,65dvh);width:316px}
+#periodPopup{overscroll-behavior:contain;bottom:calc(100% - 1px);left:18px;max-height:min(480px,65dvh);width:378px}
 #periodPopup .tabs{margin:15px 0 10px;display:flex}
 #periodPopup .tabs button{flex:1;white-space:nowrap;font-size:14px;height:36px;padding:0 4px}
 #shiftControls{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
@@ -413,6 +419,9 @@ dialog{max-height:91dvh}
 .caution{border-left:2px solid #bc6548;padding:3px 0 3px 9px;margin:12px 0 0;color:#7a3a22;font-size:13px;line-height:1.35}
 #hint .caution{color:#7a3a22}
 #peek{max-width:120px}
+@media(max-width:375px){
+  #periodPopup .tabs{display:grid;grid-template-columns:1fr 1fr}
+}
 @media(min-width:881px){#time #periodPopup{max-height:min(480px,calc(100dvh - var(--foot) - var(--head) - 25px))}}
 
 /* The map can be narrow even on a desktop with the inspector open. */

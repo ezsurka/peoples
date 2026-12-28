@@ -131,6 +131,34 @@ def match_complete(fixed,base,local,choices):
     return result
 
 
+def close_seams(faces,old,new,limit):
+    """Allocate narrow cracks between independently simplified local tiles.
+
+    Only adjust faces INSIDE the reference footprint with no local claim.
+    An intact local polygon, an island and a hole outside the inventory
+    cannot be taken from their owner. Work on the common noded network
+    so the two sides of a corrected edge always use the same vertices.
+    """
+    import numpy as np
+    # In 1/10000 projected degrees, twice area / perimeter estimates
+    # the width of a strip. Require a narrow face and substantial common
+    # edges with real local polygons, not just a corner or a short edge.
+    missing=np.flatnonzero((old<limit)&(new==limit))
+    perimeter=geo.length(faces[missing])
+    narrow=missing[(perimeter>0)&(2*geo.area(faces[missing])<=8*perimeter)]
+    if not len(narrow):return
+    small,other=geo.STRtree(faces).query(faces[narrow],predicate='touches')
+    keep=(old[other]<limit)&(new[other]<limit)
+    small,other=narrow[small[keep]],other[keep]
+    lengths=geo.length(geo.intersection(geo.boundary(faces[small]),geo.boundary(faces[other])))
+    contacts=defaultdict(Counter)
+    for i,j,length in zip(small,other,lengths):
+        if length>0:contacts[i][new[j]]+=length
+    for i,cells in contacts.items():
+        if sum(cells.values())>=.4*faces[i].length:
+            new[i]=max(cells,key=lambda k:(cells[k],-k))
+
+
 def combined(assignment,base,local):
     """Node the source and reference edges together, then dissolve faces.
 
@@ -156,6 +184,7 @@ def combined(assignment,base,local):
         return result
     old=owners(ref)
     new=owners(source)
+    close_seams(faces,old,new,len(keys))
     chosen=np.where((old<len(keys))&(new<len(keys)),new,old)
     pieces=defaultdict(list)
     for i,face in zip(chosen,faces):

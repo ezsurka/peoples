@@ -342,6 +342,16 @@ function makeBorders(layer,ctx,visible,zoomLevel,choice,date,weight=1,shore=null
 function overlayBorders(ctx,layer){
   ctx.save();ctx.resetTransform();ctx.drawImage(layer,0,0);ctx.restore()
 }
+// The clipped diagonal lines distinguish local context from an
+// independently enumerated area, at any pixel density or export scale.
+function hatchLinked(c,f){
+  c.save();
+  c.clip(f.p,'evenodd');
+  c.strokeStyle='#49341d55';c.lineWidth=1/z;c.beginPath();
+  const h=f.d-f.b,step=9/z;
+  for(let x=f.a-h;x<=f.c;x+=step){c.moveTo(x,f.d);c.lineTo(x+h,f.b)}
+  c.stroke();c.restore()
+}
 function fillAreas(c){
   areaHits=[];
   if(mode==='c'&&mapStyle==='area'){
@@ -352,6 +362,7 @@ function fillAreas(c){
         c.fillStyle=key?color(key):mixColor(a.r);
         if(key)c.globalAlpha=groupOpacity(a);
         c.fill(f.p,'evenodd');
+        if(a.linked)hatchLinked(c,f);
         if(!key){c.strokeStyle=c.fillStyle;c.lineWidth=.56/z;c.stroke(f.p)}
       }
     }
@@ -376,20 +387,12 @@ function areaKey(){
   for(const {a} of areaHits)if(borrowed(a))refs.add(a.outline.year);
   const current=refs.delete(null);
   const years=Array.from(refs).sort().join(', ');
-  const next=[years?years+' outlines':'',current?'Modern cadastre':''].filter(Boolean).join(' · ');
+  const shared=areaHits.some(({a})=>a.linked);
+  const next=[years?years+' outlines':'',current?'Modern cadastre':'',shared?'Stripes · local returns':''].filter(Boolean).join(' · ');
   if(reusedKey!==next){reusedKey=next;borderKey()}
 }
 function selectedBoundary(r=choose(selected,year)){
-  const local=officialFor(selected,r);
-  if(local)return datedShape(local.unit,local,r[0]);
-  const id=selected[6],parent=db.spatial.targets[id];
-  if(parent&&r){
-    const owner=datedOwner(id,r[0],parent);
-    if(owner!==parent)return comparisonOutline(owner)
-  }
-  const point=db.spatial.named[id]?anchorFor(parent):selected;
-  const g=boundaryFor(point,r);
-  return g?datedShape(g.shape||point[6],g,r[0]):g
+  return r?displayBoundary(selected,r):null
 }
 function markBoundaries(c){
   if(!areaHits.length||!$('local').checked)return;
@@ -423,19 +426,12 @@ function ground(c=bg,px=0,py=0){
   function stroke(a,col,width,dash=[]){
     c.lineWidth=width/z;c.strokeStyle=col;c.setLineDash(dash.map(k=>k/z));c.stroke(a);if(dash.length)c.setLineDash([])
   }
-  const dates=mode==='c'?shownYears():[],early=dates.some(y=>y>=1880&&y<=1910);
   if($('local').checked&&mode==='c'&&mapStyle==='pie'){
-    if(early){
-      for(const h of localPaths)if(intersects(h)){
-        if(h.id[0]==='H'&&z<160)continue;
-        if(h.id.length===6&&!dates.includes(1910))continue;
-        if(h.id[0]==='M'||h.id.length===3)stroke(h.p,'#675d4a7c',z>130?.85:.58);
-        else stroke(h.p,'#625f5057',z>100?.66:.43)
-      }
-      if(z>175)for(const a of townPaths)if(intersects(a))stroke(a.p,'#7265444a',z>500?.7:.45)
-    }else{
-      for(const v of adminPaths)if(intersects(v))stroke(v.p,'#706c5659',z>100?.7:.48,[3,2]);
-    }
+    c.save();
+    c.strokeStyle='#675d4a84';c.lineWidth=(z>175?.8:.55)/z;
+    c.lineCap='round';c.setLineDash([.34/z,2.95/z]);
+    for(const g of pieByID.values())for(const f of g.paths)if(intersects(f))c.stroke(f.p);
+    c.restore()
   }
   drawUnreported(c);markBoundaries(c);
   if($('rivers').checked){
@@ -514,7 +510,7 @@ function markerLayout(extraX=0,extraY=0,origin=null){
   const occupied=new Set();
   const ox=origin?(cx-origin.x)*z:0,oy=origin?(cy-origin.y)*z:0;
   let choices=[],selectedMark;
-  for(const a of mapped){
+  for(const a of linkedTiles.size?[...mapped,...linkedTiles.values()]:mapped){
     const location=labelPoint(a);
     let x=(location.x-cx)*z+W/2,y=(location.y-cy)*z+H/2;
     const area=mapStyle==='area';
@@ -774,7 +770,7 @@ function tooltip(x,y){
   else{
   const [title,subtitle,data,total,kind]=item?[areaName(item),areaSubtitle(item)+' · '+fmt(item.r[3])+' people',pairs(item.r[4]),item.r[3],item.r[1]]:[coords(lon,lat),'HEG · Regional estimate',lst,1000,'E'];
   let arr=key&&data.some(([k])=>k===key)?[data.find(([k])=>k===key),...data.filter(([k])=>k!==key)]:data;
-  h.innerHTML=`<strong>${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!multiple(kind,item.r[2])?bar(data,item?.r[2]):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k)}${esc(label(k,kind))} <b style="padding-left:12px">${groupPct(v,item?groupTotal(item.r):total,item?.r[2])}</b></div>`).join('')}`;
+  h.innerHTML=`<strong>${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item?.linked?'<small class="caution">Already counted in '+[...item.linked].map(k=>esc(areaName(tileByID.get(k)))).join(' · ')+'</small>':''}${item&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!multiple(kind,item.r[2])?bar(data,item?.r[2]):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k)}${esc(label(k,kind))} <b style="padding-left:12px">${groupPct(v,item?groupTotal(item.r):total,item?.r[2])}</b></div>`).join('')}`;
   }
   h.hidden=false;h.style.left=clamp(x+18+h.offsetWidth<W?x+18:x-18-h.offsetWidth,4,W-4-h.offsetWidth)+'px';
   h.style.top=clamp(y-25,5,H-h.offsetHeight-6)+'px';$('symbols').style.cursor='pointer'

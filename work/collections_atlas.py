@@ -105,8 +105,60 @@ def supplements(data):
             data['census']=valid+extra['census']
             data['ext'].update(extra['ext'])
             data['extraLabels'].update(extra['labels'])
+    reconcile_villages(data)
     if 'west' in data:
         attach_west(data,data.pop('west'))
+
+
+def reconcile_villages(data):
+    """Apply the published Romanian village headings before scoring grids.
+
+    These five 2011 village counts agree with the Varga village series and
+    their commune headings disagree with a point-in-polygon fallback. The
+    original IDs remain stable for the source series, including Rișca. Its
+    municipal total is a separate observation under a separate ID.
+    """
+    refs=data['official']['links']
+    targets=data['spatial']['targets']
+    records={p[6]:p for p in data['census']}
+    # Varga, Timiș p. 67. Belsőmajor separated from Rudna. The early
+    # Fodorház counts have a different footprint and no census in common.
+    original=records['M4805003']
+    assert original[1]=='Fodorház' and 'RO680333' not in records
+    later=[r for r in original[5] if r[0]>=1941]
+    assert later[0][3]==874 and all(r[2] in refs['M4805003'] for r in later)
+    records['RO680333']=['Crai Nou','Belsőmajor','Timiș',21.0003,45.48822,later,'RO680333','680333']
+    data['census'].append(records['RO680333'])
+    original[0],original[1],original[7]='Fodorház','',''
+    original[5]=[r for r in original[5] if r[0]<1941]
+    refs['RO680333']=refs.pop('M4805003')
+    targets['RO680333']='M4805012'
+    # County PDFs, pp. 131, 72, 7, 75 and 67 respectively. Verify the
+    # village-level 2002 and 2011 fingerprints before changing any link.
+    for pid,old,new,n2002,n2011 in (
+        ('RO668838','60026','59238',1061,902),
+        ('RO663609','35312','34618',342,319),
+        ('RO665085','40438','40303',212,594),
+        ('RO663325','22166','85788',8,3),
+        ('RO680333','159400','157317',523,453)
+    ):
+        p=records[pid]
+        assert p[6]==pid and [r[3] for r in p[5] if r[0] in (2002,2011) and r[1]=='N']==[n2002,n2011]
+        assert 'URO21_'+new in data['official']['tiles']
+        for src,ref in refs[pid].items():
+            assert ref==['URO21_'+old,'inside'] and any(r[2]==src for r in p[5])
+            refs[pid][src]=['URO21_'+new,'parent']
+    # Roska is GeoNames 668842, not the similarly named quarter 668838.
+    seat=records['RO668842']
+    p=records['RO668838']
+    assert p[1]=='Roska' and seat[0]=='Râșca' and seat[7]=='668842'
+    p[3:5]=seat[3:5]
+    p[7]=seat[7]
+    targets[p[6]]=targets[seat[6]]
+    # GeoNames 663609 has the right SIRUTA parent but the coordinates of
+    # Valea Mare in Urmeniș. Use OSM node 9069875414 in Șanț instead.
+    records['RO663609'][3:5]=[24.94898,47.46583]
+    targets['RO663609']='M5004012'
 
 
 def attach_west(data,western):
