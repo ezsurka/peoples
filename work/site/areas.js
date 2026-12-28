@@ -191,7 +191,7 @@ function planDisplay(){
   }
   planLinkedTiles();
   gapTiles=planGaps();
-  areaPaintOrder=[...tiles,...linkedTiles.values(),...gapTiles].sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6]));
+  areaPaintOrder=[...(historicTiles?mapped:tiles),...linkedTiles.values(),...gapTiles].sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6]));
   syncTile()
 }
 const mapSelection=()=>mapStyle==='area'?visibleTile?.p:selected;
@@ -204,7 +204,10 @@ function areaProfile(tile){
   return Object.assign([...selected],{5:[],x:selected.x,y:selected.y,nearby:[]})
 }
 function assignmentNote(p,tile){
-  if(tile.linked)return 'Local return in '+areaName(reportingTile(tile,p));
+  if(tile.linked){
+    const owner=reportingTile(tile,p);
+    return owner?'Counted in '+areaName(owner):'Local return only'
+  }
   if(tile.wider)return 'Village or municipality on the larger commune footprint';
   if(tile.origins)return comparisonNote(p,tile);
   if(tile.outline.divided)return 'Inside this side of the dated border';

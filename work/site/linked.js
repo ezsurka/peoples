@@ -1,91 +1,70 @@
-// A historic outline can consist of known local units whose populations
-// belong to another statistical series. Show that evidence as a separate
-// map layer. It never adds an observation to mapped, tileHistory or totals.
+// A dated drawing can contain local returns from a different statistical
+// area. Show them on an otherwise empty outline without attributing another
+// population to it. Only the aggregate in poolHistoric enters area totals.
 const linkedByDate=new Map(),linkedByArea=new Map(),linkedTiles=new Map(),linkedSeats=new Map();
 let linkedIndexed=false;
 function indexLinkedTiles(){
   if(linkedIndexed||!db.refinements)return;
-  // Only use whole geographic inventories. A partial set of locations
-  // cannot explain an otherwise empty polygon. Start with one local cell
-  // and test all its peers on exactly the same census date and question.
   for(const [id,g] of fixedOutlines){
     if(!g.editions||nativeCensus(g))continue;
-    for(const [t,v] of g.editions){
-      const ids=v.tiles;
-      if(!ids?.length||db.incomplete?.[id]===t)continue;
-      const first=byID.get(ids[0]);
-      if(!first)continue;
-      for(const row of first[5]){
-        if(row[0]!==t)continue;
-        const origin=fixedSource(first,row);
-        if(!origin||fixedID(origin)===id)continue;
-        const question=areaQuestion(row);
-        const members=[],owners=new Set();
-        for(const k of ids){
-          const p=byID.get(k),r=p?.[5].find(r=>r[0]===t&&areaQuestion(r)===question);
-          if(!r||municipalReturn(r)||isDistrict(r)||resolvedID(p,r,undefined,false)!==k)break;
-          const source=fixedSource(p,r);
-          if(!source)break;
-          const owner=fixedID(source);
-          if(owner===id||fixedOutlines.get(owner)?.co!==g.co)break;
-          owners.add(owner);members.push({p,r,owner})
+    for(const [t,version] of g.editions){
+      if(!version.tiles?.length)continue;
+      // Use the points actually assigned to each local cell. Its namesake
+      // can be absent, or several reporting places can share one polygon.
+      const rows=[];
+      let outside=false;
+      for(const k of version.tiles)for(const p of localContributors.get(k)||[]){
+        for(const r of p[5]){
+          if(r[0]!==t||municipalReturn(r)||isDistrict(r)||parallelReturns.has(r))continue;
+          const outline=boundaryFor(p,r);
+          if(resolvedID(p,r,outline,false)!==k)continue;
+          const source=fixedSource(p,r,outline),owner=source&&fixedID(source);
+          const country=censusTerritory(r)||fixedOutlines.get(owner)?.co;
+          if(country&&country!==g.co)continue;
+          if(owner!==id)outside=true;
+          rows.push({p,r,outline,owner})
         }
-        if(members.length!==ids.length)continue;
-        // An independent observation for this measure always wins.
-        if([...(historicContributors.get(id)||[])].some(p=>p[5].some(r=>{
-          if(r[0]!==t||areaQuestion(r)!==question)return false;
-          const k=fixedSource(p,r);
-          return k&&fixedID(k)===id
-        })))continue;
-        const share=landShare(id,members);
-        if(!meetsLandMinimum(share))continue;
-        const entry={id,t,members,owners,version:v,share};
-        addCandidate(linkedByDate,t,entry);
-        addCandidate(linkedByArea,id,entry)
       }
+      // A set entirely owned here has already taken the direct test.
+      if(!outside)continue;
+      const entry={id,t,rows,version};
+      addCandidate(linkedByDate,t,entry);
+      addCandidate(linkedByArea,id,entry)
     }
   }
   linkedIndexed=true
 }
-function linkedVisible(entry,asWindow,display){
-  const {id,t,members,version}=entry;
-  if(!finerBorders)return false;
+function linkedCoverage(entry,asWindow){
+  const {id,t,rows,version}=entry;
   const g=fixedOutlines.get(id);
-  if(asWindow&&g.editions.get(windowEdition(g.territory,t))!==version)return false;
-  for(const {p,r,owner} of members){
-    if(choose(p,t,asWindow)!==r)return false;
-    if(display){
-      const a=tileByID.get(owner);
-      if(!a||!(a.parts||[a]).some(q=>q.p===p&&q.r===r))return false
-    }
-    // A borrowed fine tile can also hold additional villages. Do not
-    // show its seat alone as though that were the complete local tally.
-    for(const q of localContributors.get(p[6])||[]){
-      if(q===p)continue;
-      const other=choose(q,t,asWindow);
-      if(other&&other[0]===t&&resolvedID(q,other,undefined,false)===p[6])return false
-    }
+  if(asWindow&&g.editions.get(windowEdition(g.territory,t))!==version)return;
+  const available=rows.filter(({p,r})=>choose(p,t,asWindow,'area')===r);
+  if(!available.length)return;
+  for(const cells of questionGroups(areaPlan(available,false))){
+    const parts=cells.flatMap(a=>a.parts||[a]);
+    const share=landShare(id,parts);
+    if(meetsLandMinimum(share))return {parts,share,partial:cells.length<version.tiles.length}
   }
-  return true
 }
 function planLinkedTiles(){
   linkedTiles.clear();linkedSeats.clear();
-  if(!historicTiles||!finerBorders||!db.refinements)return;
+  if(!historicTiles||!db.refinements)return;
   indexLinkedTiles();
-  for(const date of shownYears())for(const entry of linkedByDate.get(date)||[]){
-    const {id,members,owners}=entry;
-    const direct=tileByID.get(id);
-    // Focusing 1920 in a window that also includes 1930 should show
-    // the requested local evidence. Otherwise prefer the actual return.
-    if(direct&&(direct.r[0]===date||date!==preferredYear))continue;
-    if(!linkedVisible(entry,grouped,true))continue;
-    const g=historicOutline(id,date,grouped),p=historicSeat(id,g);
-    const parts=members.map(({p,r,owner})=>({p,r,owner,outline:boundaryFor(p,r)}));
-    const r=mergeArea(parts);
-    const tile={p,r,outline:g,parts,landShare:entry.share,linked:owners,comparisonID:id,lead:r[4][0],value:selectedValue(r),
-      edition:grouped?windowEdition(g.territory,date):date};
-    linkedTiles.set(id,tile);
-    linkedSeats.set(p,tile)
+  // One fill per outline. A specifically selected date can displace an
+  // older direct result, otherwise the direct result always takes priority.
+  for(const date of shownYears().sort((a,b)=>dateRank(b)-dateRank(a))){
+    for(const entry of linkedByDate.get(date)||[]){
+      const id=entry.id,direct=tileByID.get(id);
+      if(linkedTiles.has(id)||direct&&(direct.r[0]===date||date!==preferredYear))continue;
+      const result=linkedCoverage(entry,grouped);
+      if(!result)continue;
+      const {parts,share,partial}=result;
+      const outline=historicOutline(id,date,grouped),p=historicSeat(id,outline),r=mergeArea(parts);
+      const tile={p,r,outline,parts,partial,landShare:share,linked:new Set(),comparisonID:id,
+        lead:r[4][0],value:selectedValue(r),edition:grouped?windowEdition(outline.territory,date):date};
+      linkedTiles.set(id,tile);
+      linkedSeats.set(p,tile)
+    }
   }
   if(grouped&&preferredYear!=null&&linkedTiles.size){
     const displaced=new Set();
@@ -98,28 +77,41 @@ function planLinkedTiles(){
     }
     if(displaced.size)mapped=mapped.filter(a=>!displaced.has(a))
   }
+  // An owner can itself have failed the land minimum. Link only to a
+  // displayed total containing this particular record and census question.
+  for(const tile of linkedTiles.values())for(const part of tile.parts){
+    const owner=reportingTile(tile,part.p);
+    if(owner)tile.linked.add(owner.comparisonID)
+  }
 }
 function linkedHistory(id){
-  if(!historicTiles||!finerBorders||!linkedByArea.has(id))return '';
+  if(!historicTiles||!linkedByArea.has(id))return '';
   const dates=new Set();
   for(const entry of linkedByArea.get(id)){
-    if(linkedVisible(entry,false,false))dates.add(entry.t)
+    if(!choose(comparison.profile,entry.t,false)&&linkedCoverage(entry,false))dates.add(entry.t)
   }
   if(!dates.size)return '';
   const buttons=[...dates].sort((a,b)=>a-b).map(t=>`<button class="link" data-y="${t}">${t}</button>`).join(' · ');
-  return `<details class="incomplete linkedHistory"><summary>Local returns outside the chart (${dates.size})</summary><p class="small">These places were counted in another area. Select a year to inspect the local figures.</p>${buttons}</details>`
+  return `<details class="incomplete linkedHistory"><summary>Local returns outside the chart (${dates.size})</summary><p class="small">These dates have local evidence only. Select a year to inspect the figures.</p>${buttons}</details>`
 }
 function reportingTile(tile,p){
-  return tileByID.get(tile.parts.find(q=>q.p===p).owner)
+  const part=tile.parts.find(q=>q.p===p);
+  const a=tileByID.get(part.owner);
+  if(a&&(a.parts||[a]).some(q=>q.p===p&&q.r===part.r))return a
+}
+function linkedSummary(tile,buttons=false){
+  if(!tile.linked.size)return 'Local records only. No historic total is added.';
+  const labels=[...tile.linked].map(k=>{
+    const name=esc(areaName(tileByID.get(k)));
+    return buttons?`<button class="link" data-owner="${esc(k)}">${name}</button>`:name
+  });
+  const all=tile.parts.every(q=>reportingTile(tile,q.p));
+  return (all?'Already counted in ':'Some entries already count toward ')+labels.join(' · ')
 }
 function linkedNote(tile){
-  const labels=[...tile.linked].map(k=>{
-    const a=tileByID.get(k);
-    return `<button class="link" data-owner="${esc(k)}">${esc(areaName(a))}</button>`
-  });
   const units=tile.parts.map(({p,r})=>esc(p[0])+' ('+fmt(r[3])+')').join(' · ');
   const note=tile.comparisonID==='URO21_60026'&&tile.r[0]<=1920?
     'Valea Ierii was counted with Hășdate, and Cerc and Plopi with Finișel. '+anchor(kia+'erd2002/cjetn02.pdf#page=157','Cluj, pp. 157–158')+'. ':
-    'This outline has no separate return for this census. ';
-  return `<div class="linkedNote"><b><i></i>Local returns · ${tile.r[0]}</b><p>${units}</p>${note}These figures already count toward ${labels.join(' · ')}. The chart excludes them.</div>`
+    'These local returns supply the shading only. ';
+  return `<div class="linkedNote"><b><i></i>Local returns · ${tile.r[0]}</b><p>${units}</p>${note}${linkedSummary(tile,true)}<p>The chart and area totals exclude this display.</p></div>`
 }

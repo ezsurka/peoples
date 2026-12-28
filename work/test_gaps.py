@@ -81,6 +81,33 @@ with sync_playwright() as pw:
     sync()
     assert ev("historicTiles&&comparison.id==='URO21_12876'&&selectedTile.r[3]===4927&&!gapTiles.length")
     assert '21.3%' in p.inner_text('#detail') and '20%' in p.inner_text('#detail')
+    # Exercise the actual timeline, including the 1940s window whose
+    # most recent Arad census differs from the first chart bar in it.
+    p.select_option('#jump','arad-1900')
+    sync()
+    click('#areas')
+    click('#historic')
+    for start,t,total,share in [(1900,1900,69307,.7944352),(1920,1920,76008,.7944352),
+                                (1930,1930,87662,.7944352),(1940,1948,87291,.5965882)]:
+        p.locator('#year').evaluate("""(el,start)=>{
+          const j=steps.findIndex(t=>firstYear(t)===start);
+          if(j<0)throw Error('Missing decade '+start);
+          el.value=j;el.dispatchEvent(new Event('input',{bubbles:true}))
+        }""",start)
+        sync()
+        assert ev("""([start,t,total,share])=>{
+          const id='URO21_9262',city=tileByID.get(id);
+          return historicTiles&&firstYear(year)===start&&city&&city===selectedTile&&
+            city.r[0]===t&&city.r[3]===total&&Math.abs(city.landShare-share)<1e-6&&
+            !linkedTiles.has(id)&&!rejectedAreas.has(id)&&
+            ['M4400001','M4401007','M4401015','M4709004','M4709015'].every(k=>{
+              const p=byID.get(k);return at(...screen(p.x,p.y))===city
+            })
+        }""",[start,t,total,share]),start
+    bar(1941)
+    assert ev("selectedTile.r[0]===1941&&selectedTile.r[3]===97407&&periodTitle()==='1940–1950'")
+    bar(1977)
+    assert ev("tileByID.get('URO21_12876')?.r[3]===4927&&tileByID.get('URO21_12876').landShare<.22")
     p.select_option('#jump','arad-1977')
     sync()
     assert ev("selectedTile.r[3]===171193&&Math.abs(selectedTile.landShare-.794435214)<1e-8")

@@ -737,7 +737,7 @@ function legend(){
   $('keyInfo').textContent=mode==='e'?'Color blends the HEG map evidence in each grid cell. Choose a group to view its estimated share.':(
     (shownYears().length===1&&year===1910?'Mother tongue in Hungary and Croatia-Slavonia. The Austrian lands report language of daily use. ':topYear==='L'?(all.some(a=>a.r[1]==='U')?'The Austrian series reports everyday language. Other series use their census language question. ':'Reported language. '):all.some(a=>a.r[1]==='L')?'Ethnicity or nationality where available. Other places show language. ':'Ethnicity or nationality. ')+
     (key?'Darker colors show a larger share. ':mapStyle==='area'?'Colors combine counts assigned to each area. Dots show tile boundaries. Blank areas have no mapped total. ':'Slices show the share of each group. ')+
-    (historicTiles&&finerBorders?'Diagonal stripes show local returns already counted in another area. ':'')+
+    (historicTiles?'Diagonal stripes show local returns without adding a historic total. ':'')+
     (!$('sizeRow').hidden?'Circle area is proportional to population. ':'')+
     (all.some(a=>declaration(a.r[2]))?'South Tyrol shows shares of valid language group declarations. ':'')+
     (all.some(a=>multiple(a.r[1],a.r[2]))?(mapStyle==='area'?'Multiple responses blend by answer count.':'Multiple responses divide circles by answer count.'):''));

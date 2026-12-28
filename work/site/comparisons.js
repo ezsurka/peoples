@@ -111,34 +111,54 @@ function comparableTile(id,tiles){
   }
   const r=mergeArea(parts);
   const modern=layers&&keys.some(k=>layers.modern.includes(k));
-  const expected=db.chapter==='districts'?0:layers?(modern?layers.modern:layers.early).length:0;
+  const expected=layers?(modern?layers.modern:layers.early).length:0;
   const covered=keys.reduce((sum,k)=>sum+componentIDs(k).length,0);
-  const partial=covered<expected?expected:0;
+  const partial=db.chapter==='districts'?db.incomplete?.[id]===r[0]:covered<expected?expected:0;
   return {p,r,outline,parts,origins,comparisonID:id,units:tiles.length,partial,
     wider:!!base.group,lead:r[4][0],value:selectedValue(r)}
 }
-function poolHistoric(tiles,windowYear=null,rejected=null){
-  const groups=new Map(),output=[];
+// Different census questions can cover different amounts of the same
+// area. Prefer the usual measure only among independently eligible groups.
+function questionGroups(tiles){
+  if(tiles.length<2)return [tiles];
+  const groups=new Map();
   for(const a of tiles){
-    const k=geometryID(a),id=historicID(k);
-    const fixed=fixedOutlines.get(id);
-    if(!fixed||db.incomplete?.[id]===a.r[0])continue;
-    if(!historicMembers.has(id)){output.push({...a,outline:fixed,comparisonID:id});continue}
+    const key=areaQuestion(a.r);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(a)
+  }
+  return [...groups.values()].sort((a,b)=>areaPriority(a[0].r)-areaPriority(b[0].r))
+}
+function poolHistoric(tiles,windowYear=null,rejected=null){
+  const groups=new Map(),eligible=[];
+  for(const a of tiles){
+    const id=historicID(geometryID(a)),fixed=fixedOutlines.get(id);
+    if(!fixed)continue;
+    if(!historicMembers.has(id)){
+      const tile={...a,outline:fixed,comparisonID:id};
+      if(measuredCoverage(tile,rejected))eligible.push(tile);
+      continue
+    }
     const country=censusTerritory(a.r),base=comparisonOutline(id);
     if(country&&base.co&&country!==base.co)continue;
-    const prior=groups.get(id),r=a.r;
+    const prior=groups.get(id),t=a.r[0];
     if(prior){
-      const other=prior[0].r;
-      if(dateRank(r[0])<dateRank(other[0]))continue;
-      if(r[0]===other[0]){
-        if(areaQuestion(other)===areaQuestion(r)){prior.push(a);continue}
-        if(areaPriority(other)<=areaPriority(r))continue
-      }
+      const other=prior[0].r[0];
+      if(dateRank(t)<dateRank(other))continue;
+      if(t===other){prior.push(a);continue}
     }
     groups.set(id,[a])
   }
-  for(const [id,items] of groups)output.push(comparableTile(id,items));
-  const eligible=output.filter(tile=>measuredCoverage(tile,rejected));
+  for(const [id,items] of groups){
+    let best;
+    for(const batch of questionGroups(items)){
+      const tile=comparableTile(id,batch);
+      tile.landShare=landShare(id,tile.parts||[tile]);
+      if(meetsLandMinimum(tile.landShare)){best=tile;break}
+      if(!best||tile.landShare>best.landShare)best=tile
+    }
+    if(measuredCoverage(best,rejected))eligible.push(best)
+  }
   for(const tile of eligible)drawEdition(tile,windowYear);
   return eligible
 }
@@ -321,7 +341,7 @@ function comparisonLabel(a){
 }
 function comparisonMethod(tile){
   if(nativeCensus(tile.outline))return 'The area joins whole census units across boundary changes. Earlier and later returns use the same comparison ID.';
-  if(db.chapter==='districts')return 'Whole districts are pooled to cover the same area in both censuses.';
+  if(db.chapter==='districts')return 'Only districts with a census return contribute to the fixed comparison area.';
   if(db.chapter==='trentino')return 'Earlier municipalities are grouped on the 2021 boundary.';
   if(tile.outline.partition)return 'The historic area combines the same municipalities across years.';
   if([...tile.origins.values()].some(k=>db.partition.seats[k]))return 'The municipal seat matches by place identifier, name and location. Other tiles use the largest land overlap.';

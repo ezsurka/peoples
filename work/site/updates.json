@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-28T14:07:22Z",
+    "title": "Historic Tiles with partial coverage",
+    "note": "Arad now has a result in the 1900, 1920, 1930 and 1940 windows. Testing each compatible set of local returns against the 20% land minimum fills 139 more gaps across 46 historic areas. Stripes identify local evidence that adds no second population total.",
+    "map": "arad-1900-historic"
+  },
+  {
     "at": "2026-12-28T12:57:18Z",
     "title": "Arad’s census boundaries and wider historic coverage",
     "note": "Arad has five separate local returns in 1900 and one combined return in 1977. In Tiles, stripes show the historic mix where a local return is missing. In Historic Tiles, the new 20% land minimum adds 2,703 results across 1,026 areas. Select a result to see its coverage.",

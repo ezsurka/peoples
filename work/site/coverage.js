@@ -113,9 +113,7 @@ function censusCoverage(v){
     return multiple?fine:outer
   }
   function linkedInView(entry,asWindow){
-    if(!linkedVisible(entry,asWindow,false)||!touches(historicOutline(entry.id,entry.t,asWindow)))return false;
-    return entry.members.every(({p,r,owner})=>visibleGroup(owner,entry.t,asWindow)
-      .some(a=>geometryID(a)===owner&&(a.parts||[a]).some(q=>q.p===p&&q.r===r)))
+    return touches(historicOutline(entry.id,entry.t,asWindow))&&!!linkedCoverage(entry,asWindow)
   }
   function visit(p){
     if(!p||seen.has(p))return;
@@ -136,7 +134,7 @@ function censusCoverage(v){
       for(const q of historicContributors.get(id)||[])visit(q);
       // A viewport entirely inside a shared outline may not intersect
       // the reporting unit or any of its seats.
-      if(finerBorders)for(const entry of linkedByArea.get(id)||[]){
+      for(const entry of linkedByArea.get(id)||[]){
         const t=entry.t,lo=firstYear(t);
         if(!yearsHere.has(t)&&linkedInView(entry,false))yearsHere.add(t);
         if(grouped&&!windows.has(lo)&&linkedInView(entry,true))windows.set(lo,t)

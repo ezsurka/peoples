@@ -74,44 +74,50 @@ with sync_playwright() as pw:
           if(historicTiles){
             tileByID=new Map(items.map(a=>[geometryID(a),a]));
             const counted=new Map();
-            for(const a of items)for(const part of a.parts||[a])counted.set(part.p,geometryID(a));
+            for(const a of items)for(const part of a.parts||[a])counted.set(part.r,geometryID(a));
             planLinkedTiles();
             const check=new Set();
             for(const [id,g] of fixedOutlines){
               const ids=g.editions?.get(t)?.tiles;
-              const excluded=rejected.get(id);
-              if(excluded){
+              const excluded=rejected.get(id),shared=linkedTiles.get(id);
+              if(excluded&&!shared){
                 const {share,parts}=excluded;
                 if(meetsLandMinimum(share)||linkedTiles.has(id)||tileByID.has(id))throw Error('Invalid exclusion '+id);
                 const cells=[...new Set(parts.flatMap(({p,r})=>reportingCells(p,r)))];
                 gaps.push([t,id,historicSeat(id,g)[0],below,ids?.length??'',cells.length,
                   cells.map(k=>anchorFor(k)?.[0]||locals.get(k)?.p[0]||k).join(' / '),
                   cells.join(' '),'','','',[...new Set(parts.map(a=>source(a.r)[1]))].join(' '),
-                  (100*share).toFixed(6)]);
+                  (100*share).toFixed(6),'','']);
                 continue
               }
               if(!ids||tileByID.has(id))continue;
               const found=ids.map(k=>locals.get(k)).filter(Boolean);
               if(!found.length)continue;
-              const parts=found.flatMap(a=>a.parts||[a]);
-              const owners=[...new Set(parts.map(q=>counted.get(q.p)))];
-              const shared=linkedTiles.get(id);
+              const local=found.flatMap(a=>a.parts||[a]);
+              const parts=shared?.parts||local;
+              const owners=[...new Set(parts.map(q=>counted.get(q.r)).filter(Boolean))];
+              const uncounted=parts.filter(q=>!counted.has(q.r));
               const share=landShare(id,parts);
-              const state=owners.some(k=>!k)?'unassigned':owners.some(k=>fixedOutlines.get(k).co!==g.co)?
+              const state=shared?(uncounted.length?'local returns':'linked returns'):
+                uncounted.length?'unassigned':owners.some(k=>fixedOutlines.get(k).co!==g.co)?
                 'across border':found.length<ids.length?'partial inventory':!meetsLandMinimum(share)?
-                'linked '+below:shared?'linked returns':'review';
+                'linked '+below:'review';
               if(shared){
-                if(!meetsLandMinimum(shared.landShare)||state!=='linked returns'||shared.outline!==historicOutline(id,t)||
-                   shared.r[3]!==parts.reduce((n,q)=>n+q.r[3],0)||
-                   !parts.every(q=>shared.parts.some(a=>a.r===q.r&&a.p===q.p))||
-                   !shared.parts.every(a=>a.r[0]===t&&areaQuestion(a.r)===areaQuestion(shared.r)))
-                  throw Error('Invalid linked records '+id+' '+t);
+                if(!meetsLandMinimum(share)||shared.landShare!==share||shared.outline!==historicOutline(id,t)||
+                   shared.r[3]!==parts.reduce((n,q)=>n+q.r[3],0)||new Set(parts.map(q=>q.r)).size!==parts.length||
+                   owners.some(k=>!shared.linked.has(k)||fixedOutlines.get(k).co!==g.co)||
+                   owners.length!==shared.linked.size||excluded&&meetsLandMinimum(excluded.share)||
+                   !parts.every(q=>local.some(a=>a.r===q.r&&a.p===q.p))||
+                   !parts.every(a=>a.r[0]===t&&areaQuestion(a.r)===areaQuestion(shared.r)))
+                  throw Error('Invalid local records '+id+' '+t);
                 check.add(id)
               }
-              gaps.push([t,id,historicSeat(id,g)[0],state,ids.length,found.length,
-                found.map(a=>areaName(a)).join(' / '),found.map(geometryID).join(' '),
+              const used=shared?found.filter(a=>(a.parts||[a]).some(q=>parts.some(v=>q.r===v.r))):found;
+              gaps.push([t,id,historicSeat(id,g)[0],state,ids.length,used.length,
+                used.map(a=>areaName(a)).join(' / '),used.map(geometryID).join(' '),
                 owners.map(k=>k?areaName(tileByID.get(k)):'').join(' / '),owners.join(' '),
-                shared?.r[3]??'', [...new Set(parts.map(a=>source(a.r)[1]))].join(' '),(100*share).toFixed(6)])
+                shared?.r[3]??'', [...new Set(parts.map(a=>source(a.r)[1]))].join(' '),(100*share).toFixed(6),
+                excluded?(100*excluded.share).toFixed(6):'',shared?uncounted.map(q=>q.p[6]).join(' '):''])
             }
             if(check.size!==linkedTiles.size)throw Error('Missing context audit '+t)
           }
@@ -171,7 +177,8 @@ with open(out/'coverage-flags.csv','w',encoding='utf-8-sig',newline='')as f:
 with open(out/'linked-returns.csv','w',encoding='utf-8-sig',newline='')as f:
     writer=csv.writer(f,lineterminator='\n')
     writer.writerow(['year','area_id','area_name','status','local_tiles','local_tiles_reporting',
-                     'local_names','local_ids','counted_in','counted_in_ids','linked_population_non_additive','sources','historic_coverage_percent'])
+                     'local_names','local_ids','counted_in','counted_in_ids','linked_population_non_additive','sources','historic_coverage_percent',
+                     'excluded_coverage_percent','local_only_ids'])
     writer.writerows(stats['gaps'])
 from collections import Counter
 print('Historic coverage review',len(stats['gaps']),Counter(r[3] for r in stats['gaps']))

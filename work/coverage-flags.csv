@@ -1,4 +1,6 @@
 ﻿area_id,area_name,from_year,from_population,from_rows,from_source,to_year,to_population,to_rows,to_source,from_coverage,to_coverage
+UPL21_1001121691103,Czarny Dunajec,1890,2371,2,h90,1900,11957,10,+Gal00,fragment,partial
+UPL21_1001121691103,Czarny Dunajec,1900,11957,10,+Gal00,1910,1965,2,h10,partial,fragment
 ZCH00_610,Kandergrund,1900,1098,1,wCH1900,1910,5886,2,wCH1910,review,review
 UHR21_06033,Dekanovec,1910,867,1,h10,1921,5187,1,+HR1921L,review,boundary change
 UHR21_04731,Varaždinske Toplice,1910,7356,1,hr,1921,1705,1,+HR1921L,review,boundary change

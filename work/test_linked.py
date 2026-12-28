@@ -88,7 +88,7 @@ with sync_playwright() as pw:
           return censusCoverage({l:23.244,r:23.248,t:t-.002,b:t+.002}).includes(1920)
         }""")
         click('#layers');click('#finer');click('#layers')
-        assert ev("!finerBorders&&!linkedTiles.size&&!tileByID.has('URO21_60026')")
+        assert ev("!finerBorders&&selectedTile===linkedTiles.get('URO21_60026')&&selectedTile.r[3]===2196&&!tileByID.has('URO21_60026')")
         click('#layers');click('#finer');click('#layers')
         verify()
         click('#areas')
@@ -96,6 +96,35 @@ with sync_playwright() as pw:
         click('#pies')
         assert ev("mapped.filter(a=>['M6201009','M6201015'].includes(a.p[6])).length===2&&!mapped.some(a=>a.p[6]==='RO663730')")
         assert ev("document.body.scrollWidth<=innerWidth+1")
+        click('#historic')
+        ev('changeYear(1900)')
+        sync()
+        # One of two cells qualifies. Keep different questions separate and
+        # never fill the opposite side of a national boundary.
+        assert ev("""()=>{
+          const a=linkedTiles.get('USK21_512541'),other=tileByID.get('UPL21_1001121691103');
+          return a?.partial&&a.r[3]===68&&Math.abs(a.landShare-.43174766)<1e-7&&
+            !linkedTiles.has('UHU21_10454')&&other?.r[3]===11957&&other.parts.length===10&&
+            other.parts.every(q=>q.r[1]==='U')&&other.landShare>.72
+        }""")
+        # A local record may also occur in another owner's historic total.
+        # Only the latter should have an owner in the component download.
+        ev("""()=>{const a=linkedTiles.get('URO21_59238');select(a.p,true,a)}""")
+        sync()
+        assert ev("""()=>selectedTile.linked.size===1&&selectedTile.r[3]===2030&&
+          !tileByID.has(comparison.id)&&!comparison.profile[5].some(r=>r[0]===1900)&&
+          Math.abs(selectedTile.landShare-.67220237)<1e-7""")
+        assert '67.2%' in p.inner_text('#detail')
+        if not mobile:
+            click('#download')
+            with p.expect_download() as downloaded: click('#saveEntries')
+            with open(downloaded.value.path(),encoding='utf-8-sig')as f:
+                ids={(r['atlas_id'],r['fixed_area_id'])for r in csv.DictReader(f)}
+            assert ids=={('M5701011','URO21_58393'),('M5701018','URO21_58393'),('M5702003','')},ids
+        ev("""()=>{const a=linkedTiles.get('USK21_504637');select(a.p,true,a)}""")
+        sync()
+        assert 'Local records only' in p.inner_text('.linkedNote')
+        assert ev("!selectedTile.linked.size&&!tileByID.has(comparison.id)")
         print(w,'1920 linked tiles, 1930–2021 chart, 20-year focus, layers and local sources passed',flush=True)
         p.close()
     browser.close()

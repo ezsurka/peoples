@@ -7,7 +7,7 @@ root=sys.argv[1] if len(sys.argv)>1 else '../'
 web=root.startswith(('http://','https://'))
 expected={
     'Poland-1921-1931':{
-        1921:([264,25384474],[203,24086204],936713),
+        1921:([264,25384474],[204,25384474],936713),
         1931:([260,31915779],[213,31915779],1171898)},
     'Trentino-2001-2021':{
         2001:([11,10415],[10,10415],2860),
@@ -68,6 +68,13 @@ with sync_playwright() as pw:
                       return [mapped.length,mapped.reduce((n,a)=>n+a.r[3],0)]
                     }""")
                     assert check==(historic if s=='historic'else local),(name,s,t,check)
+                    if pl and s=='historic' and t==1921:
+                        assert ev("""()=>{
+                          const a=tileByID.get('DHF_8607');
+                          return a?.partial&&a.parts.length===11&&a.r[3]===1298270&&
+                            Math.abs(a.landShare-.742280167)<1e-8&&
+                            Object.keys(db.incomplete).filter(id=>!tileByID.has(id)).length===9
+                        }""")
                     assert not errors,errors[:1]
             click('#historic')
             page.wait_for_function(ready)

@@ -147,7 +147,7 @@ function meetsLandMinimum(share){
 }
 function measuredCoverage(a,rejected){
   const id=a.comparisonID;
-  a.landShare=landShare(id,a.parts||[a]);
+  a.landShare??=landShare(id,a.parts||[a]);
   if(meetsLandMinimum(a.landShare))return true;
   if(rejected)rejected.set(id,{share:a.landShare,year:a.r[0],parts:a.parts||[a]});
   if(rejected===rejectedAreas){
