@@ -30,13 +30,13 @@ with sync_playwright() as pw:
         }""")
         assert out[0]>0 and math.isclose(out[1],out[2],rel_tol=1e-10),out
         return out[1]
-    # The default decade now includes 1919. Use the 1910-only window for
-    # the reference disk colors and local area inventory below.
+    # The default decade includes 1919. The five-year window includes
+    # 1911, while the selected local record still comes from 1910.
     assert ev("borderMode==='both'&&borderYear===1919&&mapStyle==='pie'")
     click('period');click('five');click('period')
     units=scale()
     assert ev('hit.some(a=>isDistrict(a.r))&&hit.some(a=>a.r[3]<100)&&hit.some(a=>a.r[3]>1800000)')
-    assert ev("borderMode==='both'&&borderYear===1910&&mapStyle==='pie'")
+    assert ev("borderMode==='both'&&borderYear===1911&&mapStyle==='pie'&&hit[0].r[0]===1910")
     pairs=ev("""()=>['Vienna','Cluj-Napoca','Budapest'].map(n=>{
         let a=hit.find(a=>a.p[0]===n);return [n,a.r[3],a.radius]})""")
     print('Map radii (CSS px)',pairs,flush=True)

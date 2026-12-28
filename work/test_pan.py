@@ -58,7 +58,7 @@ with sync_playwright() as pw:
         delta=ev("""()=>{
             const W0=bg.canvas.width,H0=bg.canvas.height;
             const before=bg.getImageData(0,0,W0,H0).data;
-            dirty=true;paint();
+            recentFrames.length=0;dirty=true;paint();
             const after=bg.getImageData(0,0,W0,H0).data;
             let changed=0,blank=0;
             for(let i=0;i<before.length;i+=4){
@@ -104,6 +104,9 @@ with sync_playwright() as pw:
             assert min(size)>3000
             assert ev('!!panLayer&&bg.canvas===$("ground")&&areaHits.length>3000')
             click('#pies')
+            # Pie charts retain the dotted local outlines when enabled.
+            assert ev("$('local').checked&&areaHits.length>3000&&hit.every(a=>!a.area)")
+            click('#layers');click('#local');click('#layers')
             assert ev('panLayer&&areaHits.length===0&&hit.length>0&&hit.every(a=>!a.area)')
             def cached_drag():
                 ev('panStats=[0,0]')

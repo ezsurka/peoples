@@ -193,7 +193,9 @@ Keep the two regional HTML files and CSVs beside the main file. The distributed 
 
 The build joins the HTML, CSS and JavaScript in `site/` to a gzip bundle of the data in `built/` and font files in `fonts/`. The standalone HTML uses no external script imports. To preview changes without overwriting the packaged site, pass another output filename.
 
-The census views cache one map width and height around the screen for dragging. During a drag, the browser moves the cached map and labels together. Wheel zoom, pinch and zoom buttons also use this layer. A wider preview supplies the surroundings if the gesture reaches the edge. The browser redraws the detailed viewport once motion stops. The fixed input surface keeps pointer coordinates stable. Large and high-density screens use a capped motion image, then return to native density after release. Image exports always render the vector paths at output resolution. The map refreshes label positions, selection targets, the legend and the local timeline on release.
+The census views draw up to a quarter of the viewport beyond each edge for short drags, wheel zoom, pinch and zoom buttons. A wider preview fills the surroundings during longer gestures. The map and labels move together over a fixed input surface. After release the map restores full detail, positions labels and updates selection targets, the legend and the local timeline. Large and high-density displays use a capped preview during motion. Exports always draw the vector paths at output resolution.
+
+The atlas keeps up to four recent census layouts, three native map images and twelve sets of visible dates in memory. A layout depends on the census table, date window, measure and boundary settings. Reusing an image also requires the same viewport, selection and visual settings. Labels are redrawn in the current language. Pointer movement over a dense map checks nearby candidates in paint order before testing their exact shapes. Dragging the timeline previews dates and applies the chosen date after an 80 ms pause or on release. Keyboard navigation updates the map immediately.
 
 The browser icon uses the header compass with a cream circular backing. After editing that compass, run `python3 icons.py` from `work/` with Playwright and Chromium installed, then rebuild the site.
 
@@ -211,6 +213,7 @@ python3 test_windows.py ../index.html
 python3 test_dates.py ../index.html
 python3 test_areas.py ../index.html
 python3 test_pan.py ../index.html
+python3 test_rendering.py ../index.html
 python3 test_motion.py ../index.html
 python3 test_spatial.py ../index.html
 python3 test_gurani.py ../index.html

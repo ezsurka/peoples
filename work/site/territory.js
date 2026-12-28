@@ -1,7 +1,7 @@
 // The comparison denominator is the complete, stable reference. The
 // dated outline can itself cover only the surveyed side of a frontier.
 const minimumLandShare=.2;
-const rejectedAreas=new Map(),rejectedSeats=new Map();
+let rejectedAreas=new Map(),rejectedSeats=new Map();
 const landCache=new WeakMap(),surfaceKeys=new WeakMap();
 let nextSurface=0;
 function surfaceKey(paths){
@@ -48,8 +48,15 @@ function landIntersection(reference,surfaces,ordinate=equalAreaY){
   // polygons count once, even if they come from different inventories.
   function strip(from,to,height){
     const mid=(from+to)/2;
-    for(const e of active)e.mid=e.a+(e.b-e.a)*mid;
-    active.sort((a,b)=>a.mid-b.mid);
+    // Most strips contain no crossing, so the endpoint order already
+    // gives the exact midpoint order. Check it before sorting again.
+    let last=-Infinity,ordered=true;
+    for(const e of active){
+      e.mid=e.a+(e.b-e.a)*mid;
+      if(e.mid<last)ordered=false;
+      last=e.mid
+    }
+    if(!ordered)active.sort((a,b)=>a.mid-b.mid);
     let ref=0,data=0,left=0;
     for(const e of active){
       if(ref){
@@ -62,6 +69,7 @@ function landIntersection(reference,surfaces,ordinate=equalAreaY){
       left=e.mid
     }
   }
+  const cuts=[];
   let y=edges[0].lo,i=0;
   while(i<edges.length||active.length){
     let n=0;
@@ -71,13 +79,22 @@ function landIntersection(reference,surfaces,ordinate=equalAreaY){
     let top=edges[i]?.lo??Infinity;
     for(const e of active)top=Math.min(top,e.hi);
     if(!active.length){y=top;continue}
-    for(const e of active){
+    // Continuing edges are nearly sorted from the preceding strip.
+    // Insert the new edges in stable order, breaking ties by upper end.
+    for(let j=0;j<active.length;j++){
+      const e=active[j];
       e.a=e.lo===y?e.x:e.x+(y-e.lo)*e.slope;
-      e.b=e.hi===top?e.end:e.x+(top-e.lo)*e.slope
+      e.b=e.hi===top?e.end:e.x+(top-e.lo)*e.slope;
+      let k=j;
+      while(k>0){
+        const prev=active[k-1];
+        if(prev.a<e.a||prev.a===e.a&&prev.b<=e.b)break;
+        active[k--]=prev
+      }
+      active[k]=e
     }
-    active.sort((a,b)=>a.a-b.a||a.b-b.b);
     // Only inversions of the two endpoint orders introduce a crossing.
-    const cuts=[];
+    cuts.length=0;
     let max=-Infinity;
     for(let j=0;j<active.length;j++){
       const e=active[j];
@@ -89,7 +106,8 @@ function landIntersection(reference,surfaces,ordinate=equalAreaY){
       }else max=e.b
     }
     let from=0;
-    for(const to of cuts.sort((a,b)=>a-b)){
+    if(cuts.length>1)cuts.sort((a,b)=>a-b);
+    for(const to of cuts){
       if(to>from)strip(from,to,(to-from)*(top-y));
       from=to
     }

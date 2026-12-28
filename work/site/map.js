@@ -340,8 +340,9 @@ function requestMap(background=false){
   drawId=requestAnimationFrame(()=>{drawId=0;paint()})
 }
 function resize(){
-  let rect=$('map').getBoundingClientRect();
-  W=rect.width;H=rect.height;dpr=Math.max(1,Math.min(window.devicePixelRatio||1,3));
+  const rect=$('map').getBoundingClientRect(),density=clamp(window.devicePixelRatio||1,1,3);
+  if(bg&&W===rect.width&&H===rect.height&&dpr===density)return;
+  W=rect.width;H=rect.height;dpr=density;
   contextView=null;
   for(let el of [$('ground'),$('labelInk')]){el.width=Math.round(W*dpr);el.height=Math.round(H*dpr)}
   bg=$('ground').getContext('2d');fg=$('labelInk').getContext('2d');
@@ -675,10 +676,10 @@ function drawNames(){
     if(z<160)return
   }
   for(const p of db.cities){
+    if(!p[4]&&p[3]<(z<17?1100000:z<40?430000:z<90?190000:z<170?80000:15000))continue;
     if(!intersects({a:p.x,b:p.y,c:p.x,d:p.y}))continue;
     let [x,y]=screen(p.x,p.y);
     if(mode==='c'&&hit.some(a=>Math.abs(x-a.x)<35&&Math.abs(y-a.y)<25))continue;
-    if(!p[4]&&p[3]<(z<17?1100000:z<40?430000:z<90?190000:z<170?80000:15000))continue;
     const label=nameLanguage!=='en'&&p.labelPlace?placeLabel(p.labelPlace,p[0]):{text:p[0]};
     const font=labelFont(label,`${p[4]?640:560} ${p[4]?14:12}px "Source Sans",sans-serif`);
     if(put(x,y+12,label.text,font,'#445954',14,3.4)){
@@ -686,10 +687,10 @@ function drawNames(){
     }
   }
 }
-// Keep a full viewport of overdraw on each side so one drag does not
-// need to rasterize more geography. Cap the motion buffer on large displays.
+// Keep short drags entirely on the detail layer. The overview covers
+// longer gestures until release, when the detail layer is recentered.
 // Stationary maps and image exports always use the requested pixel density.
-const panCanvas=document.createElement('canvas');
+let panCanvas=document.createElement('canvas');
 panCanvas.setAttribute('aria-hidden','true');
 panCanvas.style.cssText='pointer-events:none;display:none;transform-origin:0 0';
 $('labelInk').before(panCanvas);
@@ -708,23 +709,58 @@ function scene(c,px,py,mx,my,origin){
   return marks
 }
 function bufferScale(){
-  return Math.min(dpr,Math.sqrt(1050000/(W*H)),2660/Math.max(W,H))
+  return Math.min(dpr,Math.sqrt(1600000/(W*H)),2660/Math.max(W,H))
+}
+// Reuse native pixels on a return to the exact same map. The paint order
+// identifies the census layout, including its date, table and measure.
+// Labels are always drawn separately in the current language.
+const recentFrames=[];
+function frameSettings(){
+  return [areaPaintOrder,cx,cy,z,W,H,dpr,selected,selectedBoundary()?.paths,
+    borderMode,borderYear,$('rivers').checked,$('local').checked,$('size').value,
+    $('relief').checked&&relief.naturalWidth,[...excludedColors].join('/')]
+}
+function setPanCanvas(canvas){
+  if(panCanvas===canvas)return;
+  panCanvas.style.display='none';
+  panCanvas.replaceWith(canvas);
+  panCanvas=canvas
+}
+function restorePan(){
+  const settings=frameSettings();
+  const i=recentFrames.findIndex(frame=>settings.every((value,j)=>frame.settings[j]===value));
+  if(i<0)return false;
+  const [frame]=recentFrames.splice(i,1);
+  recentFrames.push(frame);
+  setPanCanvas(frame.canvas);
+  panLayer=frame.layer;
+  return true
 }
 function preparePan(){
   clearTimeout(panTimer);
-  const ratio=bufferScale(),px=Math.ceil(W*ratio),py=Math.ceil(H*ratio);
+  const ratio=bufferScale(),width=Math.ceil(W*ratio),height=Math.ceil(H*ratio);
+  // Spend up to 2.4 megapixels per layer, reserving native detail first.
+  const margin=Math.min(.25,(Math.sqrt(2400000/(width*height))-1)/2);
+  const px=Math.ceil(width*margin),py=Math.ceil(height*margin);
   const density=dpr,frame=mapArea,regions=areaHits,borders=borderCanvas;
   const origin=panLayer?.origin??{x:cx,y:cy};
+  const cacheable=!panLayer&&density===ratio&&!regionalView();
+  // Never resize a saved canvas. Each layer is capped by bufferScale.
+  if(recentFrames.some(frame=>frame.canvas===panCanvas)){
+    const spare=recentFrames.length>=3?recentFrames.shift().canvas:null;
+    setPanCanvas(spare||panCanvas.cloneNode(false))
+  }
   try{
     dpr=ratio;
     if(ratio<density)borderCanvas=previewBorders;
-    panCanvas.width=3*px;panCanvas.height=3*py;
+    panCanvas.width=width+2*px;panCanvas.height=height+2*py;
     panCanvas.style.width=panCanvas.width/ratio+'px';
     panCanvas.style.height=panCanvas.height/ratio+'px';
     const c=panCanvas.getContext('2d',{alpha:false});
     const marks=scene(c,px,py,(px+1)/ratio,(py+1)/ratio,origin);
     panLayer={...viewNow(),px,py,origin,ratio,marks,areas:areaHits,
-      labelX:panLayer?.labelX??cx,labelY:panLayer?.labelY??cy}
+      labelX:panLayer?.labelX??cx,labelY:panLayer?.labelY??cy};
+    if(cacheable)recentFrames.push({settings:frameSettings(),canvas:panCanvas,layer:panLayer})
   }finally{
     dpr=density;mapArea=frame;areaHits=regions;borderCanvas=borders
   }
@@ -734,12 +770,12 @@ function warmPan(){
   // On large or high-DPI screens, prioritize the native view and defer
   // drawing the extra margin until the user finishes zooming or scrubbing.
   panTimer=setTimeout(()=>{
-    if(!motion&&!sliding&&!dirty&&mode==='c'&&!playTimer)preparePan()
+    if(!motion&&!sliding&&!dirty&&mode==='c'&&!playTimer&&!panLayer&&!restorePan())preparePan()
   },235)
 }
 function showPan(){
   let v=panLayer;
-  const outside=Math.abs(cx-v.x)*z>W||Math.abs(cy-v.y)*z>H;
+  const outside=!containsView(v,viewNow(),v.px/v.ratio,v.py/v.ratio);
   if(outside&&!sliding){preparePan();v=panLayer}
   const dx=(v.x-cx)*z,dy=(v.y-cy)*z;
   const x0=Math.round(v.px-dx*v.ratio),y0=Math.round(v.py-dy*v.ratio);
@@ -793,9 +829,12 @@ function paint(){
     bg.canvas.style.visibility='';contextCanvas.style.display='none';
     sliding=false;panLayer=null;clearTimeout(panTimer);clearTimeout(detailTimer);
     panCanvas.style.display='none';
-    if(!tween&&mode==='c'&&bg.canvas===$('ground')){
-      if(!settling&&bufferScale()===dpr)preparePan();
-      else warmPan()
+    // Pie transitions need a fresh layer without the disks underneath.
+    if(mode==='c'&&bg.canvas===$('ground')&&!tween?.pies){
+      if(!restorePan()&&!tween){
+        if(!settling&&bufferScale()===dpr)preparePan();
+        else warmPan()
+      }
     }
     settling=false;dirty=false;refreshLegend()
   }
@@ -826,19 +865,45 @@ function paint(){
   $('plus').disabled=z>=maxZoom-.01;
   $('minus').disabled=z<=(Math.max(3,Math.min(W/103,H/90))+.01)
 }
+// Build bins only when someone points at a dense map. Each new view
+// supplies new hit lists. Retain paint order and the exact geometry test.
+const pointerBins=new WeakMap();
+function nearbyHits(items,x,y,areas){
+  if(items.length<500)return items;
+  const size=48,cols=Math.ceil(W/size),rows=Math.ceil(H/size);
+  const col=u=>clamp(Math.floor(u/size),0,cols-1),row=v=>clamp(Math.floor(v/size),0,rows-1);
+  let bins=pointerBins.get(items);
+  if(!bins){
+    bins=[];
+    for(const item of items){
+      let l,t,r,b;
+      if(areas){
+        const {f}=item;
+        [l,t]=screen(f.a,f.b);[r,b]=screen(f.c,f.d)
+      }else{
+        const pad=Math.max(7,item.radius);
+        l=item.x-pad;t=item.y-pad;r=item.x+pad;b=item.y+pad
+      }
+      const left=col(l),right=col(r),bottom=row(b);
+      for(let j=row(t);j<=bottom;j++)for(let i=left;i<=right;i++)(bins[j*cols+i]??=[]).push(item)
+    }
+    pointerBins.set(items,bins)
+  }
+  return bins[row(y)*cols+col(x)]||[]
+}
 function at(x,y){
   if(!historicTiles)for(const v of labelHits)if(x>=v.l&&x<=v.x&&y>=v.y&&y<=v.b)return v.item;
   let best=null,dd=49;
-  for(let a of hit){
-    if(a.area)continue;
+  if(mapStyle==='pie')for(const a of nearbyHits(hit,x,y,false)){
     let d=(a.x-x)**2+(a.y-y)**2;
     if(d<=a.radius*a.radius)return a;
     if(d<dd){best=a;dd=d}
   }
   if(mapStyle==='area'&&areaHits.length){
     const lon=cx+(x-W/2)/z,my=cy+(y-H/2)/z;
-    for(let i=areaHits.length-1;i>=0;i--){
-      const {f,a}=areaHits[i];
+    const candidates=nearbyHits(areaHits,x,y,true);
+    for(let i=candidates.length-1;i>=0;i--){
+      const {f,a}=candidates[i];
       if(lon>=f.a&&lon<=f.c&&my>=f.b&&my<=f.d&&queryPath.isPointInPath(f.p,lon,my,'evenodd'))return a
     }
   }

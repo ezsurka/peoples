@@ -57,7 +57,31 @@ function attach(){
  $('carto').onclick=()=>sources('map');
  $('guide').onclick=showGuide;
  $('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('play').onclick=autoplay;
- $('year').oninput=e=>{const t=steps[+e.target.value];if(t!=null)changeYear(t)};
+ // Let the range thumb and its date preview follow the pointer. Draw a
+ // census when the user pauses or releases, skipping dates passed in a
+ // single sweep. Keyboard and other non-pointer changes stay immediate.
+ let scrubPointer=null,scrubTimer=0;
+ function commitScrub(){
+   if(!scrubTimer)return;
+   clearTimeout(scrubTimer);scrubTimer=0;
+   const t=steps[+$('year').value];
+   if(t!=null)changeYear(t)
+ }
+ $('year').onpointerdown=e=>{
+   stop();scrubPointer=e.pointerId;$('peek').hidden=true
+ };
+ $('year').oninput=e=>{
+   const t=steps[+e.target.value];
+   if(t==null)return;
+   if(scrubPointer===null){changeYear(t);return}
+   clearTimeout(scrubTimer);
+   scrubTimer=setTimeout(commitScrub,80);
+   previewYear(+e.target.value)
+ };
+ $('year').onchange=commitScrub;
+ for(const event of ['pointerup','pointercancel'])document.addEventListener(event,e=>{
+   if(e.pointerId===scrubPointer){scrubPointer=null;commitScrub();$('peek').hidden=true}
+ });
  $('track').onclick=e=>{
    if(steps.length===1&&timelineIndex<0)changeYear(steps[0]);
    else if(steps.length&&e.target===$('track')&&mode==='c'&&grouped){
@@ -70,15 +94,20 @@ function attach(){
      e.preventDefault();advance(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)
    }
  };
- $('year').onpointermove=e=>{
-   let box=$('track').getBoundingClientRect();
-   let frac=clamp((e.clientX-box.left)/box.width,0,1);
-   const max=steps.length-1,win=mode==='c'&&grouped;
-   const j=win?Math.min(max,Math.floor(steps.length*frac)):Math.round(max*frac);if(max<=0)return;
+ function previewYear(j){
+   const max=steps.length-1,win=mode==='c'&&grouped,width=$('track').clientWidth;
+   if(max<=0)return;
    $('peek').textContent=win?rangeLabel(steps[j]):steps[j];
-   $('peek').style.left=(win?clamp((j+.5)/steps.length*box.width,34,box.width-34)+'px':j/max*100+'%');$('peek').hidden=e.pointerType==='touch'||e.buttons>0;
+   $('peek').style.left=win?clamp((j+.5)/steps.length*width,34,width-34)+'px':j/max*100+'%';
+   $('peek').hidden=false
+ }
+ $('year').onpointermove=e=>{
+   if(e.pointerType==='touch'||e.buttons>0)return;
+   const box=$('track').getBoundingClientRect(),frac=clamp((e.clientX-box.left)/box.width,0,1);
+   const max=steps.length-1;
+   previewYear(mode==='c'&&grouped?Math.min(max,Math.floor(steps.length*frac)):Math.round(max*frac))
  };
- $('year').onpointerleave=$('year').onpointerdown=()=>$('peek').hidden=true;
+ $('year').onpointerleave=()=>$('peek').hidden=true;
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closePops()});let last=0;
  $('time').addEventListener('wheel',e=>{
    if($('periodPopup').contains(e.target))return;

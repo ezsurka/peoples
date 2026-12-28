@@ -174,9 +174,23 @@ function displayBoundary(p,r){
   const key=resolvedID(point,r,undefined,false);
   return key?reportingOutline(key,r,areaShape(key,r)):null
 }
+// Keep a few recent editions for backtracking. The maps of rejected seats
+// belong to the same edition as its accepted tiles and comparison targets.
+const recentLayouts=new Map();
 function planDisplay(){
   if(historicTiles)initFixed();
-  tileByPlace.clear();tileByID.clear();rejectedAreas.clear();rejectedSeats.clear();
+  const signature=mode==='c'&&!regionalView()?[recordSignature(),year,key].join('/'):null;
+  const cached=recentLayouts.get(signature);
+  if(cached){
+    recentLayouts.delete(signature);
+    recentLayouts.set(signature,cached);
+    ({tileByPlace,tileByID,rejectedAreas,rejectedSeats,gapTiles,areaPaintOrder}=cached);
+    mapped=mapStyle==='pie'?all:cached.tiles;
+    syncTile();
+    return
+  }
+  tileByPlace=new Map();tileByID=new Map();
+  rejectedAreas=new Map();rejectedSeats=new Map();
   const plan=regionalView()?all:mode==='c'?areaPlan(tileRows()):[];
   const edition=grouped&&officialFirst&&!regionalView()?latestTiles(plan):plan;
   const tiles=historicTiles?poolHistoric(edition,grouped?year:null,rejectedAreas):edition;
@@ -190,6 +204,16 @@ function planDisplay(){
   }
   gapTiles=planGaps();
   areaPaintOrder=[...(historicTiles?mapped:tiles),...gapTiles].sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6]));
+  if(signature){
+    recentLayouts.set(signature,{tiles,tileByPlace,tileByID,rejectedAreas,rejectedSeats,gapTiles,areaPaintOrder});
+    let rows=0;
+    for(const entry of recentLayouts.values())rows+=entry.tileByPlace.size;
+    while(recentLayouts.size>4||rows>90000){
+      const oldest=recentLayouts.keys().next().value;
+      rows-=recentLayouts.get(oldest).tileByPlace.size;
+      recentLayouts.delete(oldest)
+    }
+  }
   syncTile()
 }
 const mapSelection=()=>mapStyle==='area'?visibleTile?.p:selected;

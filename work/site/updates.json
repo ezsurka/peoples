@@ -1,5 +1,10 @@
 [
   {
+    "at": "2026-12-28T20:09:10Z",
+    "title": "Faster map navigation",
+    "note": "The atlas reuses recent views when you switch maps, revisit a census or zoom back out. Drag the timeline to preview dates. The map updates when you pause or release the slider."
+  },
+  {
     "at": "2026-12-28T19:48:56Z",
     "title": "44 more census tables on the map",
     "note": "Open Map layers and choose a census table. Start with the Balkans and Eastern Europe, including the 1897 county returns and three separate questions for Belarus in 2019. Where boundaries are uncertain, the map shows approximate points. District totals and overlapping settlement returns are shown separately."

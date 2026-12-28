@@ -120,6 +120,7 @@ function censusCoverage(v){
     seen.add(p);
     for(const r of p[5]){
       const t=r[0],lo=firstYear(t);
+      if(yearsHere.has(t)&&(!grouped||windows.has(lo)))continue;
       if(!eligible(p,r))continue;
       if(!yearsHere.has(t)&&visibleUnit(p,r,false))yearsHere.add(t);
       if(!grouped||windows.has(lo))continue;
@@ -208,14 +209,27 @@ function gridCoverage(v){
   }
   return dates
 }
-function viewSignature(){
-  return [mode,requestedStyle,regionLayout,mapStyle,historicTiles,finerBorders,basis,austrianView,greekView,officialFirst,grouped,windowSize,offsetYear,preferredYear,cx,cy,z,W,H].join('/')
+// The timeline depends on the viewport, while a census layout covers all
+// places for a given date. Both use the same record and boundary settings.
+function recordSignature(){
+  return [mode,requestedStyle,regionLayout,mapStyle,historicTiles,finerBorders,activeTable,basis,austrianView,greekView,officialFirst,grouped,windowSize,offsetYear,preferredYear].join('/')
 }
+const recentCoverage=new Map();
+function viewSignature(){return [recordSignature(),cx,cy,z,W,H].join('/')}
 function refreshCoverage(){
   const signature=viewSignature();
   if(coverageKey===signature)return;
   coverageKey=signature;
-  steps=regionalView()?regionalCoverage(viewport()):mode==='c'?censusCoverage(viewport()):gridCoverage(viewport())
+  if(regionalView()){steps=regionalCoverage(viewport());return}
+  const cached=recentCoverage.get(signature);
+  if(cached){
+    steps=cached.steps;
+    if(mode==='c')visibleYears=cached.visibleYears;
+    return
+  }
+  steps=mode==='c'?censusCoverage(viewport()):gridCoverage(viewport());
+  if(recentCoverage.size>=12)recentCoverage.delete(recentCoverage.keys().next().value);
+  recentCoverage.set(signature,{steps,visibleYears})
 }
 const stepDate=t=>mode==='c'&&grouped?firstYear(t):t;
 function adjacentStep(direction){
