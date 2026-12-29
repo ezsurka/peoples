@@ -33,6 +33,7 @@ const regionURL=file=>file.startsWith('https://')?file:original+'ethnicMAP/table
 // In 1931 the kingdom and its territories report the same people.
 // Prefer the territories on a tie unless the reader opened the kingdom.
 const yugoslavUnits=new Set(['BA','HR','ME','MK','RS','SI','XK']);
+const britishUnits=new Set();
 let preferYugoslavTotal=false;
 // In the detailed view the parent reports only what remains. Replace its
 // row in the displayed series so the chart and CSV use the same geography.
@@ -50,11 +51,18 @@ function setCountryDetail(code,date){
 function useCountryReturn(p,r,start,end){
   const group=censusParts.get(p.region);
   if(group?.whole&&p.region!==group.parent&&r[0]===group.full[0])return false;
-  const outranks=(code,preferTie)=>countryPoints.get(code)?.[5].some(other=>
-    other[0]>=start&&other[0]<=end&&matchMeasure(other)&&
-    (dateRank(other[0])>dateRank(r[0])||preferTie&&other[0]===r[0]));
+  const eligible=row=>row[0]>=start&&row[0]<=end&&matchMeasure(row);
+  const outranks=(code,preferTie,row=r)=>countryPoints.get(code)?.[5].some(other=>
+    eligible(other)&&(dateRank(other[0])>dateRank(row[0])||preferTie&&other[0]===row[0]));
   if(p.region==='YU')return ![...yugoslavUnits].some(code=>outranks(code,!preferYugoslavTotal));
   if(yugoslavUnits.has(p.region))return !outranks('YU',preferYugoslavTotal);
+  // A shifted window can contain both a UK census and separate national
+  // returns. Pick one level for the whole window, even across census dates.
+  if(p.region==='GB'||britishUnits.has(p.region)){
+    const whole=countryPoints.get('GB')[5].some(row=>eligible(row)&&
+      ![...britishUnits].some(code=>outranks(code,true,row)));
+    return whole===(p.region==='GB')
+  }
   // The 1926 Russian SFSR includes the Kazakh ASSR. The 1939 returns
   // show the two republics separately.
   if(p.region==='KZ'&&start<=1926&&preferredYear===1926)return false;
@@ -79,6 +87,7 @@ async function initRegions(){
   if(db.chapter)return;
   for(const [layout,records,prefix] of [['countries',db.countryReturns,'country-'],['surveys',db.countrySurveys,'survey-']]){
     for(const [code,[name,x,y,series]] of Object.entries(records||{})){
+      if(layout==='countries'&&code.startsWith('GB-'))britishUnits.add(code);
       const p=[name,'',noteBySrc(series[0][2]),x,y,series,prefix+code,''];
       const idx=[norm(name),...series.map(r=>norm(db.ext[r[2]][1]))];
       countryPools[layout].set(code,Object.assign(p,{x,y:merc(y),layout,region:code,idx,nearby:[],

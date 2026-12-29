@@ -13,11 +13,12 @@ def publish(root, roster, catalogue, surveys):
     with (root / 'country-returns.csv').open('w', encoding='utf-8-sig', newline='') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow(['series', 'year', 'basis', 'reporting_unit', 'question', 'denominator', 'publisher',
-                         'source_url', 'source_location', 'limits', 'origin', 'map'])
+                         'source_url', 'source_location', 'limits', 'origin', 'map', 'marker'])
         for code, year, basis, *fields, new in catalogue:
             url = f'/#country-{code}-{year}-{basis}'
-            writer.writerow([code, year, basis, *fields, 'new table' if new else 'existing atlas series', ATLAS + url])
-            cells[code, year // 20 * 20].append((year, basis, fields[0], fields[1], url))
+            series = code.split('-')[0]
+            writer.writerow([series, year, basis, *fields, 'new table' if new else 'existing atlas series', ATLAS + url, code])
+            cells[series, year // 20 * 20].append((year, basis, fields[0], fields[1], url, code))
     with (root / 'country-surveys.csv').open('w', encoding='utf-8-sig', newline='') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow(['series', 'year', 'survey', 'question', 'interviews', 'answer', 'share_percent', 'publisher',
@@ -27,7 +28,7 @@ def publish(root, roster, catalogue, surveys):
             for label, share in values.items():
                 writer.writerow([code, year, title, question, n, label, share, publisher, source, location,
                                  sample, note, ATLAS + url])
-            polls[code, year // 20 * 20].append((year, 'S', title, question, url))
+            polls[code, year // 20 * 20].append((year, 'S', title, question, url, code))
     headings = [f'<th scope="col"><a href="/#countries-{t}">{t}<span>–{t+19 if t<2020 else "today"}</span></a></th>'
                 for t in WINDOWS]
     html = []
@@ -36,6 +37,8 @@ def publish(root, roster, catalogue, surveys):
         writer.writerow(['series', 'name', 'start', 'end_exclusive', 'dates', 'reporting_units', 'records',
                          'survey_dates', 'survey_records'])
         for code, country in sorted(roster.items(), key=lambda item: item[1]['name']):
+            if '-' in code:
+                continue  # Constituent markers share one row in the coverage index.
             name = country['name']
             row = []
             filled = 0
@@ -52,9 +55,10 @@ def publish(root, roster, catalogue, surveys):
                     continue
                 filled += 1
                 links = []
-                for year, basis, unit, question, link in entries:
+                for year, basis, unit, question, link, marker in entries:
                     title = escape(f'{unit} · {year} · {question}')
-                    links.append(f'<a href="{link}" title="{title}" aria-label="{title}">{year} {basis}</a>')
+                    place = f'<br>{escape(roster[marker]["name"])}' if marker != code else ''
+                    links.append(f'<a href="{link}" title="{title}" aria-label="{title}">{year} {basis}{place}</a>')
                 year, basis = entries[-1][:2]
                 summary = f'{year} <small>{basis}</small>'
                 if len(entries) > 1:
@@ -62,6 +66,8 @@ def publish(root, roster, catalogue, surveys):
                     summary = f'{n} dates' if n > 1 else f'{year} <small>×{len(entries)}</small>'
                     if waves:
                         summary += ' <small>S</small>'
+                if records and all(r[-1] != code for r in records):
+                    summary += '<br><small>By nation</small>'
                 title = escape(f"{name}, {t} to {t+19}. Choose a record")
                 style = '' if records else ' class="poll"'
                 row.append(f'<td{style}><details><summary aria-label="{title}">{summary}</summary>{"".join(links)}</details></td>')

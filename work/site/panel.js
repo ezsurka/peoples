@@ -235,11 +235,11 @@ function detail(){
    const title=regionalView()?'Regional history':historicTiles?'Historic area':mapStyle==='area'?'Tile':r?noteBySrc(r[2]):'Selected place';
    names=orderedNames(p);
    const reg=r? db.ext[r[2]]?.[1]||(r[2][0]==='b'||r[2].startsWith('ksh')?'Hungary':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?county[r[2].slice(1)]+' County · Romania':['hr','hr00'].includes(r[2])?'Croatia-Slavonia':r[2]==='at'?p[2]+' · Cisleithania':r[2][0]==='h'?p[2]+' County · Hungary':continents[r[2].slice(0,2)]):(p[2]||'');
-   if(countryView()){
-     const unit=r?db.ext[r[2]][1]:p[0];
-     out=head('Country or constituent',unit,names,p[5][0][0]+'–'+p[5].at(-1)[0]+' · '+new Set(p[5].map(r=>r[0])).size+' census dates')
-   }else if(regionalView()){
-     out=head(title,names.title,names,p[5][0][0]+'–'+p[5].at(-1)[0]+' · '+new Set(p[5].map(r=>r[0])).size+' census dates')
+   if(regionalView()){
+     const dates=regionDates([p]);
+     const period=dates.length===1?String(dates[0]):dates[0]+'–'+dates.at(-1)+' · '+dates.length+' census dates';
+     const unit=countryView()?(r?db.ext[r[2]][1]:p[0]):names.title;
+     out=head(countryView()?'Country or constituent':title,unit,names,period)
    }else if(selectedTile?.parts){
      out=head(title,names.title,names,areaSubtitle(selectedTile)+' · '+coords(p.x,p[4]))
    }else out=head(title,names.title,names,reg+' · '+coords(p.x,p[4]));

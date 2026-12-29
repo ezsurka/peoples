@@ -34,11 +34,13 @@ def check(browser, base):
         start = year // 20 * 20
         counts[code, start] += 1
         dates[code, start].add(year)
-        key = f'country-{code}-{year}-{basis}'
+        marker = r['marker']
+        assert marker.split('-')[0] == code
+        key = f'country-{marker}-{year}-{basis}'
         assert urlsplit(r['map']).fragment == key and key not in links
         links[key] = [r['reporting_unit'], r['question'], int(r['denominator']), r['source_url']]
-        option = (year, {'N': 2, 'L': 1, 'U': 0}[basis], f'CT{code}{year}{basis}')
-        by_window[start][code] = max(option, by_window[start].get(code, ()))
+        option = (year, {'N': 2, 'L': 1, 'U': 0}[basis], f'CT{marker}{year}{basis}')
+        by_window[start][marker] = max(option, by_window[start].get(marker, ()))
     survey_links = {}
     survey_dates = defaultdict(set)
     aliases = {'Slovenian': 'Slovene', 'Romany': 'Romani'}
@@ -87,6 +89,14 @@ def check(browser, base):
     assert by_window[1920]['DE'][2] == 'CTDE1925L' and by_window[1940]['PL'][2] == 'CTPL1946N'
     assert by_window[1920]['MD'][2] == 'CTMD1930N'
     assert links['country-HU-1880-L'][2] == 5343364
+    assert links['country-CY-1992-N'][1:3] == ['Ethnic or religious group', 576519]
+    assert links['country-CY-2001-N'][2] == 624755 and links['country-CY-2001-L'][2] == 689565
+    assert links['country-GB-WLS-1891-L'][1:3] == ['Welsh language · ages 2+', 1685614]
+    assert links['country-GB-WLS-1951-L'][1:3] == ['Welsh language · ages 3+', 2472429]
+    assert links['country-GB-SCT-1911-L'][2] == 4760904
+    assert all(('GB', t) in counts for t in windows)
+    assert [links[f'country-GB-{name}-{year}-N'][2] for name, year in
+            [('ENG', 2021), ('WLS', 2021), ('NIR', 2021), ('SCT', 2022)]] == [56490048, 3107494, 1903179, 5439838]
     assert links['country-SI-1900-U'][2] == 504332
     assert links['country-SI-1910-U'][2] == 520327 and links['country-AT-1910-U'][2] == 7146662
     assert by_window[1900]['SI'][2] == 'CTSI1910U'
@@ -116,7 +126,11 @@ def check(browser, base):
     assert page.locator('tbody details').count() == len(combined)
     assert page.locator('td.poll').count() == len(combined)-len(counts)
     assert page.locator('tfoot td').all_inner_texts() == [
-        f'{len(by_window[y])} / {sum(t == y for _, t in combined)}' for y in windows]
+        f'{sum(t == y for _, t in counts)} / {sum(t == y for _, t in combined)}' for y in windows]
+    page.fill('#search', 'United Kingdom')
+    assert page.locator('tbody tr:visible td details').count() == 8
+    assert 'Wales' in page.locator('a[href="/#country-GB-WLS-1911-L"]').text_content()
+    assert 'Scotland' in page.locator('a[href="/#country-GB-SCT-1911-L"]').text_content()
     page.fill('#search', 'Bulgaria')
     assert page.locator('tbody tr:visible').count() == 1
     page.check('#gaps')
@@ -148,6 +162,9 @@ def check(browser, base):
         assert not failures, failures
     print(len(links), 'census and register questions match the public source index and balance')
     assert ev('currentRegions().flatMap(p=>p[5]).length') == len(links)
+    ev("openFeatured('country-GB-ENG-2021-N')")
+    assert ev("""selected.region==='GB-ENG'&&$('detail').textContent.includes('England · United Kingdom')&&
+        !$('detail').textContent.includes('2021–2021')""")
     # Controls independent of the catalogue. In particular, Czechia's
     # combinations column mentions each respondent twice.
     assert ev("""()=>{
@@ -167,6 +184,15 @@ def check(browser, base):
           count('MD',1897,'Moldovan and Romanian')===920919&&count('PL',1897,'Polish')===6755503&&
           count('AT',1971,'German only')===7195090&&count('AT',1991,'Slovak')===1015&&
           count('CY',1960,'Unidentified column')===30&&count('CY',1960,'Other')===2921&&
+          count('CY',1992,'Greek Cypriot')===572311&&count('CY',1992,'Turkish Cypriot')===163&&
+          count('CY',2001,'Maronite','N')===3658&&count('CY',2001,'Not stated','N')===661&&
+          count('GB-SCT',1881,'Gaelic speaker')===231594&&count('GB-SCT',1911,'Gaelic and English')===183998&&
+          count('GB-SCT',1921,'Gaelic speaker')===158761&&count('GB-SCT',1931,'Gaelic speaker')===136130&&
+          count('GB-SCT',1951,'Gaelic without English')===2178&&count('GB-SCT',1991,'Gaelic speaker')===65978&&
+          count('GB-WLS',1921,'Not stated')===98437&&count('GB-WLS',1951,'English and Welsh')===673531&&
+          count('GB-WLS',1961,'Welsh only')===26223&&count('GB-WLS',1991,'Can speak Welsh')===508098&&
+          count('GB-ENG',2021,'Indian')===1843248&&count('GB-WLS',2021,'White Irish')===13214&&
+          count('GB-NIR',2021,'Irish Traveller')===2609&&count('GB-SCT',2022,'White Polish')===90736&&
           count('RS',1890,'Vlach')===143684&&count('RS',1895,'Serbian')===2083482&&
           count('CZ',1910,'Polish')===251689&&count('IE',1881,'Can speak Irish')===924781&&
           count('IE',1926,'Can speak Irish')===540802&&count('IE',1996,'Not stated')===191273&&
@@ -216,7 +242,24 @@ def check(browser, base):
             assert ev("""mapped.some(({r})=>r[2]==='CTRS1895N'&&r[3]===2312484)&&
                 mapped.some(({r})=>r[2]==='CTHU1880L'&&r[3]===5343364)&&
                 mapped.some(({r})=>r[2]==='CTHR1890L'&&r[3]===2186410&&db.ext[r[2]][1]==='Croatia-Slavonia')""")
-        print(start, len(got), 'distinct series')
+        print(start, len(got), 'distinct map points')
+    # Check shifted windows across changes in geography and census dates.
+    # A pinned year can make the earlier map the preferred one.
+    assert ev("""()=>{
+        const codes=['GB','GB-ENG','GB-NIR','GB-SCT','GB-WLS'];
+        const view=(start,t,measure)=>{
+            offsetYear=(start+20)%20;preferredYear=t;basis=measure;
+            return codes.filter(k=>choose(countryPoints.get(k),start)).join(' ')
+        }
+        try{
+            return view(1990,null,'auto')==='GB'&&view(1990,1991,'auto')==='GB-SCT GB-WLS'&&
+                view(1990,null,'lang')==='GB-SCT GB-WLS'&&
+                view(2002,null,'auto')==='GB-ENG GB-NIR GB-WLS'&&
+                view(2003,null,'auto')==='GB-ENG GB-NIR GB-SCT GB-WLS'&&
+                view(2003,2011,'auto')==='GB'&&view(2003,null,'lang')==='GB'&&
+                view(2003,2021,'eth')==='GB-ENG GB-NIR GB-SCT GB-WLS'
+        }finally{offsetYear=0;preferredYear=null;basis='auto'}
+    }""")
     # Full returns and component views must match for every language,
     # including the portions with no individual series.
     for parent, t, basis, total, parts in partitions:

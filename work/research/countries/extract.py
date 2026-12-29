@@ -588,6 +588,194 @@ def cyprus():
         'Includes the sovereign bases and retained areas. The census called this classification “race”. '
         'The scan cuts off the final column. Its 30 people remain separate from the published Other group.', groups)
 
+    # Table I uses the Cypriot population for this question. Several
+    # percentages in the 1992 column use the wrong denominator. Check the
+    # published counts against the two independent sex columns instead.
+    names = ['Greek Cypriot', 'Armenian', 'Maronite', 'Latin', 'Turkish Cypriot', 'Not stated']
+    for year, both, men, women in [
+        (1992, [576519, 572311, 1016, 2910, 109, 163, 10],
+               [287057, 284934, 483, 1490, 46, 99, 5], [289462, 287377, 533, 1420, 63, 64, 5]),
+        (2001, [624755, 618455, 1341, 3658, 279, 361, 661],
+               [309777, 306638, 675, 1872, 110, 232, 250], [314978, 311817, 666, 1786, 169, 129, 411]),
+    ]:
+        assert [m + f for m, f in zip(men, women, strict=True)] == both
+        assert all(sum(r[1:]) == r[0] for r in (men, women, both))
+        add('CY', year, 'N', 'Cyprus · Cypriot citizens in the census area', 'Ethnic or religious group',
+            both[0], 'Statistical Service of Cyprus',
+            'https://library.cystat.gov.cy/Documents/Publication/CENSUS%20OF%20POPULATION%202001-VOL.1.pdf#page=31',
+            f'2001 census, volume I, table I, p. 39, {year} column',
+            'Cypriots in the area controlled by the Republic. This is the census’s combined classification. '
+            'The statistical service warns that some smaller communities are underreported. '
+            'Shares use the six counts and their Cypriot total.',
+            dict(zip(names, both[1:], strict=True)))
+
+
+def wales(cache):
+    source = ('https://www.carmarthenshire.gov.wales/media/1226026/'
+              '2011-census-the-welsh-in-carmarthenshire.pdf#page=88')
+    names = ['English only', 'Welsh only', 'English and Welsh', 'Other languages', 'Not stated']
+    # Keep the original 1921 count of missing answers. The later compilation
+    # distributes some of them between categories. Its 1971 row is 4,000 short.
+    for year, total, speakers, counts in [
+        (1891, 1685614, 910289, [759416, 508036, 402253, 3076, 12833]),
+        (1901, 1864696, 929824, [928222, 280905, 648919, 3893, 2757]),
+        (1911, 2247927, 977366, [1208282, 190292, 787074, 3762, 58517]),
+        (1921, 2486740, 922092, [1466211, 155989, 766103, 0, 98437]),
+        (1931, 2472378, 909261, [1563117, 97932, 811329, 0, 0]),
+        (1981, 2645094, 503532, [2141562, 21304, 482228, 0, 0]),
+        (1991, 2723623, 508098, [2215525, 0, 508098, 0, 0]),
+    ]:
+        assert counts[1] + counts[2] == speakers
+        publisher = 'Carmarthenshire County Council'
+        url, location = source, f'D. Phillips, The Welsh Language in Carmarthenshire, table 1.3, {year}'
+        note = 'Covers Wales only. Bilingual speakers appear once.'
+        groups = dict(zip(names, counts, strict=True))
+        if year in (1891, 1921):
+            publisher = 'General Register Office · England and Wales'
+            section = 'Languages in Wales and Monmouthshire' if year == 1891 else 'Welsh language'
+            url = f'https://www.visionofbritain.org.uk/census/EW{year}GEN/11'
+            location = f'{year} census, General Report, {section}'
+            if year == 1891:
+                note += ' The census cautions that some bilingual speakers were reported as Welsh only.'
+            else:
+                note += ' Includes visitors on census night. Missing replies follow the original census report.'
+        if year == 1991:
+            groups = {'Can speak Welsh': speakers, 'Remaining population': counts[0]}
+            note += ' This census no longer distinguishes Welsh-only speakers.'
+        territory = 'Wales and Monmouthshire' if year < 1974 else 'Wales'
+        age = 2 if year == 1891 else 3
+        add('GB-WLS', year, 'L', territory + ' · United Kingdom', f'Welsh language · ages {age}+',
+            total, publisher, url, location, note, groups)
+
+    for year, table, controls in [(1951, 'wt02', [2472429, 41155, 673531]),
+                                  (1961, 'ws02', [2518711, 26223, 629779])]:
+        url = f'https://www.nomisweb.co.uk/output/census/{year}/{table}.zip'
+        filename = f'w{table}.zip'
+        read(cache, filename, url)
+        with ZipFile(cache / filename) as archive:
+            rows = archive.read(f'{table}/{year}_{table}_values.csv').decode('utf-8-sig').splitlines()
+        country, = [r for r in csv.DictReader(rows) if r['area_type'] == 'Country' and r['area'] == 'Wales']
+        values = [int(v) for k, v in country.items() if k.startswith(('5w2_', '6ws2_'))]
+        assert len(values) == 78 and all(values[i] == values[i+1]+values[i+2] for i in range(0, 78, 3))
+        assert values[0] == values[3]+values[6] and values[6:15] == [sum(values[15+i::9]) for i in range(9)]
+        total, welsh, both = values[6:15:3]
+        assert [total, welsh, both] == controls
+        add('GB-WLS', year, 'L', 'Wales and Monmouthshire · United Kingdom', 'Welsh language · ages 3+',
+            total, 'Office for National Statistics · Nomis', url, f'{year} census, {table.upper()}, Wales, country row',
+            'Only Wales and Monmouthshire. The remainder is everyone aged three or older outside the two Welsh-speaking groups.',
+            {'Welsh only': welsh, 'English and Welsh': both, 'Remaining population': total-welsh-both})
+
+
+def scotland():
+    url = 'https://electricscotland.com/history/census/censusofscotland02.pdf#page=114'
+    for year, total, spoken, both, only in [
+        (1881, 3735573, 231594, None, None),
+        (1891, 4025647, 254415, 210677, 43738),
+        (1901, 4472103, 230806, 202700, 28106),
+        (1911, 4760904, 202398, 183998, 18400),
+    ]:
+        groups = {'Gaelic speaker': spoken}
+        if both is not None:
+            assert both + only == spoken
+            groups = {'Gaelic and English': both, 'Gaelic without English': only}
+        groups['Remaining population'] = total-spoken
+        add('GB-SCT', year, 'L', 'Scotland · United Kingdom', 'Recorded Gaelic speakers', total,
+            'Census of Scotland', url, f'1911 census, volume II, table H1, {year}',
+            'Scotland only. The table uses the whole population, including young children. '
+            'The remainder includes everyone outside the recorded speaker count. '
+            'The 1881 question did not distinguish bilingual speakers.', groups)
+
+    # Keep both the speaker count and its population base from the same
+    # age table. The all-age counts in 1921 and 1931 are slightly higher.
+    for year, total, speakers, reference in [
+        (1921, 4573371, 158761, 'tables 37, 38 and 62'),
+        (1931, 4588909, 136130, 'tables 30 and 52'),
+        (1961, 4892822, 80978, 'Gaelic report, table 6'),
+        (1971, 4967110, 88892, 'Gaelic report, table 2'),
+        (1981, 4843553, 79307, 'Gaelic report, table 3 and appendix B'),
+        (1991, 4809698, 65978, 'LBS table L67S'),
+    ]:
+        add('GB-SCT', year, 'L', 'Scotland · United Kingdom', 'Gaelic speakers · ages 3+', total,
+            'United Kingdom · Council of Europe', 'https://rm.coe.int/16806f0f0a#page=115',
+            f'Third UK periodical report, Gaelic population, table 1, {year} census, {reference}',
+            'Scotland only. The table counts speakers aged three or older. It includes bilingual speakers '
+            'once and measures ability to speak, regardless of fluency or use at home.',
+            {'Gaelic speaker': speakers, 'Remaining population': total-speakers})
+
+    # The age table explicitly lacks 1951. Use the all-age base in the
+    # separate census compilation, consistent with the earlier H1 tables.
+    both, only = 93269, 2178
+    assert both + only == 95447
+    add('GB-SCT', 1951, 'L', 'Scotland · United Kingdom', 'Recorded Gaelic speakers', 5096415,
+        'Gordon Cameron · University of the Highlands and Islands',
+        'https://pureadmin.uhi.ac.uk/ws/portalfiles/portal/43318142/Gordon_Cameron_final_thesis.pdf#page=39',
+        'Language and culture as a societal asset, table 2.1, 1951 census',
+        'Scotland only. This table places Gaelic speakers aged three or older against the entire population. '
+        'The remainder includes young children.',
+        {'Gaelic and English': both, 'Gaelic without English': only, 'Remaining population': 5096415-95447})
+
+    # ScotPHO's 19 categories sum to both of its printed subtotals. Check
+    # the three groupings combined in Irish in Britain, table 2, separately.
+    white = {'White Scottish': 4226965, 'Other White British': 510354, 'Other White': 163600,
+             'White Polish': 90736, 'White Irish': 56877, 'White Gypsy/Traveller': 3343}
+    remaining = {'Pakistani': 72871, 'Mixed or multiple ethnic groups': 60899, 'Indian': 52951,
+                 'Other African': 52729, 'Chinese': 47075, 'Other Asian': 32187, 'Other ethnic group': 27328,
+                 'Arab': 22304, 'Bangladeshi': 6934, 'African': 5907, 'Other Caribbean or Black': 4018,
+                 'Caribbean': 2214, 'Black': 546}
+    assert sum(white.values()) == 5051875 and sum(remaining.values()) == 387963
+    assert white['Other White'] + white['White Polish'] == 254336
+    assert remaining['African'] + remaining['Other African'] == 58636
+    assert remaining['Other Caribbean or Black'] + remaining['Caribbean'] + remaining['Black'] == 6778
+    add('GB-SCT', 2022, 'N', 'Scotland · United Kingdom', 'Ethnic group', 5439838,
+        'Scottish Public Health Observatory · National Records of Scotland',
+        'https://jenkteach.co.uk/wp-content/uploads/2025/05/Population-composition-ScotPHO.pdf#page=1',
+        'Scotland’s Census 2022, ScotPHO, Population composition, table 1',
+        'Scotland held its census in 2022. The two subtotals in this table give 5,439,838. '
+        'Other census tables can differ slightly after confidentiality adjustments. '
+        'This classification differs from the 2021 censuses elsewhere in the UK.', white | remaining)
+
+
+def uk_censuses(cache):
+    wales(cache)
+    scotland()
+    url = 'https://www.nomisweb.co.uk/output/census/2021/census2021-ts021.zip'
+    read(cache, 'census2021-ts021.zip', url)
+    with ZipFile(cache / 'census2021-ts021.zip') as archive:
+        rows = archive.read('census2021-ts021-ctry.csv').decode('utf-8-sig').splitlines()
+    header, *rows = csv.reader(rows)
+    countries = {r[1]: list(map(int, r[3:])) for r in rows}
+    assert countries['England and Wales'] == [x+y for x, y in zip(countries['England'], countries['Wales'], strict=True)]
+    for code, name in [('GB-ENG', 'England'), ('GB-WLS', 'Wales')]:
+        values = countries[name]
+        groups = {}
+        for i, j in [(1, 7), (7, 11), (11, 16), (16, 22), (22, 25)]:
+            assert values[i] == sum(values[i+1:j])
+            for col in range(i+1, j):
+                group = header[col+3].removeprefix('Ethnic group: ')
+                assert group.startswith(header[i+3].removeprefix('Ethnic group: ') + ': ')
+                label = group.split(': ', 1)[1]
+                if label == 'English, Welsh, Scottish, Northern Irish or British':
+                    label = 'White British, English, Welsh, Scottish or Northern Irish'
+                elif label == 'Irish':
+                    label = 'White Irish'
+                groups[label] = values[col]
+        assert len(groups) == 19
+        add(code, 2021, 'N', name + ' · United Kingdom', 'Ethnic group', values[0],
+            'Office for National Statistics · Nomis', url, f'Census 2021, TS021, country table, {name}',
+            f'Usual residents in {name} only. Each person appears in one of 19 categories. '
+            'England and Wales used the same question. Other parts of the UK used different classifications.', groups)
+
+    url = 'https://www.nisra.gov.uk/system/files/statistics/census-2021-ms-b01.xlsx'
+    read(cache, 'ni-2021-ms-b01.xlsx', url)
+    book = openpyxl.load_workbook(cache / 'ni-2021-ms-b01.xlsx', read_only=True, data_only=True)
+    header, row = book['NI'].iter_rows(min_row=9, max_row=10, values_only=True)
+    book.close()
+    assert row[:3] == ('Northern Ireland', 'N92000002', 1903179) and header[2] == 'All usual residents'
+    add('GB-NIR', 2021, 'N', 'Northern Ireland · United Kingdom', 'Ethnic group', row[2],
+        'Northern Ireland Statistics and Research Agency', url, 'Census 2021, MS-B01a, NI, row 10',
+        'Usual residents in Northern Ireland only. The census reports Irish Traveller and Roma separately.',
+        dict(zip(header[3:], row[3:], strict=True)))
+
 
 def liechtenstein():
     base = 'https://www.statistikportal.li/statistikportal/publications/'
@@ -1208,6 +1396,7 @@ def main(cache):
     sweden()
     austria(cache)
     cyprus()
+    uk_censuses(cache)
     liechtenstein()
     poland()
     central(cache)
