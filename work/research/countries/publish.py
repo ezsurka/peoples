@@ -79,6 +79,9 @@ def publish(root, roster, catalogue, surveys):
                     summary += '<br><small>Urban only</small>'
                 elif not records and code == 'NO' and t == 2020:
                     summary += '<br><small>Grade 5 only</small>'
+                elif not records and code == 'NL' and t in (1940, 1960):
+                    scope = 'Franeker pupils' if t == 1940 else 'Friesland only'
+                    summary += f'<br><small>{scope}</small>'
                 title = escape(f"{name}, {t} to {t+19}. Choose a record")
                 style = '' if records else ' class="poll"'
                 row.append(f'<td{style}><details><summary aria-label="{title}">{summary}</summary>{"".join(links)}</details></td>')

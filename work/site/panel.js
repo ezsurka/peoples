@@ -211,7 +211,7 @@ function surveyDetail(p,names){
     <div class="surveyShares">${pairs(r[4]).map(([k,v])=>`
       <div><span class="key" translate="no">${dot(k)}${esc(groupLabel(k,r[1]))}</span><strong>${groupPct(v,100,r[2])}</strong>
       <span class="surveyBar"><i style="width:${v}%;background:${color(k)}"></i></span></div>`).join('')}</div>
-    <p class="info">Only answers with a share above 0% appear here. Rounding can affect the total.</p>`;
+    <p class="info">Only positive shares appear here. Rounding and multiple answers can affect the total.</p>`;
   return out+regionalNotes(p,r)
 }
 function detail(){

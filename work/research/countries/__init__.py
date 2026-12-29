@@ -12,6 +12,7 @@ WINDOWS = tuple(range(1880, 2021, 20))
 # These are alternatives in the map, never additional catalogue totals.
 PARTITIONS = {
     ('AT', 1880, 'U'): ('CZ', 'SI', 'PL-GAL', 'UA-GAL', 'RO-BUK', 'UA-BUK', 'IT-TRS', 'ME-KOT'),
+    ('DE-SH', 1890, 'L'): ('DK-NS',),
     ('RU', 1897, 'L'): ('PL', 'MD', 'UA', 'LT', 'BY', 'EE', 'LV', 'GE', 'AM', 'AZ', 'KZ', 'TR-KAR'),
 }
 
@@ -218,6 +219,12 @@ def country_partitions(data, records):
         source = f'CT{code}{year}{basis}'
         title, question, total, publisher, url, location, _, counts, _ = records[code, year, basis]
         rest = Counter(dict(zip(counts[::2], counts[1::2])))
+        # The district table names only three single languages. Pool the
+        # other responses before subtraction, keeping the full row intact.
+        if (code, year) == ('DE-SH', 1890):
+            keep = {group_id(k, data['extraLabels']) for k in ('German only', 'Danish', 'Frisian')}
+            other = group_id('Other or bilingual', data['extraLabels'])
+            rest[other] = sum(rest.pop(k) for k in rest.keys() - keep)
         names = []
         assert len(set(members)) == len(members) and code not in members
         for member in members:
@@ -228,8 +235,13 @@ def country_partitions(data, records):
             rest.subtract(dict(zip(values[::2], values[1::2])))
         assert min(rest.values()) >= 0 and sum(rest.values()) == total > 0
         remainder = source + 'rest'
-        unit = 'Rest of ' + ('the Russian Empire' if code == 'RU' else 'Cisleithania')
+        unit = {'RU': 'Rest of the Russian Empire', 'AT': 'Rest of Cisleithania',
+                'DE-SH': 'Rest of Schleswig-Holstein'}[code]
         note = f'{title} minus the following territories, subtracted separately for each language. ' + ' · '.join(names)
+        if (code, year) == ('DE-SH', 1890):
+            note = ('Schleswig-Holstein excluding Hadersleben, Apenrade and Sonderburg. The district table '
+                    'names only German, Danish and Frisian separately. Switch to the full province for '
+                    'the complete list of languages and bilingual responses.')
         data['ext'][remainder] = [publisher, unit, 'Country or constituent', url, 'country', note, location]
         values = [v for k, n in rest.most_common() if n for v in (k, n)]
         partitions[code] = [members, [year, basis, remainder, total, values, None, question]]

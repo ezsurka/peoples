@@ -37,7 +37,9 @@ const yugoslavUnits=new Set(['BA','HR','ME','MK','RS','SI','XK']);
 const territorialReturns={
   YU:[...yugoslavUnits,'ME-KOT'],
   'ES-CAT':['ES-BCN'],
-  GB:[],DE:[]
+  // Populate from the country prefix. Shifted periods can include
+  // both a 1930 census and earlier district or school registers.
+  GB:[],DE:[],AL:[],MD:[]
 };
 function hasYugoslavBreakdown(code,t){
   if(code!=='YU'&&!yugoslavUnits.has(code))return false;

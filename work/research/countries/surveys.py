@@ -19,6 +19,8 @@ ANDORRA = ('https://www.govern.ad/documents/d/guest/'
            'cu_22_web-indicador_dusos_linguistics_compressed-1-?download=true')
 ICELAND = 'https://fel.hi.is/sites/fel.hi.is/files/2020-08/islensk_menningarvog_skyrsla.pdf'
 ISSP_1995 = 'https://access.gesis.org/dbk/16319?download_purpose=-99'
+FRANEKER = 'https://www.mpaginae.nl/At/IMGdb/Enc/EvFF.pdf#page=14'
+FRIESLAND = 'https://pure.knaw.nl/ws/files/5400672/Rapportaazje_Taal_yn_Frysl_n_de_folgjende_generaasje.pdf#page=15'
 NSCP = 'https://www.measurebih.com/uimages/2023-NSCP-BiH-Report-508.pdf'
 ELRC = 'https://dam-api.bfs.admin.ch/hub/api/dam/assets/34788129/master'
 PIRLS = ('https://www.udir.no/contentassets/8528b7f40b9f47b086e781cfc49ae011/'
@@ -143,6 +145,12 @@ def standard_surveys():
 
 
 def national_surveys():
+    # Franeker, not the neighbouring municipality of Franekeradeel.
+    # Pupils could speak more than one language. Keep the published shares.
+    yield 'NL', 1955, 1064, {'Town Frisian': 83, 'Frisian': 33, 'Dutch': 12}
+    # Table 6.1 includes multilingual respondents in the Frisian group.
+    yield 'NL', 1967, 800, {'Frisian': 71, 'Dutch only': 13, 'Regional language': 16}
+
     # ISSP 1995, ZA2880, V56, PL column, printed pp. 60–62. The published
     # unweighted percentages omit code 99. Never add second/third answers.
     first = {'Polish': 1551, 'Other': 8, 'Belarusian': 2, 'Ukrainian': 2, 'Russian': 1}
@@ -349,6 +357,25 @@ def attach_surveys(data, roster):
                 url, location = ANDORRA + '#page=12', 'Llengua inicial, printed p. 10. Sample sizes on pp. 44–45.'
                 sample_url = ANDORRA + ('#page=46' if year <= 2009 else '#page=47')
                 note = 'Residents aged 15 and over in all parishes. Answers can overlap.'
+            elif (code, year) == ('NL', 1955):
+                basis, ages, unit = 'U', 'Primary school', 'pupils'
+                title = 'Franeker · School language survey'
+                publisher = 'Encyclopedie van Friesland'
+                question = 'Franeker · languages spoken by pupils'
+                url = sample_url = FRANEKER
+                location = 'Franeker, section Taal, F volume, PDF p. 14.'
+                note = ('One town in Friesland. The survey covered 1,064 of 1,141 primary school pupils. '
+                        'Many spoke both Frisian and Town Frisian. The three percentages overlap.')
+            elif (code, year) == ('NL', 1967):
+                basis, ages, unit = 'U', '12+', 'respondents'
+                title = 'Friesland · Pietersen language survey'
+                publisher = 'Fryske Akademy · L. Pietersen'
+                question = 'Friesland · language at home'
+                url = FRIESLAND
+                sample_url = 'https://pure.knaw.nl/portal/files/473070/EH_Derde_rapportage_compleet.pdf#page=23'
+                location = 'E. L. Klinkenberg (2017), table 6.1, 1967 column, p. 14. Third Charter report, §3.6.5.'
+                note = ('Province of Friesland only. The Frisian category includes people who also spoke '
+                        'Dutch or another language at home. Later Eurobarometer surveys cover the Netherlands.')
             elif (code, year) == ('PL', 1995):
                 basis, ages, unit = 'U', '18+', 'questionnaires'
                 title = 'Poland · ISSP National Identity'

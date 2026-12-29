@@ -332,6 +332,17 @@ def balkans():
             'classification draws on language and origin. Markovich labels the Romanian column Vlach.',
             dict(zip(groups, counts, strict=True)))
 
+    # The state report explicitly attributes the 1935 submission to the
+    # 1930 census. Use the census total in the UN Demographic Yearbook.
+    # The Paris delegation's 1946 comparison used a different numerator.
+    add('AL', 1930, 'N', 'Albania', 'Greek minority · government classification', 1003097,
+        'Albanian government · second state report to the Council of Europe',
+        'https://rm.coe.int/CoERMPublicCommonSearchServices/DisplayDCTMContent?documentId=090000168008b62a#page=13',
+        'Annexes, p. 12, note 3. Total from UN Demographic Yearbook 1949–50, 25 May 1930.',
+        'The government reported 37,271 to the League of Nations in 1935. A 1946 comparison gives 40,846. '
+        'This is an official classification. The remainder includes other minorities.',
+        {'Greek': 37271, 'Remaining population': 1003097 - 37271})
+
     # INSTAT gives the overall and minority totals separately, then
     # itemises the latter. The 1989 district table is already on the map.
     for year, total, minorities, counts in [
@@ -653,6 +664,26 @@ def austria(cache):
 
 
 def malta():
+    # Brincat's separate language columns can overlap. Compare just the
+    # English count with the population in NSO Census 2021, tables 1–2.
+    # Table 2 also gives a second check from the male and female counts.
+    for year, men, women, population, english, italian in [
+        (1891, 81316, 83721, 165037, 13604, 18052),
+        (1911, 105601, 105963, 211564, 27811, 24247),
+        (1921, 102745, 109513, 212258, 36774, 25329),
+        (1931, 117457, 124164, 241621, 54700, 32416),
+    ]:
+        assert men + women == population and 0 < min(english, italian) <= max(english, italian) < population
+        scope = ('The census excludes non-Maltese service personnel but includes their families.'
+                 if year == 1931 else 'The census excludes non-Maltese service personnel and their families.')
+        add('MT', year, 'L', 'Malta and Gozo', 'Recorded knowledge of English', population,
+            'Joseph M. Brincat · National Statistics Office, Malta',
+            'https://www.academia.edu/42810086/The_Language_Question_and_Education_a_political_controversy_on_a_linguistic_topic',
+            f'Yesterday’s Schools (2017), chapter 10, table 1, {year}. Population from NSO Census 2021, tables 1–2.',
+            f'{scope} The remainder includes anyone outside the language question. The separate Italian '
+            f'count ({italian:,}) can include English speakers and is not added. The 1901 table has a narrower base.',
+            {'English recorded': english, 'Remaining population': population - english})
+
     # Table 15 crosses six levels of Italian (rows) with English (columns).
     # The speaking levels are speak only, speak and read, and speak/read/write.
     # Sum just those nine intersections and use table 14 for the margins.
@@ -737,6 +768,21 @@ def catalonia(cache):
 
 
 def school_registers(cache):
+    # The register year is the start of the school year. Keep the two
+    # schools separate as Bender has no return here for 1918/19.
+    publication = 'Vasile Crețu · Moldova State University (2020)'
+    source = 'https://msuir.usm.md/bitstreams/016cd007-0298-46de-ac8e-6e9cfc4448f2/download#page=125'
+    for year, romanian, other in [(1918, 195, 111), (1919, 198, 87)]:
+        add('MD-CH-EDU', year, 'N', 'Chișinău · Girls’ Lyceum No. 1', 'Recorded origin · pupils only',
+            romanian + other, publication, source, 'p. 125, ref. 203. ANRM 2108/2/21, f. 2.',
+            f'Both divisions of one girls’ school in {year}/{year+1}. The two reported groups give the enrolment.',
+            {'Romanian': romanian, 'Other origins': other})
+    add('MD-BD-EDU', 1919, 'N', 'Bender · Girls’ Lyceum', 'Recorded origin · pupils only',
+        86 + 109, publication, source, 'p. 125, ref. 136. ANRM 2108/2/12, f. 20.',
+        'One girls’ school in 1919/1920. The return lists 25 of 86 lower and 16 of 109 upper pupils '
+        'as Romanian. The remainder has no further breakdown.',
+        {'Romanian': 25 + 16, 'Other origins': (86 - 25) + (109 - 16)})
+
     # Use the same definition across all ten years. The retrospective
     # series includes pupils recorded centrally by their municipalities.
     def pupils(year, day, table):
@@ -799,6 +845,26 @@ def school_registers(cache):
 
 
 def schleswig():
+    # Hanssen's table I lists three languages, not every response. Keep
+    # whole districts and leave the residual (including bilinguals) intact.
+    districts = [
+        (55966, 6382, 49051, 34),  # Hadersleben
+        (27332, 4560, 22142, 15),  # Apenrade
+        (32177, 4330, 27375, 8),   # Sonderburg
+    ]
+    assert [n - sum(row) for n, *row in districts] == [499, 615, 464]
+    north = [sum(col) for col in zip(*districts, strict=True)]
+    assert north == [115475, 15272, 98568, 57]
+    add('DK-NS', 1890, 'L', 'Northern Schleswig · Prussia', 'Mother tongue', north[0],
+        'Prussian census · H. P. Hanssen-Nørremølle',
+        'https://slaegtsbibliotek.dk/911863.pdf#page=7',
+        'Sønderjydske Aarbøger 1913, De danske Sønderjyder, table I, pp. 2–3, 1890 rows.',
+        'Hadersleben, Apenrade and Sonderburg. The table separates German, Danish and Frisian. '
+        'The remaining people include bilingual respondents. The split districts of Tondern and '
+        'Flensburg-Land remain with the rest of the province.',
+        {'German only': north[1], 'Danish': north[2], 'Frisian': north[3],
+         'Other or bilingual': north[0] - sum(north[1:])})
+
     # Prussian statistical yearbook, table 19. Whole districts are the
     # common unit. Flensburg-Land and Tondern were split only in 1920.
     for year, province, districts in [
@@ -854,6 +920,28 @@ def alsace_lorraine():
         'The bilingual categories count people once. The 1900 return asked a different question.',
         {'Alsatian dialect only': 983289, 'French with dialect or German': 175051,
          'Dialect and German': 55715, 'French only': 318165, 'German only': 68986})
+
+    # Kauffman's table specifies a residence period, not an age cutoff.
+    # Each row is a separate occupational group, including those without
+    # an occupation. Check all three columns before taking differences.
+    groups = [
+        (66540, 66420, 41100), (7760, 7580, 5440), (44900, 44420, 40880),
+        (21880, 21740, 21500), (38240, 38100, 37880), (74900, 74140, 72820),
+        (237660, 233860, 211020), (21080, 20820, 18960), (16860, 16620, 15920),
+        (679520, 670900, 522180),
+    ]
+    assert all(people >= answered >= french for people, answered, french in groups)
+    total, replies, speakers = (sum(c) for c in zip(*groups, strict=True))
+    assert (total, replies, speakers) == (1209340, 1194600, 987700)
+    add('FR-AL', 1962, 'U', 'Alsace · France', 'Ability to speak French', total,
+        'Jean Kauffman · Université Laval',
+        'https://files.eric.ed.gov/fulltext/ED187128.pdf#page=61',
+        'La question scolaire en Alsace (1972), appendix VII, table for 1962.',
+        'Residents of Alsace for more than five years according to the table heading. '
+        'Unlike the earlier returns, this table excludes Moselle. People reporting French could '
+        'also speak other languages. Of the 1,194,600 who answered, 206,900 did not report French.',
+        {'Speaks French': speakers, 'French not reported': replies - speakers,
+         'No answer': total - replies})
 
 
 def german_states():
