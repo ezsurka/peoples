@@ -14,6 +14,14 @@ from . import HERE, group_id
 ANDORRA = ('https://www.govern.ad/documents/d/guest/'
            'cu_22_web-indicador_dusos_linguistics_compressed-1-?download=true')
 ICELAND = 'https://fel.hi.is/sites/fel.hi.is/files/2020-08/islensk_menningarvog_skyrsla.pdf'
+TDHS = 'https://www.demogr.mpg.de/publications/files/3075_1212999308_1_full%20text.pdf#page=198'
+TDHS_SAMPLES = {
+    1993: 'https://www.dhsprogram.com/pubs/pdf/FR57/FR57.pdf#page=29',
+    2003: 'https://www.dhsprogram.com/pubs/pdf/FR160/00FrontMatter00.pdf#page=16',
+}
+TEPAV = ('https://tepav.s3.eu-west-1.amazonaws.com/upload/files/1705669183-7.'
+         'Pluralism_Confronts_Radicalization_in_Turkiye_TEPAV_Surveys_on_Religion_and_Radical_Attitudes_'
+         'in_a_Muslim_Majority_Country.pdf')
 RAZUMKOV = 'https://razumkov.org.ua/'
 UKRAINE = RAZUMKOV + 'en/news/the-identity-of-ukraine-s-citizens-trends-of-change-june-2024'
 # Interview counts and fieldwork dates come from the individual surveys.
@@ -132,6 +140,18 @@ def national_surveys():
     # Interviews refer to the full survey, not necessarily every answer.
     yield 'IS', 2009, 695, {'Icelandic': 97.1, 'Other': 2.9}
 
+    # Yavuz, table VI.1.2. The eligible respondents in these two surveys
+    # were women aged 15–49 who had ever married. The 1998 questionnaire
+    # also covered never-married women. Its tabulation base is unresolved.
+    labels = ['Turkish', 'Kurdish', 'Arabic', 'Other']
+    for year, n, values in [(1993, 6519, [82.7, 13.0, 1.7, 2.6]), (2003, 8075, [82.6, 14.5, 1.9, 1.0])]:
+        assert round(sum(values), 1) == 100
+        yield 'TR', year, n, dict(zip(labels, values, strict=True))
+
+    # TEPAV, figure 84. The two small segments have no numeric labels.
+    for year, n, values in [(2016, 6989, [79, 15, None, None]), (2020, 7280, [86, 10, None, None])]:
+        yield 'TR', year, n, dict(zip(labels, values, strict=True))
+
     # Razumkov Centre, native language table. The bilingual response is
     # mutually exclusive with both single-language responses.
     labels = ['Ukrainian', 'Russian', 'Ukrainian and Russian equally', 'Other', 'Not sure']
@@ -244,7 +264,7 @@ def attach_surveys(data, roster):
             assert n > 0
             name = 'Czechia' if code == 'CZ' else roster[code]['name']
             ages = '15+'
-            if code in ('AD', 'IS', 'UA'):
+            if (code, year) in local:
                 assert local.pop((code, year)) == (n, values)
             if code == 'AD':
                 title = 'Andorra · Coneixements i usos lingüístics'
@@ -262,6 +282,26 @@ def attach_surveys(data, roster):
                 ages = '18–75'
                 note = (f'Nationwide telephone survey of residents aged {ages}. Nine people could not participate '
                         'because they did not speak Icelandic. Other includes all negative answers.')
+            elif code == 'TR' and year in TDHS_SAMPLES:
+                title = 'Türkiye · Demographic and Health Survey'
+                question = 'Mother tongue · ever-married women aged 15–49'
+                publisher = 'Sutay Yavuz · Hacettepe University'
+                url, sample_url = TDHS, TDHS_SAMPLES[year]
+                location = f'Table VI.1.2, p. 181, TDHS-{year} column, citing Koç et al.'
+                ages = '15–49'
+                dates = 'August–October 1993' if year == 1993 else '2003–2004'
+                note = (f'Fieldwork in {dates}. Only women aged 15–49 who had ever married were interviewed. '
+                        'The percentages describe this group. They cannot establish shares for the whole population.')
+            elif code == 'TR' and year in (2016, 2020):
+                title = 'Türkiye · TEPAV'
+                question = 'Mother tongue · adults'
+                publisher = 'Economic Policy Research Foundation of Turkey'
+                url, sample_url = TEPAV + '#page=81', TEPAV + '#page=15'
+                dates = 'May 2016' if year == 2016 else 'December 2019–February 2020'
+                location = f'Figure 84, p. 80, {year} bar. Fieldwork {dates}.'
+                ages = '18+'
+                note = ('Face-to-face survey in 49 provinces. The chart prints percentages for Turkish and Kurdish. '
+                        'Arabic and Other appear without figures, so both percentages are left blank.')
             elif code == 'UA':
                 _, dates, sample_path = UKRAINE_WAVES[year]
                 publisher = 'Razumkov Centre'

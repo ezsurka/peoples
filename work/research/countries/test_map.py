@@ -53,7 +53,12 @@ def check(browser, base):
         name = aliases.get(r['answer'], r['answer'])
         assert name not in shares and r['interviews_url'].startswith('https://')
         shares[name] = float(r['share_percent']) if r['share_percent'] else None
-    assert len(survey_links) == 123 and len(survey_dates) == 77
+    assert len(survey_links) == 127 and len(survey_dates) == 79
+    assert survey_dates['TR', 1980] == {1993}
+    assert survey_dates['TR', 2000] == {2003, 2005, 2016}
+    assert survey_dates['TR', 2020] == {2020}
+    assert survey_links['survey-TR-1993'][1] == {'Turkish': 82.7, 'Kurdish': 13, 'Arabic': 1.7, 'Other': 2.6}
+    assert survey_links['survey-TR-2020'][1] == {'Turkish': 86, 'Kurdish': 10, 'Arabic': None, 'Other': None}
     assert survey_dates['UA', 2000] == {2006, 2015, 2017}
     assert survey_dates['UA', 2020] == {2023, 2024}
     assert survey_links['survey-UA-2006'][0][2] == 11216
@@ -276,6 +281,23 @@ def check(browser, base):
         document.querySelector('.surveyBar i').style.width==='78.4%'""")
     page.click('.surveyDates [data-y="2017"]')
     assert ev("""$('source').textContent.includes('Excludes Crimea')&&$('detail').textContent.includes('67.7%')""")
+    page.goto(base + '#survey-TR-1993')
+    page.wait_for_function("!grouped&&surveyView()&&year===1993&&selected.region==='TR'&&!drawId&&!dirty")
+    assert ev("""$('detail').textContent.includes('6,519 interviews')&&
+        question(choose(selected,year)).includes('ever-married women aged 15–49')""")
+    page.click('.surveyDates [data-y="2003"]')
+    assert ev("""$('detail').textContent.includes('8,075 interviews')&&$('detail').textContent.includes('82.6%')""")
+    page.click('.surveyDates [data-y="2005"]')
+    assert ev("""$('detail').textContent.includes('1,005 interviews · ages 15+')&&
+        $('source').textContent.includes('European Commission')""")
+    for t, n, total in [(2016, 6989, 94), (2020, 7280, 96)]:
+        page.click(f'.surveyDates [data-y="{t}"]')
+        assert page.evaluate("""([n,total])=>{
+            const r=choose(selected,year);
+            return r[3]===n&&responseTotal(r[4])===total&&shareBase(r)===100&&
+              $('detail').textContent.includes('ages 18+')&&$('source').textContent.includes('without figures')&&
+              document.querySelectorAll('.surveyBar').length===2
+        }""", [n, total])
     page.goto(base + '#survey-ES-2005')
     page.wait_for_function("!grouped&&surveyView()&&year===2005&&selected.region==='ES'&&!drawId&&!dirty")
     assert ev("""()=>{
