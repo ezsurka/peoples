@@ -4,7 +4,6 @@ from collections import defaultdict
 from html import escape
 
 from . import HERE, WINDOWS
-from .surveys import PORTAL
 
 ATLAS = 'https://peoples-of-europe.vercel.app'
 
@@ -23,9 +22,8 @@ def publish(root, roster, catalogue, surveys):
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow(['series', 'year', 'survey', 'question', 'interviews', 'answer', 'share_percent', 'publisher',
                          'source_url', 'source_location', 'interviews_url', 'limits', 'map'])
-        for code, year, title, question, n, publisher, source, location, note, values in surveys:
+        for code, year, title, question, n, publisher, source, location, sample, note, values in surveys:
             url = f'/#survey-{code}-{year}'
-            sample = PORTAL + {2005: '37732#page=70', 2012: '40201#page=4', 2023: '92148#page=95'}[year]
             for label, share in values.items():
                 writer.writerow([code, year, title, question, n, label, share, publisher, source, location,
                                  sample, note, ATLAS + url])
@@ -74,6 +72,8 @@ def publish(root, roster, catalogue, surveys):
     page = (HERE / 'template.html').read_text()
     for key, value in {'ROWS': ''.join(html), 'HEADINGS': ''.join(headings), 'TOTALS': totals,
                        'COUNT': len(catalogue), 'CELLS': len(cells), 'SCOPE': len({k for k, t in combined}),
+                       'POLL_LINKS': ' · '.join(f'<a href="/#surveys-{t}">{t}–{t+19 if t<2020 else "today"}</a>'
+                                                for t in sorted({t for _, t in polls})),
                        'SURVEYS': len(surveys), 'ADDED': len(combined)-len(cells), 'ALL': len(combined),
                        'LAST': max(r[1] for r in catalogue)}.items():
         page = page.replace('{' + key + '}', str(value))

@@ -690,8 +690,8 @@ nav{gap:clamp(14px,1.42vw,24px)}
 #regionOptions{padding:16px 21px 0}
 #regionOptions .tabs{display:flex;margin-top:8px;gap:3px}
 #regionOptions .tabs button{flex:1;font-size:14px;height:33px;padding:0 3px;white-space:nowrap}
-.surveyDates{display:flex;margin-bottom:18px}
-.surveyDates button{flex:1}
+.surveyDates{display:flex;flex-wrap:wrap;margin-bottom:18px}
+.surveyDates button{flex:1 0 56px}
 .surveyShares{display:grid;gap:12px;margin:17px 0;font-size:15px}
 .surveyShares>div{display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:center;font-variant-numeric:tabular-nums}
 .surveyShares .key{white-space:normal}

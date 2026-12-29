@@ -598,7 +598,7 @@ function styleControls(){
   if(!db.chapter)$('query').placeholder=regional?'Search regions':'Search places';
   $('finerRow').hidden=!historicTiles||!db.refinements;
   $('areaExplain').hidden=mode!=='c';
-  $('areaExplain').textContent=surveyView()?'Eurobarometer reports weighted percentages of respondents aged 15 and over. Each ring has the same scale.':countryView()?'Each circle shows one return for a country or constituent territory. Use the date bar to compare periods.':regional?'Each region uses a published census total. Alternate territories have separate boundaries and histories. Blank outlines have no return for this date and measure.':historicTiles?
+  $('areaExplain').textContent=surveyView()?'Surveys report first languages of respondents aged 15 and over. Each ring has the same scale.':countryView()?'Each circle shows one return for a country or constituent territory. Use the date bar to compare periods.':regional?'Each region uses a published census total. Alternate territories have separate boundaries and histories. Blank outlines have no return for this date and measure.':historicTiles?
     nameLanguage!=='en'?tr(finerBorders&&db.refinements?'Historic Tiles join local boundaries.':'Historic Tiles keep one reference outline.')+' '+tr('Coverage')+' ≥ '+minimumLandShare*100+'%':
     (finerBorders&&db.refinements?`Historic Tiles join local boundaries. Reporting tiles must cover at least ${minimumLandShare*100}% of the full reference area.`:`Historic Tiles keep one reference outline. Reporting tiles must cover at least ${minimumLandShare*100}% of it.`):
     !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':

@@ -10,7 +10,7 @@ Open [Regional history → Countries](https://peoples-of-europe.vercel.app/#coun
 
 Across the eight periods, 40 series have a return in at least one period. The wider roster is a research checklist. It includes present countries and historical reporting units whose borders or status changed. The [method notes](https://peoples-of-europe.vercel.app/research-notes.md#country-census-returns) explain how the map treats these changes and overlapping answers. Select a year to check the source territory.
 
-The [language surveys](https://peoples-of-europe.vercel.app/#surveys-2000) cover 29 countries in 2005, 27 in 2012 and 27 in 2023. [Survey percentages and sources](https://peoples-of-europe.vercel.app/country-surveys.csv) are separate from the census counts. Across the two layers, 189 windows have census or register returns and another 25 have survey evidence only. [Methods](https://peoples-of-europe.vercel.app/research-notes.md#country-language-surveys) explain which respondents and questions the percentages represent.
+The [language surveys](https://peoples-of-europe.vercel.app/#surveys-2000) cover Andorra seven times between 1995 and 2022, plus Eurobarometer in 29 countries in 2005, 27 in 2012 and 27 in 2023. [Survey percentages and sources](https://peoples-of-europe.vercel.app/country-surveys.csv) are separate from the census counts. Across the two layers, 189 windows have census or register returns and another 28 have survey evidence only. [Methods](https://peoples-of-europe.vercel.app/research-notes.md#country-language-surveys) explain which respondents and questions the percentages represent.
 
 ### Additional census tables
 

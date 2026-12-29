@@ -201,12 +201,12 @@ function gridPanel(){
 function surveyDetail(p,names){
   if(!p)return '<h2>Language surveys</h2><p class="info">Select a ring to see the reported mother tongues and interview sample.</p>';
   const r=choose(p,year);
-  let out=head('Language survey',names.title,names,'European Commission · Eurobarometer');
+  let out=head('Language survey',names.title,names,db.ext[(r||p[5][0])[2]][0]);
   out+=`<div class="tabs surveyDates" role="group" aria-label="Survey year">${p[5].map(x=>
     `<button data-y="${x[0]}" aria-pressed="${r===x}">${x[0]}</button>`).join('')}</div>`;
   if(!r)return out+`<p class="info">No survey for this country in ${periodTitle()}. Choose an available year above.</p>`;
   out+=`<div class="subrow"><h3>${question(r)}</h3><span class="stamp">${r[0]}</span></div>
-    <p class="minor">${fmt(r[3])} interviews · ages 15+ · weighted percentages</p>
+    <p class="minor">${fmt(r[3])} interviews · ages 15+ · reported percentages</p>
     <div class="surveyShares">${pairs(r[4]).map(([k,v])=>`
       <div><span class="key" translate="no">${dot(k)}${esc(groupLabel(k,r[1]))}</span><strong>${groupPct(v,100,r[2])}</strong>
       <span class="surveyBar"><i style="width:${v}%;background:${color(k)}"></i></span></div>`).join('')}</div>

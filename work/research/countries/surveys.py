@@ -1,4 +1,4 @@
-"""Special Eurobarometer D48a. Run python3 -m research.countries.surveys CACHE
+"""National language surveys. Run python3 -m research.countries.surveys CACHE
 with pdftotext installed. The atlas build uses the resulting CSV offline.
 """
 import csv
@@ -10,6 +10,9 @@ import subprocess
 import sys
 
 from . import HERE, group_id
+
+ANDORRA = ('https://www.govern.ad/documents/d/guest/'
+           'cu_22_web-indicador_dusos_linguistics_compressed-1-?download=true')
 
 PORTAL = 'https://europa.eu/eurobarometer/api/deliverable/download/file?deliverableId='
 PUBLISHER = 'European Commission'
@@ -42,6 +45,23 @@ SAMPLES = {2005: (29, 28694), 2012: (27, 26751), 2023: (27, 26523)}
 CODES = {'EL': 'GR', 'UK': 'GB'}
 
 
+def andorra():
+    # Govern d’Andorra, Coneixements i usos lingüístics 1995–2022, p. 10.
+    # First language only. The next chart asks about identification.
+    # Sample sizes from the technical appendix, printed pp. 44–45.
+    labels = ['Catalan', 'Spanish', 'French', 'Portuguese', 'English', 'Other']
+    for year, n, values in [
+        (1995, 1016, [42.7, 34.6, 10.8, 10.7, 1.7, 4.8]),
+        (1999,  671, [35.1, 43.2,  9.5, 10.9, 1.3, 6.2]),
+        (2004,  677, [29.9, 43.4, 10.7, 14.7, 1.2, 6.9]),
+        (2009,  821, [28.9, 43.9, 10.5, 17.9, 1.3, 5.4]),
+        (2014,  727, [39.5, 43.8,  9.7, 18.6, 3.5, 5.5]),
+        (2018,  742, [35.7, 43.2,  8.9, 17.1, 1.8, 5.0]),
+        (2022,  747, [44.1, 40.3, 10.0, 13.5, 3.0, 6.8]),
+    ]:
+        yield year, n, dict(zip(labels, values, strict=True))
+
+
 def extract(cache):
     from .extract import read
     cache.mkdir(parents=True, exist_ok=True)
@@ -62,7 +82,7 @@ def extract(cache):
         sizes = re.findall(r'^ *([A-Z]{2})\s+.*?\s(\d[\d.]*)\s+\d{2}/\d{2}/' + str(year), pages[doc][page], re.M)
         samples[year] = {k: int(v.replace('.', '')) for k, v in sizes}
     samples[2012]['AT'] = 1031  # Austrian entry wraps onto a separate line on p. 4.
-    rows = []
+    rows = [['AD', year, n, json.dumps(values, separators=(',', ':'))] for year, n, values in andorra()]
     for year, (_, doc, first, columns) in WAVES.items():
         sizes = samples[year]
         assert (len(sizes), sum(sizes.values())) == SAMPLES[year], (year, sizes)
@@ -97,41 +117,59 @@ def extract(cache):
         writer.writerows(sorted(rows))
 
 
+def eurobarometer(name, code, year, values):
+    number, doc, first, columns = WAVES[year]
+    assert list(values) == '|'.join(columns).split('|')
+    title = f'{name} · Special Eurobarometer {number}'
+    url = f'{PORTAL}{doc}#page={first}'
+    location = f'D48a, PDF pp. {first}–{first+len(columns)-1}'
+    sample = PORTAL + {2005: '37732#page=70', 2012: '40201#page=4', 2023: '92148#page=95'}[year]
+    question = 'Mother tongue · multiple answers allowed' if year < 2023 else 'Mother tongue · first answer only'
+    scope = 'Resident EU citizens aged 15 and over.'
+    if year == 2005 and code in ('BG', 'RO', 'HR', 'TR'):
+        scope = 'Resident national and EU citizens aged 15 and over.'
+    if code == 'CY':
+        scope += ' Republic of Cyprus survey area.'
+    if code == 'NL' and year == 2005:
+        scope += ' Fieldwork lists 1,032 interviews. The D48a table gives a base of 1,031.'
+    note = scope + (' Answers can overlap.' if year < 2023 else ' The separate question about a second mother tongue is excluded.')
+    return title, question, PUBLISHER, url, location, sample, note
+
+
 def attach_surveys(data, roster):
     points, catalogue = {}, []
     sample = {year: {} for year in WAVES}
+    local = {year: (n, values) for year, n, values in andorra()}
     with (HERE / 'surveys.csv').open(encoding='utf8') as f:
         for row in csv.DictReader(f):
             code, year, n = row['code'], int(row['year']), int(row['interviews'])
-            number, doc, first, columns = WAVES[year]
             values = json.loads(row['percentages'])
-            assert list(values) == '|'.join(columns).split('|')
-            assert all(v is None or type(v) is int and 0 <= v <= 100 for v in values.values())
-            assert n > 0 and code not in sample[year]
-            sample[year][code] = n
+            assert all(v is None or type(v) in (int, float) and 0 <= v <= 100 for v in values.values())
+            assert n > 0
             name = 'Czechia' if code == 'CZ' else roster[code]['name']
-            title = f'{name} · Special Eurobarometer {number}'
-            url = f'{PORTAL}{doc}#page={first}'
-            location = f'D48a, PDF pp. {first}–{first+len(columns)-1}'
-            question = 'Mother tongue · multiple answers allowed' if year < 2023 else 'Mother tongue · first answer only'
-            scope = 'Resident EU citizens aged 15 and over.'
-            if year == 2005 and code in ('BG', 'RO', 'HR', 'TR'):
-                scope = 'Resident national and EU citizens aged 15 and over.'
-            if code == 'CY':
-                scope += ' Republic of Cyprus survey area.'
-            if code == 'NL' and year == 2005:
-                scope += ' Fieldwork lists 1,032 interviews. The D48a table gives a base of 1,031.'
-            note = scope + (' Answers can overlap.' if year < 2023 else ' The separate question about a second mother tongue is excluded.')
+            if code == 'AD':
+                assert local.pop(year) == (n, values)
+                title = 'Andorra · Coneixements i usos lingüístics'
+                question = 'First language · multiple answers allowed'
+                publisher = 'Govern d’Andorra'
+                url, location = ANDORRA + '#page=12', 'Llengua inicial, printed p. 10. Sample sizes on pp. 44–45.'
+                sample_url = ANDORRA + ('#page=46' if year <= 2009 else '#page=47')
+                note = 'Residents aged 15 and over in all parishes. Answers can overlap.'
+            else:
+                assert code not in sample[year]
+                sample[year][code] = n
+                title, question, publisher, url, location, sample_url, note = eurobarometer(name, code, year, values)
             source = f'SV{code}{year}'
             assert source not in data['ext']
-            data['ext'][source] = [PUBLISHER, title, 'Language survey', url, 'survey', note, location]
+            data['ext'][source] = [publisher, title, 'Language survey', url, 'survey', note, location]
             p = points.setdefault(code, [name, float(roster[code]['longitude']), float(roster[code]['latitude']), []])
-            # Store positive whole percentages, never infer counts from the interview base.
+            # Store positive percentages, never infer counts from the interview base.
             shares = [(group_id(k, data['extraLabels']), v) for k, v in values.items() if v]
             assert len(dict(shares)) == len(shares) and shares
             ordered = [v for pair in sorted(shares, key=lambda item: -item[1]) for v in pair]
             p[3].append([year, 'L', source, n, ordered, None, question])
-            catalogue.append([code, year, title, question, n, PUBLISHER, url, location, note, values])
+            catalogue.append([code, year, title, question, n, publisher, url, location, sample_url, note, values])
+    assert not local
     for year, sizes in sample.items():
         assert (len(sizes), sum(sizes.values())) == SAMPLES[year]
     data['countrySurveys'] = points

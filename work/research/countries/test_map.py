@@ -52,8 +52,10 @@ def check(browser, base):
         assert meta == metadata
         name = aliases.get(r['answer'], r['answer'])
         assert name not in shares and r['interviews_url'].startswith('https://')
-        shares[name] = int(r['share_percent']) if r['share_percent'] else None
-    assert len(survey_links) == 83 and len(survey_dates) == 56
+        shares[name] = float(r['share_percent']) if r['share_percent'] else None
+    assert len(survey_links) == 90 and len(survey_dates) == 59
+    assert survey_links['survey-AD-1995'][1]['Catalan'] == 42.7
+    assert survey_links['survey-AD-2022'][1]['Portuguese'] == 13.5
     assert survey_links['survey-IE-2005'][1]['Irish'] == 11
     assert survey_links['survey-BE-2005'][1]['Hungarian'] == 0
     assert survey_links['survey-BE-2005'][1]['Dutch'] == 56
@@ -158,7 +160,7 @@ def check(browser, base):
     assert sum(int(r['count']) for r in exported if r['place'].startswith('Cisleithania')) == 21794231
     page.click('[data-evidence=surveys]')
     assert ev("surveyView()&&selected.region==='AT'&&$('samples').hidden&&$('sizeRow').hidden")
-    for start in [2000, 2020]:
+    for start in [1980, 2000, 2020]:
         page.goto(base + '#surveys-' + str(start))
         page.wait_for_function('t=>surveyView()&&grouped&&windowSize===20&&firstYear(year)===t&&!dirty&&!drawId', arg=start)
         got = ev("mapped.map(({p,r,outline,parts})=>p.layout==='surveys'&&!outline&&!parts?r[2]:'unexpected')")
@@ -182,6 +184,12 @@ def check(browser, base):
           return bad
         }""", list(survey_links.items())[i:i+20])
         assert not failures, failures
+    page.goto(base + '#survey-AD-1995')
+    page.wait_for_function("!grouped&&surveyView()&&year===1995&&selected.region==='AD'&&!drawId&&!dirty")
+    assert ev("""mapped.length===1&&$('detail').textContent.includes('42.7%')&&
+        $('source').textContent.includes('Govern d’Andorra')&&!$('detail').textContent.includes('Eurobarometer')""")
+    page.click('.surveyDates [data-y="2022"]')
+    assert ev("year===2022&&choose(selected,year)[3]===747&&$('detail').textContent.includes('44.1%')")
     page.goto(base + '#survey-ES-2005')
     page.wait_for_function("!grouped&&surveyView()&&year===2005&&selected.region==='ES'&&!drawId&&!dirty")
     assert ev("""()=>{
@@ -210,7 +218,7 @@ def check(browser, base):
         page.click('#saveView')
     with open(save.value.path(), encoding='utf-8-sig') as file:
         view = list(csv.DictReader(file))
-    assert {r['series'] for r in view} == {c for c,t in survey_dates if t == 2020}
+    assert {r['series'] for r in view} == {r['series'] for r in surveys if r['year'] == '2023'}
     assert all(r['year'] == '2023' and 0 < int(r['share_percent']) <= 100 for r in view)
     page.click('[data-evidence=countries]')
     assert ev("!surveyView()&&countryView()&&mapped.every(a=>a.r[2].startsWith('CT'))")
