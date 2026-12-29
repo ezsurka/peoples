@@ -26,6 +26,7 @@ const surveyView=()=>regionalView()&&regionLayout==='surveys';
 const countryPoint=p=>Object.hasOwn(countryPools,p?.layout);
 function registerScope(p){
   if(p?.layout!=='countries')return;
+  if(p.region==='LU-DUD')return {title:'Wartime register',count:'Surviving cards',unit:'surviving cards'};
   if(p.region.endsWith('-EDU'))return {title:'School register',count:'Enrolled children',dates:'register dates'};
   if(p.region==='VA-SG')return {title:'Swiss Guard ceremony',count:'Recruits sworn in',dates:'ceremonies'}
 }

@@ -217,7 +217,11 @@ def check(browser, base):
                if r['marker'] != r['series'] and r['series'] != 'GB'
                and r['marker'] != 'PL-MIE'} - school - recruits
     assert page.locator('summary:has-text("Partial")').count() == len(partial)
-    assert {('SE', 1940), ('BA', 1880)} <= partial
+    assert {('SE', 1940), ('BA', 1880), ('LU', 1940)} <= partial
+    assert counts['LU', 1940] == 1 and dates['LU', 1940] == {1941}
+    dudelange = links['country-LU-DUD-1941-N']
+    assert dudelange[2] == 1945 and dudelange[3].endswith('Blasen_Scuto.pdf#page=4')
+    assert page.locator('td:has(a[href="/#country-LU-DUD-1941-N"]) summary:has-text("Partial")').count() == 1
     assert counts['BA', 1880] == 1 and dates['BA', 1880] == {1895}
     assert links['country-BA-JC-1895-N'][2] == 8213
     assert page.locator('td:has(a[href="/#country-BA-JC-1895-N"]) summary:has-text("Partial")').count() == 1
@@ -304,7 +308,7 @@ def check(browser, base):
         years = rate_dates.get(key, [])
         assert int(row['rate_records']) == len(years) and list(map(int, row['rate_dates'].split())) == sorted(set(years))
     combined = counts.keys() | survey_dates.keys() | rate_dates.keys()
-    assert len(combined) == 358 and rate_dates.keys() - counts.keys() == {('FR', 1940), ('DK', 1920)}
+    assert len(combined) == 359 and rate_dates.keys() - counts.keys() == {('FR', 1940), ('DK', 1920)}
     assert all((code, t) in combined for code in ('BA', 'PL', 'DK') for t in windows)
     assert sorted(page.locator('tbody a').evaluate_all('a=>a.map(x=>x.hash.slice(1))')) == sorted(links | survey_links | rate_links)
     assert page.locator('tbody details').count() == len(combined)
@@ -495,6 +499,18 @@ def check(browser, base):
     assert kerkrade == {'Flemish': 29, 'Children of Walloon miners': 252}
     check_two_colours()
 
+    ev("openFeatured('country-LU-DUD-1941-N')")
+    assert ev("""selected[3]===6.08&&selected[4]===49.48&&
+        $('detail').textContent.includes('Surviving cards')&&$('detail').textContent.includes('Nazi occupation')&&
+        $('source').textContent.includes('12,998 residents')&&$('source').textContent.includes('altered')""")
+    cards = mapped_groups(['LU', 'LU-DUD'], {'LU-DUD': 1945})
+    assert cards == {'Luxembourgish': 578, 'German': 708, 'Remaining cards': 659}
+    assert ev("""()=>{
+        const m=markerLayout().find(a=>a.p===selected);
+        tooltip(m.x,m.y);
+        return $('hint').textContent.includes('1,945 surviving cards')
+    }""")
+
     ev("openFeatured('country-BA-JC-1895-N')")
     assert ev("""$('detail').textContent.includes('Jewish communities')&&
         $('source').textContent.includes('Only civilians recorded as Jewish')""")
@@ -549,6 +565,7 @@ def check(browser, base):
             mapped_groups(['AL', 'AL-NC'], {'AL': 1003097})
             mapped_groups(['MD', 'MD-CH-EDU', 'MD-BD-EDU'], {'MD': 2864402})
         if start == 1940:
+            assert mapped_groups(['LU', 'LU-DUD'], {'LU-DUD': 1945}) == cards
             assert ev("regionLabel(countryPoints.get('SE-SAM'))") == 'Sámi census supplement'
             assert mapped_groups(['SE', 'SE-SAM'], {'SE-SAM': 10193}) == {
                 'Sámi in both homes': 4125, 'Sámi only in parental home': 1138,
@@ -617,7 +634,7 @@ def check(browser, base):
                 mapped.some(({r})=>r[2]==='CTHU1880L'&&r[3]===5343364)&&
                 mapped.some(({r})=>r[2]==='CTHR1890L'&&r[3]===2186410&&db.ext[r[2]][1]==='Croatia-Slavonia')""")
         marker = {1880: 'MK-BIT-EDU', 1900: 'NL-SPK-EDU', 1920: 'ES-BIL',
-                  1980: 'VA-SG', 2000: 'VA-SG', 2020: 'VA-SG'}.get(start)
+                  1940: 'LU-DUD', 1980: 'VA-SG', 2000: 'VA-SG', 2020: 'VA-SG'}.get(start)
         if marker:
             assert ev("""code=>{
                 const a=markerLayout().find(m=>m.p.region===code);

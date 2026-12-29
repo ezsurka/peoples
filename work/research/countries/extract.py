@@ -62,6 +62,18 @@ def transcriptions():
         {'Hungarian': 4402364, 'German': 606363, 'Slovak': 199778, 'Croatian': 59251, 'Serbian': 18792,
          'Slovene': 4610, 'Romanian': 24972, 'Ruthenian': 4198, 'Other': 23036})
 
+    # Question 8 across all surviving Dudelange cards. The tables for
+    # Luxembourg citizens and for three matching answers overlap this set.
+    cards, luxembourgish, german = 1945, 578, 708
+    add('LU-DUD', 1941, 'N', 'Dudelange · Luxembourg', 'Affiliation recorded under Nazi occupation',
+        cards, 'Philippe Blasen and Denis Scuto · Tageblatt (2024)',
+        'https://orbilu.uni.lu/bitstream/10993/61265/1/20240525_T_Personenstandsaufnahme2_Blasen_Scuto.pdf#page=4',
+        '25–26 May 2024, p. 11, Düdelingen. Question 8 (Volkszugehörigkeit), 10 October 1941.',
+        'Only surviving individual cards. The town had 12,998 residents. The occupiers discouraged '
+        'Luxembourgish answers and some entries were altered. These cards cannot establish how people '
+        'would have identified freely. Remaining cards include other and missing answers.',
+        {'Luxembourgish': luxembourgish, 'German': german, 'Remaining cards': cards - luxembourgish - german})
+
     add('LU', 2011, 'L', 'Luxembourg', 'Main language', 476614, 'STATEC Luxembourg',
         'https://statistiques.public.lu/dam-assets/recensement/publication-8/docs/rp08-diversit-linguistique-fr.pdf#page=4',
         '2021 census, Linguistic diversity, table 1, 2011 column',
