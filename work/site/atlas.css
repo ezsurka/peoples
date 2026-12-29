@@ -812,7 +812,6 @@ html:not([lang=en]) #display button{min-height:34px;height:auto}
 #openMap{background:var(--teal);color:white;min-height:42px;padding:8px 18px;font-size:16px;gap:11px;border-radius:8px;margin-inline-start:auto}
 #openMap:hover{background:#0d393b}
 #guideProgress{margin-inline-start:auto;color:var(--teal);font-variant-numeric:tabular-nums}
-#guideProgress+#openMap{margin-inline-start:0}
 @media(max-width:740px){
   #dialog[open]:has(#atlasGuide){--guide-pad:17px;max-height:94dvh}
   #dialog:has(#atlasGuide) #modalHead{padding-block:12px}

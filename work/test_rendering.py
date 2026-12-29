@@ -12,8 +12,8 @@ with sync_playwright() as pw:
     p.on('pageerror',lambda e: errors.append(str(e)))
     if url.startswith('file:'):p.context.set_offline(True)
     p.goto(url,timeout=150000)
-    if p.locator('#openMap').is_visible():p.click('#openMap')
     p.wait_for_selector('#loading',state='hidden',timeout=200000)
+    if p.locator('#openMap').is_visible():p.click('#openMap')
     ev=p.evaluate
     def sync():
         p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding&&!timeTween')

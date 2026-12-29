@@ -228,7 +228,9 @@ async function boot(){
 }
 if(document.body.hasAttribute('data-home')&&!location.hash&&!$('dialog').open&&guideOnStartup())showGuide();
 const atlasLoaded=boot().then(()=>{
-  $('guideProgress')?.remove()
+  $('guideProgress')?.remove();
+  const openMap=$('openMap');
+  if(openMap)openMap.hidden=false
 }).catch(err=>{
   if($('atlasGuide'))$('dialog').close();
   $('loading').firstElementChild.textContent=tr(err.message);console.error(err)

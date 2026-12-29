@@ -11,6 +11,7 @@ function showGuide(){
     ${guideSample(id)}<span><strong>${title}</strong>${description}</span>${icon('right')}</button>`;
   const home=document.body.hasAttribute('data-home');
   const chapter=db?.chapter;
+  const mapDrawn=$('loading').hidden;
   modal('How to use the atlas',`<div id="atlasGuide">
     <div class="guideBody">
       <section>
@@ -39,8 +40,8 @@ function showGuide(){
         <select id="guideLanguage" aria-label="Language"></select>
       </label>
       ${home?'<label class="guideAuto"><input type="checkbox" id="guideAuto" checked>Show on startup</label>':''}
-      ${ready?'':'<small id="guideProgress" role="status">Loading the atlas</small>'}
-      <button id="openMap">Open map ${icon('right')}</button>
+      ${mapDrawn?'':'<small id="guideProgress" role="status">Loading the atlas</small>'}
+      <button id="openMap"${mapDrawn?'':' hidden'}>Open map ${icon('right')}</button>
     </div>
   </div>`,866);
   $('modalTitle').prepend(document.querySelector('.brand .mark').cloneNode(true));

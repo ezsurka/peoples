@@ -38,18 +38,23 @@ with sync_playwright() as pw:
             if not p.is_visible(guide):click('#guide')
             click('[data-tool="'+control+'"]')
 
-        # Slow down the first assets so even a fast local build exercises
-        # the loading state and the deferred map action.
+        # Pause both the download and the final initial draw.
         p.add_init_script("""{
             if(!sessionStorage.getItem('returnVisit')){
                 sessionStorage.setItem('returnVisit','yes');
                 const fetchAsset=window.fetch,waiting=new Promise(resolve=>window.releaseAssets=resolve);
                 window.fetch=async(...args)=>{await waiting;return fetchAsset(...args)}
+                const decode=HTMLImageElement.prototype.decode;
+                HTMLImageElement.prototype.decode=async function(){
+                    await new Promise(resolve=>window.releaseDrawing=resolve);
+                    return decode.call(this)
+                }
             }
         }""")
         p.goto(url,wait_until='domcontentloaded',timeout=120000)
         p.wait_for_selector(guide)
         assert p.is_checked('#guideAuto') and p.is_visible('#guideProgress')
+        assert not p.is_visible('#openMap')
         assert ev("document.activeElement.id==='dismiss'&&!ready")
         # Switch languages before census data arrive, including the RTL
         # layout. The footer and close button must remain accessible.
@@ -66,7 +71,7 @@ with sync_playwright() as pw:
             }
             const bottom=dialog.getBoundingClientRect().bottom;
             body.scrollTop=body.scrollHeight;
-            const visible=$('openMap').getBoundingClientRect().bottom<=bottom&&
+            const visible=$('guideProgress').getBoundingClientRect().bottom<=bottom&&
                   $('dismiss').getBoundingClientRect().top>=dialog.getBoundingClientRect().top;
             body.scrollTop=0;
             return visible&&body.scrollWidth===body.clientWidth
@@ -76,11 +81,18 @@ with sync_playwright() as pw:
         p.uncheck('#guideAuto')
         if not mobile:
             shortcut('historic')
-        else:
-            click('#openMap')
-        assert not p.is_visible(guide)
+            assert not p.is_visible(guide)
         ev("releaseAssets()")
+        p.wait_for_function("ready&&typeof releaseDrawing==='function'",timeout=150000)
+        if mobile:
+            assert p.is_visible(guide) and p.is_visible('#guideProgress')
+            assert not p.is_visible('#openMap')
+        ev('releaseDrawing()')
         loaded()
+        if mobile:
+            assert p.is_visible(guide) and p.is_visible('#openMap') and not p.is_visible('#guideProgress')
+            click('#openMap')
+            assert not p.is_visible(guide)
         assert p.input_value('#nameLanguage')=='hu'
         if not mobile:assert ev('historicTiles')
         assert ev("""()=>{
@@ -97,7 +109,7 @@ with sync_playwright() as pw:
         p.reload(wait_until='domcontentloaded',timeout=120000)
         loaded()
         assert not p.is_visible('#dialog') and p.input_value('#nameLanguage')=='en'
-        print(width,'startup, language, dismissal, reload and toolbar OK',flush=True)
+        print(width,'startup, drawing, language, dismissal, reload and toolbar OK',flush=True)
 
         for control,condition in [('est',"mode==='e'"),('regional','regionalView()'),
                 ('areas',"mode==='c'&&requestedStyle==='area'"),('historic','historicTiles'),
