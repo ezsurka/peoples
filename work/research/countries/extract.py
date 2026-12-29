@@ -481,7 +481,63 @@ def sweden():
             {'Finnish': finns[2], 'Sámi': sami[2], 'Remaining population': population[2] - finns[2] - sami[2]})
 
 
+def alpine_lands(cache):
+    question = 'Language of everyday use'
+    territory = 'Duchy of Carniola · Austria-Hungary'
+    add('SI', 1900, 'U', territory, question, 504332, 'Fran Zwitter · SIstory',
+        'https://www.sistory.si/media/legacy/publikacije/9001-10000/9169/fran_zwitter_prebivalstvo-na-slovenskem_1936_A.pdf#page=94',
+        'Prebivalstvo na Slovenskem, pp. 93–94, Kranjska, note 3',
+        'Austrian citizens present in Carniola. Note 3 combines Slovene and Serbo-Croatian. '
+        'The other languages are the balance of the total. The crown land covered part of present Slovenia.',
+        {'Slovene and Serbo-Croatian': 475477, 'All other languages': 504332 - 475477})
+
+    # Suppan, table 2. Zwitter independently records the two South Slavic
+    # columns together, in the same scope as the 1900 return.
+    groups = {'Slovene': 490978, 'Serbo-Croatian': 205, 'German': 27915, 'Italian': 369}
+    assert groups['Slovene'] + groups['Serbo-Croatian'] == 491183
+    groups['Languages not itemised'] = 520327 - sum(groups.values())
+    add('SI', 1910, 'U', territory, question, 520327, 'Arnold Suppan · Austrian Academy of Sciences',
+        'https://austriaca.at/0xc1aa5576%200x003acef7.pdf#page=239',
+        'Hitler – Beneš – Tito, table 2, p. 224, Krain',
+        'Austrian citizens present in Carniola. The four named languages leave 860 people in other categories. '
+        'The crown land covered part of present Slovenia.', groups)
+
+    # The land summaries report German everywhere, but the other columns
+    # vary by volume. Keep the scope of each column in its label.
+    total = 0
+    groups = Counter()
+    fields = {'lang_german': 'German', 'lang_slovene': 'Slovene in Styria and Carinthia',
+              'lang_czech': 'Bohemian, Moravian and Slovak in Lower Austria',
+              'lang_italian': 'Italian and Ladin in Tyrol and Vorarlberg', 'lang_other': 'Other languages'}
+    controls = {'Niederösterreich': 3264010, 'Oberösterreich': 843146, 'Salzburg': 208562,
+                'Steiermark': 1394699, 'Tirol': 916265, 'Vorarlberg': 132908}
+    for stem in ('lower-austria', 'upper-austria', 'salzburg', 'styria', 'tyrol-vorarlberg'):
+        file = stem + '-1910.csv'
+        raw = read(cache, file, 'https://europeanpeoplesatlas.org/data/census/' + file)
+        for r in csv.DictReader(raw.decode('utf-8-sig').splitlines()):
+            if r['level'] != 'land':
+                continue
+            n = int(r['total']) - int(r['foreigners'])
+            values = {fields[k]: int(v) for k, v in r.items() if k.startswith('lang_') and v and int(v)}
+            assert n == controls.pop(r['name'].removeprefix('Landessumme für ')) == sum(values.values())
+            total += n
+            groups.update(values)
+    assert not controls
+    # Carinthia has no land row in the local transcription. Use the same
+    # citizen denominator as Carniola and Styria in Suppan, table 2.
+    total += 387072
+    groups.update({'German': 304287, fields['lang_slovene']: 82212, 'Other languages': 387072 - 304287 - 82212})
+    assert total == 7146662
+    add('AT', 1910, 'U', 'Seven Austrian crown lands · Austria-Hungary', question, total,
+        'Austrian Statistical Commission and Arnold Suppan', 'https://europeanpeoplesatlas.org/sources/austria-1910/',
+        'Spezialortsrepertorium, six land totals, and Suppan, table 2, p. 224, Kärnten',
+        'Lower and Upper Austria, Salzburg, Styria, Carinthia, Tyrol and Vorarlberg. Includes areas now in Italy '
+        'and Slovenia. Only Austrian citizens present. German is shown throughout. Other languages include '
+        'speakers outside the lands where their language was listed separately.', groups)
+
+
 def austria(cache):
+    alpine_lands(cache)
     url = 'https://www.statistik.at/fileadmin/pages/402/Umgangssprache.ods'
     read(cache, 'atnew.ods', url)
     with ZipFile(cache / 'atnew.ods') as book:

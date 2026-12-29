@@ -87,6 +87,9 @@ def check(browser, base):
     assert by_window[1920]['DE'][2] == 'CTDE1925L' and by_window[1940]['PL'][2] == 'CTPL1946N'
     assert by_window[1920]['MD'][2] == 'CTMD1930N'
     assert links['country-HU-1880-L'][2] == 5343364
+    assert links['country-SI-1900-U'][2] == 504332
+    assert links['country-SI-1910-U'][2] == 520327 and links['country-AT-1910-U'][2] == 7146662
+    assert by_window[1900]['SI'][2] == 'CTSI1910U'
     partitions = [
         ('AT', 1880, 'U', 21794231, {'AT': 13097879, 'CZ': 8218745, 'SI': 477607}),
         ('RU', 1897, 'L', 125640021, {'RU': 70325465, 'PL': 9402253, 'MD': 1935412, 'UA': 23430407,
@@ -155,6 +158,10 @@ def check(browser, base):
           count('HR',1880,'German')===83139&&count('HR',1890,'Serbian')===560000&&
           count('HU',1880,'Hungarian')===4402364&&count('HU',1880,'Slovak')===199778&&
           count('CZ',1880,'Polish')===159273&&count('SI',1880,'Slovene')===447366&&
+          count('SI',1900,'Slovene and Serbo-Croatian')===475477&&count('SI',1910,'Slovene')===490978&&
+          count('SI',1910,'Serbo-Croatian')===205&&count('AT',1910,'German')===6118557&&
+          count('AT',1910,'Slovene in Styria and Carinthia')===491896&&
+          count('AT',1910,'Italian and Ladin in Tyrol and Vorarlberg')===391563&&
           count('EE',1897,'Estonian')===867794&&count('LV',1897,'Latvian')===1318617&&
           count('UA',1897,'Little Russian')===17005688&&count('BY',1897,'Belarusian')===4450069&&
           count('MD',1897,'Moldovan and Romanian')===920919&&count('PL',1897,'Polish')===6755503&&
