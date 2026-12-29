@@ -613,6 +613,9 @@ function markerLayout(extraX=0,extraY=0,origin=null){
   if(selectedMark)choices.unshift(selectedMark);
   return choices
 }
+function inLabel(v,x,y,pad=0){
+  return x>=v.l-pad&&x<=v.x+pad&&y>=v.y-pad&&y<=v.b+pad
+}
 function drawNames(){
   if(!$('labels').checked||!W)return;
   let guard=[],boxes=[],c=fg,seen=new Set(),mobile=W<650,rows=[];
@@ -629,8 +632,14 @@ function drawNames(){
       const dx=other.x-clamp(other.x,l-1,l+w+1),dy=other.y-clamp(other.y,u-1,u+h+1);
       return dx*dx+dy*dy<(other.radius+1)**2
     }))return false;
+    if(target){
+      const box={l:l-3,x:l+w+3,y:u-4,b:u+h+4,item:target};
+      // Labels receive clicks first. Even the selected country's name
+      // needs to leave nearby district markers visible and selectable.
+      if(target.p.layout==='countries'&&hit.some(a=>a!==target&&inLabel(box,a.x,a.y,2)))return false;
+      labelHits.push(box)
+    }
     boxes.push([l-3,u-3,w+6,h+6]);
-    if(target)labelHits.push({l:l-3,x:l+w+3,y:u-4,b:u+h+4,item:target});
     seen.add(text);
     c.lineWidth=halo;c.lineJoin='round';c.strokeStyle='#fffdf2f5';
     c.strokeText(text,x,y);c.fillStyle=clr;c.fillText(text,x,y);return true
@@ -661,7 +670,7 @@ function drawNames(){
       const font=labelFont(label,`${major?700:620} ${size}px "Source Sans",sans-serif`);
       let go=(x,y)=>put(x,y,n,font,chosen?'#102f33':'#22312e',chosen?0:z>200?6:11,major?4.5:3.3,a);
       if((a.area&&(regionalView()||a.location!==a.p)&&go(a.x,a.y))||go(a.x,a.y+offset)||go(a.x,a.y-offset))count++;
-      else if(major&&a.radius>10){
+      else if(major&&(a.radius>10||chosen&&a.p.layout==='countries')){
         const off=a.radius+6+c.measureText(n).width/2;
         if(go(a.x+off,a.y)||go(a.x-off,a.y))count++;
       }
@@ -906,7 +915,7 @@ function nearbyHits(items,x,y,areas){
   return bins[row(y)*cols+col(x)]||[]
 }
 function at(x,y){
-  if(!historicTiles)for(const v of labelHits)if(x>=v.l&&x<=v.x&&y>=v.y&&y<=v.b)return v.item;
+  if(!historicTiles)for(const v of labelHits)if(inLabel(v,x,y))return v.item;
   let best=null,dd=49;
   if(mapStyle==='pie')for(const a of nearbyHits(hit,x,y,false)){
     let d=(a.x-x)**2+(a.y-y)**2;

@@ -26,6 +26,7 @@ def check(browser, base):
     index = rows(context.request.get(base + 'country-windows.csv'))
     tables = rows(context.request.get(base + 'country-returns.csv'))
     districts = rows(context.request.get(base + 'austrian-districts.csv'))
+    ober_ost = rows(context.request.get(base + 'ober-ost-districts.csv'))
     surveys = rows(context.request.get(base + 'country-surveys.csv'))
     by_window = defaultdict(dict)
     counts, dates = Counter(), defaultdict(set)
@@ -103,7 +104,22 @@ def check(browser, base):
     assert by_window[1900]['SI'][2] == 'CTSI1910U'
     assert len({(r['year'], r['land'], r['district']) for r in districts}) == len(districts) == 204
     assert page.locator('a[href="/austrian-districts.csv"]').count() == 1
-    assert page.locator('summary:has-text("Partial")').count() == 17
+    assert page.locator('a[href="/ober-ost-districts.csv"]').count() == 1
+    assert len({r['district'] for r in ober_ost}) == len(ober_ost) == 16
+    by_district = defaultdict(Counter)
+    for r in ober_ost:
+        counts_by_group = {k: int(r[k]) for k in list(r)[5:] if int(r[k])}
+        assert r['year'] == '1916' and min(counts_by_group.values()) > 0
+        assert sum(counts_by_group.values()) == int(r['denominator'])
+        by_district[r['marker']].update(counts_by_group)
+    partial = {(r['series'], int(r['year']) // 20 * 20) for r in tables
+               if r['marker'] != r['series'] and r['series'] != 'GB'}
+    assert page.locator('summary:has-text("Partial")').count() == len(partial)
+    assert {(k, 1900) for k in ('AZ', 'BY', 'EE', 'LT', 'LV', 'PL')} | {('NO', 1940), ('NO', 1960)} <= partial
+    assert [links[f'country-{k}-1913-N'][2] for k in ('AZ-BAK', 'EE-TAL', 'LV-RIG')] == [214679, 116132, 507635]
+    assert links['country-NO-NOR-1950-U'][2] == 347427
+    assert links['country-NO-NOR-1970-L'][2] == links['country-NO-NOR-1970-N'][2] == 113874
+    assert by_window[1960]['NO-NOR'][2] == 'CTNO-NOR1970N'
     assert dates['AT', 1920] == {1920, 1923, 1934, 1939} and dates['AT', 1940] == {1951}
     assert counts['AT', 1920] == 6 and counts['AT', 1940] == 2
     assert links['country-AT-KTN-1951-U'][2] == 474764 and links['country-AT-BGL-1951-U'][2] == 276136
@@ -191,6 +207,10 @@ def check(browser, base):
         const count=(code,t,name,b)=>pairs(countryPoints.get(code)[5].find(r=>r[0]===t&&(!b||r[1]===b))[4])
           .find(([k])=>labels[k]===name)?.[1];
         return count('NO',1930,'Sámi and Kven')===3192&&count('AL',1960,'Yugoslav (1960 census grouping)')===4235&&
+          count('NO-NOR',1950,'Sámi and Norwegian')===962&&count('NO-NOR',1950,'Remaining population')===336886&&
+          count('NO-NOR',1970,'Sámi','N')===9175&&count('NO-NOR',1970,'Sámi','L')===10535&&
+          count('EE-TAL',1913,'Estonian')===83133&&count('LV-RIG',1913,'German')===68728&&
+          count('AZ-BAK',1913,'Armenian')===41685&&count('LT-VIL',1916,'Polish')===127261&&
           count('SE',1880,'Remaining population')===4542288&&count('SE',1930,'Sámi')===6481&&
           count('HR',1880,'German')===83139&&count('HR',1890,'Serbian')===560000&&
           count('HU',1880,'Hungarian')===4402364&&count('HU',1880,'Slovak')===199778&&
@@ -264,6 +284,14 @@ def check(browser, base):
                 assert sum(balances[parent].values()) == total
         if start == 1920:
             assert expected.pop('YU')[2] == 'CTYU1931L'
+        if start == 1900:
+            for marker, groups in by_district.items():
+                assert mapped_groups([marker], {marker: sum(groups.values())}) == groups
+            parts = {'PL-BIA': 305188, 'BY-GRO': 394294}
+            assert mapped_groups(parts, parts) == Counter(
+                Latvian=397, Lithuanian=10919, Polish=367592, Jewish=145639,
+                Russian=19524, Belarusian=152192, German=3099, Other=120)
+            assert sum(mapped_groups(['LT-VIL'], {'LT-VIL': 203916}).values()) == 203916
         assert sorted(got) == sorted(v[2] for v in expected.values()), (start, got)
         assert ev("!activeTable&&mapStyle==='pie'&&tileByPlace.size===0&&steps.length===8")
         if start == 1880:
@@ -271,6 +299,19 @@ def check(browser, base):
                 mapped.some(({r})=>r[2]==='CTHU1880L'&&r[3]===5343364)&&
                 mapped.some(({r})=>r[2]==='CTHR1890L'&&r[3]===2186410&&db.ext[r[2]][1]==='Croatia-Slavonia')""")
         print(start, len(got), 'distinct map points')
+    # A selected label can cover a different marker even when every
+    # record is present in the map data and CSV.
+    page.goto(base + '#countries-1900')
+    page.wait_for_function('grouped&&firstYear(year)===1900&&!dirty&&!drawId&&!motion&&!sliding')
+    for marker in ('LT-VIL', 'PL-BIA', 'BY-GRO', 'EE-TAL', 'LV-RIG', 'AZ-BAK'):
+        x, y = ev("""code=>{
+            const p=countryPoints.get(code),[x,y]=screen(p.x,p.y);
+            const b=$('symbols').getBoundingClientRect();
+            return [x+b.left,y+b.top]
+        }""", marker)
+        page.mouse.click(x, y)
+        page.wait_for_function('!dirty&&!drawId&&!motion&&!sliding')
+        assert ev('selected?.region') == marker, marker
     for t, gal, buk in [(1880, 5938461, 568453), (1900, 7284703, 723504), (1910, 7980477, 794929)]:
         page.goto(base + f'#country-UA-GAL-{t}-U')
         page.wait_for_function("t=>!grouped&&year===t&&selected?.region==='UA-GAL'&&!dirty&&!drawId", arg=t)
@@ -332,6 +373,33 @@ def check(browser, base):
         assert ev("mapped.filter(a=>a.p.region==='MD').map(a=>a.r[2])") == [source]
     page.click('#settings [data-close]')
     # Test all shifted 20-year windows that cross a change in reporting unit.
+    assert ev("""()=>{
+        const towns=['AZ-BAK','EE-TAL','LV-RIG'],districts=['BY-GRO','LT-VIL','PL-BIA'];
+        for(const full of [false,true]){
+          setCountryDetail(full?'RU':null,1897);
+          for(let start=1894;start<=1916;start++){
+            offsetYear=start%20;
+            const observed=code=>choose(countryPoints.get(code),start)?.[0];
+            for(basis of ['auto','lang','eth'])for(preferredYear of [null,1897,1913,1916,1920,1922,1926,1931]){
+              const empire=observed('RU')===1897&&full;
+              for(const [town,unit] of [['AZ-BAK','AZ'],['EE-TAL','EE'],['LV-RIG','LV']]){
+                if(observed(town)&&(empire||observed(unit)))return false;
+              }
+              const local=districts.filter(observed).length;
+              if(local&&(local!==3||empire||observed('LT')===1897||observed('BY')===1897||observed('PL')===1931))
+                return false;
+              if(basis==='lang'&&(towns.some(observed)||local))return false;
+              if(basis!=='lang'&&preferredYear===1916&&start>=1897&&local!==3)return false;
+              if(basis!=='lang'&&preferredYear===1913&&start<=1913&&!towns.every(observed))return false;
+              if(basis==='auto'&&start===1912&&!preferredYear&&(local||towns.some(observed)||observed('PL')!==1931))
+                return false;
+            }
+          }
+        }
+        setCountryDetail(null);
+        basis='auto';
+        return true
+    }""")
     assert ev("""()=>{
         for(let start=1902;start<=1931;start++){
           offsetYear=start%20;

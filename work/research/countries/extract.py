@@ -17,7 +17,7 @@ from lxml import etree, html as dom
 import openpyxl
 import requests
 
-from . import crown_lands
+from . import crown_lands, imperial_districts
 
 HERE = Path(__file__).resolve().parent
 UN = 'https://data.un.org/Data.aspx?d=POP&f='
@@ -458,6 +458,44 @@ def norway():
         names.append('Norwegian (census classification)' if year == 1920 else 'Other, mainly Norwegian')
         add('NO', year, 'N', 'Norway', 'Historical population classification', total, 'Statistics Norway',
             url, label, note, dict(zip(names, (v[-1] for v in groups), strict=True)))
+
+    # Table VIII gives both the resident population and the five disjoint
+    # home-language combinations. The residual includes homes outside the question.
+    rural = [
+        (97995, 92631, 311, 287,   0,   0,  0,  0,  22,  25,   0,   0),
+        (52843, 49477, 288, 214,  33,  25,  0,  0, 166, 145,   1,   0),
+        (28789, 25692, 3563, 3153, 747, 634, 20, 19, 327, 277, 160, 124),
+    ]
+    totals = list(map(sum, zip(*rural, strict=True)))
+    assert totals == [179627, 167800, 4162, 3654, 780, 659, 20, 19, 515, 447, 161, 124]
+    people, *uses = [sum(pair) for pair in zip(totals[::2], totals[1::2])]
+    assert sum(uses) == 10541
+    names = ['Sámi', 'Kven', 'Sámi and Kven', 'Sámi and Norwegian', 'Kven and Norwegian']
+    add('NO-NOR', 1950, 'U', 'Northern Norway · rural municipalities', 'Daily home language · Sámi and Kven',
+        people, 'Statistics Norway', 'https://www.ssb.no/a/histstat/nos/nos_xi_236.pdf#page=65',
+        'Table VIII, rural totals by county. See also pp. 21–22, table 12.',
+        'Rural Nordland, Troms and Finnmark only. The question targeted Sámi and Kven households. '
+        'Each combination counts once. Remaining residents include households outside the question.',
+        {**dict(zip(names, uses, strict=True)), 'Remaining population': people - sum(uses)})
+
+    # The supplemental schedule reports two different questions over the same tracts.
+    for basis, question, table, page, names, expected, rows in [
+        ('L', 'Was Sámi the first language spoken?', 1, 21,
+         ['Sámi', 'Another first language', 'No response'], [10535, 86499, 16840],
+         [(507, 6391, 7862), (1446, 24359, 5355), (8582, 55749, 3623)]),
+        ('N', 'Sámi self-identification', 4, 22,
+         ['Sámi', 'Does not identify as Sámi', 'Uncertain', 'Declined to answer', 'No response'],
+         [9175, 83674, 2632, 1813, 16580],
+         [(668, 6015, 111, 159, 7807), (944, 23817, 746, 333, 5320), (7563, 53842, 1775, 1321, 3453)]),
+    ]:
+        assert list(map(sum, rows)) == [14760, 31160, 67954]
+        assert list(map(sum, zip(*rows, strict=True))) == expected
+        add('NO-NOR', 1970, basis, 'Northern Norway · selected census tracts', question, 113874,
+            'Statistics Norway · V. Aubert', f'https://www.ssb.no/a/histstat/art/art_107.pdf#page={page}',
+            f'Articles 107, table {table}, Nord-Norge i alt',
+            'Selected tracts in Nordland, Troms and Finnmark with at least one answered supplementary form. '
+            'The denominator includes all residents in those tracts. First language and identity are separate questions.',
+            dict(zip(names, expected, strict=True)))
 
 
 def sweden():
@@ -1511,6 +1549,7 @@ def main(cache):
     transcriptions()
     czechia(cache)
     baltic()
+    imperial_districts.add_returns(add)
     kazakhstan()
     balkans()
     ireland(cache)

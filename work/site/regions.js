@@ -36,6 +36,16 @@ const yugoslavUnits=new Set(['BA','HR','ME','MK','RS','SI','XK']);
 // In a shifted window the kingdom can also overlap the 1910 Kotor district.
 const kingdomOverlap=new Set([...yugoslavUnits,'ME-KOT']);
 const britishUnits=new Set();
+// The three cities reappear in the Baltic and Soviet returns. All three
+// Ober Ost groups lie in the area enumerated by interwar Poland in 1931.
+const easternDistricts=new Map([
+  ['AZ-BAK','AZ'],['EE-TAL','EE'],['LV-RIG','LV'],
+  ['BY-GRO','PL'],['PL-BIA','PL'],['LT-VIL','PL']
+]);
+const districtParents=new Set(easternDistricts.values());
+// In 1897 Białystok belonged to Grodno, and Lida to Vilna. The map
+// groups these governorates under BY and LT respectively.
+const imperialDistricts=new Map([[1913,['AZ','EE','LV']],[1916,['BY','LT']]]);
 let preferYugoslavTotal=false;
 // In the detailed view the parent reports only what remains. Replace its
 // row in the displayed series so the chart and CSV use the same geography.
@@ -56,6 +66,20 @@ function useCountryReturn(p,r,start,end){
   const eligible=row=>row[0]>=start&&row[0]<=end&&matchMeasure(row);
   const outranks=(code,preferTie,row=r)=>countryPoints.get(code)?.[5].some(other=>
     eligible(other)&&(dateRank(other[0])>dateRank(row[0])||preferTie&&other[0]===row[0]));
+  // Keep the 1897 partition intact unless the reader selects a district
+  // year. Then omit the overlapping governorates (or the empire total).
+  if(r[0]===1897&&group?.parent==='RU'&&basis==='auto'&&preferredYear<=end&&
+     imperialDistricts.has(preferredYear))
+    return !group.whole&&!imperialDistricts.get(preferredYear).includes(p.region);
+  const parent=easternDistricts.get(p.region);
+  if(parent){
+    if(basis==='auto'&&start<=1897&&preferredYear!==r[0])return false;
+    return !outranks(parent,false)
+  }
+  if(r[0]>1916&&districtParents.has(p.region)){
+    for(const [district,unit] of easternDistricts)
+      if(unit===p.region&&outranks(district,false))return false
+  }
   if(p.region==='YU')return ![...kingdomOverlap].some(code=>outranks(code,!preferYugoslavTotal));
   if(kingdomOverlap.has(p.region))return !outranks('YU',preferYugoslavTotal);
   // The seven lands in 1910 include Carinthia. Burgenland was outside them.
