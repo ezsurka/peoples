@@ -35,6 +35,7 @@ const yugoslavUnits=new Set(['BA','HR','ME','MK','RS','SI','XK']);
 // In a shifted window the kingdom can also overlap the 1910 Kotor district.
 const territorialReturns={
   YU:[...yugoslavUnits,'ME-KOT'],
+  'ES-CAT':['ES-BCN'],
   GB:[],DE:[]
 };
 function hasYugoslavBreakdown(code,t){
@@ -42,10 +43,10 @@ function hasYugoslavBreakdown(code,t){
   const alternate=code==='YU'?'RS':'YU';
   return countryPoints.get(alternate)[5].some(row=>row[0]===t)
 }
-// The three cities reappear in the Baltic and Soviet returns. All three
+// The three cities and rural Tiflis reappear in later returns. All three
 // Ober Ost groups lie in the area enumerated by interwar Poland in 1931.
 const easternDistricts=new Map([
-  ['AZ-BAK','AZ'],['EE-TAL','EE'],['LV-RIG','LV'],
+  ['AZ-BAK','AZ'],['EE-TAL','EE'],['LV-RIG','LV'],['GE-TIF','GE'],
   ['BY-GRO','PL'],['PL-BIA','PL'],['LT-VIL','PL']
 ]);
 const districtParents=new Set(easternDistricts.values());

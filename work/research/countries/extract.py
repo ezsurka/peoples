@@ -655,6 +655,64 @@ def malta():
         'Speaking ability, including everyone who could speak both languages once. '
         'The census reported reading and writing skills in Maltese separately.', groups)
 
+    # Question 22 allowed several languages. Only one yes/no margin is additive.
+    total, maltese = 324386, 317311
+    add('MT', 1995, 'L', 'Malta', 'Conversational Maltese · ages 10+', total,
+        'National Statistics Office, Malta',
+        'https://nso.gov.mt/wp-content/uploads/Census2005_vol1.pdf#page=42',
+        'Census 2005, volume 1, p. xlii, table 17, 1995 column. Census 1995, question 22.',
+        'The census allowed more than one language. The remainder includes anyone who did '
+        'not report speaking Maltese. Other language totals overlap this count.',
+        {'Can speak Maltese': maltese, 'Maltese not reported': total - maltese})
+
+
+def catalonia(cache):
+    # Barcelona table 2.5 groups municipalities by size. The skills overlap.
+    # Check all seven column totals, then use the balanced metropolitan row.
+    by_size = [
+        (8395, 6699, 1515, 5798, 1878, 97, 10369),
+        (16678, 11002, 3169, 7848, 4158, 98, 20935),
+        (69779, 45676, 11216, 34481, 58933, 1113, 129825),
+        (141154, 87495, 19978, 62585, 90883, 3105, 235142),
+        (449780, 254830, 51717, 172523, 381620, 413, 831812),
+        (1447460, 1056255, 333541, 815152, 226867, 60243, 1734571),
+    ]
+    assert [sum(col) for col in zip(*by_size)] == [2133246, 1461957, 421136, 1098387, 764339, 65069, 2962654]
+    add('ES-BCN', 1975, 'L', 'Metropolitan Barcelona · Spain', 'Understanding Catalan', 2962654,
+        'Modest Reixach i Pla · Generalitat de Catalunya and Fundació Jaume Bofill',
+        'https://www.equitat.org/uploads/docs/4/y/h/o/z/t/x/y/a/0381_1_0.pdf#page=34',
+        '1975 municipal register, metropolitan area, p. 32, table 2.5, total row.',
+        'All ages in 27 municipalities. Four population-size rows differ by one person each. '
+        'The metropolitan total balances. Speaking, writing and habitual use overlap comprehension.',
+        {'Understands Catalan': 2133246, 'Does not understand Catalan': 764339, 'Not recorded': 65069})
+
+    url = 'https://www.idescat.cat/pub/?id=censp&n=17'
+    for first, suffix, years in [(1981, '&t=198100', [1981]), (1986, '&t=198600', [1986]),
+                                 (1991, '', [1991, 1996, 2001])]:
+        page = dom.fromstring(read(cache, f'idescat{first}.html', url + suffix).decode('utf-8'))
+        rows = {}
+        for row in page.xpath('//table/tbody/tr'):
+            cells = [x.text_content().strip().replace('.', '') for x in row.xpath('./th|./td')]
+            if cells[0] in map(str, years):  # The 2011 row includes rounded survey estimates.
+                year = int(cells[0])
+                assert year not in rows
+                rows[year] = list(map(int, cells[1:]))
+        for year in years:
+            if year == 1981:
+                yes, no, blank, total = rows[year]
+            elif year == 1986:
+                total, yes, _, _, _, no, blank = rows[year]
+            else:
+                yes, _, _, _, no, total = rows[year]
+                blank = 0
+            source = {1981: 'Municipal register', 1986: 'Municipal register',
+                      1996: 'Population statistics'}.get(year, 'Population census')
+            add('ES-CAT', year, 'L', 'Catalonia · Spain', 'Understanding Catalan · ages 2+', total,
+                'Idescat', url + suffix, f'{source}, Catalunya, coneixement del català, {year} row.',
+                'Residents aged two or older in Catalonia. Only the comprehension question is used. '
+                'Speaking, reading and writing skills can overlap.',
+                {'Understands Catalan': yes, 'Does not understand Catalan': no, 'Not recorded': blank})
+
 
 def german_states():
     publisher = 'Statistisches Landesamt Schleswig-Holstein'
@@ -1269,6 +1327,48 @@ REPUBLIC = {'Российск': ('RU', 'Russian SFSR'), 'Белорусск': ('
             'ССР Грузии': ('GE', 'Georgian SSR')}
 
 
+def tiflis(cache):
+    stem = 'georgia-ethnic-loc1917-east'
+    url, rows = population_table(cache, stem)
+    # The source marks districts with links and communities with heading cells.
+    lines = [line for line in read(cache, stem + '.html', url).decode('utf-8-sig').splitlines()
+             if line.startswith('<tr>')]
+    labels = ('Georgian|Armenian|Tatar|Turkish|Turkic (historical category)|Ossetian|Greek|Russian|'
+              'German|Kurds (Kists)|Persian|Jewish|Assyrian|Lezgin|Other').split('|')
+    assert rows[1][2:] == ['Georgians', 'Armenians', 'Tatars', 'Turks', '"Turkics"', 'Ossetians',
+                           'Greeks', 'Russians', 'Germans', 'Kurds (Kists)', 'Persians', 'Jews',
+                           'Assyrians', 'Lezgins', 'Other']
+    # Footnote 1 specifies people included in community figures without a settlement count.
+    missing = {'Амамлинское': {'German': 7}, 'Монастырское': {'Ossetian': 61},
+               'Земо-Ходашенское': {'Ossetian': 18}}
+    parents, reported = {}, {}
+    sizes, children = Counter(), defaultdict(Counter)
+    for i, (line, row) in enumerate(zip(lines, rows, strict=True)):
+        if line.startswith('<tr><th class=bt>'):
+            continue
+        level = 0 if i == 2 else 1 if '<a>' in line else 2 if line.startswith('<tr><th>') else 3
+        sizes[level] += 1
+        if row[1] == '-':
+            assert level == 3 and row[0] == 'Махмутло (хут.)' and set(row[1:]) == {'-'}
+            continue
+        counts = Counter(dict(zip(labels, numbers(row, 1, range(2, len(row))), strict=True)))
+        if level:
+            children[parents[level - 1]].update(counts)
+        if level < 3:
+            parents[level] = i
+            reported[i] = counts
+    assert sizes == {0: 1, 1: 9, 2: 264, 3: 2239}
+    for i, counts in reported.items():
+        children[i].update(missing.pop(rows[i][0], {}))
+        assert children[i] == counts, rows[i][0]
+    assert not missing
+    add('GE-TIF', 1917, 'N', 'Rural Tiflis governorate · eastern Georgia', 'Census nationality', 834361,
+        'Population Statistics · Tim Bespyatov', url,
+        '1917 agricultural census of Tiflis governorate, first total row and footnote 1.',
+        'Rural population of nine districts. The city is excluded. Community totals include 86 people '
+        'omitted from the settlement breakdown. The original nationality categories are retained.', reported[2])
+
+
 def eastern(cache):
     for year in [*REPUBLICS, 2002, 2010, 2021]:
         soviet = year in REPUBLICS
@@ -1641,11 +1741,13 @@ def main(cache):
     austria(cache)
     german_states()
     malta()
+    catalonia(cache)
     cyprus()
     uk_censuses(cache)
     liechtenstein()
     poland()
     central(cache)
+    tiflis(cache)
     eastern(cache)
     united_nations(cache)
     historical(cache)

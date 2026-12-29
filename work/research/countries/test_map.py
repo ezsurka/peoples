@@ -129,6 +129,12 @@ def check(browser, base):
     assert {('DE', 1880), ('DE', 1940)} <= partial
     assert dates['DE', 1940] == {1946, 1950} and counts['DE', 1940] == 3
     assert links['country-MT-1901-L'][1:3] == ['Spoken English and Italian · ages 5+', 158767]
+    assert links['country-MT-1995-L'][1:3] == ['Conversational Maltese · ages 10+', 324386]
+    assert ('GE', 1900) in partial and all(('GE', t) in counts for t in windows)
+    assert {t for code, t in partial if code == 'ES'} == {1960, 1980, 2000, 2020}
+    assert dates['ES', 1980] == {1981, 1986, 1991, 1996} and dates['ES', 2000] == {2001}
+    assert [links[f'country-ES-CAT-{t}-L'][2] for t in (1981, 1986, 1991, 1996, 2001)] == [
+        5782455, 5856435, 5949177, 5984334, 6176751]
     assert [links[f'country-{k}-1913-N'][2] for k in ('AZ-BAK', 'EE-TAL', 'LV-RIG')] == [214679, 116132, 507635]
     assert links['country-NO-NOR-1950-U'][2] == 347427
     assert links['country-NO-NOR-1970-L'][2] == links['country-NO-NOR-1970-N'][2] == 113874
@@ -229,6 +235,9 @@ def check(browser, base):
           count('NO-NOR',1970,'Sámi','N')===9175&&count('NO-NOR',1970,'Sámi','L')===10535&&
           count('EE-TAL',1913,'Estonian')===83133&&count('LV-RIG',1913,'German')===68728&&
           count('AZ-BAK',1913,'Armenian')===41685&&count('LT-VIL',1916,'Polish')===127261&&
+          count('GE-TIF',1917,'German')===6830&&count('GE-TIF',1917,'Ossetian')===89119&&
+          count('ES-CAT',1981,'Not recorded')===80758&&count('ES-CAT',1986,'Not recorded')===20481&&
+          count('ES-CAT',1991,'Understands Catalan')===5577855&&
           count('SE',1880,'Remaining population')===4542288&&count('SE',1930,'Sámi')===6481&&
           count('HR',1880,'German')===83139&&count('HR',1890,'Serbian')===560000&&
           count('HU',1880,'Hungarian')===4402364&&count('HU',1880,'Slovak')===199778&&
@@ -315,6 +324,7 @@ def check(browser, base):
             assert cyprus.pop('No English or unspecified') == 407568
             assert sum(cyprus.values()) == 42546 and cyprus['English mother tongue'] == 1057
         if start == 1900:
+            assert len(mapped_groups(['GE-TIF', 'GE'], {'GE-TIF': 834361})) == 15
             malta = mapped_groups(['MT'], {'MT': 158767})
             both = malta['Speaks English and Italian']
             assert len(malta) == 4 and both == 13402
@@ -327,6 +337,19 @@ def check(browser, base):
                 Latvian=397, Lithuanian=10919, Polish=367592, Jewish=145639,
                 Russian=19524, Belarusian=152192, German=3099, Other=120)
             assert sum(mapped_groups(['LT-VIL'], {'LT-VIL': 203916}).values()) == 203916
+        spain = ['ES-BCN', 'ES-CAT', 'ES-PV']
+        if start == 1960:
+            assert mapped_groups(spain, {'ES-BCN': 2962654}) == {
+                'Understands Catalan': 2133246, 'Does not understand Catalan': 764339, 'Not recorded': 65069}
+        if start == 1980:
+            assert mapped_groups(spain, {'ES-CAT': 5984334})['Understands Catalan'] == 5683237
+            assert mapped_groups(['MT'], {'MT': 324386}) == {
+                'Can speak Maltese': 317311, 'Maltese not reported': 7075}
+        if start == 2000:
+            assert mapped_groups(spain, {'ES-CAT': 6176751})['Understands Catalan'] == 5837874
+        if start == 2020:
+            assert mapped_groups(spain, {'ES-PV': 2193199}) == {
+                'Basque': 288382, 'Spanish': 1568981, 'Basque and Spanish': 261260, 'Other': 74576}
         assert sorted(got) == sorted(v[2] for v in expected.values()), (start, got)
         assert ev("!activeTable&&mapStyle==='pie'&&tileByPlace.size===0&&steps.length===8")
         if start == 1880:
@@ -338,7 +361,7 @@ def check(browser, base):
     # record is present in the map data and CSV.
     page.goto(base + '#countries-1900')
     page.wait_for_function('grouped&&firstYear(year)===1900&&!dirty&&!drawId&&!motion&&!sliding')
-    for marker in ('LT-VIL', 'PL-BIA', 'BY-GRO', 'EE-TAL', 'LV-RIG', 'AZ-BAK'):
+    for marker in ('LT-VIL', 'PL-BIA', 'BY-GRO', 'EE-TAL', 'LV-RIG', 'AZ-BAK', 'GE-TIF'):
         x, y = ev("""code=>{
             const p=countryPoints.get(code),[x,y]=screen(p.x,p.y);
             const b=$('symbols').getBoundingClientRect();
@@ -422,7 +445,8 @@ def check(browser, base):
     # 1980–1999, more recent national returns can displace the federation
     # even with the federal tie-break selected. Keep all other territories.
     assert ev("""()=>{
-        const families=[['DE','DE-NW','DE-SH'],['YU','BA','HR','ME','MK','RS','SI','XK','ME-KOT']];
+        const families=[['DE','DE-NW','DE-SH'],['YU','BA','HR','ME','MK','RS','SI','XK','ME-KOT'],
+          ['ES-CAT','ES-BCN'],['GE','GE-TIF']];
         const points=codes=>codes.map(k=>countryPoints.get(k));
         try{
           for(const [parent,...units] of families){

@@ -132,7 +132,9 @@ def country_rows(data):
         code, year, basis = series[1:3], int(series[3:7]), series[-1]
         if series == 'xBY2019U':
             continue  # Mother tongue is the default language. Home language stays in the source selector.
-        if code not in {'FI', 'CY', 'RS', 'YU', 'SI', 'AL', 'BY', 'HR', 'BG', 'LT', 'MK'}:
+        if series == 'xES2021U':
+            code = 'ES-PV'
+        if code not in {'FI', 'CY', 'RS', 'YU', 'SI', 'AL', 'BY', 'HR', 'BG', 'LT', 'MK', 'ES-PV'}:
             continue
         meta = data['additions'][series]
         publisher, name, _, url = data['ext'][series][:4]
@@ -167,6 +169,13 @@ def country_rows(data):
                 note = 'Sum of the published district or municipal returns. Serbia includes Vojvodina. Kosovo is separate.'
             if code == 'CY' and year >= 2000:
                 note = 'Only the territory covered by the Republic of Cyprus census.'
+            if code == 'ES-PV':
+                # Eustat table 0000490, language spoken at home, separate from first language.
+                assert len(rows) == 251 and counts == {'extra429': 288382, 'es': 1568981,
+                                                       'extra431': 261260, 'ot': 74576}
+                name = 'Basque Country · Spain'
+                note = ('Home language in 251 municipalities. People using both Basque and Spanish '
+                        'form one group. The separate first-language answers are excluded.')
             record(unit, year, basis, name, meta['question'], sum(counts.values()), publisher, url,
                    'Atlas series ' + series, note, counts)
 

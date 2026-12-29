@@ -15,7 +15,7 @@ Each symbol places one return at a fixed reference point. These are comparison p
 
 ### Reading the 1880–1899 map
 
-The [first window](https://peoples-of-europe.vercel.app/#countries-1880) shows 35 points from 31 series. The UK, Polish and Ukrainian rows each include several territories. Nineteen points show a finer breakdown of people already in the two imperial returns. The country catalogue lists both levels for comparison. On the map, the individual territories replace the corresponding share of the larger return. **Show the full census total** replaces the territories and remainder with one circle. **Show separate territories** reverses the switch. The displayed series and map downloads follow that choice.
+The [first window](https://peoples-of-europe.vercel.app/#countries-1880) shows 36 points from 32 series. The UK, Polish and Ukrainian rows each include several territories. Nineteen points show a finer breakdown of people already in the two imperial returns. The country catalogue lists both levels for comparison. On the map, the individual territories replace the corresponding share of the larger return. **Show the full census total** replaces the territories and remainder with one circle. **Show separate territories** reverses the switch. The displayed series and map downloads follow that choice.
 
 | Census | Separate territories | Remainder | Full language table |
 |---|---:|---:|---:|
@@ -34,7 +34,7 @@ For 1897 the [province table](https://pop-stat.mashke.org/empire1897-lang.htm) r
 
 ### City statistics in 1913 and the Ober Ost census in 1916
 
-The [1900–1919 map](https://peoples-of-europe.vercel.app/#countries-1900) includes six points for parts of the former Russian Empire. Each is a city or a group of districts. **Partial** in the [index](https://peoples-of-europe.vercel.app/country-coverage.html) flags these limits. Poland already has a separate point in Galicia for this window.
+The [1900–1919 map](https://peoples-of-europe.vercel.app/#countries-1900) includes seven points for parts of the former Russian Empire. Three represent cities, three cover groups of Ober Ost districts and one covers [rural Tiflis](https://peoples-of-europe.vercel.app/#country-GE-TIF-1917-N). **Partial** in the [index](https://peoples-of-europe.vercel.app/country-coverage.html) flags these limits. Poland already has a separate point in Galicia for this window.
 
 - [Baku](https://peoples-of-europe.vercel.app/#country-AZ-BAK-1913-N) uses the [city administration’s report, pp. 123–124](https://www.cnis-baku.org/en/b/kitab-1.pdf#page=124). Its twelve counts reconcile to 214,679, also the sum of the male and female totals. The report dates from 1915 and describes the 1913 population inside the municipality. Historical labels follow the printed table.
 - [Tallinn](https://peoples-of-europe.vercel.app/#country-EE-TAL-1913-N) uses the [city statistics reproduced in table 6 by Raimo Pullat](https://dspace.ut.ee/server/api/core/bitstreams/ba95c78e-1d9f-4518-909e-9a1c3b534ad9/content#page=48). The six groups sum to 116,132 civilians on 1 January 1913, including 1,475 of unknown nationality.
@@ -183,9 +183,27 @@ The separate [1953 language table](https://pop-stat.mashke.org/yugoslavia-lang-1
 
 [Malta and Gozo in 1901](https://peoples-of-europe.vercel.app/#country-MT-1901-L) covers 158,767 people aged five or older born in the islands or of Maltese parentage. [Tables 14 and 15, p. 83](https://www.tradeshouselibrary.org/uploads/4/7/7/2/47723681/census_of_the_british_empire._1901.pdf#page=151) report English and Italian skills by sex. The nine combinations that include speaking both languages give 8,955 men and 4,447 women. Subtracting these 13,402 people from each speaking total leaves 5,520 who spoke English alone of the two and 7,625 who spoke Italian alone. The other 132,220 spoke neither. The tables measure literacy in Maltese separately and do not establish anyone’s mother tongue.
 
+### Rural Tiflis in 1917
+
+The [1917 agricultural census](https://pop-stat.mashke.org/georgia-ethnic-loc1917-east.htm) covers the rural population of nine districts of Tiflis governorate. Its 264 community returns reproduce all 15 nationality counts for the districts, which in turn sum to 834,361. The settlement breakdown omits seven Germans in Amamlo and 61 and 18 Ossetians in Monasteri and Zemo Khodasheni. Footnote 1 accounts for all 86. The map uses the rural total once, without assigning anyone to a village or including Tiflis city. The source separates Tatar, Turkish and Turkic and labels one column “Kurds (Kists)”.
+
+In a window covering both 1917 and 1926 the map shows the Georgian SSR by default. Selecting 1917 replaces it with the rural return. The index marks 1900–1919 as partial.
+
+### Catalan comprehension and Basque home language
+
+[Table 2.5 on p. 32](https://www.equitat.org/uploads/docs/4/y/h/o/z/t/x/y/a/0381_1_0.pdf#page=34) reports 2,962,654 residents in the 27 municipalities of metropolitan Barcelona in 1975. Of these, 2,133,246 understood Catalan, 764,339 did not and 65,069 had no recorded answer. The six component rows reproduce all seven published column totals. In four rows the comprehension answers differ from the row population by one person each, twice in each direction. Only the metropolitan total appears on the map.
+
+For the whole of Catalonia, Idescat gives comprehension among residents aged two and over in the [1981](https://www.idescat.cat/pub/?id=censp&n=17&t=198100) and [1986](https://www.idescat.cat/pub/?id=censp&n=17&t=198600) registers, the [1991 and 2001 censuses and 1996 population statistics](https://www.idescat.cat/pub/?id=censp&n=17). The registers distinguish 80,758 and 20,481 missing answers respectively. Speaking, reading and writing overlap comprehension. The 2011 row includes rounded survey estimates and stays outside the count series. In a shifted window only one of metropolitan Barcelona and Catalonia can appear.
+
+For 2021 the [Basque Country census](https://es.eustat.eus/elementos/tbl0000490_c.html) gives both first language and language spoken at home. The 251 [municipal returns](https://www.eustat.eus/elementos/xls0010651_c.csv) already in the atlas reproduce the four home-language counts exactly. Of 2,193,199 residents, 288,382 used Basque, 1,568,981 Spanish, 261,260 both and 74,576 another language. The country map shows the sum once. All four Spanish periods have regional coverage.
+
+### Malta in 1995
+
+[Question 22](https://unstats.un.org/unsd/demographic/sources/census/quest/MLT1995enmt.pdf#page=16) allowed people aged ten or over to choose several languages in which they could hold a conversation. In the 1995 column of [table 17 on p. xlii](https://nso.gov.mt/wp-content/uploads/Census2005_vol1.pdf#page=42), 317,311 of 324,386 people reported Maltese (97.8%). The other 7,075 include anyone who omitted Maltese. The chart makes no assumption about their first language or ability. Other language counts can include the same people.
+
 ### Country index totals
 
-In the December 2026 compilation, 156 tables assembled from existing atlas series cover 69 distinct series and period combinations. The 359 newly compiled tables cover 211, of which 12 overlap those 69. Together they fill 268 cells. This measures the country index. It does not measure new land area or the number of people added to local maps.
+In the December 2026 compilation, 157 tables assembled from existing atlas series cover 70 distinct series and period combinations. The 367 newly compiled tables cover 216, of which 12 overlap those 70. Together they fill 274 cells. This measures the country index. It does not measure new land area or the number of people added to local maps.
 
 The reviewed counts and source references are in `work/research/countries/returns.csv`. From `work`, run `python3 -m research.countries.extract /path/to/cache` with requests, lxml and openpyxl to combine the documented transcriptions and downloaded tables again. The build rechecks those rows and combines them with selected regional or municipal inventories. It generates the index and downloads from the same records as the map. Standard builds need no network access.
 
@@ -222,7 +240,7 @@ Türkiye’s [1993](https://peoples-of-europe.vercel.app/#survey-TR-1993) and [2
 - [2020 onward](https://peoples-of-europe.vercel.app/#surveys-2020) has 31 country series. Belarus and Ukraine use 2024, Andorra uses 2022, Türkiye uses 2020 and 27 countries use Eurobarometer 2023. The [2023 questionnaire](https://europa.eu/eurobarometer/api/deliverable/download/file?deliverableId=92148#page=104) asked about one mother tongue and then asked separately about another. The atlas uses the first answer alone. The surveys differ in questionnaire and sample. Small changes between waves may reflect sampling or rounding.
 - Each ring shows the largest reported percentage or the percentage for the selected language. A grey ring means no positive percentage was published for that language. The panel draws independent bars on a 0–100% scale. There is no adjustment to force answers to add to 100%. Interview counts describe sample sizes and are never converted to population counts. The Netherlands in 2005 has 1,032 fieldwork interviews and a D48a base of 1,031.
 - The [survey download](https://peoples-of-europe.vercel.app/country-surveys.csv) keeps every answer column. Zeroes are rounded values and blanks represent dashes or percentages left unlabelled by the source. The map and its view exports show positive shares. The [window inventory](https://peoples-of-europe.vercel.app/country-windows.csv) keeps separate dates and record counts for each type of evidence.
-- The 130 country surveys occupy 80 distinct windows. Of these, 39 also have a census or register return. This adds 41 windows, bringing the combined index to 309 across 49 series. The survey map does not replace a census or provide a population for a local tile.
+- The 130 country surveys occupy 80 distinct windows. Of these, 42 also have a census or register return. This adds 38 windows, bringing the combined index to 312 across 49 series. The survey map does not replace a census or provide a population for a local tile.
 
 Run `python3 -m research.countries.surveys /path/to/cache` from `work` to recreate `research/countries/surveys.csv` with the extraction dependencies and Poppler’s `pdftotext`. The extractor includes the Icelandic chart, five Ukrainian columns, seven Andorran columns and the 27 national columns from the 1994 and 1995 surveys. It checks interview totals for each Eurobarometer wave and reads each country once. For the later waves it verifies the PDF fingerprints and skips the EU and German regional subtotals. Where a second column gives the change since an earlier survey, only the percentage in the first column enters the atlas. The production build reads the reviewed CSV offline.
 
