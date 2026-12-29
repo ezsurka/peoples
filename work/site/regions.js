@@ -24,10 +24,11 @@ const countryPools={countries:countryPoints,surveys:surveyPoints};
 const countryView=()=>regionalView()&&Object.hasOwn(countryPools,regionLayout);
 const surveyView=()=>regionalView()&&regionLayout==='surveys';
 const countryPoint=p=>Object.hasOwn(countryPools,p?.layout);
+const schoolRegister=p=>p?.layout==='countries'&&p.region.endsWith('-EDU');
 const currentRegions=()=>countryView()?[...countryPools[regionLayout].values()]:regionLayouts[regionLayout].map(i=>regionPoints[i]);
 const regionDates=points=>[...new Set(points.flatMap(p=>p[5].map(r=>r[0])))].sort((a,b)=>a-b);
 const censusYears=()=>regionalView()?regionDates(currentRegions()):years;
-const regionalLabel=()=>surveyView()?'Language surveys':countryView()?'Countries':regionLayout==='modern'?'Present territories':'Historical territories';
+const regionalLabel=()=>surveyView()?'Surveys':countryView()?'Countries':regionLayout==='modern'?'Present territories':'Historical territories';
 const regionURL=file=>file.startsWith('https://')?file:original+'ethnicMAP/tables/'+file;
 
 // In 1931 and 1948–1981 the union and its territories report the same people.
@@ -90,6 +91,13 @@ function useCountryReturn(p,r,start,end){
   // The seven lands in 1910 include Carinthia. Burgenland was outside them.
   if(p.region==='AT'&&r[0]===1910)return !outranks('AT-KTN',false);
   if(p.region==='AT-KTN')return !outranks('AT',true);
+  // The empire in 1900 includes all of Schleswig-Holstein. Keep that
+  // coverage unless a provincial date was selected. In 1905 and 1910
+  // the three northern districts and the other 22 are disjoint.
+  if(start<=1900&&end>=1900&&basis!=='eth'&&['DE','DE-SH','DK-NS'].includes(p.region)){
+    const provincial=preferredYear>=start&&preferredYear<=end&&[1890,1905,1910].includes(preferredYear);
+    return provincial?r[0]===preferredYear:p.region==='DE'
+  }
   // Decide once for the entire set. A newer territory may displace a
   // national total without displacing any of the other territories.
   for(const [country,units] of Object.entries(territorialReturns)){
@@ -266,6 +274,7 @@ function drawRegionGaps(c){
   c.restore()
 }
 function regionLabel(p){
+  if(schoolRegister(p))return p[0];
   if(countryPoint(p)){
     const r=choose(p,year);
     return r?db.ext[r[2]][1].split(' · ')[0]:p[0]

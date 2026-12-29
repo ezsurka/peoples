@@ -69,7 +69,9 @@ def publish(root, roster, catalogue, surveys):
                     summary = f'{n} dates' if n > 1 else f'{year} <small>×{len(entries)}</small>'
                     if waves:
                         summary += ' <small>S</small>'
-                if records and all(r[-1].startswith('GB-') for r in records):
+                if records and all(r[-1].endswith('-EDU') for r in records):
+                    summary += '<br><small>Schools only</small>'
+                elif records and all(r[-1].startswith('GB-') for r in records):
                     summary += '<br><small>By nation</small>'
                 elif any(r[-1] != code for r in records):
                     summary += '<br><small>Partial</small>'

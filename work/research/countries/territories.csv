@@ -16,6 +16,7 @@ HR,Croatia,15.98,45.81,191
 CY,Cyprus,33.38,35.17,196
 CZ,Czech lands,14.42,50.08,203
 DK,Denmark,12.57,55.68,208
+DK-NS,Northern Schleswig,9.42,55.04,
 EE,Estonia,24.75,59.44,233
 EE-TAL,Tallinn,24.75,59.44,
 FI,Finland,24.94,60.17,246
@@ -28,6 +29,7 @@ DE-SH,Schleswig-Holstein,10.14,54.32,
 GR,Greece,23.73,37.98,300
 HU,Hungary,19.04,47.50,348
 IS,Iceland,-21.94,64.15,352
+IS-EDU,Icelandic schools,-21.94,64.15,
 IE,Ireland,-6.26,53.35,372
 IT,Italy,12.50,41.90,380
 IT-BOL,South Tyrol,11.35,46.50,
@@ -48,6 +50,7 @@ ME-KOT,Kotor district,18.77,42.42,
 NL,Netherlands,4.90,52.37,528
 MK,North Macedonia,21.43,42.00,807
 NO,Norway,10.75,59.91,578
+NO-EDU,Norwegian schools,10.75,59.91,
 NO-NOR,Northern Norway,19.65,69.06,
 PL,Poland,21.01,52.23,616
 PL-BIA,Białystok districts,23.17,53.13,
@@ -67,6 +70,7 @@ ES-PV,Basque Country,-2.67,42.85,
 SE,Sweden,18.07,59.33,752
 CH,Switzerland,7.45,46.95,756
 TR,Türkiye,29.00,41.01,792
+TR-KAR,Kars oblast,43.10,40.60,
 UA,Ukraine,30.52,50.45,804
 UA-BUK,Bukovina · Chernivtsi,25.94,48.29,
 UA-GAL,Galicia · Lviv,24.03,49.84,

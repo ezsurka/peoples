@@ -12,7 +12,7 @@ WINDOWS = tuple(range(1880, 2021, 20))
 # These are alternatives in the map, never additional catalogue totals.
 PARTITIONS = {
     ('AT', 1880, 'U'): ('CZ', 'SI', 'PL-GAL', 'UA-GAL', 'RO-BUK', 'UA-BUK', 'IT-TRS', 'ME-KOT'),
-    ('RU', 1897, 'L'): ('PL', 'MD', 'UA', 'LT', 'BY', 'EE', 'LV', 'GE', 'AM', 'AZ', 'KZ'),
+    ('RU', 1897, 'L'): ('PL', 'MD', 'UA', 'LT', 'BY', 'EE', 'LV', 'GE', 'AM', 'AZ', 'KZ', 'TR-KAR'),
 }
 
 # First row of each published yugoslavia-ethnicYYYY.htm table. Compare

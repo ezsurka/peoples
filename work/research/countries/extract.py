@@ -714,6 +714,103 @@ def catalonia(cache):
                 {'Understands Catalan': yes, 'Does not understand Catalan': no, 'Not recorded': blank})
 
 
+def school_registers(cache):
+    # Use the same definition across all ten years. The retrospective
+    # series includes pupils recorded centrally by their municipalities.
+    def pupils(year, day, table):
+        url = f'https://www.ssb.no/a/kortnavn/utgrs/arkiv/tab-{day}-{table:02}.html'
+        page = dom.fromstring(read(cache, f'no{year}tab{table}.html', url).decode('iso8859-1'))
+        rows = {}
+        for line in page.xpath('//tr'):
+            cells = [''.join(c.text_content().split()) for c in line.xpath('./td|./th')]
+            if cells and re.fullmatch(r'\d{4}/\d{2}', cells[0]):
+                t = int(cells[0][:4])
+                assert t not in rows and cells[0].endswith(str(t+1)[-2:])
+                rows[t] = int(cells[1]), int(cells[2])
+        assert set(rows) == set(range(1992, year+1))
+        return url, rows
+
+    url, series = pupils(2001, '2002-06-04', 10)
+    _, previous = pupils(2000, '2001-06-06', 4)
+    assert previous.items() <= series.items()
+    for year, (total, minority) in series.items():
+        add('NO-EDU', year, 'L', 'Norway · compulsory schools', 'Mother tongue · pupils only', total,
+            'Statistics Norway', url, f'Table 10, {year}/{str(year+1)[-2:]} school year, first two counts.',
+            'School register including pupils recorded centrally by municipalities. The minority-language '
+            'column covers mother tongues other than Norwegian and Sámi. The remainder is not subdivided.',
+            {'Other than Norwegian or Sámi': minority, 'Remaining pupils': total - minority})
+
+    # In 1997 the published series refers to preschools. Keep the change
+    # in population visible in both the reporting title and the question.
+    publisher = 'Statistics Iceland'
+    add('IS-EDU', 1997, 'L', 'Iceland · preschools', 'Mother tongue · preschool children only', 14857,
+        publisher, 'https://hagstofa.is/media/44164/leik97.pdf#page=11',
+        'Leikskólar 1997, December enrolment, Landið allt, and chart on other mother tongues.',
+        'Children in 250 preschools in December. Later returns cover compulsory schools.',
+        {'Other than Icelandic': 520, 'Remaining preschool children': 14337})
+
+    # Table 10, capital region and other regions. Never add the national
+    # column again. The same ten pupils are excluded in tables 1 and 10.
+    names = ('Polish|Philippine languages|English|Thai|Serbo-Croatian|Vietnamese|Lithuanian|Spanish|Russian|'
+             'Danish|Albanian|German|Chinese|Swedish|Norwegian|Portuguese|French|Arabic|Bulgarian|Faroese|'
+             'Hungarian|Estonian|Czech|Latvian|Romanian|Ukrainian|Urdu|Finnish|Dutch|Indonesian|Flemish|'
+             'Italian|Sinhalese|Malay|Hebrew|Japanese|Korean|Mongolian|Swahili|Undisclosed').split('|')
+    capital = [137, 95, 89, 77, 51, 79, 57, 41, 35, 27, 41, 27, 35, 8, 16, 17, 17, 16, 8, 7,
+               5, 1, 5, 6, 5, 4, 3, 5, 4, 1, 4, 2, 1, 3, 2, 2, 1, 0, 0, 27]
+    elsewhere = [206, 55, 60, 47, 53, 8, 28, 27, 20, 23, 7, 13, 3, 21, 12, 10, 5, 0, 6, 7,
+                 6, 8, 2, 0, 1, 2, 3, 0, 1, 4, 0, 2, 3, 0, 0, 0, 1, 2, 2, 4]
+    groups = {name: a+b for name, a, b in zip(names, capital, elsewhere, strict=True)}
+    assert (sum(capital), sum(elsewhere), sum(groups.values())) == (961, 652, 1613)
+    add('IS-EDU', 2006, 'L', 'Iceland · compulsory schools', 'Mother tongue · pupils only', 43875,
+        publisher, 'https://hagstofas3bucket.hagstofa.is/hagstofan/media/public/'
+        'b3f10d58-06c3-469b-9230-425d6cc9ee29/pub_doc_kWOTQop.pdf#page=18',
+        'Autumn 2006, tables 1 and 10, pp. 10 and 18.',
+        'Excludes grade zero and Kárahnjúkaskóli. The register gives 1,613 pupils with a mother tongue '
+        'other than Icelandic, including 31 without a specified language.',
+        {**groups, 'Remaining pupils': 43875 - 1613})
+    for year, total, other, slug in [(2021, 46859, 5810, 'in-the-autumn-of-2021'), (2024, 47162, 7661, '2024')]:
+        add('IS-EDU', year, 'L', 'Iceland · compulsory schools', 'Mother tongue · pupils only', total,
+            publisher, 'https://www.statice.is/publications/news-archive/education/pupils-in-compulsory-schools-'
+            + slug + '/', f'Autumn {year}, enrolment total and foreign mother tongue count.',
+            'Pupils in compulsory education. The published mother tongue count is independent of citizenship.',
+            {'Other than Icelandic': other, 'Remaining pupils': total - other})
+
+
+def schleswig():
+    # Prussian statistical yearbook, table 19. Whole districts are the
+    # common unit. Flensburg-Land and Tondern were split only in 1920.
+    for year, province, districts in [
+        (1905, (1504248, 1336069, 134185, 17846, 12671, 1756, 1721), [
+            (60133, 10814, 48528, 97, 343, 338, 13),
+            (30322, 7173, 22642, 35, 239, 223, 10),
+            (35307, 7061, 27542, 21, 427, 243, 13)]),
+        (1910, (1621004, 1443485, 136814, 18273, 18330, 1642, 2460), [
+            (63575, 12203, 50596, 93, 528, 146, 9),
+            (32416, 7809, 23913, 85, 346, 258, 5),
+            (39909, 10576, 28561, 36, 572, 139, 25)]),
+    ]:
+        assert all(total == sum(values) for total, *values in [province, *districts])
+        north = [sum(col) for col in zip(*districts, strict=True)]
+        rest = [a-b for a, b in zip(province, north, strict=True)]
+        languages = ['German only', 'Danish', 'Frisian', 'Other language',
+                     'German and Danish', 'German and another language (other)']
+        note = ''
+        if year == 1905:
+            languages[1], languages[4] = 'Danish or Norwegian', 'German and Danish or Norwegian'
+            note = ' Both Danish columns include Norwegian in 1905.'
+        for marker, place, row, scope in [
+            ('DK-NS', 'Northern Schleswig', north,
+             'Hadersleben, Apenrade and Sonderburg. These three districts passed to Denmark in 1920.'),
+            ('DE-SH', 'Schleswig-Holstein · 22 other districts', rest,
+             'The other 22 districts, including all of Flensburg-Land and Tondern. The two were split in 1920.'),
+        ]:
+            add(marker, year, 'L', place + ' · Prussia', 'Mother tongue', row[0],
+                'Königlich Preußisches Statistisches Landesamt',
+                'https://sbc.org.pl/Content/323223/PDF/ii29681-1912-10-0001.pdf#page=67',
+                f'Statistisches Jahrbuch für den Preussischen Staat, vol. 10, p. 27, table 19, {year}.',
+                scope + note, dict(zip(languages, row[1:], strict=True)))
+
+
 def german_states():
     publisher = 'Statistisches Landesamt Schleswig-Holstein'
     url = ('https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/'
@@ -1567,6 +1664,17 @@ def imperial_territories(cache, url, rows, names):
     # includes its towns, so ignore the town and rural detail rows.
     county_url, districts = population_table(cache, 'empire1897-lang-counties-cities')
     assert districts[0][2:] == rows[0][2:]
+    # Each Kars district has a town and a remainder. Check both levels
+    # against the provincial return, then consume just that return below.
+    kars = next(i for i, row in enumerate(districts) if row[0] == 'Карсская область')
+    parts = []
+    for i, total in enumerate((134142, 65763, 59230, 31519)):
+        start = kars + 1 + 3*i
+        district, town, rest = districts[start:start+3]
+        assert district[0].endswith(' округ') and int(district[1]) == total
+        assert rest[0] == 'прочее население' and counts(town) + counts(rest) == counts(district)
+        parts.append(counts(district))
+    assert combined(parts) == counts(districts[kars]) == units['Карсская']
     for province, size in [('Лифляндская', 9), ('Витебская', 11)]:
         start = next(i for i, r in enumerate(districts) if r[0] == province + ' губерния')
         end = next(i for i in range(start+1, len(districts)) if not districts[i][0])
@@ -1605,6 +1713,9 @@ def imperial_territories(cache, url, rows, names):
          'Includes Nakhchivan. Parts of present Armenia belonged to other governorates.'),
         ('AZ', 'Baku and Elisabethpol', 'Бакинская Елисаветпольская',
          'Two complete governorates including territory now in Armenia. Excludes Nakhchivan and the Zakatala district.'),
+        ('TR-KAR', 'Kars oblast', 'Карсская',
+         'Kars, Ardahan, Kağızman and Oltu districts, including their towns. All four district seats are in '
+         'present-day Türkiye. The return covers only the historical oblast and excludes Ottoman territory.'),
         ('KZ', 'Five steppe regions', 'Акмолинская Семипалатинская Семиреченская Тургайская Уральская',
          'Akmolinsk, Semipalatinsk, Semirechye, Turgay and Uralsk. Includes territory now in Russia and Kyrgyzstan. '
          'Excludes Syr Darya and the Inner Horde.'),
@@ -1616,7 +1727,7 @@ def imperial_territories(cache, url, rows, names):
         if code in ('EE', 'LV'):
             assert sum(groups.values()) == {'EE': 958351, 'LV': 1929387}[code]
         add(code, 1897, 'L', unit + ' · Russian Empire', 'Mother tongue', sum(groups.values()),
-            'Population Statistics', county_url if code in ('EE', 'LV', 'BY') else url,
+            'Population Statistics', county_url if code in ('EE', 'LV', 'BY', 'TR-KAR') else url,
             '1897 census, ' + ('Привислинские губернии' if code == 'PL' else ', '.join(members.split())),
             note, groups)
 
@@ -1740,6 +1851,8 @@ def main(cache):
     sweden()
     austria(cache)
     german_states()
+    schleswig()
+    school_registers(cache)
     malta()
     catalonia(cache)
     cyprus()

@@ -1,4 +1,4 @@
-"""National language surveys. Run python3 -m research.countries.surveys CACHE
+"""National language and ethnicity surveys. Run python3 -m research.countries.surveys CACHE
 with pdftotext installed. The atlas build uses the resulting CSV offline.
 """
 import csv
@@ -14,6 +14,8 @@ from . import HERE, group_id
 ANDORRA = ('https://www.govern.ad/documents/d/guest/'
            'cu_22_web-indicador_dusos_linguistics_compressed-1-?download=true')
 ICELAND = 'https://fel.hi.is/sites/fel.hi.is/files/2020-08/islensk_menningarvog_skyrsla.pdf'
+NSCP = 'https://www.measurebih.com/uimages/2023-NSCP-BiH-Report-508.pdf'
+ELRC = 'https://dam-api.bfs.admin.ch/hub/api/dam/assets/34788129/master'
 TDHS = 'https://www.demogr.mpg.de/publications/files/3075_1212999308_1_full%20text.pdf#page=198'
 TDHS_SAMPLES = {
     1993: 'https://www.dhsprogram.com/pubs/pdf/FR57/FR57.pdf#page=29',
@@ -149,6 +151,15 @@ def national_surveys():
     # Interviews refer to the full survey, not necessarily every answer.
     yield 'IS', 2009, 695, {'Icelandic': 97.1, 'Other': 2.9}
 
+    # Exhibit 4, sample bar only. The 2013 census bar is a comparison.
+    yield 'BA', 2023, 3000, {'Bosniak': 57, 'Croatian': 12, 'Serbian': 28, 'Other or undeclared': 3}
+
+    # ELRC 2024, printed p. 8, Total column. Languages overlap.
+    yield 'CH', 2024, 14528, {
+        'German': 71.9, 'Swiss German': 63.1, 'French': 35, 'Italian': 14.2, 'English': 43.5,
+        'Spanish': 5.6, 'Portuguese': 4.2, 'Albanian': 3.5, 'Bosnian, Croatian, Montenegrin or Serbian': 3.1,
+    }
+
     # ZOiS reports one rounded distribution with an explicit bilingual
     # category. The FES studies give independent shares in the right column.
     yield 'BY', 2020, 2004, {'Russian': 47, 'Belarusian and Russian': 41, 'Belarusian': 12}
@@ -280,6 +291,7 @@ def attach_surveys(data, roster):
             assert n > 0
             name = 'Czechia' if code == 'CZ' else roster[code]['name']
             ages = '15+'
+            basis = 'L'
             if (code, year) in local:
                 assert local.pop((code, year)) == (n, values)
             if code == 'AD':
@@ -289,6 +301,26 @@ def attach_surveys(data, roster):
                 url, location = ANDORRA + '#page=12', 'Llengua inicial, printed p. 10. Sample sizes on pp. 44–45.'
                 sample_url = ANDORRA + ('#page=46' if year <= 2009 else '#page=47')
                 note = 'Residents aged 15 and over in all parishes. Answers can overlap.'
+            elif code == 'BA':
+                basis, ages = 'N', '18+'
+                title = 'Bosnia and Herzegovina · National Survey of Citizens’ Perceptions'
+                publisher = 'USAID · MEASURE II'
+                question = 'Ethnic affiliation · adult survey sample'
+                url, sample_url = NSCP + '#page=21', NSCP + '#page=16'
+                location = 'Exhibit 4, sample bar, p. 13. Sample design on pp. 8–10. Question D6.'
+                note = ('Adults in 87 municipalities, one answer per respondent. The main sample excludes '
+                        '200 extra interviews used for comparisons between groups. The chart reports 3% '
+                        'other or undeclared. The accompanying text says 5%, which would bring the total to 102%.')
+            elif code == 'CH':
+                basis = 'U'
+                title = 'Switzerland · Language, Religion and Culture Survey'
+                publisher = 'Swiss Federal Statistical Office'
+                question = 'Weekly language use · multiple answers'
+                url, sample_url = ELRC + '#page=10', ELRC + '#page=16'
+                location = 'ELRC 2024, pp. 7–8, main languages of regular use, national column. Methods on p. 14.'
+                note = ('Permanent residents aged 15+ in private households, April–June 2024. Weighted percentages '
+                        'cover speaking, writing, reading or hearing a language at least weekly. The nine published '
+                        'groups overlap, including German and Swiss German.')
             elif code == 'IS':
                 title = 'Iceland · Íslensk menningarvog'
                 question = 'Is Icelandic your mother tongue?'
@@ -362,13 +394,14 @@ def attach_surveys(data, roster):
                 title, question, publisher, url, location, sample_url, note = eurobarometer(name, code, year, values)
             source = f'SV{code}{year}'
             assert source not in data['ext']
-            data['ext'][source] = [publisher, title, 'Language survey', url, 'survey', note, location]
+            kind = 'Ethnicity survey' if basis == 'N' else 'Language survey'
+            data['ext'][source] = [publisher, title, kind, url, 'survey', note, location]
             p = points.setdefault(code, [name, float(roster[code]['longitude']), float(roster[code]['latitude']), []])
             # Store positive percentages, never infer counts from the interview base.
             shares = [(group_id(k, data['extraLabels']), v) for k, v in values.items() if v]
             assert len(dict(shares)) == len(shares) and shares
             ordered = [v for pair in sorted(shares, key=lambda item: -item[1]) for v in pair]
-            p[3].append([year, 'L', source, n, ordered, None, question, ages])
+            p[3].append([year, basis, source, n, ordered, None, question, ages])
             catalogue.append([code, year, title, question, n, publisher, url, location, sample_url, note, values])
     assert not local and not standard
     for year, sizes in sample.items():

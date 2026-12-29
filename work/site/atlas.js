@@ -590,8 +590,8 @@ function styleControls(){
   $('countryNote').hidden=$('countryBasis').hidden=!countryView();
   if(countryView()){
     $('countryScope').textContent=surveyView()?
-      'Each ring shows the share naming the leading mother tongue. Choose a language to see its share instead.':
-      'Each circle marks one census territory. Its borders and the population covered by the question can change over time.';
+      'Each ring shows the most frequent answer or the group you select. Open a survey to check its question and sample.':
+      'Each circle marks a census or register. Select it to see which territory and population the question covers.';
     for(const button of $('countryBasis').querySelectorAll('[data-evidence]'))
       button.setAttribute('aria-pressed',button.dataset.evidence===regionLayout)
   }
@@ -601,7 +601,7 @@ function styleControls(){
   if(!db.chapter)$('query').placeholder=regional?'Search regions':'Search places';
   $('finerRow').hidden=!historicTiles||!db.refinements;
   $('areaExplain').hidden=mode!=='c';
-  $('areaExplain').textContent=surveyView()?'Each ring shows a first-language percentage. Select it to see the survey’s age range and sample.':countryView()?'Each circle shows one return for a country or constituent territory. Use the date bar to compare periods.':regional?'Each region uses a published census total. Alternate territories have separate boundaries and histories. Blank outlines have no return for this date and measure.':historicTiles?
+  $('areaExplain').textContent=surveyView()?'Each ring shows a reported percentage. Select it to see the question, age range and sample.':countryView()?'Each circle shows one return for a country or constituent territory. Use the date bar to compare periods.':regional?'Each region uses a published census total. Alternate territories have separate boundaries and histories. Blank outlines have no return for this date and measure.':historicTiles?
     nameLanguage!=='en'?tr(finerBorders&&db.refinements?'Historic Tiles join local boundaries.':'Historic Tiles keep one reference outline.')+' '+tr('Coverage')+' ≥ '+minimumLandShare*100+'%':
     (finerBorders&&db.refinements?`Historic Tiles join local boundaries. Reporting tiles must cover at least ${minimumLandShare*100}% of the full reference area.`:`Historic Tiles keep one reference outline. Reporting tiles must cover at least ${minimumLandShare*100}% of it.`):
     !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':
@@ -816,7 +816,7 @@ function legend(){
     (!$('sizeRow').hidden?'Circle area is proportional to population. ':'')+
     (all.some(a=>declaration(a.r[2]))?'South Tyrol shows shares of valid language group declarations. ':'')+
     (all.some(a=>multiple(a.r[1],a.r[2]))?(mapStyle==='area'?'Multiple responses blend by answer count.':'Multiple responses divide circles by answer count.'):''));
-  if(surveyView())$('keyInfo').textContent='Each ring shows a survey percentage. Select a language to compare its share across countries. Grey rings have no positive percentage for that answer.';
+  if(surveyView())$('keyInfo').textContent='Each ring shows a survey percentage. Questions vary between language and ethnicity. Grey rings have no positive percentage for that answer.';
   else if(countryView())$('keyInfo').textContent='Each circle uses the census responses for one country or constituent. Select a group to focus on its share.';
   else if(regionalView())$('keyInfo').textContent='Each color combines the group shares reported for that region. Select a group to focus on its share. Blank regions have no return for the chosen date.';
   localize($('keyInfo'));
