@@ -57,7 +57,12 @@ def check(browser, base):
         name = aliases.get(r['answer'], r['answer'])
         assert name not in shares and r['interviews_url'].startswith('https://')
         shares[name] = float(r['share_percent']) if r['share_percent'] else None
-    assert len(survey_links) == 132 and len(survey_dates) == 82
+    assert len(survey_links) == 134 and len(survey_dates) == 84
+    assert survey_links['survey-AZ-2023'][0][2] == 1012
+    assert survey_links['survey-AZ-2023'][1] == {'Azerbaijani': 98.66, 'Other recorded answers': 1.34}
+    assert survey_links['survey-NO-2021'][0][2] == 5382
+    assert survey_links['survey-NO-2021'][1] == {'Always': 59, 'Almost always': 22, 'Sometimes': 16, 'Never': 3}
+    assert page.locator('td.poll:has(a[href="/#survey-NO-2021"]) summary:has-text("Grade 5 only")').count() == 1
     assert survey_links['survey-BA-2023'][0][2] == 3000
     assert survey_links['survey-BA-2023'][1] == {
         'Bosniak': 57, 'Croatian': 12, 'Serbian': 28, 'Other or undeclared': 3}
@@ -138,6 +143,7 @@ def check(browser, base):
     assert {(k, 1900) for k in ('AZ', 'BY', 'EE', 'LT', 'LV', 'PL')} | {('NO', 1940), ('NO', 1960)} <= partial
     assert {('DE', 1880), ('DE', 1940)} <= partial
     assert {('DK', 1900), ('TR', 1880)} <= partial
+    assert {('AL', 1900), ('FR', 1900), ('FR', 1920), ('RU', 1900), ('KZ', 1900)} <= partial
     assert dates['DK', 1900] == {1905, 1910}
     assert dates['DE', 1940] == {1946, 1950} and counts['DE', 1940] == 3
     assert links['country-MT-1901-L'][1:3] == ['Spoken English and Italian · ages 5+', 158767]
@@ -326,6 +332,21 @@ def check(browser, base):
             result.update(dict(groups))
         return result
 
+    # The 1900 Alsace-Lorraine marker replaces the German Empire. The
+    # same selection must work from a link and the 1926 history bar.
+    germany = ['DE', 'FR-AL', 'DK-NS', 'DE-SH']
+    ev("openFeatured('country-FR-AL-1900-L')")
+    alsace = mapped_groups(germany, {'FR-AL': 1719470})
+    assert alsace['Other'] == 1160 and alsace['French'] == 198318
+    page.click('#censusDetail')
+    mapped_groups(germany, {'DE': 56367178})
+    page.click('#censusDetail')
+    assert mapped_groups(germany, {'FR-AL': 1719470}) == alsace
+    ev("openFeatured('country-FR-AL-1926-U')")
+    assert mapped_groups(germany, {'FR-AL': 1601206})['French only'] == 318165
+    page.click('#plot [aria-label^="1900 "]')
+    assert mapped_groups(germany, {'FR-AL': 1719470}) == alsace
+
     balances = {}
     for start in windows:
         page.goto(base + '#countries-' + str(start))
@@ -348,6 +369,12 @@ def check(browser, base):
             assert cyprus.pop('No English or unspecified') == 407568
             assert sum(cyprus.values()) == 42546 and cyprus['English mother tongue'] == 1057
         if start == 1900:
+            assert expected.pop('FR-AL')[2] == 'CTFR-AL1900L'
+            petersburg = mapped_groups(['RU-SPB'], {'RU-SPB': 1439613})
+            assert len(petersburg) == 38 and petersburg['Russian'] == 1260541
+            assert petersburg['German'] == 48465 and petersburg['Polish'] == 45033
+            assert mapped_groups(['KZ-AKM'], {'KZ-AKM': 1201833})['Kazakh'] == 531113
+            assert mapped_groups(['AL-NC'], {'AL-NC': 259689})['Albanian'] == 252587
             assert expected.pop('DK-NS')[2] == 'CTDK-NS1910L'
             assert expected.pop('DE-SH')[2] == 'CTDE-SH1910L'
             mapped_groups(['DE', 'DK-NS', 'DE-SH'], {'DE': 56367178})
@@ -391,7 +418,8 @@ def check(browser, base):
     # record is present in the map data and CSV.
     page.goto(base + '#countries-1900')
     page.wait_for_function('grouped&&firstYear(year)===1900&&!dirty&&!drawId&&!motion&&!sliding')
-    for marker in ('LT-VIL', 'PL-BIA', 'BY-GRO', 'EE-TAL', 'LV-RIG', 'AZ-BAK', 'GE-TIF'):
+    for marker in ('LT-VIL', 'PL-BIA', 'BY-GRO', 'EE-TAL', 'LV-RIG', 'AZ-BAK', 'GE-TIF',
+                   'RU-SPB', 'KZ-AKM', 'AL-NC'):
         x, y = ev("""code=>{
             const p=countryPoints.get(code),[x,y]=screen(p.x,p.y);
             const b=$('symbols').getBoundingClientRect();
@@ -490,6 +518,8 @@ def check(browser, base):
                 for(preferredYear of [null,...dates])for(preferYugoslavTotal of [false,true]){
                   const best=preferredYear??(parent==='DE'&&dates.has(1900)?1900:Math.max(...dates));
                   if(parent==='DE'){
+                    const alsace=choose(countryPoints.get('FR-AL'),t);
+                    if(dates.has(1900)&&!!alsace!==(best!==1900))return false;
                     const north=choose(countryPoints.get('DK-NS'),t);
                     const hasNorth=dates.has(1905)||dates.has(1910);
                     if(hasNorth&&best!==1900&&best!==1890){
@@ -513,6 +543,28 @@ def check(browser, base):
           }
           return true
         }finally{windowSize=20;offsetYear=0;basis='auto';preferredYear=null;preferYugoslavTotal=false}
+    }""")
+    # Check every shift where the city or the four districts could meet
+    # their 1897 or 1926 parent, including an explicit focus on either.
+    assert ev("""()=>{
+        for(const full of [false,true]){
+          setCountryDetail(full?'RU':null,1897);
+          for(windowSize of [5,10,20])for(let t=1880;t<=1915;t++){
+            offsetYear=t%windowSize;
+            const date=k=>choose(countryPoints.get(k),t)?.[0];
+            for(basis of ['auto','lang','eth'])for(preferredYear of [null,1897,1900,1913,1915,1916,1926]){
+              const spb=date('RU-SPB'),akm=date('KZ-AKM'),ru=date('RU'),kz=date('KZ');
+              if(spb&&(ru||basis==='eth'))return false;
+              if(akm&&(kz||ru===1926||full&&ru===1897||basis==='lang'))return false;
+              if(t<=1900&&1900<t+windowSize&&preferredYear===1900&&basis!=='eth'&&!spb)return false;
+              if(t<=1915&&1915<t+windowSize&&preferredYear===1915&&basis!=='lang'&&!akm)return false;
+              if(t<=1926&&1926<t+windowSize&&preferredYear===1926&&basis!=='lang'&&ru!==1926)return false;
+            }
+          }
+        }
+        setCountryDetail(null);
+        windowSize=20;basis='auto';preferredYear=null;
+        return true
     }""")
     # Test all shifted 20-year windows that cross a change in reporting unit.
     assert ev("""()=>{
@@ -643,6 +695,14 @@ def check(browser, base):
               document.querySelectorAll('.surveyBar').length===4&&
               document.querySelector('.surveyBar i').style.width===lead+'%'
         }""", [n, ages, total, lead])
+    page.goto(base + '#survey-NO-2021')
+    page.wait_for_function("surveyView()&&selected.region==='NO'&&year===2021&&!dirty&&!drawId")
+    assert ev("""$('detail').textContent.includes('5,382 pupils · Grade 5')&&
+        $('source').textContent.includes('1,673')&&responseTotal(choose(selected,year)[4])===100""")
+    page.goto(base + '#survey-AZ-2023')
+    page.wait_for_function("surveyView()&&selected.region==='AZ'&&year===2023&&!dirty&&!drawId")
+    assert ev("""$('detail').textContent.includes('1,012 interviews · ages 18+')&&
+        $('source').textContent.includes('Assamese')&&$('detail').textContent.includes('98.66%')""")
     page.goto(base + '#survey-BA-2023')
     page.wait_for_function("!grouped&&surveyView()&&year===2023&&selected.region==='BA'&&!drawId&&!dirty")
     assert ev("""$('detail').textContent.includes('Ethnicity survey')&&
@@ -652,7 +712,7 @@ def check(browser, base):
     page.select_option('#basis', 'eth')
     assert ev("mapped.map(a=>a.r[2])") == ['SVBA2023']
     page.select_option('#basis', 'lang')
-    assert ev("mapped.length===29&&mapped.every(a=>a.p.region!=='BA')")
+    assert ev("mapped.length===30&&mapped.every(a=>a.p.region!=='BA')")
     page.select_option('#basis', 'auto')
     page.click('#settings [data-close]')
     page.goto(base + '#survey-CH-2024')
@@ -698,7 +758,7 @@ def check(browser, base):
     ev("filterKey('es')")
     assert ev("mapped.find(a=>a.p===selected).value===.89")
     page.click('.surveyDates [data-y="2023"]')
-    assert ev("year===2023&&$('detail').textContent.includes('first answer only')&&mapped.length===30")
+    assert ev("year===2023&&$('detail').textContent.includes('first answer only')&&mapped.length===31")
     page.click('#download')
     with page.expect_download() as save:
         page.click('#saveHistory')

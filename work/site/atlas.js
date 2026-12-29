@@ -40,6 +40,7 @@ const sharesOnly=s=>declaration(s)||db.ext[s]?.[4]==='rounded';
 // Varga explicitly footnotes a few 1920 returns with two different totals.
 const groupTotal=r=>r[0]===1920&&r[2].startsWith('v')?responseTotal(r[4]):r[3];
 const surveySource=s=>s?.startsWith('SV');
+const surveySample=r=>fmt(r[3])+' '+r[8];
 const shareBase=r=>surveySource(r[2])?100:sharesOnly(r[2])?10000:groupTotal(r);
 function reportedTotals(r){
   const n=groupTotal(r);
@@ -411,6 +412,7 @@ function choose(p,y,asWindow=grouped,style=requestedStyle){
 function showSource(p,t){
  const r=exact(p,t);
  if(p.layout==='countries'&&hasYugoslavBreakdown(p.region,t))preferYugoslavTotal=p.region==='YU';
+ if(p.layout==='countries'&&t===1900&&['DE','FR-AL'].includes(p.region))preferAlsace=p.region==='FR-AL';
  if(r&&db.additions?.[r[2]]&&!tableEligible(r)){
    if(languageTables.has(r[2]))basis='lang';
    else {activeTable=r[2];grouped=false;requestedStyle='pie';coverageKey=''}

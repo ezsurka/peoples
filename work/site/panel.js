@@ -207,11 +207,11 @@ function surveyDetail(p,names){
     `<button data-y="${x[0]}" aria-pressed="${r===x}">${x[0]}</button>`).join('')}</div>`;
   if(!r)return out+`<p class="info">No survey for this country in ${periodTitle()}. Choose an available year above.</p>`;
   out+=`<div class="subrow"><h3>${question(r)}</h3><span class="stamp">${r[0]}</span></div>
-    <p class="minor">${fmt(r[3])} interviews · ages ${esc(r[7])} · reported percentages</p>
+    <p class="minor">${esc(surveySample(r))} · ${esc(r[7])} · survey percentages</p>
     <div class="surveyShares">${pairs(r[4]).map(([k,v])=>`
       <div><span class="key" translate="no">${dot(k)}${esc(groupLabel(k,r[1]))}</span><strong>${groupPct(v,100,r[2])}</strong>
       <span class="surveyBar"><i style="width:${v}%;background:${color(k)}"></i></span></div>`).join('')}</div>
-    <p class="info">Only answers with a published share above 0% appear here. Rounding can affect the total.</p>`;
+    <p class="info">Only answers with a share above 0% appear here. Rounding can affect the total.</p>`;
   return out+regionalNotes(p,r)
 }
 function detail(){

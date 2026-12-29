@@ -1,4 +1,4 @@
-"""City returns from 1913 and district returns under German occupation in 1916."""
+"""City and district returns in former Russian imperial territory, 1900–1916."""
 
 from collections import Counter, defaultdict
 import csv
@@ -6,6 +6,53 @@ from pathlib import Path
 
 
 def add_returns(add):
+    # St Petersburg, table X, pp. 48–53. The last three lines of each
+    # spread give city, suburbs and grand total in the same column order.
+    languages = ('Russian|Belarusian|Little Russian|English|Armenian|Bashkir|Bulgarian|'
+                 'Hungarian|Dutch|Greek|Georgian|Danish|Jewish|'
+                 'Samogitian|Italian|Spanish|Karelian|Latvian|Lithuanian|Mordvin|'
+                 'Norwegian|German|Persian|Polish|Portuguese|Romanian|'
+                 'Serbian|Slovak|Tatar|Turkish|Finnish|French|Czech|Swedish|Japanese|'
+                 'Estonian|Caucasian mountain languages|Other or not stated').split('|')
+    city = [1090409, 692, 1443, 2046, 895, 24, 185, 123, 102, 254, 284, 178, 11668,
+            91, 594, 68, 310, 7097, 5666, 44, 30, 43866, 36, 38314, 8, 119,
+            133, 57, 5244, 109, 15638, 3523, 304, 3890, 26, 13401, 124, 1127]
+    suburbs = [170132, 165, 70, 236, 21, 1, 3, 3, 4, 5, 4, 4, 867,
+               12, 54, 0, 53, 1124, 1285, 3, 0, 4599, 8, 6719, 0, 2,
+               4, 1, 581, 0, 2677, 154, 47, 313, 0, 2043, 1, 296]
+    total = [1260541, 857, 1513, 2282, 916, 25, 188, 126, 106, 259, 288, 182, 12535,
+             103, 648, 68, 363, 8221, 6951, 47, 30, 48465, 44, 45033, 8, 121,
+             137, 58, 5825, 109, 18315, 3677, 351, 4203, 26, 15444, 125, 1423]
+    assert sum(city) == 1248122 and sum(suburbs) == 191491
+    assert [a + b for a, b in zip(city, suburbs, strict=True)] == total
+    add('RU-SPB', 1900, 'L', 'St Petersburg · city and suburbs', 'Mother tongue', 1439613,
+        'St Petersburg municipal statistical office · Russian Geographical Society',
+        'https://elib.rgo.ru/handle/123456789/229647',
+        'Census of 15 December 1900, Population (1903), table X, columns 48–53, scan pp. 39–41.',
+        'City and four suburban sections. The 38 language categories follow the census terminology, '
+        'including “Little Russian” and “Jewish”. Each suburban return enters the total once.',
+        dict(zip(languages, total, strict=True)))
+
+    # Use the internally reconciled count table only. The article's prose
+    # and its abbreviated comparison in table 8 give different figures.
+    districts = [
+        (333156, [108299, 94571, 85965, 1994, 14757, 9125, 104, 9806, 8535]),  # Petropavlovsk
+        (364400, [95432, 108460, 127903, 6202, 3176, 15615, 738, 149, 6725]),  # Kokchetav
+        (167475, [107919, 10907, 46373, 993, 835, 101, 0, 4, 343]),  # Atbasar
+        (336802, [219463, 23386, 71441, 9789, 2398, 1764, 3713, 163, 4685]),  # Akmolinsk
+    ]
+    groups = 'Kazakh Russian Ukrainian German Tatar Mordvin Belarusian Polish Other'.split()
+    totals = [531113, 237324, 331682, 18978, 21166, 26605, 4555, 10122, 20288]
+    assert all(sum(counts) == n for n, counts in districts)
+    assert [sum(col) for col in zip(*(counts for n, counts in districts), strict=True)] == totals
+    add('KZ-AKM', 1915, 'N', 'Akmolinsk · four districts', 'Ethnic groups in the provincial register',
+        1201833, 'Akmolinsk statistical committee · Z. Saktaganova and M. Utegenov',
+        'https://ejh.buketov.edu.kz/jh/article/download/2134/1111#page=11',
+        'Provincial reviews, 1915 figures reproduced in table 7, p. 38 (2026).',
+        'Petropavlovsk, Kokchetav, Atbasar and Akmolinsk. Omsk is excluded. All four district totals '
+        'and all nine group totals agree within table 7. Other passages give conflicting figures.',
+        dict(zip(groups, totals, strict=True)))
+
     # Each table uses its own city limits and definition of population.
     assert 120798 + 93881 == 214679
     add('AZ-BAK', 1913, 'N', 'Baku · Russian Empire', 'Ethnic origin in the municipal return',

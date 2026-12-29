@@ -44,21 +44,27 @@ function hasYugoslavBreakdown(code,t){
   const alternate=code==='YU'?'RS':'YU';
   return countryPoints.get(alternate)[5].some(row=>row[0]===t)
 }
-// The three cities and rural Tiflis reappear in later returns. All three
-// Ober Ost groups lie in the area enumerated by interwar Poland in 1931.
+// The parent is the series that includes this place in a later census.
+// The Russian SFSR in 1926 included the Kazakh ASSR. The three Ober Ost
+// groups lie in the area enumerated by interwar Poland in 1931.
 const easternDistricts=new Map([
+  ['RU-SPB','RU'],['KZ-AKM','RU'],
   ['AZ-BAK','AZ'],['EE-TAL','EE'],['LV-RIG','LV'],['GE-TIF','GE'],
   ['BY-GRO','PL'],['PL-BIA','PL'],['LT-VIL','PL']
 ]);
 const districtParents=new Set(easternDistricts.values());
 // In 1897 Białystok belonged to Grodno, and Lida to Vilna. The map
 // groups these governorates under BY and LT respectively.
-const imperialDistricts=new Map([[1913,['AZ','EE','LV']],[1916,['BY','LT']]]);
-let preferYugoslavTotal=false;
+// St Petersburg belongs to the imperial remainder. The Akmolinsk
+// districts belong to the five steppe regions. Only the former has a
+// language return that can also overlap with the language-only filter.
+const imperialDistricts=new Map([[1900,['RU']],[1913,['AZ','EE','LV']],[1915,['KZ']],[1916,['BY','LT']]]);
+let preferYugoslavTotal=false,preferAlsace=false;
 // In the detailed view the parent reports only what remains. Replace its
 // row in the displayed series so the chart and CSV use the same geography.
 const censusParts=new Map();
 function setCountryDetail(code,date){
+  preferAlsace=code==='FR-AL';
   for(const [parent,[members,rest]] of Object.entries(db.countryPartitions||{})){
     const series=db.countryReturns[parent][3];
     const full=series.find(r=>r[0]===rest[0]&&r[1]===rest[1]);
@@ -76,12 +82,12 @@ function useCountryReturn(p,r,start,end){
     eligible(other)&&(dateRank(other[0])>dateRank(row[0])||preferTie&&other[0]===row[0]));
   // Keep the 1897 partition intact unless the reader selects a district
   // year. Then omit the overlapping governorates (or the empire total).
-  if(r[0]===1897&&group?.parent==='RU'&&basis==='auto'&&preferredYear<=end&&
+  if(r[0]===1897&&group?.parent==='RU'&&(basis==='auto'||preferredYear===1900)&&preferredYear<=end&&
      imperialDistricts.has(preferredYear))
     return !group.whole&&!imperialDistricts.get(preferredYear).includes(p.region);
   const parent=easternDistricts.get(p.region);
   if(parent){
-    if(basis==='auto'&&start<=1897&&preferredYear!==r[0])return false;
+    if(basis!=='eth'&&start<=1897&&preferredYear!==r[0])return false;
     return !outranks(parent,false)
   }
   if(r[0]>1916&&districtParents.has(p.region)){
@@ -91,12 +97,12 @@ function useCountryReturn(p,r,start,end){
   // The seven lands in 1910 include Carinthia. Burgenland was outside them.
   if(p.region==='AT'&&r[0]===1910)return !outranks('AT-KTN',false);
   if(p.region==='AT-KTN')return !outranks('AT',true);
-  // The empire in 1900 includes all of Schleswig-Holstein. Keep that
-  // coverage unless a provincial date was selected. In 1905 and 1910
-  // the three northern districts and the other 22 are disjoint.
-  if(start<=1900&&end>=1900&&basis!=='eth'&&['DE','DE-SH','DK-NS'].includes(p.region)){
+  // The empire includes both provinces. Alsace-Lorraine is a separate
+  // choice for the same date, and can coexist with the Schleswig returns.
+  if(start<=1900&&end>=1900&&basis!=='eth'&&['DE','DE-SH','DK-NS','FR-AL'].includes(p.region)){
     const provincial=preferredYear>=start&&preferredYear<=end&&[1890,1905,1910].includes(preferredYear);
-    return provincial?r[0]===preferredYear:p.region==='DE'
+    if(provincial)return r[0]===preferredYear||p.region==='FR-AL';
+    return p.region===(preferAlsace?'FR-AL':'DE')
   }
   // Decide once for the entire set. A newer territory may displace a
   // national total without displacing any of the other territories.
@@ -250,6 +256,8 @@ function regionalNotes(p,r){
     const group=censusParts.get(p.region);
     const alternate=group?.full[0]===r[0]?
       `<button class="link" id="censusDetail" data-target="country-${group.whole?group.first:group.parent}-${r[0]}-${r[1]}">${group.whole?'Show separate territories':'Show the full census total'} · ${r[0]} ${icon('right')}</button>`:
+      r[0]===1900&&['DE','FR-AL'].includes(p.region)?
+      `<button class="link" id="censusDetail" data-target="country-${p.region==='DE'?'FR-AL':'DE'}-1900-L">${p.region==='DE'?'Show Alsace-Lorraine':'Show the German Empire'} · 1900 ${icon('right')}</button>`:
       hasYugoslavBreakdown(p.region,r[0])?
       `<button class="link" id="yugoslavDetail" data-target="country-${p.region==='YU'?'RS':'YU'}-${r[0]}-${r[1]}">${p.region==='YU'?'Show seven territories':r[0]===1931?'Show the kingdom total':'Show the federal total'} · ${r[0]} ${icon('right')}</button>`:'';
     return `<div id="source"><div class="sourceLine">${icon('book')}${anchor(url,esc(name))}</div>

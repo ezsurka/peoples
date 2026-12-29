@@ -1,13 +1,17 @@
 """National language and ethnicity surveys. Run python3 -m research.countries.surveys CACHE
-with pdftotext installed. The atlas build uses the resulting CSV offline.
+with pdftotext and pyreadstat installed. The atlas build uses the resulting CSV offline.
 """
 import csv
+from collections import Counter
+from datetime import date, timedelta
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 import re
 import subprocess
 import sys
+from zipfile import ZipFile
 
 from . import HERE, group_id
 
@@ -16,6 +20,12 @@ ANDORRA = ('https://www.govern.ad/documents/d/guest/'
 ICELAND = 'https://fel.hi.is/sites/fel.hi.is/files/2020-08/islensk_menningarvog_skyrsla.pdf'
 NSCP = 'https://www.measurebih.com/uimages/2023-NSCP-BiH-Report-508.pdf'
 ELRC = 'https://dam-api.bfs.admin.ch/hub/api/dam/assets/34788129/master'
+PIRLS = ('https://www.udir.no/contentassets/8528b7f40b9f47b086e781cfc49ae011/'
+         '20230515_endelig_pirls_rapport_2021_nettversjon-1.pdf')
+LITS = 'https://www.ebrd.com/home/what-we-do/office-of-the-chief-economist/lits/life-in-transition-survey-data.html'
+LITS_DATA = 'https://www.ebrd.com/content/dam/ebrd_dxp/assets/zip/office-of-the-chief-economist/lits_iv_dta.zip'
+LITS_METHOD = ('https://www.ebrd.com/content/dam/ebrd_dxp/assets/pdfs/office-of-the-chief-economist/'
+               'publications/life-in-transition-survey-iv/LITS-IV-Technical-report.pdf#page=59')
 TDHS = 'https://www.demogr.mpg.de/publications/files/3075_1212999308_1_full%20text.pdf#page=198'
 TDHS_SAMPLES = {
     1993: 'https://www.dhsprogram.com/pubs/pdf/FR57/FR57.pdf#page=29',
@@ -151,6 +161,10 @@ def national_surveys():
     # Interviews refer to the full survey, not necessarily every answer.
     yield 'IS', 2009, 695, {'Icelandic': 97.1, 'Other': 2.9}
 
+    # Norway's report excludes the paper bridge sample from the results.
+    assert 7055 - 1673 == 5382
+    yield 'NO', 2021, 5382, {'Always': 59, 'Almost always': 22, 'Sometimes': 16, 'Never': 3}
+
     # Exhibit 4, sample bar only. The 2013 census bar is a comparison.
     yield 'BA', 2023, 3000, {'Bosniak': 57, 'Croatian': 12, 'Serbian': 28, 'Other or undeclared': 3}
 
@@ -193,6 +207,30 @@ def national_surveys():
         yield 'UA', year, UKRAINE_WAVES[year][0], dict(zip(labels, values, strict=True))
 
 
+def azerbaijan(raw):
+    """Reproduce the two weighted shares from the public LiTS IV Stata release."""
+    import pyreadstat
+
+    columns = ['country', 'hhid', 'section8_date', 'q813', 'weight']
+    with ZipFile(BytesIO(raw)) as z:
+        rows, meta = pyreadstat.read_dta(BytesIO(z.read('lits_iv.dta')), usecols=columns, output_format='dict')
+    labels = meta.variable_value_labels
+    ids, dates, counts, weights = set(), set(), Counter(), Counter()
+    for country, household, stamp, answer, weight in zip(*(rows[c] for c in columns), strict=True):
+        if labels['country'][country] != 'Azerbaijan':
+            continue
+        assert household not in ids and weight > 0
+        ids.add(household)
+        dates.add(date(1960, 1, 1) + timedelta(milliseconds=stamp))
+        language = labels['q813'][answer]
+        counts[language] += 1
+        weights[language if language == 'Azerbaijani' else 'Other recorded answers'] += weight
+    assert (min(dates), max(dates)) == (date(2023, 1, 3), date(2023, 7, 5))
+    assert counts == {'Azerbaijani': 993, 'Assamese': 13, 'Russian': 3, 'Turkish': 1, 'Other': 2}
+    assert abs(sum(weights.values()) - len(ids)) < 1e-6
+    return len(ids), {name: round(100 * n / sum(weights.values()), 2) for name, n in weights.most_common()}
+
+
 def extract(cache):
     from .extract import read
     cache.mkdir(parents=True, exist_ok=True)
@@ -215,6 +253,8 @@ def extract(cache):
     samples[2012]['AT'] = 1031  # Austrian entry wraps onto a separate line on p. 4.
     rows = [[code, year, n, json.dumps(values, separators=(',', ':'))]
             for source in (national_surveys, standard_surveys) for code, year, n, values in source()]
+    n, values = azerbaijan(read(cache, 'lits_iv_dta.zip', LITS_DATA))
+    rows.append(['AZ', 2023, n, json.dumps(values, separators=(',', ':'))])
     for year, (_, doc, first, columns) in WAVES.items():
         sizes = samples[year]
         assert (len(sizes), sum(sizes.values())) == SAMPLES[year], (year, sizes)
@@ -290,7 +330,7 @@ def attach_surveys(data, roster):
             assert all(v is None or type(v) in (int, float) and 0 <= v <= 100 for v in values.values())
             assert n > 0
             name = 'Czechia' if code == 'CZ' else roster[code]['name']
-            ages = '15+'
+            ages, unit = '15+', 'interviews'
             basis = 'L'
             if (code, year) in local:
                 assert local.pop((code, year)) == (n, values)
@@ -301,6 +341,27 @@ def attach_surveys(data, roster):
                 url, location = ANDORRA + '#page=12', 'Llengua inicial, printed p. 10. Sample sizes on pp. 44–45.'
                 sample_url = ANDORRA + ('#page=46' if year <= 2009 else '#page=47')
                 note = 'Residents aged 15 and over in all parishes. Answers can overlap.'
+            elif code == 'AZ':
+                assert n == 1012 and values == {'Azerbaijani': 98.66, 'Other recorded answers': 1.34}
+                ages = '18+'
+                title = 'Azerbaijan · Life in Transition Survey IV'
+                publisher = 'European Bank for Reconstruction and Development'
+                question = 'Mother tongue · weighted responses'
+                url, sample_url = LITS, LITS_METHOD
+                location = 'LiTS IV, question 8.13. Stata file, q813 and final weight, technical report pp. 58–59.'
+                note = ('January–July 2023. One answer per adult. Of 1,012 interviews, 993 were coded Azerbaijani. '
+                        'The other 19 include 13 coded “Assamese” in the file. The atlas groups the smaller '
+                        'responses together because that label is uncertain.')
+            elif code == 'NO':
+                basis, ages, unit = 'U', 'Grade 5', 'pupils'
+                title = 'Norway · Grade 5 · PIRLS'
+                publisher = 'University of Stavanger · Norwegian Directorate for Education and Training'
+                question = 'How often pupils speak Norwegian at home'
+                url, sample_url = PIRLS + '#page=38', PIRLS + '#page=14'
+                location = 'PIRLS 2021, Språklig mangfold, p. 38. Sample on pp. 13–14.'
+                note = ('Fifth-grade pupils, May–June 2021. The digital sample excludes 1,673 pupils in the '
+                        'paper comparison. The four shares measure frequency of use. No population counts '
+                        'or mother tongues are inferred.')
             elif code == 'BA':
                 basis, ages = 'N', '18+'
                 title = 'Bosnia and Herzegovina · National Survey of Citizens’ Perceptions'
@@ -401,7 +462,8 @@ def attach_surveys(data, roster):
             shares = [(group_id(k, data['extraLabels']), v) for k, v in values.items() if v]
             assert len(dict(shares)) == len(shares) and shares
             ordered = [v for pair in sorted(shares, key=lambda item: -item[1]) for v in pair]
-            p[3].append([year, basis, source, n, ordered, None, question, ages])
+            scope = 'ages ' + ages if unit == 'interviews' else ages
+            p[3].append([year, basis, source, n, ordered, None, question, scope, unit])
             catalogue.append([code, year, title, question, n, publisher, url, location, sample_url, note, values])
     assert not local and not standard
     for year, sizes in sample.items():

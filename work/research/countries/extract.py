@@ -290,6 +290,28 @@ def kazakhstan():
 
 
 def balkans():
+    # S. Kadria, p. 85. Districts include their towns. Kruja's categories
+    # exceed its printed total by 4, Zhur's fall short by 7,000 and Berat
+    # has no detail. Do not repair them from the separate religion table.
+    albania = {
+        'Puka': (32504, [32486, 0, 0, 0, 0, 18, 0]),
+        'Shkodër': (84509, [81997, 2, 1675, 5, 15, 673, 142]),
+        'Western Tirana': (111088, [106737, 1, 562, 2, 14, 3724, 48]),
+        'Southern Tirana': (31588, [31367, 0, 0, 0, 0, 220, 1]),
+    }
+    labels = ['Albanian', 'Vlach', 'Serbo-Croatian', 'Bulgarian', 'Greek', 'Roma', 'Other']
+    totals = Counter()
+    for district, (n, counts) in albania.items():
+        assert sum(counts) == n, district
+        totals.update(dict(zip(labels, counts, strict=True)))
+    add('AL-NC', 1918, 'N', 'Four districts · Albania', 'Nationality in the 1918 registration', 259689,
+        'Austro-Hungarian enumeration · Sali Kadria, Albanian Studies',
+        'https://akad.gov.al/wp-content/uploads/2026/06/AS-1-2026-ONLINE_compressed.pdf#page=86',
+        'S. Kadria (2026), p. 85, population by district. Instructions on pp. 72–73.',
+        'Puka, Shkodër and the western and southern Tirana returns, including their towns. '
+        'Registrars used language in some classifications. Kruja and Zhur have conflicting totals. '
+        'Berat has no group breakdown.', totals)
+
     # Markovich, pp. 92–93. The non-Serb row is a control, never another
     # slice. The 1884 column disagrees with the 1890 census comparison.
     for year, total, subtotal, counts in [
@@ -809,6 +831,29 @@ def schleswig():
                 'https://sbc.org.pl/Content/323223/PDF/ii29681-1912-10-0001.pdf#page=67',
                 f'Statistisches Jahrbuch für den Preussischen Staat, vol. 10, p. 27, table 19, {year}.',
                 scope + note, dict(zip(languages, row[1:], strict=True)))
+
+
+def alsace_lorraine():
+    # The non-German subtotal includes the three named single languages.
+    single = {'French': 198318, 'Italian': 18750, 'Polish': 1410}
+    assert 1492347 + 219638 + 7485 == 1719470
+    add('FR-AL', 1900, 'L', 'Alsace-Lorraine · German Empire', 'Mother tongue', 1719470,
+        'Statistik des Deutschen Reichs · M. Rademacher',
+        'https://www.eirenicon.com/rademacher/www.verwaltungsgeschichte.de/elsasslothringen.html',
+        'Reichsland Elsaß-Lothringen, Einwohnerzahl and Muttersprache, 1900.',
+        'The German Empire return includes this territory. German and another language is one '
+        'category. The table names three languages within the non-German subtotal.',
+        {'German': 1492347, **single, 'Other': 219638 - sum(single.values()),
+         'German plus another language': 7485})
+
+    add('FR-AL', 1926, 'U', 'Alsace and Moselle · France', 'Reported language combinations', 1601206,
+        'Office de statistique d’Alsace et de Lorraine · Annales de Géographie',
+        'https://www.persee.fr/doc/geo_0003-4010_1931_num_40_228_11131',
+        'L’état linguistique d’Alsace et de Lorraine (1931), opening table for the 7 March 1926 census.',
+        'Bas-Rhin, Haut-Rhin and Moselle. The denominator is the sum of the five published groups. '
+        'The bilingual categories count people once. The 1900 return asked a different question.',
+        {'Alsatian dialect only': 983289, 'French with dialect or German': 175051,
+         'Dialect and German': 55715, 'French only': 318165, 'German only': 68986})
 
 
 def german_states():
@@ -1851,6 +1896,7 @@ def main(cache):
     sweden()
     austria(cache)
     german_states()
+    alsace_lorraine()
     schleswig()
     school_registers(cache)
     malta()
