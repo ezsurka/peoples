@@ -18,6 +18,7 @@ from . import HERE, group_id
 ANDORRA = ('https://www.govern.ad/documents/d/guest/'
            'cu_22_web-indicador_dusos_linguistics_compressed-1-?download=true')
 ICELAND = 'https://fel.hi.is/sites/fel.hi.is/files/2020-08/islensk_menningarvog_skyrsla.pdf'
+ISSP_1995 = 'https://access.gesis.org/dbk/16319?download_purpose=-99'
 NSCP = 'https://www.measurebih.com/uimages/2023-NSCP-BiH-Report-508.pdf'
 ELRC = 'https://dam-api.bfs.admin.ch/hub/api/dam/assets/34788129/master'
 PIRLS = ('https://www.udir.no/contentassets/8528b7f40b9f47b086e781cfc49ae011/'
@@ -142,6 +143,13 @@ def standard_surveys():
 
 
 def national_surveys():
+    # ISSP 1995, ZA2880, V56, PL column, printed pp. 60–62. The published
+    # unweighted percentages omit code 99. Never add second/third answers.
+    first = {'Polish': 1551, 'Other': 8, 'Belarusian': 2, 'Ukrainian': 2, 'Russian': 1}
+    valid = sum(first.values())
+    assert valid == 1564 and valid + 34 == 1598
+    yield 'PL', 1995, 1598, {label: round(n * 100 / valid, 1) for label, n in first.items()}
+
     # Govern d’Andorra, Coneixements i usos lingüístics 1995–2022, p. 10.
     # First language only. The next chart asks about identification.
     # Sample sizes from the technical appendix, printed pp. 44–45.
@@ -341,6 +349,16 @@ def attach_surveys(data, roster):
                 url, location = ANDORRA + '#page=12', 'Llengua inicial, printed p. 10. Sample sizes on pp. 44–45.'
                 sample_url = ANDORRA + ('#page=46' if year <= 2009 else '#page=47')
                 note = 'Residents aged 15 and over in all parishes. Answers can overlap.'
+            elif (code, year) == ('PL', 1995):
+                basis, ages, unit = 'U', '18+', 'questionnaires'
+                title = 'Poland · ISSP National Identity'
+                publisher = 'University of Warsaw · Polish Academy of Sciences · GESIS'
+                question = 'Language at home · first answer'
+                url, sample_url = ISSP_1995 + '#page=134', ISSP_1995 + '#page=54'
+                location = 'ISSP 1995, ZA2880, V56, PL column, pp. 60–62. Codes on pp. 55–56. Sample on pp. I-54–55.'
+                note = ('May–June 1995. Adults in private households. The unweighted shares use 1,564 valid '
+                        'first answers. The other 34 questionnaires lacked a valid answer. Second and third '
+                        'languages are excluded.')
             elif code == 'AZ':
                 assert n == 1012 and values == {'Azerbaijani': 98.66, 'Other recorded answers': 1.34}
                 ages = '18+'
@@ -462,7 +480,7 @@ def attach_surveys(data, roster):
             shares = [(group_id(k, data['extraLabels']), v) for k, v in values.items() if v]
             assert len(dict(shares)) == len(shares) and shares
             ordered = [v for pair in sorted(shares, key=lambda item: -item[1]) for v in pair]
-            scope = 'ages ' + ages if unit == 'interviews' else ages
+            scope = ages if unit == 'pupils' else 'ages ' + ages
             p[3].append([year, basis, source, n, ordered, None, question, scope, unit])
             catalogue.append([code, year, title, question, n, publisher, url, location, sample_url, note, values])
     assert not local and not standard

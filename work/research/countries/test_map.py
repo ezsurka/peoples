@@ -57,7 +57,11 @@ def check(browser, base):
         name = aliases.get(r['answer'], r['answer'])
         assert name not in shares and r['interviews_url'].startswith('https://')
         shares[name] = float(r['share_percent']) if r['share_percent'] else None
-    assert len(survey_links) == 134 and len(survey_dates) == 84
+    assert len(survey_links) == 135 and len(survey_dates) == 85
+    assert survey_dates['PL', 1980] == {1995} and ('PL', 1980) not in counts
+    assert survey_links['survey-PL-1995'][0][2] == 1598
+    assert survey_links['survey-PL-1995'][1] == {
+        'Polish': 99.2, 'Other': .5, 'Belarusian': .1, 'Ukrainian': .1, 'Russian': .1}
     assert survey_links['survey-AZ-2023'][0][2] == 1012
     assert survey_links['survey-AZ-2023'][1] == {'Azerbaijani': 98.66, 'Other recorded answers': 1.34}
     assert survey_links['survey-NO-2021'][0][2] == 5382
@@ -668,11 +672,17 @@ def check(browser, base):
     assert ev("""mapped.length===12&&$('detail').textContent.includes('2,086 interviews')&&
         document.querySelector('.surveyBar i').style.width==='97%'""")
     page.click('.surveyDates [data-y="1995"]')
-    assert ev("""mapped.length===16&&choose(selected,year)[3]===2208&&
+    assert ev("""mapped.length===17&&choose(selected,year)[3]===2208&&
         document.querySelector('.surveyBar i').style.width==='96%'""")
+    page.goto(base + '#survey-PL-1995')
+    page.wait_for_function("surveyView()&&selected.region==='PL'&&year===1995&&!dirty&&!drawId")
+    assert ev("""$('detail').textContent.includes('1,598 questionnaires · ages 18+')&&
+        $('source').textContent.includes('1,564 valid')&&document.querySelector('.surveyBar i').style.width==='99.2%'""")
+    page.click('.surveyDates [data-y="2005"]')
+    assert ev("year===2005&&choose(selected,year)[3]===1000&&$('detail').textContent.includes('1,000 interviews')")
     page.goto(base + '#survey-AD-1995')
     page.wait_for_function("!grouped&&surveyView()&&year===1995&&selected.region==='AD'&&!drawId&&!dirty")
-    assert ev("""mapped.length===16&&$('detail').textContent.includes('42.7%')&&
+    assert ev("""mapped.length===17&&$('detail').textContent.includes('42.7%')&&
         $('source').textContent.includes('Govern d’Andorra')&&!$('detail').textContent.includes('Eurobarometer')""")
     page.click('.surveyDates [data-y="2022"]')
     assert ev("year===2022&&choose(selected,year)[3]===747&&$('detail').textContent.includes('44.1%')")
