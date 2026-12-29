@@ -53,7 +53,12 @@ def check(browser, base):
         name = aliases.get(r['answer'], r['answer'])
         assert name not in shares and r['interviews_url'].startswith('https://')
         shares[name] = float(r['share_percent']) if r['share_percent'] else None
-    assert len(survey_links) == 118 and len(survey_dates) == 75
+    assert len(survey_links) == 123 and len(survey_dates) == 77
+    assert survey_dates['UA', 2000] == {2006, 2015, 2017}
+    assert survey_dates['UA', 2020] == {2023, 2024}
+    assert survey_links['survey-UA-2006'][0][2] == 11216
+    assert survey_links['survey-UA-2024'][1] == {
+        'Ukrainian': 78.4, 'Russian': 6.4, 'Ukrainian and Russian equally': 13.1, 'Other': 1, 'Not sure': 1.2}
     assert survey_links['survey-IS-2009'][1] == {'Icelandic': 97.1, 'Other': 2.9}
     assert survey_links['survey-DE-1994'][0][2] == 2086 and survey_links['survey-DE-1994'][1]['German'] == 97
     assert survey_links['survey-GB-1995'][0][2] == 1358 and survey_links['survey-GB-1995'][1]['English'] == 97
@@ -135,6 +140,9 @@ def check(browser, base):
           count('IE',2022,'Can speak Irish','L')===1873997&&
           count('CZ',2021,'Two ethnicities')===420101&&count('PL',2021,'Polish')===37499700&&
           count('BA',1910,'Slovak')===482&&count('LI',1980,'German')===22892&&
+          count('LI',2010,'Serbian & Croatian')===244&&count('LI',2015,'Serbian & Croatian')===325&&
+          count('LI',2020,'Serbian & Croatian')===288&&count('LI',2020,'Ukrainian')===17&&
+          count('LI',2020,'Russian')===67&&count('LI',2020,'Other')===540&&
           count('LU',2011,'Luxembourgish')===265731&&
           count('LT',1923,'Latvian')===14883&&count('LT',1923,'Foreigners (ethnicity unclassified)')===7179&&
           count('LV',2021,'Latvian')===1187891&&count('KZ',2009,'Kazakh')===10096763&&
@@ -225,6 +233,13 @@ def check(browser, base):
     assert ev("""mapped.length===2&&$('detail').textContent.includes('695 interviews · ages 18–75')&&
         $('source').textContent.includes('Nine people')&&document.querySelector('.surveyBar i').style.width==='97.1%'&&
         markerLayout().some(m=>m.p===selected&&m.x>0&&m.y>0&&m.x<innerWidth&&m.y<innerHeight)""")
+    page.goto(base + '#survey-UA-2024')
+    page.wait_for_function("!grouped&&surveyView()&&year===2024&&selected.region==='UA'&&!drawId&&!dirty")
+    assert ev("""mapped.length===1&&$('detail').textContent.includes('2,016 interviews · ages 18+')&&
+        $('source').textContent.includes('occupied areas')&&$('detail').textContent.includes('13.1%')&&
+        document.querySelector('.surveyBar i').style.width==='78.4%'""")
+    page.click('.surveyDates [data-y="2017"]')
+    assert ev("""$('source').textContent.includes('Excludes Crimea')&&$('detail').textContent.includes('67.7%')""")
     page.goto(base + '#survey-ES-2005')
     page.wait_for_function("!grouped&&surveyView()&&year===2005&&selected.region==='ES'&&!drawId&&!dirty")
     assert ev("""()=>{
@@ -239,7 +254,7 @@ def check(browser, base):
     ev("filterKey('es')")
     assert ev("mapped.find(a=>a.p===selected).value===.89")
     page.click('.surveyDates [data-y="2023"]')
-    assert ev("year===2023&&$('detail').textContent.includes('first answer only')&&mapped.length===27")
+    assert ev("year===2023&&$('detail').textContent.includes('first answer only')&&mapped.length===28")
     page.click('#download')
     with page.expect_download() as save:
         page.click('#saveHistory')
@@ -254,7 +269,8 @@ def check(browser, base):
     with open(save.value.path(), encoding='utf-8-sig') as file:
         view = list(csv.DictReader(file))
     assert {r['series'] for r in view} == {r['series'] for r in surveys if r['year'] == '2023'}
-    assert all(r['year'] == '2023' and 0 < int(r['share_percent']) <= 100 for r in view)
+    assert all(r['year'] == '2023' and 0 < float(r['share_percent']) <= 100 for r in view)
+    assert sorted(float(r['share_percent']) for r in view if r['series'] == 'UA') == [0.5, 0.8, 5.2, 15.7, 77.8]
     page.click('[data-evidence=countries]')
     assert ev("!surveyView()&&countryView()&&mapped.every(a=>a.r[2].startsWith('CT'))")
     page.click('[data-evidence=surveys]')

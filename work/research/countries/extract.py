@@ -540,6 +540,19 @@ def liechtenstein():
             'All residents. The comparison table uses the same language groupings across four censuses.',
             dict(zip(names, counts, strict=True)))
 
+    # Only the comparison column. From 2025 people can give multiple languages.
+    # Recombine the two newly detailed rows to check the original 2020 table.
+    names = ['German', 'English', 'Italian', 'Turkish', 'Spanish', 'Portuguese', 'Albanian',
+             'Serbian and Croatian', 'French', 'Ukrainian', 'Russian', 'Other']
+    counts = [36088, 199, 494, 362, 324, 390, 207, 288, 79, 17, 67, 540]
+    assert counts[:-3] + [sum(counts[-3:])] == [36088, 199, 494, 362, 324, 390, 207, 288, 79, 624]
+    add('LI', 2020, 'L', 'Liechtenstein', 'Main language', 39055, 'Amt für Statistik Liechtenstein',
+        base + '111-volkszaehlung/2025/01/1/111.2025.01.1_01_volkszaehlung-2025-erste-ergebnisse.pdf#page=7',
+        'Volkszählung 2025, Erste Ergebnisse, p. 7, Hauptsprache, 2020 column',
+        'One main language per person. The table combines Serbian and Croatian and lists Ukrainian '
+        'and Russian separately. The 2025 column allows multiple answers.',
+        dict(zip(names, counts, strict=True)))
+
 
 def poland():
     # Table 7.2 reports first and second identities. Only the first column
@@ -787,6 +800,13 @@ def united_nations(cache):
                 if table == 27 and ((code, year) in [('LV', 2011), ('MT', 2005)] or code == 'PL'):
                     question, basis = 'Language in usual use', 'U'
                 note = NOTES.get(code, '')
+                if code == 'LI':
+                    # The shortened UN label omits Croatian. The census office
+                    # confirms both combined counts on p. 7 of the 2020 report.
+                    question = 'Main language'
+                    combined = counts.pop('Serbian')
+                    assert combined == {2010: 244, 2015: 325}[year]
+                    counts['Serbian and Croatian'] = combined
                 if code == 'MT':
                     note = 'Persons aged five or older.' if year == 2021 else 'Persons aged ten or older.'
                 if code == 'MK' and year == 2021:

@@ -14,6 +14,17 @@ from . import HERE, group_id
 ANDORRA = ('https://www.govern.ad/documents/d/guest/'
            'cu_22_web-indicador_dusos_linguistics_compressed-1-?download=true')
 ICELAND = 'https://fel.hi.is/sites/fel.hi.is/files/2020-08/islensk_menningarvog_skyrsla.pdf'
+RAZUMKOV = 'https://razumkov.org.ua/'
+UKRAINE = RAZUMKOV + 'en/news/the-identity-of-ukraine-s-citizens-trends-of-change-june-2024'
+# Interview counts and fieldwork dates come from the individual surveys.
+# The December 2013 column has no confirmed language survey sample yet.
+UKRAINE_WAVES = {
+    2006: (11216, '20 April–12 May', 'uploads/journal/ukr/NSD79_2006_ukr.pdf#page=3'),
+    2015: (10071, '11–23 December', 'uploads/journal/ukr/NSD161-162_2016_ukr.pdf#page=2'),
+    2017: (2016, '3–9 March', 'images/Material_Conference/2017_04_12_ident/2017-Identi-3.pdf#page=4'),
+    2023: (2020, '23–31 May', 'napriamky/sotsiologichni-doslidzhennia/identychnist-gromadian-ukrainy-tendentsii-zmin-traven-2023r'),
+    2024: (2016, '6–12 June', 'napriamky/sotsiologichni-doslidzhennia/identychnist-gromadian-ukrainy-tendentsii-zmin-cherven-2024r'),
+}
 
 PORTAL = 'https://europa.eu/eurobarometer/api/deliverable/download/file?deliverableId='
 PUBLISHER = 'European Commission'
@@ -121,6 +132,19 @@ def national_surveys():
     # Interviews refer to the full survey, not necessarily every answer.
     yield 'IS', 2009, 695, {'Icelandic': 97.1, 'Other': 2.9}
 
+    # Razumkov Centre, native language table. The bilingual response is
+    # mutually exclusive with both single-language responses.
+    labels = ['Ukrainian', 'Russian', 'Ukrainian and Russian equally', 'Other', 'Not sure']
+    for year, values in [
+        (2006, [52.0, 30.7, 15.6, 1.1, 0.5]),
+        (2015, [59.9, 15.1, 22.1, 2.1, 0.7]),
+        (2017, [67.7, 13.8, 17.4, 0.7, 0.4]),
+        (2023, [77.8, 5.2, 15.7, 0.8, 0.5]),
+        (2024, [78.4, 6.4, 13.1, 1.0, 1.2]),
+    ]:
+        assert 99.9 <= round(sum(values), 1) <= 100.1
+        yield 'UA', year, UKRAINE_WAVES[year][0], dict(zip(labels, values, strict=True))
+
 
 def extract(cache):
     from .extract import read
@@ -220,8 +244,9 @@ def attach_surveys(data, roster):
             assert n > 0
             name = 'Czechia' if code == 'CZ' else roster[code]['name']
             ages = '15+'
-            if code == 'AD':
+            if code in ('AD', 'IS', 'UA'):
                 assert local.pop((code, year)) == (n, values)
+            if code == 'AD':
                 title = 'Andorra · Coneixements i usos lingüístics'
                 question = 'First language · multiple answers allowed'
                 publisher = 'Govern d’Andorra'
@@ -229,7 +254,6 @@ def attach_surveys(data, roster):
                 sample_url = ANDORRA + ('#page=46' if year <= 2009 else '#page=47')
                 note = 'Residents aged 15 and over in all parishes. Answers can overlap.'
             elif code == 'IS':
-                assert local.pop((code, year)) == (n, values)
                 title = 'Iceland · Íslensk menningarvog'
                 question = 'Is Icelandic your mother tongue?'
                 publisher = 'University of Iceland, Social Science Research Institute'
@@ -238,6 +262,22 @@ def attach_surveys(data, roster):
                 ages = '18–75'
                 note = (f'Nationwide telephone survey of residents aged {ages}. Nine people could not participate '
                         'because they did not speak Icelandic. Other includes all negative answers.')
+            elif code == 'UA':
+                _, dates, sample_path = UKRAINE_WAVES[year]
+                publisher = 'Razumkov Centre'
+                title = 'Ukraine · ' + ('all regions' if year == 2006 else 'surveyed areas')
+                question = 'Native language'
+                ages = '18+'
+                url, sample_url = UKRAINE, RAZUMKOV + sample_path
+                location = f'Native language table, {year} column. Fieldwork {dates} {year}.'
+                if year == 2006:
+                    scope = 'All regions of Ukraine.'
+                elif year < 2023:
+                    scope = 'Excludes Crimea and the occupied parts of Donetsk and Luhansk.'
+                else:
+                    scope = ('Kyiv and 22 regions, excluding occupied areas and active combat zones. '
+                             'Displacement may affect the results.')
+                note = f'Adults aged 18+. {scope} Naming both languages as equally native counts as one answer.'
             else:
                 assert code not in sample[year]
                 if year in STANDARD:
