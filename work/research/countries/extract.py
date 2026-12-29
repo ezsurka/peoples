@@ -630,6 +630,72 @@ def austria(cache):
             'the other language. The 2001 table covers all residents.', groups)
 
 
+def malta():
+    # Table 15 crosses six levels of Italian (rows) with English (columns).
+    # The speaking levels are speak only, speak and read, and speak/read/write.
+    # Sum just those nine intersections and use table 14 for the margins.
+    groups = Counter()
+    for people, english, italian, cells in [
+        (78838, 12984, 12279, [749, 12, 41, 42, 132, 37, 272, 158, 7512]),
+        (79929, 5938, 8748, [120, 6, 11, 14, 75, 24, 76, 92, 4029]),
+    ]:
+        both = sum(cells)
+        assert 0 < both <= min(english, italian) and english + italian - both <= people
+        groups['Speaks English and Italian'] += both
+        groups['Speaks English but not Italian'] += english - both
+        groups['Speaks Italian but not English'] += italian - both
+        groups['Speaks neither English nor Italian'] += people - english - italian + both
+    assert groups['Speaks English and Italian'] + groups['Speaks English but not Italian'] == 18922
+    assert groups['Speaks English and Italian'] + groups['Speaks Italian but not English'] == 21027
+    add('MT', 1901, 'L', 'Malta and Gozo', 'Spoken English and Italian · ages 5+', 158767,
+        'Great Britain, Census Office',
+        'https://www.tradeshouselibrary.org/uploads/4/7/7/2/47723681/census_of_the_british_empire._1901.pdf#page=151',
+        'Census of the British Empire, 1901, p. 83, Maltese Islands, tables 14 and 15.',
+        'People aged five or older born in the Maltese Islands or of Maltese parentage. '
+        'Speaking ability, including everyone who could speak both languages once. '
+        'The census reported reading and writing skills in Maltese separately.', groups)
+
+
+def german_states():
+    publisher = 'Statistisches Landesamt Schleswig-Holstein'
+    url = ('https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/'
+           'SHMonografie_derivate_00000004/1226-20.pdf#page=47')
+    location = 'Beiträge zur historischen Statistik Schleswig-Holsteins, p. 25, table 12'
+    groups = {'German only': 1051237, 'German and Frisian': 390, 'German and Danish': 2033,
+              'German and another language (other)': 725, 'Frisian': 19690, 'Danish': 135132,
+              'Swedish': 3816, 'Polish': 4058, 'Other': 2442}
+    assert sum(n for k, n in groups.items() if k.startswith('German and ')) == 3148
+    assert sum(n for k, n in groups.items() if not k.startswith('German')) == 165138
+    add('DE-SH', 1890, 'L', 'Schleswig-Holstein · Prussia', 'Mother tongue', 1219523,
+        publisher, url, location + ', 1 December 1890.',
+        'Prussian province within its 1876–1920 borders, including northern Schleswig. '
+        'The bilingual and non-German subtotals each include languages the table does not name.', groups)
+    add('DE-SH', 1946, 'L', 'Schleswig-Holstein · British occupation zone', 'Mother tongue', 2575204,
+        publisher, url, location + ', note for 29 October 1946.',
+        'State boundaries after 1937. The source lists four responses. The remainder is unclassified.',
+        {'German only': 2557345, 'Danish only': 9648, 'Russian': 2484, 'Polish': 1701,
+         'Remaining population': 4026})
+    add('DE-SH', 1950, 'L', 'Schleswig-Holstein · West Germany', 'Non-German mother tongue', 2594648,
+        publisher, url, location + ', note for 13 September 1950. Population from table 11.',
+        'Only the count reporting a non-German mother tongue is available here. '
+        'The table does not distinguish individual languages or missing answers in the balance.',
+        {'Non-German mother tongue': 18642, 'Remaining population': 2576006})
+
+    # Table 12 also classifies citizenship and ancestry. Only the final
+    # mother-tongue line belongs here, including the three special groups.
+    total, german = 11810075, 11684399
+    assert total == 5376672 + 6433403 == 11705289 + 20792 + 22323 + 61671
+    assert german == 5305083 + 6379316 == 11640746 + 20753 + 22125 + 775
+    add('DE-NW', 1946, 'L', 'North Rhine-Westphalia · British occupation zone', 'German mother tongue', total,
+        'Statistisches Landesamt Nordrhein-Westfalen',
+        'https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/'
+        'NWHeft_derivate_00017885/Z029%201949_A.pdf#page=29',
+        'Statistisches Jahrbuch Nordrhein-Westfalen 1949, p. 13, table 12, last line, 29 October 1946.',
+        'Population present, including service groups, civilian internees and displaced persons. '
+        'The source gives a separate count for German mother tongue and leaves the other languages unspecified.',
+        {'German': german, 'Remaining population': total - german})
+
+
 def cyprus():
     # Table 23 separates native speakers and examination results. Table 24
     # puts all three in the "good" column alongside the other good speakers.
@@ -1573,6 +1639,8 @@ def main(cache):
     norway()
     sweden()
     austria(cache)
+    german_states()
+    malta()
     cyprus()
     uk_censuses(cache)
     liechtenstein()

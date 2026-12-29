@@ -126,6 +126,9 @@ def check(browser, base):
                if r['marker'] != r['series'] and r['series'] != 'GB'}
     assert page.locator('summary:has-text("Partial")').count() == len(partial)
     assert {(k, 1900) for k in ('AZ', 'BY', 'EE', 'LT', 'LV', 'PL')} | {('NO', 1940), ('NO', 1960)} <= partial
+    assert {('DE', 1880), ('DE', 1940)} <= partial
+    assert dates['DE', 1940] == {1946, 1950} and counts['DE', 1940] == 3
+    assert links['country-MT-1901-L'][1:3] == ['Spoken English and Italian · ages 5+', 158767]
     assert [links[f'country-{k}-1913-N'][2] for k in ('AZ-BAK', 'EE-TAL', 'LV-RIG')] == [214679, 116132, 507635]
     assert links['country-NO-NOR-1950-U'][2] == 347427
     assert links['country-NO-NOR-1970-L'][2] == links['country-NO-NOR-1970-N'][2] == 113874
@@ -160,6 +163,11 @@ def check(browser, base):
     assert sum(yugoslav.values()) == links['country-YU-1931-L'][2] == 13934038
     for code, total in yugoslav.items():
         assert links[f'country-{code}-1931-L'][2] == total
+    federal = {1948: (15772098, 20), 1953: (16936573, 7), 1961: (18549133, 11),
+               1971: (20522602, 11), 1981: (22424687, 11)}
+    for t, (total, _) in federal.items():
+        assert links[f'country-YU-{t}-N'][2] == total == sum(links[f'country-{k}-{t}-N'][2] for k in yugoslav)
+    assert {start for code, start in counts if code == 'YU'} == {1920, 1940, 1960, 1980}
     assert len(index) == len({(r['series'], r['start']) for r in index}) == len(set(r['series'] for r in index))*8
     for row in index:
         key = row['series'], int(row['start'])
@@ -261,6 +269,9 @@ def check(browser, base):
           count('PL',1946,'Polish')===20520178&&count('PL',1946,'Outside the nationality breakdown')===304322&&
           count('DE',1925,'German only')===61131222&&count('DE',1925,'Polish')===356314&&
           count('DE',1925,'German and Polish')===545698&&
+          count('DE-SH',1890,'German and Danish')===2033&&count('DE-SH',1890,'Danish')===135132&&
+          count('DE-SH',1946,'German only')===2557345&&count('DE-SH',1950,'Non-German mother tongue')===18642&&
+          count('DE-NW',1946,'German')===11684399&&count('DE-NW',1946,'Remaining population')===125676&&
           count('MD',1930,'Romanian','N')===1610757&&count('MD',1930,'Romanian','L')===1598573&&
           count('MD',1930,'Gagauz','N')===98172&&count('MD',1930,'Turkish or Tatar','L')===101356&&
           count('BA',1910,'Slovak')===482&&count('LI',1980,'German')===22892&&
@@ -293,13 +304,22 @@ def check(browser, base):
                 expected[parent] = (t, 0, f'CT{parent}{t}{basis}rest')
                 balances[parent] = mapped_groups(parts, parts)
                 assert sum(balances[parent].values()) == total
-        if start == 1920:
-            assert expected.pop('YU')[2] == 'CTYU1931L'
+        union = {1920: 'CTYU1931L', 1940: 'CTYU1953N', 1960: 'CTYU1971N', 1980: 'CTYU1981N'}.get(start)
+        if union:
+            assert expected.pop('YU')[2] == union
+        if start == 1880:
+            mapped_groups(['DE', 'DE-SH'], {'DE-SH': 1219523})
         if start == 1940:
+            mapped_groups(['DE', 'DE-SH', 'DE-NW'], {'DE-SH': 2594648, 'DE-NW': 11810075})
             cyprus = mapped_groups(['CY'], {'CY': 450114})
             assert cyprus.pop('No English or unspecified') == 407568
             assert sum(cyprus.values()) == 42546 and cyprus['English mother tongue'] == 1057
         if start == 1900:
+            malta = mapped_groups(['MT'], {'MT': 158767})
+            both = malta['Speaks English and Italian']
+            assert len(malta) == 4 and both == 13402
+            assert malta['Speaks English but not Italian'] + both == 18922
+            assert malta['Speaks Italian but not English'] + both == 21027
             for marker, groups in by_district.items():
                 assert mapped_groups([marker], {marker: sum(groups.values())}) == groups
             parts = {'PL-BIA': 305188, 'BY-GRO': 394294}
@@ -379,6 +399,17 @@ def check(browser, base):
     assert parts == yugoslav_groups({'YU': 13934038})
     page.click('#yugoslavDetail')
     assert parts == yugoslav_groups(yugoslav)
+    for t, (total, size) in federal.items():
+        territories = {k: links[f'country-{k}-{t}-N'][2] for k in yugoslav}
+        page.goto(base + f'#country-YU-{t}-N')
+        page.wait_for_function("t=>selected?.region==='YU'&&year===t&&!grouped&&!dirty&&!drawId", arg=t)
+        whole = yugoslav_groups({'YU': total})
+        assert len(whole) == size
+        page.click('#yugoslavDetail')
+        assert whole == yugoslav_groups(territories)
+        assert 'federal total' in page.locator('#yugoslavDetail').text_content()
+        page.click('#yugoslavDetail')
+        assert whole == yugoslav_groups({'YU': total})
     page.goto(base + '#countries-1920')
     page.wait_for_function("grouped&&firstYear(year)===1920&&!dirty&&!drawId")
     assert parts == yugoslav_groups(yugoslav)
@@ -387,6 +418,40 @@ def check(browser, base):
         page.select_option('#basis', measure)
         assert ev("mapped.filter(a=>a.p.region==='MD').map(a=>a.r[2])") == [source]
     page.click('#settings [data-close]')
+    # A single choice of level applies to all overlapping units. In
+    # 1980–1999, more recent national returns can displace the federation
+    # even with the federal tie-break selected. Keep all other territories.
+    assert ev("""()=>{
+        const families=[['DE','DE-NW','DE-SH'],['YU','BA','HR','ME','MK','RS','SI','XK','ME-KOT']];
+        const points=codes=>codes.map(k=>countryPoints.get(k));
+        try{
+          for(const [parent,...units] of families){
+            const [whole,...parts]=points([parent,...units]);
+            for(windowSize of [5,10,20])for(let t=1880;t<=2020;t++){
+              offsetYear=t%windowSize;
+              const rows=p=>p[5].filter(r=>r[0]>=t&&r[0]<t+windowSize&&matchMeasure(r));
+              for(basis of ['auto','lang','eth']){
+                if(!rows(whole).length||!parts.some(p=>rows(p).length))continue;
+                const dates=new Set([whole,...parts].flatMap(p=>rows(p).map(r=>r[0])));
+                for(preferredYear of [null,...dates])for(preferYugoslavTotal of [false,true]){
+                  const best=preferredYear??Math.max(...dates);
+                  const useTotal=rows(whole).some(r=>r[0]===best)&&
+                    (parent==='YU'&&preferYugoslavTotal||!parts.some(p=>rows(p).some(r=>r[0]===best)));
+                  const chosen=choose(whole,t);
+                  if(useTotal?chosen?.[0]!==best:!!chosen)return false;
+                  for(const p of parts){
+                    const row=choose(p,t),available=rows(p);
+                    if(useTotal||!available.length){if(row)return false;continue}
+                    const expected=available.find(r=>r[0]===preferredYear)||available.at(-1);
+                    if(row?.[0]!==expected[0])return false
+                  }
+                }
+              }
+            }
+          }
+          return true
+        }finally{windowSize=20;offsetYear=0;basis='auto';preferredYear=null;preferYugoslavTotal=false}
+    }""")
     # Test all shifted 20-year windows that cross a change in reporting unit.
     assert ev("""()=>{
         const towns=['AZ-BAK','EE-TAL','LV-RIG'],districts=['BY-GRO','LT-VIL','PL-BIA'];
@@ -421,7 +486,7 @@ def check(browser, base):
           for(const focus of [null,1910,1921,1923,1926,1931,1948]){
             preferredYear=focus;
             const used=new Map(currentRegions().map(p=>[p.region,choose(p,start)]));
-            if(used.get('YU')&&[...kingdomOverlap].some(k=>used.get(k)))return false;
+            if(used.get('YU')&&territorialReturns.YU.some(k=>used.get(k)))return false;
             if(used.get('AT')&&used.get('AT-KTN'))return false;
             if(start===1905&&(!used.get('AT-BGL')||!(focus===1910?used.get('AT'):used.get('AT-KTN'))))return false;
             if(start===1905&&focus===1910&&(!used.get('ME-KOT')||used.get('YU')))return false;

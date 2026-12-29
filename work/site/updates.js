@@ -49,7 +49,7 @@ function openFeatured(hash){
     grouped=false;preferredYear=null;
     openRegions('surveys',survey[1],+survey[2]);return
   }
-  const entry=/^country-([A-Z]{2}(?:-[A-Z]{3})?)-(\d{4})-([NLU])$/.exec(hash);
+  const entry=/^country-([A-Z]{2}(?:-[A-Z]{2,3})?)-(\d{4})-([NLU])$/.exec(hash);
   if(windowLink){
     const layout=windowLink[1],first=Number(windowLink[2]);
     const dates=regionDates([...countryPools[layout].values()]).filter(t=>t>=first&&t<first+20);

@@ -15,6 +15,19 @@ PARTITIONS = {
     ('RU', 1897, 'L'): ('PL', 'MD', 'UA', 'LT', 'BY', 'EE', 'LV', 'GE', 'AM', 'AZ', 'KZ'),
 }
 
+# First row of each published yugoslavia-ethnicYYYY.htm table. Compare
+# the federal breakdown with the seven sums, including the residual groups.
+FEDERAL_COLUMNS = 'sr hr mu sl mk me al hu rm yu ot'
+YUGOSLAV_CONTROLS = {
+    1948: ('sr hr sl mk um al hu me vl tr sk it rm ro bg de cz rua ru ou',
+           [6547117, 3784353, 1415432, 810126, 808921, 750431, 496492, 425703, 102953, 97954,
+            83626, 79575, 72736, 64095, 61140, 55337, 39015, 37140, 20069, 19883]),
+    1953: ('sr hr sl mk me yud ot', [7065923, 3975550, 1487100, 893247, 466093, 998698, 2049962]),
+    1961: (FEDERAL_COLUMNS, [7806068, 4293773, 973094, 1589206, 1045497, 513832, 914732, 504369, 31674, 317102, 559786]),
+    1971: (FEDERAL_COLUMNS, [8143051, 4526608, 1729932, 1678031, 1194784, 508843, 1309523, 477374, 78485, 273077, 602894]),
+    1981: (FEDERAL_COLUMNS, [8140452, 4428005, 1999957, 1753554, 1339727, 579022, 1730364, 426867, 168099, 1291460, 567180]),
+}
+
 # Share the atlas colours where the historical categories permit it.
 KNOWN = dict(pair.split('=') for pair in (
     'Albanian=al|Armenian=am|Austrian=at|Azerbaijani=az|Georgian=ka|Belarusian=by|Bosnian=bn|Bosniak=bs|Bulgarian=bg|'
@@ -128,7 +141,7 @@ def country_rows(data):
             unit = code
             if code == 'YU':
                 # Kosovo is a separate component and Vojvodina is added to
-                # central Serbia. No row enters a second unit or a union total.
+                # central Serbia. Each row enters exactly one territory.
                 parent = marker[2].upper()
                 unit = next(k for s, k in [('BOSNA', 'BA'), ('CRNA GORA', 'ME'), ('HRVATSKA', 'HR'),
                             ('MAKEDONIJA', 'MK'), ('SLOVENIJA', 'SI'), ('KOSOV', 'XK'), ('AKM', 'XK'),
@@ -138,6 +151,15 @@ def country_rows(data):
         assert sum(sum(c.values()) for c in parts.values()) == sum(r[4] for r in rows)
         if code == 'YU':
             assert set(parts) == {'BA', 'ME', 'HR', 'MK', 'SI', 'XK', 'RS'}
+            columns, values = YUGOSLAV_CONTROLS[year]
+            federal = dict(zip(columns.split(), values, strict=True))
+            assert basis == 'N' and sum(parts.values(), Counter()) == federal, series
+            title = ('Federal People’s Republic of Yugoslavia' if year < 1963
+                     else 'Socialist Federal Republic of Yugoslavia')
+            record(code, year, basis, title, meta['question'], sum(values), publisher, url,
+                   'Federal total, first row of the ' + str(year) + ' ethnicity table.',
+                   'The seven territorial returns reproduce each federal count. '
+                   'Switching views replaces the entire set of markers.', federal)
         for unit, counts in parts.items():
             note = meta['note']
             if code == 'YU':

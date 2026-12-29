@@ -30,12 +30,18 @@ const censusYears=()=>regionalView()?regionDates(currentRegions()):years;
 const regionalLabel=()=>surveyView()?'Language surveys':countryView()?'Countries':regionLayout==='modern'?'Present territories':'Historical territories';
 const regionURL=file=>file.startsWith('https://')?file:original+'ethnicMAP/tables/'+file;
 
-// In 1931 the kingdom and its territories report the same people.
-// Prefer the territories on a tie unless the reader opened the kingdom.
+// In 1931 and 1948–1981 the union and its territories report the same people.
 const yugoslavUnits=new Set(['BA','HR','ME','MK','RS','SI','XK']);
 // In a shifted window the kingdom can also overlap the 1910 Kotor district.
-const kingdomOverlap=new Set([...yugoslavUnits,'ME-KOT']);
-const britishUnits=new Set();
+const territorialReturns={
+  YU:[...yugoslavUnits,'ME-KOT'],
+  GB:[],DE:[]
+};
+function hasYugoslavBreakdown(code,t){
+  if(code!=='YU'&&!yugoslavUnits.has(code))return false;
+  const alternate=code==='YU'?'RS':'YU';
+  return countryPoints.get(alternate)[5].some(row=>row[0]===t)
+}
 // The three cities reappear in the Baltic and Soviet returns. All three
 // Ober Ost groups lie in the area enumerated by interwar Poland in 1931.
 const easternDistricts=new Map([
@@ -80,17 +86,17 @@ function useCountryReturn(p,r,start,end){
     for(const [district,unit] of easternDistricts)
       if(unit===p.region&&outranks(district,false))return false
   }
-  if(p.region==='YU')return ![...kingdomOverlap].some(code=>outranks(code,!preferYugoslavTotal));
-  if(kingdomOverlap.has(p.region))return !outranks('YU',preferYugoslavTotal);
   // The seven lands in 1910 include Carinthia. Burgenland was outside them.
   if(p.region==='AT'&&r[0]===1910)return !outranks('AT-KTN',false);
   if(p.region==='AT-KTN')return !outranks('AT',true);
-  // A shifted window can contain both a UK census and separate national
-  // returns. Pick one level for the whole window, even across census dates.
-  if(p.region==='GB'||britishUnits.has(p.region)){
-    const whole=countryPoints.get('GB')[5].some(row=>eligible(row)&&
-      ![...britishUnits].some(code=>outranks(code,true,row)));
-    return whole===(p.region==='GB')
+  // Decide once for the entire set. A newer territory may displace a
+  // national total without displacing any of the other territories.
+  for(const [country,units] of Object.entries(territorialReturns)){
+    if(country!==p.region&&!units.includes(p.region))continue;
+    const preferParts=country!=='YU'||!preferYugoslavTotal;
+    const whole=countryPoints.get(country)[5].some(row=>eligible(row)&&
+      !units.some(code=>outranks(code,preferParts,row)));
+    return whole===(p.region===country)
   }
   // The 1926 Russian SFSR includes the Kazakh ASSR. The 1939 returns
   // show the two republics separately.
@@ -116,7 +122,10 @@ async function initRegions(){
   if(db.chapter)return;
   for(const [layout,records,prefix] of [['countries',db.countryReturns,'country-'],['surveys',db.countrySurveys,'survey-']]){
     for(const [code,[name,x,y,series]] of Object.entries(records||{})){
-      if(layout==='countries'&&code.startsWith('GB-'))britishUnits.add(code);
+      if(layout==='countries'&&code.includes('-')){
+        const country=code.split('-')[0];
+        territorialReturns[country]?.push(code)
+      }
       const p=[name,'',noteBySrc(series[0][2]),x,y,series,prefix+code,''];
       const idx=[norm(name),...series.map(r=>norm(db.ext[r[2]][1]))];
       countryPools[layout].set(code,Object.assign(p,{x,y:merc(y),layout,region:code,idx,nearby:[],
@@ -232,8 +241,8 @@ function regionalNotes(p,r){
     const group=censusParts.get(p.region);
     const alternate=group?.full[0]===r[0]?
       `<button class="link" id="censusDetail" data-target="country-${group.whole?group.first:group.parent}-${r[0]}-${r[1]}">${group.whole?'Show separate territories':'Show the full census total'} · ${r[0]} ${icon('right')}</button>`:
-      r[0]===1931&&(p.region==='YU'||yugoslavUnits.has(p.region))?
-      `<button class="link" id="yugoslavDetail">${p.region==='YU'?'Show seven territories':'Show the kingdom total'} · 1931 ${icon('right')}</button>`:'';
+      hasYugoslavBreakdown(p.region,r[0])?
+      `<button class="link" id="yugoslavDetail" data-target="country-${p.region==='YU'?'RS':'YU'}-${r[0]}-${r[1]}">${p.region==='YU'?'Show seven territories':r[0]===1931?'Show the kingdom total':'Show the federal total'} · ${r[0]} ${icon('right')}</button>`:'';
     return `<div id="source"><div class="sourceLine">${icon('book')}${anchor(url,esc(name))}</div>
       <p class="small">${esc(location)}</p>${note?`<p class="small">${esc(note)}</p>`:''}${alternate}</div>`
   }

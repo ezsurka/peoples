@@ -410,7 +410,7 @@ function choose(p,y,asWindow=grouped,style=requestedStyle){
 }
 function showSource(p,t){
  const r=exact(p,t);
- if(p.layout==='countries'&&t===1931&&(p.region==='YU'||yugoslavUnits.has(p.region)))preferYugoslavTotal=p.region==='YU';
+ if(p.layout==='countries'&&hasYugoslavBreakdown(p.region,t))preferYugoslavTotal=p.region==='YU';
  if(r&&db.additions?.[r[2]]&&!tableEligible(r)){
    if(languageTables.has(r[2]))basis='lang';
    else {activeTable=r[2];grouped=false;requestedStyle='pie';coverageKey=''}
