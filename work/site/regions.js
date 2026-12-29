@@ -46,21 +46,18 @@ function hasYugoslavBreakdown(code,t){
   const alternate=code==='YU'?'RS':'YU';
   return countryPoints.get(alternate)[5].some(row=>row[0]===t)
 }
-// The parent is the series that includes this place in a later census.
-// The Russian SFSR in 1926 included the Kazakh ASSR. The three Ober Ost
-// groups lie in the area enumerated by interwar Poland in 1931.
+// Each district lists its 1897 partition first, then the later censuses
+// that could cover it. The Kazakh ASSR was part of the Russian SFSR.
+// Białystok belonged to Grodno, and Lida to Vilna. The three Ober Ost
+// groups were later enumerated by Poland. Kars oblast crossed the later
+// Turkish, Armenian and Georgian borders. Its schools cannot be split.
 const easternDistricts=new Map([
-  ['RU-SPB','RU'],['KZ-AKM','RU'],
-  ['AZ-BAK','AZ'],['EE-TAL','EE'],['LV-RIG','LV'],['GE-TIF','GE'],
-  ['BY-GRO','PL'],['PL-BIA','PL'],['LT-VIL','PL']
+  ['RU-SPB',['RU','RU']],['KZ-AKM',['KZ','RU']],
+  ['AZ-BAK',['AZ','AZ']],['EE-TAL',['EE','EE']],['LV-RIG',['LV','LV']],['GE-TIF',['GE','GE']],
+  ['BY-GRO',['BY','PL']],['PL-BIA',['BY','PL']],['LT-VIL',['LT','PL']],
+  ['AM-EDU',['AM','AM']],['TR-KAR-EDU',['TR-KAR','TR','AM','GE']]
 ]);
-const districtParents=new Set(easternDistricts.values());
-// In 1897 Białystok belonged to Grodno, and Lida to Vilna. The map
-// groups these governorates under BY and LT respectively.
-// St Petersburg belongs to the imperial remainder. The Akmolinsk
-// districts belong to the five steppe regions. Only the former has a
-// language return that can also overlap with the language-only filter.
-const imperialDistricts=new Map([[1900,['RU']],[1913,['AZ','EE','LV']],[1915,['KZ']],[1916,['BY','LT']]]);
+const districtParents=new Set([...easternDistricts.values()].flatMap(units=>units.slice(1)));
 let preferYugoslavTotal=false,preferAlsace=false;
 // In the detailed view the parent reports only what remains. Replace its
 // row in the displayed series so the chart and CSV use the same geography.
@@ -84,17 +81,20 @@ function useCountryReturn(p,r,start,end){
     eligible(other)&&(dateRank(other[0])>dateRank(row[0])||preferTie&&other[0]===row[0]));
   // Keep the 1897 partition intact unless the reader selects a district
   // year. Then omit the overlapping governorates (or the empire total).
-  if(r[0]===1897&&group?.parent==='RU'&&(basis==='auto'||preferredYear===1900)&&preferredYear<=end&&
-     imperialDistricts.has(preferredYear))
-    return !group.whole&&!imperialDistricts.get(preferredYear).includes(p.region);
-  const parent=easternDistricts.get(p.region);
-  if(parent){
-    if(basis!=='eth'&&start<=1897&&preferredYear!==r[0])return false;
-    return !outranks(parent,false)
+  if(r[0]===1897&&group?.parent==='RU'&&preferredYear>=start&&preferredYear<=end){
+    for(const [district,[part]] of easternDistricts){
+      if(!group.whole&&p.region!==part)continue;
+      if(countryPoints.get(district)[5].some(row=>row[0]===preferredYear&&eligible(row)))return false
+    }
+  }
+  const units=easternDistricts.get(p.region);
+  if(units){
+    if(basis!=='eth'&&start<=1897&&end>=1897&&preferredYear!==r[0])return false;
+    return !units.slice(1).some(code=>outranks(code,false))
   }
   if(r[0]>1916&&districtParents.has(p.region)){
-    for(const [district,unit] of easternDistricts)
-      if(unit===p.region&&outranks(district,false))return false
+    for(const [district,parents] of easternDistricts)
+      if(parents.includes(p.region,1)&&outranks(district,false))return false
   }
   // The seven lands in 1910 include Carinthia. Burgenland was outside them.
   if(p.region==='AT'&&r[0]===1910)return !outranks('AT-KTN',false);

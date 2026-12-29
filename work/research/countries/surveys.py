@@ -21,6 +21,10 @@ ICELAND = 'https://fel.hi.is/sites/fel.hi.is/files/2020-08/islensk_menningarvog_
 ISSP_1995 = 'https://access.gesis.org/dbk/16319?download_purpose=-99'
 FRANEKER = 'https://www.mpaginae.nl/At/IMGdb/Enc/EvFF.pdf#page=14'
 FRIESLAND = 'https://pure.knaw.nl/ws/files/5400672/Rapportaazje_Taal_yn_Frysl_n_de_folgjende_generaasje.pdf#page=15'
+OPINION = 'https://access.gesis.org/dbk/9496'
+ECS70 = 'https://access.gesis.org/dbk/9484'
+ECS73 = 'https://www.randystevenson.com/wp-content/uploads/2010/06/ZA3521_cod_appendix.pdf'
+ECS73_PAGES = {'BE': 246, 'LU': 250, 'IE': 254}
 NSCP = 'https://www.measurebih.com/uimages/2023-NSCP-BiH-Report-508.pdf'
 ELRC = 'https://dam-api.bfs.admin.ch/hub/api/dam/assets/34788129/master'
 PIRLS = ('https://www.udir.no/contentassets/8528b7f40b9f47b086e781cfc49ae011/'
@@ -144,7 +148,46 @@ def standard_surveys():
             yield code, year, n, dict(zip(labels, values, strict=True))
 
 
+def early_surveys():
+    # GESIS ZA0078, Q23. The printed percentages exclude people who
+    # named no language. Divide the absolute mentions by all interviews.
+    # None marks a language with no separate result in that sample.
+    languages = ['German', 'English', 'French', 'Italian', 'Dutch', 'Other']
+    rows = [
+        # Sample, interviews, at least one, none, no answer, mentions.
+        ('BE', 770, 428, 342, 0, [173, 139, 229, 18, 143, 16]),
+        ('DE', 1523, 403, 1094, 26, [None, 256, 163, 42, 33, 91]),
+        ('FR', 1518, 500, 1003, 15, [218, 238, None, 107, 6, 105]),
+        ('LU', 184, 156, 28, 0, [None, 43, 148, 51, 8, 45]),
+        ('NL', 779, 517, 262, 0, [480, 359, 193, 21, None, 36]),
+    ]
+    assert sum(row[1] for row in rows) == 4774
+    for code, n, active, none, missing, mentions in rows:
+        counts = {k: v for k, v in zip(languages, mentions, strict=True) if v is not None}
+        assert active + none + missing == n and max(counts.values()) <= active <= sum(counts.values())
+        counts['No foreign language'] = none
+        counts['No answer'] = missing
+        yield code, 1962, n, {k: round(100*v/n, 1) for k, v in counts.items()}
+
+    # ZA0626, v9. The publication uses the 1,288 valid answers.
+    counts = {'Flemish': 728, 'French': 560}
+    valid = sum(counts.values())
+    assert valid == 1296 - 8
+    yield 'BE', 1970, 1296, {k: round(100*v/valid, 1) for k, v in counts.items()}
+
+    # ZA3521 Appendix 5, ECS73 column. Codes are specific to country
+    # and wave. In Luxembourg code 1 means Luxembourgish in this wave.
+    for code, n, counts in [
+        ('BE', 1266, {'Dutch': 737, 'French': 515, 'Other': 12, 'Both': 2}),
+        ('LU', 330, {'Luxembourgish': 318, 'French': 10, 'Unknown or no answer': 2}),
+        ('IE', 1199, {'English': 1134, 'Irish': 52, 'Other': 1, 'Unknown or no answer': 12}),
+    ]:
+        assert sum(counts.values()) == n
+        yield code, 1973, n, {k: round(100*v/n, 1) for k, v in counts.items()}
+
+
 def national_surveys():
+    yield from early_surveys()
     # Franeker, not the neighbouring municipality of Franekeradeel.
     # Pupils could speak more than one language. Keep the published shares.
     yield 'NL', 1955, 1064, {'Town Frisian': 83, 'Frisian': 33, 'Dutch': 12}
@@ -350,7 +393,43 @@ def attach_surveys(data, roster):
             basis = 'L'
             if (code, year) in local:
                 assert local.pop((code, year)) == (n, values)
-            if code == 'AD':
+            if year == 1962:
+                basis, ages = 'U', '20+'
+                place = 'West Germany' if code == 'DE' else name
+                title = f'{place} · Attitudes towards Europe'
+                question = 'Foreign languages understood · multiple answers allowed'
+                publisher = 'European Communities Press and Information Service · GESIS'
+                url, sample_url = OPINION + '#page=186', OPINION + '#page=8'
+                location = 'ZA0078, Q23, v165–v170, printed pp. 175–180. Sample sizes in table 1.'
+                note = ('The percentages use all interviews, including people who named no language '
+                        'or did not answer. One person could name several languages. '
+                        'Only languages with a separate result are shown.')
+                if code == 'DE':
+                    question = 'West Germany · Foreign languages understood'
+                    note = 'West Germany excluding West Berlin. ' + note
+            elif year == 1970:
+                basis, ages = 'U', '16+'
+                title = 'Belgium · European Communities Study'
+                question = 'Usual language of the head of household'
+                publisher = 'Commission of the European Communities · GESIS'
+                url, sample_url = ECS70 + '#page=35', ECS70 + '#page=10'
+                location = 'ZA0626, v9, printed p. 11. Belgian sample in table 1.'
+                note = ('The shares use 1,288 valid answers. Eight interviews lacked a valid answer. '
+                        'The respondent could report the language of another household member.')
+            elif year == 1973:
+                basis = 'U'
+                title = f'{name} · European Communities Study'
+                question = 'Usual household language'
+                publisher = 'Mannheim Eurobarometer Trend File · GESIS'
+                page = ECS73_PAGES[code]
+                url = ECS73 + f'#page={page}'
+                sample_url = 'https://access.gesis.org/dbk/16275#page=29'
+                location = (f'ZA3521, appendix 5, pp. 244–245 and p. {page}, ECS73 column. '
+                            'Codebook pp. 29 and 421, NATION1 and LANGUAGE.')
+                note = 'Unweighted shares of all interviews, including missing answers.'
+                if code == 'BE':
+                    note += ' Both means Dutch and French, counted once.'
+            elif code == 'AD':
                 title = 'Andorra · Coneixements i usos lingüístics'
                 question = 'First language · multiple answers allowed'
                 publisher = 'Govern d’Andorra'

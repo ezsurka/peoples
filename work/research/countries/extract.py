@@ -767,7 +767,70 @@ def catalonia(cache):
                 {'Understands Catalan': yes, 'Does not understand Catalan': no, 'Not recorded': blank})
 
 
+def caucasus_schools():
+    # Magsumov et al., part 1, tables 13–14. The 1889 and 1894 ethnic
+    # totals differ from the enrolments. The 1904 groups are estimates.
+    # From 1908 use part 2, tables 10–11. The two sources agree in 1908.
+    author = 'T. A. Magsumov et al. · European Journal of Contemporary Education (2020)'
+    groups = ['Russian', 'Georgian', 'Armenian', 'Tatar', 'Mountain peoples', 'Jewish', 'Other']
+    for year, boys, girls, total, counts in [
+        (1884, 60, 84, 144, [14, 1, 90, 1, 34, 2, 2]),
+        (1898, 1002, 164, 1166, [33, 2, 722, 8, 14, 3, 384]),
+        (1900, 1416, 297, 1713, [153, 2, 854, 24, 12, 5, 663]),
+        (1908, 3360, 830, 4190, [1139, 21, 1559, 264, 15, 1192]),
+        (1909, 3917, 961, 4878, [1033, 11, 1873, 288, 95, 1578]),
+        (1910, 5011, 1263, 6274, [1138, 20, 2604, 568, 163, 1781]),
+        (1911, 6341, 1803, 8144, [1245, 10, 3530, 634, 488, 2237]),
+        (1912, 8401, 2117, 10518, [1235, 9, 4991, 478, 660, 3145]),
+        # 1913 groups sum to 12,700 against an enrolment of 12,650.
+        (1914, 9335, 3369, 12704, [1539, 21, 6481, 874, 760, 3029]),
+    ]:
+        assert boys + girls == total
+        early = year < 1908
+        ref = 'Part 1, tables 13–14, pp. 229–230' if early else 'Part 2, tables 10–11, pp. 467–468'
+        doc = 'EJ1249719' if early else 'EJ1262686'
+        note = ('Primary pupils in the Kars oblast school returns. The oblast extended beyond today’s '
+                'Turkish border. The categories follow the education district reports. ')
+        if year == 1884:
+            note += 'The 84 girls attended a private school.'
+        elif not early:
+            note += 'The later series covers ministry schools. Jewish pupils have no separate column.'
+        labels = groups if early else groups[:5] + ['Other']
+        add('TR-KAR-EDU', year, 'N', 'Kars oblast · primary schools', 'Recorded ethnicity · primary pupils',
+            total, author, f'https://files.eric.ed.gov/fulltext/{doc}.pdf#page=10',
+            f'The System of Public Education in Kars Oblast, {ref}, {year} row.',
+            note.strip(), dict(zip(labels, counts, strict=True)))
+
+    # The Erivan teacher seminary has an incomplete 1914 breakdown.
+    # Keep the same four gymnasia at both dates. In 1914 the two Erivan
+    # girls' columns balance only as a pair, so never assign them by school.
+    labels = ['Armenian', 'Russian', 'Georgian', 'Tatar', 'Mountain peoples', 'Other']
+    for year, all_boys, seminary, boys, all_girls, erivan, alexandropol in [
+        (1908, 653, 85, [304, 103, 8, 118, 2, 33], 981,
+         ([259, 137, 27, 5, 2, 15], [152, 8, 2, 0, 0, 2]), [233, 121, 8, 0, 0, 10]),
+        (1914, 804, 120, [404, 94, 24, 131, 0, 31], 1224,
+         ([249, 25, 10, 5, 0, 3], [233, 106, 12, 12, 2, 14]), [318, 150, 40, 0, 0, 45]),
+    ]:
+        assert sum(boys) == all_boys - seminary
+        assert sorted(map(sum, erivan)) == ([164, 445] if year == 1908 else [292, 379])
+        assert sum(alexandropol) == (372 if year == 1908 else 553)
+        assert sum(map(sum, erivan)) + sum(alexandropol) == all_girls
+        counts = map(sum, zip(boys, *erivan, alexandropol, strict=True))
+        note = ('Year-end enrolment at one boys’ and two girls’ schools in Erivan and one girls’ '
+                'school in Alexandropol. The teacher seminary is excluded in both years.')
+        if year == 1914:
+            note += ' The two Erivan girls’ breakdowns match the combined enrolment only.'
+        add('AM-EDU', year, 'N', 'Erivan and Alexandropol · secondary schools',
+            'Recorded ethnicity · secondary pupils', all_boys - seminary + all_girls,
+            'A. M. Mamadaliev et al. · Bylye Gody 17(2), 2022',
+            f'https://bg.cherkasgu.press/pdf.html?n=1655137049.pdf#page={165 if year == 1908 else 166}',
+            f'The System of Public Education in the Erivan Province, part 3, pp. 716–718 and table 1, {year}.',
+            note, dict(zip(labels, counts, strict=True)))
+
+
 def school_registers(cache):
+    caucasus_schools()
+
     # The register year is the start of the school year. Keep the two
     # schools separate as Bender has no return here for 1918/19.
     publication = 'Vasile Crețu · Moldova State University (2020)'

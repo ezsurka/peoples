@@ -57,12 +57,21 @@ def check(browser, base):
         name = aliases.get(r['answer'], r['answer'])
         assert name not in shares and r['interviews_url'].startswith('https://')
         shares[name] = float(r['share_percent']) if r['share_percent'] else None
-    assert len(survey_links) == 137 and len(survey_dates) == 87
+    assert len(survey_links) == 146 and len(survey_dates) == 92
+    assert sum(survey_links[f'survey-{k}-1962'][0][2] for k in ('BE', 'DE', 'FR', 'LU', 'NL')) == 4774
+    assert survey_links['survey-DE-1962'][1] == {
+        'English': 16.8, 'French': 10.7, 'Italian': 2.8, 'Dutch': 2.2, 'Other': 6,
+        'No foreign language': 71.8, 'No answer': 1.7}
+    assert survey_links['survey-BE-1970'][1] == {'Flemish': 56.5, 'French': 43.5}
+    assert survey_links['survey-BE-1973'][1]['Both'] == 0.2
+    assert survey_links['survey-LU-1973'][1]['Luxembourgish'] == 96.4
+    assert survey_links['survey-IE-1973'][1]['Irish'] == 4.3
     assert survey_links['survey-NL-1955'][0][2] == 1064
     assert survey_links['survey-NL-1955'][1] == {'Town Frisian': 83, 'Frisian': 33, 'Dutch': 12}
     assert survey_links['survey-NL-1967'][0][2] == 800
     assert survey_links['survey-NL-1967'][1] == {'Frisian': 71, 'Dutch only': 13, 'Regional language': 16}
-    for t, scope in [(1955, 'Franeker pupils'), (1967, 'Friesland only')]:
+    assert survey_dates['NL', 1960] == {1962, 1967}
+    for t, scope in [(1955, 'Franeker pupils'), (1967, 'National + regional')]:
         assert page.locator(f'td.poll:has(a[href="/#survey-NL-{t}"]) summary:has-text("{scope}")').count() == 1
     assert survey_dates['PL', 1980] == {1995} and ('PL', 1980) not in counts
     assert survey_links['survey-PL-1995'][0][2] == 1598
@@ -144,7 +153,12 @@ def check(browser, base):
         assert sum(counts_by_group.values()) == int(r['denominator'])
         by_district[r['marker']].update(counts_by_group)
     school = {(r['series'], int(r['year']) // 20 * 20) for r in tables if r['marker'].endswith('-EDU')}
-    assert school == {('IS', 1980), ('IS', 2000), ('IS', 2020), ('NO', 1980), ('NO', 2000), ('MD', 1900)}
+    school -= {(r['series'], int(r['year']) // 20 * 20) for r in tables if not r['marker'].endswith('-EDU')}
+    assert school == {('IS', 1980), ('IS', 2000), ('IS', 2020), ('NO', 1980), ('NO', 2000), ('MD', 1900),
+                      ('AM', 1900), ('TR', 1900)}
+    assert dates['AM', 1900] == {1908, 1914} and all(('AM', t) in counts for t in windows)
+    assert dates['TR', 1880] == {1884, 1897, 1898}
+    assert dates['TR', 1900] == {1900, 1908, 1909, 1910, 1911, 1912, 1914}
     assert dates['MD', 1900] == {1918, 1919} and counts['MD', 1900] == 3
     assert page.locator('summary:has-text("Schools only")').count() == len(school)
     assert dates['NO', 1980] | dates['NO', 2000] == set(range(1992, 2002))
@@ -304,6 +318,8 @@ def check(browser, base):
           count('EE',1897,'Estonian')===867794&&count('LV',1897,'Latvian')===1318617&&
           count('TR-KAR',1897,'Armenian')===73406&&count('TR-KAR',1897,'Turkish')===63547&&
           count('TR-KAR',1897,'Kurdish languages')===42968&&count('TR-KAR',1897,'Karapapakh')===29879&&
+          count('TR-KAR-EDU',1884,'Armenian')===90&&count('TR-KAR-EDU',1908,'Russian')===1139&&
+          count('AM-EDU',1908,'Armenian')===948&&count('AM-EDU',1914,'Armenian')===1204&&
           count('UA',1897,'Little Russian')===17005688&&count('BY',1897,'Belarusian')===4450069&&
           count('MD',1897,'Moldovan and Romanian')===920919&&count('PL',1897,'Polish')===6755503&&
           count('AT',1971,'German only')===7195090&&count('AT',1991,'Slovak')===1015&&
@@ -382,6 +398,7 @@ def check(browser, base):
         got = ev("""mapped.map(({p,r,outline,parts})=>p.layout==='countries'&&!outline&&!parts?r[2]:'unexpected')""")
         expected = dict(by_window[start])
         if start == 1880:
+            assert expected.pop('TR-KAR-EDU')[2] == 'CTTR-KAR-EDU1898N'
             for parent, t, basis, total, parts in partitions:
                 expected[parent] = (t, 0, f'CT{parent}{t}{basis}rest')
                 balances[parent] = mapped_groups(parts, parts)
@@ -404,6 +421,8 @@ def check(browser, base):
             assert sum(cyprus.values()) == 42546 and cyprus['English mother tongue'] == 1057
         if start == 1900:
             assert expected.pop('FR-AL')[2] == 'CTFR-AL1900L'
+            assert mapped_groups(['AM-EDU', 'AM'], {'AM-EDU': 1908})['Armenian'] == 1204
+            assert mapped_groups(['TR-KAR-EDU', 'TR-KAR', 'TR'], {'TR-KAR-EDU': 12704})['Armenian'] == 6481
             petersburg = mapped_groups(['RU-SPB'], {'RU-SPB': 1439613})
             assert len(petersburg) == 38 and petersburg['Russian'] == 1260541
             assert petersburg['German'] == 48465 and petersburg['Polish'] == 45033
@@ -608,6 +627,35 @@ def check(browser, base):
         windowSize=20;basis='auto';preferredYear=null;
         return true
     }""")
+    # Kars and Erivan school returns can meet imperial or later census
+    # totals. A focus on 1900 also selects St Petersburg under Language,
+    # but must leave the Kars census visible when the school is filtered out.
+    assert ev("""()=>{
+        for(const full of [false,true]){
+          setCountryDetail(full?'RU':null,1897);
+          for(windowSize of [5,10,20])for(let t=1880;t<=1914;t++){
+            offsetYear=t%windowSize;
+            const date=k=>choose(countryPoints.get(k),t)?.[0];
+            const inside=y=>t<=y&&y<t+windowSize;
+            for(basis of ['auto','lang','eth'])
+              for(preferredYear of [null,1884,1897,1898,1900,1908,1909,1910,1911,1912,1914,1926,1927]){
+                const kars=date('TR-KAR-EDU'),erivan=date('AM-EDU'),empire=full&&date('RU')===1897;
+                if(kars&&(empire||date('TR-KAR')||date('TR')||date('AM')===1926||date('GE')===1926))return false;
+                if(erivan&&(empire||date('AM')))return false;
+                if(basis==='lang'){
+                  if(kars||erivan||!full&&inside(1897)&&!date('TR-KAR'))return false;
+                }else if(inside(preferredYear)){
+                  if([1884,1898,1900,1908,1909,1910,1911,1912,1914].includes(preferredYear)&&kars!==preferredYear)
+                    return false;
+                  if([1908,1914].includes(preferredYear)&&erivan!==preferredYear)return false;
+                }
+              }
+          }
+        }
+        setCountryDetail(null);
+        windowSize=20;offsetYear=0;basis='auto';preferredYear=null;
+        return true
+    }""")
     # Test all shifted 20-year windows that cross a change in reporting unit.
     assert ev("""()=>{
         const towns=['AZ-BAK','EE-TAL','LV-RIG'],districts=['BY-GRO','LT-VIL','PL-BIA'];
@@ -709,6 +757,9 @@ def check(browser, base):
     page.wait_for_function("!grouped&&surveyView()&&year===1955&&selected.region==='NL'&&!dirty&&!drawId")
     assert ev("""mapped.length===1&&$('detail').textContent.includes('Franeker')&&
         $('detail').textContent.includes('1,064 pupils')&&responseTotal(choose(selected,year)[4])===128""")
+    page.click('.surveyDates [data-y="1962"]')
+    assert ev("""year===1962&&mapped.length===5&&$('detail').textContent.includes('Foreign languages understood')&&
+        $('detail').textContent.includes('779 interviews · ages 20+')&&responseTotal(choose(selected,year)[4])>100""")
     page.click('.surveyDates [data-y="1967"]')
     assert ev("""year===1967&&mapped.length===1&&$('detail').textContent.includes('Friesland')&&
         $('detail').textContent.includes('800 respondents · ages 12+')&&responseTotal(choose(selected,year)[4])===100""")
