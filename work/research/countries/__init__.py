@@ -17,7 +17,7 @@ KNOWN = dict(pair.split('=') for pair in (
     'Russian=ru|Ruthenian=rt|Serbian=sr|Serbo-Croatian=scr|Silesian=si|Slovak=sk|Slovene=sl|'
     'Spanish=es|Swedish=sv|Tatar=ta|Turkish=tr|Ukrainian=ua|Yiddish=yi|Yugoslav=yu|Vlach=vl|'
     'Roma=rm|Aromanian=ar|Arabic=ab|Bunjevci=bu|Unknown=na|Undeclared=ud|Other=ot|'
-    'Declined to answer=refuse|Italian and Ladin=itl|Serbian and Croatian=sc'
+    'Declined to answer=refuse|Italian and Ladin=itl|Serbian and Croatian=sc|Remaining population=rest'
 ).split('|'))
 ALIASES = dict(pair.split('=') for pair in (
     'Belorussian=Belarusian|Byelorussian=Belarusian|Moldavian=Moldovan|Slovenian=Slovene|'
@@ -64,20 +64,29 @@ def country_rows(data):
     # nationality and language questions remain independent. The Croatian
     # interwar table overlaps the kingdom, and 1880 Dalmatia is in Cisleithania.
     more = {(i, j): groups for i, j, _, _, groups in json.loads((WORK / 'regional-groups.json').read_text())}
-    for idx, code in [(3, 'SK'), (8, 'HR'), (12, 'HU'), (13, 'HU')]:
+    for idx, code in [(3, 'SK'), (7, 'HR'), (8, 'HR'), (12, 'HU'), (13, 'HU')]:
         name, url, _, rows = data['regions'][idx]
         if not url.startswith('https://'):
             url = 'https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/tables/' + url
         for j, (year, kind, n, groups) in enumerate(rows):
             if year < 1880 or kind not in ('Nationality', 'Mother tongue'):
                 continue
-            if code == 'HR' and year not in (1900, 1910, 1991):
+            if idx == 7 and year not in (1880, 1890):
+                continue
+            if idx == 8 and year not in (1900, 1910, 1991):
                 continue
             groups = more.get((idx, j), groups)
             counts = {k: v for k, v in zip(groups[::2], groups[1::2]) if v}
-            record(code, year, 'N' if kind == 'Nationality' else 'L', roster[code]['name'] + ' · present territory',
+            title = roster[code]['name'] + ' · present territory'
+            note = 'Census retabulation on the present territory. Borders at enumeration could differ.'
+            if idx == 7:
+                assert n == {1880: 1892499, 1890: 2186410}[year] and len(counts) == 8
+                title = name
+                note = ('Historical Croatia-Slavonia includes part of present Serbia and excludes Dalmatia. '
+                        'The retrospective table separates Croatian and Serbian.')
+            record(code, year, 'N' if kind == 'Nationality' else 'L', title,
                    kind, n, 'KSH' if code == 'HU' else 'Kocsis et al.', url, name,
-                   'Census retabulation on the present territory. Borders at enumeration could differ.', counts)
+                   note, counts)
 
     # Only complete inventories with one row per reporting unit are eligible.
     from ..integrate import unpack

@@ -11,8 +11,9 @@ from pathlib import Path
 import re
 import sys
 import time
+from zipfile import ZipFile
 
-from lxml import html as dom
+from lxml import etree, html as dom
 import openpyxl
 import requests
 
@@ -310,6 +311,81 @@ def norway():
         names.append('Norwegian (census classification)' if year == 1920 else 'Other, mainly Norwegian')
         add('NO', year, 'N', 'Norway', 'Historical population classification', total, 'Statistics Norway',
             url, label, note, dict(zip(names, (v[-1] for v in groups), strict=True)))
+
+
+def sweden():
+    url = ('https://share.scb.se/ov9993/data/historisk%20statistik//SOS%201911-/'
+           'Statistisk%20%C3%A5rsbok%20(SOS)%201914-2014/Statistisk-arsbok-for-Sverige-1945.pdf#page=38')
+    # Each triplet is men, women, both. Table 4 gives the kingdom total
+    # and table 15 gives two groups across all counties, above the local detail.
+    for year, population, finns, sami in [
+        (1880, (2215243, 2350425, 4565668), (8457, 8519, 16976), (3140, 3264, 6404)),
+        (1890, (2317187, 2467794, 4784981), (9848, 9657, 19505), (3433, 3413, 6846)),
+        (1900, (2506436, 2630005, 5136441), (11225, 10913, 22138), (3469, 3514, 6983)),
+        (1910, (2698729, 2823674, 5522403), (12935, 12355, 25290), (3611, 3527, 7138)),
+        (1920, (2898256, 3006233, 5904489), (15263, 14984, 30247), (3702, 3460, 7162)),
+        (1930, (3020848, 3121343, 6142191), (16966, 16963, 33929), (3349, 3132, 6481)),
+    ]:
+        assert all(m + f == n for m, f, n in (population, finns, sami))
+        note = ('The yearbook identifies Finns and Sámi. The rest of the kingdom is shown together '
+                'without assigning an ethnicity.')
+        if year == 1930:
+            note += ' The reporting rules changed in 1930.'
+        add('SE', year, 'N', 'Sweden', 'Historical population classification', population[2],
+            'Statistics Sweden', url, 'Statistical yearbook 1945, tables 4 and 15, pp. 4 and 18', note,
+            {'Finnish': finns[2], 'Sámi': sami[2], 'Remaining population': population[2] - finns[2] - sami[2]})
+
+
+def austria(cache):
+    url = 'https://www.statistik.at/fileadmin/pages/402/Umgangssprache.ods'
+    read(cache, 'atnew.ods', url)
+    with ZipFile(cache / 'atnew.ods') as book:
+        root = etree.fromstring(book.read('content.xml'))
+    table = root.findall('.//{*}table')[1]
+    rows = table.findall('{*}table-row')
+    assert 'österreichischer Staatsbürgerschaft' in ''.join(rows[0].itertext())
+    languages = {'Kroatisch': 'Croatian', 'Slowenisch': 'Slovene', 'Tschechisch': 'Czech',
+                 'Ungarisch': 'Hungarian', 'Slowakisch': 'Slovak', 'Serbokroatisch': 'Serbo-Croatian',
+                 'Türkisch': 'Turkish', 'Sonstige (einschl. unbekannt)': 'Other or unknown'}
+    # A1 counts citizens. For 2001 we already have all residents, including non-citizens.
+    for year, first, end, total in [(1971, 2, 11, 7279630), (1981, 11, 23, 7263890), (1991, 23, 35, 7278096)]:
+        assert ''.join(rows[first].itertext()).strip() == str(year)
+        values = []
+        for row in rows[first+1:end]:
+            label = ''.join(row[0].itertext()).removesuffix('2)').removesuffix('1)')
+            counts = [int(c.get('{urn:oasis:names:tc:opendocument:xmlns:office:1.0}value')) for c in row[1:11]]
+            assert len(counts) == 10 and counts[0] == sum(counts[1:])
+            values.append((label, counts[0]))
+        assert [k for k, n in values[:3]] == ['Insgesamt', 'Ausschließlich Deutsch', 'Andere Sprache']
+        groups = {languages[k]: n for k, n in values[3:]}
+        assert sum(groups.values()) == values[2][1] and values[0][1] == total
+        groups['German only'] = values[1][1]
+        add('AT', year, 'U', 'Austria · citizens only', 'Language of daily use', total, 'Statistics Austria',
+            url, f'A1, Austria column, rows {first+2}–{end}',
+            'Austrian citizens living in Austria. Languages used alongside German are counted once under '
+            'the other language. The 2001 table covers all residents.', groups)
+
+
+def cyprus():
+    url = ('https://library.cystat.gov.cy/Documents/KeyFigure/'
+           'POP_CEN_1960-POP%28RELIG_GROUP%29_DIS_MUN_COM-EN-250216.pdf#page=2')
+    # Table IV. Keep the clipped last column as an unlabelled remainder.
+    # Reconcile both the sex totals and the territorial split independently.
+    island =    [577615, 442521, 2708, 3628, 104350, 20955, 502, 2921]
+    men =       [285288, 217367, 1354, 1756,  51488, 11591, 270, 1435]
+    women =     [292327, 225154, 1354, 1872,  52862,  9364, 232, 1486]
+    districts = [574013, 442363, 2706, 3627, 104333, 17604, 475, 2875]
+    bases =     [  3602,    158,    2,    1,     17,  3351,  27,   46]
+    for a, b in [(men, women), (districts, bases)]:
+        assert [x + y for x, y in zip(a, b, strict=True)] == island
+    assert [r[0] - sum(r[1:]) for r in (island, men, women, districts, bases)] == [30, 27, 3, 30, 0]
+    names = ['Greek', 'Maronite', 'Armenian', 'Turkish', 'British', 'Roma', 'Other']
+    groups = dict(zip(names, island[1:], strict=True))
+    groups['Unidentified column'] = island[0] - sum(groups.values())
+    add('CY', 1960, 'N', 'Cyprus · whole island', 'Historical census classification', island[0],
+        'Statistical Service of Cyprus', url, '1960 census, volume I, table IV, Whole Cyprus',
+        'Includes the sovereign bases and retained areas. The census called this classification “race”. '
+        'The scan cuts off the final column. Its 30 people remain separate from the published Other group.', groups)
 
 
 def liechtenstein():
@@ -697,6 +773,9 @@ def main(cache):
     kazakhstan()
     balkans()
     norway()
+    sweden()
+    austria(cache)
+    cyprus()
     liechtenstein()
     poland()
     central(cache)

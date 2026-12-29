@@ -114,6 +114,10 @@ def check(browser, base):
         const count=(code,t,name)=>pairs(countryPoints.get(code)[5].find(r=>r[0]===t)[4])
           .find(([k])=>labels[k]===name)?.[1];
         return count('NO',1930,'Sámi and Kven')===3192&&count('AL',1960,'Yugoslav (1960 census grouping)')===4235&&
+          count('SE',1880,'Remaining population')===4542288&&count('SE',1930,'Sámi')===6481&&
+          count('HR',1880,'German')===83139&&count('HR',1890,'Serbian')===560000&&
+          count('AT',1971,'German only')===7195090&&count('AT',1991,'Slovak')===1015&&
+          count('CY',1960,'Unidentified column')===30&&count('CY',1960,'Other')===2921&&
           count('CZ',2021,'Two ethnicities')===420101&&count('PL',2021,'Polish')===37499700&&
           count('BA',1910,'Slovak')===482&&count('LI',1980,'German')===22892&&
           count('LU',2011,'Luxembourgish')===265731&&
@@ -127,6 +131,9 @@ def check(browser, base):
         got = ev("""mapped.map(({p,r,outline,parts})=>p.layout==='countries'&&!outline&&!parts?r[2]:'unexpected')""")
         assert sorted(got) == sorted(v[2] for v in by_window[start].values()), (start, got)
         assert ev("!activeTable&&mapStyle==='pie'&&tileByPlace.size===0&&steps.length===8")
+        if start == 1880:
+            assert ev("""mapped.some(({r})=>r[2]==='CTAT1880U'&&r[3]===21794231)&&
+                mapped.some(({r})=>r[2]==='CTHR1890L'&&r[3]===2186410&&db.ext[r[2]][1]==='Croatia-Slavonia')""")
         print(start, len(got), 'distinct series')
     # Test all shifted 20-year windows that cross a change in reporting unit.
     assert ev("""()=>{
