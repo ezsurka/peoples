@@ -24,7 +24,11 @@ const countryPools={countries:countryPoints,surveys:surveyPoints};
 const countryView=()=>regionalView()&&Object.hasOwn(countryPools,regionLayout);
 const surveyView=()=>regionalView()&&regionLayout==='surveys';
 const countryPoint=p=>Object.hasOwn(countryPools,p?.layout);
-const schoolRegister=p=>p?.layout==='countries'&&p.region.endsWith('-EDU');
+function registerScope(p){
+  if(p?.layout!=='countries')return;
+  if(p.region.endsWith('-EDU'))return {title:'School register',count:'Enrolled children',dates:'register dates'};
+  if(p.region==='VA-SG')return {title:'Swiss Guard ceremony',count:'Recruits sworn in',dates:'ceremonies'}
+}
 const currentRegions=()=>countryView()?[...countryPools[regionLayout].values()]:regionLayouts[regionLayout].map(i=>regionPoints[i]);
 const regionDates=points=>[...new Set(points.flatMap(p=>p[5].map(r=>r[0])))].sort((a,b)=>a-b);
 const censusYears=()=>regionalView()?regionDates(currentRegions()):years;
@@ -37,10 +41,10 @@ const yugoslavUnits=new Set(['BA','HR','ME','MK','RS','SI','XK']);
 // and the kingdom. Check the districts against both enclosing levels.
 const territorialReturns={
   YU:[...yugoslavUnits,'ME-KOT','MK-KP','XK-PRI'],
-  'ES-CAT':['ES-BCN'],
+  'ES-CAT':['ES-BCN'],'ES-PV':['ES-BIL'],
   // Populate from the country prefix. Shifted periods can include
   // both a 1930 census and earlier district or school registers.
-  GB:[],DE:[],AL:[],BA:[],MD:[],MK:[],XK:[],SE:[]
+  GB:[],DE:[],AL:[],BA:[],MD:[],MK:[],XK:[],SE:[],VA:[]
 };
 // In shifted windows a national survey can overlap departmental rates.
 // Keep the two layouts' sets of parent and child markers independent.
@@ -302,7 +306,7 @@ function drawRegionGaps(c){
   c.restore()
 }
 function regionLabel(p){
-  if(schoolRegister(p))return p[0];
+  if(registerScope(p))return p[0];
   if(countryPoint(p)){
     const r=choose(p,year);
     return r?db.ext[r[2]][1].split(' · ')[0]:p[0]

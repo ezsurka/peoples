@@ -20,6 +20,7 @@ CY,Cyprus,33.38,35.17,196
 CZ,Czech lands,14.42,50.08,203
 DK,Denmark,12.57,55.68,208
 DK-NS,Northern Schleswig,9.42,55.04,
+DK-TON,Tønder area,8.86,54.94,
 EE,Estonia,24.75,59.44,233
 EE-TAL,Tallinn,24.75,59.44,
 FI,Finland,24.94,60.17,246
@@ -79,6 +80,7 @@ SK,Slovakia,17.11,48.15,703
 SI,Slovenia,14.51,46.06,705
 ES,Spain,-3.70,40.42,724
 ES-BCN,Metropolitan Barcelona,2.17,41.39,
+ES-BIL,Bilbao,-2.93,43.26,
 ES-CAT,Catalonia,2.17,41.39,
 ES-PV,Basque Country,-2.67,42.85,
 SE,Sweden,18.07,59.33,752
@@ -97,4 +99,5 @@ GB-NIR,Northern Ireland,-5.93,54.60,
 GB-SCT,Scotland,-3.19,55.95,
 GB-WLS,Wales,-3.18,51.48,
 VA,Vatican City,12.45,41.90,336
+VA-SG,Swiss Guard recruits,12.45,41.90,
 YU,Yugoslavia,20.46,44.82,

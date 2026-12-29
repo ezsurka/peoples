@@ -68,8 +68,12 @@ def check(browser, base):
         name = aliases.get(r['answer'], r['answer'])
         assert name not in shares
         shares[name] = float(r['share_percent']) if r['share_percent'] else None
-    assert len(survey_links) == 148 and len(survey_dates) == 94
+    assert len(survey_links) == 149 and len(survey_dates) == 95
     assert survey_links['survey-DK-1950'][1] == {'Yes': 20, 'Partly': 12, 'No': 68}
+    assert survey_dates['DK', 1960] == {1971} and ('DK', 1960) not in counts
+    assert survey_links['survey-DK-TON-1971'][0][2] == 637
+    assert survey_links['survey-DK-TON-1971'][1] == {'Used German': 6, 'Did not use German': 94}
+    assert page.locator('td.poll:has(a[href="/#survey-DK-TON-1971"]) summary:has-text("Partial")').count() == 1
     rate_links, rate_dates = {}, defaultdict(list)
     for r in rates:
         year, marker = int(r['year']), r['marker']
@@ -197,8 +201,14 @@ def check(browser, base):
     assert dates['MD', 1900] == {1918, 1919} and counts['MD', 1900] == 3
     assert page.locator('summary:has-text("Schools only")').count() == len(school)
     assert dates['NO', 1980] | dates['NO', 2000] == set(range(1992, 2002))
-    partial = {(r['series'], int(r['year']) // 20 * 20) for r in tables + rates
-               if r['marker'] != r['series'] and r['series'] != 'GB'} - school
+    recruits = {('VA', t) for t in (1980, 2000, 2020)}
+    assert {key for key in counts if key[0] == 'VA'} == recruits
+    assert dates['VA', 1980] == {1996} and dates['VA', 2000] == {2007, 2016, 2019}
+    assert dates['VA', 2020] == set(range(2020, 2025))
+    assert page.locator('summary:has-text("Recruits only")').count() == len(recruits)
+    partial = {(r['series'], int(r['year']) // 20 * 20) for r in tables + rates + surveys
+               if r['marker'] != r['series'] and r['series'] != 'GB'
+               and r['marker'] != 'PL-MIE'} - school - recruits
     assert page.locator('summary:has-text("Partial")').count() == len(partial)
     assert {('SE', 1940), ('BA', 1880)} <= partial
     assert counts['BA', 1880] == 1 and dates['BA', 1880] == {1895}
@@ -216,7 +226,8 @@ def check(browser, base):
     assert links['country-MT-1901-L'][1:3] == ['Spoken English and Italian · ages 5+', 158767]
     assert links['country-MT-1995-L'][1:3] == ['Conversational Maltese · ages 10+', 324386]
     assert ('GE', 1900) in partial and all(('GE', t) in counts for t in windows)
-    assert {t for code, t in partial if code == 'ES'} == {1960, 1980, 2000, 2020}
+    assert {t for code, t in partial if code == 'ES'} == {1920, 1960, 1980, 2000, 2020}
+    assert dates['ES', 1920] == {1920} and links['country-ES-BIL-1920-L'][2] == 103886
     assert dates['ES', 1980] == {1981, 1986, 1991, 1996} and dates['ES', 2000] == {2001}
     assert [links[f'country-ES-CAT-{t}-L'][2] for t in (1981, 1986, 1991, 1996, 2001)] == [
         5782455, 5856435, 5949177, 5984334, 6176751]
@@ -283,7 +294,7 @@ def check(browser, base):
         years = rate_dates.get(key, [])
         assert int(row['rate_records']) == len(years) and list(map(int, row['rate_dates'].split())) == sorted(set(years))
     combined = counts.keys() | survey_dates.keys() | rate_dates.keys()
-    assert len(combined) == 350 and rate_dates.keys() - counts.keys() == {('FR', 1940)}
+    assert len(combined) == 355 and rate_dates.keys() - counts.keys() == {('FR', 1940)}
     assert all((code, t) in combined for code in ('BA', 'PL') for t in windows)
     assert sorted(page.locator('tbody a').evaluate_all('a=>a.map(x=>x.hash.slice(1))')) == sorted(links | survey_links | rate_links)
     assert page.locator('tbody details').count() == len(combined)
@@ -429,6 +440,18 @@ def check(browser, base):
             result.update(dict(groups))
         return result
 
+    for t, expected in {
+        1996: (19, 5, 3, 1), 2007: (22, 11, 3, 2), 2016: (11, 10, 1, 1), 2019: (12, 4, 5, 2),
+        2020: (22, 12, 3, 1), 2021: (23, 8, 2, 1), 2022: (22, 12, 2, 0), 2023: (12, 7, 2, 2),
+        2024: (16, 16, 2, 0),
+    }.items():
+        ev(f"openFeatured('country-VA-SG-{t}-U')")
+        assert ev("""regionLabel(selected)==='Swiss Guard recruits'&&
+            $('detail').textContent.includes('Recruits sworn in')&&$('detail').textContent.includes('9 ceremonies')&&
+            $('source').textContent.includes('Only new recruits')""")
+        languages = mapped_groups(['VA', 'VA-SG'], {'VA-SG': sum(expected)})
+        assert tuple(languages[k] for k in ('German', 'French', 'Italian', 'Romansh')) == expected
+
     ev("openFeatured('country-BA-JC-1895-N')")
     assert ev("""$('detail').textContent.includes('Jewish communities')&&
         $('source').textContent.includes('Only civilians recorded as Jewish')""")
@@ -479,6 +502,8 @@ def check(browser, base):
             mapped_groups(['BA', 'BA-JC'], {'BA-JC': 8213})
             mapped_groups(['MT'], {'MT': 165037})
         if start == 1920:
+            assert mapped_groups(['ES-BIL', 'ES-PV'], {'ES-BIL': 103886}) == {
+                'Some Basque or learning': 21578, 'Remaining population': 82308}
             mapped_groups(['MT'], {'MT': 241621})
             mapped_groups(['AL', 'AL-NC'], {'AL': 1003097})
             mapped_groups(['MD', 'MD-CH-EDU', 'MD-BD-EDU'], {'MD': 2864402})
@@ -518,7 +543,9 @@ def check(browser, base):
                 Latvian=397, Lithuanian=10919, Polish=367592, Jewish=145639,
                 Russian=19524, Belarusian=152192, German=3099, Other=120)
             assert sum(mapped_groups(['LT-VIL'], {'LT-VIL': 203916}).values()) == 203916
-        spain = ['ES-BCN', 'ES-CAT', 'ES-PV']
+        spain = ['ES-BCN', 'ES-CAT', 'ES-PV', 'ES-BIL']
+        guard = {1980: 28, 2000: 23, 2020: 34}.get(start)
+        mapped_groups(['VA', 'VA-SG'], {'VA-SG': guard} if guard else {})
         if start == 1960:
             assert mapped_groups(['SE-EDU'], {'SE-EDU': 85449}) == {
                 'Finnish': 40338, 'Other non-Swedish home languages': 45111}
@@ -899,6 +926,11 @@ def check(browser, base):
         return mapped.length===1&&[$('hint'),$('detail')].every(node=>
           node.textContent.includes('Sample size unreported')&&!/null|NaN|0 interviews/.test(node.textContent))
     }""")
+    page.goto(base + '#survey-DK-TON-1971')
+    page.wait_for_function("surveyView()&&selected.region==='DK-TON'&&year===1971&&!dirty&&!drawId")
+    assert ev("""mapped.length===1&&$('detail').textContent.includes('637 respondents · ages 21+')&&
+        $('source').textContent.includes('seven nearby municipalities')&&
+        document.querySelector('.surveyBar i').style.width==='94%'""")
     page.goto(base + '#survey-NL-1955')
     page.wait_for_function("!grouped&&surveyView()&&year===1955&&selected.region==='NL'&&!dirty&&!drawId")
     assert ev("""mapped.length===1&&$('detail').textContent.includes('Franeker')&&

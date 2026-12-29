@@ -583,6 +583,41 @@ def norway():
             dict(zip(names, expected, strict=True)))
 
 
+def swiss_guard():
+    # One completed ceremony per date. Use the language of the oath itself.
+    # Neither a recruit's canton nor the language of a speech supplies a count.
+    ceremonies = [
+        (1996, 28, (19, 5, 3, 1), 'APIC · cath.ch', '6 May 1996',
+         'https://cath.ch/newsf/apic-prestation-serment-28-gardes-suisses-discours-pape'),
+        (2007, 38, (22, 11, 3, 2), 'ATS · L’Express', '7 May 2007, Monde, p. 22',
+         'https://doc.rero.ch/record/75930/files/2007-05-07.pdf#page=22'),
+        (2016, 23, (11, 10, 1, 1), 'Keystone-SDA · SWI swissinfo.ch', '6 May 2016',
+         'https://www.swissinfo.ch/ger/23-neue-schweizergardisten-im-vatikan-vereidigt/42138466'),
+        (2019, 23, (12, 4, 5, 2), 'Vatican News', '7 May 2019',
+         'https://www.vaticannews.va/de/vatikan/news/2019-05/'
+         'schweizergarde-vereidigung-23-gardisten-eid-abgelegt-gardekaplan.html'),
+        (2020, 38, (22, 12, 3, 1), 'Vatican News', '5 October 2020',
+         'https://www.vaticannews.va/de/vatikan/news/2020-10/'
+         'vatikan-38-schweizergarde-vereidigt-graf-widmer-reden-video.html'),
+        (2021, 34, (23, 8, 2, 1), 'Keystone-ATS · SWI swissinfo.ch', '6 May 2021',
+         'https://www.swissinfo.ch/fre/'
+         'le-pr%C3%A9sident-de-la-conf%C3%A9d%C3%A9ration-rend-visite-au-pape-fran%C3%A7ois/46596550'),
+        (2022, 36, (22, 12, 2, 0), 'Vatican News', '6 May 2022',
+         'https://www.vaticannews.va/de/vatikan/news/2022-05/schweizergarde-vereidigung-audienzhalle.html'),
+        (2023, 23, (12, 7, 2, 2), 'Katholisches Medienzentrum · kath.ch', '7 May 2023',
+         'https://www.kath.ch/newsd/23-schweizergardisten-vereidigt-eine-grosse-familie/'),
+        (2024, 34, (16, 16, 2, 0), 'Keystone-ATS · LFM', '6 May 2024',
+         'https://www.lfm.ch/actualite/suisse/le-pape-aux-gardes-suisses-moins-de-portables-visitez-rome/'),
+    ]
+    for year, total, counts, publisher, reported, url in ceremonies:
+        day = '4 October' if year == 2020 else '6 May'
+        add('VA-SG', year, 'U', 'Swiss Guard recruits · Vatican City', 'Language of the oath', total,
+            publisher, url, f'Report of {reported}. Oath languages at the {day} {year} ceremony.',
+            'Only new recruits taking the oath at this ceremony. Each used one language. '
+            'The figures cannot describe the whole Guard, Vatican residents or the recruits’ home languages.',
+            dict(zip(('German', 'French', 'Italian', 'Romansh'), counts, strict=True)))
+
+
 def sweden():
     url = ('https://share.scb.se/ov9993/data/historisk%20statistik//SOS%201911-/'
            'Statistisk%20%C3%A5rsbok%20(SOS)%201914-2014/Statistisk-arsbok-for-Sverige-1945.pdf#page=38')
@@ -830,6 +865,25 @@ def malta():
         'The census allowed more than one language. The remainder includes anyone who did '
         'not report speaking Maltese. Other language totals overlap this count.',
         {'Can speak Maltese': maltese, 'Maltese not reported': total - maltese})
+
+
+def bilbao():
+    # Table 6, in printed order. Use the recount of the register forms, not
+    # the 1922 summary in table 1 or the larger INE population in note 24.
+    districts = [
+        (11142, 1117), (11280, 1157), (11008, 1609), (6971, 1266), (10911, 2467),
+        (12481, 2877), (11390, 2635), (8893, 2395), (9925, 2782), (9885, 3273),
+    ]
+    assert all(0 <= n <= residents for residents, n in districts)
+    total, basque = map(sum, zip(*districts))
+    assert (total, basque) == (103886, 21578) and round(100 * basque / total, 2) == 20.77
+    add('ES-BIL', 1920, 'L', 'Bilbao · Spain', 'Knowledge of Basque, including learners', total,
+        'Mikel Aizpuru Murua and Karmele Zarraga Sangroniz · Bidebarrieta 22 (2011)',
+        'https://ojs.ehu.eus/index.php/Bidebarrieta/article/download/18748/16707#page=13',
+        '1920 municipal register, table 6, p. 127. Coding and denominator on p. 121.',
+        'The ten districts of Bilbao in 1920 exclude Begoña and Deusto. The recount includes partial '
+        'knowledge and people learning Basque. The remainder includes missing answers.',
+        {'Some Basque or learning': basque, 'Remaining population': total - basque})
 
 
 def catalonia(cache):
@@ -2173,12 +2227,14 @@ def main(cache):
     ireland(cache)
     norway()
     sweden()
+    swiss_guard()
     austria(cache)
     german_states()
     alsace_lorraine()
     schleswig()
     school_registers(cache)
     malta()
+    bilbao()
     catalonia(cache)
     cyprus()
     uk_censuses(cache)

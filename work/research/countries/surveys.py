@@ -20,6 +20,7 @@ ANDORRA = ('https://www.govern.ad/documents/d/guest/'
 ICELAND = 'https://fel.hi.is/sites/fel.hi.is/files/2020-08/islensk_menningarvog_skyrsla.pdf'
 ISSP_1995 = 'https://access.gesis.org/dbk/16319?download_purpose=-99'
 GALLUP_1950 = 'https://danmarkshistorien.lex.dk/Gallup_1950_Kan_De_g%C3%B8re_Dem_forst%C3%A5elig_p%C3%A5_engelsk%3F'
+TONDER = 'https://tidsskrift.dk/okonomi-og-politik/article/download/172768/213069/389442'
 MIECHUCINO = 'https://bibliotekacyfrowa.eu/Content/2612/image001.pdf#page=42'
 FRANEKER = 'https://www.mpaginae.nl/At/IMGdb/Enc/EvFF.pdf#page=14'
 FRIESLAND = 'https://pure.knaw.nl/ws/files/5400672/Rapportaazje_Taal_yn_Frysl_n_de_folgjende_generaasje.pdf#page=15'
@@ -192,6 +193,8 @@ def national_surveys():
     yield from early_surveys()
     # Gallup reports the national shares, but gives no interview count.
     yield 'DK', 1950, None, {'Yes': 20, 'Partly': 12, 'No': 68}
+    # Table 3, sample I. Table 1 covers only parents from the same sample.
+    yield 'DK-TON', 1971, 637, {'Used German': 6, 'Did not use German': 94}
     # Franeker, not the neighbouring municipality of Franekeradeel.
     # Pupils could speak more than one language. Keep the published shares.
     yield 'NL', 1955, 1064, {'Town Frisian': 83, 'Frisian': 33, 'Dutch': 12}
@@ -416,6 +419,16 @@ def attach_surveys(data, roster):
                 note = ('Respondents judged whether they could make themselves understood when a visitor '
                         'asked for information. The published poll gives percentages without an interview '
                         'count. These answers describe self-assessed ability.')
+            elif (code, year) == ('DK-TON', 1971):
+                basis, ages, unit = 'U', '21+', 'respondents'
+                title = 'Tønder area · Denmark'
+                publisher = 'Jørgen Elklit, Johan Peter Noack and Ole Tonsgaard · Økonomi & Politik'
+                question = 'Daily use of German with close family'
+                url, sample_url = TONDER + '#page=16', TONDER + '#page=2'
+                location = 'Table 3, p. 390, first column. Sample I on p. 376 and definition on p. 393.'
+                note = ('Tønder and seven nearby municipalities in North Schleswig. The same Danish citizens '
+                        'took part before and after the September 1971 election. German includes people '
+                        'who also used Danish or South Jutlandic. The results describe this sample only.')
             elif year == 1962:
                 basis, ages = 'U', '20+'
                 place = 'West Germany' if code == 'DE' else name

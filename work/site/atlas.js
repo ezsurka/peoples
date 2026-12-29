@@ -597,7 +597,7 @@ function styleControls(){
   if(countryView()){
     $('countryScope').textContent=surveyView()?
       'Each ring shows a census rate or the most frequent survey answer. Select a ring to see the question and who it covers.':
-      'Each circle marks a census or register. Select it to see which territory and population the question covers.';
+      'Each circle shows one headcount. Select it to see the question, who was counted and where.';
     for(const button of $('countryBasis').querySelectorAll('[data-evidence]'))
       button.setAttribute('aria-pressed',button.dataset.evidence===regionLayout)
   }
@@ -823,7 +823,7 @@ function legend(){
     (all.some(a=>declaration(a.r[2]))?'South Tyrol shows shares of valid language group declarations. ':'')+
     (all.some(a=>multiple(a.r[1],a.r[2]))?(mapStyle==='area'?'Multiple responses blend by answer count.':'Multiple responses divide circles by answer count.'):''));
   if(surveyView())$('keyInfo').textContent='Each ring shows a survey or census percentage. Questions vary between language and ethnicity. Grey rings have no positive percentage for that answer.';
-  else if(countryView())$('keyInfo').textContent='Each circle uses the census responses for one country or constituent. Select a group to focus on its share.';
+  else if(countryView())$('keyInfo').textContent='Each circle shows one reporting unit. Select it to see who was counted. Select a group to focus on its share.';
   else if(regionalView())$('keyInfo').textContent='Each color combines the group shares reported for that region. Select a group to focus on its share. Blank regions have no return for the chosen date.';
   localize($('keyInfo'));
   populationKey();

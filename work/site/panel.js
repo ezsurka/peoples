@@ -23,7 +23,7 @@ function distribution(entries,total,m,src,other=null,history=null,denominator=to
     let a=u;u+=360*v/base;return `${color(k)} ${a}deg ${u}deg`
   });
   let ring=multi||mapStyle==='area'?'':`<div class="donut" style="background:conic-gradient(${stops.join(',')})" aria-hidden="true"></div>`;
-  let num=grid?`<span>Strongest map evidence</span><strong style="font-size:23px">${esc(groupLabel(entries[0][0]))}</strong>`:`<span>${selectedTile?.parts?'Population in mapped entries':share?'Resident population':m==='U'&&src==='at'?'Citizens enumerated':schoolRegister(selected)?'Enrolled children':'Recorded population'}</span><strong>${fmt(total)}</strong>`;
+  let num=grid?`<span>Strongest map evidence</span><strong style="font-size:23px">${esc(groupLabel(entries[0][0]))}</strong>`:`<span>${selectedTile?.parts?'Population in mapped entries':share?'Resident population':m==='U'&&src==='at'?'Citizens enumerated':registerScope(selected)?.count||'Recorded population'}</span><strong>${fmt(total)}</strong>`;
   return `<div class="dist">${ring}<div class="num">${num}</div></div>
   ${mapStyle==='area'&&!multi?'<div class="mixLine">'+bar(entries,src)+'</div>':''}
   ${share?'<p class="small">'+(declaration(src)?'Shares use valid declarations. Population includes all residents.':'The source gives rounded shares and total population only.')+'</p>':''}
@@ -238,10 +238,10 @@ function detail(){
    names=orderedNames(p);
    const reg=r? db.ext[r[2]]?.[1]||(r[2][0]==='b'||r[2].startsWith('ksh')?'Hungary':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?county[r[2].slice(1)]+' County · Romania':['hr','hr00'].includes(r[2])?'Croatia-Slavonia':r[2]==='at'?p[2]+' · Cisleithania':r[2][0]==='h'?p[2]+' County · Hungary':continents[r[2].slice(0,2)]):(p[2]||'');
    if(regionalView()){
-     const dates=regionDates([p]);
-     const period=dates.length===1?String(dates[0]):dates[0]+'–'+dates.at(-1)+' · '+dates.length+(schoolRegister(p)?' register dates':' census dates');
+     const dates=regionDates([p]),scope=registerScope(p);
+     const period=dates.length===1?String(dates[0]):dates[0]+'–'+dates.at(-1)+' · '+dates.length+' '+(scope?.dates||'census dates');
      const unit=countryView()?(r?db.ext[r[2]][1]:p[0]):names.title;
-     out=head(schoolRegister(p)?'School register':countryView()?'Country or constituent':title,unit,names,period)
+     out=head(scope?.title||(countryView()?'Country or constituent':title),unit,names,period)
    }else if(selectedTile?.parts){
      out=head(title,names.title,names,areaSubtitle(selectedTile)+' · '+coords(p.x,p[4]))
    }else out=head(title,names.title,names,reg+' · '+coords(p.x,p[4]));

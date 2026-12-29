@@ -85,16 +85,18 @@ def publish(root, roster, catalogue, surveys, rates):
                         summary += ' <small>%</small>'
                 if records and all(r[-1].endswith('-EDU') for r in records):
                     summary += '<br><small>Schools only</small>'
+                elif all(r[-1] == 'VA-SG' for r in entries):
+                    summary += '<br><small>Recruits only</small>'
                 elif records and all(r[-1].startswith('GB-') for r in records):
                     summary += '<br><small>By nation</small>'
-                elif any(r[-1] != code for r in records + reported):
+                elif all(r[-1] == 'PL-MIE' for r in entries):
+                    summary += '<br><small>One class</small>'
+                elif any(r[-1] != code for r in entries):
                     summary += '<br><small>Partial</small>'
                 elif not records and code == 'BY' and t == 2020:
                     summary += '<br><small>Urban only</small>'
                 elif not records and code == 'NO' and t == 2020:
                     summary += '<br><small>Grade 5 only</small>'
-                elif not records and code == 'PL' and t == 1960:
-                    summary += '<br><small>One class</small>'
                 elif not records and code == 'NL' and t in (1940, 1960):
                     scope = 'Franeker pupils' if t == 1940 else 'National + regional'
                     summary += f'<br><small>{scope}</small>'
