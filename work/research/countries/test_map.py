@@ -156,7 +156,10 @@ def check(browser, base):
     school = {(r['series'], int(r['year']) // 20 * 20) for r in tables if r['marker'].endswith('-EDU')}
     school -= {(r['series'], int(r['year']) // 20 * 20) for r in tables if not r['marker'].endswith('-EDU')}
     assert school == {('IS', 1980), ('IS', 2000), ('IS', 2020), ('NO', 1980), ('NO', 2000), ('MD', 1900),
-                      ('AM', 1900), ('TR', 1900)}
+                      ('AM', 1900), ('TR', 1900), ('SE', 1960), ('SE', 1980)}
+    assert dates['SE', 1940] == {1945} and dates['SE', 1960] == {1978, 1979}
+    assert dates['SE', 1980] == {1980, 1981, 1982}
+    assert [links[f'country-SE-EDU-{t}-U'][2] for t in range(1978, 1983)] == [81214, 85449, 86596, 87002, 86718]
     assert dates['AM', 1900] == {1908, 1914} and all(('AM', t) in counts for t in windows)
     assert dates['TR', 1880] == {1884, 1897, 1898}
     assert dates['TR', 1900] == {1900, 1908, 1909, 1910, 1911, 1912, 1914}
@@ -166,6 +169,7 @@ def check(browser, base):
     partial = {(r['series'], int(r['year']) // 20 * 20) for r in tables
                if r['marker'] != r['series'] and r['series'] != 'GB'} - school
     assert page.locator('summary:has-text("Partial")').count() == len(partial)
+    assert ('SE', 1940) in partial
     assert {(k, 1900) for k in ('AZ', 'BY', 'EE', 'LT', 'LV', 'PL')} | {('NO', 1940), ('NO', 1960)} <= partial
     assert {('DE', 1880), ('DE', 1940)} <= partial
     assert {('DK', 1880), ('DK', 1900), ('TR', 1880), ('FR', 1960)} <= partial
@@ -313,6 +317,7 @@ def check(browser, base):
           count('IS-EDU',2024,'Other than Icelandic')===7661&&
           count('DK-NS',1905,'Danish or Norwegian')===98712&&count('DK-NS',1910,'Danish')===103070&&
           count('SE',1880,'Remaining population')===4542288&&count('SE',1930,'Sámi')===6481&&
+          [39104,40338,39737,38661,37067].every((n,i)=>count('SE-EDU',1978+i,'Finnish')===n)&&
           count('HR',1880,'German')===83139&&count('HR',1890,'Serbian')===560000&&
           count('HU',1880,'Hungarian')===4402364&&count('HU',1880,'Slovak')===199778&&
           count('CZ',1880,'Polish')===159273&&count('SI',1880,'Slovene')===447366&&
@@ -430,6 +435,10 @@ def check(browser, base):
             mapped_groups(['AL', 'AL-NC'], {'AL': 1003097})
             mapped_groups(['MD', 'MD-CH-EDU', 'MD-BD-EDU'], {'MD': 2864402})
         if start == 1940:
+            assert ev("regionLabel(countryPoints.get('SE-SAM'))") == 'Sámi census supplement'
+            assert mapped_groups(['SE', 'SE-SAM'], {'SE-SAM': 10193}) == {
+                'Sámi in both homes': 4125, 'Sámi only in parental home': 1138,
+                'Sámi only in current home': 15, 'No Sámi recorded at home': 4915}
             assert mapped_groups(['IT-BOL'], {'IT-BOL': 341521}) == {
                 'German': 214257, 'Italian': 114568, 'Ladin': 12696}
             mapped_groups(['DE', 'DE-SH', 'DE-NW'], {'DE-SH': 2594648, 'DE-NW': 11810075})
@@ -463,11 +472,16 @@ def check(browser, base):
             assert sum(mapped_groups(['LT-VIL'], {'LT-VIL': 203916}).values()) == 203916
         spain = ['ES-BCN', 'ES-CAT', 'ES-PV']
         if start == 1960:
+            assert mapped_groups(['SE-EDU'], {'SE-EDU': 85449}) == {
+                'Finnish': 40338, 'Other non-Swedish home languages': 45111}
             assert mapped_groups(['FR-AL'], {'FR-AL': 1209340}) == {
                 'Speaks French': 987700, 'French not reported': 206900, 'No answer': 14740}
             assert mapped_groups(spain, {'ES-BCN': 2962654}) == {
                 'Understands Catalan': 2133246, 'Does not understand Catalan': 764339, 'Not recorded': 65069}
         if start == 1980:
+            swedish_schools = mapped_groups(['SE-EDU'], {'SE-EDU': 86718})
+            assert len(swedish_schools) == 23 and swedish_schools['Sámi'] == 335
+            assert swedish_schools['Assyrian/Syriac group'] == 2640 and swedish_schools['Yugoslav languages'] == 8043
             mapped_groups(['NO-EDU', 'IS-EDU'], {'NO-EDU': 580261, 'IS-EDU': 14857})
             assert mapped_groups(spain, {'ES-CAT': 5984334})['Understands Catalan'] == 5683237
             assert mapped_groups(['MT'], {'MT': 324386}) == {
@@ -584,7 +598,8 @@ def check(browser, base):
     # even with the federal tie-break selected. Keep all other territories.
     assert ev("""()=>{
         const families=[['DE','DE-NW','DE-SH'],['YU','BA','HR','ME','MK','RS','SI','XK','ME-KOT','MK-KP','XK-PRI'],
-          ['ES-CAT','ES-BCN'],['GE','GE-TIF'],['AL','AL-NC'],['MD','MD-CH-EDU','MD-BD-EDU']];
+          ['ES-CAT','ES-BCN'],['GE','GE-TIF'],['AL','AL-NC'],['MD','MD-CH-EDU','MD-BD-EDU'],
+          ['SE','SE-SAM','SE-EDU']];
         const points=codes=>codes.map(k=>countryPoints.get(k));
         try{
           for(const [parent,...units] of families){

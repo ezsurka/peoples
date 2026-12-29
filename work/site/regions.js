@@ -40,7 +40,7 @@ const territorialReturns={
   'ES-CAT':['ES-BCN'],
   // Populate from the country prefix. Shifted periods can include
   // both a 1930 census and earlier district or school registers.
-  GB:[],DE:[],AL:[],MD:[],MK:[],XK:[]
+  GB:[],DE:[],AL:[],MD:[],MK:[],XK:[],SE:[]
 };
 function hasYugoslavBreakdown(code,t){
   if(code!=='YU'&&!yugoslavUnits.has(code))return false;

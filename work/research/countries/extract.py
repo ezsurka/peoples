@@ -587,6 +587,67 @@ def sweden():
             'Statistics Sweden', url, 'Statistical yearbook 1945, tables 4 and 15, pp. 4 and 18', note,
             {'Finnish': finns[2], 'Sámi': sami[2], 'Remaining population': population[2] - finns[2] - sami[2]})
 
+    # National supplement, not the regional table 3 or the whole population.
+    # Reconcile both ways of entering the supplement before grouping by language.
+    both, parents, current, neither = 4125, 1138, 15, 4915
+    assert both + current == 4140 and both + parents == 5263
+    assert both + parents + current == 5278 == 4971 + 307
+    assert 4971 + neither == 9886
+    add('SE-SAM', 1945, 'U', 'Sámi census supplement · Sweden', 'Sámi in the current and parental home', 10193,
+        'Statistics Sweden', 'https://share.scb.se/ov9993/data/historisk%20statistik/SOS%201911-/'
+        'Folk-%20och%20bostadsr%C3%A4kningarna/Folkr%C3%A4kningen%201910-1960/'
+        'Folkr%C3%A4kningen%201945%20%28SOS%29/Folkrakningen-1945_4.pdf#page=19',
+        '1945 census, volume IV, pp. 5* and 19*, table 1, p. 3, national totals',
+        'Includes people recorded with Sámi in their current or parental home or eligible for reindeer herding. '
+        'Coverage outside the three northernmost counties may be incomplete. The criteria changed after 1930.',
+        {'Sámi in both homes': both, 'Sámi only in parental home': parents,
+         'Sámi only in current home': current, 'No Sámi recorded at home': neither})
+
+    # SOU 1983:57, table 10, grades 1–3, 4–6 and 7–9 and the published totals.
+    rows = {
+        'Arabic': (665, 504, 337, 1506),
+        'Assyrian/Syriac group': (999, 972, 669, 2640),
+        'Danish': (1089, 1234, 1133, 3456),
+        'English': (1325, 1311, 958, 3594),
+        'Estonian': (90, 115, 217, 422),
+        'Finnish': (11343, 12714, 13010, 37067),
+        'French': (299, 277, 192, 768),
+        'Greek': (1007, 984, 843, 2834),
+        'Icelandic': (214, 176, 103, 493),
+        'Italian': (495, 514, 532, 1541),
+        'Yugoslav languages': (2767, 2857, 2419, 8043),
+        'Chinese': (454, 360, 378, 1192),
+        'Norwegian': (527, 605, 614, 1746),
+        'Polish': (1043, 848, 559, 2450),
+        'Portuguese': (180, 187, 150, 517),
+        'Romani language': (167, 114, 90, 371),
+        'Sámi': (104, 135, 96, 335),
+        'Spanish': (2077, 1626, 1253, 4956),
+        'Czech': (218, 206, 137, 561),
+        'Turkish': (778, 650, 486, 1914),
+        'German': (1292, 1861, 1993, 5146),
+        'Hungarian': (658, 648, 574, 1880),
+        'Other languages': (1254, 1157, 875, 3286),
+    }
+    assert all(a + b + c == n for a, b, c, n in rows.values())
+    assert list(map(sum, zip(*rows.values()))) == [29045, 30055, 27618, 86718]
+    for year, total, finnish in [(1978, 81214, 39104), (1979, 85449, 40338), (1980, 86596, 39737),
+                                 (1981, 87002, 38661), (1982, 86718, 37067)]:
+        note = 'Week 45. Only pupils in grades 1–9 recorded with a home language other than Swedish. '
+        if year == 1982:
+            groups = {name: counts[-1] for name, counts in rows.items()}
+            assert groups['Finnish'] == finnish
+            note += 'The Assyrian/Syriac category groups pupils of that origin across several home languages.'
+        else:
+            groups = {'Finnish': finnish, 'Other non-Swedish home languages': total - finnish}
+            note += 'The historical comparison gives a separate count for Finnish only.'
+        add('SE-EDU', year, 'U', 'Sweden · compulsory schools', 'Home languages other than Swedish', total,
+            'Statistics Sweden · SOU 1983:57',
+            'https://filedn.com/ljdBas5OJsrLJOq6KhtBYC4/forarbeten/sou/1983/sou-1983-57.pdf#page='
+            + ('78' if year == 1982 else '81'),
+            'Olika ursprung, gemenskap i Sverige, tables 14 and 16, p. 79' +
+            (', and table 10, p. 76' if year == 1982 else ''), note, groups)
+
 
 def alpine_lands(cache):
     question = 'Language of everyday use'
