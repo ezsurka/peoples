@@ -2,6 +2,7 @@
 import csv
 from collections import defaultdict
 from html import escape
+from shutil import copyfile
 
 from . import HERE, WINDOWS
 
@@ -9,6 +10,7 @@ ATLAS = 'https://peoples-of-europe.vercel.app'
 
 
 def publish(root, roster, catalogue, surveys):
+    copyfile(HERE / 'austrian-districts.csv', root / 'austrian-districts.csv')
     cells, polls = defaultdict(list), defaultdict(list)
     with (root / 'country-returns.csv').open('w', encoding='utf-8-sig', newline='') as f:
         writer = csv.writer(f, lineterminator='\n')
@@ -66,8 +68,10 @@ def publish(root, roster, catalogue, surveys):
                     summary = f'{n} dates' if n > 1 else f'{year} <small>×{len(entries)}</small>'
                     if waves:
                         summary += ' <small>S</small>'
-                if records and all(r[-1] != code for r in records):
+                if records and all(r[-1].startswith('GB-') for r in records):
                     summary += '<br><small>By nation</small>'
+                elif any(r[-1] != code for r in records):
+                    summary += '<br><small>Partial</small>'
                 title = escape(f"{name}, {t} to {t+19}. Choose a record")
                 style = '' if records else ' class="poll"'
                 row.append(f'<td{style}><details><summary aria-label="{title}">{summary}</summary>{"".join(links)}</details></td>')

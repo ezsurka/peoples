@@ -22,6 +22,8 @@ HU,Hungary,19.04,47.50,348
 IS,Iceland,-21.94,64.15,352
 IE,Ireland,-6.26,53.35,372
 IT,Italy,12.50,41.90,380
+IT-BOL,South Tyrol,11.35,46.50,
+IT-TRS,Trieste,13.77,45.65,
 KZ,Kazakhstan,51.37,51.23,398
 XK,Kosovo,21.16,42.66,
 LV,Latvia,24.11,56.95,428
@@ -32,12 +34,15 @@ MT,Malta,14.51,35.90,470
 MD,Moldova,28.83,47.01,498
 MC,Monaco,7.42,43.73,492
 ME,Montenegro,19.26,42.44,499
+ME-KOT,Kotor district,18.77,42.42,
 NL,Netherlands,4.90,52.37,528
 MK,North Macedonia,21.43,42.00,807
 NO,Norway,10.75,59.91,578
 PL,Poland,21.01,52.23,616
+PL-GAL,Galicia · Kraków,19.94,50.06,
 PT,Portugal,-9.14,38.72,620
 RO,Romania,26.10,44.43,642
+RO-BUK,Bukovina · Suceava,26.26,47.65,
 RU,Russia,37.62,55.75,643
 SM,San Marino,12.45,43.94,674
 RS,Serbia,20.46,44.82,688
@@ -48,6 +53,8 @@ SE,Sweden,18.07,59.33,752
 CH,Switzerland,7.45,46.95,756
 TR,Türkiye,29.00,41.01,792
 UA,Ukraine,30.52,50.45,804
+UA-BUK,Bukovina · Chernivtsi,25.94,48.29,
+UA-GAL,Galicia · Lviv,24.03,49.84,
 GB,United Kingdom,-0.13,51.51,826
 GB-ENG,England,-0.13,51.51,
 GB-NIR,Northern Ireland,-5.93,54.60,

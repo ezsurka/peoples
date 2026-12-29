@@ -33,6 +33,8 @@ const regionURL=file=>file.startsWith('https://')?file:original+'ethnicMAP/table
 // In 1931 the kingdom and its territories report the same people.
 // Prefer the territories on a tie unless the reader opened the kingdom.
 const yugoslavUnits=new Set(['BA','HR','ME','MK','RS','SI','XK']);
+// In a shifted window the kingdom can also overlap the 1910 Kotor district.
+const kingdomOverlap=new Set([...yugoslavUnits,'ME-KOT']);
 const britishUnits=new Set();
 let preferYugoslavTotal=false;
 // In the detailed view the parent reports only what remains. Replace its
@@ -54,8 +56,8 @@ function useCountryReturn(p,r,start,end){
   const eligible=row=>row[0]>=start&&row[0]<=end&&matchMeasure(row);
   const outranks=(code,preferTie,row=r)=>countryPoints.get(code)?.[5].some(other=>
     eligible(other)&&(dateRank(other[0])>dateRank(row[0])||preferTie&&other[0]===row[0]));
-  if(p.region==='YU')return ![...yugoslavUnits].some(code=>outranks(code,!preferYugoslavTotal));
-  if(yugoslavUnits.has(p.region))return !outranks('YU',preferYugoslavTotal);
+  if(p.region==='YU')return ![...kingdomOverlap].some(code=>outranks(code,!preferYugoslavTotal));
+  if(kingdomOverlap.has(p.region))return !outranks('YU',preferYugoslavTotal);
   // A shifted window can contain both a UK census and separate national
   // returns. Pick one level for the whole window, even across census dates.
   if(p.region==='GB'||britishUnits.has(p.region)){

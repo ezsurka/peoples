@@ -25,6 +25,7 @@ def check(browser, base):
     assert page.goto(base + 'country-coverage.html').ok
     index = rows(context.request.get(base + 'country-windows.csv'))
     tables = rows(context.request.get(base + 'country-returns.csv'))
+    districts = rows(context.request.get(base + 'austrian-districts.csv'))
     surveys = rows(context.request.get(base + 'country-surveys.csv'))
     by_window = defaultdict(dict)
     counts, dates = Counter(), defaultdict(set)
@@ -100,8 +101,24 @@ def check(browser, base):
     assert links['country-SI-1900-U'][2] == 504332
     assert links['country-SI-1910-U'][2] == 520327 and links['country-AT-1910-U'][2] == 7146662
     assert by_window[1900]['SI'][2] == 'CTSI1910U'
+    assert len({(r['year'], r['land'], r['district']) for r in districts}) == len(districts) == 204
+    assert page.locator('a[href="/austrian-districts.csv"]').count() == 1
+    assert page.locator('summary:has-text("Partial")').count() == 15
+    assert links['country-ME-KOT-1900-U'][2] == 33689 and links['country-ME-KOT-1910-U'][2] == 36014
+    assert links['country-IT-TRS-1910-U'][2] == 190913 and links['country-IT-TRS-1921-L'][2] == 238655
+    assert links['country-IT-BOL-1961-U'][2] == 373863 and links['country-IT-BOL-2024-L'][2] == 450373
+    district_totals = defaultdict(Counter)
+    for r in districts:
+        counts_by_language = {k: int(r[k]) for k in list(r)[6:] if r[k]}
+        assert min(counts_by_language.values()) >= 0 and sum(counts_by_language.values()) == int(r['denominator'])
+        district_totals[int(r['year']), r['marker']].update(counts_by_language)
+    assert len(district_totals) == 12
+    for (t, marker), values in district_totals.items():
+        assert links[f'country-{marker}-{t}-U'][2] == sum(values.values())
+    assert all((code, t) in counts for code in ('RO', 'ME') for t in windows)
     partitions = [
-        ('AT', 1880, 'U', 21794231, {'AT': 13097879, 'CZ': 8218745, 'SI': 477607}),
+        ('AT', 1880, 'U', 21794231, {'AT': 6437855, 'CZ': 8218745, 'SI': 477607, 'IT-TRS': 120515, 'ME-KOT': 32595,
+                                     'PL-GAL': 2595978, 'UA-GAL': 3342483, 'RO-BUK': 244440, 'UA-BUK': 324013}),
         ('RU', 1897, 'L', 125640021, {'RU': 70325465, 'PL': 9402253, 'MD': 1935412, 'UA': 23430407,
                                      'LT': 3135771, 'BY': 6425417, 'EE': 958351, 'LV': 1929387,
                                      'GE': 2109273, 'AM': 829556, 'AZ': 1705131, 'KZ': 3453598}),
@@ -175,6 +192,9 @@ def check(browser, base):
           count('HR',1880,'German')===83139&&count('HR',1890,'Serbian')===560000&&
           count('HU',1880,'Hungarian')===4402364&&count('HU',1880,'Slovak')===199778&&
           count('CZ',1880,'Polish')===159273&&count('SI',1880,'Slovene')===447366&&
+          count('ME-KOT',1900,'Serbo-Croatian')===31087&&count('ME-KOT',1910,'Serbo-Croatian')===32475&&
+          count('IT-TRS',1921,'Slovene and Italian')===16483&&count('IT-TRS',1921,'Slovene alone')===1667&&
+          count('IT-BOL',1981,'German')===279544&&count('IT-BOL',2024,'Ladin')===19853&&
           count('SI',1900,'Slovene and Serbo-Croatian')===475477&&count('SI',1910,'Slovene')===490978&&
           count('SI',1910,'Serbo-Croatian')===205&&count('AT',1910,'German')===6118557&&
           count('AT',1910,'Slovene in Styria and Carinthia')===491896&&
@@ -215,7 +235,7 @@ def check(browser, base):
     }""")
     def mapped_groups(codes, expected):
         observations = ev("""codes=>mapped.filter(({p})=>codes.includes(p.region))
-            .map(({p,r})=>[p.region,r[3],pairs(r[4])])""", list(codes))
+            .map(({p,r})=>[p.region,r[3],pairs(r[4]).map(([k,n])=>[labels[k],n])])""", list(codes))
         assert len(observations) == len(expected) and {k: n for k, n, _ in observations} == expected
         result = Counter()
         for _, n, groups in observations:
@@ -243,6 +263,18 @@ def check(browser, base):
                 mapped.some(({r})=>r[2]==='CTHU1880L'&&r[3]===5343364)&&
                 mapped.some(({r})=>r[2]==='CTHR1890L'&&r[3]===2186410&&db.ext[r[2]][1]==='Croatia-Slavonia')""")
         print(start, len(got), 'distinct map points')
+    for t, gal, buk in [(1880, 5938461, 568453), (1900, 7284703, 723504), (1910, 7980477, 794929)]:
+        page.goto(base + f'#country-UA-GAL-{t}-U')
+        page.wait_for_function("t=>!grouped&&year===t&&selected?.region==='UA-GAL'&&!dirty&&!drawId", arg=t)
+        for suffix, total in [('GAL', gal), ('BUK', buk)]:
+            parts = {k: sum(v.values()) for (year, k), v in district_totals.items() if year == t and k.endswith(suffix)}
+            assert len(parts) == 2 and sum(parts.values()) == total
+            for marker, n in parts.items():
+                names = {'Ruthenian': 'Ruthenian / Rusyn', 'Italian and Ladin': 'Italian & Ladin'}
+                expected = Counter({names.get(k, k): v for k, v in district_totals[t, marker].items() if v})
+                assert mapped_groups([marker], {marker: n}) == expected
+    ev("openFeatured('countries-2020')")
+    page.wait_for_function('grouped&&windowSize===20&&firstYear(year)===2020&&!dirty&&!drawId')
     # Check shifted windows across changes in geography and census dates.
     # A pinned year can make the earlier map the preferred one.
     assert ev("""()=>{
@@ -298,7 +330,9 @@ def check(browser, base):
           for(const focus of [null,1910,1921,1926,1931,1948]){
             preferredYear=focus;
             const used=new Map(currentRegions().map(p=>[p.region,choose(p,start)]));
-            if(used.get('YU')&&[...yugoslavUnits].some(k=>used.get(k)))return false;
+            if(used.get('YU')&&[...kingdomOverlap].some(k=>used.get(k)))return false;
+            if(start===1905&&focus===1910&&(!used.get('ME-KOT')||used.get('YU')))return false;
+            if(start===1905&&focus===1921&&(!used.get('YU')||used.get('ME-KOT')))return false;
             if(start===1920&&focus===1921&&used.get('YU')?.[0]!==1921)return false;
             if(start===1920&&focus===1931&&[...yugoslavUnits].some(k=>used.get(k)?.[0]!==1931))return false;
             if(used.get('RU')?.[0]===1926&&used.get('KZ'))return false;

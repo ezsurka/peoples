@@ -17,6 +17,8 @@ from lxml import etree, html as dom
 import openpyxl
 import requests
 
+from . import crown_lands
+
 HERE = Path(__file__).resolve().parent
 UN = 'https://data.un.org/Data.aspx?d=POP&f='
 POP = 'https://pop-stat.mashke.org/'
@@ -950,6 +952,103 @@ def central(cache):
             'Aufenthalt_BH, ' + (', '.join(lands) if lands else 'rows 8–366'),
             f'{note} The language table covers {n:,} of the {present:,} people present.',
             {k: sum(r[i] for r in districts) for i, k in enumerate(keys, 63)})
+    assert used.isdisjoint({'GA', 'BU'})
+    crown_lands.collect(cache, read, add, rows, keys)
+    adriatic(cache, rows, keys)
+    south_tyrol()
+
+
+def adriatic(cache, rows, keys):
+    question = 'Language of everyday use'
+    for code, unit, land, place, row, total in [
+        ('IT-TRS', 'Trieste and its territory', 'KS', 'Triest (mit Gebiet)', 90, 120515),
+        ('ME-KOT', 'Kotor district', 'DA', 'Cattaro', 355, 32595),
+    ]:
+        district, = [r for r in rows if r[0] == land and r[3] == place]
+        assert district[62] == total
+        add(code, 1880, 'U', unit + ' · Austria-Hungary', question, total,
+            'Tomáš Cvrček, Czoernig Datahub',
+            'https://www.czoernig.com/datasets-1/population-composition%3A-cisleithania-1880',
+            f'Aufenthalt_BH, {land} row {row}, {place}',
+            f'Only {unit}. The language table covers {total:,} of {district[9]:,} people present.',
+            dict(zip(keys, district[63:], strict=True)))
+
+    # Mrduljaš separates civilians and soldiers. Keep only the language
+    # columns. The later ethnicity columns are the author’s reconstruction.
+    civilians = {'German': 116, 'Italian': 601, 'Other': 87, 'Serbo-Croatian': 30856}
+    military = {'German': 726, 'Italian': 130, 'Other': 942, 'Serbo-Croatian': 231}
+    assert sum(civilians.values()) == 34115 - 2455 == 31660
+    assert sum(military.values()) == 2981 - 952 == 2029
+    add('ME-KOT', 1900, 'U', 'Kotor district · Austria-Hungary', question, 33689,
+        'Saša Mrduljaš · Migracijske i etničke teme', 'https://hrcak.srce.hr/file/345818#page=17',
+        'Table 5, p. 257 and appendix 3, p. 271, K. Kotor, JEZ and the four language columns',
+        'Austrian citizens present in the coastal district, including 31,660 civilians and 2,029 soldiers. '
+        'Excludes the neighbouring Principality of Montenegro.', Counter(civilians) + Counter(military))
+
+    for code, title, filename, level, place, total in [
+        ('IT-TRS', 'Trieste and its territory', 'littoral-1910.csv', 'gemeinde', 'Triest, Trieste, Trst', 190913),
+        ('ME-KOT', 'Kotor district', 'dalmatia-1910.csv', 'district', 'Cattaro, Kotor', 36014),
+    ]:
+        url = 'https://europeanpeoplesatlas.org/data/census/' + filename
+        table = list(csv.DictReader(read(cache, filename, url).decode('utf-8-sig').splitlines()))
+        r, = [x for x in table if x['level'] == level and x['name'] == place]
+        assert int(r['total']) - int(r['foreigners']) == total
+        fields = {'lang_german': 'German', 'lang_slovene': 'Slovene', 'lang_serbocroat': 'Serbo-Croatian',
+                  'lang_italian': 'Italian', 'lang_other': 'Other'}
+        if code == 'ME-KOT':
+            courts = [x for x in table if x['level'] == 'court' and x['district'] == place]
+            assert len(courts) == 4
+            for key in [*fields, 'total', 'foreigners']:
+                assert sum(int(x[key] or 0) for x in courts) == int(r[key] or 0)
+        add(code, 1910, 'U', title + ' · Austria-Hungary', question, total,
+            'Austrian Central Statistical Commission · European Peoples Atlas', url,
+            f'Spezialortsrepertorium, {r["page"]}, {place}, {level}',
+            f'Only {title}. Military personnel are included. The language table covers {total:,} '
+            f'Austrian citizens of {int(r["total"]):,} people present.',
+            {label: int(r[k] or 0) for k, label in fields.items()})
+
+    # The bilingual column is a subset of the 18,150 Slovene speakers.
+    add('IT-TRS', 1921, 'L', 'Trieste district · Italy', 'Reported language', 238655,
+        'Francesco Scabar', 'https://hrcak.srce.hr/file/388112#page=7',
+        'Il censimento italiano del 1° dicembre 1921, pp. 353–355, Trieste',
+        'The district return identifies 16,483 of the 18,150 Slovene speakers as bilingual in Italian. '
+        'Foreign nationals appear separately. The table gives no separate German count here.',
+        {'Italian': 202382, 'Slovene and Italian': 16483, 'Slovene alone': 18150-16483, 'Foreign nationals': 18123})
+
+
+def south_tyrol():
+    # One provincial series. Do not mix the provisional resident count in
+    # the 2024 yearbook with the count of valid declarations.
+    url = 'https://assets-eu-01.kc-usercontent.com/b5376750-8076-01cf-17d2-d343e29778a7/98520241-b20d-48bd-b942-8b4f839ce672/JB2021.pdf#page=118'
+    title = 'South Tyrol · Italy'
+    for year, total, italian, german, ladin, other in [
+        (1961, 373863, 128271, 232717, 12594, 281),
+        (1971, 414041, 137759, 260351, 15456, 475),
+        (1981, 430568, 123695, 279544, 17736, 9593),
+        (1991, 440508, 116914, 287503, 18434, 17657),
+        (2001, 462999, 113494, 296461, 18736, 34308),
+        (2011, 504643, 118120, 314604, 20548, 51371),
+    ]:
+        if year == 1961:
+            question, label = 'Language of everyday use', 'Other languages'
+        elif year == 1971:
+            question, label = 'Language group', 'No group declared'
+        elif year == 1981:
+            question, label = 'Language group', 'Foreign residents or no valid declaration'
+        else:
+            question, label = 'Language group declaration', 'Foreign residents, temporary absence or invalid declaration'
+        note = 'Province of Bolzano only. The table includes the balance outside the three language groups.'
+        if year == 1981:
+            note += ' The later municipal comparison includes 56 additional declarations after census day.'
+        add('IT-BOL', year, 'U' if year == 1961 else 'L', title, question, total, 'ASTAT Bolzano', url,
+            f'Statistical yearbook 2021, table 3.17, p. 118, {year} and note b', note,
+            {'Italian': italian, 'German': german, 'Ladin': ladin, label: other})
+    add('IT-BOL', 2024, 'L', title, 'Language group declaration', 450373, 'ASTAT Bolzano',
+        'https://assets-eu-01.kc-usercontent.com/b5376750-8076-01cf-17d2-d343e29778a7/775f53cb-b8b9-4c2b-b3f8-cd625a72b610/pressnote_1160211_mit56_2024.pdf#page=5',
+        '2024 language census, table 1, p. 5, valid declarations',
+        'Province of Bolzano only. The 442,320 declarations of membership and 8,053 of affiliation '
+        'are counted once each. The denominator is valid declarations.',
+        {'Italian': 117896 + 3624, 'German': 304968 + 4032, 'Ladin': 19456 + 397})
 
 
 def population_table(cache, stem):
