@@ -1007,8 +1007,53 @@ def caucasus_schools():
             note, dict(zip(labels, counts, strict=True)))
 
 
+def salonica_school():
+    # Bouroutis, Mingling Together, p. 273, tables 1 and 2. Use the
+    # religious breakdown only as a cross-check on each enrolment.
+    years = (1897, 1901, 1903, 1904, 1905, 1906, 1907)
+    totals = (202, 187, 162, 160, 152, 160, 162)
+    by_religion = [
+        (38, 27, 28, 32, 30, 34, 38), (30, 29, 31, 32, 27, 28, 26),
+        (71, 39, 27, 26, 27, 28, 25), (2, 2, 2, 4, 4, 2, 2),
+        (55, 78, 61, 53, 47, 50, 55), (6, 12, 13, 13, 17, 18, 16),
+    ]
+    assert tuple(map(sum, zip(*by_religion, strict=True))) == totals
+    languages = {
+        'German': (49, 53, 41, 50, 37, 47, 47),
+        'Italian': (25, 9, 9, 10, 11, 10, 8),
+        'English': (6, 1, 2, 4, 4, 5, 7),
+        'French': (4, 8, 8, 6, 8, 5, 6),
+        'Sephardic (mother tongue)': (38, 59, 54, 44, 40, 45, 48),
+        'Bulgarian': (5, 1, 4, 3, 4, 6, 6),
+        'Greek': (64, 36, 24, 25, 26, 20, 20),
+        'Albanian': (3, 2, 2, 2, 2, 2, 3),
+        'Turkish': (7, 10, 11, 11, 15, 16, 14),
+        'Armenian': (0, 5, 3, 4, 4, 3, 2),
+    }
+    # Blank cells disappear in the text edition. The three columns in
+    # Schools, Clubs, and Enterprise, table 2, fix the singletons in
+    # 1897 and 1905. Only the combined row is certain for 1904, 1906–07.
+    remaining = (1, 3, 4, 1, 1, 1, 1)
+    assert sum(remaining) == sum([1, 3, 4, 1, 1]) + sum([1, 1])
+    for i, (year, total) in enumerate(zip(years, totals, strict=True)):
+        groups = {label: row[i] for label, row in languages.items()}
+        note = ('One school in Ottoman Salonica, outside the Greek kingdom. Shown at the start of the '
+                'school year. The author calls the Spanish language category Sephardic in English.')
+        if year in (1904, 1906, 1907):
+            groups['Serbian or Russian'] = remaining[i]
+            note += ' The available text leaves one pupil’s placement between Serbian and Russian unclear.'
+        else:
+            groups['Russian' if year == 1905 else 'Serbian'] = remaining[i]
+        add('GR-TH-EDU', year, 'L', 'Salonica (Thessaloniki) · German School · Ottoman Empire',
+            'Mother tongue · pupils only', total, 'Andreas K. Bouroutis · Mingling Together',
+            'https://www.academia.edu/34337732',
+            f'The German School of Thessaloniki, p. 273, table 1, Μητρική γλώσσα, {year}–{year+1}.',
+            note, groups)
+
+
 def school_registers(cache):
     caucasus_schools()
+    salonica_school()
 
     # Málaga, 1 November 1908. Check both language columns against the
     # five rows of table 2 and the independent class and sex totals.

@@ -90,7 +90,10 @@ function useCountryReturn(p,r,start,end){
   function matchesTerritory(territories){
     // Decide once for the entire set. A newer territory may displace a
     // national total without displacing any of the other territories.
-    for(const [country,units] of Object.entries(territories)){
+    for(const [country,members] of Object.entries(territories)){
+      // Ottoman Salonica lay outside the kingdom counted in 1907. The
+      // later school and census returns do cover the same territory.
+      const units=country==='GR'&&r[0]<1912?members.filter(k=>k!=='GR-TH-EDU'):members;
       if(country!==p.region&&!units.includes(p.region))continue;
       const preferParts=country!=='YU'||!preferYugoslavTotal;
       const whole=points.get(country)?.[5].some(row=>eligible(row)&&

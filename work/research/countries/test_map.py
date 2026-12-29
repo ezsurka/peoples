@@ -201,7 +201,12 @@ def check(browser, base):
     school -= {(r['series'], int(r['year']) // 20 * 20) for r in tables if not r['marker'].endswith('-EDU')}
     assert school == {('MK', 1880), ('IS', 1980), ('IS', 2000), ('IS', 2020), ('NO', 1980), ('NO', 2000), ('MD', 1900),
                       ('AM', 1900), ('TR', 1900), ('NL', 1900), ('SE', 1960), ('SE', 1980),
-                      ('GR', 1960), ('PT', 1960), ('ES', 1900), ('ES', 1940)}
+                      ('GR', 1880), ('GR', 1960), ('PT', 1960), ('ES', 1900), ('ES', 1940)}
+    salonica = {1897: 202, 1901: 187, 1903: 162, 1904: 160, 1905: 152, 1906: 160, 1907: 162}
+    assert dates['GR', 1880] == {1897} and counts['GR', 1880] == 1
+    assert dates['GR', 1900] == salonica.keys() - {1897} and counts['GR', 1900] == 7
+    assert page.locator('td:has(a[href="/#country-GR-TH-EDU-1897-L"]) summary:has-text("Schools only")').count() == 1
+    assert page.locator('td:has(a[href="/#country-GR-TH-EDU-1907-L"]) summary:has-text("Partial")').count() == 1
     assert dates['ES', 1900] == {1908} and counts['ES', 1900] == 1
     malaga_link = 'country-ES-MAL-EDU-1908-L'
     assert links[malaga_link][2] == 42 and links[malaga_link][3].endswith('/1-845x472.jpg.webp')
@@ -332,8 +337,8 @@ def check(browser, base):
         years = rate_dates.get(key, [])
         assert int(row['rate_records']) == len(years) and list(map(int, row['rate_dates'].split())) == sorted(set(years))
     combined = counts.keys() | survey_dates.keys() | rate_dates.keys()
-    assert len(combined) == 364 and rate_dates.keys() - counts.keys() == {('FR', 1940), ('DK', 1920)}
-    assert all((code, t) in combined for code in ('BA', 'PL', 'DK') for t in windows)
+    assert len(combined) == 365 and rate_dates.keys() - counts.keys() == {('FR', 1940), ('DK', 1920)}
+    assert all((code, t) in combined for code in ('BA', 'PL', 'DK', 'GR') for t in windows)
     assert sorted(page.locator('tbody a').evaluate_all('a=>a.map(x=>x.hash.slice(1))')) == sorted(links | survey_links | rate_links)
     assert page.locator('tbody details').count() == len(combined)
     assert page.locator('td.poll').count() == len(combined)-len(counts)
@@ -515,6 +520,17 @@ def check(browser, base):
             return Math.hypot(...Array.from(a,(v,i)=>v-b[i]))>100
         }""")
 
+    for t, total in salonica.items():
+        ev(f"openFeatured('country-GR-TH-EDU-{t}-L')")
+        assert ev("""selected[3]===22.935&&selected[4]===40.641&&
+            question(choose(selected,year))==='Mother tongue · pupils only'&&
+            $('source').textContent.includes('Ottoman Salonica')""")
+        groups = mapped_groups(['GR-TH-EDU'], {'GR-TH-EDU': total})
+        assert groups['Sephardic (mother tongue)'] == {1897: 38, 1901: 59, 1903: 54, 1904: 44,
+                                                      1905: 40, 1906: 45, 1907: 48}[t]
+        assert groups.get('Serbian or Russian', 0) == int(t in (1904, 1906, 1907))
+        assert groups.get('Russian', 0) == int(t == 1905)
+        assert groups.get('Serbian', 0) == {1897: 1, 1901: 3, 1903: 4}.get(t, 0)
     ev("openFeatured('country-GR-ATH-EDU-1967-L')")
     assert ev("""$('detail').textContent.includes('Pupils recorded as German-speaking')&&
         $('source').textContent.includes('One school only')&&$('source').textContent.includes('report date')""")
@@ -607,6 +623,7 @@ def check(browser, base):
             mapped_groups(['BA', 'BA-JC'], {'BA-JC': 8213})
             assert mapped_groups(['MK-BIT-EDU', 'MK', 'MK-KP'], {'MK-BIT-EDU': 42}) == bitola
             mapped_groups(['MT'], {'MT': 165037})
+            mapped_groups(['GR', 'GR-TH-EDU'], {'GR-TH-EDU': 202})
         if start == 1920:
             assert mapped_groups(['ES-BIL', 'ES-PV'], {'ES-BIL': 103886}) == {
                 'Some Basque or learning': 21578, 'Remaining population': 82308}
@@ -627,6 +644,7 @@ def check(browser, base):
             assert cyprus.pop('No English or unspecified') == 407568
             assert sum(cyprus.values()) == 42546 and cyprus['English mother tongue'] == 1057
         if start == 1900:
+            mapped_groups(['GR', 'GR-TH-EDU'], {'GR': 2631952, 'GR-TH-EDU': 162})
             assert expected.pop('FR-AL')[2] == 'CTFR-AL1900L'
             assert mapped_groups(['ES-MAL-EDU', 'ES-BIL'], {'ES-MAL-EDU': 42}) == malaga
             assert mapped_groups(['NL', 'NL-SPK-EDU'], {'NL-SPK-EDU': 281}) == kerkrade
@@ -686,7 +704,8 @@ def check(browser, base):
             assert ev("""mapped.some(({r})=>r[2]==='CTRS1895N'&&r[3]===2312484)&&
                 mapped.some(({r})=>r[2]==='CTHU1880L'&&r[3]===5343364)&&
                 mapped.some(({r})=>r[2]==='CTHR1890L'&&r[3]===2186410&&db.ext[r[2]][1]==='Croatia-Slavonia')""")
-        markers = {1880: ['MK-BIT-EDU'], 1900: ['NL-SPK-EDU', 'ES-MAL-EDU'], 1920: ['ES-BIL', 'ES-SEV-EDU'],
+        markers = {1880: ['MK-BIT-EDU', 'GR-TH-EDU'], 1900: ['NL-SPK-EDU', 'ES-MAL-EDU', 'GR-TH-EDU'],
+                   1920: ['ES-BIL', 'ES-SEV-EDU'],
                    1940: ['LU-DUD', 'ES-SEV-EDU'], 1960: [*german_schools, 'ES-SEV-EDU']}.get(start, ['VA-SG'])
         for marker in markers:
             assert ev("""code=>{
@@ -815,6 +834,13 @@ def check(browser, base):
                       const districtDate=best===1925?1910:best;
                       if(north?.[0]!==districtDate)return false
                     }else if(north)return false
+                  }
+                  // Ottoman Salonica and the kingdom occupied separate areas.
+                  if(parent==='GR'&&dates.has(1907)){
+                    const school=countryPoints.get('GR-TH-EDU');
+                    const expected=rows(school).find(r=>r[0]===preferredYear)||rows(school).at(-1);
+                    if(choose(whole,t)?.[0]!==1907||choose(school,t)?.[0]!==expected[0])return false;
+                    continue
                   }
                   const useTotal=rows(whole).some(r=>r[0]===best)&&
                     (parent==='YU'&&preferYugoslavTotal||!parts.some(p=>rows(p).some(r=>r[0]===best)));
