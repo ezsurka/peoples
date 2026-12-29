@@ -16,6 +16,13 @@ ANDORRA = ('https://www.govern.ad/documents/d/guest/'
 
 PORTAL = 'https://europa.eu/eurobarometer/api/deliverable/download/file?deliverableId='
 PUBLISHER = 'European Commission'
+ARCHIVE = 'ab.gov.tr/files/ardb/evt/1_avrupa_birligi/1_6_raporlar/1_4_eurobarometers/'
+STANDARD = {
+    1994: ('41.0', 'https://' + ARCHIVE + 'Eurobarometer_N41._PUBLIC_OPINION_IN_THE_EUROPEAN_UNION_July_1994.pdf',
+           'Table 26, p. A38', 89, 54),
+    1995: ('44.0', 'https://www.' + ARCHIVE + 'EUROBAROMETER_PUBLIC_OPINION_IN_THE_EUROPEAN_UNION._44_SPRING_1996.pdf',
+           'Table 8.1, pp. B110–111', 238, 249),
+}
 # Fieldwork year, not publication year. Column order within each PDF page.
 WAVES = {
     2005: (243, 37732, 141, [
@@ -41,8 +48,56 @@ PDFS = {
     92141: '96ab745d24d2c98d9e950be527844b9734a2767d995de4f23198d7fdff66f94b',
     92148: '15f020e14b9bdf94a64b1717d86d35c929e76a6bb676fc9c5de29613621ce0f9'
 }
-SAMPLES = {2005: (29, 28694), 2012: (27, 26751), 2023: (27, 26523)}
+SAMPLES = {1994: (12, 13029), 1995: (15, 16641), 2005: (29, 28694), 2012: (27, 26751), 2023: (27, 26523)}
 CODES = {'EL': 'GR', 'UK': 'GB'}
+
+
+def standard_surveys():
+    # Transcribed national columns. Both reports print a weighted German
+    # column between West and East. Only interview counts combine subsamples.
+    # Keep every printed zero and the published rounding.
+    languages = 'Danish German French Italian Dutch English Spanish Portuguese Greek'.split()
+    for year, rows in [
+        (1994, [
+            # Country, interviews (p. A3), printed total, table 26.
+            ('BE', 1028, 101, [0, 1, 40, 0, 59, 0, 0, 1, 0, 0, 0]),
+            ('DK', 1000, 100, [99, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]),
+            ('DE', 1058+1028, 100, [1, 97, 0, 0, 0, 0, 0, 0, 0, 2, 0]),
+            ('GR', 1002, 100, [0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0]),
+            ('ES', 1000, 100, [0, 0, 0, 0, 0, 0, 86, 0, 0, 14, 0]),
+            ('FR', 996, 100, [0, 1, 95, 1, 0, 0, 0, 1, 0, 2, 0]),
+            ('IE', 1004, 100, [0, 0, 0, 0, 0, 90, 0, 0, 0, 10, 0]),
+            ('IT', 1055, 100, [0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0]),
+            ('LU', 500, 101, [0, 2, 1, 2, 0, 0, 0, 2, 0, 94, 0]),
+            ('NL', 1001, 100, [0, 0, 0, 0, 94, 1, 0, 0, 0, 5, 0]),
+            ('PT', 1000, 100, [0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0]),
+            ('GB', 1051+306, 99, [0, 0, 0, 0, 0, 96, 0, 0, 0, 3, 0]),
+        ]),
+        (1995, [
+            # Samples from C.4.1 (44.0 only). Table 8.1 has no total row.
+            ('BE', 1016, None, [0, 1, 37, 3, 55, 0, 1, 0, 0, 0, 0, 0, 1, 2]),
+            ('DK', 1000, None, [98, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]),
+            ('DE', 1094+1114, None, [0, 96, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]),
+            ('GR', 1006, None, [0, 0, 0, 0, 0, 0, 0, 0, 99, 0, 0, 0, 0, 0]),
+            ('ES', 1000, None, [0, 0, 0, 0, 0, 0, 89, 0, 0, 0, 0, 0, 10, 0]),
+            ('FR', 1007, None, [0, 1, 96, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]),
+            ('IE', 1005, None, [0, 0, 0, 0, 0, 94, 0, 0, 0, 0, 0, 0, 4, 0]),
+            ('IT', 1024, None, [0, 0, 0, 99, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+            ('LU', 957, None, [0, 4, 8, 4, 2, 1, 1, 9, 0, 0, 0, 0, 67, 5]),
+            ('NL', 1018, None, [0, 1, 0, 0, 97, 0, 0, 0, 0, 0, 0, 0, 2, 0]),
+            ('AT', 1005, None, [1, 97, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]),
+            ('PT', 995, None, [0, 0, 0, 0, 0, 0, 1, 99, 0, 0, 0, 0, 0, 0]),
+            ('FI', 1032, None, [0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 93, 0, 0, 0]),
+            ('SE', 1010, None, [1, 1, 0, 0, 0, 1, 0, 0, 0, 93, 2, 0, 2, 1]),
+            ('GB', 1054+304, None, [0, 1, 0, 0, 1, 97, 0, 0, 0, 0, 0, 0, 2, 0]),
+        ]),
+    ]:
+        extra = ['Swedish', 'Finnish', 'Russian'] if year == 1995 else []
+        labels = languages + extra + ['Other', "Don't know"]
+        assert (len(rows), sum(r[1] for r in rows)) == SAMPLES[year]
+        for code, n, total, values in rows:
+            assert sum(values) == total if total is not None else 98 <= sum(values) <= 101
+            yield code, year, n, dict(zip(labels, values, strict=True))
 
 
 def andorra():
@@ -83,6 +138,8 @@ def extract(cache):
         samples[year] = {k: int(v.replace('.', '')) for k, v in sizes}
     samples[2012]['AT'] = 1031  # Austrian entry wraps onto a separate line on p. 4.
     rows = [['AD', year, n, json.dumps(values, separators=(',', ':'))] for year, n, values in andorra()]
+    rows.extend([code, year, n, json.dumps(values, separators=(',', ':'))]
+                for code, year, n, values in standard_surveys())
     for year, (_, doc, first, columns) in WAVES.items():
         sizes = samples[year]
         assert (len(sizes), sum(sizes.values())) == SAMPLES[year], (year, sizes)
@@ -118,6 +175,16 @@ def extract(cache):
 
 
 def eurobarometer(name, code, year, values):
+    if year in STANDARD:
+        number, url, location, page, interviews = STANDARD[year]
+        if year == 1995 and code in ('IT', 'LU', 'NL', 'AT', 'PT', 'FI', 'SE', 'GB'):
+            page += 1
+        scope = 'Resident nationals' if year == 1994 else 'Resident EU citizens'
+        note = f'{scope} aged 15 and over. The published percentages are rounded.'
+        if code == 'LU':
+            note += ' The survey did not list Luxembourgish separately.'
+        return (f'{name} · Standard Eurobarometer {number}', 'Mother tongue', PUBLISHER,
+                f'{url}#page={page}', location, f'{url}#page={interviews}', note)
     number, doc, first, columns = WAVES[year]
     assert list(values) == '|'.join(columns).split('|')
     title = f'{name} · Special Eurobarometer {number}'
@@ -138,7 +205,8 @@ def eurobarometer(name, code, year, values):
 
 def attach_surveys(data, roster):
     points, catalogue = {}, []
-    sample = {year: {} for year in WAVES}
+    sample = {year: {} for year in SAMPLES}
+    standard = {(code, year): (n, values) for code, year, n, values in standard_surveys()}
     local = {year: (n, values) for year, n, values in andorra()}
     with (HERE / 'surveys.csv').open(encoding='utf8') as f:
         for row in csv.DictReader(f):
@@ -157,6 +225,8 @@ def attach_surveys(data, roster):
                 note = 'Residents aged 15 and over in all parishes. Answers can overlap.'
             else:
                 assert code not in sample[year]
+                if year in STANDARD:
+                    assert standard.pop((code, year)) == (n, values)
                 sample[year][code] = n
                 title, question, publisher, url, location, sample_url, note = eurobarometer(name, code, year, values)
             source = f'SV{code}{year}'
@@ -169,7 +239,7 @@ def attach_surveys(data, roster):
             ordered = [v for pair in sorted(shares, key=lambda item: -item[1]) for v in pair]
             p[3].append([year, 'L', source, n, ordered, None, question])
             catalogue.append([code, year, title, question, n, publisher, url, location, sample_url, note, values])
-    assert not local
+    assert not local and not standard
     for year, sizes in sample.items():
         assert (len(sizes), sum(sizes.values())) == SAMPLES[year]
     data['countrySurveys'] = points

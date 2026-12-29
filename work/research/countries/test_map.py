@@ -53,7 +53,12 @@ def check(browser, base):
         name = aliases.get(r['answer'], r['answer'])
         assert name not in shares and r['interviews_url'].startswith('https://')
         shares[name] = float(r['share_percent']) if r['share_percent'] else None
-    assert len(survey_links) == 90 and len(survey_dates) == 59
+    assert len(survey_links) == 117 and len(survey_dates) == 74
+    assert survey_links['survey-DE-1994'][0][2] == 2086 and survey_links['survey-DE-1994'][1]['German'] == 97
+    assert survey_links['survey-GB-1995'][0][2] == 1358 and survey_links['survey-GB-1995'][1]['English'] == 97
+    assert survey_links['survey-FI-1995'][1]['Swedish'] == 6 and survey_links['survey-SE-1995'][1]['Finnish'] == 2
+    assert sum(survey_links['survey-BE-1994'][1].values()) == 101
+    assert sum(survey_links['survey-IE-1995'][1].values()) == 98
     assert survey_links['survey-AD-1995'][1]['Catalan'] == 42.7
     assert survey_links['survey-AD-2022'][1]['Portuguese'] == 13.5
     assert survey_links['survey-IE-2005'][1]['Irish'] == 11
@@ -191,9 +196,16 @@ def check(browser, base):
           return bad
         }""", list(survey_links.items())[i:i+20])
         assert not failures, failures
+    page.goto(base + '#survey-DE-1994')
+    page.wait_for_function("!grouped&&surveyView()&&year===1994&&selected.region==='DE'&&!drawId&&!dirty")
+    assert ev("""mapped.length===12&&$('detail').textContent.includes('2,086 interviews')&&
+        document.querySelector('.surveyBar i').style.width==='97%'""")
+    page.click('.surveyDates [data-y="1995"]')
+    assert ev("""mapped.length===16&&choose(selected,year)[3]===2208&&
+        document.querySelector('.surveyBar i').style.width==='96%'""")
     page.goto(base + '#survey-AD-1995')
     page.wait_for_function("!grouped&&surveyView()&&year===1995&&selected.region==='AD'&&!drawId&&!dirty")
-    assert ev("""mapped.length===1&&$('detail').textContent.includes('42.7%')&&
+    assert ev("""mapped.length===16&&$('detail').textContent.includes('42.7%')&&
         $('source').textContent.includes('Govern d’Andorra')&&!$('detail').textContent.includes('Eurobarometer')""")
     page.click('.surveyDates [data-y="2022"]')
     assert ev("year===2022&&choose(selected,year)[3]===747&&$('detail').textContent.includes('44.1%')")
@@ -217,7 +229,7 @@ def check(browser, base):
         page.click('#saveHistory')
     with open(save.value.path(), encoding='utf-8-sig') as file:
         exported = list(csv.DictReader(file))
-    assert {r['year'] for r in exported} == {'2005', '2012', '2023'}
+    assert {r['year'] for r in exported} == {'1994', '1995', '2005', '2012', '2023'}
     assert all(r['series']=='ES' and 'population' not in r and 'count' not in r for r in exported)
     assert sum(int(r['share_percent']) for r in exported if r['year']=='2005') == 107
     page.click('#download')
