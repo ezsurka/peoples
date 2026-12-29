@@ -46,7 +46,7 @@ function attachBoundary(id,year,source,paths){
   dates.get(year).paths.push(...paths)
 }
 function boundaryFor(p,r){
-  if(p?.layout==='countries')return null;
+  if(countryPoint(p))return null;
   if(p?.outline?.region!=null)return p.outline;
   if(r?.[2]==='hr00')return r[8]?comparisonOutline(r[8]):null;
   // A city such as Senj has a modern point ID with its 1910 commune
@@ -569,6 +569,18 @@ function groupOpacity(a){return a.value ? .21+.79*Math.sqrt(a.value) : .09}
 function drawMarker(c,a){
   if(mapStyle==='area'||a.area)return;
   const {x,y,radius:r}=a;
+  if(surveySource(a.r[2])){
+    // One response rate per ring. Other answers may overlap this one.
+    const share=key?a.value:a.r[4][1]/100,start=-Math.PI/2;
+    c.save();
+    c.beginPath();c.arc(x,y,r,0,Math.PI*2);
+    c.fillStyle='#fffcf6';c.fill();c.strokeStyle='#40585999';c.lineWidth=1;c.stroke();
+    c.beginPath();c.arc(x,y,r*.64,0,Math.PI*2);
+    c.lineWidth=r*.48;c.strokeStyle='#e2e4df';c.stroke();
+    c.beginPath();c.arc(x,y,r*.64,start,start+share*Math.PI*2);
+    c.strokeStyle=color(key||a.lead);c.stroke();
+    c.restore();return
+  }
   if(key)c.globalAlpha=groupOpacity(a);
   drawDisk(c,a.r,x,y,r,key?color(key):'',false,key?a.r[4]:diskParts(a));
   if(isDistrict(a.r)&&r>1.3){
@@ -585,7 +597,7 @@ function markerLayout(extraX=0,extraY=0,origin=null){
     const location=labelPoint(a);
     let x=(location.x-cx)*z+W/2,y=(location.y-cy)*z+H/2;
     const area=mapStyle==='area';
-    const radius=area?0:populationRadius(a.r[3],unit),pad=radius+8;
+    const radius=area?0:surveyView()?clamp(z*.62,7,14):populationRadius(a.r[3],unit),pad=radius+8;
     if(x< -pad-extraX||y< -pad-extraY||x>W+pad+extraX||y>H+pad+extraY)continue;
     const special=a.p===mapSelection();
     if(!area&&!key&&z<300){
@@ -641,7 +653,7 @@ function drawNames(){
       const label=regionalView()?{text:tr(regionLabel(a.p))}:placeLabel(areaPlace(a));
       const n=label.text,pop=a.r[3],dist=!!a.parts?areaLevel(a.p[6])>0:isDistrict(a.r);
       if(!chosen&&guard.some(o=>o!==a&&o.radius>=a.radius&&(o.x-a.x)**2+(o.y-a.y)**2<(o.radius+1)**2))continue;
-      if(!chosen&&(pop<Math.max(0,12000*(61/z)**2-700)||dist&&(pop<125000||/Land|Umgebung/.test(n+a.p[1]))&&z<120||n.length>32&&z<200))continue;
+      if(!chosen&&!surveyView()&&(pop<Math.max(0,12000*(61/z)**2-700)||dist&&(pop<125000||/Land|Umgebung/.test(n+a.p[1]))&&z<120||n.length>32&&z<200))continue;
       const major=chosen||pop>100000||pop>50000&&!dist;
       let size=(major?15:pop>20000?13:12)+(chosen?1:0)-(mobile?1:0);
       if(z>200)size+=1;
@@ -923,10 +935,10 @@ function tooltip(x,y){
   if(item?.empty&&regionalView())h.innerHTML=`<strong translate="no">${esc(formatPlace(item.p))}</strong><small>No return · ${periodTitle()}</small><small>Select to see available years</small>`;
   else if(item?.empty)h.innerHTML=`<strong translate="no">${esc(areaName(item))}</strong><small>${coverageExplanation(item.outline.fixedID)||`No comparable return · ${periodTitle()}`}</small><small>Select to see available years</small>`;
   else{
-  const subtitleFor=a=>a.context?'Historic area mix · '+formatShare(100*a.landShare)+' land coverage':areaSubtitle(a)+' · '+fmt(a.r[3])+' people';
+  const subtitleFor=a=>surveySource(a.r[2])?fmt(a.r[3])+' interviews':a.context?'Historic area mix · '+formatShare(100*a.landShare)+' land coverage':areaSubtitle(a)+' · '+fmt(a.r[3])+' people';
   const [title,subtitle,data,total,kind]=item?[areaName(item),subtitleFor(item),pairs(item.r[4]),item.r[3],item.r[1]]:[coords(lon,lat),'HEG · Regional estimate',lst,1000,'E'];
   let arr=key&&data.some(([k])=>k===key)?[data.find(([k])=>k===key),...data.filter(([k])=>k!==key)]:data;
-  h.innerHTML=`<strong translate="no">${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item?.context?'<small class="caution">No separate local return. Select to open Historic Tiles.</small>':''}${item&&!item.context&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&!item.context&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!multiple(kind,item.r[2])?bar(data,item?.r[2]):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k)}${esc(groupLabel(k,kind))} <b style="padding-left:12px">${groupPct(v,item?groupTotal(item.r):total,item?.r[2])}</b></div>`).join('')}`;
+  h.innerHTML=`<strong translate="no">${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item?.context?'<small class="caution">No separate local return. Select to open Historic Tiles.</small>':''}${item&&!item.context&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&!item.context&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!surveySource(item.r[2])&&!multiple(kind,item.r[2])?bar(data,item?.r[2]):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k)}${esc(groupLabel(k,kind))} <b style="padding-left:12px">${groupPct(v,item?groupTotal(item.r):total,item?.r[2])}</b></div>`).join('')}`;
   }
   localize(h);
   h.hidden=false;h.style.left=clamp(x+18+h.offsetWidth<W?x+18:x-18-h.offsetWidth,4,W-4-h.offsetWidth)+'px';

@@ -690,6 +690,13 @@ nav{gap:clamp(14px,1.42vw,24px)}
 #regionOptions{padding:16px 21px 0}
 #regionOptions .tabs{display:flex;margin-top:8px;gap:3px}
 #regionOptions .tabs button{flex:1;font-size:14px;height:33px;padding:0 3px;white-space:nowrap}
+.surveyDates{display:flex;margin-bottom:18px}
+.surveyDates button{flex:1}
+.surveyShares{display:grid;gap:12px;margin:17px 0;font-size:15px}
+.surveyShares>div{display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:center;font-variant-numeric:tabular-nums}
+.surveyShares .key{white-space:normal}
+.surveyBar{grid-column:1/-1;background:#e8ebe4;overflow:hidden;border-radius:4px}
+.surveyBar i{display:block;height:6px;border-radius:4px}
 #countryNote{margin:10px 20px 0;font-size:13px;line-height:1.35;color:#536969}
 #countryNote a{color:var(--teal,#174e50);font-weight:600}
 #regionOptions .tabs button{white-space:normal;height:auto;min-height:36px;line-height:1.15;padding:5px 3px}

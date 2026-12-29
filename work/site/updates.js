@@ -43,14 +43,19 @@ function updateLog(id,day){
   if(entry) $('dialog').scrollTop=entry.offsetTop-$('modalHead').offsetHeight-5
 }
 function openFeatured(hash){
-  const windowLink=/^countries-(\d{4})$/.exec(hash);
+  const windowLink=/^(countries|surveys)-(\d{4})$/.exec(hash);
+  const survey=/^survey-([A-Z]{2})-(\d{4})$/.exec(hash);
+  if(survey&&surveyPoints.get(survey[1])?.[5].some(r=>r[0]===+survey[2])){
+    grouped=false;preferredYear=null;
+    openRegions('surveys',survey[1],+survey[2]);return
+  }
   const entry=/^country-([A-Z]{2})-(\d{4})-([NLU])$/.exec(hash);
-  if(windowLink&&countryPoints.size){
-    const first=Number(windowLink[1]);
-    if(first>=1880&&first<=2020&&first%20===0){
+  if(windowLink){
+    const layout=windowLink[1],first=Number(windowLink[2]);
+    const dates=regionDates([...countryPools[layout].values()]).filter(t=>t>=first&&t<first+20);
+    if(first>=1880&&first<=2020&&first%20===0&&dates.length){
       grouped=true;offsetYear=0;windowSize=20;preferredYear=null;
-      const dates=regionDates([...countryPoints.values()]).filter(t=>t>=first&&t<first+20);
-      openRegions('countries',null,dates.at(-1));return
+      openRegions(layout,null,dates.at(-1));return
     }
   }
   if(entry&&countryPoints.get(entry[1])?.[5].some(r=>r[0]===+entry[2]&&r[1]===entry[3])){

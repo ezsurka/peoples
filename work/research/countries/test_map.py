@@ -25,6 +25,7 @@ def check(browser, base):
     assert page.goto(base + 'country-coverage.html').ok
     index = rows(context.request.get(base + 'country-windows.csv'))
     tables = rows(context.request.get(base + 'country-returns.csv'))
+    surveys = rows(context.request.get(base + 'country-surveys.csv'))
     by_window = defaultdict(dict)
     counts, dates = Counter(), defaultdict(set)
     links = {}
@@ -38,6 +39,27 @@ def check(browser, base):
         links[key] = [r['reporting_unit'], r['question'], int(r['denominator']), r['source_url']]
         option = (year, {'N': 2, 'L': 1, 'U': 0}[basis], f'CT{code}{year}{basis}')
         by_window[start][code] = max(option, by_window[start].get(code, ()))
+    survey_links = {}
+    survey_dates = defaultdict(set)
+    aliases = {'Slovenian': 'Slovene', 'Romany': 'Romani'}
+    for r in surveys:
+        code, year = r['series'], int(r['year'])
+        survey_dates[code, year // 20 * 20].add(year)
+        key = f'survey-{code}-{year}'
+        assert urlsplit(r['map']).fragment == key
+        meta = [r['survey'], r['question'], int(r['interviews']), r['source_url']]
+        metadata, shares = survey_links.setdefault(key, [meta, {}])
+        assert meta == metadata
+        name = aliases.get(r['answer'], r['answer'])
+        assert name not in shares and r['interviews_url'].startswith('https://')
+        shares[name] = int(r['share_percent']) if r['share_percent'] else None
+    assert len(survey_links) == 83 and len(survey_dates) == 56
+    assert survey_links['survey-IE-2005'][1]['Irish'] == 11
+    assert survey_links['survey-BE-2005'][1]['Hungarian'] == 0
+    assert survey_links['survey-BE-2005'][1]['Dutch'] == 56
+    assert survey_links['survey-BE-2005'][1]['Bulgarian'] is None
+    assert survey_links['survey-DE-2023'][1]['German'] == 88
+    assert survey_links['survey-ES-2012'][1]['Catalan'] == 8
     windows = list(range(1880, 2021, 20))
     assert sorted(by_window) == windows
     assert len(index) == len({(r['series'], r['start']) for r in index}) == len(set(r['series'] for r in index))*8
@@ -45,9 +67,14 @@ def check(browser, base):
         key = row['series'], int(row['start'])
         assert key[1] in windows and int(row['end_exclusive']) == key[1] + 20
         assert int(row['records']) == counts[key] and list(map(int, row['dates'].split())) == sorted(dates[key])
-    assert sorted(page.locator('tbody a').evaluate_all('a=>a.map(x=>x.hash.slice(1))')) == sorted(links)
-    assert page.locator('tbody details').count() == len(counts)
-    assert list(map(int, page.locator('tfoot td').all_inner_texts())) == [len(by_window[y]) for y in windows]
+        expected = sorted(survey_dates.get(key, ()))
+        assert int(row['survey_records']) == len(expected) and list(map(int, row['survey_dates'].split())) == expected
+    combined = counts.keys() | survey_dates.keys()
+    assert sorted(page.locator('tbody a').evaluate_all('a=>a.map(x=>x.hash.slice(1))')) == sorted(links | survey_links)
+    assert page.locator('tbody details').count() == len(combined)
+    assert page.locator('td.poll').count() == len(combined)-len(counts)
+    assert page.locator('tfoot td').all_inner_texts() == [
+        f'{len(by_window[y])} / {sum(t == y for _, t in combined)}' for y in windows]
     page.fill('#search', 'Bulgaria')
     assert page.locator('tbody tr:visible').count() == 1
     page.check('#gaps')
@@ -87,7 +114,10 @@ def check(browser, base):
         return count('NO',1930,'Sámi and Kven')===3192&&count('AL',1960,'Yugoslav (1960 census grouping)')===4235&&
           count('CZ',2021,'Two ethnicities')===420101&&count('PL',2021,'Polish')===37499700&&
           count('BA',1910,'Slovak')===482&&count('LI',1980,'German')===22892&&
-          count('LU',2011,'Luxembourgish')===265731
+          count('LU',2011,'Luxembourgish')===265731&&
+          count('LT',1923,'Latvian')===14883&&count('LT',1923,'Foreigners (ethnicity unclassified)')===7179&&
+          count('LV',2021,'Latvian')===1187891&&count('KZ',2009,'Kazakh')===10096763&&
+          count('KZ',2021,'Tatar')===218653&&count('KZ',2021,'Tat')===57
     }""")
     for start in windows:
         page.goto(base + '#countries-' + str(start))
@@ -126,8 +156,70 @@ def check(browser, base):
         exported = list(csv.DictReader(file))
     assert all(r['unit'] == 'Country or constituent' and r['atlas_id'] == 'country-AT' for r in exported)
     assert sum(int(r['count']) for r in exported if r['place'].startswith('Cisleithania')) == 21794231
+    page.click('[data-evidence=surveys]')
+    assert ev("surveyView()&&selected.region==='AT'&&$('samples').hidden&&$('sizeRow').hidden")
+    for start in [2000, 2020]:
+        page.goto(base + '#surveys-' + str(start))
+        page.wait_for_function('t=>surveyView()&&grouped&&windowSize===20&&firstYear(year)===t&&!dirty&&!drawId', arg=start)
+        got = ev("mapped.map(({p,r,outline,parts})=>p.layout==='surveys'&&!outline&&!parts?r[2]:'unexpected')")
+        assert sorted(got) == sorted(f'SV{k}{max(v)}' for (k,t),v in survey_dates.items() if t == start)
+        assert ev("tileByPlace.size===0&&mapped.length===new Set(mapped.map(a=>a.p.region)).size")
+    for i in range(0, len(survey_links), 20):
+        failures = ev("""batch=>{
+          const bad=[];
+          for(const [hash,[meta,shares]] of batch){
+            openFeatured(hash);
+            const r=choose(selected,year);
+            const shown=pairs(r[4]).map(([k,v])=>[label(k,'L'),v]);
+            if(!surveyView()||grouped||hash!=='survey-'+selected.region+'-'+r[0]||
+               !mapped.some(a=>a.r===r&&a.p===selected)||shareBase(r)!==100||
+               JSON.stringify([db.ext[r[2]][1],question(r),r[3],source(r)[1]])!==JSON.stringify(meta)||
+               shown.length!==Object.values(shares).filter(v=>v>0).length||
+               shown.length!==document.querySelectorAll('.surveyBar').length||
+               shown.some(([k,v])=>shares[k]!==v))
+              bad.push([hash,shown.filter(([k,v])=>shares[k]!==v)]);
+          }
+          return bad
+        }""", list(survey_links.items())[i:i+20])
+        assert not failures, failures
+    page.goto(base + '#survey-ES-2005')
+    page.wait_for_function("!grouped&&surveyView()&&year===2005&&selected.region==='ES'&&!drawId&&!dirty")
+    assert ev("""()=>{
+        const a=mapped.find(a=>a.p===selected);
+        const m=markerLayout().find(m=>m.p===selected);
+        tooltip(m.x,m.y);
+        return !$('hint').hidden&&$('hint').textContent.includes('1,025 interviews')&&
+          !$('hint').querySelector('.line')&&responseTotal(a.r[4])===107&&a.r[3]===1025&&
+          document.querySelector('.surveyBar i').style.width==='89%'&&!$('plot')&&
+          $('detail').textContent.includes('Answers can overlap')&&$('cens').textContent==='Surveys'
+    }""")
+    ev("filterKey('es')")
+    assert ev("mapped.find(a=>a.p===selected).value===.89")
+    page.click('.surveyDates [data-y="2023"]')
+    assert ev("year===2023&&$('detail').textContent.includes('first answer only')&&mapped.length===27")
+    page.click('#download')
+    with page.expect_download() as save:
+        page.click('#saveHistory')
+    with open(save.value.path(), encoding='utf-8-sig') as file:
+        exported = list(csv.DictReader(file))
+    assert {r['year'] for r in exported} == {'2005', '2012', '2023'}
+    assert all(r['series']=='ES' and 'population' not in r and 'count' not in r for r in exported)
+    assert sum(int(r['share_percent']) for r in exported if r['year']=='2005') == 107
+    page.click('#download')
+    with page.expect_download() as save:
+        page.click('#saveView')
+    with open(save.value.path(), encoding='utf-8-sig') as file:
+        view = list(csv.DictReader(file))
+    assert {r['series'] for r in view} == {c for c,t in survey_dates if t == 2020}
+    assert all(r['year'] == '2023' and 0 < int(r['share_percent']) <= 100 for r in view)
+    page.click('[data-evidence=countries]')
+    assert ev("!surveyView()&&countryView()&&mapped.every(a=>a.r[2].startsWith('CT'))")
+    page.click('[data-evidence=surveys]')
+    page.click('#historic')
+    assert ev("historicTiles&&!regionalView()&&mapped.every(a=>!surveySource(a.r[2]))")
     assert not errors, errors
-    print(len(counts), 'filled windows. Checked shifted periods, layout isolation and export.')
+    print(len(counts), 'census windows and', len(survey_links), 'surveys in', len(combined), 'distinct windows')
+    print('Checked shifted periods, layout isolation, positive survey shares and exports.')
     context.close()
 
 

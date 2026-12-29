@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Country census coverage · Peoples of Europe</title>
+<title>Country coverage · Peoples of Europe</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#153538;background:#faf8f2;font:16px/1.48 system-ui,sans-serif}
@@ -36,8 +36,9 @@ tbody tr:hover :is(td,th){background:#f0f3eb}
 tfoot th,tfoot td{position:sticky;bottom:0;background:#e5ebe2;font-weight:600;border-top:1px solid #cdd7cf;padding:10px}
 .empty{font-size:20px;color:#9daaa6}
 summary{list-style:none;padding:7px 3px;color:#104f50;background:#d8eae2;border-radius:5px;cursor:pointer;font-weight:500;white-space:nowrap}
+.poll summary{background:#f8e6c6;color:#783f10}
 summary::-webkit-details-marker{display:none}
-summary:hover,details[open] summary{background:#17615f;color:white}
+td summary:hover,details[open] summary{background:#17615f;color:white}
 details a{display:block;border-bottom:1px solid #e4e6df;padding:7px 2px}
 details a:hover{color:#963f22;background:#fcf1e7}
 td:has(details[open]){vertical-align:top}
@@ -53,26 +54,29 @@ th,td{min-width:83px}tbody th,thead th:first-child,tfoot th{min-width:117px;max-
 <header><nav><a href="/">Peoples of Europe</a><a href="/#countries-1940">Open country map →</a></nav></header>
 <main>
 <section class="intro">
-<div class="kicker">Regional history · Census index</div>
+<div class="kicker">Regional history · Countries</div>
 <h1>Country coverage since 1880</h1>
-<p>Explore {COUNT} returns across {SCOPE} country and constituent series. Each of the {CELLS} filled cells has at least one census or register entry. The current window starts in 2020 and has records through {LAST}.</p>
-<div class="links"><a href="/country-windows.csv" download>Coverage by window ↓</a><a href="/country-returns.csv" download>Returns and sources ↓</a><a href="#method">How to read the table</a></div>
+<p>Explore {ALL} country windows across {SCOPE} series. The {COUNT} census and register records fill {CELLS} windows. Another {ADDED} windows, shown in amber, have only survey evidence. The latest census or register entry is from {LAST}.</p>
+<div class="links"><a href="/country-windows.csv" download>Coverage by window ↓</a><a href="/country-returns.csv" download>Census sources ↓</a><a href="/country-surveys.csv" download>Survey percentages ↓</a><a href="#method">Methods</a></div>
 </section>
 <div class="tools">
 <input type="search" id="search" placeholder="Find a country" aria-label="Find a country">
 <label><input type="checkbox" id="gaps"> Only rows with gaps</label>
 </div>
-<p class="legend">Open a column heading for its map, or select a cell to choose a date. <b>N</b> Ethnicity or nationality · <b>L</b> Language · <b>U</b> Language in use · <b>×2</b> Two questions</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Census windows by reporting series">
+<p class="legend">Select a cell for individual records. Column headings open census maps. <b>N</b> Ethnicity or nationality · <b>L</b> Language · <b>U</b> Language in use · <b>S</b> Survey · <b>×2</b> Two questions</p>
+<p class="legend"><b>Language survey maps</b> · <a href="/#surveys-2000">2000–2019</a> · <a href="/#surveys-2020">2020–today</a></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Country windows by reporting series">
 <table><thead><tr><th scope="col">Series</th>{HEADINGS}</tr></thead>
 <tbody>{ROWS}</tbody>
-<tfoot><tr><th scope="row">All series</th>{TOTALS}</tr></tfoot></table>
+<tfoot><tr><th scope="row">Census / any source</th>{TOTALS}</tr></tfoot></table>
 </div>
 <footer id="method">
 <h2>How to read the table</h2>
+<p>The last row counts country series with census or register data, then series with any evidence. A country with both sources counts once in each total. The number beside its name includes windows with survey evidence alone.</p>
+<p>The {SURVEYS} Eurobarometer surveys use weighted mother-tongue percentages for people aged 15 and over in the survey population. Respondents could give multiple answers in 2005 and 2012. Only the first answer is included for 2023. The download keeps rounded zeroes and leaves published dashes blank. The map shows positive shares only. The number of interviews applies to the whole survey in each country and year.</p>
 <p>A dot means the country view has no separate return in that window. Local or regional data can still exist in the atlas. A state may also have been part of another reporting unit. The table is a research index, and its rows do not represent a fixed number of independent states.</p>
 <p>The map identifies the territory of each return. For example, Austria in 1880 refers to Cisleithania, and Russia in 1897 to the empire excluding Finland. Yugoslavia has a kingdom series and later constituent returns under their respective names. Soviet republics have separate entries. Kazakhstan and the Caucasus are included.</p>
-<p>Each circle places the full reported number at a reference point. Its size can represent a language question’s population, including only eligible age groups. Open the source in the map panel for details. Different questions describe many of the same people. Never add the answers together.</p>
+<p>On census maps each circle places the full reported number at a reference point. Its size can represent a language question’s population, including only eligible age groups. Open the source in the map panel for details. Different questions describe many of the same people. Never add the answers together.</p>
 <p><a href="/research-notes.md#country-census-returns">Methods and scope</a> · <a href="/additional-datasets.html">Additional local tables</a></p>
 </footer></main>
 <script>

@@ -158,6 +158,89 @@ def czechia(cache):
         'Each named group counts single declarations. People with two ethnicities form one separate group.', groups)
 
 
+def baltic():
+    # The published list covers citizens. Figure 5 identifies foreigners
+    # separately. Appendix 14 combines these with the smaller groups.
+    groups = ('Lithuanian|Jewish|Polish|Russian|German|Latvian|Belarusian|English|Armenian|Czech|Roma|'
+              'Danish|Estonian|Greek|Georgian|Karaim|French|Romanian|Serbian|Finnish|Swedish|Tatar|'
+              'Turkish|Ukrainian|Hungarian|Unknown')
+    counts = [1701863, 153743, 65599, 50460, 29231, 14883, 4421, 11, 4, 19, 284, 2, 46, 3,
+              6, 141, 20, 3, 2, 6, 7, 973, 3, 43, 6, 13]
+    assert sum(counts) == 2021792 and sum(counts[7:]) == 1592
+    values = dict(zip(groups.split('|'), counts, strict=True))
+    values['Foreigners (ethnicity unclassified)'] = 7179
+    add('LT', 1923, 'N', 'Lithuania · 1923 census area', 'Census nationality', 2028971,
+        'Lithuanian census · reproduced by Ignas Banevičius, Vilnius University',
+        'https://epublications.vu.lt/object/elaba%3A210546407/210546407.pdf#page=16',
+        'Figures 3–5, pp. 16–17 and national row on p. 80',
+        'Excludes the Vilnius and Klaipėda regions. The census classifies citizens by nationality and lists '
+        '7,179 foreigners separately.', values)
+
+    groups = ('Latvian|American|English|Armenian|Azerbaijani|Belarusian|Bashkir|Bulgarian|Chechen|Czech|'
+              'Roma|Chuvash|Danish|Jewish|French|Greek|Georgian|Estonian|Indian|Italian|Karelian|Kazakh|'
+              'Komi|Korean|Russian|Chinese|Lezgin|Lithuanian|Livonian|Mari|Moldovan|Mordvin|Norwegian|'
+              'Ossetian|Polish|Romanian|Finnish|Spanish|Tajik|Tatar|Turkish|Udmurt|Ukrainian|Hungarian|'
+              'Uzbek|German|Vietnamese|Swedish|Other|Not selected or unknown')
+    counts = [1187891, 166, 260, 1967, 1515, 58632, 187, 379, 129, 90, 4838, 500, 158, 4372, 256,
+              261, 887, 1587, 1139, 275, 158, 302, 180, 175, 463587, 265, 213, 21517, 160, 204, 1453,
+              409, 76, 216, 37203, 480, 313, 132, 188, 1865, 253, 190, 42282, 208, 1297, 2447, 265, 139,
+              1920, 49637]
+    values = dict(zip(groups.split('|'), counts, strict=True))
+    # Independently check the seven categories of the Latvia row in table 1.28.
+    major = [values[k] for k in ('Latvian', 'Russian', 'Belarusian', 'Ukrainian', 'Polish', 'Lithuanian')]
+    assert major + [sum(counts) - sum(major)] == [1187891, 463587, 58632, 42282, 37203, 21517, 82111]
+    add('LV', 2021, 'N', 'Latvia', 'Ethnicity', 1893223, 'Central Statistical Bureau of Latvia',
+        'https://stat.gov.lv/system/files/publication/2021-10/Nr_05_Demografija_2021_%2821_00%29_LV_EN.pdf#page=31',
+        'Demography 2021, table 1.22, 2021 column. Control in table 1.28.',
+        'Usually resident population on 1 January 2021. Includes 49,637 with no selected or known ethnicity.', values)
+
+
+def kazakhstan():
+    # Table 1, all residents, both sexes. Resolve ambiguous translations in
+    # the English edition against the original names in the Kazakh edition.
+    # Preserve separate entries for Tat and Tatar, Even and Evenk, etc.
+    groups = ('Kazakh|Russian|Abaza|Abkhaz|Avar|Austrian|Agul|English|Adyghe|'
+              'Albanian|Aleut|Altai|American|Arab|Armenian|Assyrian|Afghan|Azerbaijani|'
+              'Balkar|Bashkir|Belarusian|Baloch|Bulgarian|Buryat|Hungarian|Veps|Vietnamese|'
+              'Gagauz|Dutch|Greek|Georgian|Georgian Jewish|Dargin|Danish|Dolgan|Dungan|'
+              'Jewish|Japanese|Izhorian|Ingush|Spanish|Italian|Itelmen|Kabardian|Karaim|'
+              'Karelian|Ket|Korean|Komi|Komi-Permyak|Koryak|Cuban|Kurdish|Kalmyk|'
+              'Karakalpak|Karachay|Kumyk|Kyrgyz|Crimean Tatar|Krymchak|Chinese|Lak|Latvian|'
+              'Lezgin|Livonian|Lithuanian|Mansi|Mari|Moldovan|Mongol|Mordvin|Nanai|'
+              'Nganasan|Negidal|German|Nenets|Nivkh|Nogai|Oroch|Central Asian Jewish|Ossetian|'
+              'Uzbek|Persian|Polish|Romanian|Rutul|Sámi|Sakha (Yakut)|Selkup|Serbian|'
+              'Slovak|Roma|Tabasaran|Talysh|Tatar|Tat|Mountain Jewish|Tajik|Tuvan|'
+              'Turkish|Turkmen|Udi|Udmurt|Udege|Ukrainian|Ulta (Orok)|Ulch|Peoples of India and Pakistan|'
+              'Uyghur|Finnish|French|Khakas|Khalkha Mongol|Khanty|Croatian|Tsakhur|Circassian|'
+              'Czech|Chuvan|Chuvash|Chukchi|Swedish|Chechen|Shor|Even|Evenk|'
+              'Estonian|Not stated|Other')
+    for year, total, counts in [
+        (2009, 16009597, [
+            10096763, 3793764, 27, 76, 1202, 61, 94, 191, 87, 459, 4, 221, 411, 618, 13776, 195, 659, 85292,
+            1798, 17263, 66476, 137, 4523, 346, 357, 1, 35, 493, 46, 8846, 4990, 23, 790, 0, 3, 51944, 3485,
+            46, 1, 15120, 41, 209, 0, 226, 231, 518, 0, 100385, 15, 561, 121, 45, 38325, 422, 2828, 995, 481,
+            23274, 1532, 35, 3424, 382, 1123, 3481, 49, 4925, 32, 4416, 14245, 365, 8013, 14, 0, 6, 178409, 7,
+            4, 276, 3, 5, 1326, 456997, 4819, 34057, 421, 82, 0, 119, 2, 213, 115, 4065, 222, 132, 204229, 93,
+            30, 36277, 37, 97015, 2234, 247, 5824, 2, 333031, 0, 1, 1783, 224713, 373, 73, 223, 0, 429, 102,
+            2, 111, 271, 25, 7301, 5, 16, 31431, 96, 11, 2, 986, 0, 8]),
+        (2021, 19186015, [
+            13497891, 2981946, 43, 102, 1434, 40, 103, 145, 110, 52, 0, 361, 166, 555, 15358, 309, 783,
+            145615, 2347, 19834, 76484, 31, 5778, 437, 439, 8, 36, 572, 68, 11890, 5394, 91, 989, 6, 7, 78817,
+            4064, 36, 2, 17509, 77, 285, 0, 332, 102, 197, 2, 118450, 246, 805, 2, 98, 47880, 660, 20007,
+            1688, 900, 34184, 359, 1, 3077, 329, 1157, 5018, 10, 5531, 4, 5289, 16989, 159, 9954, 4, 1, 0,
+            226092, 47, 3, 461, 7, 7, 1779, 614047, 249, 35319, 696, 113, 1, 160, 3, 116, 32, 4200, 379, 83,
+            218653, 57, 8, 49827, 37, 85478, 2378, 372, 6607, 5, 387327, 3, 0, 485, 290337, 432, 91, 304, 4,
+            31, 26, 5, 125, 410, 1, 8329, 3, 0, 33557, 177, 11, 11, 1090, 24806, 47585]),
+    ]:
+        values = dict(zip(groups.split('|'), counts, strict=True))
+        assert len(values) == 129
+        add('KZ', year, 'N', 'Kazakhstan', 'Census nationality', total, 'Bureau of National Statistics of Kazakhstan',
+            'https://stat.gov.kz/upload/medialibrary/cee/3rsfg8ps3xo19orb284esg4rx27ihqf7/'
+            '%D0%9D%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D1%81%D0%BE%D1%81%D1%82%D0%B0%D0%B2.pdf#page=6',
+            'National composition, table 1, pp. 6–8, both sexes, ' + str(year) + ' column',
+            'Whole country including its Asian territory. Includes people who did not indicate a nationality.', values)
+
+
 def balkans():
     # INSTAT gives the overall and minority totals separately, then
     # itemises the latter. The 1989 district table is already on the map.
@@ -610,6 +693,8 @@ def main(cache):
     cache.mkdir(parents=True, exist_ok=True)
     transcriptions()
     czechia(cache)
+    baltic()
+    kazakhstan()
     balkans()
     norway()
     liechtenstein()

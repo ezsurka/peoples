@@ -198,10 +198,29 @@ function gridPanel(){
   }
   return out+`<div id="source"><div class="sourceLine">${icon('book')}${anchor(hgurl,'Historical Ethnic Geography')}</div><small>Baseline series · 1886–2020</small></div>`
 }
+function surveyDetail(p,names){
+  if(!p)return '<h2>Language surveys</h2><p class="info">Select a ring to see the reported mother tongues and interview sample.</p>';
+  const r=choose(p,year);
+  let out=head('Language survey',names.title,names,'European Commission · Eurobarometer');
+  out+=`<div class="tabs surveyDates" role="group" aria-label="Survey year">${p[5].map(x=>
+    `<button data-y="${x[0]}" aria-pressed="${r===x}">${x[0]}</button>`).join('')}</div>`;
+  if(!r)return out+`<p class="info">No survey for this country in ${periodTitle()}. Choose an available year above.</p>`;
+  out+=`<div class="subrow"><h3>${question(r)}</h3><span class="stamp">${r[0]}</span></div>
+    <p class="minor">${fmt(r[3])} interviews · ages 15+ · weighted percentages</p>
+    <div class="surveyShares">${pairs(r[4]).map(([k,v])=>`
+      <div><span class="key" translate="no">${dot(k)}${esc(groupLabel(k,r[1]))}</span><strong>${groupPct(v,100,r[2])}</strong>
+      <span class="surveyBar"><i style="width:${v}%;background:${color(k)}"></i></span></div>`).join('')}</div>
+    <p class="info">Only answers with a published share above 0% appear here. Rounding can affect the total.</p>`;
+  return out+regionalNotes(p,r)
+}
 function detail(){
  syncTile();
  let p=areaProfile(selectedTile),names,out='';
  if(mode==='e')out=gridPanel();
+ else if(surveyView()){
+   names=p?orderedNames(p):null;
+   out=surveyDetail(p,names)
+ }
  else if(regionalView()&&!p){
    out=`<h2>Regional history</h2><p class="info">Select a region to explore its census history. A blank outline has no return for this date and measure.</p>`
  }
@@ -395,7 +414,7 @@ function suggest(){
    const k=[p.x.toFixed(1),p.y.toFixed(1),p[0]].join('|');
    if(p.town&&used.has(k))return false;
    used.add(k);return true
- }).slice(0,countryView()?countryPoints.size:regionalView()?regionPoints.length:10).map(f=>f.p);
+ }).slice(0,countryView()?currentRegions().length:regionalView()?regionPoints.length:10).map(f=>f.p);
  pick=-1;
  list.innerHTML=(q?'':regionalView()?'<p class="eyebrow">Explore a region</p>':'<p class="eyebrow">Explore a place</p>')+(results.map((p,j)=>{
    const a=p.town?[]:p[5],n=p.town||mode==='e'?'Regional estimates':`${esc(p[2])}${isDistrict(a[0])?' · '+noteBySrc(a[0][2]):''} · ${a[0][0]}${a.at(-1)[0]!==a[0][0]?'–'+a.at(-1)[0]:''}${mode==='c'&&!opensCurrentCensus(p)?' · Opens '+nearest(year,a.map(x=>x[0])):''}`;

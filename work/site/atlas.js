@@ -39,7 +39,8 @@ const declaration=s=>db.ext[s]?.[4]==='shares';
 const sharesOnly=s=>declaration(s)||db.ext[s]?.[4]==='rounded';
 // Varga explicitly footnotes a few 1920 returns with two different totals.
 const groupTotal=r=>r[0]===1920&&r[2].startsWith('v')?responseTotal(r[4]):r[3];
-const shareBase=r=>sharesOnly(r[2])?10000:groupTotal(r);
+const surveySource=s=>s?.startsWith('SV');
+const shareBase=r=>surveySource(r[2])?100:sharesOnly(r[2])?10000:groupTotal(r);
 function reportedTotals(r){
   const n=groupTotal(r);
   return n===r[3]?'':'Varga’s group counts sum to '+fmt(n)+'. Percentages use that sum. The population total is '+fmt(r[3])+'.'
@@ -51,9 +52,9 @@ function responseTotal(values){
   for(let i=1;i<values.length;i+=2)n+=values[i];
   return n
 }
-const groupPct=(v,n,s)=>sharesOnly(s)?formatShare(v/100,declaration(s)?2:1):pct(v,n);
+const groupPct=(v,n,s)=>surveySource(s)?fmt(v)+'%':sharesOnly(s)?formatShare(v/100,declaration(s)?2:1):pct(v,n);
 const rankingWeight=(v,r)=>sharesOnly(r[2])?v/10000*r[3]:v;
-const question=r=>db.additions?.[r[2]]?.question??(r[2].startsWith('RG')||r[2].startsWith('CT')?r[6]:r[2].startsWith('wGB')?'Ethnic group':r[2].startsWith('wIE')?'Ethnic or cultural background':r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wAL2023U'?'Language usually spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]]);
+const question=r=>db.additions?.[r[2]]?.question??(r[2].startsWith('RG')||r[2].startsWith('CT')||surveySource(r[2])?r[6]:r[2].startsWith('wGB')?'Ethnic group':r[2].startsWith('wIE')?'Ethnic or cultural background':r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wAL2023U'?'Language usually spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]]);
 function cautions(p,r){
   if(db.additions?.[r[2]])return tableNote(r[2]);
   const [t,,s]=r,cn=s.replace(/^\+/,'').slice(0,2);
@@ -450,7 +451,7 @@ function dateOptions(){
  const range=nameLanguage==='en'?`Includes ${lo} through ${lo+windowSize-1}. `:`${lo}–${lo+windowSize-1}. `;
  const preferred=preferredYear==null?'':nameLanguage==='en'?'Showing '+preferredYear+' where available, then the latest matching return.':tr('Year selected')+' '+preferredYear+'.';
  $('windowNote').textContent=grouped?range+(preferred||tr('Each place shows its latest matching return.'))+' '+tr('Select a date below for a single year.'):'The timeline follows this view. Choose a window to combine dates.';
- $('datesList').innerHTML=list.map(t=>`<button data-exact="${t}"><b>${t}</b><span>View this census</span>${icon('right')}</button>`).join('');
+ $('datesList').innerHTML=list.map(t=>`<button data-exact="${t}"><b>${t}</b><span>${surveyView()?'View this survey':'View this census'}</span>${icon('right')}</button>`).join('');
  for(const b of $('datesList').children)b.onclick=()=>selectDate(+b.dataset.exact);
 }
 function loadData(raw){
@@ -581,21 +582,30 @@ function styleControls(){
   $('referenceRow').hidden=!!db.chapter||mode!=='c'||historicTiles||regional;
   $('regionRow').hidden=$('regionOptions').hidden=!regional;
   $('regionLayout').value=regionLayout;
-  $('countryNote').hidden=!countryView();
+  if(!db.chapter)$('cens').lastChild.textContent=surveyView()?tr('Surveys'):tr('Censuses');
+  $('periodPopup').querySelector('h3').textContent=surveyView()?tr('Survey dates'):tr('Census dates');
+  $('countryNote').hidden=$('countryBasis').hidden=!countryView();
+  if(countryView()){
+    $('countryScope').textContent=surveyView()?
+      'Each ring shows the share naming the leading mother tongue. Choose a language to see its share instead.':
+      'Each circle marks one census territory. Its borders and the population covered by the question can change over time.';
+    for(const button of $('countryBasis').querySelectorAll('[data-evidence]'))
+      button.setAttribute('aria-pressed',button.dataset.evidence===regionLayout)
+  }
   if(regional)$('regionCount').textContent=all.length+(nameLanguage==='en'?' of '+currentRegions().length+' mapped':' / '+currentRegions().length);
   for(const button of $('regionOptions').querySelectorAll('[data-layout]'))
-    button.setAttribute('aria-pressed',button.dataset.layout===regionLayout);
+    button.setAttribute('aria-pressed',button.dataset.layout===(countryView()?'countries':regionLayout));
   if(!db.chapter)$('query').placeholder=regional?'Search regions':'Search places';
   $('finerRow').hidden=!historicTiles||!db.refinements;
   $('areaExplain').hidden=mode!=='c';
-  $('areaExplain').textContent=countryView()?'Each circle shows one return for a country or constituent territory. Use the date bar to compare periods.':regional?'Each region uses a published census total. Alternate territories have separate boundaries and histories. Blank outlines have no return for this date and measure.':historicTiles?
+  $('areaExplain').textContent=surveyView()?'Eurobarometer reports weighted percentages of respondents aged 15 and over. Each ring has the same scale.':countryView()?'Each circle shows one return for a country or constituent territory. Use the date bar to compare periods.':regional?'Each region uses a published census total. Alternate territories have separate boundaries and histories. Blank outlines have no return for this date and measure.':historicTiles?
     nameLanguage!=='en'?tr(finerBorders&&db.refinements?'Historic Tiles join local boundaries.':'Historic Tiles keep one reference outline.')+' '+tr('Coverage')+' ≥ '+minimumLandShare*100+'%':
     (finerBorders&&db.refinements?`Historic Tiles join local boundaries. Reporting tiles must cover at least ${minimumLandShare*100}% of the full reference area.`:`Historic Tiles keep one reference outline. Reporting tiles must cover at least ${minimumLandShare*100}% of it.`):
     !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':
     mapStyle==='pie'?'Pie charts show individual returns with the same outlines as Tiles.':
     'Tiles keep published boundaries. Settlement grids aim to match at least 75% of places. Stripes show the historic area mix where a local return is missing.';
-  $('sizeRow').hidden=mode!=='c'||mapStyle==='area';
-  $('noData').querySelector('span').textContent=historicTiles?'No comparable returns here. Try Tiles for larger reporting units.':mapStyle==='area'?'No mapped areas in this view.':'No census records in this view.';
+  $('sizeRow').hidden=mode!=='c'||mapStyle==='area'||surveyView();
+  $('noData').querySelector('span').textContent=surveyView()?'No survey records in this view.':historicTiles?'No comparable returns here. Try Tiles for larger reporting units.':mapStyle==='area'?'No mapped areas in this view.':'No census records in this view.';
   $('showArea').hidden=mapped.length===0;
   tableControls();
   for(const id of ['query','regionCount','noData','settings'])localize($(id))
@@ -706,7 +716,7 @@ function timeUI(){
   const dates=win?visibleYears.filter(t=>firstYear(t)===firstYear(year)):[];
   $('period').title=isC?'Single year, 5 years, 10 years or 20 years'+(win?' · '+dates.join(', '):''):'Annual regional estimates';
   $('dateSummary').textContent=win&&preferredYear!=null&&dates.length>1&&dates.includes(preferredYear)?preferredYear+' selected':dates.length>(innerWidth<=660?3:4)?dates.length+' dates in view':dates.join(' · ');
-  $('track').title=isC?'Census dates with data in this map view':'Years with regional estimates in this map view';
+  $('track').title=surveyView()?'Survey dates in this map view':isC?'Census dates with data in this map view':'Years with regional estimates in this map view';
   if(isC)dateOptions();else $('periodPopup').hidden=true;
   for(const [id,d]of [['prev','Previous'],['next','Next']]){let a=d+(win?' window':' year');$(id).title=a;$(id).setAttribute('aria-label',a)}
 
@@ -803,7 +813,8 @@ function legend(){
     (!$('sizeRow').hidden?'Circle area is proportional to population. ':'')+
     (all.some(a=>declaration(a.r[2]))?'South Tyrol shows shares of valid language group declarations. ':'')+
     (all.some(a=>multiple(a.r[1],a.r[2]))?(mapStyle==='area'?'Multiple responses blend by answer count.':'Multiple responses divide circles by answer count.'):''));
-  if(countryView())$('keyInfo').textContent='Each circle uses the census responses for one country or constituent. Select a group to focus on its share.';
+  if(surveyView())$('keyInfo').textContent='Each ring shows a survey percentage. Select a language to compare its share across countries. Grey rings have no positive percentage for that answer.';
+  else if(countryView())$('keyInfo').textContent='Each circle uses the census responses for one country or constituent. Select a group to focus on its share.';
   else if(regionalView())$('keyInfo').textContent='Each color combines the group shares reported for that region. Select a group to focus on its share. Blank regions have no return for the chosen date.';
   localize($('keyInfo'));
   populationKey();

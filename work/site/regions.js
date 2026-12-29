@@ -19,12 +19,15 @@ const regionLayouts={modern:[12,1,3,8,6,5,9,10],historical:[0,2,4,7,11]};
 const regionPoints=[];
 let regionLayout='modern',priorSettlement=null;
 const regionalView=()=>mode==='c'&&requestedStyle==='regional';
-const countryPoints=new Map();
-const countryView=()=>regionalView()&&regionLayout==='countries';
-const currentRegions=()=>countryView()?[...countryPoints.values()]:regionLayouts[regionLayout].map(i=>regionPoints[i]);
+const countryPoints=new Map(),surveyPoints=new Map();
+const countryPools={countries:countryPoints,surveys:surveyPoints};
+const countryView=()=>regionalView()&&Object.hasOwn(countryPools,regionLayout);
+const surveyView=()=>regionalView()&&regionLayout==='surveys';
+const countryPoint=p=>Object.hasOwn(countryPools,p?.layout);
+const currentRegions=()=>countryView()?[...countryPools[regionLayout].values()]:regionLayouts[regionLayout].map(i=>regionPoints[i]);
 const regionDates=points=>[...new Set(points.flatMap(p=>p[5].map(r=>r[0])))].sort((a,b)=>a-b);
 const censusYears=()=>regionalView()?regionDates(currentRegions()):years;
-const regionalLabel=()=>countryView()?'Countries':regionLayout==='modern'?'Present territories':'Historical territories';
+const regionalLabel=()=>surveyView()?'Language surveys':countryView()?'Countries':regionLayout==='modern'?'Present territories':'Historical territories';
 const regionURL=file=>file.startsWith('https://')?file:original+'ethnicMAP/tables/'+file;
 
 // A shifted window can straddle the kingdom and its component series.
@@ -57,11 +60,13 @@ function regionalQuestion(index,t,kind){
 }
 async function initRegions(){
   if(db.chapter)return;
-  for(const [code,[name,x,y,series]] of Object.entries(db.countryReturns||{})){
-    const p=[name,'','Country or constituent',x,y,series,'country-'+code,''];
-    const idx=[norm(name),...series.map(r=>norm(db.ext[r[2]][1]))];
-    countryPoints.set(code,Object.assign(p,{x,y:merc(y),layout:'countries',region:code,idx,nearby:[],
-      pop:Math.max(...series.map(r=>r[3]))}))
+  for(const [layout,records,prefix] of [['countries',db.countryReturns,'country-'],['surveys',db.countrySurveys,'survey-']]){
+    for(const [code,[name,x,y,series]] of Object.entries(records||{})){
+      const p=[name,'',noteBySrc(series[0][2]),x,y,series,prefix+code,''];
+      const idx=[norm(name),...series.map(r=>norm(db.ext[r[2]][1]))];
+      countryPools[layout].set(code,Object.assign(p,{x,y:merc(y),layout,region:code,idx,nearby:[],
+        pop:Math.max(...series.map(r=>r[3]))}))
+    }
   }
   // Check row identity before enriching the abbreviated regional tables.
   for(const [i,k,t,n,groups] of /*REGIONAL_GROUPS*/null){
@@ -125,7 +130,7 @@ function openRegions(layout=regionLayout,index=null,date=null,measure='auto'){
   mode='c';requestedStyle='regional';regionLayout=layout;key='';basis=measure;
   comparison=null;coverageKey='';
   const candidates=currentRegions();
-  const target=countryView()?countryPoints.get(index):regionPoints[index]||regionAt(point.x,point.y,candidates);
+  const target=countryView()?countryPools[layout].get(index):regionPoints[index]||regionAt(point.x,point.y,candidates);
   const preferred=date??year;
   const nearestDate=nearest(preferred,regionDates(index==null?candidates:[target]));
   // A table isolates one source. Clear it before choosing the initial
@@ -189,7 +194,7 @@ function drawRegionGaps(c){
   c.restore()
 }
 function regionLabel(p){
-  if(p.layout==='countries'){
+  if(countryPoint(p)){
     const r=choose(p,year);
     return r?db.ext[r[2]][1].split(' · ')[0]:p[0]
   }

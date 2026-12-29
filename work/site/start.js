@@ -47,7 +47,14 @@ function attach(){
  };
  $('regionLayout').onchange=e=>openRegions(e.target.value);
  for(const button of $('regionOptions').querySelectorAll('[data-layout]'))button.onclick=()=>{
+   if(button.dataset.layout==='countries'&&countryView())return;
    if(regionLayout!==button.dataset.layout)openRegions(button.dataset.layout)
+ };
+ for(const button of $('countryBasis').querySelectorAll('[data-evidence]'))button.onclick=()=>{
+   const layout=button.dataset.evidence;
+   if(layout===regionLayout)return;
+   const code=countryPools[layout].has(selected?.region)?selected.region:null;
+   openRegions(layout,code)
  };
  $('basis').onchange=e=>setBasis(e.target.value);
  $('jump').onchange=e=>jump(e.target.value);

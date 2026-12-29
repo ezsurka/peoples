@@ -118,7 +118,7 @@ function areaPlan(rows,historic=historicTiles){
 const areaCount=a=>a.parts?.length||1;
 const areaSubtitle=a=>a.parts?fmt(areaCount(a))+' mapped '+(a.parts.length===1?'entry':'entries'):noteBySrc(a.r[2]);
 const areaPlace=a=>a.outline?.fixedID?historicLabel(a.outline):a.p;
-const areaName=a=>a.p.layout==='countries'?db.ext[a.r[2]][1]:formatPlace(areaPlace(a));
+const areaName=a=>countryPoint(a.p)?db.ext[a.r[2]][1]:formatPlace(areaPlace(a));
 function censusPool(dates){
   return dates.length===1?byYear[dates[0]]:new Set(dates.flatMap(t=>byYear[t]))
 }
@@ -167,7 +167,7 @@ function localTile(p,r=choose(p,year,grouped,'pie')){
   return tileByID.get(key)||municipalSelection(point,tileByID,false)
 }
 function displayBoundary(p,r){
-  if(p.layout==='countries')return null;
+  if(countryPoint(p))return null;
   if(mapStyle!=='pie'||!r)return boundaryFor(p,r);
   const point=byID.get(p[6])||p;
   if(choose(point,year)===r)return localTile(point,r)?.outline;

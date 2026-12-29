@@ -20,7 +20,7 @@ function timeCopy(...layers){
   return copy
 }
 function startTimeMotion(){
-  const view={cx,cy,z,W,H,year,period:periodTitle(),basis,mode,mapStyle,key,selected};
+  const view={cx,cy,z,W,H,year,survey:surveyView(),period:periodTitle(),basis,mode,mapStyle,key,selected};
   const prev=timeView;
   timeView=view;
   const same=prev&&cx===prev.cx&&cy===prev.cy&&z===prev.z&&W===prev.W&&H===prev.H;
@@ -29,7 +29,7 @@ function startTimeMotion(){
     if(dirty||!same||sliding)stopTimeMotion();
     return null
   }
-  const pies=mode==='c'&&prev.mode==='c'&&mapStyle==='pie'&&prev.mapStyle==='pie'&&key===prev.key;
+  const pies=!prev.survey&&!view.survey&&mode==='c'&&prev.mode==='c'&&mapStyle==='pie'&&prev.mapStyle==='pie'&&key===prev.key;
   const before=timeTween?.live||hit;
   const prior=timeTween&&!timeTween.pies?timeCopy(bg.canvas,fg.canvas):null;
   if(prior){

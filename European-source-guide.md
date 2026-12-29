@@ -6,9 +6,11 @@ The local maps in the [main atlas](https://peoples-of-europe.vercel.app/) cover 
 
 ### Countries and historical constituents
 
-Open [Regional history → Countries](https://peoples-of-europe.vercel.app/#countries-1940) and the [20-year index](https://peoples-of-europe.vercel.app/country-coverage.html). The country layer has its own [catalogue](https://peoples-of-europe.vercel.app/country-returns.csv) of 369 census or register questions in 88 distinct years. Eleven of those dates are absent from the local inventory. The two catalogues together span 89 years. Neither includes annual values interpolated from the regional estimates.
+Open [Regional history → Countries](https://peoples-of-europe.vercel.app/#countries-1940) and the [20-year index](https://peoples-of-europe.vercel.app/country-coverage.html). The country layer has its own [catalogue](https://peoples-of-europe.vercel.app/country-returns.csv) of 373 census or register questions in 89 distinct years. Twelve of those dates are absent from the local inventory. The two catalogues together span 90 years. Neither includes annual values interpolated from the regional estimates.
 
 Across the eight periods, 40 series have a return in at least one period. The wider roster is a research checklist. It includes present countries and historical reporting units whose borders or status changed. The [method notes](https://peoples-of-europe.vercel.app/research-notes.md#country-census-returns) explain how the map treats these changes and overlapping answers. Select a year to check the source territory.
+
+The [language surveys](https://peoples-of-europe.vercel.app/#surveys-2000) cover 29 countries in 2005, 27 in 2012 and 27 in 2023. [Survey percentages and sources](https://peoples-of-europe.vercel.app/country-surveys.csv) are separate from the census counts. Across the two layers, 189 windows have census or register returns and another 25 have survey evidence only. [Methods](https://peoples-of-europe.vercel.app/research-notes.md#country-language-surveys) explain which respondents and questions the percentages represent.
 
 ### Additional census tables
 

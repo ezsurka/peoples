@@ -48,7 +48,7 @@
       <button id="cens" aria-pressed="true"><i data-i="table"></i>Censuses</button>
       <button id="est" aria-pressed="false"><i data-i="grid"></i>Regional estimates</button>
      </div>
-     <div id="display" class="float" role="group" aria-label="Census display">
+     <div id="display" class="float" role="group" aria-label="Map display">
       <button id="pies" data-view="pie" aria-label="Pie charts" title="Pie charts by population" aria-pressed="true"><i data-i="pie"></i><span>Pie charts</span><b>Pies</b></button>
       <button id="areas" data-view="area" aria-label="Tiles" title="Compare identical tile boundaries across years" aria-pressed="false"><i data-i="area"></i><span>Tiles</span><b>Tiles</b></button>
       <button id="historic" data-view="historic" aria-label="Historic Tiles" title="Combine smaller tiles to follow a larger area through time" aria-pressed="false"><i data-i="history"></i><span>Historic Tiles</span><b>Historic Tiles</b></button>
@@ -61,7 +61,7 @@
     </div>
     <div class="float pop" id="settings" hidden>
       <div class="row"><h3>Map layers</h3><button data-close aria-label="Close settings"><i data-i="close"></i></button></div>
-      <label id="regionRow" hidden>Regional boundaries<select id="regionLayout"><option value="modern">Present territories</option><option value="historical">Historical territories</option><option value="countries">Countries</option></select></label>
+      <label id="regionRow" hidden>Regional boundaries<select id="regionLayout"><option value="modern">Present territories</option><option value="historical">Historical territories</option><option value="countries">Countries · censuses</option><option value="surveys">Countries · language surveys</option></select></label>
       <label id="tableRow" hidden>Census table<select id="censusTable"><option value="">All tables · automatic</option></select></label>
       <label id="basisRow">Census measure<select id="basis" aria-label="Census measure"></select></label>
       <label id="greekRow" hidden>Greece · early censuses<select id="greek"><option value="auto">Auto · local pies, regional tiles</option><option value="local">Mapped municipalities</option><option value="regional">Prefecture totals</option></select></label>
@@ -116,8 +116,12 @@
         <button data-layout="modern" aria-pressed="true">Present territories</button>
         <button data-layout="historical" aria-pressed="false">Historical territories</button>
       </div>
+      <div class="tabs" id="countryBasis" role="group" aria-label="Country sources" hidden>
+        <button data-evidence="countries" aria-pressed="true">Censuses &amp; registers</button>
+        <button data-evidence="surveys" aria-pressed="false">Language surveys</button>
+      </div>
     </div>
-    <div id="countryNote" hidden>Each circle marks one census territory. Its borders and the population covered by the question can change over time.<!--COUNTRY_INDEX--></div>
+    <div id="countryNote" hidden><span id="countryScope"></span><!--COUNTRY_INDEX--></div>
     <div id="detail"></div>
  </aside>
  <section id="time" aria-label="Timeline">
@@ -125,8 +129,8 @@
      <span id="timeKind">10-year window</span><strong id="yearLabel">1910–1920</strong><small id="dateSummary"></small>
     </button>
     <div class="float pop" id="periodPopup" hidden>
-      <div class="row"><h3>Census dates</h3><button data-close aria-label="Close census dates"><i data-i="close"></i></button></div>
-      <div class="tabs" role="group" aria-label="Census interval"><button id="single">Single year</button><button id="five" data-years="5">5 years</button><button id="ten" data-years="10">10 years</button><button id="twenty" data-years="20">20 years</button></div>
+      <div class="row"><h3>Census dates</h3><button data-close aria-label="Close dates"><i data-i="close"></i></button></div>
+      <div class="tabs" role="group" aria-label="Time interval"><button id="single">Single year</button><button id="five" data-years="5">5 years</button><button id="ten" data-years="10">10 years</button><button id="twenty" data-years="20">20 years</button></div>
       <div id="shiftControls"><button id="earlier" aria-label="Shift window one year earlier" title="One year earlier"><i data-i="left"></i></button><strong id="rangeSpan"></strong><button id="later" aria-label="Shift window one year later" title="One year later"><i data-i="right"></i></button></div>
       <p class="small" id="windowNote"></p>
       <div id="datesList"></div><button id="align" class="link">Reset to standard windows</button>
