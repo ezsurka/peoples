@@ -2,7 +2,13 @@
 
 ## What the maps include
 
-The [main atlas](https://peoples-of-europe.vercel.app/) covers 78 individual census or register years somewhere in Europe between 1850 and 2025. Coverage varies by place. The [series catalogue](https://peoples-of-europe.vercel.app/census-coverage.csv) lists 706 combinations of date and source. Its last three columns count the source records contributing to each default view. A zero can indicate an alternative question or a more complete overlapping source. The [research notes](https://peoples-of-europe.vercel.app/research-notes.md) describe their selection. The two regional comparisons below use their own tables, so the districts do not double count the settlements already shown.
+The local maps in the [main atlas](https://peoples-of-europe.vercel.app/) cover 78 individual census or register years somewhere in Europe between 1850 and 2025. Coverage varies by place. The [series catalogue](https://peoples-of-europe.vercel.app/census-coverage.csv) lists 706 combinations of date and source. Its last three columns count the source records contributing to each default view. A zero can indicate an alternative question or a more complete overlapping source. The [research notes](https://peoples-of-europe.vercel.app/research-notes.md) describe their selection. The two regional comparisons below use their own tables, so the districts do not double count the settlements already shown.
+
+### Countries and historical constituents
+
+Open [Regional history → Countries](https://peoples-of-europe.vercel.app/#countries-1940) and the [20-year index](https://peoples-of-europe.vercel.app/country-coverage.html). The country layer has its own [catalogue](https://peoples-of-europe.vercel.app/country-returns.csv) of 369 census or register questions in 88 distinct years. Eleven of those dates are absent from the local inventory. The two catalogues together span 89 years. Neither includes annual values interpolated from the regional estimates.
+
+Across the eight periods, 40 series have a return in at least one period. The wider roster is a research checklist. It includes present countries and historical reporting units whose borders or status changed. The [method notes](https://peoples-of-europe.vercel.app/research-notes.md#country-census-returns) explain how the map treats these changes and overlapping answers. Select a year to check the source territory.
 
 ### Additional census tables
 
@@ -40,7 +46,7 @@ The [additional census datasets](https://peoples-of-europe.vercel.app/additional
 
 ## Other sources identified for expansion
 
-These are research leads. The links do not imply that their local records are already in the interactive census layer.
+These leads concern geographic detail or questions that still need work. The country view already includes separate returns for Norway, Belgium, Luxembourg and Cyprus.
 
 | Geography | Source | Suitable comparison and remaining check |
 |---|---|---|
@@ -77,7 +83,7 @@ These are research leads and checks for existing layers. A link here alone does 
 | Portugal | [INE’s ICOT survey](https://webinq.ine.pt/public/pages/queryinfo.aspx?id=ICOT) and [2023 results for residents of African descent](https://ine.pt/xportal/xmain?DESTAQUESdest_boui=743222981&DESTAQUESmodo=2&xlang=pt&xpgid=ine_destaques&xpid=INE) | The cited results cover ages 18–74. Ancestry and generation differ from self-identified ethnicity. Use each question separately. |
 | Andorra | [Government language studies, 1995–2022](https://www.govern.ad/documents/d/guest/cu_22_web-indicador_dusos_linguistics_compressed-1-?download=true#page=12) | Compare initial language separately from everyday use and proficiency. Allow more than one initial language when the question permits it. |
 | Iceland | [Statistics Iceland, SKO02103](https://px.hagstofa.is/pxen/pxweb/en/Samfelag/Samfelag__skolamal__2_grunnskolastig__0_gsNemendur/SKO02103.px/) | This series, starting in 1997, counts pupils in compulsory schooling whose mother tongue differs from Icelandic. It cannot establish the proportions among all residents. |
-| Sweden | [National Agency for Education, 2024/25](https://www.skolverket.se/download/18.1526584f195b2462c74d69/1742542679927/pdf13226.pdf#page=21) | School participation and eligibility for mother tongue instruction describe different populations. Both require a separate educational layer. |
+| Sweden | [1930 census, volume V](https://www.scb.se/hitta-statistik/aldre-statistik/innehall/sveriges-officiella-statistik-sos/folk-och-bostadsrakningarna/folkrakningen-19101960/folkrakningen-den-31-december-1930/) and [National Agency for Education, 2024/25](https://www.skolverket.se/download/18.1526584f195b2462c74d69/1742542679927/pdf13226.pdf#page=21) | The 1930 language study covered upper Norrland (printed pp. 49–62). Keep it regional. Modern school participation and eligibility for mother tongue instruction describe different populations. |
 | Denmark | [Language charter report](https://rm.coe.int/CoERMPublicCommonSearchServices/DisplayDCTMContent?documentId=09000016806c8312#page=5) and [1921 census archive](https://www.dst.dk/da/Statistik/udgivelser/VisPub?cid=19601) | The report describes the limitations of administrative statistics for minorities. Inspect historical Schleswig tables for the exact question before drawing an area. |
 | Monaco, San Marino and Vatican City | [IMSEE census summary](https://www.monacostatistics.mc/content/download/519463/5942591/file/Monaco%20en%20Chiffres%202023%20-%202.%20Population.pdf#page=6), [San Marino population statistics](https://statistica.sm/pub1/StatisticaSM/en/Dati-statistici/Popolazione/Struttura-Demografica.html) and [Vatican population](https://www.vaticanstate.va/en/state-and-government/general-informations/population.html) | These sources help check residence and citizenship. No comparable local ethnic breakdown was established from them. |
 | South Caucasus | [Georgia, 2014 census](https://www.geostat.ge/media/22759/Census_release_ENG_2016.pdf#page=8), [Armenia, table 5.2-2](https://www.armstat.am/file/doc/99486263.pdf#page=1) and [Azerbaijan’s 2019 census in the statistical yearbook](https://stat.gov.az/menu/6/statistical_yearbooks/source/stat-yearbook_2024.pdf#page=61) | For this neighbouring region, compare ethnic declarations separately from proficiency in other languages. Check the enumerated territories and whether published figures are in individuals or thousands before building a regional map. |

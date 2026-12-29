@@ -50,6 +50,13 @@ def add(code, year, basis, territory, question, total, publisher, url, location,
 
 
 def transcriptions():
+    add('LU', 2011, 'L', 'Luxembourg', 'Main language', 476614, 'STATEC Luxembourg',
+        'https://statistiques.public.lu/dam-assets/recensement/publication-8/docs/rp08-diversit-linguistique-fr.pdf#page=4',
+        '2021 census, Linguistic diversity, table 1, 2011 column',
+        'People who reported a main language. The 2021 UN return also includes nonresponse.',
+        {'Luxembourgish': 265731, 'Portuguese': 74636, 'French': 57633, 'English': 10018,
+         'Italian': 13896, 'German': 14658, 'Other': 40042})
+
     # Totals for both sexes, including unknown language. The yearbook marks
     # 1910 provisional. The totals are for Bulgaria at each census.
     for year, values in [
@@ -111,6 +118,169 @@ def transcriptions():
         add('CZ', year, 'N', 'Czech lands of Czechoslovakia' if year < 1993 else 'Czechia', 'Ethnicity',
             values[0], 'Czech Statistical Office', CZ, 'Table 1-16', note,
             dict(zip(groups, values[1:], strict=True)))
+
+
+def czechia(cache):
+    # The combination column has two entries per person. Only its national
+    # control counts individuals. Check all 79 lines against both controls.
+    url = ('https://scitani.gov.cz/docs/42301/8ea55afa-d6e9-cac1-0272-e3e8b11323aa/'
+           'sldb2021_pv_obyvatelstvo_podle_narodnosti_vc_kombinaci.xlsx')
+    read(cache, 'cz2021.xlsx', url)
+    sheet = openpyxl.load_workbook(cache / 'cz2021.xlsx', read_only=True, data_only=True)['Narodnost_kombinace']
+    rows = list(sheet.values)
+    singles, dual, total = rows[4][1:4]
+    assert (singles, dual, total) == (6783008, 420101, 10524167)
+    data = rows[6:85]
+    assert rows[85][0] == 'neuvedeno' and rows[85][3] == 3321058
+    assert sum(r[1] for r in data) == singles and sum(r[2] for r in data) == 2 * dual
+    assert all(r[1] + r[2] == r[3] for r in data)
+    names = ('Afghan|Albanian|American|English|Arab|Armenian|Australian|Azerbaijani|Basque|Belgian|'
+             'Belarusian|Bosnian (Muslim)|British|Bulgarian|Chechen|Montenegrin|Czech|Czechoslovak|Chinese|Danish|'
+             'Estonian|European|Finnish|French|Galician|Georgian|Croatian|Indian|Iraqi|Irish|Icelandic|Italian|'
+             'Japanese|Other|Canadian|Catalan|Kazakh|Korean|Kurdish|Kyrgyz|Lithuanian|Latvian|Sorbian|Hungarian|'
+             'Macedonian|Moldovan|Mongolian|Moravian|German|Dutch|Norwegian|Palestinian|Polish|Portuguese|Austrian|'
+             'Roma|Romanian|Ruthenian|Russian|Greek|Scottish|Silesian|Slovak|Slovene|Serbian|Syrian|Spanish|'
+             'Swedish|Swiss|Tajik|Turkish|Turkmen|Ukrainian|Uzbek|Walloon|Welsh|Vietnamese|Flemish|Jewish')
+    source = ('afghánská|albánská|americká (USA)|anglická|arabská|arménská|australská|azerbájdžánská|baskická|'
+              'belgická|běloruská|bosenská (muslimská)|britská|bulharská|čečenská|černohorská|česká|československá|'
+              'čínská|dánská|estonská|evropská|finská|francouzská|galicijská|gruzínská|chorvatská|indická|irácká|'
+              'irská|islandská|italská|japonská|jiná|kanadská|katalánská|kazašská|korejská|kurdská|kyrgyzská|'
+              'litevská|lotyšská|lužickosrbská|maďarská|makedonská|moldavská|mongolská|moravská|německá|nizozemská|'
+              'norská|palestinská|polská|portugalská|rakouská|romská|rumunská|rusínská|ruská|řecká|skotská|slezská|'
+              'slovenská|slovinská|srbská|syrská|španělská|švédská|švýcarská|tádžická|turecká|turkmenská|ukrajinská|'
+              'uzbecká|valonská|velšská|vietnamská|vlámská|židovská')
+    translations = dict(zip(source.split('|'), names.split('|'), strict=True))
+    groups = {translations[r[0]]: r[1] for r in data}
+    groups['Two ethnicities'] = dual
+    groups['Not stated'] = rows[85][3]
+    add('CZ', 2021, 'N', 'Czechia', 'Ethnicity', total, 'Czech Statistical Office',
+        url, 'Population by ethnicity and combinations, rows 5–86',
+        'Each named group counts single declarations. People with two ethnicities form one separate group.', groups)
+
+
+def balkans():
+    # INSTAT gives the overall and minority totals separately, then
+    # itemises the latter. The 1989 district table is already on the map.
+    for year, total, minorities, counts in [
+        (1950, 1218945, 35201, [28996, 2273, 893, 1876, 1163]),
+        (1955, 1391499, 47227, [35345, 3431, 1613, 4249, 2589]),
+        (1960, 1626315, 44570, [37282, 4235, 3053]),
+        (1979, 2590600, 54687, [49307, 4097, 66, 1217]),
+    ]:
+        assert sum(counts) == minorities
+        groups = ['Greek', 'Macedonian', 'Serbian and Montenegrin', 'Aromanian', 'Other']
+        note = 'Albanian is the census total less the published non-Albanian subtotal.'
+        if year >= 1960:
+            groups.remove('Aromanian')
+            note += ' No separate Aromanian count was collected.'
+        if year == 1960:
+            groups[1:3] = ['Yugoslav (1960 census grouping)']
+            note += (' The source puts 4,235 on the Macedonian line but the footnote says that Macedonian,'
+                     ' Serbian and Montenegrin nationalities were combined as Yugoslav.')
+        values = dict(zip(groups, counts, strict=True))
+        values['Albanian'] = total - minorities
+        add('AL', year, 'N', 'Albania', 'Census nationality', total, 'INSTAT Albania',
+            'https://cdn.osce.org/sites/default/files/f/documents/e/7/14956.pdf#page=6',
+            'EF.DEL/42/05, tables 1 and 2', note, values)
+
+    groups = ('Serbo-Croatian|Spanish|German|Hungarian|Czech|Polish|Ruthenian|Slovene|Slovak|Italian|'
+              'Romanian|Bulgarian|Russian|French|English|Turkish|Arabic|Albanian|Greek|Romani|Other')
+    counts = [1822564, 7886, 22968, 6443, 7045, 10975, 7431, 3108, 482, 2462,
+              608, 96, 28, 35, 12, 129, 10, 273, 49, 5419, 21]
+    add('BA', 1910, 'L', 'Bosnia and Herzegovina · Austria-Hungary', 'Mother tongue', 1898044,
+        'Monumenta Srebrenica, book 2',
+        'https://bastina.ba/wp-content/uploads/2013/07/izdavastvo_20130722_MONUMENTA_SREBRENICA_KNJIGA_2.pdf#page=34',
+        'Table 8, country column, from the 1910 census, table 5, pp. 44–53',
+        'The source combines Serbian and Croatian. The Tuzla and Srebrenica columns are subdivisions.',
+        dict(zip(groups.split('|'), counts, strict=True)))
+
+
+def norway():
+    # The earlier censuses list Kvens first. Store Sámi first throughout
+    # and check each transcription against the male and female subtotals.
+    for year, volume, page, total, groups in [
+        (1891, 'iii_278', 10, 1988674,
+         [(10274, 10512, 20786), (4740, 4638, 9378), (936276, 1022234, 1958510)]),
+        (1900, 'iv_083', 10, 2221477,
+         [(9565, 10112, 19677), (3973, 3804, 7777), (1053155, 1140868, 2194023)]),
+        (1910, 'v_182', 12, 2357790,
+         [(9166, 9424, 18590), (3703, 3469, 7172), (1110291, 1221737, 2332028)]),
+        (1920, 'vii_081', 139, 2649775,
+         [(9612, 9716, 19328), (3808, 3501, 7309), (1446, 1368, 2814), (2620324,)]),
+        (1930, 'ix_017', 52, 2814194,
+         [(9778, 9330, 19108), (4111, 3693, 7804), (1704, 1488, 3192), (1356326, 1427764, 2784090)]),
+    ]:
+        # In 1920 the remainder is printed only in the combined-sex table.
+        assert all(sum(v[:2]) == v[2] for v in groups if len(v) == 3)
+        url = f'https://www.ssb.no/a/histstat/nos/nos_{volume}.pdf#page={page}'
+        names = ['Sámi', 'Kven']
+        note = 'Historical census classification. The rules changed between censuses. '
+        if year < 1920:
+            label = 'Table 1, kingdom total'
+            note += 'Population present. The remainder includes people of different backgrounds.'
+            if year == 1900:
+                note += ' The census warns of undercounting in several districts.'
+        else:
+            label = 'Tables 4 and 5, kingdom total, pp. 51 and 56' if year == 1920 else 'Table 2, kingdom total'
+            names.append('Sámi and Kven')
+            note += 'Resident population. The mixed Sámi and Kven category is counted once.'
+        names.append('Norwegian (census classification)' if year == 1920 else 'Other, mainly Norwegian')
+        add('NO', year, 'N', 'Norway', 'Historical population classification', total, 'Statistics Norway',
+            url, label, note, dict(zip(names, (v[-1] for v in groups), strict=True)))
+
+
+def liechtenstein():
+    base = 'https://www.statistikportal.li/statistikportal/publications/'
+    early = base + '101-statistisches-jahrbuch/1983/01/1/101.1983.01_01_statistisches-jahrbuch-1983.pdf#page=50'
+    later = base + '151-amt-fuer-statistik/111-volkszaehlung/2000/02/1/111.2000.02_01_vz-2000-bd2-religion-sprachen.pdf#page=59'
+    languages = ['German', 'French', 'Italian', 'Romansh', 'Other']
+    totals = {}
+    for year, male, female in [
+        (1930, [4984, 4953, 3, 18, 2, 8], [4964, 4931, 5, 16, 6, 6]),
+        (1941, [5502, 5472, 4, 14, 4, 8], [5592, 5536, 5, 22, 7, 22]),
+        (1950, [6695, 6609, 17, 39, 6, 24], [7062, 6947, 28, 42, 13, 32]),
+        (1960, [8130, 7811, 29, 241, 6, 43], [8498, 8290, 35, 70, 14, 89]),
+        (1970, [10616, 9733, 40, 576, 24, 243], [10734, 10160, 44, 162, 36, 332]),
+        (1980, [12519, 11144, 65, 446, 54, 810], [12696, 11748, 87, 207, 48, 606]),
+    ]:
+        assert sum(male[1:]) == male[0] and sum(female[1:]) == female[0]
+        total, *counts = totals[year] = [m + f for m, f in zip(male, female, strict=True)]
+        if year < 1970:
+            add('LI', year, 'L', 'Liechtenstein', 'Mother tongue', total, 'Liechtenstein statistical yearbook',
+                early, '1983 edition, mother tongue since 1930', 'All residents, both sexes combined.',
+                dict(zip(languages, counts, strict=True)))
+
+    # The later census publication disaggregates the older "other" column.
+    names = languages[:4] + ['English', 'Dutch', 'Scandinavian languages', 'Greek', 'Spanish',
+                             'Slavic languages excluding Czech and Slovak', 'Czech and Slovak', 'Hungarian', 'Other']
+    for year, total, counts in [
+        (1970, 21350, [19893, 84, 738, 60, 55, 22, 36, 86, 211, 102, 18, 23, 22]),
+        (1980, 25215, [22892, 152, 653, 102, 80, 34, 42, 64, 277, 522, 22, 24, 351]),
+        (1990, 29032, [26130, 164, 730, 54, 151, 30, 30, 70, 438, 410, 11, 18, 796]),
+        (2000, 33307, [29205, 158, 979, 56, 169, 50, 40, 54, 577, 565, 26, 15, 1413]),
+    ]:
+        if year in totals:
+            assert [total, *counts[:4], sum(counts[4:])] == totals[year]
+        add('LI', year, 'L', 'Liechtenstein', 'Mother tongue' if year <= 1980 else 'Main language', total,
+            'Liechtenstein census 2000', later, 'Volume 2, table 2.203-00.00, p. 59',
+            'All residents. The comparison table uses the same language groupings across four censuses.',
+            dict(zip(names, counts, strict=True)))
+
+
+def poland():
+    # Table 7.2 reports first and second identities. Only the first column
+    # partitions the population, including respondents with two identities.
+    groups = dict(zip('Silesian Kashubian German Ukrainian Belarusian English American Italian Jewish Russian '
+                      'French Lemko Roma Irish Lithuanian Dutch Other'.split(),
+                      [236588, 15177, 42558, 64909, 43693, 4685, 2610, 3377, 8064, 10977, 2079,
+                       9226, 9026, 944, 8088, 1089, 62200], strict=True))
+    assert sum(groups.values()) == 525290
+    groups.update(Polish=37499700, Unknown=11128)
+    add('PL', 2021, 'N', 'Poland', 'First national or ethnic identification', 38036118, 'Statistics Poland',
+        'https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/6536/6/2/1/'
+        'ludnosc._stan_i_struktura_demograficzno-spoleczna_w_swietle_wynikow_nsp_2021_2.pdf#page=117',
+        '2021 census, table 7.2, first declaration',
+        'A second identity was allowed. Only the first declaration is counted, including unknown responses.', groups)
 
 
 def central(cache):
@@ -439,6 +609,11 @@ def historical(cache):
 def main(cache):
     cache.mkdir(parents=True, exist_ok=True)
     transcriptions()
+    czechia(cache)
+    balkans()
+    norway()
+    liechtenstein()
+    poland()
     central(cache)
     eastern(cache)
     united_nations(cache)

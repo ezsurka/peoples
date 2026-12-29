@@ -79,6 +79,16 @@ def check(browser, base):
         assert not failures, failures
     print(len(links), 'census and register questions match the public source index and balance')
     assert ev('currentRegions().flatMap(p=>p[5]).length') == len(links)
+    # Controls independent of the catalogue. In particular, Czechia's
+    # combinations column mentions each respondent twice.
+    assert ev("""()=>{
+        const count=(code,t,name)=>pairs(countryPoints.get(code)[5].find(r=>r[0]===t)[4])
+          .find(([k])=>labels[k]===name)?.[1];
+        return count('NO',1930,'Sámi and Kven')===3192&&count('AL',1960,'Yugoslav (1960 census grouping)')===4235&&
+          count('CZ',2021,'Two ethnicities')===420101&&count('PL',2021,'Polish')===37499700&&
+          count('BA',1910,'Slovak')===482&&count('LI',1980,'German')===22892&&
+          count('LU',2011,'Luxembourgish')===265731
+    }""")
     for start in windows:
         page.goto(base + '#countries-' + str(start))
         page.wait_for_function('t=>grouped&&windowSize===20&&firstYear(year)===t&&!dirty&&!drawId', arg=start)
