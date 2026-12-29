@@ -1,0 +1,454 @@
+"""Rebuild country and constituent census returns from public statistical tables.
+
+Run from work with python3 -m research.countries.extract CACHE. Raw downloads
+stay in the cache. Production builds use the reviewed CSV and no network.
+"""
+from collections import Counter, defaultdict
+import csv
+import html
+import json
+from pathlib import Path
+import re
+import sys
+import time
+
+from lxml import html as dom
+import openpyxl
+import requests
+
+HERE = Path(__file__).resolve().parent
+UN = 'https://data.un.org/Data.aspx?d=POP&f='
+POP = 'https://pop-stat.mashke.org/'
+BG = 'https://www.nsi.bg/en/file/17352/God1911.pdf#page=79'
+CZ = 'https://csu.gov.cz/docs/107508/1af1ad8a-e324-6d87-aa04-6ec0c952d01f/130055160116.pdf?version=1.0'
+with (HERE / 'territories.csv').open() as f:
+    COUNTRIES = {r['code']: r for r in csv.DictReader(f)}
+
+out = {}
+columns = 'code year basis territory question total publisher url location note groups'.split()
+
+
+def read(cache, filename, url):
+    file = cache / filename
+    if not file.exists():
+        response = requests.get(url, timeout=90)
+        response.raise_for_status()
+        file.write_bytes(response.content)
+        time.sleep(0.35)
+    return file.read_bytes()
+
+
+def add(code, year, basis, territory, question, total, publisher, url, location, note, groups):
+    key = code, year, basis
+    assert code in COUNTRIES and key not in out, key
+    assert basis in ('N', 'U', 'L') and url.startswith('https://')
+    assert all(type(v) is int and v >= 0 for v in groups.values()), key
+    groups = {k: v for k, v in groups.items() if v}
+    assert len(groups) > 1 and sum(groups.values()) == total, (key, sum(groups.values()), total)
+    out[key] = [*key, territory, question, total, publisher, url, location, note,
+                json.dumps(groups, ensure_ascii=False, separators=(',', ':'))]
+
+
+def transcriptions():
+    # Totals for both sexes, including unknown language. The yearbook marks
+    # 1910 provisional. The totals are for Bulgaria at each census.
+    for year, values in [
+        (1887, [3154375, 2326250, 58326, 23541, 2245, 1065, 2142, 607331, 544, 50291, 80657, 1983]),
+        (1892, [3310713, 2505326, 58518, 27531, 3620, 928, 818, 569728, 356, 52132, 90591, 1165]),
+        (1900, [3744283, 2887860, 70887, 32573, 4432, 1714, 1503, 539656, 606, 89549, 115378, 125]),
+        (1905, [4035575, 3210502, 69820, 36446, 5039, 3299, 2630, 514658, 648, 67396, 125137, 0]),
+        (1910, [4337513, 3523311, 50866, 38554, 4800, 2538, 3022, 504560, 607, 76424, 132700, 131]),
+    ]:
+        groups = 'Bulgarian|Greek|Jewish language (source category)|German|Russian|Serbian|Turkish|French|Romani|Other|Unknown'
+        add('BG', year, 'L', 'Bulgaria', 'Mother tongue', values[0], 'Bulgarian statistical yearbook 1911',
+            BG, 'Table 23, printed page 49', 'Provisional language counts.' if year == 1910 else
+            'Both sexes, including unknown language.', dict(zip(groups.split('|'), values[1:], strict=True)))
+
+    # Statbel uses mutually exclusive language combinations. The printed
+    # speaker totals below the early table overlap. Use them only as checks.
+    for year, values, controls, note in [
+        (1890, [6069321, 2485072, 2744271, 32206, 700997, 58590, 7028, 36185, 4972],
+         [3280844, 3488481, 134009], 'Young children were assigned the language used most often in their household.'),
+        (1900, [6693548, 2574805, 2822005, 28314, 801587, 66447, 7238, 42889, 350263],
+         [3485728, 3673719, 144888], 'Children too young to speak are in the group reporting none of the three languages.'),
+        (1930, [8092004, 3039315, 3473291, 69033, 1045601, 67140, 9332, 54086, 334206], None,
+         'The last category includes children under two.'),
+        (1947, [8512195, 2910523, 3554230, 58955, 1325911, 83315, 23318, 215985, 339958], None,
+         'The last category includes children under two.'),
+    ]:
+        if controls:
+            assert [sum(values[k] for k in cols) for cols in ((1, 4, 5, 7), (2, 4, 6, 7), (3, 5, 6, 7))] == controls
+        doc = '1905_036.pdf#page=164' if year < 1930 else '1957_078.pdf#page=83'
+        url = 'https://doc.statbel.fgov.be/publications/S000.A4/S000.A4F_Ann_stat_' + doc
+        headers = ['French only', 'Flemish only', 'German only', 'French and Flemish', 'French and German',
+                   'Flemish and German', 'All three national languages', 'None of the three']
+        add('BE', year, 'L', 'Belgium', 'National languages spoken', values[0], 'Belgian statistical yearbook',
+            url, 'Kingdom total, 1905 pp. 92–93' if year < 1930 else 'Kingdom total, 1957 p. 49',
+            'Speakers appear once in their reported language combination. ' + note,
+            dict(zip(headers, values[1:], strict=True)))
+
+    # Czech Statistical Office. Dots in the printed table have no separate
+    # category. Ukrainian and Russian are a single cell in 1950 and 1961.
+    for year, values in [
+        (1921, [10005734, 6758983, 0, 0, 15732, 0, 0, 0, 0, 103521, 7049, 3061369, 59080, 0]),
+        (1930, [10674386, 7304588, 0, 0, 44451, 0, 0, 0, 0, 92689, 11427, 3149820, 65692, 5719]),
+        (1950, [8896133, 8343558, 0, 0, 258025, 0, 19384, 0, 0, 70816, 13201, 159938, 19770, 11441]),
+        (1961, [9571531, 9023501, 0, 0, 275997, 0, 19549, 0, 0, 66540, 15152, 134143, 26554, 10095]),
+        (1970, [9807697, 9270617, 0, 0, 320998, 0, 9794, 6619, 0, 64074, 18472, 80903, 26273, 9947]),
+        (1980, [10291927, 9733925, 0, 0, 359370, 0, 10271, 5051, 0, 66123, 19676, 58211, 18264, 21036]),
+        (1991, [10302215, 8363768, 1362313, 44446, 314877, 32903, 8220, 5062, 1926, 59383, 19932, 48556, 18812, 22017]),
+        (2001, [10230060, 9249777, 380474, 10878, 193190, 11746, 22112, 12369, 1106, 51968, 14672, 39106, 69835, 172827]),
+        (2011, [10436560, 6711624, 521801, 12214, 147152, 5135, 53253, 17872, 739, 39096, 8920, 18658, 257430, 2642666]),
+    ]:
+        groups = 'Czech Moravian Silesian Slovak Roma Ukrainian Russian Ruthenian Polish Hungarian German Other Unknown'.split()
+        if year in (1950, 1961):
+            groups[5] = 'Ukrainian and Russian'
+        note = 'People present.' if year <= 1950 else 'Permanent residents.' if year <= 2001 else 'Usual residents.'
+        if year == 1921:
+            note += ' Other includes unidentified ethnicity. Territory as counted in 1921.'
+        if year >= 2001:
+            note += ' Other includes multiple affiliations.'
+        add('CZ', year, 'N', 'Czech lands of Czechoslovakia' if year < 1993 else 'Czechia', 'Ethnicity',
+            values[0], 'Czech Statistical Office', CZ, 'Table 1-16', note,
+            dict(zip(groups, values[1:], strict=True)))
+
+
+def central(cache):
+    url = 'https://censusresults.nsi.bg/Census/Reports/1/2/R7.aspx'
+    page = dom.fromstring(read(cache, 'bg.html', url).decode('utf8'))
+    rows = [[x.text_content().strip() for x in row.xpath('./td')]
+            for row in page.xpath('//tr') if len(row.xpath('./td')) > 7]
+    keys = ['Българска', 'Турска', 'Ромска', 'Друга2', 'Не се самоопределя3']
+    for i, row in enumerate(rows):
+        if len(row) != 11 or not row[0].isdigit() or ',' in row[2]:
+            continue
+        year = int(row[0])
+        if year > 1992:
+            continue  # Later tables use a respondent base. UN includes the nonresponse categories.
+        parts = rows[i + 1:i + 6]
+        assert [r[0] for r in parts] == keys
+        values = [int(''.join(re.findall(r'\d', r[1])) or 0) for r in parts]
+        total = int(row[2].replace(' ', ''))
+        add('BG', year, 'N', 'Bulgaria', 'Ethnic group', total, 'National Statistical Institute of Bulgaria',
+            url, 'Comparative table 7, total population', 'Town and village columns are subdivisions of the national figure.',
+            dict(zip(['Bulgarian', 'Turkish', 'Roma', 'Other', 'Undeclared'], values, strict=True)))
+    assert sum(k[0] == 'BG' and k[2] == 'N' for k in out) == 11
+
+    url = 'https://www.eirenicon.com/rademacher/www.verwaltungsgeschichte.de/fremdsprachen.html'
+    doc = dom.fromstring(read(cache, 'de.html', url))
+    values = [int(t.replace('.', '')) for t in (td.text_content().strip() for td in doc.xpath('//td'))
+              if re.fullmatch('[0-9.]+', t)]
+    assert values[0] == 56367178
+    groups = ('German|German plus another language|Polish|French|Masurian|Danish|Lithuanian|Kashubian|Wendish|'
+              'Dutch|Italian|Moravian|Czech|Frisian|English|Walloon|Russian|Swedish|Hungarian|Spanish|Portuguese|Other')
+    add('DE', 1900, 'L', 'German Empire', 'Mother tongue', values[0], 'Statistik des Deutschen Reichs',
+        url, 'Vol. 150, 1 December 1900, via M. Rademacher',
+        'Bilingual German speakers form a separate category. The census includes territories outside Germany today.',
+        dict(zip(groups.split('|'), values[1:], strict=True)))
+
+    url = 'https://www.czoernig.com/_files/ugd/289401_999b494355a048fdbdbc3ebfb08269aa.xlsx'
+    read(cache, 'at1880.xlsx', url)
+    sheet = openpyxl.load_workbook(cache / 'at1880.xlsx', read_only=True, data_only=True)['Aufenthalt_BH']
+    rows = [r for r in sheet.values if (r[1] or '').strip() == 'BH']
+    assert len(rows) == 359 and sum(r[9] for r in rows) == 22144244
+    assert len({(r[0], r[3]) for r in rows}) == len(rows)
+    assert all(sum(r[63:]) == r[62] for r in rows)
+    keys = ['German', 'Bohemian, Moravian and Slovak', 'Polish', 'Ruthenian', 'Slovene',
+            'Serbo-Croatian', 'Italian and Ladin', 'Romanian', 'Hungarian']
+    add('AT', 1880, 'U', 'Cisleithania · Austria-Hungary', 'Language of everyday use',
+        sum(r[62] for r in rows), 'Tomáš Cvrček, Czoernig Datahub',
+        'https://www.czoernig.com/datasets-1/population-composition%3A-cisleithania-1880',
+        'Aufenthalt_BH, rows 8–366', 'The Austrian half of the monarchy, including Galicia, Bohemia and Dalmatia. '
+        'The language table covers 21,794,231 of the 22,144,244 people present.',
+        {k: sum(r[i] for r in rows) for i, k in enumerate(keys, 63)})
+
+
+def population_table(cache, stem):
+    # The transcriptions use optional closing tags, including an unclosed
+    # nobr inside most cells. Split on the opening table markers.
+    url = POP + stem + '.htm'
+    page = read(cache, stem + '.html', url).decode('utf-8-sig')
+    body = re.split(r'</table>', page, flags=re.I)[0]
+    rows = []
+    for line in re.split(r'<tr\b[^>]*>', body, flags=re.I)[1:]:
+        cells = re.split(r'<t[dh]\b[^>]*>', line, flags=re.I)[1:]
+        rows.append([' '.join(html.unescape(re.sub('<[^>]*>', '', c)).split()) for c in cells])
+    return url, rows
+
+
+def numbers(row, start, indices):
+    assert set(row[i] for i in indices if not row[i].isdigit()) <= {'-', '…', ''}
+    values = [int(row[i]) if row[i].isdigit() else 0 for i in indices]
+    # Accept an unnumbered cell only when the numeric entries exhaust the
+    # denominator. We publish only positive counts.
+    assert sum(values) == int(row[start]), row[:3]
+    return values
+
+
+def group_names(pairs):
+    result = {}
+    for pair in pairs.split('|'):
+        key, value = pair.split('=')
+        assert key not in result
+        result[key] = value
+    return result
+
+
+RUSSIAN = group_names(
+    'Русские=Russian|Украинцы=Ukrainian|Узбеки=Uzbek|Белорусы=Belarusian|Татары=Tatar|Казахи=Kazakh|'
+    'Азербайджанцы=Azerbaijani|Армяне=Armenian|Грузины=Georgian|Евреи=Jewish|Таджики=Tajik|Чуваши=Chuvash|'
+    'Молдаване=Moldovan|Башкиры=Bashkir|Немцы=German|Литовцы=Lithuanian|Мордва=Mordovian|Нет данных=No data|'
+    'Туркмены=Turkmen|Киргизы=Kyrgyz|Чеченцы=Chechen|Не указавшие=Undeclared|Отказавшиеся отвечать=Declined to answer|'
+    'Поляки=Polish|Латыши=Latvian|Удмурты=Udmurt|Татары и татары крымские=Tatars including Crimean Tatars|'
+    'Марийцы=Mari|Белоруссы=Belarusian|Эстонцы=Estonian|Аварцы=Avar|Осетины=Ossetian|Казаки=Kazakh (1926)|'
+    'Буряты=Buryat|Якуты=Yakut|Кабардинцы=Kabardian|Даргинцы=Dargin|Лезгины=Lezgin|Кумыки=Kumyk|Ингуши=Ingush|'
+    'Корейцы=Korean|Греки=Greek|Коми=Komi|Тюрки=Turkic (1926)|Болгары=Bulgarian|Каракалпаки=Karakalpak|'
+    'Тувинцы=Tuvan|Цыгане=Roma|Калмыки=Kalmyk|Карелы=Karelian|Карачаевцы=Karachay|Народности Дагестана=Peoples of Dagestan|'
+    'Уйгуры=Uyghur|Адыгейцы=Adyghe|Лакцы=Lak|Турки=Turkish|Коми-пермяки=Komi-Permyak|Табасараны=Tabasaran|'
+    'Гагаузы=Gagauz|Венгры=Hungarian|Балкарцы=Balkar|Курды=Kurdish|Хакасы=Khakas|Ногайцы=Nogai|Татары крымские=Crimean Tatar|'
+    'Финны=Finnish|Нет национальности=No ethnicity|Румыны=Romanian|Вотяки=Votyak (1926)|Абхазы=Abkhazian|Алтайцы=Altai|'
+    'Черкесы=Circassian|Коми и коми-пермяки=Komi including Komi-Permyaks|Авары=Avar|Иностранцы=Foreigners|'
+    'Чечены=Chechen|Ненцы=Nenets|Абазины=Abaza|Мишари=Mishar|Зыряне=Zyrian|Эвенки=Evenki|Дунгане=Dungan|'
+    'Талыши=Talysh|Китайцы=Chinese|Ханты=Khanty|Другие=Other|Эсты=Estonian|Персы=Persian|Пермяки=Permyak|'
+    'Рутульцы=Rutul|Агулы=Agul|Лезги=Lezgin|Шорцы=Shor|Вепсы=Veps|Народности Севера=Peoples of the North|'
+    'Ассирийцы=Assyrian|Арабы=Arabic|Чукчи=Chukchi|Финны ленинградские=Leningrad Finns|Таты=Tat|Эвены=Even|'
+    'Чехи=Czech|Кряшены=Kryashen|Цахуры=Tsakhur|Езиды=Yazidi|Лаки=Lak|Прочие=Other|Не указано=Not stated|'
+    'Прочие (не указано или указано неточно)=Unspecified or imprecise|Шведы=Swedish|Итальянцы=Italian|'
+    'Другие (в т.ч. "россияне)=Other including people of Russia')
+CYRILLIC = str.maketrans('AaBEeKkMHOPopCTcyXx', 'АаВЕеКкМНОРорСТсуХх')
+REPUBLICS = {
+    # Zero-based source rows. Each list exhausts the union exactly. In 1926
+    # take the three Caucasian units in place of their federation. The next
+    # Armenian row repeats the same total. Abkhazia is already in Georgia.
+    1926: [4, 444, 489, 637, 651, 658, 675, 721],
+    1939: [4, 249, 302, 322, 337, 344, 361, 408, 428, 448, 468],
+    1959: [4, 307, 388, 415, 466, 481, 496, 514, 550, 565, 583, 591, 599, 607, 615],
+    1970: [4, 272, 353, 377, 434, 452, 467, 485, 524, 539, 557, 566, 574, 582, 591],
+    1979: [4, 272, 353, 377, 440, 458, 480, 501, 546, 561, 579, 582, 585, 588, 591],
+    1989: [4, 273, 354, 379, 436, 452, 474, 493, 532, 547, 566, 569, 572, 575, 578],
+}
+REPUBLIC = {'Российск': ('RU', 'Russian SFSR'), 'Белорусск': ('BY', 'Byelorussian SSR'),
+            'Украинск': ('UA', 'Ukrainian SSR'), 'Азербайджанск': ('AZ', 'Azerbaijan SSR'),
+            'Армянск': ('AM', 'Armenian SSR'), 'Грузинск': ('GE', 'Georgian SSR'),
+            'Казахск': ('KZ', 'Kazakh SSR'), 'Киргизск': ('KG', ''), 'Таджикск': ('TJ', ''),
+            'Туркменск': ('TM', ''), 'Узбекск': ('UZ', ''), 'Латвийск': ('LV', 'Latvian SSR'),
+            'Литовск': ('LT', 'Lithuanian SSR'), 'Молдавск': ('MD', 'Moldavian SSR'),
+            'Эстонск': ('EE', 'Estonian SSR'), 'ССР Армении': ('AM', 'Armenian SSR'),
+            'ССР Грузии': ('GE', 'Georgian SSR')}
+
+
+def eastern(cache):
+    for year in [*REPUBLICS, 2002, 2010, 2021]:
+        soviet = year in REPUBLICS
+        url, rows = population_table(cache, ('ussr' if soviet else 'russia') + '-ethnic' + str(year))
+        start = 1 if soviet else 2
+        headings = rows[0]
+        # в т.ч. = "of which". In 1959 these columns alone would add
+        # 8,737,808 spurious people. Keep the parent counts.
+        indices = [i for i in range(start + 1, len(headings)) if not headings[i].startswith('в т.ч.')]
+        names = [headings[i].translate(CYRILLIC) for i in indices]
+        names = [RUSSIAN.get(name, name) for name in names]
+        assert len(set(names)) == len(names), (year, Counter(names).most_common(3))
+        control = numbers(rows[start], start, indices)
+        components = []
+        for j in REPUBLICS.get(year, [2]):
+            row = rows[j]
+            assert len(row) == len(headings)
+            values = numbers(row, start, indices)
+            components.append(values)
+            if soviet:
+                [(code, territory)] = [v for k, v in REPUBLIC.items() if row[0].startswith(k)]
+                if not territory:
+                    continue  # The four Central Asian republics remain in the cross-check only.
+                territory += ' · USSR'
+                note = 'The republic as enumerated, including its non-European territory. The union total is a control only.'
+                if code == 'RU' and year == 1926:
+                    note += ' Includes the Kazakh and Kirghiz autonomous republics.'
+                if code in ('GE', 'AM', 'AZ') and year == 1926:
+                    note += ' Constituent of the Transcaucasian SFSR.'
+            else:
+                assert row[0] == 'Россия'
+                code, territory = 'RU', 'Russian Federation'
+                note = 'Whole federation, including Asian Russia.'
+                if year == 2021:
+                    note += ' This compilation excludes Crimea and Sevastopol.'
+            add(code, year, 'N', territory, 'Census nationality', int(row[start]), 'Population Statistics',
+                url, 'Population by region, ' + row[0], note, dict(zip(names, values, strict=True)))
+        assert [sum(col) for col in zip(*components, strict=True)] == control, year
+
+
+# Reviewed returns from UN Demographic Statistics Database tables 26 and 27.
+# Language totals can have a different universe from the ethnic group table.
+# Never infer a language from citizenship or ability to speak a language.
+UNITED_NATIONS = {
+    26: {
+        'AM': [2001, 2022], 'AZ': [2009, 2019], 'BG': [2001, 2021],
+        'GE': [2002, 2014], 'HR': [2011, 2021], 'IE': [2006, 2011, 2022],
+        'LT': [2011, 2021], 'ME': [2003, 2011], 'MK': [2002, 2021],
+        'PL': [2002], 'RO': [2002, 2011], 'RS': [2002, 2011, 2022],
+        'SK': [2001, 2011, 2021], 'SI': [2002], 'AL': [2011], 'GB': [2001, 2011],
+    },
+    27: {
+        'AL': [2011, 2023], 'AM': [2001, 2022], 'AZ': [2009, 2019], 'BG': [2011],
+        'HR': [2011], 'CY': [2001], 'CZ': [2001, 2011], 'EE': [2000, 2011, 2021],
+        'GE': [2014], 'LV': [2000, 2011], 'LI': [2010, 2015], 'LT': [2021],
+        'LU': [2021], 'MT': [2005, 2021], 'MD': [2004, 2014], 'ME': [2003],
+        'MK': [2002], 'PL': [2002], 'RO': [2002, 2011, 2021],
+        'RS': [2002, 2011, 2022], 'SK': [2001, 2011, 2021], 'SI': [2002],
+        'CH': [2000], 'UA': [2001], 'GB': [2011],
+    }
+}
+NOTES = {
+    'RS': 'Kosovo is excluded.',
+    'CY': 'Only the territory covered by the Republic of Cyprus census.',
+    'MD': 'The census excludes territory outside the control of the Moldovan authorities.',
+    'GB': 'The Channel Islands and Isle of Man are excluded. Results combine the UK census administrations.',
+    'GE': 'Limited to the areas included by the Georgian census.',
+    'IE': 'Census ethnic or cultural background. The definition of the resident population varies by date.',
+    'AM': 'Enumeration and residence definitions vary across the censuses.',
+    'AZ': 'The two questions have different response totals. Each is shown on its own base.',
+    'LT': 'Some smaller categories may be suppressed by the source.',
+    'LU': 'Main language. Responses include a category for people who gave no language.',
+    'LI': 'The table combines Serbian and Croatian.',
+}
+
+
+def united_nations(cache):
+    for table, roster in UNITED_NATIONS.items():
+        for code, years in roster.items():
+            country = COUNTRIES[code]
+            number = country['un']
+            query = f'tableCode:{table};areaCode:0;sexCode:0;countryCode:{number}'
+            file = f'un-{table}-{number}'
+            doc = dom.fromstring(read(cache, file + '.html', UN + query).decode('utf-8-sig'))
+            split = int(doc.get_element_by_id('spanRecordCountB').text) > 50
+            for year in years:
+                url = UN + query
+                if split:
+                    url += f';refYear:{year}'
+                    doc = dom.fromstring(read(cache, f'{file}-{year}.html', url).decode('utf-8-sig'))
+                data = [[a.text_content().strip() for a in row]
+                        for row in doc.xpath('//div[@class="DataContainer"]//tr')[1:]]
+                assert len(data) == int(doc.get_element_by_id('spanRecordCountB').text)
+                rows = [r for r in data if r[1] == str(year)]
+                assert rows and all(r[2:4] == ['Total', 'Both Sexes'] for r in rows)
+                assert len({tuple(r[5:8]) for r in rows}) == 1
+                name = {'CZ': 'Czechia', 'RU': 'Russian Federation', 'MD': 'Republic of Moldova',
+                        'GB': 'United Kingdom of Great Britain and Northern Ireland'}.get(code, country['name'])
+                assert all(r[0] == name for r in rows), (name, rows[0][0])
+                counts = {r[4]: int(r[8].replace(',', '')) for r in rows}
+                assert len(counts) == len(rows)
+                total = counts.pop('Total')
+                question, basis = ('National or ethnic group', 'N') if table == 26 else ('Reported language', 'L')
+                if table == 27 and ((code, year) in [('LV', 2011), ('MT', 2005)] or code == 'PL'):
+                    question, basis = 'Language in usual use', 'U'
+                note = NOTES.get(code, '')
+                if code == 'MT':
+                    note = 'Persons aged five or older.' if year == 2021 else 'Persons aged ten or older.'
+                if code == 'MK' and year == 2021:
+                    note = 'Resident population only.'
+                if code in ('RS', 'ME') and year < 2006:
+                    name += ' · Serbia and Montenegro' if year == 2003 else ' · FR Yugoslavia'
+                add(code, year, basis, name, question, total, 'UN Statistics Division', url,
+                    f'Table {table}, both sexes, all areas. {rows[0][5]}.', note, counts)
+
+
+def historical(cache):
+    # Use one national row only, never any of its regional subtotals.
+    sources = {
+        'AL': ('albania', [2023]), 'AM': ('armenia', [2011]), 'AZ': ('azerbaijan', [1999]),
+        'BY': ('belarus', [2009]), 'BA': ('bosnia', [2013]), 'HR': ('croatia', [2001]),
+        'EE': ('estonia', [1922, 1934]), 'GE': ('georgia', [2024]), 'GR': ('greece', [1907, 1928, 1951]),
+        'XK': ('kosovo', [2011, 2024]), 'LV': ('latvia', [1920, 1925, 1930, 1935]),
+        'MK': ('macedonia', [1994]), 'MD': ('moldova', [2024]), 'ME': ('montenegro', [2023]),
+        'PL': ('poland', [1931]), 'RO': ('romania', [1930, 1941, 1956, 1966, 1977, 1992, 2021]),
+        'TR': ('turkey', [1927, 1935, 1945, 1950, 1955, 1960, 1965]),
+        'YU': ('yugoslavia', [1921, 1931]),
+    }
+    categories = {
+        'poland-lang1931': 'Polish|Ukrainian|Ruthenian or local|Belarusian|Russian|Czech|Lithuanian|German|Yiddish|Hebrew|Other|Not stated',
+        'yugoslavia-lang-1921': 'Serbian and Croatian|Slovene|German|Hungarian|Albanian|Romanian and Aromanian|Turkish|Czechoslovak|Ruthenian|Russian|Polish|Italian|French|English|Other and unknown',
+        'yugoslavia-lang-1931kingdom': 'Serbian, Croatian, Slovene and Macedonian|Other Slavic|Albanian|German|Hungarian|Other',
+    }
+    for code, (country, years) in sources.items():
+        lang = code in ('PL', 'YU', 'GR', 'TR')
+        for year in years:
+            stem = country + ('-lang' if lang else '-ethnic') + ('-' if code == 'YU' else '') + str(year)
+            if code == 'YU' and year == 1931:
+                stem += 'kingdom'
+            if code == 'GR' and year == 1951:
+                stem += 'mt'
+            url, rows = population_table(cache, stem)
+            h = 0 if code in ('PL', 'YU', 'BY') else 2 if code == 'XK' else 1
+            header, row = rows[h:h + 2]
+            start = header.index('Total') if h else 1
+            if len(header) > len(row):
+                assert code == 'TR' and header[-1].startswith('List of places')
+                header = header[:-1]
+            assert len(header) == len(row), stem
+            if stem in categories:
+                header[start + 1:] = categories[stem].split('|')
+                assert len(header) == len(row)
+            indices = [i for i in range(start + 1, len(header)) if header[i] and not header[i].startswith('(incl.')]
+            assert all(not row[i] for i in range(start + 1, len(header)) if not header[i])
+            groups = [header[i] for i in indices]
+            if code == 'BY':
+                groups = [RUSSIAN.get(g.capitalize(), g) for g in groups]
+            assert len(groups) == len(set(groups)), stem
+            title, note = COUNTRIES[code]['name'], NOTES.get(code, '')
+            if code == 'YU':
+                title = 'Kingdom of Serbs, Croats and Slovenes' if year == 1921 else 'Kingdom of Yugoslavia'
+                note = 'One kingdom total. The census combines several South Slavic languages.'
+            if code == 'TR':
+                note = 'Whole country including Anatolia. The language categories change between censuses.'
+            if code == 'PL':
+                note = 'Interwar borders. The compilation combines Ruthenian and local responses.'
+            if code == 'RO' and year == 1930:
+                note = 'Retabulation for the present territory of Romania. The interwar kingdom was larger.'
+                title = 'Romania · present territory'
+            if code == 'RO' and year == 1941:
+                note = 'The April census used the reduced borders of 1941, before the invasion of the Soviet Union.'
+            if code == 'XK':
+                note = 'Census coverage in northern municipalities is incomplete. See the table for the reporting area.'
+            if code == 'BA':
+                note = 'The published resident population for Bosnia and Herzegovina.'
+            if code == 'EE':
+                note = 'Subgroups of the Estonian population, including Setos, already belong to the Estonian total.'
+            add(code, year, 'L' if lang else 'N', title, 'Reported language' if lang else 'Ethnic affiliation',
+                int(row[start]), 'Population Statistics', url, 'Country row, ' + row[0], note,
+                dict(zip(groups, numbers(row, start, indices), strict=True)))
+
+    url, rows = population_table(cache, 'empire1897-lang')
+    header, row = rows[:2]
+    assert row[:2] == ['Российская империя', '125640021']
+    translations = group_names(
+        'Великорусский=Great Russian|Малорусский=Little Russian|Белорусский=Belarusian|Польский=Polish|'
+        'Чешский и словакский=Czech and Slovak|Сербский=Serbian|Болгарский=Bulgarian|Литовский=Lithuanian|'
+        'Жмудский=Samogitian|Латышский=Latvian|Молдаванский и румынский=Moldovan and Romanian|Французский=French|'
+        'Итальянский=Italian|Испанский и португальский=Spanish and Portuguese|Немецкий=German|Шведский=Swedish|'
+        'Английский=English|Еврейский=Jewish language (source category)|Грузинский=Georgian|Армянский=Armenian|'
+        'Эстонский=Estonian|Мордовский=Mordovian|Татарский=Tatar|Башкирский=Bashkir|Чувашский=Chuvash|'
+        'Киргиз-кайсацкий=Kirghiz-Kaisak|Сартский=Sart|Узбекский=Uzbek')
+    names = [translations.get(v, v) for v in header[2:]]
+    add('RU', 1897, 'L', 'Russian Empire', 'Mother tongue', int(row[1]), 'Population Statistics', url,
+        'Empire total', 'Includes the Vistula provinces, the Caucasus and Asian territories. Finland is separate. '
+        'The first two language names follow the historical terminology of the source.',
+        dict(zip(names, numbers(row, 1, range(2, len(row))), strict=True)))
+
+
+def main(cache):
+    cache.mkdir(parents=True, exist_ok=True)
+    transcriptions()
+    central(cache)
+    eastern(cache)
+    united_nations(cache)
+    historical(cache)
+    with (HERE / 'returns.csv').open('w', encoding='utf8', newline='') as f:
+        writer = csv.writer(f, lineterminator='\n')
+        writer.writerow(columns)
+        writer.writerows(out[k] for k in sorted(out))
+    print(len(out), 'balanced country and constituent census returns')
+
+
+if __name__ == '__main__':
+    main(Path(sys.argv[1]))

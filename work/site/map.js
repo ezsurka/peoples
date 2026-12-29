@@ -46,6 +46,7 @@ function attachBoundary(id,year,source,paths){
   dates.get(year).paths.push(...paths)
 }
 function boundaryFor(p,r){
+  if(p?.layout==='countries')return null;
   if(p?.outline?.region!=null)return p.outline;
   if(r?.[2]==='hr00')return r[8]?comparisonOutline(r[8]):null;
   // A city such as Senj has a modern point ID with its 1910 commune
@@ -267,7 +268,7 @@ function mixColor(record){
   mixCache.set(record,fill);return fill
 }
 const populationRadius=(n,unit)=>Math.sqrt(n)*unit;
-const circleUnit=()=>.041*clamp((z/65)**.73,.28,5.2)*Number($('size').value)/100;
+const circleUnit=()=>(countryView() ? .008 : .041)*clamp((z/65)**.73,.28,5.2)*Number($('size').value)/100;
 function populationSamples(unit){
   const big=10**Math.floor(Math.log10((19/unit)**2));
   return [big/100,big/10,big].map(n=>Math.max(1,Math.round(n)))
@@ -664,6 +665,7 @@ function drawNames(){
       put(x,y,label.text,labelFont(label,'550 12px "Source Sans",sans-serif'),'#3d4c48',7,3,a)
     }
   }
+  if(countryView())return;
   if(regionalView()){
     // Unreported regions remain selectable. A quieter label distinguishes
     // them from the regions whose counts are represented by a fill.

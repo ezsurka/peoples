@@ -1,0 +1,165 @@
+"""One map point per country or constituent. No national return enters a local sum."""
+from collections import Counter, defaultdict
+import csv
+import json
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+WORK = HERE.parents[1]
+WINDOWS = tuple(range(1880, 2021, 20))
+
+# Share the atlas colours where the historical categories permit it.
+KNOWN = dict(pair.split('=') for pair in (
+    'Albanian=al|Armenian=am|Austrian=at|Azerbaijani=az|Georgian=ka|Belarusian=by|Bosnian=bn|Bosniak=bs|Bulgarian=bg|'
+    'Chinese=cn|Croatian=hr|Czech=cz|German=de|Greek=gr|Hungarian=hu|English=en|Dutch=nl|'
+    'Estonian=et|Finnish=fi|French=fr|Italian=it|Irish=ie|Jewish=jw|Latvian=lv|Lithuanian=lt|'
+    'Macedonian=mk|Moldovan=md|Montenegrin=me|Moravian=mo|Polish=pl|Portuguese=pt|Romanian=ro|'
+    'Russian=ru|Ruthenian=rt|Serbian=sr|Serbo-Croatian=scr|Silesian=si|Slovak=sk|Slovene=sl|'
+    'Spanish=es|Swedish=sv|Tatar=ta|Turkish=tr|Ukrainian=ua|Yiddish=yi|Yugoslav=yu|Vlach=vl|'
+    'Roma=rm|Aromanian=ar|Arabic=ab|Bunjevci=bu|Unknown=na|Undeclared=ud|Other=ot|'
+    'Declined to answer=refuse|Italian and Ladin=itl|Serbian and Croatian=sc'
+).split('|'))
+ALIASES = dict(pair.split('=') for pair in (
+    'Belorussian=Belarusian|Byelorussian=Belarusian|Moldavian=Moldovan|Slovenian=Slovene|'
+    'Slovenians=Slovene|Croats=Croatian|Serbs=Serbian|Poles=Polish|Slovaks=Slovak|Turks=Turkish|'
+    'Jews=Jewish|Swedes=Swedish|Finns=Finnish|Czechs=Czech|Germans=German|Romanies=Roma|'
+    'Romani=Roma|Romany=Roma|Romani (Gypsy)=Roma|Bosniac=Bosniak|Montenegrian=Montenegrin|'
+    'Not Stated=Not stated|Azeris=Azerbaijani|Kazak=Kazakh|Aromanians=Aromanian'
+).split('|'))
+
+
+def group_id(label, extra):
+    label = ALIASES.get(label, label)
+    if label.endswith('s') and label[:-1] in KNOWN:
+        label = label[:-1]
+    if label in KNOWN:
+        return KNOWN[label]
+    key = 'ct' + label.encode('utf-8').hex()
+    extra[key] = label
+    return key
+
+
+def country_rows(data):
+    with (HERE / 'territories.csv').open() as f:
+        roster = {r['code']: r for r in csv.DictReader(f)}
+    records = {}
+
+    def record(code, year, basis, title, question, n, publisher, url, locator, note, groups, new=False):
+        key = code, year, basis
+        assert code in roster and key not in records, key
+        assert year // 20 * 20 in WINDOWS and url.startswith('https://'), key
+        assert len(groups) > 1 and sum(groups.values()) == n and min(groups.values()) > 0, key
+        ordered = [v for pair in sorted(groups.items(), key=lambda item: -item[1]) for v in pair]
+        records[key] = [title, question, n, publisher, url, locator, note, ordered, new]
+
+    with (HERE / 'returns.csv').open(encoding='utf8') as f:
+        for r in csv.DictReader(f):
+            original = json.loads(r['groups'])
+            groups = {group_id(k, data['extraLabels']): n for k, n in original.items()}
+            assert len(groups) == len(original), (r['code'], r['year'], r['basis'])
+            record(r['code'], int(r['year']), r['basis'], r['territory'], r['question'], int(r['total']),
+                   r['publisher'], r['url'], r['location'], r['note'], groups, True)
+
+    # Reuse the published, already checked national series. The Hungarian
+    # nationality and language questions remain independent. The Croatian
+    # interwar table overlaps the kingdom, and 1880 Dalmatia is in Cisleithania.
+    more = {(i, j): groups for i, j, _, _, groups in json.loads((WORK / 'regional-groups.json').read_text())}
+    for idx, code in [(3, 'SK'), (8, 'HR'), (12, 'HU'), (13, 'HU')]:
+        name, url, _, rows = data['regions'][idx]
+        if not url.startswith('https://'):
+            url = 'https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/tables/' + url
+        for j, (year, kind, n, groups) in enumerate(rows):
+            if year < 1880 or kind not in ('Nationality', 'Mother tongue'):
+                continue
+            if code == 'HR' and year not in (1900, 1910, 1991):
+                continue
+            groups = more.get((idx, j), groups)
+            counts = {k: v for k, v in zip(groups[::2], groups[1::2]) if v}
+            record(code, year, 'N' if kind == 'Nationality' else 'L', roster[code]['name'] + ' · present territory',
+                   kind, n, 'KSH' if code == 'HU' else 'Kocsis et al.', url, name,
+                   'Census retabulation on the present territory. Borders at enumeration could differ.', counts)
+
+    # Only complete inventories with one row per reporting unit are eligible.
+    from ..integrate import unpack
+    for series, rows in unpack('returns').items():
+        code, year, basis = series[1:3], int(series[3:7]), series[-1]
+        if series == 'xBY2019U':
+            continue  # Mother tongue is the default language. Home language stays in the source selector.
+        if code not in {'FI', 'CY', 'RS', 'YU', 'SI', 'AL', 'BY', 'HR', 'BG', 'LT', 'MK'}:
+            continue
+        meta = data['additions'][series]
+        publisher, name, _, url = data['ext'][series][:4]
+        parts = defaultdict(Counter)
+        for _, marker, _, _, _, pairs in rows:
+            unit = code
+            if code == 'YU':
+                # Kosovo is a separate component and Vojvodina is added to
+                # central Serbia. No row enters a second unit or a union total.
+                parent = marker[2].upper()
+                unit = next(k for s, k in [('BOSNA', 'BA'), ('CRNA GORA', 'ME'), ('HRVATSKA', 'HR'),
+                            ('MAKEDONIJA', 'MK'), ('SLOVENIJA', 'SI'), ('KOSOV', 'XK'), ('AKM', 'XK'),
+                            ('VOJVODINA', 'RS'), ('SRBIJA', 'RS')] if s in parent)
+            for k, v in zip(pairs[::2], pairs[1::2]):
+                parts[unit][k] += v
+        assert sum(sum(c.values()) for c in parts.values()) == sum(r[4] for r in rows)
+        if code == 'YU':
+            assert set(parts) == {'BA', 'ME', 'HR', 'MK', 'SI', 'XK', 'RS'}
+        for unit, counts in parts.items():
+            note = meta['note']
+            if code == 'YU':
+                name = roster[unit]['name'] + ' · Yugoslavia'
+                note = 'Sum of the published district or municipal returns. Serbia includes Vojvodina. Kosovo is separate.'
+            if code == 'CY' and year >= 2000:
+                note = 'Only the territory covered by the Republic of Cyprus census.'
+            record(unit, year, basis, name, meta['question'], sum(counts.values()), publisher, url,
+                   'Atlas series ' + series, note, counts)
+
+    # Whole Swiss, Finnish and Austrian returns are assembled from disjoint
+    # published municipalities / districts, using exactly one question.
+    series_rows = defaultdict(list)
+    for p in data['census']:
+        for r in p[5]:
+            if r[2].startswith(('wCH', 'wAT01', 'wFI11rm')):
+                series_rows[r[2][1:3], r[0]].append((p[6], r))
+    for (code, year), entries in sorted(series_rows.items()):
+        if code == 'CH' and year == 2000:
+            continue  # The UN country row supplies this date.
+        assert len(set(pid for pid, _ in entries)) == len(entries)
+        counts = Counter()
+        for _, r in entries:
+            assert sum(r[4][1::2]) == r[3]
+            counts.update(dict(zip(r[4][::2], r[4][1::2])))
+        publisher, _, _, url = data['ext'][r[2]][:4]
+        note = 'Sum of the complete municipal series in the atlas.'
+        if code == 'AT':
+            assert sum(counts.values()) == 8032926
+            url = 'https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_OEsterreich.pdf'
+            question = 'Language of daily use'
+            note = 'All nine state tables combined. The national volume is linked for comparison.'
+        elif code == 'FI':
+            assert len(entries) == 308
+            question = 'Registered language'
+            note = 'Year-end population register. The atlas uses a common municipal geography.'
+        else:
+            question = 'Mother tongue' if year <= 1980 else 'Main language'
+        record(code, year, r[1], roster[code]['name'], question, sum(counts.values()), publisher, url,
+               f'{len(entries):,} reporting units', note, counts)
+    return roster, records
+
+
+def attach_countries(data):
+    roster, records = country_rows(data)
+    points = {}
+    catalogue = []
+    for (code, year, basis), (title, question, total, publisher, url, location, note, counts, new) in sorted(records.items()):
+        country = roster[code]
+        point = points.setdefault(code, [country['name'], float(country['longitude']), float(country['latitude']), []])
+        source = f'CT{code}{year}{basis}'
+        assert source not in data['ext']
+        data['ext'][source] = [publisher, title, 'Country or constituent', url, 'country', note, location]
+        point[3].append([year, basis, source, total, counts, None, question])
+        catalogue.append([code, year, basis, title, question, total, publisher, url, location, note, new])
+    for p in points.values():
+        p[3].sort(key=lambda r: (r[0], r[1] != 'N', r[1] == 'U'))
+    data['countryReturns'] = points
+    return roster, catalogue

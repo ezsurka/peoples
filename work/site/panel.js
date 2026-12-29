@@ -216,7 +216,10 @@ function detail(){
    const title=regionalView()?'Regional history':historicTiles?'Historic area':mapStyle==='area'?'Tile':r?noteBySrc(r[2]):'Selected place';
    names=orderedNames(p);
    const reg=r? db.ext[r[2]]?.[1]||(r[2][0]==='b'||r[2].startsWith('ksh')?'Hungary':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?county[r[2].slice(1)]+' County · Romania':['hr','hr00'].includes(r[2])?'Croatia-Slavonia':r[2]==='at'?p[2]+' · Cisleithania':r[2][0]==='h'?p[2]+' County · Hungary':continents[r[2].slice(0,2)]):(p[2]||'');
-   if(regionalView()){
+   if(countryView()){
+     const unit=r?db.ext[r[2]][1]:p[0];
+     out=head('Country or constituent',unit,names,p[5][0][0]+'–'+p[5].at(-1)[0]+' · '+new Set(p[5].map(r=>r[0])).size+' census dates')
+   }else if(regionalView()){
      out=head(title,names.title,names,p[5][0][0]+'–'+p[5].at(-1)[0]+' · '+new Set(p[5].map(r=>r[0])).size+' census dates')
    }else if(selectedTile?.parts){
      out=head(title,names.title,names,areaSubtitle(selectedTile)+' · '+coords(p.x,p[4]))
@@ -370,7 +373,7 @@ function hideSearch(){
 }
 function suggest(){
  let input=$('query'),q=norm(input.value),list=$('results');
- let pool=regionalView()?regionPoints:q.length?[...places.filter(p=>!p[6].startsWith('TOTU')||p[5].some(r=>resolutionVisible(r))),...db.cities]:['M5700001','M3700001','M2700001','M1900001','A101023','M5800001'].map(id=>byID.get(id));
+ let pool=countryView()?currentRegions():regionalView()?regionPoints:q.length?[...places.filter(p=>!p[6].startsWith('TOTU')||p[5].some(r=>resolutionVisible(r))),...db.cities]:['M5700001','M3700001','M2700001','M1900001','A101023','M5800001'].map(id=>byID.get(id));
  let found=[];
  for(let p of pool){
    let score=0;
@@ -392,7 +395,7 @@ function suggest(){
    const k=[p.x.toFixed(1),p.y.toFixed(1),p[0]].join('|');
    if(p.town&&used.has(k))return false;
    used.add(k);return true
- }).slice(0,regionalView()?regionPoints.length:10).map(f=>f.p);
+ }).slice(0,countryView()?countryPoints.size:regionalView()?regionPoints.length:10).map(f=>f.p);
  pick=-1;
  list.innerHTML=(q?'':regionalView()?'<p class="eyebrow">Explore a region</p>':'<p class="eyebrow">Explore a place</p>')+(results.map((p,j)=>{
    const a=p.town?[]:p[5],n=p.town||mode==='e'?'Regional estimates':`${esc(p[2])}${isDistrict(a[0])?' · '+noteBySrc(a[0][2]):''} · ${a[0][0]}${a.at(-1)[0]!==a[0][0]?'–'+a.at(-1)[0]:''}${mode==='c'&&!opensCurrentCensus(p)?' · Opens '+nearest(year,a.map(x=>x[0])):''}`;

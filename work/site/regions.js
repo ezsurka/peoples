@@ -19,11 +19,27 @@ const regionLayouts={modern:[12,1,3,8,6,5,9,10],historical:[0,2,4,7,11]};
 const regionPoints=[];
 let regionLayout='modern',priorSettlement=null;
 const regionalView=()=>mode==='c'&&requestedStyle==='regional';
-const currentRegions=()=>regionLayouts[regionLayout].map(i=>regionPoints[i]);
+const countryPoints=new Map();
+const countryView=()=>regionalView()&&regionLayout==='countries';
+const currentRegions=()=>countryView()?[...countryPoints.values()]:regionLayouts[regionLayout].map(i=>regionPoints[i]);
 const regionDates=points=>[...new Set(points.flatMap(p=>p[5].map(r=>r[0])))].sort((a,b)=>a-b);
 const censusYears=()=>regionalView()?regionDates(currentRegions()):years;
-const regionalLabel=()=>regionLayout==='modern'?'Present territories':'Historical territories';
+const regionalLabel=()=>countryView()?'Countries':regionLayout==='modern'?'Present territories':'Historical territories';
 const regionURL=file=>file.startsWith('https://')?file:original+'ethnicMAP/tables/'+file;
+
+// A shifted window can straddle the kingdom and its component series.
+// Compare eligible dates before choosing a whole kingdom or its parts.
+const yugoslavUnits=new Set(['BA','HR','ME','MK','RS','SI','XK']);
+function useCountryReturn(p,r,start,end){
+  const newer=code=>countryPoints.get(code)?.[5].some(other=>
+    other[0]>=start&&other[0]<=end&&matchMeasure(other)&&dateRank(other[0])>dateRank(r[0]));
+  if(p.region==='YU')return ![...yugoslavUnits].some(newer);
+  if(yugoslavUnits.has(p.region))return !newer('YU');
+  // The 1926 Russian SFSR includes the Kazakh ASSR. The 1939 returns
+  // show the two republics separately.
+  if(p.region==='KZ'&&start<=1926&&preferredYear===1926)return false;
+  return true
+}
 
 function regionalQuestion(index,t,kind){
   // Positive list only. The table for modern Croatia includes a composite
@@ -41,6 +57,12 @@ function regionalQuestion(index,t,kind){
 }
 async function initRegions(){
   if(db.chapter)return;
+  for(const [code,[name,x,y,series]] of Object.entries(db.countryReturns||{})){
+    const p=[name,'','Country or constituent',x,y,series,'country-'+code,''];
+    const idx=[norm(name),...series.map(r=>norm(db.ext[r[2]][1]))];
+    countryPoints.set(code,Object.assign(p,{x,y:merc(y),layout:'countries',region:code,idx,nearby:[],
+      pop:Math.max(...series.map(r=>r[3]))}))
+  }
   // Check row identity before enriching the abbreviated regional tables.
   for(const [i,k,t,n,groups] of /*REGIONAL_GROUPS*/null){
     const row=db.regions[i][3][k];
@@ -78,9 +100,17 @@ async function initRegions(){
   }
 }
 function regionAt(x,y,points=currentRegions()){
+  if(countryView())return;
   return points.find(p=>p.outline.paths.some(f=>x>=f.a&&x<=f.c&&y>=f.b&&y<=f.d&&queryPath.isPointInPath(f.p,x,y,'evenodd')))
 }
 function fitRegions(points=currentRegions()){
+  if(countryView()){
+    const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+    free();
+    fitBounds(Math.min(...xs)-2,Math.min(...ys)-2,Math.max(...xs)+2,Math.max(...ys)+2,42);
+    if(points.length>1)activeArea='regional';
+    return
+  }
   const paths=points.flatMap(p=>p.outline.paths);
   free();
   fitBounds(Math.min(...paths.map(f=>f.a)),Math.min(...paths.map(f=>f.b)),
@@ -94,14 +124,18 @@ function openRegions(layout=regionLayout,index=null,date=null,measure='auto'){
   const point=selected||{x:cx,y:cy};
   mode='c';requestedStyle='regional';regionLayout=layout;key='';basis=measure;
   comparison=null;coverageKey='';
-  const candidates=currentRegions(),target=regionPoints[index]||regionAt(point.x,point.y,candidates);
+  const candidates=currentRegions();
+  const target=countryView()?countryPoints.get(index):regionPoints[index]||regionAt(point.x,point.y,candidates);
   const preferred=date??year;
   const nearestDate=nearest(preferred,regionDates(index==null?candidates:[target]));
+  // A table isolates one source. Clear it before choosing the initial
+  // marker and measure in another layout.
+  if(activeTable)leaveTable();
   const valid=p=>choose(p,nearestDate);
   selected=index!=null||target&&valid(target)?target:candidates.find(valid)||target||candidates[0];
   $('inspector').scrollTop=0;
   fitRegions();
-  changeYear(nearestDate,false,true)
+  changeYear(nearestDate,false,!countryView()||index!=null)
 }
 function leaveRegions(style){
   if(requestedStyle!=='regional')return;
@@ -112,13 +146,18 @@ function leaveRegions(style){
   if(preferredYear!=null&&!years.includes(preferredYear))preferredYear=null
 }
 function syncRegion(){
+  if(countryView()){
+    visibleTile=selectedTile=comparison=null;
+    return
+  }
   visibleTile=selectedTile=selected?tileByPlace.get(selected)||null:null;
   comparison=selected?{id:selected[6],outline:selected.outline,profile:selected,selected}:null
 }
 function regionalCoverage(v){
   const dates=new Set();
   for(const p of currentRegions()){
-    if(p.outline.paths.some(f=>touchesFrame(f,v)))for(const r of p[5])if(matchMeasure(r))dates.add(r[0])
+    const visible=countryView()?p.x>=v.l&&p.x<=v.r&&p.y>=v.t&&p.y<=v.b:p.outline.paths.some(f=>touchesFrame(f,v));
+    if(visible)for(const r of p[5])if(matchMeasure(r))dates.add(r[0])
   }
   visibleYears=[...dates].sort((a,b)=>a-b);
   if(!grouped)return visibleYears;
@@ -126,6 +165,11 @@ function regionalCoverage(v){
 }
 function regionalNotes(p,r){
   const [name,url]=source(r),index=Number(r[2].slice(2));
+  if(countryView()){
+    const [,,,,,note,location]=db.ext[r[2]];
+    return `<div id="source"><div class="sourceLine">${icon('book')}${anchor(url,esc(name))}</div>
+      <p class="small">${esc(location)}</p>${note?`<p class="small">${esc(note)}</p>`:''}</div>`
+  }
   const caveat=index===3&&r[0]===1941?' This total combines language and nationality from the Hungarian and Slovak censuses. It appears only when both questions are allowed.':
     index===10&&r[0]===1948?' The source’s notes say nationality although the row is italicized.':
     index===9&&r[0]===1934?' The Roma column used ethnic origin.':
@@ -135,7 +179,7 @@ function regionalNotes(p,r){
     <button class="link" id="regionTable">Open source table ${icon('right')}</button></div>`
 }
 function drawRegionGaps(c){
-  if(!$('local').checked)return;
+  if(countryView()||!$('local').checked)return;
   c.save();
   c.strokeStyle='#71695da0';c.lineWidth=1/z;c.setLineDash([2/z,3/z]);
   for(const p of currentRegions()){
@@ -145,6 +189,10 @@ function drawRegionGaps(c){
   c.restore()
 }
 function regionLabel(p){
+  if(p.layout==='countries'){
+    const r=choose(p,year);
+    return r?db.ext[r[2]][1].split(' · ')[0]:p[0]
+  }
   if(p.region===1)return z<34?'Transylvania & west':'Transylvania & western Romania';
   if(z<40&&p.region===0)return 'Transylvania';
   if(z<40&&p.region===4)return 'NE Hungary';

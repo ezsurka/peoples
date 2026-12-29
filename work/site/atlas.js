@@ -53,7 +53,7 @@ function responseTotal(values){
 }
 const groupPct=(v,n,s)=>sharesOnly(s)?formatShare(v/100,declaration(s)?2:1):pct(v,n);
 const rankingWeight=(v,r)=>sharesOnly(r[2])?v/10000*r[3]:v;
-const question=r=>db.additions?.[r[2]]?.question??(r[2].startsWith('RG')?r[6]:r[2].startsWith('wGB')?'Ethnic group':r[2].startsWith('wIE')?'Ethnic or cultural background':r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wAL2023U'?'Language usually spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]]);
+const question=r=>db.additions?.[r[2]]?.question??(r[2].startsWith('RG')||r[2].startsWith('CT')?r[6]:r[2].startsWith('wGB')?'Ethnic group':r[2].startsWith('wIE')?'Ethnic or cultural background':r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wAL2023U'?'Language usually spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]]);
 function cautions(p,r){
   if(db.additions?.[r[2]])return tableNote(r[2]);
   const [t,,s]=r,cn=s.replace(/^\+/,'').slice(0,2);
@@ -397,6 +397,7 @@ function choose(p,y,asWindow=grouped,style=requestedStyle){
     if(!eligible(p,r,style)||asWindow&&!useInventory(r,t,last,style))continue;
     if(!found||(asWindow?dateRank(found[0])<dateRank(r[0]):found[0]<r[0]))found=r;
   }
+  if(found&&asWindow&&p.layout==='countries'&&!useCountryReturn(p,found,t,last))return;
   // For a complete national series, an older municipality can already have
   // merged into a newer return in this window. Avoid displaying both outlines.
   if(found&&asWindow&&(p.swiss||p.western)){
@@ -565,7 +566,7 @@ function updateRecords(){
 }
 function updateStyle(){
   historicTiles=mode==='c'&&requestedStyle==='historic';
-  mapStyle=mode==='c'&&requestedStyle!=='pie'?'area':'pie';
+  mapStyle=mode==='c'&&requestedStyle!=='pie'&&!countryView()?'area':'pie';
   if(historicTiles&&!officialFirst){
     officialFirst=true;$('reference').value='official';
     for(const a of all)a.outline=boundaryFor(a.p,a.r)
@@ -580,13 +581,14 @@ function styleControls(){
   $('referenceRow').hidden=!!db.chapter||mode!=='c'||historicTiles||regional;
   $('regionRow').hidden=$('regionOptions').hidden=!regional;
   $('regionLayout').value=regionLayout;
+  $('countryNote').hidden=!countryView();
   if(regional)$('regionCount').textContent=all.length+(nameLanguage==='en'?' of '+currentRegions().length+' mapped':' / '+currentRegions().length);
   for(const button of $('regionOptions').querySelectorAll('[data-layout]'))
     button.setAttribute('aria-pressed',button.dataset.layout===regionLayout);
   if(!db.chapter)$('query').placeholder=regional?'Search regions':'Search places';
   $('finerRow').hidden=!historicTiles||!db.refinements;
   $('areaExplain').hidden=mode!=='c';
-  $('areaExplain').textContent=regional?'Each region uses a published census total. Alternate territories have separate boundaries and histories. Blank outlines have no return for this date and measure.':historicTiles?
+  $('areaExplain').textContent=countryView()?'Each circle shows one return for a country or constituent territory. Use the date bar to compare periods.':regional?'Each region uses a published census total. Alternate territories have separate boundaries and histories. Blank outlines have no return for this date and measure.':historicTiles?
     nameLanguage!=='en'?tr(finerBorders&&db.refinements?'Historic Tiles join local boundaries.':'Historic Tiles keep one reference outline.')+' '+tr('Coverage')+' ≥ '+minimumLandShare*100+'%':
     (finerBorders&&db.refinements?`Historic Tiles join local boundaries. Reporting tiles must cover at least ${minimumLandShare*100}% of the full reference area.`:`Historic Tiles keep one reference outline. Reporting tiles must cover at least ${minimumLandShare*100}% of it.`):
     !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':
@@ -801,7 +803,8 @@ function legend(){
     (!$('sizeRow').hidden?'Circle area is proportional to population. ':'')+
     (all.some(a=>declaration(a.r[2]))?'South Tyrol shows shares of valid language group declarations. ':'')+
     (all.some(a=>multiple(a.r[1],a.r[2]))?(mapStyle==='area'?'Multiple responses blend by answer count.':'Multiple responses divide circles by answer count.'):''));
-  if(regionalView())$('keyInfo').textContent='Each color combines the group shares reported for that region. Select a group to focus on its share. Blank regions have no return for the chosen date.';
+  if(countryView())$('keyInfo').textContent='Each circle uses the census responses for one country or constituent. Select a group to focus on its share.';
+  else if(regionalView())$('keyInfo').textContent='Each color combines the group shares reported for that region. Select a group to focus on its share. Blank regions have no return for the chosen date.';
   localize($('keyInfo'));
   populationKey();
   $('clearKey').disabled=!key

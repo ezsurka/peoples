@@ -690,7 +690,11 @@ nav{gap:clamp(14px,1.42vw,24px)}
 #regionOptions{padding:16px 21px 0}
 #regionOptions .tabs{display:flex;margin-top:8px;gap:3px}
 #regionOptions .tabs button{flex:1;font-size:14px;height:33px;padding:0 3px;white-space:nowrap}
-#regionOptions:not([hidden])+#detail{min-height:calc(100% - 78px)}
+#countryNote{margin:10px 20px 0;font-size:13px;line-height:1.35;color:#536969}
+#countryNote a{color:var(--teal,#174e50);font-weight:600}
+#regionOptions .tabs button{white-space:normal;height:auto;min-height:36px;line-height:1.15;padding:5px 3px}
+#regionOptions .tabs [data-layout=countries]{flex:.8}
+#regionOptions:not([hidden])~#detail{min-height:calc(100% - 78px)}
 #showRegion{font-weight:600;gap:7px}
 @container(max-width:1180px){
   #display button{padding-inline:8px}

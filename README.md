@@ -30,6 +30,7 @@ The [European source guide](European-source-guide.md) distinguishes available la
 - Compare [Sarajevo](https://peoples-of-europe.vercel.app/#bosnia-2013-historic), [Montenegro](https://peoples-of-europe.vercel.app/#montenegro-2023-historic), [Kosovo](https://peoples-of-europe.vercel.app/#kosovo-2024-areas) and [Belgrade](https://peoples-of-europe.vercel.app/#yugoslavia-1961-historic). Earlier urban returns sometimes span several modern municipalities.
 - [Greece, 1928](https://peoples-of-europe.vercel.app/#greece-1928-areas) uses grouped prefecture totals. The local returns remain available in Pie charts. [Finland, 2025](https://peoples-of-europe.vercel.app/#finland-2025-areas) has 36 annual registered-language observations per municipality.
 
+- Choose **Regional history → Countries** for census totals at country or constituent level. The [country index](https://peoples-of-europe.vercel.app/country-coverage.html) links eight 20-year windows to the map and lists dates, questions and gaps. Select a circle to check its territory and population base. [Methods and sources](Research-notes.md#country-census-returns) explain how the country series stay separate from the local layers.
 - The default **10-year window** combines dates from the first year up to the start of the second. **1990–2000** covers 1990 through 1999. The latest matching year wins unless you focus a census by clicking its history bar or opening a named map. The chart and place playback keep your window width and alignment. Open the date beside the play button to choose **Single year**, **5 years**, **10 years** or **20 years**, adjust by one year or reset the alignment.
 - [Hungary · 1900](https://peoples-of-europe.vercel.app/#hungary-1900-areas) opens the decade with Szeged selected. The [source notes](Research-notes.md#hungary-in-1900) describe 3,907 new returns, the [row transcription](work/hungary-1900.csv) and the borrowed 1910 outlines.
 - [Hungary · 1920](https://peoples-of-europe.vercel.app/#hungary-1920-areas) and [Hungary · 1930](https://peoples-of-europe.vercel.app/#hungary-1930-areas) open on Makó. The [interwar source notes](Research-notes.md#hungary-in-1920-and-1930) explain coverage and link to both scans.
@@ -200,6 +201,8 @@ The atlas keeps up to four recent census layouts, three native map images and tw
 The browser icon uses the header compass with a cream circular backing. After editing that compass, run `python3 icons.py` from `work/` with Playwright and Chromium installed, then rebuild the site.
 
 ### Tests
+
+For the country index, serve the web build of `public/` locally and run `python3 research/countries/test_map.py http://127.0.0.1:8000/` from `work`. The test opens each published question, checks all eight periods and verifies that the country and local layers stay separate.
 
 The Playwright tests use a locally installed Chromium build. The offline checks disable network access. After building the hosted version, run `python3 test_guide.py` from `work/` to check the opening guide against `public/` on a temporary local server.
 

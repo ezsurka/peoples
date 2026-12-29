@@ -118,7 +118,7 @@ function areaPlan(rows,historic=historicTiles){
 const areaCount=a=>a.parts?.length||1;
 const areaSubtitle=a=>a.parts?fmt(areaCount(a))+' mapped '+(a.parts.length===1?'entry':'entries'):noteBySrc(a.r[2]);
 const areaPlace=a=>a.outline?.fixedID?historicLabel(a.outline):a.p;
-const areaName=a=>formatPlace(areaPlace(a));
+const areaName=a=>a.p.layout==='countries'?db.ext[a.r[2]][1]:formatPlace(areaPlace(a));
 function censusPool(dates){
   return dates.length===1?byYear[dates[0]]:new Set(dates.flatMap(t=>byYear[t]))
 }
@@ -167,6 +167,7 @@ function localTile(p,r=choose(p,year,grouped,'pie')){
   return tileByID.get(key)||municipalSelection(point,tileByID,false)
 }
 function displayBoundary(p,r){
+  if(p.layout==='countries')return null;
   if(mapStyle!=='pie'||!r)return boundaryFor(p,r);
   const point=byID.get(p[6])||p;
   if(choose(point,year)===r)return localTile(point,r)?.outline;
@@ -191,6 +192,11 @@ function planDisplay(){
   }
   tileByPlace=new Map();tileByID=new Map();
   rejectedAreas=new Map();rejectedSeats=new Map();
+  if(countryView()){
+    mapped=all;
+    gapTiles=[];areaPaintOrder=[];
+    syncRegion();return
+  }
   const plan=regionalView()?all:mode==='c'?areaPlan(tileRows()):[];
   const edition=grouped&&officialFirst&&!regionalView()?latestTiles(plan):plan;
   const tiles=historicTiles?poolHistoric(edition,grouped?year:null,rejectedAreas):edition;
