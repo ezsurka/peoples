@@ -36,6 +36,8 @@ DE,Germany,13.4,52.52,276
 DE-NW,North Rhine-Westphalia,6.77,51.23,
 DE-SH,Schleswig-Holstein,10.14,54.32,
 GR,Greece,23.73,37.98,300
+GR-ATH-EDU,German school in Athens,23.728,37.984,
+GR-TH-EDU,German school in Thessaloniki,22.935,40.641,
 HU,Hungary,19.04,47.50,348
 IS,Iceland,-21.94,64.15,352
 IS-EDU,Icelandic schools,-21.94,64.15,
@@ -74,6 +76,8 @@ PL-BIA,Białystok districts,23.17,53.13,
 PL-GAL,Galicia · Kraków,19.94,50.06,
 PL-MIE,Miechucino,18.02,54.34,
 PT,Portugal,-9.14,38.72,620
+PT-LIS-EDU,German school in Lisbon,-9.150,38.725,
+PT-POR-EDU,German school in Porto,-8.611,41.149,
 RO,Romania,26.10,44.43,642
 RO-BUK,Bukovina · Suceava,26.26,47.65,
 RU,Russia,37.62,55.75,643

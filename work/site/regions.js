@@ -45,7 +45,7 @@ const territorialReturns={
   'ES-CAT':['ES-BCN'],'ES-PV':['ES-BIL'],
   // Populate from the country prefix. Shifted periods can include
   // both a 1930 census and earlier district or school registers.
-  GB:[],DE:[],AL:[],BA:[],MD:[],MK:[],XK:[],SE:[],VA:[]
+  GB:[],DE:[],AL:[],BA:[],GR:[],MD:[],MK:[],XK:[],SE:[],VA:[]
 };
 // In shifted windows a national survey can overlap departmental rates.
 // Keep the two layouts' sets of parent and child markers independent.

@@ -39,6 +39,7 @@ KNOWN = dict(pair.split('=') for pair in (
     'Spanish=es|Swedish=sv|Tatar=ta|Turkish=tr|Ukrainian=ua|Yiddish=yi|Yugoslav=yu|Vlach=vl|'
     'Can speak Irish=iespeak|Cannot speak Irish=ieno|No Irish reported=ieblank|'
     'Sephardic=jwsep|Ashkenazi=jwash|Children of Walloon miners=bewmin|'
+    'German-speaking pupils=depupils|Remaining pupils=restpupils|'
     'Roma=rm|Aromanian=ar|Arabic=ab|Bunjevci=bu|Unknown=na|Undeclared=ud|Other=ot|'
     'Declined to answer=refuse|Italian and Ladin=itl|Serbian and Croatian=sc|Remaining population=rest'
 ).split('|'))

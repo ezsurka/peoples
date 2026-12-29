@@ -1010,6 +1010,23 @@ def caucasus_schools():
 def school_registers(cache):
     caucasus_schools()
 
+    # Schülerzahlen gives the German-speaking subset separately from
+    # Unterrichtssprache, the language(s) used to teach at each school.
+    for code, city, page, enrolled, german in [
+        ('GR-ATH-EDU', 'Athens', 4, 684, 125),
+        ('GR-TH-EDU', 'Thessaloniki', 4, 318, 15),
+        ('PT-LIS-EDU', 'Lisbon', 7, 626, 202),
+        ('PT-POR-EDU', 'Porto', 7, 309, 26),
+    ]:
+        country = COUNTRIES[code[:2]]['name']
+        add(code, 1967, 'L', f'{city} · German School · {country}',
+            'Pupils recorded as German-speaking', enrolled, 'West German Foreign Office · Bundestag',
+            f'https://dserver.bundestag.de/btd/05/021/0502121.pdf#page={page}',
+            f'Drucksache V/2121, 31 August 1967, p. {page}. {country}, {city}, Schülerzahlen.',
+            'One school only. The report lists German-speaking pupils separately from the language of instruction. '
+            'It gives no language breakdown for the remaining pupils. The year is the report date.',
+            {'German-speaking pupils': german, 'Remaining pupils': enrolled - german})
+
     # The same six figures appear on p. 332 of Cities in the Balkans
     # (2021). The total in that edition is 41. Only the 2024 edition balances.
     add('MK-BIT-EDU', 1885, 'N', 'Monastir (Bitola) · American girls’ school',
