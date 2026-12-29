@@ -555,6 +555,23 @@ def liechtenstein():
 
 
 def poland():
+    # Supplement, p. XVI. Footnote b includes 304,322 in Poland's total
+    # but excludes them from both geographic splits and the four categories.
+    towns = [6395670, 189911, 785450, 53558]
+    villages = [14124508, 227520, 1502850, 345968]
+    previous = [17948553, 229429, 251861, 373517]
+    recovered = [2571625, 188002, 2036439, 26009]
+    counts = [20520178, 417431, 2288300, 399526]
+    for a, b in [(towns, villages), (previous, recovered)]:
+        assert [x + y for x, y in zip(a, b, strict=True)] == counts
+    add('PL', 1946, 'N', 'Poland', 'Nationality', 23929757, 'Główny Urząd Statystyczny',
+        'https://statlibr.stat.gov.pl/exlibris/aleph/a22_1/apache_media/473MVL6RCN1X85KD5XQ2KTRRQRC36L.pdf#page=16',
+        '14 February 1946 summary census, supplement, p. XVI, Poland and notes a–b',
+        'Resettlement was underway. The census separates pending cases and includes 304,322 people '
+        'in the total without a nationality breakdown.',
+        dict(zip(['Polish', 'Pending verification or rehabilitation', 'German', 'Other',
+                  'Outside the nationality breakdown'], counts + [304322], strict=True)))
+
     # Table 7.2 reports first and second identities. Only the first column
     # partitions the population, including respondents with two identities.
     groups = dict(zip('Silesian Kashubian German Ukrainian Belarusian English American Italian Jewish Russian '
@@ -602,6 +619,35 @@ def central(cache):
         url, 'Vol. 150, 1 December 1900, via M. Rademacher',
         'Bilingual German speakers form a separate category. The census includes territories outside Germany today.',
         dict(zip(groups.split('|'), values[1:], strict=True)))
+
+    # 1925, p. 635. Citizens and noncitizens by bilingual and single
+    # response. German proficiency in the last columns is a nested subtotal.
+    languages = {
+        'Polish': (507721, 37977, 214115, 142199),
+        'Masurian': (31172, 171, 49926, 372),
+        'Wendish': (9967, 37, 62462, 160),
+        'Czech or Moravian': (9983, 6220, 10795, 19587),
+        'Danish': (2289, 900, 5222, 2272),
+        'Lithuanian': (2860, 407, 2751, 1457),
+        'Dutch': (1343, 7089, 3461, 24489),
+        'Russian': (3371, 5316, 3581, 19372),
+        'English': (1675, 1454, 3576, 4871),
+        'Italian': (290, 2304, 994, 7912),
+        'French': (1994, 1339, 3375, 3763),
+        'Hungarian': (330, 1728, 885, 5473),
+        'Other': (3346, 7125, 12809, 25110),
+    }
+    assert list(map(sum, zip(*languages.values(), strict=True))) == [576341, 72067, 373952, 257037]
+    groups = {'German only': 60503230 + 627992}
+    for language, (a, b, c, d) in languages.items():
+        groups['German and ' + (language if language != 'Other' else 'another language')] = a + b
+        groups[language] = c + d
+    add('DE', 1925, 'L', 'German Reich · excluding the Saar', 'Mother tongue', 62410619,
+        'Statistisches Reichsamt · Universitätsbibliothek Mannheim',
+        'https://digi.bib.uni-mannheim.de/fileadmin/gv/364900261_19250401/pdf/364900261_0647.pdf',
+        '16 June 1925 census, pp. 633–635, resident population and mother tongues',
+        'Includes foreign residents. A person reporting German and another mother tongue counts once '
+        'in the bilingual category. Knowledge of German is a separate question.', groups)
 
     url = 'https://www.czoernig.com/_files/ugd/289401_999b494355a048fdbdbc3ebfb08269aa.xlsx'
     read(cache, 'at1880.xlsx', url)
@@ -817,6 +863,56 @@ def united_nations(cache):
                     f'Table {table}, both sexes, all areas. {rows[0][5]}.', note, counts)
 
 
+def yugoslav_districts(cache, kingdom, languages):
+    # The same 378 districts are listed by banovina and by later territory.
+    # Several names repeat or gain a qualifier in the second table. Compare
+    # the complete numeric rows including multiplicity, then each subtotal.
+    url, regions = population_table(cache, 'yugoslavia-lang-1931')
+    columns = range(2, 8)
+    assert regions[0][1:] == kingdom[0][1:] and regions[1][1:] == kingdom[1][1:]
+    units = {
+        'Bosna i Hercegovina': 'BA', 'Crna Gora': 'ME', 'Hrvatska': 'HR',
+        'Makedonija': 'MK', 'Slovenija': 'SI', 'Srbija - Uža Srbija': 'RS',
+        'Srbija - Kosovo-Metohija': 'XK', 'Srbija - Vojvodina': 'RS',
+    }
+
+    def sections(rows):
+        totals, districts = {}, Counter()
+        subtotal = None
+        for row in rows[2:]:
+            if row[1] == 'Ukupno':
+                assert subtotal and not any(pending) and row[1:] == rows[0][1:]
+                subtotal = None
+                continue
+            values = tuple(numbers(row, 1, columns))
+            if subtotal is None:
+                assert row[0] not in totals
+                subtotal = row[0]
+                totals[subtotal] = values
+                pending = list(values)
+            else:
+                districts[values] += 1
+                pending = [a - b for a, b in zip(pending, values, strict=True)]
+        assert subtotal and not any(pending)
+        assert [sum(col) for col in zip(*totals.values(), strict=True)] == numbers(rows[1], 1, columns)
+        assert sum(districts.values()) == 378 and len(districts) == 378
+        assert sum(map(sum, districts.elements())) == int(rows[1][1]) == 13934038
+        return totals, districts
+
+    provinces, original = sections(kingdom)
+    parts, districts = sections(regions)
+    assert len(provinces) == 10 and districts == original and parts.keys() == units.keys()
+    for code in sorted(set(units.values())):
+        names = [name for name, unit in units.items() if unit == code]
+        counts = [sum(col) for col in zip(*(parts[name] for name in names), strict=True)]
+        title = ('Macedonia' if code == 'MK' else COUNTRIES[code]['name']) + ' · Yugoslavia'
+        note = '1931 districts regrouped by later territory. The census combines four South Slavic languages.'
+        if code == 'RS':
+            note += ' Includes Vojvodina. Kosovo has its own point.'
+        add(code, 1931, 'L', title, 'Reported language', sum(counts), 'Population Statistics', url,
+            'District subtotals, ' + ' and '.join(names), note, dict(zip(languages, counts, strict=True)))
+
+
 def historical(cache):
     # Use one national row only, never any of its regional subtotals.
     sources = {
@@ -851,7 +947,7 @@ def historical(cache):
                 header = header[:-1]
             assert len(header) == len(row), stem
             if stem in categories:
-                header[start + 1:] = categories[stem].split('|')
+                header = header[:start + 1] + categories[stem].split('|')
                 assert len(header) == len(row)
             indices = [i for i in range(start + 1, len(header)) if header[i] and not header[i].startswith('(incl.')]
             assert all(not row[i] for i in range(start + 1, len(header)) if not header[i])
@@ -881,6 +977,8 @@ def historical(cache):
             add(code, year, 'L' if lang else 'N', title, 'Reported language' if lang else 'Ethnic affiliation',
                 int(row[start]), 'Population Statistics', url, 'Country row, ' + row[0], note,
                 dict(zip(groups, numbers(row, start, indices), strict=True)))
+            if code == 'YU' and year == 1931:
+                yugoslav_districts(cache, rows, groups)
 
     url, rows = population_table(cache, 'empire1897-lang')
     header, row = rows[:2]

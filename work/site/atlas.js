@@ -400,7 +400,7 @@ function choose(p,y,asWindow=grouped,style=requestedStyle){
     if(!eligible(p,r,style)||asWindow&&!useInventory(r,t,last,style))continue;
     if(!found||(asWindow?dateRank(found[0])<dateRank(r[0]):found[0]<r[0]))found=r;
   }
-  if(found&&asWindow&&p.layout==='countries'&&!useCountryReturn(p,found,t,last))return;
+  if(found&&p.layout==='countries'&&!useCountryReturn(p,found,t,last))return;
   // For a complete national series, an older municipality can already have
   // merged into a newer return in this window. Avoid displaying both outlines.
   if(found&&asWindow&&(p.swiss||p.western)){
@@ -410,6 +410,7 @@ function choose(p,y,asWindow=grouped,style=requestedStyle){
 }
 function showSource(p,t){
  const r=exact(p,t);
+ if(p.layout==='countries'&&t===1931&&(p.region==='YU'||yugoslavUnits.has(p.region)))preferYugoslavTotal=p.region==='YU';
  if(r&&db.additions?.[r[2]]&&!tableEligible(r)){
    if(languageTables.has(r[2]))basis='lang';
    else {activeTable=r[2];grouped=false;requestedStyle='pie';coverageKey=''}

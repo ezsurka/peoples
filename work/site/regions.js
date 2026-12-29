@@ -30,14 +30,16 @@ const censusYears=()=>regionalView()?regionDates(currentRegions()):years;
 const regionalLabel=()=>surveyView()?'Language surveys':countryView()?'Countries':regionLayout==='modern'?'Present territories':'Historical territories';
 const regionURL=file=>file.startsWith('https://')?file:original+'ethnicMAP/tables/'+file;
 
-// A shifted window can straddle the kingdom and its component series.
-// Compare eligible dates before choosing a whole kingdom or its parts.
+// In 1931 the kingdom and its territories report the same people.
+// Prefer the territories on a tie unless the reader opened the kingdom.
 const yugoslavUnits=new Set(['BA','HR','ME','MK','RS','SI','XK']);
+let preferYugoslavTotal=false;
 function useCountryReturn(p,r,start,end){
-  const newer=code=>countryPoints.get(code)?.[5].some(other=>
-    other[0]>=start&&other[0]<=end&&matchMeasure(other)&&dateRank(other[0])>dateRank(r[0]));
-  if(p.region==='YU')return ![...yugoslavUnits].some(newer);
-  if(yugoslavUnits.has(p.region))return !newer('YU');
+  const outranks=(code,preferTie)=>countryPoints.get(code)?.[5].some(other=>
+    other[0]>=start&&other[0]<=end&&matchMeasure(other)&&
+    (dateRank(other[0])>dateRank(r[0])||preferTie&&other[0]===r[0]));
+  if(p.region==='YU')return ![...yugoslavUnits].some(code=>outranks(code,!preferYugoslavTotal));
+  if(yugoslavUnits.has(p.region))return !outranks('YU',preferYugoslavTotal);
   // The 1926 Russian SFSR includes the Kazakh ASSR. The 1939 returns
   // show the two republics separately.
   if(p.region==='KZ'&&start<=1926&&preferredYear===1926)return false;
@@ -128,6 +130,7 @@ function openRegions(layout=regionLayout,index=null,date=null,measure='auto'){
   if(!regionalView())priorSettlement=selected;
   const point=selected||{x:cx,y:cy};
   mode='c';requestedStyle='regional';regionLayout=layout;key='';basis=measure;
+  preferYugoslavTotal=layout==='countries'&&index==='YU';
   comparison=null;coverageKey='';
   const candidates=currentRegions();
   const target=countryView()?countryPools[layout].get(index):regionPoints[index]||regionAt(point.x,point.y,candidates);
@@ -172,8 +175,10 @@ function regionalNotes(p,r){
   const [name,url]=source(r),index=Number(r[2].slice(2));
   if(countryView()){
     const [,,,,,note,location]=db.ext[r[2]];
+    const alternate=r[0]===1931&&(p.region==='YU'||yugoslavUnits.has(p.region))?
+      `<button class="link" id="yugoslavDetail">${p.region==='YU'?'Show seven territories':'Show the kingdom total'} · 1931 ${icon('right')}</button>`:'';
     return `<div id="source"><div class="sourceLine">${icon('book')}${anchor(url,esc(name))}</div>
-      <p class="small">${esc(location)}</p>${note?`<p class="small">${esc(note)}</p>`:''}</div>`
+      <p class="small">${esc(location)}</p>${note?`<p class="small">${esc(note)}</p>`:''}${alternate}</div>`
   }
   const caveat=index===3&&r[0]===1941?' This total combines language and nationality from the Hungarian and Slovak censuses. It appears only when both questions are allowed.':
     index===10&&r[0]===1948?' The source’s notes say nationality although the row is italicized.':

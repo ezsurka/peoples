@@ -79,6 +79,12 @@ def check(browser, base):
     assert links['country-IE-1926-L'][1:3] == ['Ability to speak Irish · ages 3+', 2802452]
     assert links['country-IE-2016-L'][2] == 4569261 and links['country-IE-2016-N'][2] == 4689921
     assert by_window[2000]['IE'][2] == 'CTIE2016N'
+    assert by_window[1920]['DE'][2] == 'CTDE1925L' and by_window[1940]['PL'][2] == 'CTPL1946N'
+    yugoslav = {'BA': 2323555, 'ME': 360044, 'HR': 3443144, 'MK': 949958,
+                'SI': 1144298, 'RS': 5160975, 'XK': 552064}
+    assert sum(yugoslav.values()) == links['country-YU-1931-L'][2] == 13934038
+    for code, total in yugoslav.items():
+        assert links[f'country-{code}-1931-L'][2] == total
     assert len(index) == len({(r['series'], r['start']) for r in index}) == len(set(r['series'] for r in index))*8
     for row in index:
         key = row['series'], int(row['start'])
@@ -139,6 +145,9 @@ def check(browser, base):
           count('IE',2016,'White Irish','N')===3854226&&count('IE',2016,'Not stated','L')===139896&&
           count('IE',2022,'Can speak Irish','L')===1873997&&
           count('CZ',2021,'Two ethnicities')===420101&&count('PL',2021,'Polish')===37499700&&
+          count('PL',1946,'Polish')===20520178&&count('PL',1946,'Outside the nationality breakdown')===304322&&
+          count('DE',1925,'German only')===61131222&&count('DE',1925,'Polish')===356314&&
+          count('DE',1925,'German and Polish')===545698&&
           count('BA',1910,'Slovak')===482&&count('LI',1980,'German')===22892&&
           count('LI',2010,'Serbian & Croatian')===244&&count('LI',2015,'Serbian & Croatian')===325&&
           count('LI',2020,'Serbian & Croatian')===288&&count('LI',2020,'Ukrainian')===17&&
@@ -152,21 +161,48 @@ def check(browser, base):
         page.goto(base + '#countries-' + str(start))
         page.wait_for_function('t=>grouped&&windowSize===20&&firstYear(year)===t&&!dirty&&!drawId', arg=start)
         got = ev("""mapped.map(({p,r,outline,parts})=>p.layout==='countries'&&!outline&&!parts?r[2]:'unexpected')""")
-        assert sorted(got) == sorted(v[2] for v in by_window[start].values()), (start, got)
+        expected = dict(by_window[start])
+        if start == 1920:
+            assert expected.pop('YU')[2] == 'CTYU1931L'
+        assert sorted(got) == sorted(v[2] for v in expected.values()), (start, got)
         assert ev("!activeTable&&mapStyle==='pie'&&tileByPlace.size===0&&steps.length===8")
         if start == 1880:
             assert ev("""mapped.some(({r})=>r[2]==='CTRS1895N'&&r[3]===2312484)&&
                 mapped.some(({r})=>r[2]==='CTAT1880U'&&r[3]===21794231)&&
                 mapped.some(({r})=>r[2]==='CTHR1890L'&&r[3]===2186410&&db.ext[r[2]][1]==='Croatia-Slavonia')""")
         print(start, len(got), 'distinct series')
+    # Check the displayed groups, not just the population. Both directions
+    # must replace the entire set, including the two points in Belgrade.
+    page.goto(base + '#country-BA-1931-L')
+    page.wait_for_function("selected?.region==='BA'&&year===1931&&!grouped&&!dirty&&!drawId")
+    def yugoslav_groups(expected):
+        rows = ev("""mapped.filter(({p})=>p.region==='YU'||yugoslavUnits.has(p.region))
+                     .map(({p,r})=>[p.region,r[3],pairs(r[4])])""")
+        assert len(rows) == len(expected) and {k: n for k, n, _ in rows} == expected
+        total = Counter()
+        for _, _, groups in rows:
+            total.update(dict(groups))
+        return total
+
+    parts = yugoslav_groups(yugoslav)
+    assert len(parts) == 6 and sum(parts.values()) == 13934038
+    page.click('#yugoslavDetail')
+    assert parts == yugoslav_groups({'YU': 13934038})
+    page.click('#yugoslavDetail')
+    assert parts == yugoslav_groups(yugoslav)
+    page.goto(base + '#countries-1920')
+    page.wait_for_function("grouped&&firstYear(year)===1920&&!dirty&&!drawId")
+    assert parts == yugoslav_groups(yugoslav)
     # Test all shifted 20-year windows that cross a change in reporting unit.
     assert ev("""()=>{
-        for(const start of [1902,1910,1911,1920,1929,1931]){
+        for(let start=1902;start<=1931;start++){
           offsetYear=start%20;
           for(const focus of [null,1910,1921,1926,1931,1948]){
             preferredYear=focus;
             const used=new Map(currentRegions().map(p=>[p.region,choose(p,start)]));
             if(used.get('YU')&&[...yugoslavUnits].some(k=>used.get(k)))return false;
+            if(start===1920&&focus===1921&&used.get('YU')?.[0]!==1921)return false;
+            if(start===1920&&focus===1931&&[...yugoslavUnits].some(k=>used.get(k)?.[0]!==1931))return false;
             if(used.get('RU')?.[0]===1926&&used.get('KZ'))return false;
             if(start===1920&&focus===1926&&used.get('RU')?.[0]!==1926)return false;
           }
