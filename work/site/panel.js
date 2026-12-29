@@ -208,11 +208,11 @@ function surveyDetail(p,names){
   if(!r)return out+`<p class="info">No percentage for this area in ${periodTitle()}. Choose an available year above.</p>`;
   const rate=censusRate(r[2]);
   out+=`<div class="subrow"><h3>${question(r)}</h3><span class="stamp">${r[0]}</span></div>
-    <p class="minor">${rate?'France · departmental census':esc(surveySample(r))+' · '+esc(r[7])+' · survey percentages'}</p>
+    <p class="minor">${rate?esc(r[7]):esc(surveySample(r))+' · '+esc(r[7])+' · survey percentages'}</p>
     <div class="surveyShares">${pairs(r[4]).map(([k,v])=>`
       <div><span class="key" translate="no">${dot(k)}${esc(groupLabel(k,r[1]))}</span><strong>${groupPct(v,100,r[2])}</strong>
       <span class="surveyBar"><i style="width:${v}%;background:${color(k)}"></i></span></div>`).join('')}</div>
-    <p class="info">${rate?'The source gives one rate for this department. The rest of the ring has no separate label.':'Only positive shares appear here. Rounding and multiple answers can affect the total.'}</p>`;
+    <p class="info">${rate?'The source gives one percentage. The rest of the ring has no separate label.':'Only positive shares appear here. Rounding and multiple answers can affect the total.'}</p>`;
   return out+regionalNotes(p,r)
 }
 function detail(){

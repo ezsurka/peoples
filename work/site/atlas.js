@@ -42,7 +42,7 @@ const groupTotal=r=>r[0]===1920&&r[2].startsWith('v')?responseTotal(r[4]):r[3];
 const surveySource=s=>s?.startsWith('SV');
 const censusRate=s=>s?.startsWith('CR')&&db.ext[s]?.[4]==='census-rate';
 const reportedPercent=s=>surveySource(s)||censusRate(s);
-const surveySample=r=>censusRate(r[2])?'Census percentage':r[3]==null?'Sample size unreported':fmt(r[3])+' '+r[8];
+const surveySample=r=>censusRate(r[2])?db.ext[r[2]][2]:r[3]==null?'Sample size unreported':fmt(r[3])+' '+r[8];
 const shareBase=r=>reportedPercent(r[2])?100:sharesOnly(r[2])?10000:groupTotal(r);
 function reportedTotals(r){
   const n=groupTotal(r);
@@ -596,7 +596,7 @@ function styleControls(){
   $('countryNote').hidden=$('countryBasis').hidden=!countryView();
   if(countryView()){
     $('countryScope').textContent=surveyView()?
-      'Each ring shows a census rate or the most frequent survey answer. Select a ring to see the question and who it covers.':
+      'Each ring shows a published rate or the most frequent survey answer. Select a ring to see the question and who it covers.':
       'Diamonds mark circles too small to see clearly. Select a symbol to see who was counted and where.';
     for(const button of $('countryBasis').querySelectorAll('[data-evidence]'))
       button.setAttribute('aria-pressed',button.dataset.evidence===regionLayout)
@@ -822,7 +822,7 @@ function legend(){
     (!$('sizeRow').hidden?'Circle area is proportional to population. ':'')+
     (all.some(a=>declaration(a.r[2]))?'South Tyrol shows shares of valid language group declarations. ':'')+
     (all.some(a=>multiple(a.r[1],a.r[2]))?(mapStyle==='area'?'Multiple responses blend by answer count.':'Multiple responses divide circles by answer count.'):''));
-  if(surveyView())$('keyInfo').textContent='Each ring shows a survey or census percentage. Questions vary between language and ethnicity. Grey rings have no positive percentage for that answer.';
+  if(surveyView())$('keyInfo').textContent='Each ring shows a reported percentage. Questions vary between language and ethnicity. Grey rings have no positive percentage for that answer.';
   else if(countryView())$('keyInfo').textContent='Circle area shows the count. Hollow diamonds locate small circles. Select a group to focus on its share.';
   else if(regionalView())$('keyInfo').textContent='Each color combines the group shares reported for that region. Select a group to focus on its share. Blank regions have no return for the chosen date.';
   localize($('keyInfo'));

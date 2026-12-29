@@ -79,12 +79,17 @@ def check(browser, base):
         year, marker = int(r['year']), r['marker']
         key = f'rate-{marker}-{year}'
         assert urlsplit(r['map']).fragment == key and key not in rate_links
-        assert marker.split('-')[0] == r['series'] == 'FR'
+        assert marker.split('-')[0] == r['series']
         assert 'interviews' not in r and 'denominator' not in r
-        assert r['answer'] == 'Can speak French' and r['source_url'].endswith('#page=12')
+        if marker == 'DK-AAB':
+            assert year == 1925 and r['answer'] == 'German-speaking families'
+            assert r['source_url'].endswith('943061.pdf#page=158')
+        else:
+            assert r['series'] == 'FR' and r['answer'] == 'Can speak French' and r['source_url'].endswith('#page=12')
         rate_dates[r['series'], year // 20 * 20].append(year)
         rate_links[key] = [r['reporting_unit'], r['question'], None, r['source_url'], float(r['share_percent'])]
-    assert len(rate_links) == 9
+    assert len(rate_links) == 10 and rate_links['rate-DK-AAB-1925'][-1] == 20
+    assert page.locator('td.poll:has(a[href="/#rate-DK-AAB-1925"]) summary:has-text("Partial")').count() == 1
     for marker, values in [('FR-BR', [50.2, 57.4, 65.2]), ('FR-HR', [54.6, 61, 68.2]),
                            ('FR-MOS', [64.7, 74.4, 80.8])]:
         assert [rate_links[f'rate-{marker}-{t}'][-1] for t in (1931, 1936, 1946)] == values
@@ -299,8 +304,8 @@ def check(browser, base):
         years = rate_dates.get(key, [])
         assert int(row['rate_records']) == len(years) and list(map(int, row['rate_dates'].split())) == sorted(set(years))
     combined = counts.keys() | survey_dates.keys() | rate_dates.keys()
-    assert len(combined) == 357 and rate_dates.keys() - counts.keys() == {('FR', 1940)}
-    assert all((code, t) in combined for code in ('BA', 'PL') for t in windows)
+    assert len(combined) == 358 and rate_dates.keys() - counts.keys() == {('FR', 1940), ('DK', 1920)}
+    assert all((code, t) in combined for code in ('BA', 'PL', 'DK') for t in windows)
     assert sorted(page.locator('tbody a').evaluate_all('a=>a.map(x=>x.hash.slice(1))')) == sorted(links | survey_links | rate_links)
     assert page.locator('tbody details').count() == len(combined)
     assert page.locator('td.poll').count() == len(combined)-len(counts)
@@ -899,6 +904,8 @@ def check(browser, base):
         expected = [f'SV{k}{max(v)}' for (k,t),v in survey_markers.items() if t == start]
         if start in (1920, 1940):
             expected += [f'CRFR-{area}{1936 if start == 1920 else 1946}' for area in ('BR', 'HR', 'MOS')]
+        if start == 1920:
+            expected.append('CRDK-AAB1925')
         assert sorted(got) == sorted(expected)
         assert ev("tileByPlace.size===0&&mapped.length===new Set(mapped.map(a=>a.p.region)).size")
     for i in range(0, len(survey_links), 20):
@@ -922,12 +929,35 @@ def check(browser, base):
     assert ev("""entries=>entries.every(([hash,meta])=>{
         openFeatured(hash);
         const r=choose(selected,year);
+        const families=selected.region==='DK-AAB';
         return surveyView()&&!grouped&&hash===selected[6]+'-'+year&&censusRate(r[2])&&
           JSON.stringify([db.ext[r[2]][1],question(r),r[3],source(r)[1],r[4][1]])===JSON.stringify(meta)&&
-          mapped.length===3&&mapped.every(a=>censusRate(a.r[2])&&shareBase(a.r)===100)&&
+          mapped.length===(families?1:3)&&mapped.every(a=>censusRate(a.r[2])&&shareBase(a.r)===100)&&
           document.querySelector('.surveyBar i').style.width===meta[4]+'%'&&
-          $('detail').textContent.includes('Census percentage')&&!/interviews|survey percentages|NaN|null/.test($('detail').textContent)
+          $('detail').textContent.includes(families?'Family language count':'Census percentage')&&
+          $('detail').textContent.includes(families?'Denmark · families in one town':'France · departmental census')&&
+          !/interviews|survey percentages|NaN|null/.test($('detail').textContent)
     })""", list(rate_links.items()))
+    page.goto(base + '#rate-DK-AAB-1925')
+    page.wait_for_function("!grouped&&year===1925&&selected.region==='DK-AAB'&&!dirty&&!drawId")
+    assert ev("""()=>{
+        const [m]=markerLayout();
+        tooltip(m.x,m.y);
+        return selected[3]===9.44&&selected[4]===55.03&&$('hint').textContent.includes('Family language count')&&
+          !$('detail').textContent.includes('department')&&$('source').textContent.includes('no family count')
+    }""")
+    page.goto(base + '#surveys-1920')
+    page.wait_for_function('surveyView()&&grouped&&firstYear(year)===1920&&!dirty&&!drawId')
+    page.click('#download')
+    with page.expect_download() as save:
+        page.click('#saveView')
+    with open(save.value.path(), encoding='utf-8-sig') as file:
+        interwar = list(csv.DictReader(file))
+    assert len(interwar) == 4 and all(r['interviews'] == '' for r in interwar)
+    assert {(r['series'], int(r['year'])) for r in interwar} == {
+        ('DK-AAB', 1925), ('FR-MOS', 1936), ('FR-BR', 1936), ('FR-HR', 1936)}
+    [aabenraa] = [r for r in interwar if r['series'] == 'DK-AAB']
+    assert aabenraa['source_type'] == 'Family language count' and float(aabenraa['share_percent']) == 20
     page.goto(base + '#rate-FR-MOS-1946')
     page.wait_for_function("!grouped&&year===1946&&selected.region==='FR-MOS'&&!dirty&&!drawId")
     marks = ev("""()=>{
@@ -1127,7 +1157,7 @@ def check(browser, base):
     page.click('#historic')
     assert ev("historicTiles&&!regionalView()&&mapped.every(a=>!reportedPercent(a.r[2]))")
     assert not errors, errors
-    print(len(counts), 'count windows,', len(rate_links), 'census rates and', len(survey_links), 'surveys in', len(combined), 'distinct windows')
+    print(len(counts), 'count windows,', len(rate_links), 'local rates and', len(survey_links), 'surveys in', len(combined), 'distinct windows')
     print('Checked shifted periods, layout isolation, positive survey shares and exports.')
     context.close()
 
