@@ -55,8 +55,10 @@ from research.integrate import attach
 attach(data)
 from research.countries import attach_countries
 from research.countries.surveys import attach_surveys
+from research.countries.rates import attach_rates
 country_roster, country_catalogue = attach_countries(data)
 survey_catalogue = attach_surveys(data, country_roster)
+rate_catalogue = attach_rates(data, country_roster)
 delta_encode(data['official']['tiles'])
 data['licenses']='\n'.join(f.read_text() for f in sorted(Path('fonts').glob('*.LICENSE')))
 string=json.dumps(data,ensure_ascii=False,separators=(',',':')).encode('utf-8')
@@ -72,7 +74,7 @@ if '--web' in sys.argv:
  from research.publish import publish as publish_datasets
  publish_datasets(root)
  from research.countries.publish import publish as publish_countries
- publish_countries(root, country_roster, country_catalogue, survey_catalogue)
+ publish_countries(root, country_roster, country_catalogue, survey_catalogue, rate_catalogue)
  html=html.replace('<!--COUNTRY_INDEX-->', ' <a href="/country-coverage.html" target="_blank" rel="noopener">Browse all 20-year windows</a>')
  code=code.replace('<h3>Regional comparisons</h3>', '<p><a href="/country-coverage.html" target="_blank" rel="noopener">Country coverage since 1880</a></p><h3>Regional comparisons</h3>')
  code=code.replace('<h3>Regional comparisons</h3>', '<p><a href="/additional-datasets.html" target="_blank" rel="noopener">Additional census datasets</a> · 44 mapped tables and 15 under review</p><h3>Regional comparisons</h3>')

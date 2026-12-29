@@ -56,22 +56,22 @@ th,td{min-width:83px}tbody th,thead th:first-child,tfoot th{min-width:117px;max-
 <section class="intro">
 <div class="kicker">Regional history · Countries</div>
 <h1>Country coverage since 1880</h1>
-<p>Explore {ALL} country windows across {SCOPE} series. The {COUNT} census and register records fill {CELLS} windows. Another {ADDED} windows, shown in amber, have only survey evidence. The latest census or register entry is from {LAST}.</p>
-<div class="links"><a href="/country-windows.csv" download>Coverage by window ↓</a><a href="/country-returns.csv" download>Census sources ↓</a><a href="/country-surveys.csv" download>Survey percentages ↓</a><a href="#method">Methods</a></div>
+<p>Explore {ALL} country windows across {SCOPE} series. The {COUNT} census and register records with counts fill {CELLS} windows. Amber marks windows covered by percentages alone. Surveys add {POLL_ONLY} windows and regional census percentages add {RATE_ONLY} more. The latest census or register entry is from {LAST}.</p>
+<div class="links"><a href="/country-windows.csv" download>Coverage by window ↓</a><a href="/country-returns.csv" download>Census sources ↓</a><a href="/country-surveys.csv" download>Survey percentages ↓</a><a href="/country-rates.csv" download>Census percentages ↓</a><a href="#method">Methods</a></div>
 </section>
 <div class="tools">
 <input type="search" id="search" placeholder="Find a country" aria-label="Find a country">
 <label><input type="checkbox" id="gaps"> Only rows with gaps</label>
 </div>
-<p class="legend">Select a cell for individual records. Column headings open census maps. <b>N</b> Ethnicity or nationality · <b>L</b> Language · <b>U</b> Language in use · <b>S</b> Survey · <b>×2</b> Two records</p>
+<p class="legend">Select a cell for individual records. Column headings open census maps. <b>N</b> Ethnicity or nationality · <b>L</b> Language · <b>U</b> Language in use · <b>S</b> Survey · <b>%</b> Census percentage · <b>×2</b> Two records</p>
 <p class="legend"><b>By nation</b> marks separate UK returns. Earlier census windows cover Wales and Scotland only. The latest one includes all four nations. Each window counts once.</p>
 <p class="legend"><b>Partial</b> marks a region or a limited population group. The <a href="/#countries-1900">1900–1919 map</a> includes city statistics for Baku, Riga and Tallinn and census districts around Białystok, Grodno and Vilnius. Norway in 1950 and 1970 covers parts of the north. Austria in 1920–1959 covers Burgenland and Carinthia. Italy covers Trieste or South Tyrol. Montenegro’s early returns cover only Kotor district. Each window counts once per row. <a href="/ober-ost-districts.csv" download>Ober Ost district counts ↓</a> · <a href="/austrian-districts.csv" download>Galicia and Bukovina counts ↓</a></p>
 <p class="legend"><b>Schools only</b> marks pupil registers. <b>Grade 5 only</b> marks the Norwegian pupil survey. These entries cover only enrolled children. The Moldova records come from two girls’ schools.</p>
-<p class="legend"><b>Survey maps</b> · {POLL_LINKS}</p>
+<p class="legend"><b>Surveys &amp; rates</b> · {POLL_LINKS}</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Country windows by reporting series">
 <table><thead><tr><th scope="col">Series</th>{HEADINGS}</tr></thead>
 <tbody>{ROWS}</tbody>
-<tfoot><tr><th scope="row">Census / any source</th>{TOTALS}</tr></tfoot></table>
+<tfoot><tr><th scope="row">Counts / any source</th>{TOTALS}</tr></tfoot></table>
 </div>
 <footer id="method">
 <h2>How to read the table</h2>
@@ -90,7 +90,9 @@ th,td{min-width:83px}tbody th,thead th:first-child,tfoot th{min-width:117px;max-
 <p>Germany in <a href="/#country-DE-SH-1890-L">1890</a> and <a href="/#country-DE-SH-1950-L">1950</a> covers Schleswig-Holstein. The <a href="/#country-DE-NW-1946-L">1946 census</a> covers that state and North Rhine-Westphalia. In <a href="/#country-MT-1901-L">Malta in 1901</a>, the census counted English and Italian speakers aged five and over in the Maltese population. People who spoke both appear once. In <a href="/#country-MT-1891-L">1891</a>, 1911, 1921 and <a href="/#country-MT-1931-L">1931</a> only recorded knowledge of English is mapped. The remainder includes people outside the language question.</p>
 <p>Yugoslavia has a <a href="/#country-YU-1981-N">federal total</a> for 1948, 1953, 1961, 1971 and 1981. Select <b>Show seven territories</b> to see the same census split across its reporting areas. Both options appear in this index. The map displays one at a time.</p>
 <p>Open the UK row to choose a nation. The language questions for Wales and Scotland measure different skills. In 2021 England, Wales and Northern Ireland reported ethnicity separately. Scotland held its census in 2022. A window that also includes a UK-wide return shows either the national markers or the UK total, depending on the latest eligible date or the year you select.</p>
-<p>The last row counts country series with census or register data, then series with any evidence. A country with both sources counts once in each total. The number beside its name includes windows with survey evidence alone.</p>
+<p>The last row counts series with census or register headcounts, then series with any evidence. Each country window counts once in each applicable total, regardless of how many dates or locations it contains.</p>
+<p>France’s census percentages cover <a href="/#rate-FR-BR-1931">Bas-Rhin</a>, <a href="/#rate-FR-HR-1936">Haut-Rhin</a> and <a href="/#rate-FR-MOS-1946">Moselle</a> in 1931, 1936 and 1946. Each ring gives the share who said they could speak French, including multilingual speakers. The map keeps departmental percentages separate. In a period that also includes a national French survey, the selected date or the latest eligible date determines which appears.</p>
+<p>In <a href="/#survey-DK-1950">Denmark in 1950</a>, Gallup asked whether people could answer a visitor in English. The report gives no interview count. The corresponding sample fields are blank.</p>
 <p>Three early surveys share the Dutch reference point. In <a href="/#survey-NL-1955">1955</a> primary pupils in Franeker could report several languages. The <a href="/#survey-NL-1962">1962 survey</a> covered the Netherlands. The <a href="/#survey-NL-1967">1967 survey</a> covered home language in Friesland only.</p>
 <p>In <a href="/#survey-DE-1962">1962</a> people aged 20 and over in five countries could name several foreign languages they understood. West Germany excludes West Berlin. The percentages use all interviews. In Belgium in <a href="/#survey-BE-1970">1970</a> people aged 16 and over reported the usual language of the head of household. In <a href="/#surveys-1960">1973</a> Belgium, Ireland and Luxembourg asked people aged 15 and over about the usual household language.</p>
 <p>The {SURVEYS} surveys cover different groups. In Türkiye, the 1993 and 2003 surveys interviewed women aged 15–49 who had ever married. The 2016 and 2020 surveys interviewed adults aged 18 and over. Iceland’s study covers ages 18–75. Ukraine’s surveys cover adults and their territory changes over time. People naming Ukrainian and Russian equally appear in a separate category.</p>

@@ -19,6 +19,7 @@ ANDORRA = ('https://www.govern.ad/documents/d/guest/'
            'cu_22_web-indicador_dusos_linguistics_compressed-1-?download=true')
 ICELAND = 'https://fel.hi.is/sites/fel.hi.is/files/2020-08/islensk_menningarvog_skyrsla.pdf'
 ISSP_1995 = 'https://access.gesis.org/dbk/16319?download_purpose=-99'
+GALLUP_1950 = 'https://danmarkshistorien.lex.dk/Gallup_1950_Kan_De_g%C3%B8re_Dem_forst%C3%A5elig_p%C3%A5_engelsk%3F'
 FRANEKER = 'https://www.mpaginae.nl/At/IMGdb/Enc/EvFF.pdf#page=14'
 FRIESLAND = 'https://pure.knaw.nl/ws/files/5400672/Rapportaazje_Taal_yn_Frysl_n_de_folgjende_generaasje.pdf#page=15'
 OPINION = 'https://access.gesis.org/dbk/9496'
@@ -188,6 +189,8 @@ def early_surveys():
 
 def national_surveys():
     yield from early_surveys()
+    # Gallup reports the national shares, but gives no interview count.
+    yield 'DK', 1950, None, {'Yes': 20, 'Partly': 12, 'No': 68}
     # Franeker, not the neighbouring municipality of Franekeradeel.
     # Pupils could speak more than one language. Keep the published shares.
     yield 'NL', 1955, 1064, {'Town Frisian': 83, 'Frisian': 33, 'Dutch': 12}
@@ -384,16 +387,27 @@ def attach_surveys(data, roster):
     local = {(code, year): (n, values) for code, year, n, values in national_surveys()}
     with (HERE / 'surveys.csv').open(encoding='utf8') as f:
         for row in csv.DictReader(f):
-            code, year, n = row['code'], int(row['year']), int(row['interviews'])
+            code, year = row['code'], int(row['year'])
+            n = int(row['interviews']) if row['interviews'] else None
             values = json.loads(row['percentages'])
             assert all(v is None or type(v) in (int, float) and 0 <= v <= 100 for v in values.values())
-            assert n > 0
+            assert n is None if (code, year) == ('DK', 1950) else n and n > 0
             name = 'Czechia' if code == 'CZ' else roster[code]['name']
             ages, unit = '15+', 'interviews'
             basis = 'L'
             if (code, year) in local:
                 assert local.pop((code, year)) == (n, values)
-            if year == 1962:
+            if (code, year) == ('DK', 1950):
+                basis, ages = 'U', '18+'
+                title = 'Denmark · Gallup'
+                publisher = 'Dansk Gallup Institut · Danmarkshistorien, Lex'
+                question = 'Could you answer a visitor in English?'
+                url, sample_url = GALLUP_1950, ''
+                location = 'Kan De gøre Dem forståelig på engelsk? 27 May 1950, national results.'
+                note = ('Respondents judged whether they could make themselves understood when a visitor '
+                        'asked for information. The published poll gives percentages without an interview '
+                        'count. These answers describe self-assessed ability.')
+            elif year == 1962:
                 basis, ages = 'U', '20+'
                 place = 'West Germany' if code == 'DE' else name
                 title = f'{place} · Attitudes towards Europe'

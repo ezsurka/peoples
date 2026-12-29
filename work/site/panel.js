@@ -199,19 +199,20 @@ function gridPanel(){
   return out+`<div id="source"><div class="sourceLine">${icon('book')}${anchor(hgurl,'Historical Ethnic Geography')}</div><small>Baseline series · 1886–2020</small></div>`
 }
 function surveyDetail(p,names){
-  if(!p)return '<h2>Surveys</h2><p class="info">Select a ring to see the question, reported percentages and sample size.</p>';
+  if(!p)return '<h2>Surveys &amp; rates</h2><p class="info">Select a ring to see the question, reported percentages and source.</p>';
   const r=choose(p,year);
   const [publisher,,kind]=db.ext[(r||p[5][0])[2]];
   let out=head(kind,names.title,names,publisher);
-  out+=`<div class="tabs surveyDates" role="group" aria-label="Survey year">${p[5].map(x=>
+  out+=`<div class="tabs surveyDates" role="group" aria-label="Year of record">${p[5].map(x=>
     `<button data-y="${x[0]}" aria-pressed="${r===x}">${x[0]}</button>`).join('')}</div>`;
-  if(!r)return out+`<p class="info">No survey for this country in ${periodTitle()}. Choose an available year above.</p>`;
+  if(!r)return out+`<p class="info">No percentage for this area in ${periodTitle()}. Choose an available year above.</p>`;
+  const rate=censusRate(r[2]);
   out+=`<div class="subrow"><h3>${question(r)}</h3><span class="stamp">${r[0]}</span></div>
-    <p class="minor">${esc(surveySample(r))} · ${esc(r[7])} · survey percentages</p>
+    <p class="minor">${rate?'France · departmental census':esc(surveySample(r))+' · '+esc(r[7])+' · survey percentages'}</p>
     <div class="surveyShares">${pairs(r[4]).map(([k,v])=>`
       <div><span class="key" translate="no">${dot(k)}${esc(groupLabel(k,r[1]))}</span><strong>${groupPct(v,100,r[2])}</strong>
       <span class="surveyBar"><i style="width:${v}%;background:${color(k)}"></i></span></div>`).join('')}</div>
-    <p class="info">Only positive shares appear here. Rounding and multiple answers can affect the total.</p>`;
+    <p class="info">${rate?'The source gives one rate for this department. The rest of the ring has no separate label.':'Only positive shares appear here. Rounding and multiple answers can affect the total.'}</p>`;
   return out+regionalNotes(p,r)
 }
 function detail(){

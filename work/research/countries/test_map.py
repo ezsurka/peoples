@@ -29,6 +29,7 @@ def check(browser, base):
     ober_ost = rows(context.request.get(base + 'ober-ost-districts.csv'))
     balkans = rows(context.request.get(base + 'balkan-districts-1916.csv'))
     surveys = rows(context.request.get(base + 'country-surveys.csv'))
+    rates = rows(context.request.get(base + 'country-rates.csv'))
     by_window = defaultdict(dict)
     counts, dates = Counter(), defaultdict(set)
     links = {}
@@ -52,13 +53,35 @@ def check(browser, base):
         survey_dates[code, year // 20 * 20].add(year)
         key = f'survey-{code}-{year}'
         assert urlsplit(r['map']).fragment == key
-        meta = [r['survey'], r['question'], int(r['interviews']), r['source_url']]
+        if key == 'survey-DK-1950':
+            assert r['interviews'] == r['interviews_url'] == ''
+            n = None
+        else:
+            n = int(r['interviews'])
+            assert n > 0 and r['interviews_url'].startswith('https://')
+        meta = [r['survey'], r['question'], n, r['source_url']]
         metadata, shares = survey_links.setdefault(key, [meta, {}])
         assert meta == metadata
         name = aliases.get(r['answer'], r['answer'])
-        assert name not in shares and r['interviews_url'].startswith('https://')
+        assert name not in shares
         shares[name] = float(r['share_percent']) if r['share_percent'] else None
-    assert len(survey_links) == 146 and len(survey_dates) == 92
+    assert len(survey_links) == 147 and len(survey_dates) == 93
+    assert survey_links['survey-DK-1950'][1] == {'Yes': 20, 'Partly': 12, 'No': 68}
+    rate_links, rate_dates = {}, defaultdict(list)
+    for r in rates:
+        year, marker = int(r['year']), r['marker']
+        key = f'rate-{marker}-{year}'
+        assert urlsplit(r['map']).fragment == key and key not in rate_links
+        assert marker.split('-')[0] == r['series'] == 'FR'
+        assert 'interviews' not in r and 'denominator' not in r
+        assert r['answer'] == 'Can speak French' and r['source_url'].endswith('#page=12')
+        rate_dates[r['series'], year // 20 * 20].append(year)
+        rate_links[key] = [r['reporting_unit'], r['question'], None, r['source_url'], float(r['share_percent'])]
+    assert len(rate_links) == 9
+    for marker, values in [('FR-BR', [50.2, 57.4, 65.2]), ('FR-HR', [54.6, 61, 68.2]),
+                           ('FR-MOS', [64.7, 74.4, 80.8])]:
+        assert [rate_links[f'rate-{marker}-{t}'][-1] for t in (1931, 1936, 1946)] == values
+    assert page.locator('td.poll:has(a[href="/#rate-FR-BR-1946"]) summary:has-text("Partial")').count() == 1
     assert sum(survey_links[f'survey-{k}-1962'][0][2] for k in ('BE', 'DE', 'FR', 'LU', 'NL')) == 4774
     assert survey_links['survey-DE-1962'][1] == {
         'English': 16.8, 'French': 10.7, 'Italian': 2.8, 'Dutch': 2.2, 'Other': 6,
@@ -166,7 +189,7 @@ def check(browser, base):
     assert dates['MD', 1900] == {1918, 1919} and counts['MD', 1900] == 3
     assert page.locator('summary:has-text("Schools only")').count() == len(school)
     assert dates['NO', 1980] | dates['NO', 2000] == set(range(1992, 2002))
-    partial = {(r['series'], int(r['year']) // 20 * 20) for r in tables
+    partial = {(r['series'], int(r['year']) // 20 * 20) for r in tables + rates
                if r['marker'] != r['series'] and r['series'] != 'GB'} - school
     assert page.locator('summary:has-text("Partial")').count() == len(partial)
     assert ('SE', 1940) in partial
@@ -245,8 +268,11 @@ def check(browser, base):
         assert int(row['records']) == counts[key] and list(map(int, row['dates'].split())) == sorted(dates[key])
         expected = sorted(survey_dates.get(key, ()))
         assert int(row['survey_records']) == len(expected) and list(map(int, row['survey_dates'].split())) == expected
-    combined = counts.keys() | survey_dates.keys()
-    assert sorted(page.locator('tbody a').evaluate_all('a=>a.map(x=>x.hash.slice(1))')) == sorted(links | survey_links)
+        years = rate_dates.get(key, [])
+        assert int(row['rate_records']) == len(years) and list(map(int, row['rate_dates'].split())) == sorted(set(years))
+    combined = counts.keys() | survey_dates.keys() | rate_dates.keys()
+    assert len(combined) == 348 and rate_dates.keys() - counts.keys() == {('FR', 1940)}
+    assert sorted(page.locator('tbody a').evaluate_all('a=>a.map(x=>x.hash.slice(1))')) == sorted(links | survey_links | rate_links)
     assert page.locator('tbody details').count() == len(combined)
     assert page.locator('td.poll').count() == len(combined)-len(counts)
     assert page.locator('tfoot td').all_inner_texts() == [
@@ -773,11 +799,14 @@ def check(browser, base):
     assert sum(int(r['count']) for r in exported if r['place'].startswith('Cisleithania')) == 21794231
     page.click('[data-evidence=surveys]')
     assert ev("surveyView()&&selected.region==='AT'&&$('samples').hidden&&$('sizeRow').hidden")
-    for start in [1940, 1960, 1980, 2000, 2020]:
+    for start in [1920, 1940, 1960, 1980, 2000, 2020]:
         page.goto(base + '#surveys-' + str(start))
         page.wait_for_function('t=>surveyView()&&grouped&&windowSize===20&&firstYear(year)===t&&!dirty&&!drawId', arg=start)
         got = ev("mapped.map(({p,r,outline,parts})=>p.layout==='surveys'&&!outline&&!parts?r[2]:'unexpected')")
-        assert sorted(got) == sorted(f'SV{k}{max(v)}' for (k,t),v in survey_dates.items() if t == start)
+        expected = [f'SV{k}{max(v)}' for (k,t),v in survey_dates.items() if t == start]
+        if start in (1920, 1940):
+            expected += [f'CRFR-{area}{1936 if start == 1920 else 1946}' for area in ('BR', 'HR', 'MOS')]
+        assert sorted(got) == sorted(expected)
         assert ev("tileByPlace.size===0&&mapped.length===new Set(mapped.map(a=>a.p.region)).size")
     for i in range(0, len(survey_links), 20):
         failures = ev("""batch=>{
@@ -797,6 +826,57 @@ def check(browser, base):
           return bad
         }""", list(survey_links.items())[i:i+20])
         assert not failures, failures
+    assert ev("""entries=>entries.every(([hash,meta])=>{
+        openFeatured(hash);
+        const r=choose(selected,year);
+        return surveyView()&&!grouped&&hash===selected[6]+'-'+year&&censusRate(r[2])&&
+          JSON.stringify([db.ext[r[2]][1],question(r),r[3],source(r)[1],r[4][1]])===JSON.stringify(meta)&&
+          mapped.length===3&&mapped.every(a=>censusRate(a.r[2])&&shareBase(a.r)===100)&&
+          document.querySelector('.surveyBar i').style.width===meta[4]+'%'&&
+          $('detail').textContent.includes('Census percentage')&&!/interviews|survey percentages|NaN|null/.test($('detail').textContent)
+    })""", list(rate_links.items()))
+    page.goto(base + '#rate-FR-MOS-1946')
+    page.wait_for_function("!grouped&&year===1946&&selected.region==='FR-MOS'&&!dirty&&!drawId")
+    marks = ev("""()=>{
+        const bounds=$('symbols').getBoundingClientRect();
+        return markerLayout().map(m=>[m.p.region,m.x+bounds.left,m.y+bounds.top,m.radius])
+    }""")
+    assert len(marks) == 3
+    for code, x, y, radius in marks:
+        assert all((x-u)**2+(y-v)**2 > (radius+r)**2 for other, u, v, r in marks if other != code)
+        page.mouse.move(x, y)
+        assert 'Census percentage' in page.locator('#hint').inner_text()
+        page.mouse.click(x, y)
+        assert ev("selected.region") == code
+    page.goto(base + '#surveys-1940')
+    page.wait_for_function('surveyView()&&grouped&&firstYear(year)===1940&&!dirty&&!drawId')
+    assert ev("""()=>{
+        try{
+          for(let t=1943;t<=1946;t++)for(preferredYear of [null,1946,1950,1962]){
+            offsetYear=t%20;
+            const fr=currentRegions().filter(p=>p.region.startsWith('FR')&&choose(p,t));
+            if(preferredYear===1946?fr.length!==3||fr.some(p=>p.region==='FR'):
+               fr.length!==1||fr[0].region!=='FR')return false
+          }
+          return true
+        }finally{preferredYear=null;offsetYear=0}
+    }""")
+    page.click('#download')
+    with page.expect_download() as save:
+        page.click('#saveView')
+    with open(save.value.path(), encoding='utf-8-sig') as file:
+        early = list(csv.DictReader(file))
+    assert {r['series'] for r in early} == {'FR-BR', 'FR-HR', 'FR-MOS', 'DK', 'NL'}
+    assert all(r['interviews'] == ('1064' if r['series'] == 'NL' else '') for r in early)
+    assert sorted(float(r['share_percent']) for r in early if r['source_type'] == 'Census percentage') == [65.2, 68.2, 80.8]
+    page.goto(base + '#survey-DK-1950')
+    page.wait_for_function("!grouped&&surveyView()&&year===1950&&selected.region==='DK'&&!dirty&&!drawId")
+    assert ev("""()=>{
+        const m=markerLayout().find(a=>a.p===selected);
+        tooltip(m.x,m.y);
+        return mapped.length===1&&[$('hint'),$('detail')].every(node=>
+          node.textContent.includes('Sample size unreported')&&!/null|NaN|0 interviews/.test(node.textContent))
+    }""")
     page.goto(base + '#survey-NL-1955')
     page.wait_for_function("!grouped&&surveyView()&&year===1955&&selected.region==='NL'&&!dirty&&!drawId")
     assert ev("""mapped.length===1&&$('detail').textContent.includes('Franeker')&&
@@ -903,7 +983,7 @@ def check(browser, base):
         return !$('hint').hidden&&$('hint').textContent.includes('1,025 interviews')&&$('detail').textContent.includes('ages 15+')&&
           !$('hint').querySelector('.line')&&responseTotal(a.r[4])===107&&a.r[3]===1025&&
           document.querySelector('.surveyBar i').style.width==='89%'&&!$('plot')&&
-          $('detail').textContent.includes('Answers can overlap')&&$('cens').textContent==='Surveys'
+          $('detail').textContent.includes('Answers can overlap')&&$('cens').textContent==='Percentages'
     }""")
     ev("filterKey('es')")
     assert ev("mapped.find(a=>a.p===selected).value===.89")
@@ -931,9 +1011,9 @@ def check(browser, base):
     assert ev("!surveyView()&&countryView()&&mapped.every(a=>a.r[2].startsWith('CT'))")
     page.click('[data-evidence=surveys]')
     page.click('#historic')
-    assert ev("historicTiles&&!regionalView()&&mapped.every(a=>!surveySource(a.r[2]))")
+    assert ev("historicTiles&&!regionalView()&&mapped.every(a=>!reportedPercent(a.r[2]))")
     assert not errors, errors
-    print(len(counts), 'census windows and', len(survey_links), 'surveys in', len(combined), 'distinct windows')
+    print(len(counts), 'count windows,', len(rate_links), 'census rates and', len(survey_links), 'surveys in', len(combined), 'distinct windows')
     print('Checked shifted periods, layout isolation, positive survey shares and exports.')
     context.close()
 

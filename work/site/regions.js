@@ -28,7 +28,7 @@ const schoolRegister=p=>p?.layout==='countries'&&p.region.endsWith('-EDU');
 const currentRegions=()=>countryView()?[...countryPools[regionLayout].values()]:regionLayouts[regionLayout].map(i=>regionPoints[i]);
 const regionDates=points=>[...new Set(points.flatMap(p=>p[5].map(r=>r[0])))].sort((a,b)=>a-b);
 const censusYears=()=>regionalView()?regionDates(currentRegions()):years;
-const regionalLabel=()=>surveyView()?'Surveys':countryView()?'Countries':regionLayout==='modern'?'Present territories':'Historical territories';
+const regionalLabel=()=>surveyView()?'Surveys & rates':countryView()?'Countries':regionLayout==='modern'?'Present territories':'Historical territories';
 const regionURL=file=>file.startsWith('https://')?file:original+'ethnicMAP/tables/'+file;
 
 // In 1931 and 1948–1981 the union and its territories report the same people.
@@ -42,6 +42,9 @@ const territorialReturns={
   // both a 1930 census and earlier district or school registers.
   GB:[],DE:[],AL:[],MD:[],MK:[],XK:[],SE:[]
 };
+// In shifted windows a national survey can overlap departmental rates.
+// Keep the two layouts' sets of parent and child markers independent.
+const percentageReturns={};
 function hasYugoslavBreakdown(code,t){
   if(code!=='YU'&&!yugoslavUnits.has(code))return false;
   const alternate=code==='YU'?'RS':'YU';
@@ -75,11 +78,25 @@ function setCountryDetail(code,date){
   }
 }
 function useCountryReturn(p,r,start,end){
+  const points=countryPools[p.layout];
+  const eligible=row=>row[0]>=start&&row[0]<=end&&matchMeasure(row);
+  const outranks=(code,preferTie,row=r)=>points.get(code)?.[5].some(other=>
+    eligible(other)&&(dateRank(other[0])>dateRank(row[0])||preferTie&&other[0]===row[0]));
+  function matchesTerritory(territories){
+    // Decide once for the entire set. A newer territory may displace a
+    // national total without displacing any of the other territories.
+    for(const [country,units] of Object.entries(territories)){
+      if(country!==p.region&&!units.includes(p.region))continue;
+      const preferParts=country!=='YU'||!preferYugoslavTotal;
+      const whole=points.get(country)?.[5].some(row=>eligible(row)&&
+        !units.some(code=>outranks(code,preferParts,row)));
+      if(!!whole!==(p.region===country))return false
+    }
+    return true
+  }
+  if(p.layout==='surveys')return matchesTerritory(percentageReturns);
   const group=censusParts.get(p.region);
   if(group?.whole&&p.region!==group.parent&&r[0]===group.full[0])return false;
-  const eligible=row=>row[0]>=start&&row[0]<=end&&matchMeasure(row);
-  const outranks=(code,preferTie,row=r)=>countryPoints.get(code)?.[5].some(other=>
-    eligible(other)&&(dateRank(other[0])>dateRank(row[0])||preferTie&&other[0]===row[0]));
   // Keep the 1897 partition intact unless the reader selects a district
   // year. Then omit the overlapping governorates (or the empire total).
   if(r[0]===1897&&group?.parent==='RU'&&preferredYear>=start&&preferredYear<=end){
@@ -107,15 +124,7 @@ function useCountryReturn(p,r,start,end){
     if(provincial)return r[0]===preferredYear||p.region==='FR-AL';
     return p.region===(preferAlsace?'FR-AL':'DE')
   }
-  // Decide once for the entire set. A newer territory may displace a
-  // national total without displacing any of the other territories.
-  for(const [country,units] of Object.entries(territorialReturns)){
-    if(country!==p.region&&!units.includes(p.region))continue;
-    const preferParts=country!=='YU'||!preferYugoslavTotal;
-    const whole=countryPoints.get(country)[5].some(row=>eligible(row)&&
-      !units.some(code=>outranks(code,preferParts,row)));
-    if(whole!==(p.region===country))return false
-  }
+  if(!matchesTerritory(territorialReturns))return false;
   // The 1926 Russian SFSR includes the Kazakh ASSR. The 1939 returns
   // show the two republics separately.
   if(p.region==='KZ'&&start<=1926&&preferredYear===1926)return false;
@@ -138,11 +147,14 @@ function regionalQuestion(index,t,kind){
 }
 async function initRegions(){
   if(db.chapter)return;
-  for(const [layout,records,prefix] of [['countries',db.countryReturns,'country-'],['surveys',db.countrySurveys,'survey-']]){
+  for(const [layout,records,prefix] of [['countries',db.countryReturns,'country-'],
+                                       ['surveys',db.countrySurveys,'survey-'],
+                                       ['surveys',db.countryRates,'rate-']]){
     for(const [code,[name,x,y,series]] of Object.entries(records||{})){
-      if(layout==='countries'&&code.includes('-')){
+      if(code.includes('-')){
         const country=code.split('-')[0];
-        territorialReturns[country]?.push(code)
+        if(layout==='countries')territorialReturns[country]?.push(code);
+        else (percentageReturns[country]??=[]).push(code)
       }
       const p=[name,'',noteBySrc(series[0][2]),x,y,series,prefix+code,''];
       const idx=[norm(name),...series.map(r=>norm(db.ext[r[2]][1]))];
@@ -193,8 +205,10 @@ function regionAt(x,y,points=currentRegions()){
 function fitRegions(points=currentRegions()){
   if(countryView()){
     const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+    const departments=points.every(p=>censusRate(p[5][0][2]));
+    const pad=departments?1:2;
     free();
-    fitBounds(Math.min(...xs)-2,Math.min(...ys)-2,Math.max(...xs)+2,Math.max(...ys)+2,42);
+    fitBounds(Math.min(...xs)-pad,Math.min(...ys)-pad,Math.max(...xs)+pad,Math.max(...ys)+pad,departments?120:42);
     if(points.length>1)activeArea='regional';
     return
   }
@@ -223,7 +237,10 @@ function openRegions(layout=regionLayout,index=null,date=null,measure='auto'){
   const valid=p=>choose(p,nearestDate);
   selected=index!=null||target&&valid(target)?target:candidates.find(valid)||target||candidates[0];
   $('inspector').scrollTop=0;
-  fitRegions();
+  // Nearby departments overlap at continental scale. For a dated link
+  // include every eligible ring in the period, even outside France.
+  const rings=surveyView()&&date!=null?candidates.filter(valid):[];
+  fitRegions(rings.some(p=>censusRate(p[5][0][2]))?rings:candidates);
   changeYear(nearestDate,false,!countryView()||index!=null)
 }
 function leaveRegions(style){

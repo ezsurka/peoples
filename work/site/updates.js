@@ -44,7 +44,7 @@ function updateLog(id,day){
 }
 function openFeatured(hash){
   const windowLink=/^(countries|surveys)-(\d{4})$/.exec(hash);
-  const survey=/^survey-([A-Z]{2})-(\d{4})$/.exec(hash);
+  const survey=/^survey-([A-Z]{2})-(\d{4})$/.exec(hash)||/^rate-([A-Z]{2}-[A-Z]{2,3})-(\d{4})$/.exec(hash);
   if(survey&&surveyPoints.get(survey[1])?.[5].some(r=>r[0]===+survey[2])){
     grouped=false;preferredYear=null;
     openRegions('surveys',survey[1],+survey[2]);return

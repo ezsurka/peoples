@@ -9,10 +9,10 @@ from . import HERE, WINDOWS
 ATLAS = 'https://peoples-of-europe.vercel.app'
 
 
-def publish(root, roster, catalogue, surveys):
+def publish(root, roster, catalogue, surveys, rates):
     for name in ('austrian-districts.csv', 'ober-ost-districts.csv', 'balkan-districts-1916.csv'):
         copyfile(HERE / name, root / name)
-    cells, polls = defaultdict(list), defaultdict(list)
+    cells, polls, percentages = defaultdict(list), defaultdict(list), defaultdict(list)
     with (root / 'country-returns.csv').open('w', encoding='utf-8-sig', newline='') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow(['series', 'year', 'basis', 'reporting_unit', 'question', 'denominator', 'publisher',
@@ -32,13 +32,22 @@ def publish(root, roster, catalogue, surveys):
                 writer.writerow([code, year, title, question, n, label, share, publisher, source, location,
                                  sample, note, ATLAS + url])
             polls[code, year // 20 * 20].append((year, 'S', title, question, url, code))
+    with (root / 'country-rates.csv').open('w', encoding='utf-8-sig', newline='') as f:
+        writer = csv.writer(f, lineterminator='\n')
+        writer.writerow(['series', 'marker', 'year', 'reporting_unit', 'question', 'answer', 'share_percent',
+                         'publisher', 'source_url', 'source_location', 'limits', 'map'])
+        for marker, year, unit, question, *fields in rates:
+            code = marker.split('-')[0]
+            url = f'/#rate-{marker}-{year}'
+            writer.writerow([code, marker, year, unit, question, *fields, ATLAS + url])
+            percentages[code, year // 20 * 20].append((year, '%', unit, question, url, marker))
     headings = [f'<th scope="col"><a href="/#countries-{t}">{t}<span>–{t+19 if t<2020 else "today"}</span></a></th>'
                 for t in WINDOWS]
     html = []
     with (root / 'country-windows.csv').open('w', encoding='utf-8-sig', newline='') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow(['series', 'name', 'start', 'end_exclusive', 'dates', 'reporting_units', 'records',
-                         'survey_dates', 'survey_records'])
+                         'survey_dates', 'survey_records', 'rate_dates', 'rate_records'])
         for code, country in sorted(roster.items(), key=lambda item: item[1]['name']):
             if '-' in code:
                 continue  # Constituent markers share one row in the coverage index.
@@ -48,11 +57,13 @@ def publish(root, roster, catalogue, surveys):
             for t in WINDOWS:
                 records = cells.get((code, t), [])
                 waves = polls.get((code, t), [])
+                reported = percentages.get((code, t), [])
                 dates = sorted({r[0] for r in records})
                 writer.writerow([code, name, t, t+20, ' '.join(map(str, dates)),
                                  ' | '.join(sorted({r[2] for r in records})), len(records),
-                                 ' '.join(str(r[0]) for r in waves), len(waves)])
-                entries = sorted(records + waves)
+                                 ' '.join(str(r[0]) for r in waves), len(waves),
+                                 ' '.join(str(y) for y in sorted({r[0] for r in reported})), len(reported)])
+                entries = sorted(records + waves + reported)
                 if not entries:
                     row.append('<td class="empty" aria-label="No country record">·</td>')
                     continue
@@ -69,11 +80,13 @@ def publish(root, roster, catalogue, surveys):
                     summary = f'{n} dates' if n > 1 else f'{year} <small>×{len(entries)}</small>'
                     if waves:
                         summary += ' <small>S</small>'
+                    if reported:
+                        summary += ' <small>%</small>'
                 if records and all(r[-1].endswith('-EDU') for r in records):
                     summary += '<br><small>Schools only</small>'
                 elif records and all(r[-1].startswith('GB-') for r in records):
                     summary += '<br><small>By nation</small>'
-                elif any(r[-1] != code for r in records):
+                elif any(r[-1] != code for r in records + reported):
                     summary += '<br><small>Partial</small>'
                 elif not records and code == 'BY' and t == 2020:
                     summary += '<br><small>Urban only</small>'
@@ -88,15 +101,16 @@ def publish(root, roster, catalogue, surveys):
                 style = '' if records else ' class="poll"'
                 row.append(f'<td{style}><details><summary aria-label="{title}">{summary}</summary>{"".join(links)}</details></td>')
             html.append(f'<tr data-count="{filled}"><th scope="row">{escape(name)} <small>{filled}/8</small></th>{"".join(row)}</tr>')
-    combined = cells.keys() | polls.keys()
+    combined = cells.keys() | polls.keys() | percentages.keys()
     totals = ''.join(f'<td>{sum((k,t) in cells for k in roster)} / {sum((k,t) in combined for k in roster)}</td>'
                      for t in WINDOWS)
     page = (HERE / 'template.html').read_text()
     for key, value in {'ROWS': ''.join(html), 'HEADINGS': ''.join(headings), 'TOTALS': totals,
                        'COUNT': len(catalogue), 'CELLS': len(cells), 'SCOPE': len({k for k, t in combined}),
                        'POLL_LINKS': ' · '.join(f'<a href="/#surveys-{t}">{t}–{t+19 if t<2020 else "today"}</a>'
-                                                for t in sorted({t for _, t in polls})),
-                       'SURVEYS': len(surveys), 'ADDED': len(combined)-len(cells), 'ALL': len(combined),
+                                               for t in sorted({t for _, t in polls.keys() | percentages.keys()})),
+                       'SURVEYS': len(surveys), 'POLL_ONLY': len(polls.keys()-cells.keys()),
+                       'RATE_ONLY': len(percentages.keys()-cells.keys()-polls.keys()), 'ALL': len(combined),
                        'LAST': max(r[1] for r in catalogue)}.items():
         page = page.replace('{' + key + '}', str(value))
     (root / 'country-coverage.html').write_text(page)
