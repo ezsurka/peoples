@@ -201,11 +201,15 @@ def check(browser, base):
     school -= {(r['series'], int(r['year']) // 20 * 20) for r in tables if not r['marker'].endswith('-EDU')}
     assert school == {('MK', 1880), ('IS', 1980), ('IS', 2000), ('IS', 2020), ('NO', 1980), ('NO', 2000), ('MD', 1900),
                       ('AM', 1900), ('TR', 1900), ('NL', 1900), ('SE', 1960), ('SE', 1980),
-                      ('GR', 1960), ('PT', 1960), ('ES', 1900)}
+                      ('GR', 1960), ('PT', 1960), ('ES', 1900), ('ES', 1940)}
     assert dates['ES', 1900] == {1908} and counts['ES', 1900] == 1
     malaga_link = 'country-ES-MAL-EDU-1908-L'
     assert links[malaga_link][2] == 42 and links[malaga_link][3].endswith('/1-845x472.jpg.webp')
     assert page.locator(f'td:has(a[href="/#{malaga_link}"]) summary:has-text("Schools only")').count() == 1
+    seville = {1928: (57, 24), 1955: (32, 2), 1958: (120, 15), 1971: (322, 31)}
+    assert dates['ES', 1940] == {1955, 1958} and counts['ES', 1940] == 2
+    assert dates['ES', 1960] == {1971, 1975}
+    assert page.locator('td:has(a[href="/#country-ES-SEV-EDU-1958-L"]) summary:has-text("Schools only")').count() == 1
     for code in ('GR', 'PT'):
         assert dates[code, 1960] == {1967} and counts[code, 1960] == 2
     german_schools = {
@@ -258,7 +262,7 @@ def check(browser, base):
     assert links['country-MT-1995-L'][1:3] == ['Conversational Maltese · ages 10+', 324386]
     assert ('GE', 1900) in partial and all(('GE', t) in counts for t in windows)
     assert {t for code, t in partial if code == 'ES'} == {1920, 1960, 1980, 2000, 2020}
-    assert dates['ES', 1920] == {1920} and links['country-ES-BIL-1920-L'][2] == 103886
+    assert dates['ES', 1920] == {1920, 1928} and links['country-ES-BIL-1920-L'][2] == 103886
     assert dates['ES', 1980] == {1981, 1986, 1991, 1996} and dates['ES', 2000] == {2001}
     assert [links[f'country-ES-CAT-{t}-L'][2] for t in (1981, 1986, 1991, 1996, 2001)] == [
         5782455, 5856435, 5949177, 5984334, 6176751]
@@ -328,7 +332,7 @@ def check(browser, base):
         years = rate_dates.get(key, [])
         assert int(row['rate_records']) == len(years) and list(map(int, row['rate_dates'].split())) == sorted(set(years))
     combined = counts.keys() | survey_dates.keys() | rate_dates.keys()
-    assert len(combined) == 363 and rate_dates.keys() - counts.keys() == {('FR', 1940), ('DK', 1920)}
+    assert len(combined) == 364 and rate_dates.keys() - counts.keys() == {('FR', 1940), ('DK', 1920)}
     assert all((code, t) in combined for code in ('BA', 'PL', 'DK') for t in windows)
     assert sorted(page.locator('tbody a').evaluate_all('a=>a.map(x=>x.hash.slice(1))')) == sorted(links | survey_links | rate_links)
     assert page.locator('tbody details').count() == len(combined)
@@ -527,6 +531,13 @@ def check(browser, base):
     assert malaga == {'German': 19, 'Non-German mother tongue': 23}
     check_two_colours()
 
+    for t, (total, german) in seville.items():
+        ev(f"openFeatured('country-ES-SEV-EDU-{t}-L')")
+        assert ev("selected[3]===-5.97&&selected[4]===37.38&&question(choose(selected,year))==='Mother tongue · pupils only'")
+        assert mapped_groups(['ES-SEV-EDU'], {'ES-SEV-EDU': total}) == {
+            'German': german, 'Remaining pupils': total - german}
+        check_two_colours()
+
     ev("openFeatured('country-NL-SPK-EDU-1918-N')")
     assert ev("""selected[3]===6.02&&selected[4]===50.86&&
         $('detail').textContent.includes('Recorded family background')&&
@@ -603,6 +614,7 @@ def check(browser, base):
             mapped_groups(['AL', 'AL-NC'], {'AL': 1003097})
             mapped_groups(['MD', 'MD-CH-EDU', 'MD-BD-EDU'], {'MD': 2864402})
         if start == 1940:
+            assert mapped_groups(['ES-SEV-EDU'], {'ES-SEV-EDU': 120}) == {'German': 15, 'Remaining pupils': 105}
             assert mapped_groups(['LU', 'LU-DUD'], {'LU-DUD': 1945}) == cards
             assert ev("regionLabel(countryPoints.get('SE-SAM'))") == 'Sámi census supplement'
             assert mapped_groups(['SE', 'SE-SAM'], {'SE-SAM': 10193}) == {
@@ -674,8 +686,8 @@ def check(browser, base):
             assert ev("""mapped.some(({r})=>r[2]==='CTRS1895N'&&r[3]===2312484)&&
                 mapped.some(({r})=>r[2]==='CTHU1880L'&&r[3]===5343364)&&
                 mapped.some(({r})=>r[2]==='CTHR1890L'&&r[3]===2186410&&db.ext[r[2]][1]==='Croatia-Slavonia')""")
-        markers = {1880: ['MK-BIT-EDU'], 1900: ['NL-SPK-EDU', 'ES-MAL-EDU'], 1920: ['ES-BIL'],
-                   1940: ['LU-DUD'], 1960: list(german_schools)}.get(start, ['VA-SG'])
+        markers = {1880: ['MK-BIT-EDU'], 1900: ['NL-SPK-EDU', 'ES-MAL-EDU'], 1920: ['ES-BIL', 'ES-SEV-EDU'],
+                   1940: ['LU-DUD', 'ES-SEV-EDU'], 1960: [*german_schools, 'ES-SEV-EDU']}.get(start, ['VA-SG'])
         for marker in markers:
             assert ev("""code=>{
                 const a=markerLayout().find(m=>m.p.region===code);

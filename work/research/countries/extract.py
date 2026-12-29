@@ -1024,6 +1024,23 @@ def school_registers(cache):
         'The separate citizenship and religion columns refer to the same pupils.',
         {'German': sum(german), 'Non-German mother tongue': sum(non_german)})
 
+    # Seville. Nationality totals are independent checks on enrolment.
+    # The brochure reports one mother tongue, so leave the rest unspecified.
+    for year, enrolled, german, page, period, scope in [
+        (1928, 57, 24, 23, '1928', 'The school recorded 31 German nationals, a separate question.'),
+        (1955, 32, 2, 24, 'November 1955', 'One primary class at the resumption of teaching.'),
+        (1958, 120, 15, 24, '1958', 'Grades 1–4 only. Excludes 49 children in kindergarten.'),
+        (1971, 322, 31, 24, 'School year 1971/72', 'Shown at the start of the school year.'),
+    ]:
+        if year in (1928, 1958):
+            assert enrolled == sum({1928: [31, 19, 7], 1958: [13, 107]}[year])
+        add('ES-SEV-EDU', year, 'L', 'Seville · German School · Spain', 'Mother tongue · pupils only',
+            enrolled, 'Deutsche Schule Sevilla · Schulbroschüre 2021/22',
+            'https://de.readkong.com/page/2021-2022-schulbrosch-re-colegio-aleman-de-sevilla-9952647',
+            f'School history, p. {page}. {period}, Muttersprache.',
+            f'One school only. {scope} The school gives no further breakdown for the remaining pupils.',
+            {'German': german, 'Remaining pupils': enrolled - german})
+
     # Schülerzahlen gives the German-speaking subset separately from
     # Unterrichtssprache, the language(s) used to teach at each school.
     for code, city, page, enrolled, german in [

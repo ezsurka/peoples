@@ -319,6 +319,21 @@ The [Málaga school marker](https://peoples-of-europe.vercel.app/#country-ES-MAL
 
 The [school history](https://www.dsmalaga.com/ueber-uns/geschichte/geschichte-der-deutschen-schule-malaga-1898-1945/) also gives 76 children at the end of 1912/13. In the [later table](https://www.dsmalaga.com/wp-content/uploads/2023/09/16.png.webp), the entries in the second language column sum to 59 but the total says 69. The atlas leaves that year out pending clarification.
 
+### Seville from 1928 to 1971
+
+The [German school’s 2021/22 brochure, pp. 23–24](https://de.readkong.com/page/2021-2022-schulbrosch-re-colegio-aleman-de-sevilla-9952647) gives four mother-tongue counts. The [school history](https://www.colegioalemansevilla.com/de/historia) confirms each enrolment total. The marker uses the [city’s reference point](https://www.geonames.org/2510911/Sevilla.html). The figures describe enrolled pupils alone.
+
+| Register | Pupils | German mother tongue | Remaining pupils |
+|---|---:|---:|---:|
+| [1928](https://peoples-of-europe.vercel.app/#country-ES-SEV-EDU-1928-L) | 57 | 24 | 33 |
+| [November 1955](https://peoples-of-europe.vercel.app/#country-ES-SEV-EDU-1955-L) | 32 | 2 | 30 |
+| [1958](https://peoples-of-europe.vercel.app/#country-ES-SEV-EDU-1958-L) | 120 | 15 | 105 |
+| [1971/72](https://peoples-of-europe.vercel.app/#country-ES-SEV-EDU-1971-L) | 322 | 31 | 291 |
+
+The 1928 nationality counts (31, 19 and 7) check the total of 57. In 1958 the 13 German and 107 Spanish nationals confirm the denominator of 120 in grades 1–4. The 49 children in kindergarten are outside this figure. The remaining pupils’ mother tongues are unspecified.
+
+The [1940–1959 map](https://peoples-of-europe.vercel.app/#countries-1940) shows 1958 by default. Selecting 1955 replaces the figure for the same school. Bilbao in 1920 and metropolitan Barcelona in 1975 each cover a different place from Seville, so the corresponding maps can show both places. The 1971/72 entry uses the first year of the school year.
+
 ### German schools in Greece and Portugal in 1967
 
 The [West German Foreign Office report to the Bundestag, V/2121](https://dserver.bundestag.de/btd/05/021/0502121.pdf#page=1) is dated 31 August 1967. The atlas uses the report year because the school entries give no separate census day. Each *Schülerzahlen* line lists enrolment and the number of pupils described as German-speaking. The language of instruction appears separately. The report leaves the other pupils’ languages unspecified.
@@ -370,7 +385,7 @@ Question 8 asked about affiliation (*Volkszugehörigkeit*). Across all citizensh
 
 ### Country index totals
 
-In the December 2026 compilation, 157 tables assembled from existing atlas series cover 70 distinct series and period combinations. The 441 newly compiled tables cover 253, of which 12 overlap those 70. Together they fill 311 cells, including three with only Swiss Guard recruits. This measures the country index. It does not measure new land area or the number of people added to local maps.
+In the December 2026 compilation, 157 tables assembled from existing atlas series cover 70 distinct series and period combinations. The 445 newly compiled tables cover 254, of which 12 overlap those 70. Together they fill 312 cells, including three with only Swiss Guard recruits. This measures the country index. It does not measure new land area or the number of people added to local maps.
 
 The reviewed counts and source references are in `work/research/countries/returns.csv`. From `work`, run `python3 -m research.countries.extract /path/to/cache` with requests, lxml and openpyxl to combine the documented transcriptions and downloaded tables again. The build rechecks those rows and combines them with selected regional or municipal inventories. It generates the index and downloads from the same records as the map. Standard builds need no network access.
 
@@ -449,7 +464,7 @@ Türkiye’s [1993](https://peoples-of-europe.vercel.app/#survey-TR-1993) and [2
 - [2020 onward](https://peoples-of-europe.vercel.app/#surveys-2020) has 36 country series. Switzerland, Belarus and Ukraine use 2024. Azerbaijan, Bosnia and Herzegovina, and San Marino use 2023, Andorra uses 2022, Norway uses 2021 and Türkiye uses 2020. Another 27 countries use Eurobarometer 2023. The [2023 questionnaire](https://europa.eu/eurobarometer/api/deliverable/download/file?deliverableId=92148#page=104) asked about one mother tongue and then asked separately about another. The atlas uses the first answer alone. The surveys differ in questionnaire and sample. Small changes between waves may reflect sampling or rounding.
 - Each ring shows the largest reported percentage or the percentage for the selected answer. A grey ring means no positive percentage was published for that answer. The panel draws independent bars on a 0–100% scale. There is no adjustment to force answers to add to 100%. Interview counts describe sample sizes and are never converted to population counts. The Netherlands in 2005 has 1,032 fieldwork interviews and a D48a base of 1,031.
 - The [survey download](https://peoples-of-europe.vercel.app/country-surveys.csv) keeps every answer column. Zeroes can be exact counts or rounded percentages and blanks represent dashes or percentages left unlabelled by the source. The map and its view exports show positive shares. The [window inventory](https://peoples-of-europe.vercel.app/country-windows.csv) keeps separate dates and record counts for each type of evidence.
-- The 150 surveys occupy 96 distinct windows, 46 of which also have counts. Surveys add 50 windows to the 311 with counts. The nine French departmental rates span two windows and add one. The family language count in Aabenraa adds a Danish window, bringing the combined index to 363 of 416 across 51 series. The window download lists these local rates separately in `rate_dates` and `rate_records`. Of the 52 series in the index, 36 have evidence in all eight periods, including 21 with census or register data in all eight. Fifteen windows in the counts layer have only pupil records and three have only Swiss Guard recruits. One covers surviving wartime registration cards in Dudelange. Neither surveys nor local rates provide populations for local tiles.
+- The 150 surveys occupy 96 distinct windows, 46 of which also have counts. Surveys add 50 windows to the 312 with counts. The nine French departmental rates span two windows and add one. The family language count in Aabenraa adds a Danish window, bringing the combined index to 364 of 416 across 51 series. The window download lists these local rates separately in `rate_dates` and `rate_records`. Of the 52 series in the index, 36 have evidence in all eight periods, including 21 with census or register data in all eight. Sixteen windows in the counts layer have only pupil records and three have only Swiss Guard recruits. One covers surviving wartime registration cards in Dudelange. Neither surveys nor local rates provide populations for local tiles.
 
 Run `python3 -m research.countries.surveys /path/to/cache` from `work` to recreate `research/countries/surveys.csv` with the extraction dependencies, including `pyreadstat` for the LiTS IV file, and Poppler’s `pdftotext`. The extractor includes the Icelandic chart, five Ukrainian columns, seven Andorran columns and the 27 national columns from the 1994 and 1995 surveys. It checks interview totals for each Eurobarometer wave and reads each country once. For the later waves it verifies the PDF fingerprints and skips the EU and German regional subtotals. Where a second column gives the change since an earlier survey, only the percentage in the first column enters the atlas. The production build reads the reviewed CSV offline.
 
