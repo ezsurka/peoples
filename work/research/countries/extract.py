@@ -631,6 +631,23 @@ def austria(cache):
 
 
 def cyprus():
+    # Table 23 separates native speakers and examination results. Table 24
+    # puts all three in the "good" column alongside the other good speakers.
+    counts = [407568, 19635, 9136, 6301, 3648, 2769, 1057]
+    assert sum(counts[1:]) == 42546
+    men, women = [191583, 13951, 6605, 10371], [215985, 5684, 2531, 3404]
+    assert (sum(men), sum(women)) == (222510, 227604)
+    assert [m + f for m, f in zip(men, women, strict=True)] == counts[:3] + [sum(counts[3:])]
+    groups = ['No English or unspecified', 'Slight knowledge', 'Moderate knowledge', 'Good knowledge',
+              'Ordinary examination', 'Distinction or higher examination', 'English mother tongue']
+    add('CY', 1946, 'L', 'Cyprus · whole island', 'Knowledge of English', 450114,
+        'Statistical Service of Cyprus',
+        'https://library.cystat.gov.cy/Documents/KeyFigure/Census_1946_literacy_level.pdf#page=4',
+        'Census of Cyprus 1946, p. 47, table 23, all ages. Checked against table 24.',
+        'All ages. This question measures English proficiency. The census groups no knowledge with unspecified '
+        'answers. Native speakers appear separately and are included once in the 42,546 reporting some English.',
+        dict(zip(groups, counts, strict=True)))
+
     url = ('https://library.cystat.gov.cy/Documents/KeyFigure/'
            'POP_CEN_1960-POP%28RELIG_GROUP%29_DIS_MUN_COM-EN-250216.pdf#page=2')
     # Table IV. Keep the clipped last column as an unlabelled remainder.

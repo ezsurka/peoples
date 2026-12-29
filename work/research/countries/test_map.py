@@ -99,6 +99,8 @@ def check(browser, base):
     assert by_window[1920]['DE'][2] == 'CTDE1925L' and by_window[1940]['PL'][2] == 'CTPL1946N'
     assert by_window[1920]['MD'][2] == 'CTMD1930N'
     assert links['country-HU-1880-L'][2] == 5343364
+    assert links['country-CY-1946-L'][1:3] == ['Knowledge of English', 450114]
+    assert by_window[1940]['CY'][2] == 'CTCY1946L' and all(('CY', t) in counts for t in windows)
     assert links['country-CY-1992-N'][1:3] == ['Ethnic or religious group', 576519]
     assert links['country-CY-2001-N'][2] == 624755 and links['country-CY-2001-L'][2] == 689565
     assert links['country-GB-WLS-1891-L'][1:3] == ['Welsh language · ages 2+', 1685614]
@@ -239,6 +241,7 @@ def check(browser, base):
           count('UA',1897,'Little Russian')===17005688&&count('BY',1897,'Belarusian')===4450069&&
           count('MD',1897,'Moldovan and Romanian')===920919&&count('PL',1897,'Polish')===6755503&&
           count('AT',1971,'German only')===7195090&&count('AT',1991,'Slovak')===1015&&
+          count('CY',1946,'English mother tongue')===1057&&count('CY',1946,'No English or unspecified')===407568&&
           count('CY',1960,'Unidentified column')===30&&count('CY',1960,'Other')===2921&&
           count('CY',1992,'Greek Cypriot')===572311&&count('CY',1992,'Turkish Cypriot')===163&&
           count('CY',2001,'Maronite','N')===3658&&count('CY',2001,'Not stated','N')===661&&
@@ -292,6 +295,10 @@ def check(browser, base):
                 assert sum(balances[parent].values()) == total
         if start == 1920:
             assert expected.pop('YU')[2] == 'CTYU1931L'
+        if start == 1940:
+            cyprus = mapped_groups(['CY'], {'CY': 450114})
+            assert cyprus.pop('No English or unspecified') == 407568
+            assert sum(cyprus.values()) == 42546 and cyprus['English mother tongue'] == 1057
         if start == 1900:
             for marker, groups in by_district.items():
                 assert mapped_groups([marker], {marker: sum(groups.values())}) == groups
