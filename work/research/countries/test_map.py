@@ -191,7 +191,9 @@ def check(browser, base):
     school = {(r['series'], int(r['year']) // 20 * 20) for r in tables if r['marker'].endswith('-EDU')}
     school -= {(r['series'], int(r['year']) // 20 * 20) for r in tables if not r['marker'].endswith('-EDU')}
     assert school == {('MK', 1880), ('IS', 1980), ('IS', 2000), ('IS', 2020), ('NO', 1980), ('NO', 2000), ('MD', 1900),
-                      ('AM', 1900), ('TR', 1900), ('SE', 1960), ('SE', 1980)}
+                      ('AM', 1900), ('TR', 1900), ('NL', 1900), ('SE', 1960), ('SE', 1980)}
+    assert dates['NL', 1900] == {1918} and counts['NL', 1900] == 1
+    assert page.locator('td:has(a[href="/#country-NL-SPK-EDU-1918-N"]) summary:has-text("Schools only")').count() == 1
     assert dates['SE', 1940] == {1945} and dates['SE', 1960] == {1978, 1979}
     assert dates['SE', 1980] == {1980, 1981, 1982}
     assert [links[f'country-SE-EDU-{t}-U'][2] for t in range(1978, 1983)] == [81214, 85449, 86596, 87002, 86718]
@@ -297,7 +299,7 @@ def check(browser, base):
         years = rate_dates.get(key, [])
         assert int(row['rate_records']) == len(years) and list(map(int, row['rate_dates'].split())) == sorted(set(years))
     combined = counts.keys() | survey_dates.keys() | rate_dates.keys()
-    assert len(combined) == 356 and rate_dates.keys() - counts.keys() == {('FR', 1940)}
+    assert len(combined) == 357 and rate_dates.keys() - counts.keys() == {('FR', 1940)}
     assert all((code, t) in combined for code in ('BA', 'PL') for t in windows)
     assert sorted(page.locator('tbody a').evaluate_all('a=>a.map(x=>x.hash.slice(1))')) == sorted(links | survey_links | rate_links)
     assert page.locator('tbody details').count() == len(combined)
@@ -474,14 +476,25 @@ def check(browser, base):
             !countryLocator({...a,p:{layout:'surveys'}})&&!countryLocator({...a,p:{}})
     }""")
 
+    def check_two_colours():
+        assert ev("""()=>{
+            const [a,b]=pairs(choose(selected,year)[4]).map(([k])=>rgb(k));
+            return Math.hypot(...Array.from(a,(v,i)=>v-b[i]))>100
+        }""")
+
+    ev("openFeatured('country-NL-SPK-EDU-1918-N')")
+    assert ev("""selected[3]===6.02&&selected[4]===50.86&&
+        $('detail').textContent.includes('Recorded family background')&&
+        $('source').textContent.includes('19 spoke French better')""")
+    kerkrade = mapped_groups(['NL', 'NL-SPK-EDU'], {'NL-SPK-EDU': 281})
+    assert kerkrade == {'Flemish': 29, 'Children of Walloon miners': 252}
+    check_two_colours()
+
     ev("openFeatured('country-BA-JC-1895-N')")
     assert ev("""$('detail').textContent.includes('Jewish communities')&&
         $('source').textContent.includes('Only civilians recorded as Jewish')""")
     assert mapped_groups(['BA', 'BA-JC'], {'BA-JC': 8213}) == {'Sephardic': 5729, 'Ashkenazi': 2484}
-    assert ev("""()=>{
-        const [a,b]=pairs(choose(selected,year)[4]).map(([k])=>rgb(k));
-        return Math.hypot(...Array.from(a,(v,i)=>v-b[i]))>100
-    }""")
+    check_two_colours()
     ev("openFeatured('country-MT-1901-L')")
     malta = mapped_groups(['MT'], {'MT': 158767})
     both = malta['Speaks English and Italian']
@@ -543,6 +556,7 @@ def check(browser, base):
             assert sum(cyprus.values()) == 42546 and cyprus['English mother tongue'] == 1057
         if start == 1900:
             assert expected.pop('FR-AL')[2] == 'CTFR-AL1900L'
+            assert mapped_groups(['NL', 'NL-SPK-EDU'], {'NL-SPK-EDU': 281}) == kerkrade
             for marker, groups in balkan_totals.items():
                 assert mapped_groups([marker, marker.split('-')[0], 'YU'], {marker: sum(groups.values())}) == groups
             assert mapped_groups(['AM-EDU', 'AM'], {'AM-EDU': 1908})['Armenian'] == 1204
@@ -597,7 +611,8 @@ def check(browser, base):
             assert ev("""mapped.some(({r})=>r[2]==='CTRS1895N'&&r[3]===2312484)&&
                 mapped.some(({r})=>r[2]==='CTHU1880L'&&r[3]===5343364)&&
                 mapped.some(({r})=>r[2]==='CTHR1890L'&&r[3]===2186410&&db.ext[r[2]][1]==='Croatia-Slavonia')""")
-        marker = {1880: 'MK-BIT-EDU', 1920: 'ES-BIL', 1980: 'VA-SG', 2000: 'VA-SG', 2020: 'VA-SG'}.get(start)
+        marker = {1880: 'MK-BIT-EDU', 1900: 'NL-SPK-EDU', 1920: 'ES-BIL',
+                  1980: 'VA-SG', 2000: 'VA-SG', 2020: 'VA-SG'}.get(start)
         if marker:
             assert ev("""code=>{
                 const a=markerLayout().find(m=>m.p.region===code);

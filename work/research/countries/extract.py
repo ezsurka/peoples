@@ -1009,6 +1009,18 @@ def school_registers(cache):
         'The six figures sum to 42, matching the 2024 publication. The 2021 version printed 41.',
         {'American': 4, 'Albanian': 4, 'Greek': 3, 'Roma': 3, 'Vlach': 3, 'Bulgarian': 25})
 
+    # Otto identifies the rest of the school explicitly. The Netherlands-wide
+    # figures for 1917 in the same article fall short of the enrolment total.
+    pupils, flemish = 281, 29
+    add('NL-SPK-EDU', 1918, 'N', 'Spekholzerheide · Belgian school in the Netherlands',
+        'Recorded family background · pupils only', pupils, 'Willem Otto · MijnStreek 2017, no. 4',
+        'https://www.landvanherle.nl/editie/2017/2017-4.pdf#page=15',
+        'Spekholzerheide, inquiry following a May 1918 complaint, p. 15 and notes 26–27.',
+        'One Belgian school in Kerkrade. The commission classified 29 pupils as Flemish and identified '
+        'the remaining 252 as children of interned Walloon miners. All 29 were born in Wallonia and 19 '
+        'spoke French better than Flemish. These labels describe family background.',
+        {'Flemish': flemish, 'Children of Walloon miners': pupils - flemish})
+
     # The register year is the start of the school year. Keep the two
     # schools separate as Bender has no return here for 1918/19.
     publication = 'Vasile Crețu · Moldova State University (2020)'
