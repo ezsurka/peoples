@@ -289,7 +289,41 @@ def kazakhstan():
             'Whole country including its Asian territory. Includes people who did not indicate a nationality.', values)
 
 
+def balkan_districts_1916():
+    # Gadzhanov's summary on pp. 280–281. The district rows include their towns.
+    totals = defaultdict(Counter)
+    seen = set()
+    with (HERE / 'balkan-districts-1916.csv').open() as f:
+        for row in csv.DictReader(f):
+            marker, district, total = row.pop('marker'), row.pop('district'), int(row.pop('denominator'))
+            counts = {k: int(v) for k, v in row.items() if int(v)}
+            assert district not in seen and min(counts.values()) > 0 and sum(counts.values()) == total, district
+            seen.add(district)
+            totals[marker].update(counts)
+    assert len(seen) == 6 and set(totals) == {'MK-KP', 'XK-PRI'}
+    # Check against the town and village breakdown on p. 242 and the
+    # town and remaining villages on p. 254, and the regional totals on p. 255.
+    east, pristina = totals['MK-KP'], totals['XK-PRI']
+    assert east == {'Bulgarian': 16526 + 1432 + 35728, 'Turkish': 6201 + 500, 'Roma': 759}
+    assert pristina == {'Muslim Albanian': 128682, 'Catholic Albanian': 4324,
+                        'Serbian': 50951, 'Jewish': 328, 'Roma': 2081}
+    pristina['Albanian'] = pristina.pop('Muslim Albanian') + pristina.pop('Catholic Albanian')
+    url = 'https://macedonia.kroraina.com/bg_1916/bg_1916_2_13.htm'
+    note = ('Bulgarian occupation. Gadzhanov revised administrative records using home language and customs. '
+            'These contested labels reflect his classification. They cannot establish how residents identified themselves. ')
+    for marker, title, pages, anchor, total, groups, scope in [
+        ('MK-KP', 'Kočani and Kriva Palanka districts', '242, 254', 'tabl', 61146, east,
+         'Two districts in present-day North Macedonia, including their towns.'),
+        ('XK-PRI', 'Prishtina area · four districts', '254–255', 'a6', 186366, pristina,
+         'Podujevë, Gjilan, Prishtina and Ferizaj. Albanian combines the Muslim and Catholic columns.'),
+    ]:
+        add(marker, 1916, 'N', title, 'Wartime register · author’s classification', total,
+            'D. G. Gadzhanov · edited by Petăr Petrov', url + '#' + anchor,
+            f'1916 expedition, report 13, pp. 239, {pages} and 280–281', note + scope, groups)
+
+
 def balkans():
+    balkan_districts_1916()
     # S. Kadria, p. 85. Districts include their towns. Kruja's categories
     # exceed its printed total by 4, Zhur's fall short by 7,000 and Berat
     # has no detail. Do not repair them from the separate religion table.
@@ -1512,10 +1546,25 @@ def adriatic(cache, rows, keys):
 
 
 def south_tyrol():
+    title = 'South Tyrol · Italy'
+    # Mezzalira, table 3, gives the combined German and Ladin figure.
+    # For 1953 Eisermann's German figure reconciles with both controls.
+    for year, total, combined, german, italian, ladin, note in [
+        (1943, 291698, 186932, 176297, 104766, 10635, 'Wartime count by the German authorities.'),
+        (1953, 341521, 226953, 214257, 114568, 12696,
+         'Italian Border Zones Office statistics. Eisermann gives 214,257 German speakers, six more than '
+         'the Ortslexikon. His figure reconciles with the German and Ladin subtotal in Mezzalira, table 3.'),
+    ]:
+        assert german + ladin == combined
+        add('IT-BOL', year, 'L', title, 'Administrative language groups', total,
+            'Austrian Academy of Sciences · Giorgio Mezzalira',
+            'https://www.oeaw.ac.at/fileadmin/subsites/Institute/VID/PDF/Publications/diverse_Publications/'
+            'Historisches_Ortslexikon/Ortslexikon_Suedtirol.pdf#page=3',
+            f'Historisches Ortslexikon Südtirol, pp. 3–4, {year}. Mezzalira (2006), table 3.',
+            'Province of Bolzano only. ' + note, {'Italian': italian, 'German': german, 'Ladin': ladin})
     # One provincial series. Do not mix the provisional resident count in
     # the 2024 yearbook with the count of valid declarations.
     url = 'https://assets-eu-01.kc-usercontent.com/b5376750-8076-01cf-17d2-d343e29778a7/98520241-b20d-48bd-b942-8b4f839ce672/JB2021.pdf#page=118'
-    title = 'South Tyrol · Italy'
     for year, total, italian, german, ladin, other in [
         (1961, 373863, 128271, 232717, 12594, 281),
         (1971, 414041, 137759, 260351, 15456, 475),

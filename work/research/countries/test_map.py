@@ -27,6 +27,7 @@ def check(browser, base):
     tables = rows(context.request.get(base + 'country-returns.csv'))
     districts = rows(context.request.get(base + 'austrian-districts.csv'))
     ober_ost = rows(context.request.get(base + 'ober-ost-districts.csv'))
+    balkans = rows(context.request.get(base + 'balkan-districts-1916.csv'))
     surveys = rows(context.request.get(base + 'country-surveys.csv'))
     by_window = defaultdict(dict)
     counts, dates = Counter(), defaultdict(set)
@@ -189,7 +190,19 @@ def check(browser, base):
     assert counts['AT', 1920] == 6 and counts['AT', 1940] == 2
     assert links['country-AT-KTN-1951-U'][2] == 474764 and links['country-AT-BGL-1951-U'][2] == 276136
     assert links['country-ME-KOT-1900-U'][2] == 33689 and links['country-ME-KOT-1910-U'][2] == 36014
+    assert {('MK', 1900), ('XK', 1900), ('IT', 1940)} <= partial
+    assert dates['MK', 1900] == dates['XK', 1900] == {1916} and dates['IT', 1940] == {1943, 1953}
+    assert len(balkans) == len({row['district'] for row in balkans}) == 6
+    balkan_totals = defaultdict(Counter)
+    for row in balkans:
+        groups = {k: int(row[k]) for k in list(row)[3:] if int(row[k])}
+        assert min(groups.values()) > 0 and sum(groups.values()) == int(row['denominator'])
+        for label, n in groups.items():
+            balkan_totals[row['marker']]['Albanian' if label.endswith(' Albanian') else label] += n
+    assert balkan_totals['MK-KP'] == {'Bulgarian': 53686, 'Turkish': 6701, 'Roma': 759}
+    assert balkan_totals['XK-PRI'] == {'Albanian': 133006, 'Serbian': 50951, 'Jewish': 328, 'Roma': 2081}
     assert links['country-IT-TRS-1910-U'][2] == 190913 and links['country-IT-TRS-1921-L'][2] == 238655
+    assert links['country-IT-BOL-1943-L'][2] == 291698 and links['country-IT-BOL-1953-L'][2] == 341521
     assert links['country-IT-BOL-1961-U'][2] == 373863 and links['country-IT-BOL-2024-L'][2] == 450373
     district_totals = defaultdict(Counter)
     for r in districts:
@@ -305,6 +318,8 @@ def check(browser, base):
           count('CZ',1880,'Polish')===159273&&count('SI',1880,'Slovene')===447366&&
           count('ME-KOT',1900,'Serbo-Croatian')===31087&&count('ME-KOT',1910,'Serbo-Croatian')===32475&&
           count('IT-TRS',1921,'Slovene and Italian')===16483&&count('IT-TRS',1921,'Slovene alone')===1667&&
+          count('IT-BOL',1943,'German')===176297&&count('IT-BOL',1943,'Ladin')===10635&&
+          count('IT-BOL',1953,'German')===214257&&count('IT-BOL',1953,'Ladin')===12696&&
           count('IT-BOL',1981,'German')===279544&&count('IT-BOL',2024,'Ladin')===19853&&
           count('SI',1900,'Slovene and Serbo-Croatian')===475477&&count('SI',1910,'Slovene')===490978&&
           count('SI',1910,'Serbo-Croatian')===205&&count('AT',1910,'German')===6118557&&
@@ -415,12 +430,16 @@ def check(browser, base):
             mapped_groups(['AL', 'AL-NC'], {'AL': 1003097})
             mapped_groups(['MD', 'MD-CH-EDU', 'MD-BD-EDU'], {'MD': 2864402})
         if start == 1940:
+            assert mapped_groups(['IT-BOL'], {'IT-BOL': 341521}) == {
+                'German': 214257, 'Italian': 114568, 'Ladin': 12696}
             mapped_groups(['DE', 'DE-SH', 'DE-NW'], {'DE-SH': 2594648, 'DE-NW': 11810075})
             cyprus = mapped_groups(['CY'], {'CY': 450114})
             assert cyprus.pop('No English or unspecified') == 407568
             assert sum(cyprus.values()) == 42546 and cyprus['English mother tongue'] == 1057
         if start == 1900:
             assert expected.pop('FR-AL')[2] == 'CTFR-AL1900L'
+            for marker, groups in balkan_totals.items():
+                assert mapped_groups([marker, marker.split('-')[0], 'YU'], {marker: sum(groups.values())}) == groups
             assert mapped_groups(['AM-EDU', 'AM'], {'AM-EDU': 1908})['Armenian'] == 1204
             assert mapped_groups(['TR-KAR-EDU', 'TR-KAR', 'TR'], {'TR-KAR-EDU': 12704})['Armenian'] == 6481
             petersburg = mapped_groups(['RU-SPB'], {'RU-SPB': 1439613})
@@ -564,7 +583,7 @@ def check(browser, base):
     # 1980–1999, more recent national returns can displace the federation
     # even with the federal tie-break selected. Keep all other territories.
     assert ev("""()=>{
-        const families=[['DE','DE-NW','DE-SH'],['YU','BA','HR','ME','MK','RS','SI','XK','ME-KOT'],
+        const families=[['DE','DE-NW','DE-SH'],['YU','BA','HR','ME','MK','RS','SI','XK','ME-KOT','MK-KP','XK-PRI'],
           ['ES-CAT','ES-BCN'],['GE','GE-TIF'],['AL','AL-NC'],['MD','MD-CH-EDU','MD-BD-EDU']];
         const points=codes=>codes.map(k=>countryPoints.get(k));
         try{
@@ -596,6 +615,16 @@ def check(browser, base):
                     const row=choose(p,t),available=rows(p);
                     if(useTotal||!available.length){if(row)return false;continue}
                     const expected=available.find(r=>r[0]===preferredYear)||available.at(-1);
+                    // A 1916 focus replaces just the two overlapping
+                    // territories in a window that also reaches 1931.
+                    if(parent==='YU'&&dates.has(1916)&&dates.has(1931)){
+                      const district=['MK-KP','XK-PRI'].includes(p.region);
+                      const territory=['MK','XK'].includes(p.region);
+                      if((district&&best!==1916)||(territory&&best===1916)){
+                        if(row)return false;
+                        continue
+                      }
+                    }
                     if(row?.[0]!==expected[0])return false
                   }
                 }

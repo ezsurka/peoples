@@ -33,13 +33,14 @@ const regionURL=file=>file.startsWith('https://')?file:original+'ethnicMAP/table
 
 // In 1931 and 1948–1981 the union and its territories report the same people.
 const yugoslavUnits=new Set(['BA','HR','ME','MK','RS','SI','XK']);
-// In a shifted window the kingdom can also overlap the 1910 Kotor district.
+// Shifted windows can span the 1910 Kotor or 1916 district reports
+// and the kingdom. Check the districts against both enclosing levels.
 const territorialReturns={
-  YU:[...yugoslavUnits,'ME-KOT'],
+  YU:[...yugoslavUnits,'ME-KOT','MK-KP','XK-PRI'],
   'ES-CAT':['ES-BCN'],
   // Populate from the country prefix. Shifted periods can include
   // both a 1930 census and earlier district or school registers.
-  GB:[],DE:[],AL:[],MD:[]
+  GB:[],DE:[],AL:[],MD:[],MK:[],XK:[]
 };
 function hasYugoslavBreakdown(code,t){
   if(code!=='YU'&&!yugoslavUnits.has(code))return false;
@@ -113,7 +114,7 @@ function useCountryReturn(p,r,start,end){
     const preferParts=country!=='YU'||!preferYugoslavTotal;
     const whole=countryPoints.get(country)[5].some(row=>eligible(row)&&
       !units.some(code=>outranks(code,preferParts,row)));
-    return whole===(p.region===country)
+    if(whole!==(p.region===country))return false
   }
   // The 1926 Russian SFSR includes the Kazakh ASSR. The 1939 returns
   // show the two republics separately.

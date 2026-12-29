@@ -10,7 +10,7 @@ ATLAS = 'https://peoples-of-europe.vercel.app'
 
 
 def publish(root, roster, catalogue, surveys):
-    for name in ('austrian-districts.csv', 'ober-ost-districts.csv'):
+    for name in ('austrian-districts.csv', 'ober-ost-districts.csv', 'balkan-districts-1916.csv'):
         copyfile(HERE / name, root / name)
     cells, polls = defaultdict(list), defaultdict(list)
     with (root / 'country-returns.csv').open('w', encoding='utf-8-sig', newline='') as f:
