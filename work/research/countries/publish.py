@@ -97,6 +97,8 @@ def publish(root, roster, catalogue, surveys, rates):
                     summary += '<br><small>Urban only</small>'
                 elif not records and code == 'NO' and t == 2020:
                     summary += '<br><small>Grade 5 only</small>'
+                elif not records and code == 'SM' and t == 2020:
+                    summary += '<br><small>Grades 2–4 only</small>'
                 elif not records and code == 'NL' and t in (1940, 1960):
                     scope = 'Franeker pupils' if t == 1940 else 'National + regional'
                     summary += f'<br><small>{scope}</small>'

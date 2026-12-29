@@ -32,6 +32,7 @@ NSCP = 'https://www.measurebih.com/uimages/2023-NSCP-BiH-Report-508.pdf'
 ELRC = 'https://dam-api.bfs.admin.ch/hub/api/dam/assets/34788129/master'
 PIRLS = ('https://www.udir.no/contentassets/8528b7f40b9f47b086e781cfc49ae011/'
          '20230515_endelig_pirls_rapport_2021_nettversjon-1.pdf')
+SAN_MARINO = 'https://doi.org/10.1449/120423'
 LITS = 'https://www.ebrd.com/home/what-we-do/office-of-the-chief-economist/lits/life-in-transition-survey-data.html'
 LITS_DATA = 'https://www.ebrd.com/content/dam/ebrd_dxp/assets/zip/office-of-the-chief-economist/lits_iv_dta.zip'
 LITS_METHOD = ('https://www.ebrd.com/content/dam/ebrd_dxp/assets/pdfs/office-of-the-chief-economist/'
@@ -200,6 +201,15 @@ def national_surveys():
     yield 'NL', 1955, 1064, {'Town Frisian': 83, 'Frisian': 33, 'Dutch': 12}
     # Table 6.1 includes multilingual respondents in the Frisian group.
     yield 'NL', 1967, 800, {'Frisian': 71, 'Dutch only': 13, 'Regional language': 16}
+
+    # Stefanelli et al., §3.1. The language result covers the final sample.
+    # The 435 participants in the wider project include these pupils.
+    pupils, italian = 384, 367
+    assert 410 - 14 - 12 == pupils == 130 + 133 + 121
+    yield 'SM', 2023, pupils, {
+        'Italian': round(100 * italian / pupils, 1),
+        'Remaining pupils': round(100 * (pupils - italian) / pupils, 1),
+    }
 
     # A. Maszke, Pomerania 6/1978, p. 40. Only the first question.
     # Map the 1977/78 school year at its start and use a local marker.
@@ -522,6 +532,16 @@ def attach_surveys(data, roster):
                 note = ('January–July 2023. One answer per adult. Of 1,012 interviews, 993 were coded Azerbaijani. '
                         'The other 19 include 13 coded “Assamese” in the file. The atlas groups the smaller '
                         'responses together because that label is uncertain.')
+            elif code == 'SM':
+                ages, unit = 'Grades 2–4', 'pupils'
+                title = 'San Marino · Primary school study'
+                publisher = 'Silvia Stefanelli et al. · Psicologia clinica dello sviluppo (2026)'
+                question = 'Mother tongue · pupil sample'
+                url = sample_url = SAN_MARINO
+                location = 'Il Dettato delle 20 parole, §3.1, p. 6. Primary schools, April–May 2023.'
+                note = ('The study recorded Italian as the mother tongue of 367 of the 384 pupils in its '
+                        'final sample. It gives no language breakdown for the remaining 17. '
+                        'The percentages apply only to this sample.')
             elif code == 'NO':
                 basis, ages, unit = 'U', 'Grade 5', 'pupils'
                 title = 'Norway · Grade 5 · PIRLS'

@@ -68,7 +68,7 @@ def check(browser, base):
         name = aliases.get(r['answer'], r['answer'])
         assert name not in shares
         shares[name] = float(r['share_percent']) if r['share_percent'] else None
-    assert len(survey_links) == 149 and len(survey_dates) == 95
+    assert len(survey_links) == 150 and len(survey_dates) == 96
     assert survey_links['survey-DK-1950'][1] == {'Yes': 20, 'Partly': 12, 'No': 68}
     assert survey_dates['DK', 1960] == {1971} and ('DK', 1960) not in counts
     assert survey_links['survey-DK-TON-1971'][0][2] == 637
@@ -123,6 +123,10 @@ def check(browser, base):
     assert survey_links['survey-NO-2021'][0][2] == 5382
     assert survey_links['survey-NO-2021'][1] == {'Always': 59, 'Almost always': 22, 'Sometimes': 16, 'Never': 3}
     assert page.locator('td.poll:has(a[href="/#survey-NO-2021"]) summary:has-text("Grade 5 only")').count() == 1
+    assert survey_links['survey-SM-2023'][0][2:] == [384, 'https://doi.org/10.1449/120423']
+    assert survey_links['survey-SM-2023'][1] == {'Italian': 95.6, 'Remaining pupils': 4.4}
+    assert ('SM', 2020) not in counts and survey_dates['SM', 2020] == {2023}
+    assert page.locator('td.poll:has(a[href="/#survey-SM-2023"]) summary:has-text("Grades 2–4 only")').count() == 1
     assert survey_links['survey-BA-2023'][0][2] == 3000
     assert survey_links['survey-BA-2023'][1] == {
         'Bosniak': 57, 'Croatian': 12, 'Serbian': 28, 'Other or undeclared': 3}
@@ -324,7 +328,7 @@ def check(browser, base):
         years = rate_dates.get(key, [])
         assert int(row['rate_records']) == len(years) and list(map(int, row['rate_dates'].split())) == sorted(set(years))
     combined = counts.keys() | survey_dates.keys() | rate_dates.keys()
-    assert len(combined) == 362 and rate_dates.keys() - counts.keys() == {('FR', 1940), ('DK', 1920)}
+    assert len(combined) == 363 and rate_dates.keys() - counts.keys() == {('FR', 1940), ('DK', 1920)}
     assert all((code, t) in combined for code in ('BA', 'PL', 'DK') for t in windows)
     assert sorted(page.locator('tbody a').evaluate_all('a=>a.map(x=>x.hash.slice(1))')) == sorted(links | survey_links | rate_links)
     assert page.locator('tbody details').count() == len(combined)
@@ -962,6 +966,16 @@ def check(browser, base):
             expected.append('CRDK-AAB1925')
         assert sorted(got) == sorted(expected)
         assert ev("tileByPlace.size===0&&mapped.length===new Set(mapped.map(a=>a.p.region)).size")
+        # A nearby label or an overlapping ring must not take another
+        # survey's click. Check the same view at phone width as well.
+        desktop = page.viewport_size
+        for size in (desktop, {'width': 390, 'height': 844}):
+            page.set_viewport_size(size)
+            page.wait_for_function("W===$('map').getBoundingClientRect().width&&!dirty&&!drawId&&!motion&&!timeTween")
+            assert ev("hit.length") == len(expected)
+            assert ev("hit.filter(a=>at(a.x,a.y)?.p!==a.p).map(a=>a.p.region)") == []
+        page.set_viewport_size(desktop)
+        page.wait_for_function("W===$('map').getBoundingClientRect().width&&!dirty&&!drawId")
     for i in range(0, len(survey_links), 20):
         failures = ev("""batch=>{
           const bad=[];
@@ -1127,6 +1141,12 @@ def check(browser, base):
     page.wait_for_function("surveyView()&&selected.region==='NO'&&year===2021&&!dirty&&!drawId")
     assert ev("""$('detail').textContent.includes('5,382 pupils · Grade 5')&&
         $('source').textContent.includes('1,673')&&responseTotal(choose(selected,year)[4])===100""")
+    page.goto(base + '#survey-SM-2023')
+    page.wait_for_function("!grouped&&surveyView()&&selected.region==='SM'&&year===2023&&!dirty&&!drawId")
+    assert ev("""$('detail').textContent.includes('384 pupils · Grades 2–4')&&
+        $('source').textContent.includes('367 of the 384')&&$('detail').textContent.includes('95.6%')&&
+        mapped.filter(a=>a.p.region==='SM').length===1&&mapped.some(a=>a.p.region==='IT')&&
+        document.querySelectorAll('.surveyBar').length===2""")
     page.goto(base + '#survey-AZ-2023')
     page.wait_for_function("surveyView()&&selected.region==='AZ'&&year===2023&&!dirty&&!drawId")
     assert ev("""$('detail').textContent.includes('1,012 interviews · ages 18+')&&
@@ -1140,7 +1160,7 @@ def check(browser, base):
     page.select_option('#basis', 'eth')
     assert ev("mapped.map(a=>a.r[2])") == ['SVBA2023']
     page.select_option('#basis', 'lang')
-    assert ev("mapped.length===30&&mapped.every(a=>a.p.region!=='BA')")
+    assert ev("mapped.length===31&&mapped.every(a=>a.p.region!=='BA')")
     page.select_option('#basis', 'auto')
     page.click('#settings [data-close]')
     page.goto(base + '#survey-CH-2024')
@@ -1186,7 +1206,7 @@ def check(browser, base):
     ev("filterKey('es')")
     assert ev("mapped.find(a=>a.p===selected).value===.89")
     page.click('.surveyDates [data-y="2023"]')
-    assert ev("year===2023&&$('detail').textContent.includes('first answer only')&&mapped.length===31")
+    assert ev("year===2023&&$('detail').textContent.includes('first answer only')&&mapped.length===32")
     page.click('#download')
     with page.expect_download() as save:
         page.click('#saveHistory')
@@ -1205,6 +1225,7 @@ def check(browser, base):
     assert sorted(float(r['share_percent']) for r in view if r['series'] == 'UA') == [0.5, 0.8, 5.2, 15.7, 77.8]
     assert sorted(float(r['share_percent']) for r in view if r['series'] == 'BY') == [1, 1, 56, 73]
     assert {r['answer']: float(r['share_percent']) for r in view if r['series'] == 'BA'} == survey_links['survey-BA-2023'][1]
+    assert {r['answer']: float(r['share_percent']) for r in view if r['series'] == 'SM'} == survey_links['survey-SM-2023'][1]
     page.click('[data-evidence=countries]')
     assert ev("!surveyView()&&countryView()&&mapped.every(a=>a.r[2].startsWith('CT'))")
     page.click('[data-evidence=surveys]')

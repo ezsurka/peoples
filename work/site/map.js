@@ -646,9 +646,10 @@ function drawNames(){
     }))return false;
     if(target){
       const box={l:l-3,x:l+w+3,y:u-4,b:u+h+4,item:target};
-      // Labels receive clicks first. Even the selected country's name
-      // needs to leave nearby district markers visible and selectable.
+      // Labels receive clicks first. Leave district centers and the full
+      // survey rings clear, including when a nearby name is selected.
       if(target.p.layout==='countries'&&hit.some(a=>a!==target&&inLabel(box,a.x,a.y,2)))return false;
+      if(target.p.layout==='surveys'&&hit.some(a=>a!==target&&inLabel(box,a.x,a.y,a.radius)))return false;
       labelHits.push(box)
     }
     boxes.push([l-3,u-3,w+6,h+6]);
@@ -928,10 +929,15 @@ function nearbyHits(items,x,y,areas){
 }
 function at(x,y){
   if(!historicTiles)for(const v of labelHits)if(inLabel(v,x,y))return v.item;
-  let best=null,dd=49;
+  const rings=surveyView();
+  let best=null,dd=rings?Infinity:49;
   if(mapStyle==='pie')for(const a of nearbyHits(hit,x,y,false)){
     let d=(a.x-x)**2+(a.y-y)**2;
-    if(d<=a.radius*a.radius)return a;
+    // Equal-sized survey rings can overlap. Use the nearest center in
+    // the overlap, keeping paint order for proportional population pies.
+    if(rings){
+      if(d>a.radius*a.radius)continue
+    }else if(d<=a.radius*a.radius)return a;
     if(d<dd){best=a;dd=d}
   }
   if(mapStyle==='area'&&areaHits.length){
