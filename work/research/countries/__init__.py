@@ -8,6 +8,13 @@ HERE = Path(__file__).resolve().parent
 WORK = HERE.parents[1]
 WINDOWS = tuple(range(1880, 2021, 20))
 
+# One census with separate geographic returns and an unallocated balance.
+# These are alternatives in the map, never additional catalogue totals.
+PARTITIONS = {
+    ('AT', 1880, 'U'): ('CZ', 'SI'),
+    ('RU', 1897, 'L'): ('PL', 'MD', 'UA', 'LT', 'BY', 'EE', 'LV', 'GE', 'AM', 'AZ', 'KZ'),
+}
+
 # Share the atlas colours where the historical categories permit it.
 KNOWN = dict(pair.split('=') for pair in (
     'Albanian=al|Armenian=am|Austrian=at|Azerbaijani=az|Georgian=ka|Belarusian=by|Bosnian=bn|Bosniak=bs|Bulgarian=bg|'
@@ -157,8 +164,35 @@ def country_rows(data):
     return roster, records
 
 
+def country_partitions(data, records):
+    partitions = {}
+    for (code, year, basis), members in PARTITIONS.items():
+        source = f'CT{code}{year}{basis}'
+        title, question, total, publisher, url, location, _, counts, _ = records[code, year, basis]
+        rest = Counter(dict(zip(counts[::2], counts[1::2])))
+        names = []
+        assert len(set(members)) == len(members) and code not in members
+        for member in members:
+            name, measure, n, *_, values, _ = records[member, year, basis]
+            assert measure == question
+            names.append(name.split(' · ')[0])
+            total -= n
+            rest.subtract(dict(zip(values[::2], values[1::2])))
+        assert min(rest.values()) >= 0 and sum(rest.values()) == total > 0
+        remainder = source + 'rest'
+        unit = 'Rest of ' + ('the Russian Empire' if code == 'RU' else 'Cisleithania')
+        note = f'{title} minus the following territories, subtracted separately for each language. ' + ' · '.join(names)
+        data['ext'][remainder] = [publisher, unit, 'Country or constituent', url, 'country', note, location]
+        values = [v for k, n in rest.most_common() if n for v in (k, n)]
+        partitions[code] = [members, [year, basis, remainder, total, values, None, question]]
+    return partitions
+
+
 def attach_countries(data):
     roster, records = country_rows(data)
+    data['countryPartitions'] = country_partitions(data, records)
+    parents = {(member, t, b): records[code, t, b][0] for (code, t, b), members in PARTITIONS.items()
+               for member in members}
     points = {}
     catalogue = []
     for (code, year, basis), (title, question, total, publisher, url, location, note, counts, new) in sorted(records.items()):
@@ -166,6 +200,8 @@ def attach_countries(data):
         point = points.setdefault(code, [country['name'], float(country['longitude']), float(country['latitude']), []])
         source = f'CT{code}{year}{basis}'
         assert source not in data['ext']
+        if (code, year, basis) in parents:
+            note += f' Included in the {parents[code, year, basis]} total.'
         data['ext'][source] = [publisher, title, 'Country or constituent', url, 'country', note, location]
         point[3].append([year, basis, source, total, counts, None, question])
         catalogue.append([code, year, basis, title, question, total, publisher, url, location, note, new])

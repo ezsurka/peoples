@@ -51,6 +51,15 @@ def add(code, year, basis, territory, question, total, publisher, url, location,
 
 
 def transcriptions():
+    add('HU', 1880, 'L', 'Hungary · present territory', 'Mother tongue', 5343364,
+        'Károly Kocsis and Zsolt Bottlik',
+        'https://hungarian-geography.hu/kutatok/kocsis/terkepek/Mo-teruletenek_web.pdf#page=2',
+        'Ethnic Map of Hungary, p. 2, present territory, 1880 row',
+        'The nine counts use the total in this retrospective table. Another series gives 5,329,191. '
+        'Other includes people whose affiliation is unknown.',
+        {'Hungarian': 4402364, 'German': 606363, 'Slovak': 199778, 'Croatian': 59251, 'Serbian': 18792,
+         'Slovene': 4610, 'Romanian': 24972, 'Ruthenian': 4198, 'Other': 23036})
+
     add('LU', 2011, 'L', 'Luxembourg', 'Main language', 476614, 'STATEC Luxembourg',
         'https://statistiques.public.lu/dam-assets/recensement/publication-8/docs/rp08-diversit-linguistique-fr.pdf#page=4',
         '2021 census, Linguistic diversity, table 1, 2011 column',
@@ -679,12 +688,24 @@ def central(cache):
     assert all(sum(r[63:]) == r[62] for r in rows)
     keys = ['German', 'Bohemian, Moravian and Slovak', 'Polish', 'Ruthenian', 'Slovene',
             'Serbo-Croatian', 'Italian and Ladin', 'Romanian', 'Hungarian']
-    add('AT', 1880, 'U', 'Cisleithania · Austria-Hungary', 'Language of everyday use',
-        sum(r[62] for r in rows), 'Tomáš Cvrček, Czoernig Datahub',
-        'https://www.czoernig.com/datasets-1/population-composition%3A-cisleithania-1880',
-        'Aufenthalt_BH, rows 8–366', 'The Austrian half of the monarchy, including Galicia, Bohemia and Dalmatia. '
-        'The language table covers 21,794,231 of the 22,144,244 people present.',
-        {k: sum(r[i] for r in rows) for i, k in enumerate(keys, 63)})
+    used = set()
+    for code, name, lands, size, note in [
+        ('AT', 'Cisleithania', (), 359, 'The Austrian half of the monarchy, including Galicia, Bohemia and Dalmatia.'),
+        ('CZ', 'Czech lands', ('BO', 'MA', 'SI'), 138, 'Bohemia, Moravia and Austrian Silesia.'),
+        ('SI', 'Duchy of Carniola', ('KI',), 12, 'This crown land included Ljubljana and only part of present Slovenia.'),
+    ]:
+        assert used.isdisjoint(lands)
+        used.update(lands)
+        districts = [r for r in rows if not lands or r[0] in lands]
+        assert len(districts) == size
+        n = sum(r[62] for r in districts)
+        present = sum(r[9] for r in districts)
+        add(code, 1880, 'U', name + ' · Austria-Hungary', 'Language of everyday use',
+            n, 'Tomáš Cvrček, Czoernig Datahub',
+            'https://www.czoernig.com/datasets-1/population-composition%3A-cisleithania-1880',
+            'Aufenthalt_BH, ' + (', '.join(lands) if lands else 'rows 8–366'),
+            f'{note} The language table covers {n:,} of the {present:,} people present.',
+            {k: sum(r[i] for r in districts) for i, k in enumerate(keys, 63)})
 
 
 def population_table(cache, stem):
@@ -934,6 +955,85 @@ def yugoslav_districts(cache, kingdom, languages):
             'District subtotals, ' + ' and '.join(names), note, dict(zip(languages, counts, strict=True)))
 
 
+def imperial_territories(cache, url, rows, names):
+    """Keep the imperial census hierarchy intact, including every small language column."""
+    def counts(row):
+        assert len(row) == len(names) + 2
+        return Counter(dict(zip(names, numbers(row, 1, range(2, len(row))), strict=True)))
+
+    def combined(items):
+        result = Counter()
+        for item in items:
+            result.update(item)
+        return result
+
+    regions = [(2, 53), (54, 65), (66, 78), (79, 89), (90, 100)]
+    units = {}
+    for start, end in regions:
+        provinces = {r[0]: counts(r) for r in rows[start+1:end]}
+        assert len(provinces) == end-start-1 and provinces.keys().isdisjoint(units)
+        assert combined(provinces.values()) == counts(rows[start])
+        units.update(provinces)
+    assert combined(units.values()) == counts(rows[1])
+
+    # Split two provinces at the district level. Each district already
+    # includes its towns, so ignore the town and rural detail rows.
+    county_url, districts = population_table(cache, 'empire1897-lang-counties-cities')
+    assert districts[0][2:] == rows[0][2:]
+    for province, size in [('Лифляндская', 9), ('Витебская', 11)]:
+        start = next(i for i, r in enumerate(districts) if r[0] == province + ' губерния')
+        end = next(i for i in range(start+1, len(districts)) if not districts[i][0])
+        parts = {r[0].removesuffix(' уезд'): counts(r) for r in districts[start+1:end] if r[0].endswith(' уезд')}
+        assert len(parts) == size and parts.keys().isdisjoint(units)
+        assert combined(parts.values()) == counts(districts[start]) == units.pop(province)
+        units.update(parts)
+
+    # The series codes are lookup keys. The reporting units below use
+    # census borders, with no attempt to split a district by modern area.
+    for code, unit, members, note in [
+        ('PL', 'Vistula provinces', ' '.join(r[0] for r in rows[55:65]),
+         'All ten provinces of Russian Poland, including Suwałki. Excludes the Austrian and German partitions.'),
+        ('MD', 'Bessarabia', 'Бессарабская',
+         'Includes northern and southern districts now in Ukraine. Excludes districts east of the Dniester.'),
+        ('UA', 'Nine Ukrainian governorates',
+         'Волынская Киевская Подольская Черниговская Полтавская Харьковская Херсонская Екатеринославская Таврическая',
+         'Volhynia, Kyiv, Podolia, Chernihiv, Poltava, Kharkiv, Kherson, Katerynoslav and Taurida. '
+         'Includes Crimea and districts now in Russia and Moldova. Excludes Galicia and Bessarabia.'),
+        ('LT', 'Kovno and Vilna', 'Ковенская Виленская',
+         'Both governorates in full, including territory now in Belarus. Suwałki is in the Vistula provinces.'),
+        ('BY', 'Grodno, Minsk, Mogilev and part of Vitebsk',
+         'Гродненская Минская Могилевская Витебский Велижский Городокский Дриссенский Лепельский Невельский Полоцкий Себежский',
+         'Includes areas now in Poland and Russia. The three Latgale districts appear with Latvia. '
+         'Vilna governorate appears with Kovno.'),
+        ('EE', 'Estland and northern Livonia', 'Эстляндская Верроский Перновский Юрьевский Эзельский Феллинский',
+         'Estland plus the Livonian districts of Võru, Pärnu, Tartu, Saaremaa and Viljandi. '
+         'Follows the 1897 county table of Statistics Estonia.'),
+        ('LV', 'Courland, southern Livonia and Latgale',
+         'Курляндская Рижский Валкский Венденский Вольмарский Двинский Люцинский Режицкий',
+         'Courland plus Riga, Valka, Cēsis and Valmiera in Livonia and Daugavpils, Ludza and Rēzekne in Vitebsk. '
+         'Uses whole districts, including all of Valka.'),
+        ('GE', 'Kutaisi and Tiflis', 'Кутаисская Тифлисская',
+         'Two complete governorates including Batum and territory outside present Georgia.'),
+        ('AM', 'Erivan governorate', 'Эриванская',
+         'Includes Nakhchivan. Parts of present Armenia belonged to other governorates.'),
+        ('AZ', 'Baku and Elisabethpol', 'Бакинская Елисаветпольская',
+         'Two complete governorates including territory now in Armenia. Excludes Nakhchivan and the Zakatala district.'),
+        ('KZ', 'Five steppe regions', 'Акмолинская Семипалатинская Семиреченская Тургайская Уральская',
+         'Akmolinsk, Semipalatinsk, Semirechye, Turgay and Uralsk. Includes territory now in Russia and Kyrgyzstan. '
+         'Excludes Syr Darya and the Inner Horde.'),
+    ]:
+        # A province or district consumed twice will fail here.
+        groups = combined(units.pop(key) for key in members.split())
+        if code == 'PL':
+            assert groups == counts(rows[54])
+        if code in ('EE', 'LV'):
+            assert sum(groups.values()) == {'EE': 958351, 'LV': 1929387}[code]
+        add(code, 1897, 'L', unit + ' · Russian Empire', 'Mother tongue', sum(groups.values()),
+            'Population Statistics', county_url if code in ('EE', 'LV', 'BY') else url,
+            '1897 census, ' + ('Привислинские губернии' if code == 'PL' else ', '.join(members.split())),
+            note, groups)
+
+
 def historical(cache):
     # Use one national row only, never any of its regional subtotals.
     sources = {
@@ -1011,12 +1111,33 @@ def historical(cache):
         'Итальянский=Italian|Испанский и португальский=Spanish and Portuguese|Немецкий=German|Шведский=Swedish|'
         'Английский=English|Еврейский=Jewish language (source category)|Грузинский=Georgian|Армянский=Armenian|'
         'Эстонский=Estonian|Мордовский=Mordovian|Татарский=Tatar|Башкирский=Bashkir|Чувашский=Chuvash|'
-        'Киргиз-кайсацкий=Kirghiz-Kaisak|Сартский=Sart|Узбекский=Uzbek')
-    names = [translations.get(v, v) for v in header[2:]]
+        'Киргиз-кайсацкий=Kirghiz-Kaisak|Сартский=Sart|Узбекский=Uzbek|'
+        'Норвежский и датский=Norwegian and Danish|Голландский=Dutch|Имеретинский=Imeretian|'
+        'Мингрельский=Mingrelian|Сванетский=Svan|Греческий=Greek|Албанский=Albanian|'
+        'Персидский=Persian|Таджикский=Tajik|Талышинский=Talysh|Татский=Tat|Курдские=Kurdish languages|'
+        'Осетинские=Ossetian languages|Индусский=Indian (source category)|Цыганский=Romani|Авганский=Afghan|'
+        'Кабардинский=Kabardian|Черкесский=Circassian|Абхазский=Abkhaz|Чеченский=Chechen|'
+        'Ингушский=Ingush|Кистинский=Kist|Аварско-андийский=Avar and Andic|Даргинский=Dargin|'
+        'Кюринский=Kürin|Удинский=Udi|Кази-кумукский и остальные лезгинские=Kazi-Kumukh and other Lezgian languages|'
+        'Лезгинские без распределения=Lezgian languages, unspecified|Финский=Finnish|Вотяцкий=Votyak|'
+        'Карельский=Karelian|Ижорский=Ingrian|Чудский=Chud|Лопарский=Sámi|Зырянский=Zyrian|'
+        'Пермяцкий=Permyak|Черемисский=Cheremis|Вогульский=Vogul|Остяцкий=Ostyak|Венгерский=Hungarian|'
+        'Мещерякский=Meshcheryak|Тептярский=Teptyar|Карачаевский=Karachay|Кумыкский=Kumyk|Ногайский=Nogai|'
+        'Турецкий=Turkish|Карапапахский=Karapapakh|Туркменский=Turkmen|Кара-киргизский=Kara-Kirghiz|'
+        'Кипчакский=Kipchak|Кара-калпакский=Karakalpak|Таранчинский=Taranchi|Кашгарский=Kashgarian|'
+        'Тюркские без распределения=Turkic languages, unspecified|Якутский=Yakut|Калмыцкий=Kalmyk|'
+        'Бурятский=Buryat|Монгольский=Mongolian|Самоедские=Samoyedic languages|Тунгузские=Tungusic languages|'
+        'Манчжурский=Manchu|Чукотский=Chukchi|Коряцкий=Koryak|Камчадальский=Kamchadal|Юкагирский=Yukaghir|'
+        'Чуванский=Chuvan|Эскимосский=Eskimo (source category)|Гиляцкий=Gilyak|Аинский=Ainu|Алеутский=Aleut|'
+        'Енисейско-остяцкий=Yenisei Ostyak|Китайский=Chinese|Корейский=Korean|Японский=Japanese|'
+        'Арабский=Arabic|Айсорский=Assyrian|Прочие=Other|Не указавшие языка=Language not stated')
+    names = [translations[v] for v in header[2:]]
+    assert len(set(names)) == len(names) == 106
     add('RU', 1897, 'L', 'Russian Empire', 'Mother tongue', int(row[1]), 'Population Statistics', url,
         'Empire total', 'Includes the Vistula provinces, the Caucasus and Asian territories. Finland is separate. '
         'The first two language names follow the historical terminology of the source.',
         dict(zip(names, numbers(row, 1, range(2, len(row))), strict=True)))
+    imperial_territories(cache, url, rows, names)
 
 
 def main(cache):

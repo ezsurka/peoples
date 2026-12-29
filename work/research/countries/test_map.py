@@ -86,6 +86,13 @@ def check(browser, base):
     assert by_window[2000]['IE'][2] == 'CTIE2016N'
     assert by_window[1920]['DE'][2] == 'CTDE1925L' and by_window[1940]['PL'][2] == 'CTPL1946N'
     assert by_window[1920]['MD'][2] == 'CTMD1930N'
+    assert links['country-HU-1880-L'][2] == 5343364
+    partitions = [
+        ('AT', 1880, 'U', 21794231, {'AT': 13097879, 'CZ': 8218745, 'SI': 477607}),
+        ('RU', 1897, 'L', 125640021, {'RU': 70325465, 'PL': 9402253, 'MD': 1935412, 'UA': 23430407,
+                                     'LT': 3135771, 'BY': 6425417, 'EE': 958351, 'LV': 1929387,
+                                     'GE': 2109273, 'AM': 829556, 'AZ': 1705131, 'KZ': 3453598}),
+    ]
     assert links['country-RO-1930-N'][:3] == ['Romania · present territory', 'Ethnic affiliation', 14280729]
     for basis, question in [('N', 'Ethnic affiliation'), ('L', 'Mother tongue')]:
         assert links[f'country-MD-1930-{basis}'][:3] == ['Bessarabia · Kingdom of Romania', question, 2864402]
@@ -146,6 +153,11 @@ def check(browser, base):
         return count('NO',1930,'Sámi and Kven')===3192&&count('AL',1960,'Yugoslav (1960 census grouping)')===4235&&
           count('SE',1880,'Remaining population')===4542288&&count('SE',1930,'Sámi')===6481&&
           count('HR',1880,'German')===83139&&count('HR',1890,'Serbian')===560000&&
+          count('HU',1880,'Hungarian')===4402364&&count('HU',1880,'Slovak')===199778&&
+          count('CZ',1880,'Polish')===159273&&count('SI',1880,'Slovene')===447366&&
+          count('EE',1897,'Estonian')===867794&&count('LV',1897,'Latvian')===1318617&&
+          count('UA',1897,'Little Russian')===17005688&&count('BY',1897,'Belarusian')===4450069&&
+          count('MD',1897,'Moldovan and Romanian')===920919&&count('PL',1897,'Polish')===6755503&&
           count('AT',1971,'German only')===7195090&&count('AT',1991,'Slovak')===1015&&
           count('CY',1960,'Unidentified column')===30&&count('CY',1960,'Other')===2921&&
           count('RS',1890,'Vlach')===143684&&count('RS',1895,'Serbian')===2083482&&
@@ -168,32 +180,52 @@ def check(browser, base):
           count('LV',2021,'Latvian')===1187891&&count('KZ',2009,'Kazakh')===10096763&&
           count('KZ',2021,'Tatar')===218653&&count('KZ',2021,'Tat')===57
     }""")
+    def mapped_groups(codes, expected):
+        observations = ev("""codes=>mapped.filter(({p})=>codes.includes(p.region))
+            .map(({p,r})=>[p.region,r[3],pairs(r[4])])""", list(codes))
+        assert len(observations) == len(expected) and {k: n for k, n, _ in observations} == expected
+        result = Counter()
+        for _, n, groups in observations:
+            assert sum(v for _, v in groups) == n and all(v > 0 for _, v in groups)
+            result.update(dict(groups))
+        return result
+
+    balances = {}
     for start in windows:
         page.goto(base + '#countries-' + str(start))
         page.wait_for_function('t=>grouped&&windowSize===20&&firstYear(year)===t&&!dirty&&!drawId', arg=start)
         got = ev("""mapped.map(({p,r,outline,parts})=>p.layout==='countries'&&!outline&&!parts?r[2]:'unexpected')""")
         expected = dict(by_window[start])
+        if start == 1880:
+            for parent, t, basis, total, parts in partitions:
+                expected[parent] = (t, 0, f'CT{parent}{t}{basis}rest')
+                balances[parent] = mapped_groups(parts, parts)
+                assert sum(balances[parent].values()) == total
         if start == 1920:
             assert expected.pop('YU')[2] == 'CTYU1931L'
         assert sorted(got) == sorted(v[2] for v in expected.values()), (start, got)
         assert ev("!activeTable&&mapStyle==='pie'&&tileByPlace.size===0&&steps.length===8")
         if start == 1880:
             assert ev("""mapped.some(({r})=>r[2]==='CTRS1895N'&&r[3]===2312484)&&
-                mapped.some(({r})=>r[2]==='CTAT1880U'&&r[3]===21794231)&&
+                mapped.some(({r})=>r[2]==='CTHU1880L'&&r[3]===5343364)&&
                 mapped.some(({r})=>r[2]==='CTHR1890L'&&r[3]===2186410&&db.ext[r[2]][1]==='Croatia-Slavonia')""")
         print(start, len(got), 'distinct series')
+    # Full returns and component views must match for every language,
+    # including the portions with no individual series.
+    for parent, t, basis, total, parts in partitions:
+        page.goto(base + f'#country-{parent}-{t}-{basis}')
+        page.wait_for_function('t=>!grouped&&year===t&&!dirty&&!drawId', arg=t)
+        assert mapped_groups(parts, {parent: total}) == balances[parent]
+        page.click('#censusDetail')
+        assert mapped_groups(parts, parts) == balances[parent]
+        page.click('#censusDetail')
+        assert mapped_groups(parts, {parent: total}) == balances[parent]
     # Check the displayed groups, not just the population. Both directions
     # must replace the entire set, including the two points in Belgrade.
     page.goto(base + '#country-BA-1931-L')
     page.wait_for_function("selected?.region==='BA'&&year===1931&&!grouped&&!dirty&&!drawId")
     def yugoslav_groups(expected):
-        rows = ev("""mapped.filter(({p})=>p.region==='YU'||yugoslavUnits.has(p.region))
-                     .map(({p,r})=>[p.region,r[3],pairs(r[4])])""")
-        assert len(rows) == len(expected) and {k: n for k, n, _ in rows} == expected
-        total = Counter()
-        for _, _, groups in rows:
-            total.update(dict(groups))
-        return total
+        return mapped_groups([*yugoslav, 'YU'], expected)
 
     parts = yugoslav_groups(yugoslav)
     assert len(parts) == 6 and sum(parts.values()) == 13934038

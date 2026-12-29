@@ -300,6 +300,7 @@ function detail(){
  bindNameLine(p,names);
  if($('regionTable'))$('regionTable').onclick=()=>archive(Number(selectedTile.r[2].slice(2)));
  if($('yugoslavDetail'))$('yugoslavDetail').onclick=()=>openFeatured(p.region==='YU'?'country-RS-1931-L':'country-YU-1931-L');
+ if($('censusDetail'))$('censusDetail').onclick=e=>openFeatured(e.currentTarget.dataset.target);
  if($('unpick'))$('unpick').onclick=()=>{stop();if(mode==='c')selected=null;else pin=null;legend();detail();requestMap(true)};
  if($('center'))$('center').onclick=()=>{
    if(regionalView()){fitRegions([selected]);return}

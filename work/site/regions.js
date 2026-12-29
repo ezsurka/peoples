@@ -34,7 +34,22 @@ const regionURL=file=>file.startsWith('https://')?file:original+'ethnicMAP/table
 // Prefer the territories on a tie unless the reader opened the kingdom.
 const yugoslavUnits=new Set(['BA','HR','ME','MK','RS','SI','XK']);
 let preferYugoslavTotal=false;
+// In the detailed view the parent reports only what remains. Replace its
+// row in the displayed series so the chart and CSV use the same geography.
+const censusParts=new Map();
+function setCountryDetail(code,date){
+  for(const [parent,[members,rest]] of Object.entries(db.countryPartitions||{})){
+    const series=db.countryReturns[parent][3];
+    const full=series.find(r=>r[0]===rest[0]&&r[1]===rest[1]);
+    const whole=code===parent&&date===full[0];
+    countryPoints.get(parent)[5]=whole?series:series.map(r=>r===full?rest:r);
+    const group={parent,full,whole,first:members[0]};
+    for(const unit of [parent,...members])censusParts.set(unit,group)
+  }
+}
 function useCountryReturn(p,r,start,end){
+  const group=censusParts.get(p.region);
+  if(group?.whole&&p.region!==group.parent&&r[0]===group.full[0])return false;
   const outranks=(code,preferTie)=>countryPoints.get(code)?.[5].some(other=>
     other[0]>=start&&other[0]<=end&&matchMeasure(other)&&
     (dateRank(other[0])>dateRank(r[0])||preferTie&&other[0]===r[0]));
@@ -136,6 +151,7 @@ function openRegions(layout=regionLayout,index=null,date=null,measure='auto'){
   const target=countryView()?countryPools[layout].get(index):regionPoints[index]||regionAt(point.x,point.y,candidates);
   const preferred=date??year;
   const nearestDate=nearest(preferred,regionDates(index==null?candidates:[target]));
+  if(layout==='countries')setCountryDetail(index,nearestDate);
   // A table isolates one source. Clear it before choosing the initial
   // marker and measure in another layout.
   if(activeTable)leaveTable();
@@ -175,7 +191,10 @@ function regionalNotes(p,r){
   const [name,url]=source(r),index=Number(r[2].slice(2));
   if(countryView()){
     const [,,,,,note,location]=db.ext[r[2]];
-    const alternate=r[0]===1931&&(p.region==='YU'||yugoslavUnits.has(p.region))?
+    const group=censusParts.get(p.region);
+    const alternate=group?.full[0]===r[0]?
+      `<button class="link" id="censusDetail" data-target="country-${group.whole?group.first:group.parent}-${r[0]}-${r[1]}">${group.whole?'Show separate territories':'Show the full census total'} · ${r[0]} ${icon('right')}</button>`:
+      r[0]===1931&&(p.region==='YU'||yugoslavUnits.has(p.region))?
       `<button class="link" id="yugoslavDetail">${p.region==='YU'?'Show seven territories':'Show the kingdom total'} · 1931 ${icon('right')}</button>`:'';
     return `<div id="source"><div class="sourceLine">${icon('book')}${anchor(url,esc(name))}</div>
       <p class="small">${esc(location)}</p>${note?`<p class="small">${esc(note)}</p>`:''}${alternate}</div>`
