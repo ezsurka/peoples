@@ -122,6 +122,21 @@ def transcriptions():
 
 
 def czechia(cache):
+    # Bohemia, Moravia and Austrian Silesia. Check both margins of table 1.
+    lands = [(4241918, 2467724, 1541, 1761, 6712944),
+             (1868971, 719435, 14924, 1527, 2604857),
+             (180348, 325523, 235224, 361, 741456)]
+    assert all(sum(row[:-1]) == row[-1] for row in lands)
+    totals = [sum(col) for col in zip(*lands, strict=True)]
+    assert totals == [6291237, 3512682, 251689, 3649, 10059257]
+    add('CZ', 1910, 'U', 'Czech lands · Austria-Hungary', 'Language of everyday use',
+        totals[-1], 'Arnold Suppan · Austrian Academy of Sciences',
+        'https://austriaca.at/0xc1aa5576%200x003acef7.pdf#page=162',
+        'Hitler – Beneš – Tito, table 1, p. 147, from the 1910 census',
+        'Citizens present in Bohemia, Moravia and Austrian Silesia. The historical borders differ '
+        'from present Czechia. Foreigners are outside this language return.',
+        dict(zip(['Czech', 'German', 'Polish', 'Other'], totals[:-1], strict=True)))
+
     # The combination column has two entries per person. Only its national
     # control counts individuals. Check all 79 lines against both controls.
     url = ('https://scitani.gov.cz/docs/42301/8ea55afa-d6e9-cac1-0272-e3e8b11323aa/'
@@ -243,6 +258,26 @@ def kazakhstan():
 
 
 def balkans():
+    # Markovich, pp. 92–93. The non-Serb row is a control, never another
+    # slice. The 1884 column disagrees with the 1890 census comparison.
+    for year, total, subtotal, counts in [
+        (1890, 2161961, 206017, [1955944, 143684, 37581, 4510, 1359, 6878, 12005]),
+        (1895, 2312484, 229002, [2083482, 159510, 46212, 5048, 717, 6437, 11078]),
+    ]:
+        assert sum(counts[1:]) == subtotal
+        if year == 1890:
+            assert counts[:2] == [1004448 + 951496, 73015 + 70669]
+            assert total == 1109885 + 1052076
+        groups = ['Serbian', 'Vlach', 'Roma', 'Jewish', 'Bulgarian', 'German', 'Other']
+        add('RS', year, 'N', 'Kingdom of Serbia', 'Historical classification', total,
+            'Slobodan G. Markovich · Institute for Balkan Studies, Belgrade',
+            'https://www.researchgate.net/publication/361474119_Ethnic_and_National_Minorities_in_Serbia_'
+            'and_the_Kingdom_of_Yugoslavia',
+            'Minorities in the Balkans, pp. 92–93, ethnic composition of Serbia, 1866–1910',
+            'The kingdom before the Balkan Wars excludes Vojvodina and Kosovo. This retrospective '
+            'classification draws on language and origin. Markovich labels the Romanian column Vlach.',
+            dict(zip(groups, counts, strict=True)))
+
     # INSTAT gives the overall and minority totals separately, then
     # itemises the latter. The 1989 district table is already on the map.
     for year, total, minorities, counts in [
@@ -277,6 +312,86 @@ def balkans():
         'Table 8, country column, from the 1910 census, table 5, pp. 44–53',
         'The source combines Serbian and Croatian. The Tuzla and Srebrenica columns are subdivisions.',
         dict(zip(groups.split('|'), counts, strict=True)))
+
+
+def ireland(cache):
+    publisher = 'Central Statistics Office, Ireland'
+    link = 'https://data.cso.ie/table/'
+
+    def table(name):
+        url = f'https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/{name}/CSV/1.0/en'
+        return csv.DictReader(read(cache, f'ie{name}.csv', url).decode('utf-8-sig').splitlines())
+
+    def language(name, year, total, speakers, others, missing=None):
+        unit = 'Ireland · present territory' if year < 1926 else 'Irish Free State' if year < 1937 else 'Ireland'
+        ages = 'all ages' if year < 1926 else 'ages 3+'
+        groups = {'Can speak Irish': speakers}
+        note = 'Ability to speak Irish does not establish mother tongue or frequency of use. '
+        if year < 1926:
+            note += 'Retabulated for the 26 counties, including only part of Ulster. '
+        if missing is None:
+            groups['No Irish reported'] = others
+            note += 'This table gives no separate count of unanswered questions.'
+        else:
+            groups.update({'Cannot speak Irish': others, 'Not stated': missing})
+            note += 'The denominator includes people who did not answer.'
+        add('IE', year, 'L', unit, f'Ability to speak Irish · {ages}', total, publisher, link + name,
+            f'{name}, State, {year}, persons', note, groups)
+
+    # The 1926 tables overlap. Use the ages 3+ series from that date.
+    # A0902 groups nonresponse with non-speakers in 1996. A0903 separates it.
+    for name, years in [('A0901', (1881, 1891, 1901, 1911)),
+                        ('A0902', (1926, 1936, 1946, 1961, 1971, 1981, 1986, 1991))]:
+        provinces = defaultdict(dict)
+        for r in table(name):
+            year = int(r['CensusYear'])
+            if year in years and r['UNIT'] == 'Number':
+                provinces[year, r['Statistic Label']][r['Province']] = int(r['VALUE'])
+        for year in years:
+            counts = []
+            for label in ('Irish speakers', 'Non-Irish speakers'):
+                areas = provinces[year, label]
+                state = areas.pop('State')
+                assert set(areas) == {'Leinster', 'Munster', 'Connacht', 'Ulster (part of)'}
+                assert sum(areas.values()) == state
+                counts.append(state)
+            language(name, year, sum(counts), *counts)
+
+    for name, year in [('A0903', 1996), ('B1104', 2002), ('C0904', 2006)]:
+        regions = defaultdict(dict)
+        for r in table(name):
+            if r['Sex'] == 'Both sexes' and r['UNIT'] == 'Number':
+                assert int(r['CensusYear']) == year
+                regions[r['Ability to Speak Irish']][r['Regional Authority']] = int(r['VALUE'])
+        counts = []
+        for label in ('Population', 'All Irish speakers', 'Non-Irish speakers', 'Not stated'):
+            areas = regions[label]
+            state = areas.pop('State')
+            assert len(areas) == 8 and sum(areas.values()) == state
+            counts.append(state)
+        language(name, year, *counts)
+
+    # FY066 also gives all-age population and percentages among respondents.
+    # The first four statistics refer to the full population aged 3 and over.
+    rows = {(int(r['Census Year']), r['Sex'], r['Statistic Label']): int(r['VALUE'])
+            for r in table('FY066') if r['Age Group'] == 'All ages' and
+            r['Counties and Cities'] == 'State' and r['UNIT'] == 'Number'}
+    for year in (2011, 2016, 2022):
+        counts = []
+        for label in ('Population aged 3 years and over', 'Irish speakers', 'Non-Irish speakers', 'Not stated'):
+            n = rows[year, 'Both sexes', label]
+            assert n == rows[year, 'Male', label] + rows[year, 'Female', label]
+            counts.append(n)
+        language('FY066', year, *counts)
+
+    groups = {r['Ethnic or Cultural Background']: int(r['VALUE']) for r in table('E8005')
+              if r['Birthplace'] == 'All countries' and r['CensusYear'] == '2016'}
+    total = groups.pop('All ethnic or cultural backgrounds')
+    assert total == 4689921 and len(groups) == 9
+    add('IE', 2016, 'N', 'Ireland', 'Ethnic or cultural background', total, publisher, link + 'E8005',
+        'E8005, 2016, all countries of birth',
+        'Usually resident and present in the State, all ages. The Irish language question has a different base.',
+        groups)
 
 
 def norway():
@@ -772,6 +887,7 @@ def main(cache):
     baltic()
     kazakhstan()
     balkans()
+    ireland(cache)
     norway()
     sweden()
     austria(cache)

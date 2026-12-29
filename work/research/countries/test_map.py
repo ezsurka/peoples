@@ -70,6 +70,10 @@ def check(browser, base):
     assert survey_links['survey-ES-2012'][1]['Catalan'] == 8
     windows = list(range(1880, 2021, 20))
     assert sorted(by_window) == windows
+    assert all(('IE', start) in counts for start in windows)
+    assert links['country-IE-1926-L'][1:3] == ['Ability to speak Irish · ages 3+', 2802452]
+    assert links['country-IE-2016-L'][2] == 4569261 and links['country-IE-2016-N'][2] == 4689921
+    assert by_window[2000]['IE'][2] == 'CTIE2016N'
     assert len(index) == len({(r['series'], r['start']) for r in index}) == len(set(r['series'] for r in index))*8
     for row in index:
         key = row['series'], int(row['start'])
@@ -117,13 +121,18 @@ def check(browser, base):
     # Controls independent of the catalogue. In particular, Czechia's
     # combinations column mentions each respondent twice.
     assert ev("""()=>{
-        const count=(code,t,name)=>pairs(countryPoints.get(code)[5].find(r=>r[0]===t)[4])
+        const count=(code,t,name,b)=>pairs(countryPoints.get(code)[5].find(r=>r[0]===t&&(!b||r[1]===b))[4])
           .find(([k])=>labels[k]===name)?.[1];
         return count('NO',1930,'Sámi and Kven')===3192&&count('AL',1960,'Yugoslav (1960 census grouping)')===4235&&
           count('SE',1880,'Remaining population')===4542288&&count('SE',1930,'Sámi')===6481&&
           count('HR',1880,'German')===83139&&count('HR',1890,'Serbian')===560000&&
           count('AT',1971,'German only')===7195090&&count('AT',1991,'Slovak')===1015&&
           count('CY',1960,'Unidentified column')===30&&count('CY',1960,'Other')===2921&&
+          count('RS',1890,'Vlach')===143684&&count('RS',1895,'Serbian')===2083482&&
+          count('CZ',1910,'Polish')===251689&&count('IE',1881,'Can speak Irish')===924781&&
+          count('IE',1926,'Can speak Irish')===540802&&count('IE',1996,'Not stated')===191273&&
+          count('IE',2016,'White Irish','N')===3854226&&count('IE',2016,'Not stated','L')===139896&&
+          count('IE',2022,'Can speak Irish','L')===1873997&&
           count('CZ',2021,'Two ethnicities')===420101&&count('PL',2021,'Polish')===37499700&&
           count('BA',1910,'Slovak')===482&&count('LI',1980,'German')===22892&&
           count('LU',2011,'Luxembourgish')===265731&&
@@ -138,7 +147,8 @@ def check(browser, base):
         assert sorted(got) == sorted(v[2] for v in by_window[start].values()), (start, got)
         assert ev("!activeTable&&mapStyle==='pie'&&tileByPlace.size===0&&steps.length===8")
         if start == 1880:
-            assert ev("""mapped.some(({r})=>r[2]==='CTAT1880U'&&r[3]===21794231)&&
+            assert ev("""mapped.some(({r})=>r[2]==='CTRS1895N'&&r[3]===2312484)&&
+                mapped.some(({r})=>r[2]==='CTAT1880U'&&r[3]===21794231)&&
                 mapped.some(({r})=>r[2]==='CTHR1890L'&&r[3]===2186410&&db.ext[r[2]][1]==='Croatia-Slavonia')""")
         print(start, len(got), 'distinct series')
     # Test all shifted 20-year windows that cross a change in reporting unit.
