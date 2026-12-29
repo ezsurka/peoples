@@ -58,6 +58,27 @@ def transcriptions():
         {'Luxembourgish': 265731, 'Portuguese': 74636, 'French': 57633, 'English': 10018,
          'Italian': 13896, 'German': 14658, 'Other': 40042})
 
+    # Enciu, table 7. Both questions use the same province. The first
+    # nine categories correspond. Thereafter the groupings differ.
+    common = ('Romanian|Hungarian|German|Russian|Ruthenian or Ukrainian|'
+              'Serbian, Croatian or Slovene|Bulgarian|Czech or Slovak|Polish|')
+    for basis, question, rest, counts in [
+        ('N', 'Ethnic affiliation',
+         'Hutsul|Jewish|Greek|Albanian|Armenian|Turkish|Tatar|Gagauz|Roma|Other|Undeclared',
+         [1610757, 829, 81089, 351912, 314211, 345, 163726, 540, 8104,
+          4, 204858, 2044, 1809, 1509, 541, 14, 98172, 13518, 8975, 1445]),
+        ('L', 'Mother tongue', 'Yiddish|Greek|Albanian|Armenian|Turkish or Tatar|Romani|Other|Undeclared',
+         [1598573, 747, 80568, 370112, 331183, 189, 164551, 356, 3862,
+          201278, 972, 1765, 448, 101356, 6520, 596, 1326]),
+    ]:
+        add('MD', 1930, basis, 'Bessarabia · Kingdom of Romania', question, 2864402,
+            'Nicolae Enciu · 1930 Romanian census',
+            'https://ibn.idsi.md/sites/default/files/imag_file/Valentin-Tomulet-tipar_2022_compres-606-626.pdf#page=17',
+            'Table 7, p. 622, 29 December 1930. Census vol. II, pp. XXVI, XXVIII–XXX.',
+            'Bessarabia included areas now in Ukraine and excluded territory east of the Dniester. '
+            'The separate 1930 Romania series uses present borders. Both Bessarabian questions cover the same people.',
+            dict(zip((common + rest).split('|'), counts, strict=True)))
+
     # Totals for both sexes, including unknown language. The yearbook marks
     # 1910 provisional. The totals are for Bulgaria at each census.
     for year, values in [

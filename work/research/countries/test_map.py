@@ -85,6 +85,10 @@ def check(browser, base):
     assert links['country-IE-2016-L'][2] == 4569261 and links['country-IE-2016-N'][2] == 4689921
     assert by_window[2000]['IE'][2] == 'CTIE2016N'
     assert by_window[1920]['DE'][2] == 'CTDE1925L' and by_window[1940]['PL'][2] == 'CTPL1946N'
+    assert by_window[1920]['MD'][2] == 'CTMD1930N'
+    assert links['country-RO-1930-N'][:3] == ['Romania · present territory', 'Ethnic affiliation', 14280729]
+    for basis, question in [('N', 'Ethnic affiliation'), ('L', 'Mother tongue')]:
+        assert links[f'country-MD-1930-{basis}'][:3] == ['Bessarabia · Kingdom of Romania', question, 2864402]
     yugoslav = {'BA': 2323555, 'ME': 360044, 'HR': 3443144, 'MK': 949958,
                 'SI': 1144298, 'RS': 5160975, 'XK': 552064}
     assert sum(yugoslav.values()) == links['country-YU-1931-L'][2] == 13934038
@@ -153,6 +157,8 @@ def check(browser, base):
           count('PL',1946,'Polish')===20520178&&count('PL',1946,'Outside the nationality breakdown')===304322&&
           count('DE',1925,'German only')===61131222&&count('DE',1925,'Polish')===356314&&
           count('DE',1925,'German and Polish')===545698&&
+          count('MD',1930,'Romanian','N')===1610757&&count('MD',1930,'Romanian','L')===1598573&&
+          count('MD',1930,'Gagauz','N')===98172&&count('MD',1930,'Turkish or Tatar','L')===101356&&
           count('BA',1910,'Slovak')===482&&count('LI',1980,'German')===22892&&
           count('LI',2010,'Serbian & Croatian')===244&&count('LI',2015,'Serbian & Croatian')===325&&
           count('LI',2020,'Serbian & Croatian')===288&&count('LI',2020,'Ukrainian')===17&&
@@ -198,6 +204,11 @@ def check(browser, base):
     page.goto(base + '#countries-1920')
     page.wait_for_function("grouped&&firstYear(year)===1920&&!dirty&&!drawId")
     assert parts == yugoslav_groups(yugoslav)
+    page.click('#layers')
+    for measure, source in [('lang', 'CTMD1930L'), ('auto', 'CTMD1930N')]:
+        page.select_option('#basis', measure)
+        assert ev("mapped.filter(a=>a.p.region==='MD').map(a=>a.r[2])") == [source]
+    page.click('#settings [data-close]')
     # Test all shifted 20-year windows that cross a change in reporting unit.
     assert ev("""()=>{
         for(let start=1902;start<=1931;start++){
