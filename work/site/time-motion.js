@@ -98,7 +98,7 @@ function drawTimeDisks(state,t){
   for(let j=steps.length-1;j>=0;j--){
     const d=steps[j];
     updateDisk(d,t);
-    if(d.item.radius>.06)drawMarker(c,d.item)
+    if(d.item.radius>.06||countryLocator(d.item))drawMarker(c,d.item)
   }
   if(focus){
     const a=focus.item;

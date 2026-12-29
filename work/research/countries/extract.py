@@ -998,6 +998,17 @@ def caucasus_schools():
 def school_registers(cache):
     caucasus_schools()
 
+    # The same six figures appear on p. 332 of Cities in the Balkans
+    # (2021). The total in that edition is 41. Only the 2024 edition balances.
+    add('MK-BIT-EDU', 1885, 'N', 'Monastir (Bitola) · American girls’ school',
+        'Recorded origin · pupils only', 42, 'Elmira Vassileva · Revista istorică 35 (2024)',
+        'https://revistaistorica.com/wp-content/uploads/2024/12/6.Vassileva-Extract105-126.pdf#page=18',
+        'Monastir, 1885/86 school year, p. 378 and notes 81 and 83.',
+        'One girls’ school in the Ottoman Empire. Boarders could come from other towns. '
+        'The school assigned the categories. The atlas uses Roma and renders Wallachian as Vlach. '
+        'The six figures sum to 42, matching the 2024 publication. The 2021 version printed 41.',
+        {'American': 4, 'Albanian': 4, 'Greek': 3, 'Roma': 3, 'Vlach': 3, 'Bulgarian': 25})
+
     # The register year is the start of the school year. Keep the two
     # schools separate as Bender has no return here for 1918/19.
     publication = 'Vasile Crețu · Moldova State University (2020)'

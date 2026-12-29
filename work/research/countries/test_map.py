@@ -190,7 +190,7 @@ def check(browser, base):
         by_district[r['marker']].update(counts_by_group)
     school = {(r['series'], int(r['year']) // 20 * 20) for r in tables if r['marker'].endswith('-EDU')}
     school -= {(r['series'], int(r['year']) // 20 * 20) for r in tables if not r['marker'].endswith('-EDU')}
-    assert school == {('IS', 1980), ('IS', 2000), ('IS', 2020), ('NO', 1980), ('NO', 2000), ('MD', 1900),
+    assert school == {('MK', 1880), ('IS', 1980), ('IS', 2000), ('IS', 2020), ('NO', 1980), ('NO', 2000), ('MD', 1900),
                       ('AM', 1900), ('TR', 1900), ('SE', 1960), ('SE', 1980)}
     assert dates['SE', 1940] == {1945} and dates['SE', 1960] == {1978, 1979}
     assert dates['SE', 1980] == {1980, 1981, 1982}
@@ -240,6 +240,9 @@ def check(browser, base):
     assert links['country-AT-KTN-1951-U'][2] == 474764 and links['country-AT-BGL-1951-U'][2] == 276136
     assert links['country-ME-KOT-1900-U'][2] == 33689 and links['country-ME-KOT-1910-U'][2] == 36014
     assert {('MK', 1900), ('XK', 1900), ('IT', 1940)} <= partial
+    assert dates['MK', 1880] == {1885} and all(('MK', t) in counts for t in windows)
+    assert links['country-MK-BIT-EDU-1885-N'][2] == 42
+    assert page.locator('td:has(a[href="/#country-MK-BIT-EDU-1885-N"]) summary:has-text("Schools only")').count() == 1
     assert dates['MK', 1900] == dates['XK', 1900] == {1916} and dates['IT', 1940] == {1943, 1953}
     assert len(balkans) == len({row['district'] for row in balkans}) == 6
     balkan_totals = defaultdict(Counter)
@@ -294,7 +297,7 @@ def check(browser, base):
         years = rate_dates.get(key, [])
         assert int(row['rate_records']) == len(years) and list(map(int, row['rate_dates'].split())) == sorted(set(years))
     combined = counts.keys() | survey_dates.keys() | rate_dates.keys()
-    assert len(combined) == 355 and rate_dates.keys() - counts.keys() == {('FR', 1940)}
+    assert len(combined) == 356 and rate_dates.keys() - counts.keys() == {('FR', 1940)}
     assert all((code, t) in combined for code in ('BA', 'PL') for t in windows)
     assert sorted(page.locator('tbody a').evaluate_all('a=>a.map(x=>x.hash.slice(1))')) == sorted(links | survey_links | rate_links)
     assert page.locator('tbody details').count() == len(combined)
@@ -452,6 +455,25 @@ def check(browser, base):
         languages = mapped_groups(['VA', 'VA-SG'], {'VA-SG': sum(expected)})
         assert tuple(languages[k] for k in ('German', 'French', 'Italian', 'Romansh')) == expected
 
+    ev("openFeatured('country-MK-BIT-EDU-1885-N')")
+    assert ev("""selected[3]===21.34&&selected[4]===41.03&&
+        $('detail').textContent.includes('Monastir (Bitola)')&&$('source').textContent.includes('printed 41')""")
+    bitola = mapped_groups(['MK-BIT-EDU', 'MK', 'MK-KP'], {'MK-BIT-EDU': 42})
+    assert bitola == {'Bulgarian': 25, 'American': 4, 'Albanian': 4, 'Greek': 3, 'Roma': 3, 'Vlach': 3}
+    # A subpixel count must have visible ink, without inflating the data disk
+    # or changing how settlement pies and survey rings are drawn.
+    assert ev("""()=>{
+        const a=markerLayout().find(m=>m.p===selected);
+        const c=document.createElement('canvas').getContext('2d');
+        // Centre the diamond on a pixel so the sample misses antialiased edges.
+        drawMarker(c,{...a,x:10.5,y:10.5});
+        const alpha=(x,y)=>c.getImageData(x,y,1,1).data[3];
+        return countryLocator(a)&&a.radius===populationRadius(42,circleUnit())&&
+            alpha(10,6)>100&&alpha(10,10)<10&&
+            !countryLocator({...a,radius:diskOutlineRadius})&&
+            !countryLocator({...a,p:{layout:'surveys'}})&&!countryLocator({...a,p:{}})
+    }""")
+
     ev("openFeatured('country-BA-JC-1895-N')")
     assert ev("""$('detail').textContent.includes('Jewish communities')&&
         $('source').textContent.includes('Only civilians recorded as Jewish')""")
@@ -500,6 +522,7 @@ def check(browser, base):
             assert balances['DE-SH'] == {'German only': 1051237, 'Danish': 135132, 'Frisian': 19690,
                                          'Other or bilingual': 13464}
             mapped_groups(['BA', 'BA-JC'], {'BA-JC': 8213})
+            assert mapped_groups(['MK-BIT-EDU', 'MK', 'MK-KP'], {'MK-BIT-EDU': 42}) == bitola
             mapped_groups(['MT'], {'MT': 165037})
         if start == 1920:
             assert mapped_groups(['ES-BIL', 'ES-PV'], {'ES-BIL': 103886}) == {
@@ -574,6 +597,12 @@ def check(browser, base):
             assert ev("""mapped.some(({r})=>r[2]==='CTRS1895N'&&r[3]===2312484)&&
                 mapped.some(({r})=>r[2]==='CTHU1880L'&&r[3]===5343364)&&
                 mapped.some(({r})=>r[2]==='CTHR1890L'&&r[3]===2186410&&db.ext[r[2]][1]==='Croatia-Slavonia')""")
+        marker = {1880: 'MK-BIT-EDU', 1920: 'ES-BIL', 1980: 'VA-SG', 2000: 'VA-SG', 2020: 'VA-SG'}.get(start)
+        if marker:
+            assert ev("""code=>{
+                const a=markerLayout().find(m=>m.p.region===code);
+                return a&&countryLocator(a)&&at(a.x,a.y)?.p===a.p
+            }""", marker), (start, marker)
         print(start, len(got), 'distinct map points')
     # A selected label can cover a different marker even when every
     # record is present in the map data and CSV.

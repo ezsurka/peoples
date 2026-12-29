@@ -531,7 +531,7 @@ function ground(c=bg,px=0,py=0){
 }
 // Keep area proportional even for the smallest village and the largest district.
 // Selection and hit tolerance are independent of the radius of the data disk.
-const sectorOrders=new WeakMap();
+const sectorOrders=new WeakMap(),diskOutlineRadius=1.8;
 function diskParts(a){
   if(a.sectors)return a.sectors;
   const r=a.r;
@@ -554,7 +554,7 @@ function drawDisk(c,record,x,y,r,highlight='',plate=false,dist=record[4]){
       start=end
     }
   }
-  if(r>=1.8){
+  if(r>=diskOutlineRadius){
     const pen=plate?(r>20?1.5:.68):(r>6?.78:.4);
     c.beginPath();c.arc(x,y,r-pen/2,0,Math.PI*2);
     c.strokeStyle=plate?'#4b3929b8':r>6?'#40372c96':'#483f3266';
@@ -566,6 +566,10 @@ function drawDisk(c,record,x,y,r,highlight='',plate=false,dist=record[4]){
   }
 }
 function groupOpacity(a){return a.value ? .21+.79*Math.sqrt(a.value) : .09}
+// A location cue outside the data disk. Leave its area and hit testing alone.
+function countryLocator(a){
+  return a.p.layout==='countries'&&a.radius>0&&a.radius<diskOutlineRadius
+}
 function drawMarker(c,a){
   if(mapStyle==='area'||a.area)return;
   const {x,y,radius:r}=a;
@@ -582,6 +586,14 @@ function drawMarker(c,a){
     c.restore();return
   }
   if(key)c.globalAlpha=groupOpacity(a);
+  if(countryLocator(a)){
+    c.save();
+    c.beginPath();c.moveTo(x,y-4);c.lineTo(x+4,y);c.lineTo(x,y+4);c.lineTo(x-4,y);c.closePath();
+    c.lineJoin='round';
+    c.strokeStyle='#fffdf4';c.lineWidth=3.2;c.stroke();
+    c.strokeStyle='#185153';c.lineWidth=1.4;c.stroke();
+    c.restore()
+  }
   drawDisk(c,a.r,x,y,r,key?color(key):'',false,key?a.r[4]:diskParts(a));
   if(isDistrict(a.r)&&r>1.3){
     c.setLineDash([2.5,2.5]);c.beginPath();c.arc(x,y,r+1.6,0,Math.PI*2);c.lineWidth=.9;c.strokeStyle='#425655';c.stroke();c.setLineDash([])
