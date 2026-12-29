@@ -1010,6 +1010,20 @@ def caucasus_schools():
 def school_registers(cache):
     caucasus_schools()
 
+    # Málaga, 1 November 1908. Check both language columns against the
+    # five rows of table 2 and the independent class and sex totals.
+    german, non_german = (17, 2, 0, 0, 0), (4, 5, 10, 3, 1)
+    assert [a + b for a, b in zip(german, non_german, strict=True)] == [21, 7, 10, 3, 1]
+    assert sum(german) == 19 and sum(non_german) == 23
+    assert 42 == 11 + 6 + 10 + 5 + 8 + 2 == 29 + 13
+    add('ES-MAL-EDU', 1908, 'L', 'Málaga · German School · Spain', 'Mother tongue · pupils only',
+        42, 'Deutsche Schule Málaga · annual report',
+        'https://www.dsmalaga.com/wp-content/uploads/2023/09/1-845x472.jpg.webp',
+        '1 November 1908, p. 17, table 2, Muttersprache columns. Class totals below the table.',
+        'One school only. The table distinguishes German from all other mother tongues. '
+        'The separate citizenship and religion columns refer to the same pupils.',
+        {'German': sum(german), 'Non-German mother tongue': sum(non_german)})
+
     # Schülerzahlen gives the German-speaking subset separately from
     # Unterrichtssprache, the language(s) used to teach at each school.
     for code, city, page, enrolled, german in [
