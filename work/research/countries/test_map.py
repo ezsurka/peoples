@@ -57,7 +57,15 @@ def check(browser, base):
         name = aliases.get(r['answer'], r['answer'])
         assert name not in shares and r['interviews_url'].startswith('https://')
         shares[name] = float(r['share_percent']) if r['share_percent'] else None
-    assert len(survey_links) == 127 and len(survey_dates) == 79
+    assert len(survey_links) == 130 and len(survey_dates) == 80
+    assert survey_dates['BY', 2020] == {2020, 2023, 2024} and ('BY', 2020) not in counts
+    assert all('urban survey' in survey_links[f'survey-BY-{t}'][0][1] for t in survey_dates['BY', 2020])
+    assert survey_links['survey-BY-2020'][1] == {'Russian': 47, 'Belarusian and Russian': 41, 'Belarusian': 12}
+    assert survey_links['survey-BY-2023'][1] == {
+        'Russian': 73, 'Belarusian': 56, 'Ukrainian': 1, 'Polish': 1, 'English': None}
+    assert survey_links['survey-BY-2024'][1] == {
+        'Russian': 71, 'Belarusian': 63, 'Ukrainian': 2, 'Polish': 2, 'English': None}
+    assert page.locator('td.poll:has(a[href="/#survey-BY-2024"]) summary:has-text("Urban only")').count() == 1
     assert survey_dates['TR', 1980] == {1993}
     assert survey_dates['TR', 2000] == {2003, 2005, 2016}
     assert survey_dates['TR', 2020] == {2020}
@@ -487,9 +495,23 @@ def check(browser, base):
     assert ev("""mapped.length===2&&$('detail').textContent.includes('695 interviews · ages 18–75')&&
         $('source').textContent.includes('Nine people')&&document.querySelector('.surveyBar i').style.width==='97.1%'&&
         markerLayout().some(m=>m.p===selected&&m.x>0&&m.y>0&&m.x<innerWidth&&m.y<innerHeight)""")
+    page.goto(base + '#survey-BY-2020')
+    page.wait_for_function("!grouped&&surveyView()&&year===2020&&selected.region==='BY'&&!drawId&&!dirty")
+    assert ev("""$('detail').textContent.includes('2,004 interviews · ages 16–64')&&
+        $('detail').textContent.includes('Belarusian and Russian')&&$('detail').textContent.includes('41%')&&
+        $('source').textContent.includes('cities over 20,000')""")
+    for t, n, ages, total, lead in [(2023, 1205, '18–65', 131, 73), (2024, 800, '18–64', 138, 71)]:
+        page.click(f'.surveyDates [data-y="{t}"]')
+        assert ev("""([n,ages,total,lead])=>{
+            const r=choose(selected,year);
+            return r[3]===n&&responseTotal(r[4])===total&&shareBase(r)===100&&
+              $('detail').textContent.includes('ages '+ages)&&$('source').textContent.includes('Shares overlap')&&
+              document.querySelectorAll('.surveyBar').length===4&&
+              document.querySelector('.surveyBar i').style.width===lead+'%'
+        }""", [n, ages, total, lead])
     page.goto(base + '#survey-UA-2024')
     page.wait_for_function("!grouped&&surveyView()&&year===2024&&selected.region==='UA'&&!drawId&&!dirty")
-    assert ev("""mapped.length===1&&$('detail').textContent.includes('2,016 interviews · ages 18+')&&
+    assert ev("""mapped.length===2&&$('detail').textContent.includes('2,016 interviews · ages 18+')&&
         $('source').textContent.includes('occupied areas')&&$('detail').textContent.includes('13.1%')&&
         document.querySelector('.surveyBar i').style.width==='78.4%'""")
     page.click('.surveyDates [data-y="2017"]')
@@ -525,7 +547,7 @@ def check(browser, base):
     ev("filterKey('es')")
     assert ev("mapped.find(a=>a.p===selected).value===.89")
     page.click('.surveyDates [data-y="2023"]')
-    assert ev("year===2023&&$('detail').textContent.includes('first answer only')&&mapped.length===28")
+    assert ev("year===2023&&$('detail').textContent.includes('first answer only')&&mapped.length===29")
     page.click('#download')
     with page.expect_download() as save:
         page.click('#saveHistory')
@@ -542,6 +564,7 @@ def check(browser, base):
     assert {r['series'] for r in view} == {r['series'] for r in surveys if r['year'] == '2023'}
     assert all(r['year'] == '2023' and 0 < float(r['share_percent']) <= 100 for r in view)
     assert sorted(float(r['share_percent']) for r in view if r['series'] == 'UA') == [0.5, 0.8, 5.2, 15.7, 77.8]
+    assert sorted(float(r['share_percent']) for r in view if r['series'] == 'BY') == [1, 1, 56, 73]
     page.click('[data-evidence=countries]')
     assert ev("!surveyView()&&countryView()&&mapped.every(a=>a.r[2].startsWith('CT'))")
     page.click('[data-evidence=surveys]')

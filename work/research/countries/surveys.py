@@ -23,6 +23,15 @@ TEPAV = ('https://tepav.s3.eu-west-1.amazonaws.com/upload/files/1705669183-7.'
          'Pluralism_Confronts_Radicalization_in_Turkiye_TEPAV_Surveys_on_Religion_and_Radical_Attitudes_'
          'in_a_Muslim_Majority_Country.pdf')
 RAZUMKOV = 'https://razumkov.org.ua/'
+ZOIS = ('https://www.zois-berlin.de/fileadmin/media/Bilder/3-Publikationen/'
+        'ZOiS_Report/2021/ZOiS_Report_3_2021.pdf')
+FES = 'https://collections.fes.de/publikationen/download/pdf/'
+BELARUS_FES = {
+    # Document, chart page, figure, methods page, age range, sample size,
+    # Russian, Belarusian, Ukrainian and Polish. English has no native share.
+    2023: ('450582', 20, '1.7', 9, '18–65', 1205, [73, 56, 1, 1]),
+    2024: ('1665334', 21, '13', 4, '18–64', 800, [71, 63, 2, 2]),
+}
 UKRAINE = RAZUMKOV + 'en/news/the-identity-of-ukraine-s-citizens-trends-of-change-june-2024'
 # Interview counts and fieldwork dates come from the individual surveys.
 # The December 2013 column has no confirmed language survey sample yet.
@@ -139,6 +148,13 @@ def national_surveys():
     # Íslensk menningarvog, figure 3 and table 1. Only a yes/no question.
     # Interviews refer to the full survey, not necessarily every answer.
     yield 'IS', 2009, 695, {'Icelandic': 97.1, 'Other': 2.9}
+
+    # ZOiS reports one rounded distribution with an explicit bilingual
+    # category. The FES studies give independent shares in the right column.
+    yield 'BY', 2020, 2004, {'Russian': 47, 'Belarusian and Russian': 41, 'Belarusian': 12}
+    for year, (*_, n, values) in BELARUS_FES.items():
+        labels = ['Russian', 'Belarusian', 'Ukrainian', 'Polish']
+        yield 'BY', year, n, {**dict(zip(labels, values, strict=True)), 'English': None}
 
     # Yavuz, table VI.1.2. The eligible respondents in these two surveys
     # were women aged 15–49 who had ever married. The 1998 questionnaire
@@ -302,6 +318,26 @@ def attach_surveys(data, roster):
                 ages = '18+'
                 note = ('Face-to-face survey in 49 provinces. The chart prints percentages for Turkish and Kurdish. '
                         'Arabic and Other appear without figures, so both percentages are left blank.')
+            elif code == 'BY' and year == 2020:
+                title = 'Belarus · urban respondents'
+                question = 'Native language · urban survey'
+                publisher = 'Centre for East European and International Studies (ZOiS)'
+                url, sample_url = ZOIS + '#page=17', ZOIS + '#page=5'
+                location = 'Belarus at a crossroads, p. 17, text above figure 14. Methods on p. 5.'
+                ages = '16–64'
+                note = ('Online quota survey, 16–29 December 2020, in cities over 20,000 inhabitants. '
+                        'Rounded shares. The bilingual response counts once. The later surveys allow overlapping answers.')
+            elif code == 'BY':
+                doc, page, figure, methods, ages, _, _ = BELARUS_FES[year]
+                publisher = 'Friedrich-Ebert-Stiftung · Project Belarus'
+                title = 'Belarus · urban respondents'
+                question = 'Native language · urban survey with overlapping answers'
+                url, sample_url = FES + doc + f'#page={page}', FES + doc + f'#page={methods}'
+                location = f'Belarusian identity in {year}, figure {figure}, right column. Methods on p. {methods}.'
+                scope = ('Cities with at least 20,000 residents, 2–5 November 2023.' if year == 2023 else
+                         'Urban residents in the 2024 study. The survey panel changed from 2023.')
+                note = (f'Online quota survey. {scope} Shares overlap. English has no published percentage for this '
+                        'question. The 2020 survey counted bilingual responses separately.')
             elif code == 'UA':
                 _, dates, sample_path = UKRAINE_WAVES[year]
                 publisher = 'Razumkov Centre'

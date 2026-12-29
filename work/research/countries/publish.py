@@ -73,6 +73,8 @@ def publish(root, roster, catalogue, surveys):
                     summary += '<br><small>By nation</small>'
                 elif any(r[-1] != code for r in records):
                     summary += '<br><small>Partial</small>'
+                elif not records and code == 'BY' and t == 2020:
+                    summary += '<br><small>Urban only</small>'
                 title = escape(f"{name}, {t} to {t+19}. Choose a record")
                 style = '' if records else ' class="poll"'
                 row.append(f'<td{style}><details><summary aria-label="{title}">{summary}</summary>{"".join(links)}</details></td>')
