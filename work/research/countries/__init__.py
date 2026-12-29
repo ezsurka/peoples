@@ -72,11 +72,28 @@ def country_rows(data):
     # nationality and language questions remain independent. The Croatian
     # interwar table overlaps the kingdom, and 1880 Dalmatia is in Cisleithania.
     more = {(i, j): groups for i, j, _, _, groups in json.loads((WORK / 'regional-groups.json').read_text())}
-    for idx, code in [(3, 'SK'), (7, 'HR'), (8, 'HR'), (12, 'HU'), (13, 'HU')]:
+    # Reuse the present-territory counts and preserve each census question.
+    burgenland = {
+        1920: (294849, 'Mother tongue', 'Hungarian census on the present territory of Burgenland.'),
+        1923: (286179, 'Language affiliation', 'The census asked for the language spoken best and used for thinking.'),
+        1934: (299447, 'Language affiliation', 'The Roma category used ethnic origin. '
+               'The other categories used language affiliation.'),
+        1951: (276136, 'Everyday language', 'The four counts sum to the Statistics Austria population total.'),
+    }
+    for idx, code in [(3, 'SK'), (7, 'HR'), (8, 'HR'), (9, 'AT-BGL'), (12, 'HU'), (13, 'HU')]:
         name, url, _, rows = data['regions'][idx]
         if not url.startswith('https://'):
             url = 'https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/tables/' + url
         for j, (year, kind, n, groups) in enumerate(rows):
+            if idx == 9:
+                if year not in burgenland:
+                    continue
+                total, question, scope = burgenland[year]
+                assert n == total and len(groups) in (8, 10)
+                record(code, year, 'U' if year == 1951 else 'L', 'Burgenland · present territory',
+                       question, n, 'Kocsis et al.', url, f'Table 1, Burgenland, {year} and notes',
+                       'Burgenland only. ' + scope, dict(zip(groups[::2], groups[1::2])))
+                continue
             if year < 1880 or kind not in ('Nationality', 'Mother tongue'):
                 continue
             if idx == 7 and year not in (1880, 1890):

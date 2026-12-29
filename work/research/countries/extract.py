@@ -540,6 +540,29 @@ def alpine_lands(cache):
 
 def austria(cache):
     alpine_lands(cache)
+    # The provincial report defines the remainder as other or unknown.
+    # Its 1961 language breakdown is restricted to selected areas.
+    for year, question, total, german, slovene, windisch, other, scope in [
+        (1923, 'Language spoken best and used for thinking', 371227, 331910, 37292, 0, 2025,
+         'People present at the census.'),
+        (1934, 'Language of cultural affiliation', 405129, 376930, 26796, 0, 1403,
+         'Residents were asked which linguistic culture they identified with.'),
+        (1939, 'Mother tongue', 416268, 373089, 21701, 21478, 0,
+         'German Reich citizens only. The nationality question is separate.'),
+        (1951, 'Language of everyday use', 474764, 428784, 22329, 19766, 3885,
+         'Residents including foreign citizens.'),
+    ]:
+        note = 'Carinthia only. ' + scope
+        if windisch:
+            note += (' The census separated Slovene and Windisch, a historical label for Slovene dialects. '
+                     'Both categories include bilingual responses. The published counts include these once.')
+        add('AT-KTN', year, 'U' if year == 1951 else 'L',
+            'Carinthia · ' + ('German Reich' if year == 1939 else 'Austria'), question, total,
+            'Carinthian provincial government · Statistics Austria',
+            'https://www.nsks.at/images/downloads/408/2020_69a_bericht_de_web_%281%29.pdf#page=55',
+            f'Bericht 2020 zur Lage der slowenischen Volksgruppe, p. 52, {year} and notes 1–5', note,
+            {'German': german, 'Slovene': slovene, 'Windisch (source category)': windisch, 'Other or unknown': other})
+
     url = 'https://www.statistik.at/fileadmin/pages/402/Umgangssprache.ods'
     read(cache, 'atnew.ods', url)
     with ZipFile(cache / 'atnew.ods') as book:

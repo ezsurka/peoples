@@ -103,7 +103,10 @@ def check(browser, base):
     assert by_window[1900]['SI'][2] == 'CTSI1910U'
     assert len({(r['year'], r['land'], r['district']) for r in districts}) == len(districts) == 204
     assert page.locator('a[href="/austrian-districts.csv"]').count() == 1
-    assert page.locator('summary:has-text("Partial")').count() == 15
+    assert page.locator('summary:has-text("Partial")').count() == 17
+    assert dates['AT', 1920] == {1920, 1923, 1934, 1939} and dates['AT', 1940] == {1951}
+    assert counts['AT', 1920] == 6 and counts['AT', 1940] == 2
+    assert links['country-AT-KTN-1951-U'][2] == 474764 and links['country-AT-BGL-1951-U'][2] == 276136
     assert links['country-ME-KOT-1900-U'][2] == 33689 and links['country-ME-KOT-1910-U'][2] == 36014
     assert links['country-IT-TRS-1910-U'][2] == 190913 and links['country-IT-TRS-1921-L'][2] == 238655
     assert links['country-IT-BOL-1961-U'][2] == 373863 and links['country-IT-BOL-2024-L'][2] == 450373
@@ -199,6 +202,11 @@ def check(browser, base):
           count('SI',1910,'Serbo-Croatian')===205&&count('AT',1910,'German')===6118557&&
           count('AT',1910,'Slovene in Styria and Carinthia')===491896&&
           count('AT',1910,'Italian and Ladin in Tyrol and Vorarlberg')===391563&&
+          count('AT-KTN',1923,'Slovene')===37292&&count('AT-KTN',1934,'German')===376930&&
+          count('AT-KTN',1939,'Windisch (source category)')===21478&&
+          count('AT-KTN',1951,'Slovene')===22329&&count('AT-KTN',1951,'Other or unknown')===3885&&
+          count('AT-BGL',1920,'Hungarian')===24867&&count('AT-BGL',1923,'Croatian')===42011&&
+          count('AT-BGL',1934,'Roma')===6507&&count('AT-BGL',1951,'Remaining population')===599&&
           count('EE',1897,'Estonian')===867794&&count('LV',1897,'Latvian')===1318617&&
           count('UA',1897,'Little Russian')===17005688&&count('BY',1897,'Belarusian')===4450069&&
           count('MD',1897,'Moldovan and Romanian')===920919&&count('PL',1897,'Polish')===6755503&&
@@ -327,10 +335,12 @@ def check(browser, base):
     assert ev("""()=>{
         for(let start=1902;start<=1931;start++){
           offsetYear=start%20;
-          for(const focus of [null,1910,1921,1926,1931,1948]){
+          for(const focus of [null,1910,1921,1923,1926,1931,1948]){
             preferredYear=focus;
             const used=new Map(currentRegions().map(p=>[p.region,choose(p,start)]));
             if(used.get('YU')&&[...kingdomOverlap].some(k=>used.get(k)))return false;
+            if(used.get('AT')&&used.get('AT-KTN'))return false;
+            if(start===1905&&(!used.get('AT-BGL')||!(focus===1910?used.get('AT'):used.get('AT-KTN'))))return false;
             if(start===1905&&focus===1910&&(!used.get('ME-KOT')||used.get('YU')))return false;
             if(start===1905&&focus===1921&&(!used.get('YU')||used.get('ME-KOT')))return false;
             if(start===1920&&focus===1921&&used.get('YU')?.[0]!==1921)return false;
@@ -344,6 +354,14 @@ def check(browser, base):
     }""")
     page.click('[data-layout=modern]')
     assert ev("regionalView()&&!countryView()&&mapped.length>0&&mapped.every(a=>a.r[2].startsWith('RG'))")
+    assert ev("""()=>{
+        const regional=regionPoints[9][5];
+        return countryPoints.get('AT-BGL')[5].every(r=>{
+          const local=regional.find(x=>x[0]===r[0]);
+          const groups=x=>JSON.stringify(pairs(x[4]).sort());
+          return local&&r[1]===local[1]&&r[3]===local[3]&&groups(r)===groups(local);
+        })
+    }""")
     page.click('[data-layout=countries]')
     assert ev("countryView()&&mapped.length>0&&mapped.every(a=>a.r[2].startsWith('CT'))")
     page.click('#pies')

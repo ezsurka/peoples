@@ -58,6 +58,9 @@ function useCountryReturn(p,r,start,end){
     eligible(other)&&(dateRank(other[0])>dateRank(row[0])||preferTie&&other[0]===row[0]));
   if(p.region==='YU')return ![...kingdomOverlap].some(code=>outranks(code,!preferYugoslavTotal));
   if(kingdomOverlap.has(p.region))return !outranks('YU',preferYugoslavTotal);
+  // The seven lands in 1910 include Carinthia. Burgenland was outside them.
+  if(p.region==='AT'&&r[0]===1910)return !outranks('AT-KTN',false);
+  if(p.region==='AT-KTN')return !outranks('AT',true);
   // A shifted window can contain both a UK census and separate national
   // returns. Pick one level for the whole window, even across census dates.
   if(p.region==='GB'||britishUnits.has(p.region)){
