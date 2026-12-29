@@ -53,7 +53,8 @@ def check(browser, base):
         name = aliases.get(r['answer'], r['answer'])
         assert name not in shares and r['interviews_url'].startswith('https://')
         shares[name] = float(r['share_percent']) if r['share_percent'] else None
-    assert len(survey_links) == 117 and len(survey_dates) == 74
+    assert len(survey_links) == 118 and len(survey_dates) == 75
+    assert survey_links['survey-IS-2009'][1] == {'Icelandic': 97.1, 'Other': 2.9}
     assert survey_links['survey-DE-1994'][0][2] == 2086 and survey_links['survey-DE-1994'][1]['German'] == 97
     assert survey_links['survey-GB-1995'][0][2] == 1358 and survey_links['survey-GB-1995'][1]['English'] == 97
     assert survey_links['survey-FI-1995'][1]['Swedish'] == 6 and survey_links['survey-SE-1995'][1]['Finnish'] == 2
@@ -209,13 +210,18 @@ def check(browser, base):
         $('source').textContent.includes('Govern d’Andorra')&&!$('detail').textContent.includes('Eurobarometer')""")
     page.click('.surveyDates [data-y="2022"]')
     assert ev("year===2022&&choose(selected,year)[3]===747&&$('detail').textContent.includes('44.1%')")
+    page.goto(base + '#survey-IS-2009')
+    page.wait_for_function("!grouped&&surveyView()&&year===2009&&selected.region==='IS'&&!drawId&&!dirty")
+    assert ev("""mapped.length===2&&$('detail').textContent.includes('695 interviews · ages 18–75')&&
+        $('source').textContent.includes('Nine people')&&document.querySelector('.surveyBar i').style.width==='97.1%'&&
+        markerLayout().some(m=>m.p===selected&&m.x>0&&m.y>0&&m.x<innerWidth&&m.y<innerHeight)""")
     page.goto(base + '#survey-ES-2005')
     page.wait_for_function("!grouped&&surveyView()&&year===2005&&selected.region==='ES'&&!drawId&&!dirty")
     assert ev("""()=>{
         const a=mapped.find(a=>a.p===selected);
         const m=markerLayout().find(m=>m.p===selected);
         tooltip(m.x,m.y);
-        return !$('hint').hidden&&$('hint').textContent.includes('1,025 interviews')&&
+        return !$('hint').hidden&&$('hint').textContent.includes('1,025 interviews')&&$('detail').textContent.includes('ages 15+')&&
           !$('hint').querySelector('.line')&&responseTotal(a.r[4])===107&&a.r[3]===1025&&
           document.querySelector('.surveyBar i').style.width==='89%'&&!$('plot')&&
           $('detail').textContent.includes('Answers can overlap')&&$('cens').textContent==='Surveys'

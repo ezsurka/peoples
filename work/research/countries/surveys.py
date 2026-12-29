@@ -13,6 +13,7 @@ from . import HERE, group_id
 
 ANDORRA = ('https://www.govern.ad/documents/d/guest/'
            'cu_22_web-indicador_dusos_linguistics_compressed-1-?download=true')
+ICELAND = 'https://fel.hi.is/sites/fel.hi.is/files/2020-08/islensk_menningarvog_skyrsla.pdf'
 
 PORTAL = 'https://europa.eu/eurobarometer/api/deliverable/download/file?deliverableId='
 PUBLISHER = 'European Commission'
@@ -100,7 +101,7 @@ def standard_surveys():
             yield code, year, n, dict(zip(labels, values, strict=True))
 
 
-def andorra():
+def national_surveys():
     # Govern d’Andorra, Coneixements i usos lingüístics 1995–2022, p. 10.
     # First language only. The next chart asks about identification.
     # Sample sizes from the technical appendix, printed pp. 44–45.
@@ -114,7 +115,11 @@ def andorra():
         (2018,  742, [35.7, 43.2,  8.9, 17.1, 1.8, 5.0]),
         (2022,  747, [44.1, 40.3, 10.0, 13.5, 3.0, 6.8]),
     ]:
-        yield year, n, dict(zip(labels, values, strict=True))
+        yield 'AD', year, n, dict(zip(labels, values, strict=True))
+
+    # Íslensk menningarvog, figure 3 and table 1. Only a yes/no question.
+    # Interviews refer to the full survey, not necessarily every answer.
+    yield 'IS', 2009, 695, {'Icelandic': 97.1, 'Other': 2.9}
 
 
 def extract(cache):
@@ -137,9 +142,8 @@ def extract(cache):
         sizes = re.findall(r'^ *([A-Z]{2})\s+.*?\s(\d[\d.]*)\s+\d{2}/\d{2}/' + str(year), pages[doc][page], re.M)
         samples[year] = {k: int(v.replace('.', '')) for k, v in sizes}
     samples[2012]['AT'] = 1031  # Austrian entry wraps onto a separate line on p. 4.
-    rows = [['AD', year, n, json.dumps(values, separators=(',', ':'))] for year, n, values in andorra()]
-    rows.extend([code, year, n, json.dumps(values, separators=(',', ':'))]
-                for code, year, n, values in standard_surveys())
+    rows = [[code, year, n, json.dumps(values, separators=(',', ':'))]
+            for source in (national_surveys, standard_surveys) for code, year, n, values in source()]
     for year, (_, doc, first, columns) in WAVES.items():
         sizes = samples[year]
         assert (len(sizes), sum(sizes.values())) == SAMPLES[year], (year, sizes)
@@ -207,7 +211,7 @@ def attach_surveys(data, roster):
     points, catalogue = {}, []
     sample = {year: {} for year in SAMPLES}
     standard = {(code, year): (n, values) for code, year, n, values in standard_surveys()}
-    local = {year: (n, values) for year, n, values in andorra()}
+    local = {(code, year): (n, values) for code, year, n, values in national_surveys()}
     with (HERE / 'surveys.csv').open(encoding='utf8') as f:
         for row in csv.DictReader(f):
             code, year, n = row['code'], int(row['year']), int(row['interviews'])
@@ -215,14 +219,25 @@ def attach_surveys(data, roster):
             assert all(v is None or type(v) in (int, float) and 0 <= v <= 100 for v in values.values())
             assert n > 0
             name = 'Czechia' if code == 'CZ' else roster[code]['name']
+            ages = '15+'
             if code == 'AD':
-                assert local.pop(year) == (n, values)
+                assert local.pop((code, year)) == (n, values)
                 title = 'Andorra · Coneixements i usos lingüístics'
                 question = 'First language · multiple answers allowed'
                 publisher = 'Govern d’Andorra'
                 url, location = ANDORRA + '#page=12', 'Llengua inicial, printed p. 10. Sample sizes on pp. 44–45.'
                 sample_url = ANDORRA + ('#page=46' if year <= 2009 else '#page=47')
                 note = 'Residents aged 15 and over in all parishes. Answers can overlap.'
+            elif code == 'IS':
+                assert local.pop((code, year)) == (n, values)
+                title = 'Iceland · Íslensk menningarvog'
+                question = 'Is Icelandic your mother tongue?'
+                publisher = 'University of Iceland, Social Science Research Institute'
+                url, sample_url = ICELAND + '#page=8', ICELAND + '#page=4'
+                location = 'Figure 3 and table 1. Fieldwork in November 2009, published in January 2010.'
+                ages = '18–75'
+                note = (f'Nationwide telephone survey of residents aged {ages}. Nine people could not participate '
+                        'because they did not speak Icelandic. Other includes all negative answers.')
             else:
                 assert code not in sample[year]
                 if year in STANDARD:
@@ -237,7 +252,7 @@ def attach_surveys(data, roster):
             shares = [(group_id(k, data['extraLabels']), v) for k, v in values.items() if v]
             assert len(dict(shares)) == len(shares) and shares
             ordered = [v for pair in sorted(shares, key=lambda item: -item[1]) for v in pair]
-            p[3].append([year, 'L', source, n, ordered, None, question])
+            p[3].append([year, 'L', source, n, ordered, None, question, ages])
             catalogue.append([code, year, title, question, n, publisher, url, location, sample_url, note, values])
     assert not local and not standard
     for year, sizes in sample.items():
