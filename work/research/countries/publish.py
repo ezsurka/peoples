@@ -25,13 +25,14 @@ def publish(root, roster, catalogue, surveys, rates):
     with (root / 'country-surveys.csv').open('w', encoding='utf-8-sig', newline='') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow(['series', 'year', 'survey', 'question', 'interviews', 'answer', 'share_percent', 'publisher',
-                         'source_url', 'source_location', 'interviews_url', 'limits', 'map'])
-        for code, year, title, question, n, publisher, source, location, sample, note, values in surveys:
-            url = f'/#survey-{code}-{year}'
+                         'source_url', 'source_location', 'interviews_url', 'limits', 'map', 'marker'])
+        for marker, year, title, question, n, publisher, source, location, sample, note, values in surveys:
+            code = marker.split('-')[0]
+            url = f'/#survey-{marker}-{year}'
             for label, share in values.items():
                 writer.writerow([code, year, title, question, n, label, share, publisher, source, location,
-                                 sample, note, ATLAS + url])
-            polls[code, year // 20 * 20].append((year, 'S', title, question, url, code))
+                                 sample, note, ATLAS + url, marker])
+            polls[code, year // 20 * 20].append((year, 'S', title, question, url, marker))
     with (root / 'country-rates.csv').open('w', encoding='utf-8-sig', newline='') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow(['series', 'marker', 'year', 'reporting_unit', 'question', 'answer', 'share_percent',
@@ -61,7 +62,7 @@ def publish(root, roster, catalogue, surveys, rates):
                 dates = sorted({r[0] for r in records})
                 writer.writerow([code, name, t, t+20, ' '.join(map(str, dates)),
                                  ' | '.join(sorted({r[2] for r in records})), len(records),
-                                 ' '.join(str(r[0]) for r in waves), len(waves),
+                                 ' '.join(str(y) for y in sorted({r[0] for r in waves})), len(waves),
                                  ' '.join(str(y) for y in sorted({r[0] for r in reported})), len(reported)])
                 entries = sorted(records + waves + reported)
                 if not entries:
@@ -92,6 +93,8 @@ def publish(root, roster, catalogue, surveys, rates):
                     summary += '<br><small>Urban only</small>'
                 elif not records and code == 'NO' and t == 2020:
                     summary += '<br><small>Grade 5 only</small>'
+                elif not records and code == 'PL' and t == 1960:
+                    summary += '<br><small>One class</small>'
                 elif not records and code == 'NL' and t in (1940, 1960):
                     scope = 'Franeker pupils' if t == 1940 else 'National + regional'
                     summary += f'<br><small>{scope}</small>'

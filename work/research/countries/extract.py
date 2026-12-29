@@ -401,6 +401,24 @@ def balkans():
             'https://cdn.osce.org/sites/default/files/f/documents/e/7/14956.pdf#page=6',
             'EF.DEL/42/05, tables 1 and 2', note, values)
 
+    # 1895, p. XXXI. The six district figures are checks on the Sephardic
+    # count. Only the two origin groups within the Jewish population enter
+    # the atlas. The register gives no general language breakdown.
+    districts = {'Sarajevo': 3633, 'Banja Luka': 402, 'Bihać': 161, 'Donja Tuzla': 794,
+                 'Travnik': 655, 'Mostar': 84}
+    assert sum(districts.values()) == 5729
+    # The 1895 column reprinted by ANUBiH on p. 338 lists 2,484 separately.
+    assert 8213 - sum(districts.values()) == 2484
+    add('BA-JC', 1895, 'N', 'Jewish communities · Bosnia and Herzegovina', 'Community of origin in the census',
+        8213, 'Provincial Government of Bosnia and Herzegovina',
+        'https://archive.org/download/popis-ziteljstva-u-bosni-i-hercegeovini/'
+        'Popis_ziteljstva_u_Bosni_i_Hercegeovini_text.pdf#page=39',
+        'Glavni rezultati popisa žiteljstva, 22 April 1895, Sarajevo 1896, pp. XXVI and XXXI.',
+        'Only civilians recorded as Jewish across Bosnia and Herzegovina. The census classified them '
+        'by community of origin. It describes the second group as Ashkenazi. The later comparison '
+        'calls it other Jewish residents. The census did not collect everyday language.',
+        {'Sephardic': sum(districts.values()), 'Ashkenazi': 2484})
+
     groups = ('Serbo-Croatian|Spanish|German|Hungarian|Czech|Polish|Ruthenian|Slovene|Slovak|Italian|'
               'Romanian|Bulgarian|Russian|French|English|Turkish|Arabic|Albanian|Greek|Romani|Other')
     counts = [1822564, 7886, 22968, 6443, 7045, 10975, 7431, 3108, 482, 2462,

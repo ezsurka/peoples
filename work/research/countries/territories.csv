@@ -13,6 +13,7 @@ BY,Belarus,27.56,53.90,112
 BY-GRO,Grodno districts,23.83,53.68,
 BE,Belgium,4.35,50.85,56
 BA,Bosnia and Herzegovina,18.41,43.86,70
+BA-JC,Jewish communities of Bosnia and Herzegovina,18.41,43.86,
 BG,Bulgaria,23.32,42.70,100
 HR,Croatia,15.98,45.81,191
 CY,Cyprus,33.38,35.17,196
@@ -66,6 +67,7 @@ NO-NOR,Northern Norway,19.65,69.06,
 PL,Poland,21.01,52.23,616
 PL-BIA,Białystok districts,23.17,53.13,
 PL-GAL,Galicia · Kraków,19.94,50.06,
+PL-MIE,Miechucino,18.02,54.34,
 PT,Portugal,-9.14,38.72,620
 RO,Romania,26.10,44.43,642
 RO-BUK,Bukovina · Suceava,26.26,47.65,

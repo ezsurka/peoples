@@ -44,10 +44,11 @@ function updateLog(id,day){
 }
 function openFeatured(hash){
   const windowLink=/^(countries|surveys)-(\d{4})$/.exec(hash);
-  const survey=/^survey-([A-Z]{2})-(\d{4})$/.exec(hash)||/^rate-([A-Z]{2}-[A-Z]{2,3})-(\d{4})$/.exec(hash);
-  if(survey&&surveyPoints.get(survey[1])?.[5].some(r=>r[0]===+survey[2])){
+  const survey=/^(survey|rate)-([A-Z]{2}(?:-[A-Z]{2,3})?)-(\d{4})$/.exec(hash);
+  const point=survey&&surveyPoints.get(survey[2]);
+  if(point&&point[6]===survey[1]+'-'+survey[2]&&point[5].some(r=>r[0]===+survey[3])){
     grouped=false;preferredYear=null;
-    openRegions('surveys',survey[1],+survey[2]);return
+    openRegions('surveys',survey[2],+survey[3]);return
   }
   const entry=/^country-([A-Z]{2}(?:-[A-Z]{2,3})?(?:-EDU)?)-(\d{4})-([NLU])$/.exec(hash);
   if(windowLink){

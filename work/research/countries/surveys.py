@@ -20,6 +20,7 @@ ANDORRA = ('https://www.govern.ad/documents/d/guest/'
 ICELAND = 'https://fel.hi.is/sites/fel.hi.is/files/2020-08/islensk_menningarvog_skyrsla.pdf'
 ISSP_1995 = 'https://access.gesis.org/dbk/16319?download_purpose=-99'
 GALLUP_1950 = 'https://danmarkshistorien.lex.dk/Gallup_1950_Kan_De_g%C3%B8re_Dem_forst%C3%A5elig_p%C3%A5_engelsk%3F'
+MIECHUCINO = 'https://bibliotekacyfrowa.eu/Content/2612/image001.pdf#page=42'
 FRANEKER = 'https://www.mpaginae.nl/At/IMGdb/Enc/EvFF.pdf#page=14'
 FRIESLAND = 'https://pure.knaw.nl/ws/files/5400672/Rapportaazje_Taal_yn_Frysl_n_de_folgjende_generaasje.pdf#page=15'
 OPINION = 'https://access.gesis.org/dbk/9496'
@@ -196,6 +197,14 @@ def national_surveys():
     yield 'NL', 1955, 1064, {'Town Frisian': 83, 'Frisian': 33, 'Dutch': 12}
     # Table 6.1 includes multilingual respondents in the Frisian group.
     yield 'NL', 1967, 800, {'Frisian': 71, 'Dutch only': 13, 'Regional language': 16}
+
+    # A. Maszke, Pomerania 6/1978, p. 40. Only the first question.
+    # Map the 1977/78 school year at its start and use a local marker.
+    pupils, no_home_use = 38, 4
+    yield 'PL-MIE', 1977, pupils, {
+        'Spoke Kashubian at home': round(100 * (pupils - no_home_use) / pupils, 1),
+        'Did not speak it at home': round(100 * no_home_use / pupils, 1),
+    }
 
     # ISSP 1995, ZA2880, V56, PL column, printed pp. 60–62. The published
     # unweighted percentages omit code 99. Never add second/third answers.
@@ -469,6 +478,16 @@ def attach_surveys(data, roster):
                 location = 'E. L. Klinkenberg (2017), table 6.1, 1967 column, p. 14. Third Charter report, §3.6.5.'
                 note = ('Province of Friesland only. The Frisian category includes people who also spoke '
                         'Dutch or another language at home. Later Eurobarometer surveys cover the Netherlands.')
+            elif (code, year) == ('PL-MIE', 1977):
+                basis, ages, unit = 'U', 'Grade 8', 'pupils'
+                title = 'Miechucino · School survey in Poland'
+                publisher = 'Agnieszka Maszke · Pomerania'
+                question = 'Use of Kashubian at home'
+                url = sample_url = MIECHUCINO
+                location = 'Uczniowie z Miechucina o swoim języku, Pomerania 6 (83), 1978, p. 40, first question.'
+                note = ('One class in Miechucino, Poland, in the 1977/78 school year. Of 38 pupils, '
+                        '34 spoke Kashubian at home and four did not. Pupils could also use Polish. '
+                        'The results apply only to this class.')
             elif (code, year) == ('PL', 1995):
                 basis, ages, unit = 'U', '18+', 'questionnaires'
                 title = 'Poland · ISSP National Identity'
