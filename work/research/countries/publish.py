@@ -26,7 +26,8 @@ def write_window(writer, code, name, start, years, records, waves, rates):
 
 def publish(root, roster, catalogue, surveys, rates):
     for name in ('austrian-districts.csv', 'austria-1890.csv', 'ober-ost-districts.csv',
-                 'balkan-districts-1916.csv', 'southern-serbia-1921.csv'):
+                 'balkan-districts-1916.csv', 'southern-serbia-1921.csv', 'hungary-1890.csv',
+                 'vojvodina-1880.csv'):
         copyfile(HERE / name, root / name)
     cells, polls, percentages = defaultdict(list), defaultdict(list), defaultdict(list)
     with (root / 'country-returns.csv').open('w', encoding='utf-8-sig', newline='') as f:

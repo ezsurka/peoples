@@ -52,7 +52,65 @@ def add(code, year, basis, territory, question, total, publisher, url, location,
                 json.dumps(groups, ensure_ascii=False, separators=(',', ':'))]
 
 
+def hungarian_censuses():
+    # Keep the published mother-tongue counts. The settlement identifiers
+    # in the small tables are checks on geography, not extra observations.
+    def checked_rows(name, label):
+        seen = set()
+        with (HERE / name).open() as f:
+            for row in csv.DictReader(f):
+                assert row[label] not in seen
+                seen.add(row[label])
+                fields = list(row)[list(row).index('denominator') + 1:]
+                groups = {k: int(row[k]) for k in fields}
+                n = int(row['denominator'])
+                assert min(groups.values()) >= 0 and sum(groups.values()) == n
+                yield row, n, groups
+
+    towns = Counter()
+    ids = set()
+    for row, n, groups in checked_rows('vojvodina-1880.csv', 'town'):
+        for key in row['settlement_rows'].split(' + '):
+            assert key not in ids and key not in {'911', '942'}
+            ids.add(key)
+        towns.update(groups)
+    assert len(ids) == 10 and towns == {'Serbian': 42783, 'Hungarian': 76567, 'German': 17373, 'Other': 8481}
+    add('RS-VOJ', 1880, 'L', 'Nine towns in Vojvodina · Hungary', 'Mother tongue', 145204,
+        'Károly Kocsis and Eszter Kocsis-Hodosi · Hungarian Academy of Sciences',
+        'https://www.hungarian-geography.hu/konyvtar/kiadv/Ethnic_geography.pdf#page=146',
+        'Ethnic Geography of the Hungarian Minorities in the Carpathian Basin (1998), table 27, pp. 146–147.',
+        'Nine town rows in Bačka and Banat. The retrospective grouping uses the authors’ town boundaries. '
+        'Historical Subotica extended into present Hungary and is excluded. '
+        'The marker is at Novi Sad. These towns lay outside the Kingdom of Serbia.', towns)
+
+    # Table 14, section I. Fiume, Croatia-Slavonia and the separate
+    # military line are outside this control. Language skills can overlap
+    # mother tongue and are deliberately excluded.
+    url = ('https://web.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZ'
+           'GlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55d'
+           'nTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSDDiXZrw7ZueXYg4oCTIMOaaiBmb2x5YW0vTVNFMl8xODk0LnBkZg%3D%3D')
+    publisher = 'Hungarian Royal Central Statistical Office · Magyar statisztikai évkönyv 1894'
+    control = {'Hungarian': 7356874, 'German': 1988589, 'Slovak': 1896641, 'Romanian': 2589066,
+               'Ruthenian': 379782, 'Croatian': 183642, 'Serbian': 495105, 'Other': 243795}
+    note = ('Civilians present in the historical statistical region. The marker is a reference point. '
+            'The region can cross present borders. Other retains the remaining languages in the table.')
+    regions = Counter()
+    for row, n, groups in checked_rows('hungary-1890.csv', 'marker'):
+        regions.update(groups)
+        if row['marker'] == 'HU':
+            continue  # The map obtains Danube–Tisza as the remainder of the control.
+        page = 26 if row['pages'] == '34–35' else 27
+        add(row['marker'], 1890, 'L', row['region'] + ' · Hungary', 'Mother tongue', n,
+            publisher, url + f'#page={page}', f"Table 14, pp. {row['pages']}, {row['source_region']}.", note, groups)
+    assert regions == control
+    add('HU', 1890, 'L', 'Hungary · seven statistical regions', 'Mother tongue', 15133494,
+        publisher, url + '#page=27', 'Table 14, pp. 34–37, Magyarország össz.',
+        'The seven regions of Hungary in the 1890 census. The civilian population excludes the military, '
+        'Fiume and Croatia-Slavonia. The adjacent censuses for Hungary use present borders.', control)
+
+
 def transcriptions():
+    hungarian_censuses()
     add('HU', 1880, 'L', 'Hungary · present territory', 'Mother tongue', 5343364,
         'Károly Kocsis and Zsolt Bottlik',
         'https://hungarian-geography.hu/kutatok/kocsis/terkepek/Mo-teruletenek_web.pdf#page=2',

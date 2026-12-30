@@ -13,6 +13,7 @@ WINDOWS = tuple(range(1880, 2021, 20))
 PARTITIONS = {
     ('AT', 1880, 'U'): ('CZ', 'SI', 'PL-GAL', 'UA-GAL', 'RO-BUK', 'UA-BUK', 'IT-TRS', 'ME-KOT'),
     ('DE-SH', 1890, 'L'): ('DK-NS',),
+    ('HU', 1890, 'L'): ('SK-DL', 'HU-DR', 'SK-TR', 'HU-TL', 'RO-TM', 'RO-TR'),
     ('RS', 1921, 'L'): ('XK', 'MK'),
     ('RU', 1897, 'L'): ('PL', 'MD', 'UA', 'LT', 'BY', 'EE', 'LV', 'GE', 'AM', 'AZ', 'KZ', 'TR-KAR'),
 }
@@ -239,8 +240,14 @@ def country_partitions(data, records):
         assert min(rest.values()) >= 0 and sum(rest.values()) == total > 0
         remainder = source + 'rest'
         unit = {'RU': 'Rest of the Russian Empire', 'AT': 'Rest of Cisleithania',
-                'DE-SH': 'Rest of Schleswig-Holstein', 'RS': 'Rest of the Serbian province'}[code]
+                'DE-SH': 'Rest of Schleswig-Holstein', 'RS': 'Rest of the Serbian province',
+                'HU': 'Danube–Tisza · Hungary'}[code]
         note = f'{title} minus the following territories, subtracted separately for each language. ' + ' · '.join(names)
+        if (code, year) == ('HU', 1890):
+            note = ('The area between the Danube and Tisza includes Budapest and part of present Serbia. '
+                    'The other six statistical regions appear separately. Civilian population only.')
+            location = 'Magyar statisztikai évkönyv 1894, table 14, pp. 34–35, c) Duna-Tisza köze.'
+            url = url.split('#')[0] + '#page=26'
         if (code, year) == ('RS', 1921):
             note = ('Northern Serbia plus Berane, Bijelo Polje, Plevlje, Prijepolje and Raška. '
                     'The other eleven southern districts appear separately in two groups. '

@@ -88,9 +88,17 @@ function setCountryDetail(code,date){
   }
 }
 function useCountryYear(p,r,start,end){
+  const group=censusParts.get(p.region);
+  // The seven regions cross modern borders. The 1880 town sample and
+  // present-territory counts cannot be added to the 1890 enumeration.
+  // Croatia-Slavonia is outside it, but present Croatia includes Baranya.
+  if(start<=1890&&end>=1890&&
+     (group?.parent==='HU'||p.region==='SK'||p.region==='RS-VOJ'||p.region==='HR')){
+    const pinned=preferredYear>=start&&preferredYear<=end&&[1880,1900].includes(preferredYear);
+    return r[0]===(pinned?preferredYear:1890)
+  }
   // The full 1880 return and its components balance as a set. The 1890
   // returns cover less land, including only part of Kotor district.
-  const group=censusParts.get(p.region);
   if(group?.parent!=='AT'||group.full[0]<start||group.full[0]>end)return true;
   return r[0]===group.full[0]||r[0]===preferredYear
 }
@@ -106,7 +114,8 @@ function useCountryReturn(p,r,start,end){
     for(const [country,members] of Object.entries(territories)){
       // Ottoman Salonica lay outside the kingdom counted in 1907. The
       // later school and census returns do cover the same territory.
-      const units=country==='GR'&&r[0]<1912?members.filter(k=>k!=='GR-TH-EDU'):members;
+      const units=country==='GR'&&r[0]<1912?members.filter(k=>k!=='GR-TH-EDU'):
+        country==='RS'&&r[0]<1918?members.filter(k=>k!=='RS-VOJ'):members;
       if(country!==p.region&&!units.includes(p.region))continue;
       const preferParts=country!=='YU'||!preferYugoslavTotal;
       // School rolls cover only pupils. Use them to fill a gap in Wales
