@@ -1,4 +1,4 @@
-"""Published language percentages with no headcounts for a population chart."""
+"""Published language rates kept separate from population counts."""
 
 from . import group_id
 
@@ -30,6 +30,16 @@ def attach_rates(data, roster):
         'The figure covers families in Aabenraa. The source gives no family count or number of speakers. '
         'The other families have no separate language breakdown.')
 
+    add('FR-FIN', 'France', 'Finistère · 300 court participants', 'Court records',
+        'Use of an interpreter in court', 'Requested an interpreter', [(1890, 57)],
+        'Fañch Broudic · Société d’histoire et d’archéologie de Bretagne',
+        'https://m.shabretagne.com/scripts/files/6810f6cb554f39.88601515/2021_12.pdf#page=6',
+        'Choléra, l’affiche bilingue du préfet Henri Monod (2021), p. 264 and note 9, '
+        'citing La pratique du breton (1995), pp. 69–70.',
+        'Among 300 people appearing in court in Finistère, 57% requested an interpreter. '
+        'This measures language use in court only. It cannot establish how many residents '
+        'spoke Breton or French. The marker is at Quimper.')
+
     publisher = 'INSEE · reproduced by Gérard Diwo'
     url = 'https://docnum.univ-lorraine.fr/public/UPV-M/Theses/1992/Diwo.Gerard_1.LMZ927.pdf#page=12'
     location = ('Gérard Diwo (1992), vol. 1, §2.3, p. 11, citing INSEE, Aspects particuliers '
@@ -48,5 +58,16 @@ def attach_rates(data, roster):
     ]:
         add(code, 'France', 'France · departmental census', 'Census percentage', question, answer,
             zip((1931, 1936, 1946), values, strict=True), publisher, url, location, note)
+    # The author gives a fraction, not a count. The enrolment total is
+    # independently checkable as 49 + 106 + 26 across three school levels.
+    add('PT-POR-EDU', 'Portugal', 'Porto · 181 pupils', 'School report',
+        'Portuguese as mother tongue', 'Portuguese', [(1955, 75)],
+        'Der Deutsche Lehrer im Ausland',
+        'https://www.aschendorff-buchverlag.de/lesen/titel/12240/datei/#page=160',
+        'Volume 3 (1956), p. 144, Portugal, October 1955 enrolment.',
+        'The German school in Porto reported that three quarters of its 181 pupils had '
+        'Portuguese as their mother tongue. The share is approximate. No exact language '
+        'counts or citywide figures are available from this report.')
+
     data['countryRates'] = points
     return catalogue

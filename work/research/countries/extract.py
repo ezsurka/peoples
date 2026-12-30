@@ -334,7 +334,71 @@ def balkan_districts_1916():
             f'1916 expedition, report 13, pp. 239, {pages} and 280–281', note + scope, groups)
 
 
+def republics_1991():
+    # Both questions describe the same population. Use only the republic
+    # rows, never Sarajevo, its municipalities or a second federal total.
+    bosnia = 'Bosnia and Herzegovina · Yugoslavia'
+    population = 4377033
+    add('BA', 1991, 'N', bosnia, 'Ethnic affiliation', population,
+        'Agency for Statistics of Bosnia and Herzegovina',
+        'https://bhas.gov.ba/data/Publikacije/Bilteni/2009/DEM_00_2008_TB_1_HR.pdf#page=21',
+        'Demography (2009), p. 20, table 8, 1991 counts.',
+        'Muslim was a census nationality. The mother tongue table covers the same people.',
+        {'Montenegrin': 10071, 'Croatian': 760852, 'Macedonian': 1596, 'Muslim (nationality)': 1902956,
+         'Slovene': 2190, 'Serbian': 1366104, 'Yugoslav': 242682, 'Albanian': 4925, 'Czech': 590,
+         'Italian': 732, 'Jewish': 426, 'Hungarian': 893, 'German': 470, 'Polish': 526, 'Roma': 8864,
+         'Romanian': 162, 'Russian': 297, 'Ruthenian': 133, 'Slovak': 297, 'Turkish': 267,
+         'Ukrainian': 3929, 'Other': 17592, 'Undeclared': 14585, 'Regional affiliation': 224, 'Unknown': 35670})
+    add('BA', 1991, 'L', bosnia, 'Mother tongue', population,
+        'Statistical Office of the Republic of Bosnia and Herzegovina',
+        'https://fzs.ba/wp-content/uploads/2016/06/Etnicka-obiljezja-stanovnistva-bilten-233.pdf#page=20',
+        'Statistical Bulletin 233 (1993), p. 20, mother tongue by municipality, UKUPNO BIH.',
+        'The republic total retains the published responses, including separate Serbo-Croatian '
+        'and Croato-Serbian columns. The ethnic affiliation table covers the same people.',
+        {'Bosnian': 1641990, 'Serbo-Croatian': 1165129, 'Serbian': 824877, 'Croatian': 593703,
+         'Croato-Serbian': 61597, 'Yugoslav': 11575, 'Romani': 10430, 'Albanian': 5448,
+         'Herzegovinian': 4679, 'Ukrainian': 2953, 'Slovene': 1845, 'Macedonian': 1597,
+         'Romanian': 1172, 'German': 952, 'Hungarian': 905, 'Ruthenian': 700, 'Italian': 600,
+         'Islamic': 451, 'Czech': 449, 'Turkish': 395, 'Russian': 386, 'Polish': 329,
+         'Other': 3128, 'Unknown': 41743})
+    add('ME', 1991, 'N', 'Montenegro · Yugoslavia', 'Nationality or ethnic affiliation', 615035,
+        'MONSTAT · Statistical Office of Montenegro',
+        'https://monstat.org/userfiles/file/publikacije/godisnjak%202010/stanovnistvo.pdf#page=8',
+        'Statistical Yearbook of Montenegro 2010, p. 42, table 4–7, 1991 counts.',
+        'Muslim was a census nationality. The yearbook uses a different definition of permanent '
+        'population for 2003.',
+        {'Montenegrin': 380467, 'Serbian': 57453, 'Yugoslav': 26159, 'Albanian': 40415,
+         'Italian': 58, 'Macedonian': 1072, 'Hungarian': 205, 'Muslim (nationality)': 89614,
+         'German': 124, 'Roma': 3282, 'Russian': 118, 'Slovene': 369, 'Croatian': 6244,
+         'Other': 437, 'Undeclared': 1944, 'Regional affiliation': 998, 'Unknown': 6076})
+
+    # Table 3–2 flags exactly three non-overlapping estimates. Remove
+    # their entire rows in the same edition and category order. Vojvodina
+    # is already in the republic total. It must not be added again.
+    labels = ('Serbian|Montenegrin|Yugoslav|Albanian|Hungarian|Muslim (nationality)|'
+              'Roma|Romanian|Slovak|Croatian|Other').split('|')
+    serbia = [6446595, 139299, 323625, 1674353, 343942, 246411, 140237, 42331, 66798, 105406, 249994]
+    assert sum(serbia) == 9778991
+    for total, excluded in [
+        (1956196, [194190, 20365, 3457, 1596072, 142, 66189, 45745, 15, 26, 8062, 21933]),  # Kosovo
+        (49238, [14660, 44, 75, 29588, 0, 133, 4408, 0, 1, 9, 320]),  # Bujanovac
+        (38943, [3206, 7, 35, 34992, 1, 118, 505, 0, 0, 0, 79]),  # Preševo
+    ]:
+        assert sum(excluded) == total
+        serbia = [a - b for a, b in zip(serbia, excluded, strict=True)]
+    add('RS-ENUM', 1991, 'N', 'Serbia (partial) · Yugoslavia', 'Ethnic affiliation', 7734614,
+        'Statistical Office of the Republic of Serbia',
+        'https://publikacije.stat.gov.rs/G1997/Pdf/G19972002.pdf#page=29',
+        'Municipalities in the Republic of Serbia (1997), table 3–2, republic and province rows '
+        'and the Pčinja district municipalities, including the notes on estimates.',
+        'Includes Vojvodina. Excludes Kosovo, Bujanovac and Preševo because the source estimates '
+        'their populations. Other includes smaller groups, regional affiliation, undeclared and '
+        'unknown responses. Muslim was a census nationality.',
+        dict(zip(labels, serbia, strict=True)))
+
+
 def balkans():
+    republics_1991()
     balkan_districts_1916()
     # S. Kadria, p. 85. Districts include their towns. Kruja's categories
     # exceed its printed total by 4, Zhur's fall short by 7,000 and Berat

@@ -44,13 +44,18 @@ function updateLog(id,day){
 }
 function openFeatured(hash){
   const windowLink=/^(countries|surveys)-(\d{4})$/.exec(hash);
-  const survey=/^(survey|rate)-([A-Z]{2}(?:-[A-Z]{2,3})?)-(\d{4})$/.exec(hash);
-  const point=survey&&surveyPoints.get(survey[2]);
-  if(point&&point[6]===survey[1]+'-'+survey[2]&&point[5].some(r=>r[0]===+survey[3])){
-    grouped=false;preferredYear=null;
-    openRegions('surveys',survey[2],+survey[3]);return
+  // Both layers use the same territory codes, including school markers.
+  // Check the actual series so sharing a code never switches evidence.
+  const entry=/^(country|survey|rate)-([A-Z]{2}(?:-[A-Z]+)*)-(\d{4})(?:-([NLU]))?$/.exec(hash);
+  if(entry){
+    const [,kind,code,date,measure]=entry,counts=kind==='country';
+    const layout=counts?'countries':'surveys',point=countryPools[layout].get(code);
+    if(point?.[6]===kind+'-'+code&&counts===!!measure&&
+       point[5].some(r=>r[0]===+date&&(!counts||r[1]===measure))){
+      grouped=false;preferredYear=null;
+      openRegions(layout,code,+date,counts?(measure==='N'?'eth':'lang'):'auto');return
+    }
   }
-  const entry=/^country-([A-Z]{2}(?:-[A-Z]{2,3})?(?:-EDU)?)-(\d{4})-([NLU])$/.exec(hash);
   if(windowLink){
     const layout=windowLink[1],first=Number(windowLink[2]);
     const dates=regionDates([...countryPools[layout].values()]).filter(t=>t>=first&&t<first+20);
@@ -58,10 +63,6 @@ function openFeatured(hash){
       grouped=true;offsetYear=0;windowSize=20;preferredYear=null;
       openRegions(layout,null,dates.at(-1));return
     }
-  }
-  if(entry&&countryPoints.get(entry[1])?.[5].some(r=>r[0]===+entry[2]&&r[1]===entry[3])){
-    grouped=false;preferredYear=null;
-    openRegions('countries',entry[1],+entry[2],entry[3]==='N'?'eth':'lang');return
   }
   if(hash.startsWith('table-')&&db.additions?.[hash.slice(6)]){openTable(hash.slice(6));return}
   const k=hash.replace(/-(areas|historic)$/,'');

@@ -41,11 +41,11 @@ const yugoslavUnits=new Set(['BA','HR','ME','MK','RS','SI','XK']);
 // Shifted windows can span the 1910 Kotor or 1916 district reports
 // and the kingdom. Check the districts against both enclosing levels.
 const territorialReturns={
-  YU:[...yugoslavUnits,'ME-KOT','MK-KP','XK-PRI'],
+  YU:[...yugoslavUnits,'ME-KOT','MK-KP','XK-PRI','RS-ENUM'],
   'ES-CAT':['ES-BCN'],'ES-PV':['ES-BIL'],
   // Populate from the country prefix. Shifted periods can include
   // both a 1930 census and earlier district or school registers.
-  GB:[],DE:[],AL:[],BA:[],GR:[],MD:[],MK:[],XK:[],SE:[],VA:[]
+  GB:[],DE:[],AL:[],BA:[],GR:[],MD:[],MK:[],RS:[],XK:[],SE:[],VA:[]
 };
 // In shifted windows a national survey can overlap departmental rates.
 // Keep the two layouts' sets of parent and child markers independent.
