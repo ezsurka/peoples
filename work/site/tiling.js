@@ -229,7 +229,16 @@ function planTiling(){
     const g=boundaryFor(p,r),id=localSource(p,r,g);
     if(id)addCandidate(localContributors,id,p);
     const ref=fixedSource(p,r,g,id);
-    if(ref)addCandidate(historicContributors,historicID(ref,r),p)
+    if(ref){
+      const owner=historicID(ref,r);
+      addCandidate(historicContributors,owner,p);
+      // Never reintroduce a disputed parcel, even when the user asks for
+      // the original finer outlines. Protect both sides for every year.
+      const surveyed=tileOwner(id,r);
+      if(surveyed&&commonID(surveyed)!==owner&&verifiedMember(p,r)){
+        referenceOnly.add(owner);referenceOnly.add(commonID(surveyed))
+      }
+    }
   }
   officialFirst=preference;planned=true
 }

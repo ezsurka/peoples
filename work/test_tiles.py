@@ -19,6 +19,8 @@ with sync_playwright() as pw:
         p.wait_for_selector('#loading',state='hidden',timeout=90000)
         p.context.set_offline(True)
         ev = p.evaluate
+        # Exercise the optional survey layer explicitly.
+        ev("$('finer').click()")
 
         def sync():
             p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding',timeout=10000)
@@ -162,7 +164,7 @@ with sync_playwright() as pw:
         click('#historic')
         assert ev("comparison.id==='URO21_31379'&&selectedTile.r[3]===1822&&selectedTile.partial===4&&Math.abs(selectedTile.landShare-.3897149)<1e-6")
         assert ev("""()=>{
-          const {paths,fineTiles}=historicOutline(comparison.id,1900);
+          const {paths,fineTiles}=surveyEdition(comparison.outline,1900);
           return fineTiles.length===3&&paths.length===1&&paths[0].rings.length===1&&
             paths[0].a>=22.44369&&paths[0].a<22.45
         }""")

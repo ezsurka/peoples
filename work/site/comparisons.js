@@ -94,6 +94,15 @@ function historicLayers(id,g){
 function comparableTile(id,tiles){
   const base=fixedOutlines.get(id);
   const p=historicLabel(base),layers=historicLayers(id,base);
+  const sample=tiles[0].r;
+  const total=db.communeReturns?.[id]?.[sample[0]+sample[1]];
+  if(total&&areaQuestion(total)===areaQuestion(sample)){
+    // The administrative heading is a single sourced return. Preserve
+    // its village lookups for selection without adding their subtotals.
+    const roster=tiles.flatMap(a=>a.parts||[a]).filter(a=>!communeUnits.has(a.r));
+    return {p,r:total,outline:base,comparisonID:id,roster,landShare:1,
+      lead:total[4][0],value:selectedValue(total)}
+  }
   // A published complete return replaces a component breakdown. A
   // settlement tagged with a municipal code is still one component.
   const direct=tiles.find(a=>geometryID(a)===id);
@@ -131,7 +140,12 @@ function comparableTile(id,tiles){
     if(cells)for(const cell of incorporatedCells(k,r[0]))coveredCells.add(cell)
   }
   const covered=cells?cells.filter(k=>coveredCells.has(k)).length:coveredCells.size;
-  const partial=db.chapter==='districts'?db.incomplete?.[id]===r[0]:covered<expected?expected:0;
+  // A dated cell list can still contain a transferred village. Check
+  // the roster and its published population before marking a shortfall.
+  const control=db.rosterChecks?.[id]?.[r[2]];
+  const verified=control&&control[0]===r[3]&&parts.length===control[1]&&
+    parts.every(q=>q.r[2]===r[2]&&verifiedMember(q.p,q.r)===id);
+  const partial=db.chapter==='districts'?db.incomplete?.[id]===r[0]:!verified&&covered<expected?expected:0;
   return {p,r,outline,parts,origins,comparisonID:id,units:tiles.length,partial,
     wider:!!base.group&&!cells,lead:r[4][0],value:selectedValue(r)}
 }
@@ -152,7 +166,7 @@ function poolHistoric(tiles,windowYear=null,rejected=null){
   for(const a of tiles){
     const id=historicID(geometryID(a),a.r),fixed=fixedOutlines.get(id);
     if(!fixed)continue;
-    if(!fixed.common&&!historicMembers.has(id)&&!fixed.editions?.get(a.r[0])?.tiles){
+    if(!fixed.common&&!historicMembers.has(id)&&!db.communeReturns?.[id]&&!fixed.editions?.get(a.r[0])?.tiles){
       const tile={...a,outline:fixed,comparisonID:id};
       if(measuredCoverage(tile,rejected))eligible.push(tile);
       continue
@@ -171,7 +185,7 @@ function poolHistoric(tiles,windowYear=null,rejected=null){
     let best;
     for(const batch of questionGroups(items)){
       const tile=comparableTile(id,batch);
-      tile.landShare=landShare(id,tile.parts||[tile]);
+      tile.landShare??=landShare(id,tile.parts||[tile]);
       if(meetsLandMinimum(tile.landShare)){best=tile;break}
       if(!best||tile.landShare>best.landShare)best=tile
     }
@@ -190,10 +204,10 @@ function poolHistoric(tiles,windowYear=null,rejected=null){
   return eligible
 }
 function membersOf(a){
-  return (a.parts||[a]).map(q=>q.p[6])
+  return (a.roster?.length?a.roster:a.parts||[a]).map(q=>q.p[6])
 }
 function missingSeat(a,rows,main,historic){
-  if(a.wider)return false;
+  if(a.wider||a.roster)return false;
   const ids=membersOf(a);
   if(ids.includes(main)||ids.includes(historic))return false;
   // A village appearing together with the seat in another year cannot
@@ -250,6 +264,7 @@ function flagFragments(id,rows,outline){
   const historic=outline.labelPlace?.[6]||original;
   const main=officialOutlines.get(modern)?.seat;
   for(const a of rows){
+    if(a.roster)continue;
     const units=a.origins?new Set([...a.origins.values()].flatMap(componentIDs)):new Set([id]);
     const current=units.has(modern)||outline.partition?.units.some(u=>units.has(u));
     if(!current){
@@ -304,7 +319,7 @@ function tileHistory(id,seed,historic){
   const series=new Map(),rows=[];
   const candidates=officialFirst?(historic?historicContributors:localContributors).get(id):
     groupCandidates([id,seed.p[6]]);
-  for(const q of candidates||[])for(const r of q[5]){
+  for(const q of candidates||[])for(const r of censusSeries(q,historic)){
     if(!resolutionVisible(r)||(austrianView==='district'?localReturn(r):actualDistrict(q,r)))continue;
     const g=boundaryFor(q,r);
     if(officialFirst){
@@ -375,6 +390,11 @@ function comparisonLabel(a){
   return 'Fixed '+ref+' outline'
 }
 function comparisonMethod(tile){
+  const match=db.common?.districts?.[tile.comparisonID];
+  if(match&&nameLanguage==='en'){
+    const [key,district,union]=match;
+    return 'Whole later units cover '+district+'% of the '+comparisonOutline(key).year+' district. '+union+'% of their combined area lies inside it. Each census contributes its own recorded population.'
+  }
   if(tile.outline.common){
     if(nameLanguage!=='en')return tr('Historic Tiles join local boundaries.');
     const co=tile.outline.co;
@@ -391,7 +411,7 @@ function comparisonMethod(tile){
     'Partial coverage. Local returns are linked by place and location to a municipality in a later census. Counts come from the original census.':
     tr('Linked boundary')+' · '+tr('Partial coverage. This return covers only part of the area.');
   if(tile.origins&&[...tile.origins.values()].some(k=>tileOwner(k,tile.r)===tile.comparisonID))
-    return nameLanguage==='en'?'Each local return counts in the historic area containing its tile for this census.':tr('Historic Tiles join local boundaries.');
+    return nameLanguage==='en'?'Published village links take priority. Other returns follow nearby namesakes and then land overlap.':tr('Historic Tiles join local boundaries.');
   if(nativeCensus(tile.outline))return 'The area joins whole census units across boundary changes. Earlier and later returns use the same comparison ID.';
   if(db.chapter==='districts')return 'Only districts with a census return contribute to the fixed comparison area.';
   if(db.chapter==='trentino')return 'Earlier municipalities are grouped on the 2021 boundary.';
@@ -404,7 +424,10 @@ function comparisonMethod(tile){
 function comparisonNote(p,tile,formatOverlap=value=>value+'% of tile inside reference area'){
   const id=tile.origins.get(p),pct=tileOverlap(tile.comparisonID,id);
   const source=outlines.get(id)?.get(tile.r[0])||comparisonOutline(id);
-  const ref=db.villageRefs.owners[id];
+  const ref=db.villageRefs.owners[p[6]];
+  const entry=tile.parts.find(q=>q.p===p);
+  if(entry&&verifiedMember(p,entry.r)&&!ref&&nameLanguage==='en'&&id!==p[6])
+    return 'Published municipal membership · '+entry.r[0];
   const match=namesakeMatch(tile.comparisonID,id);
   const nameReason=match?tr('Name match')+' · '+match[1].toLocaleString(nameLanguage,{maximumFractionDigits:2})+' km · ':'';
   const why=ref?'Village confirmed · Varga p. '+ref[3]+' · ':db.partition.seats[id]?'Seat confirmed · ':'';

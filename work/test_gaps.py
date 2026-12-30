@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     assert ev("""()=>{
         const seat=tileByID.get('M4400001'),village=tileByID.get('M4406006');
         const cells=['M4400001','M4401007','M4401015','M4709004','M4709015'];
-        const parent=historicOutline('URO21_9262',1977);
+        const parent=surveyEdition(fixedOutlines.get('URO21_9262'),1977);
         return periodTitle()==='1970–1980'&&seat===selectedTile&&seat.r[0]===1977&&seat.r[3]===171193&&
           seat.outline.joined.length===5&&cells.every(k=>localTile(byID.get(k))===seat)&&
           cells.slice(1).every(k=>!tileByID.has(k))&&village.r[3]===52&&
@@ -64,7 +64,7 @@ with sync_playwright() as pw:
           a.r[3]===4927&&parts[0].r[3]===1299&&parts[1].r[3]===3628&&
           !mapped.includes(a)&&!tileByID.has(a.comparisonID)&&
           landIntersection(a.outline,land,y=>y)<1e-9&&
-          landIntersection(historicOutline(a.comparisonID,1977),[...land,a.outline],y=>y)>1-1e-9
+          landIntersection(surveyEdition(fixedOutlines.get(a.comparisonID),1977),[...land,a.outline],y=>y)>1-1e-9
     }""")
     x,y=ev("""()=>{
         const lon=21.334,my=merc(46.293),[x,y]=screen(lon,my);
@@ -87,8 +87,8 @@ with sync_playwright() as pw:
     sync()
     click('#areas')
     click('#historic')
-    for start,t,total,share in [(1900,1900,69677,.8181472),(1920,1920,76401,.8181472),
-                                (1930,1930,88084,.8181472),(1940,1948,87291,.5965882)]:
+    for start,t,total,share in [(1900,1900,69307,.7944352),(1920,1920,76008,.7944352),
+                                (1930,1930,87662,.7944352),(1940,1948,87291,.5965882)]:
         p.locator('#year').evaluate("""(el,start)=>{
           const j=steps.findIndex(t=>firstYear(t)===start);
           if(j<0)throw Error('Missing decade '+start);
@@ -108,12 +108,12 @@ with sync_playwright() as pw:
     assert '87,291' in detail and '59.7%' in detail and 'The minimum is 20%.' in detail,detail
     assert 'At least 50% is required' not in detail
     bar(1941)
-    assert ev("selectedTile.r[0]===1941&&selectedTile.r[3]===97841&&periodTitle()==='1940–1950'")
+    assert ev("selectedTile.r[0]===1941&&selectedTile.r[3]===97407&&periodTitle()==='1940–1950'")
     bar(1977)
     assert ev("tileByID.get('URO21_12876')?.r[3]===4927&&tileByID.get('URO21_12876').landShare<.22")
     p.select_option('#jump','arad-1977')
     sync()
-    assert ev("selectedTile.r[3]===171245&&Math.abs(selectedTile.landShare-.818147227)<1e-8")
+    assert ev("selectedTile.r[3]===171193&&Math.abs(selectedTile.landShare-.794435214)<1e-8")
     click('#areas')
     for year,n in [(1890,5),(1900,5),(1920,5),(1930,4),(1941,4),(1977,1)]:
         bar(year)

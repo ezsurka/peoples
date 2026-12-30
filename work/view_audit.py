@@ -22,13 +22,21 @@ with sync_playwright() as pw:
         const locals=new Map();
         const counts={year:t,places:byYear[t].length,L:0,U:0,N:0,X:0};
         const metadata=(r)=>{
-          const id=r[2]+'|'+t;
+          const heading=communeUnits.has(r);
+          const series=r[2]+(heading?'-commune':'');
+          const id=series+'|'+t;
           const [name,url]=source(r);
-          if(!bySource[id])bySource[id]={year:t,series:r[2],caption:name,source_url:url,
-            unit:noteBySrc(r[2]),observations:0,pie:0,area:0,historic:0,
+          if(!bySource[id])bySource[id]={year:t,series,caption:name,source_url:url,
+            unit:heading?'Municipality':noteBySrc(r[2]),observations:0,pie:0,area:0,historic:0,
             local_link:0,historic_link:0,alternate_grid:0,point_only:0};
           return bySource[id]
         };
+        for(const rows of Object.values(db.communeReturns||{}))for(const r of Object.values(rows)){
+          if(r[0]!==t)continue;
+          const m=metadata(r);
+          m.observations++;m.historic_link++;
+          if(!communeUnits.has(r)||r[3]!==responseTotal(r[4]))throw Error('Invalid commune total '+r)
+        }
         // Check every question and every source row, including comparison
         // inventories omitted from the Automatic view. A link does not imply
         // that a historic area clears the reporting-land threshold.
@@ -62,8 +70,11 @@ with sync_playwright() as pw:
             if(ids.has(unit))throw Error('Repeated area '+unit+' in '+t);ids.add(unit);
             if(historicTiles){
               if(!meetsLandMinimum(a.landShare))throw Error('Insufficient coverage '+unit+' '+t);
-              if(a.outline!==historicOutline(unit,t)||(a.outline.base||a.outline)!==fixedOutlines.get(unit))
+              const reference=fixedOutlines.get(unit);
+              if(a.outline!==(reference.display||reference)||a.outline!==historicOutline(unit,t))
                 throw Error('Wrong edition '+unit);
+              if(a.roster&&(communeUnits.get(a.r)!==unit||a.parts||a.landShare!==1))
+                throw Error('Invalid published total '+unit+' '+t);
               const name=areaName(a);
               if(labels.has(unit)&&labels.get(unit)!==name)unstable.push([unit,labels.get(unit),name,t]);
               labels.set(unit,name)
@@ -90,7 +101,11 @@ with sync_playwright() as pw:
           if(historicTiles){
             tileByID=new Map(items.map(a=>[geometryID(a),a]));
             const counted=new Map();
-            for(const a of items)for(const part of a.parts||[a])counted.set(part.r,geometryID(a));
+            for(const a of items)for(const part of a.roster||a.parts||[a]){
+              if(counted.has(part.r)||part.r[0]!==a.r[0]||areaQuestion(part.r)!==areaQuestion(a.r))
+                throw Error('Repeated or mixed member '+part.p[6]);
+              counted.set(part.r,geometryID(a))
+            }
             const inventories=new Map();
             for(const [ref,g] of fixedOutlines){
               const cells=g.editions?.get(t)?.tiles;
@@ -112,13 +127,16 @@ with sync_playwright() as pw:
                   const country=censusTerritory(part.r);
                   if(country&&country!==g.co)continue;
                   const owner=counted.get(part.r);
-                  if(owner&&owner!==id)throw Error('Wrong historic area for '+cell+' in '+t+': '+owner+' instead of '+id);
+                  const link=verifiedMember(part.p,part.r);
+                  const expected=link?commonID(fixedID(link)):id;
+                  if(owner&&owner!==expected)throw Error('Wrong historic area for '+cell+' in '+t+': '+owner+' instead of '+expected);
                   // Historic mode may use a complete published total in
                   // place of an overlapping set of individual village rows.
-                  if(owner||excluded||!resolutionVisible(part.r))continue;
-                  if(area&&areaQuestion(area.r)!==areaQuestion(part.r))continue;
-                  if(area&&!area.origins&&area.r[2]!==part.r[2])continue;
-                  throw Error('Missing local return '+part.p[6]+' in '+id+' in '+t)
+                  if(owner||rejected.has(expected)||!resolutionVisible(part.r))continue;
+                  const target=tileByID.get(expected);
+                  if(target&&areaQuestion(target.r)!==areaQuestion(part.r))continue;
+                  if(target&&!target.origins&&target.r[2]!==part.r[2])continue;
+                  throw Error('Missing local return '+part.p[6]+' in '+expected+' in '+t)
                 }
               }
               if(excluded){

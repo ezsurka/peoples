@@ -60,6 +60,8 @@ const groupPct=(v,n,s)=>reportedPercent(s)?fmt(v)+'%':sharesOnly(s)?formatShare(
 const rankingWeight=(v,r)=>sharesOnly(r[2])?v/10000*r[3]:v;
 const question=r=>db.additions?.[r[2]]?.question??(r[2].startsWith('RG')||r[2].startsWith('CT')||reportedPercent(r[2])?r[6]:r[2].startsWith('wGB')?'Ethnic group':r[2].startsWith('wIE')?'Ethnic or cultural background':r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wAL2023U'?'Language usually spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]]);
 function cautions(p,r){
+  if(historicTiles&&selectedTile&&db.common?.unmatched?.[selectedTile.comparisonID]&&nameLanguage==='en')
+    return 'This district has no verified match on the later grid. Its return is shown separately.';
   if(db.additions?.[r[2]])return tableNote(r[2]);
   const [t,,s]=r,cn=s.replace(/^\+/,'').slice(0,2);
   if(s==='wPMR04')return 'The 2004 Transnistrian census follows its own reporting districts and city councils. The modern outlines approximate their extent.';
@@ -254,7 +256,7 @@ const featured={
  'giris-1910':['Girișu de Criș · 1910','oradea',1910,'c','M3709021'],
  'gepiu-1910':['Gepiu · 1910','gepiu',1910,'c','M3705006'],
  'gepiu-2021':['Gepiu · 2021','gepiu',2021,'c','M3705006'],
- 'valea-ierii-1920':['Valea Ierii · 1920','valea',1920,'c','RO663730'],
+ 'valea-ierii-1920':['Săvădisla & Valea Ierii · 1920','valea',1920,'c','M6201023'],
  'borod-1900':['Borod · 1900','borod',1900,'c','M3707035'],
  'borod-1941':['Borod · 1941','borod',1941,'c','M3707035'],
  'dobresti-1941':['Dobrești · 1941','dobresti',1941,'c','M3710003'],
@@ -290,6 +292,9 @@ const featured={
  'belgrade-1880':['Belgrade · 1880','belgrade',1880,'c','RS792680'],
  'danube-1890':['Sava and Danube · 1890','belgrade',1890,'c','M4800001',10],
  'carpathians-1890':['Carpathians · 1890','carpathians',1890,'c','M5103003',10],
+ 'agas-1930':['Agăș · 1930','agas',1930,'c','RO686636',10],
+ 'tulghes-1966':['Tulgheș · 1966','tulghes',1966,'c','M5203005',10],
+ 'warsaw-1897':['Warszawa · 1897','warsaw',1897,'c','PL7531926',10],
  'yugoslavia-1961':['Yugoslavia · 1961','yugo',1961,'c','RS792680'],
  'balkans-1990':['Western Balkans · 1991','balkan',1991,'c','BA3191281'],
  'balkans-2010':['Balkans · 2011','southeast',2011,'c','BG727011'],
@@ -362,6 +367,9 @@ const regions={
  hunedoara:['Hunedoara',22.64,45.606,23.13,45.89],
  belgrade:['Belgrade & the Danube',19.96,44.55,20.95,45.16],
  carpathians:['Carpathians near Brașov',25.17,45.18,26.29,45.87],
+ agas:['Agăș & Păuleni-Ciuc',25.7,46.24,26.55,46.7],
+ tulghes:['Tulgheș',25.38,46.72,26.15,47.16],
+ warsaw:['Warszawa',20.17,51.83,21.89,52.74],
  frauenkirchen:['Frauenkirchen & Lake Neusiedl',16.65,47.68,17.19,48.00],
  carasova:['Carașova & Reșița',21.60,45.07,22.07,45.38],
  sinteu:['Șinteu & Aleșd',22.2,46.998,22.72,47.293],
@@ -454,7 +462,7 @@ function matchGreekSelection(dates){
 const eligible=(p,r,style=requestedStyle)=>tableEligible(r,style)&&resolutionVisible(r,style)&&matchMeasure(r)&&!(austrianView==='district'?localReturn(r):actualDistrict(p,r));
 function choose(p,y,asWindow=grouped,style=requestedStyle){
   let t=asWindow?firstYear(y):y,last=asWindow?t+windowSize-1:t,found;
-  for(let r of p[5]){
+  for(let r of censusSeries(p,style==='historic')){
     if(r[0]<t)continue;
     if(r[0]>last)break;
     if(!eligible(p,r,style)||asWindow&&!useInventory(r,t,last,style))continue;
@@ -570,6 +578,7 @@ function loadData(raw){
   $('jump').innerHTML=chapterChoices()+'<optgroup label="Featured maps">'+Object.entries(featured).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><optgroup label="Regions · keep year">'+Object.entries(regions).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><option value="free" disabled>Custom view</option>';
   localize($('jump'));localize(document.querySelector('header'));localize($('mode'));
   indexTables();initNames();buildPaths();indexDivisions();indexLocations();indexCommunes();indexComparisons();indexCoverage();if(!db.chapter)prepareGrid();
+  indexCommuneReturns();
   loadBlend()
 }
 function updateRecords(){
@@ -583,6 +592,7 @@ function updateRecords(){
     const dates=shownYears(),pool=regional?currentRegions():censusPool(dates);
     const existing=new Set(regional?pool.flatMap(p=>p[5].filter(r=>dates.includes(r[0])).map(r=>r[1])):
       dates.flatMap(y=>[...stat[y]]));
+    if(historicTiles)for(const y of dates)for(const m of communeMeasures.get(y)||[])existing.add(m);
     const lg=existing.has('L')||existing.has('U'),eth=existing.has('N')||existing.has('X');
     if(basis==='lang'&&!lg||basis==='eth'&&!eth)basis='auto';
     $('basis').innerHTML='<option value="auto">All · ethnicity where available</option>'+(lg?'<option value="lang">Language</option>':'')+(eth?'<option value="eth">Ethnicity / nationality</option>':'');

@@ -219,6 +219,7 @@ function planDisplay(){
     tileByID.set(geometryID(a),a);
     if(!a.parts||historicTiles&&!tileByPlace.has(a.p))tileByPlace.set(a.p,a);
     if(a.parts)for(const part of a.parts)tileByPlace.set(part.p,a)
+    if(a.roster)for(const part of a.roster)tileByPlace.set(part.p,a)
     if(a.outline.joined)for(const k of a.outline.joined)tileByPlace.set(anchorFor(k),a)
   }
   gapTiles=planGaps();

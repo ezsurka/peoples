@@ -128,6 +128,10 @@ function incorporatedCells(k,t){
   return incorporations.get(k)?.filter(([since])=>t>=since).map(([,id])=>id)||[]
 }
 function reportingCells(p,r){
+  // The heading reports the whole commune, even when its seat has a
+  // much smaller or detached local survey polygon.
+  const commune=communeUnits.get(r);
+  if(commune)return [commune];
   const k=resolvedID(p,r,undefined,false);
   if(!k)return [];
   if(k===p[6]&&incorporations.has(k))return [k,...incorporatedCells(k,r[0])];

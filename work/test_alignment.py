@@ -18,6 +18,8 @@ with sync_playwright() as pw:
         assert p.is_hidden('#loading'),(p.inner_text('#loading'),errors)
         p.context.set_offline(True)
         ev=p.evaluate
+        # Exercise the optional survey layer explicitly.
+        ev("$('finer').click()")
 
         def sync():
             p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding',timeout=30000)

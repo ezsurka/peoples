@@ -32,7 +32,9 @@ function indexVintages(g,dates,include){
   }
 }
 
-let finerBorders=true;
+// Start comparisons on one reference grid. Dated surveys remain an
+// optional cartographic layer and do not change statistical membership.
+let finerBorders=false;
 const editionCache=new Map();
 const compoundEditions=new Map();
 
@@ -118,8 +120,14 @@ function windowEdition(country,t){
 function historicOutline(id,t,asWindow=false,fine=finerBorders){
   const g=fixedOutlines.get(commonID(id));
   if(g?.common)return g.display||g;
-  if(!fine||!g?.editions)return g;
+  if(!fine||!g?.editions||referenceOnly.has(id))return g;
   const stamp=asWindow?windowEdition(g.territory,t):t;
+  return surveyEdition(g,stamp)
+}
+// The Tiles background uses the actual local inventory, independently
+// of the comparison layer and its display preference.
+function surveyEdition(g,stamp){
+  const id=g.fixedID;
   const version=g.editions.get(stamp);
   if(!version)return g;
   if(!version.shape){

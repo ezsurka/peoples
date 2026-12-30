@@ -138,7 +138,7 @@ function planGaps(){
   if(!candidates.length)return [];
   const land=occupiedLand(tileByID.values()),result=[];
   for(const {tile,missing} of candidates){
-    const g=historicOutline(tile.comparisonID,tile.r[0],false,true);
+    const g=surveyEdition(fixedOutlines.get(tile.comparisonID),tile.r[0]);
     const paths=unoccupiedPaths(g,land.nearby(g));
     if(!paths.length)continue;
     const outline={...g,paths};

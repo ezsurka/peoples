@@ -70,7 +70,7 @@ with sync_playwright() as pw:
             assert all(float(r['historic_coverage_percent'])>=20 for r in rows)
             assert {r['fixed_area_id'] for r in rows}=={'URS21_belgrade'}
         click('#layers');click('#finer');click('#layers')
-        assert ev("!finerBorders&&!selectedTile&&Math.abs(rejectedAreas.get(comparison.id).share-.05440292)<1e-6")
+        assert ev("finerBorders&&!selectedTile&&Math.abs(rejectedAreas.get(comparison.id).share-.05440292)<1e-6")
         click('#layers');click('#finer');click('#layers')
         click('#areas')
         assert ev("tileByID.get('M4809003').r[3]===1044&&tileByID.get('M4809001').r[3]===1440")

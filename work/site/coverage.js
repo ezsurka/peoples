@@ -118,7 +118,7 @@ function censusCoverage(v){
   function visit(p){
     if(!p||seen.has(p))return;
     seen.add(p);
-    for(const r of p[5]){
+    for(const r of censusSeries(p,historicTiles)){
       const t=r[0],lo=firstYear(t);
       if(yearsHere.has(t)&&(!grouped||windows.has(lo)))continue;
       if(!eligible(p,r))continue;
@@ -178,7 +178,7 @@ function censusCoverage(v){
       for(const [t,edition] of g.editions){
         if(edition.cells.length<2)continue;
         const lo=firstYear(t),single=!yearsHere.has(t),span=grouped&&!windows.has(lo);
-        if(!(single||span)||!touches(historicOutline(g.fixedID,t,false,true)))continue;
+        if(!(single||span)||!touches(surveyEdition(g,t)))continue;
         if(single&&showsContext(g,t,false))yearsHere.add(t);
         if(span&&showsContext(g,t,true))windows.set(lo,t)
       }

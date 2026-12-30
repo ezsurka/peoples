@@ -34,9 +34,11 @@ function laterMunicipality(p,r,cell){
   return unit
 }
 function fixedSource(p,r,g=boundaryFor(p,r),cell=localSource(p,r,g)){
-  // Use the local Tiles assignment before the administrative fallback.
-  // Several villages can share a commune code but have different tiles.
   if(r[2]==='hr00'&&!r[8])return null;
+  // Resolve a published village by its own identifier. A different point
+  // using the same survey polygon can belong to another municipality.
+  const member=verifiedMember(p,r);
+  if(member&&historicID(cell,r)!==commonID(fixedID(member)))return member;
   if(tileOwner(cell,r))return cell;
   // A point with no national link can also have a competing district
   // across a border. Retain the source district for the comparison,

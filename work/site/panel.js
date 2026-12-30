@@ -257,7 +257,9 @@ function detail(){
       else out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}">${t} outline · ${esc(outline.source)}</p>`
     }
     if(outline?.joined)out+='<p class="small">'+esc(geometryDetails(outline,r))+'</p>';
-    if(historicTiles&&selectedTile?.landShare!=null){
+    if(historicTiles&&selectedTile?.roster){
+      out+='<p class="small">The published municipality total covers this area. Village subtotals are listed separately in Tiles.</p>'
+    }else if(historicTiles&&selectedTile?.landShare!=null){
       const share=selectedTile.landShare;
       const coverage=nameLanguage==='en'?`Reporting tiles cover ${formatShare(100*share)} of the reference area. The minimum is ${minimumLandShare*100}%.`:
         `${tr('Coverage')} ${formatShare(100*share)} (${tr('minimum')} ${minimumLandShare*100}%).`;

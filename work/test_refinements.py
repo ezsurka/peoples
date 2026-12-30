@@ -19,6 +19,8 @@ with sync_playwright() as pw:
         p.wait_for_selector('#loading',state='hidden',timeout=120000)
         p.context.set_offline(True)
         ev=p.evaluate
+        # Exercise the optional survey layer explicitly.
+        ev("$('finer').click()")
 
         def sync():
             p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding',timeout=30000)
@@ -93,10 +95,10 @@ with sync_playwright() as pw:
             click('#layers');click('#finer');click('#layers')
             check(borod,1941,7008,count)
         p.select_option('#jump','dobresti-1941')
-        check('URO21_29154',1941,4852,7)
-        click('.edgeSource summary')
-        assert 'GISta area X18' in p.inner_text('.edgeSource')
-        assert ev("""!byID.has('X18')&&selectedTile.outline.fineTiles.includes('X18')&&
+        check('URO21_29154',1941,5894,0)
+        # A conflicting village link holds Dobrești on its reference grid.
+        assert ev("""!byID.has('X18')&&referenceOnly.has(comparison.id)&&
+          surveyEdition(selectedTile.outline,1941).fineTiles.includes('X18')&&
           !selectedTile.parts.some(part=>db.spatial.targets[part.p[6]]==='X18')""")
         # Hit a point strictly within the unreported polygon and check its owner.
         if not mobile:
@@ -114,7 +116,7 @@ with sync_playwright() as pw:
             }""")
             assert spot,spot
             p.mouse.click(*spot)
-            check('URO21_29154',1941,4852,7)
+            check('URO21_29154',1941,5894,0)
             assert ev("""()=>{
               const byTile=new Map();
               for(const [id,g] of fixedOutlines){
@@ -139,6 +141,9 @@ with sync_playwright() as pw:
             status=ev("""[year,selectedTile?.r[0],selectedTile?.outline.fineTiles?.length,
                selectedTile?.outline.source,comparison.id,selectedTile?.r[3]]""")
             print(width,link,status,flush=True)
+            if link in ('vojvodina-1931','prekmurje-1941'):
+                assert status[:3]==[t,t,None] and ev('selectedTile.outline.common'),status
+                continue
             assert status[:4]==[t,t,tiles,'GISta'],status
             click('.edgeSource summary')
             assert score in p.inner_text('.edgeSource'),p.inner_text('.edgeSource')

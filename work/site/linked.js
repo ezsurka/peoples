@@ -24,6 +24,37 @@ function tileOwner(cell,r){
   if(!country||comparisonOutline(owner)?.co===country)return owner
 }
 function commonID(id){return db.common?.parents[id]||id}
+// A publication may have an extra question at commune level only.
+// Keep it out of the point and local tile series, even on the same seat.
+const communeUnits=new WeakMap(),communeMeasures=new Map(),referenceOnly=new Set();
+function censusSeries(p,historic){
+  return historic&&p.historicSeries||p[5]
+}
+function indexCommuneReturns(){
+  for(const [id,rows] of Object.entries(db.communeReturns||{})){
+    const p=byID.get(officialOutlines.get(id).seat);
+    referenceOnly.add(id);
+    for(const r of Object.values(rows)){
+      communeUnits.set(r,id);
+      if(p[5].some(q=>q[0]===r[0]&&areaQuestion(q)===areaQuestion(r)))continue;
+      // These supplemental questions accompany an existing census date.
+      if(!p[5].some(q=>q[0]===r[0]))continue;
+      addCandidate(communeMeasures,r[0],r[1]);
+      (p.historicSeries??=[...p[5]]).push(r)
+    }
+    p.historicSeries?.sort((a,b)=>a[0]-b[0]||areaPriority(a)-areaPriority(b))
+  }
+}
+function verifiedMember(p,r){
+  if(!officialFirst||db.chapter)return;
+  if(communeUnits.has(r))return communeUnits.get(r);
+  const key=p[6],link=db.official.links[key]?.[r[2]];
+  if(link&&link[0].startsWith('URO')&&['SIRUTA','parent'].includes(link[1])&&
+     db.fixed.units[fixedID(link[0])]&&r[2]!=='RC1956')return link[0];
+  // The checked Varga roster also identifies GISta villages by their
+  // 1910 return. Do not apply it to a different border point or commune.
+  if(['h80','h90','h00','h10'].includes(r[2]))return db.villageRefs.owners[key]?.[0]
+}
 function historicID(k,r){
   // Without a return the caller is still choosing the local inventory.
   return r?commonID(tileOwner(k,r)||fixedID(k)):fixedID(k)

@@ -86,24 +86,26 @@ with sync_playwright() as pw:
         assert contains(21.89547,47.10355) and contains(21.95349,47.0393)
         click('#historic')
         p.select_option('#jump','giris-1977')
-        check(giris,1977,7624)
+        check(giris,1977,6453)
         assert ev('selectedTile.outline.trimmed&&selectedTile.outline.components.length===2')
         assert ev("""()=>{const q=tileByPlace.get(byID.get('RO674673'));
-          return q===selectedTile && tileByID.get('URO21_30149').r[3]===4127 &&
+          return q===tileByID.get('URO21_30149')&&q.r[3]===5298&&!membersOf(selectedTile).includes('RO674673') &&
             q.parts.some(x=>x.p[0]==='Livada de Bihor'&&x.r[3]===1171)}""")
-        assert '4 local tiles · 1910 GISta' in p.inner_text('#detail')
+        assert ev('selectedTile.outline===fixedOutlines.get(comparison.id)')
         outside=[(21.643,47.0327),(21.7288,47.0999)]
         for x,y in outside:
             assert not contains(x,y)
-        # All four children retain their land. The strip at the border
-        # appears in both drawings, but adds no surveyed land.
+        # Keep the original survey and its modern frontier repair available
+        # independently from the reference union used for comparison.
         for point in [(21.69377,47.027),(21.72579,47.06113),(21.76739,47.03698),(21.79553,47.06018)]:
-            assert contains(*point),point
-        assert ev('''()=>{const g=selectedTile.outline;
+            assert ev('''([x,y])=>surveyEdition(selectedTile.outline,1977).paths.some(
+                f=>queryPath.isPointInPath(f.p,x,merc(y),'evenodd'))''',point),point
+        assert ev('''()=>{const g=surveyEdition(selectedTile.outline,1977);
           const inside=f=>queryPath.isPointInPath(f.p,21.7159,merc(47.0132),'evenodd');
           return !g.fineTiles.some(id=>surveyShape(id,[1977]).paths.some(inside))&&
             g.fineTiles.filter(id=>areaShape(id,[1977]).paths.some(inside)).join()==='M3705009'}''')
-        assert contains(21.7159,47.0132)
+        assert ev('''()=>surveyEdition(selectedTile.outline,1977).paths.some(
+            f=>queryPath.isPointInPath(f.p,21.7159,merc(47.0132),'evenodd'))''')
         if not mobile:
             rows=history()
             assert all(r['border_year']=='2025' and r['fixed_area_id']==giris for r in rows if r['year']=='1977')
@@ -118,12 +120,12 @@ with sync_playwright() as pw:
         bar(1910)
         check(giris,1910,6728)
         assert not any(contains(*point) for point in outside)
-        assert ev('selectedTile.outline.base===fixedOutlines.get(comparison.id)')
+        assert ev('selectedTile.outline===fixedOutlines.get(comparison.id)')
         click('#areas')
         assert ev("""()=>!tileByID.get('M3705009').outline.paths.some(
             f=>queryPath.isPointInPath(f.p,21.643,merc(47.0327),'evenodd'))""")
         click('#historic')
-        for t,n in [(1920,6720),(1956,6570),(1977,7624),(2021,5822)]:
+        for t,n in [(1920,6720),(1956,6570),(1977,6453),(2021,5822)]:
             bar(t)
             check(giris,t,n)
             assert not any(contains(x,y) for x,y in outside)
