@@ -255,6 +255,7 @@ const featured={
  'bulgaria-2011':['Bulgaria · 2011','bulgaria',2011,'c','BGE37376'],
  'bulgaria-2021':['Bulgaria · 2021','bulgaria',2021,'c','BG730286'],
  'senj-1921':['Senj · 1921','senj',1921,'c','HR3191055'],
+ 'slovenia-1910':['Slovenia · 1910','slovenia',1910,'c','SI3196359',10],
  'croatia-2001':['Croatia · 2001','croatia',2001,'c','H7200001'],
  'croatia-2011':['Croatia · 2011','croatia',2011,'c','H7200001'],
  'croatia-2021':['Croatia · 2021','croatia',2021,'c','H7200001'],

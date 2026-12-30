@@ -97,7 +97,10 @@ function comparableTile(id,tiles){
   // A published complete return replaces a component breakdown. A
   // settlement tagged with a municipal code is still one component.
   const direct=tiles.find(a=>geometryID(a)===id);
-  const complete=direct&&(!base.group||base.group.units.length===base.components.length);
+  // Reusing a later municipal link locates a component, not a census
+  // total for the whole reference area. Keep the original city as well.
+  const complete=direct&&!direct.parts?.some(q=>laterMunicipalities.has(q.r))&&
+    (!base.group||base.group.units.length===base.components.length);
   const whole=direct&&(tiles.length===1||(complete&&!['Settlement','Locality / municipality'].includes(noteBySrc(direct.r[2]))))?direct:null;
   const keys=tiles.map(geometryID);
   const outline=base;
@@ -168,7 +171,15 @@ function poolHistoric(tiles,windowYear=null,rejected=null){
     }
     if(measuredCoverage(best,rejected))eligible.push(best)
   }
-  for(const tile of eligible)drawEdition(tile,windowYear);
+  for(const tile of eligible){
+    for(const {p,r} of tile.parts||[]){
+      const link=laterMunicipalities.get(r);
+      if(!link)continue;
+      (tile.laterLinks??=new Map()).set(p,link);
+      tile.fragment=true
+    }
+    drawEdition(tile,windowYear)
+  }
   return eligible
 }
 function membersOf(a){
@@ -350,6 +361,9 @@ function comparisonLabel(a){
   return 'Fixed '+ref+' outline'
 }
 function comparisonMethod(tile){
+  if(tile.laterLinks)return nameLanguage==='en'?
+    'Partial coverage. Local returns are linked by place and location to a municipality in a later census. Counts come from the original census.':
+    tr('Linked boundary')+' · '+tr('Partial coverage. This return covers only part of the area.');
   if(tile.origins&&[...tile.origins.values()].some(k=>tileOwner(k,tile.r)===tile.comparisonID))
     return nameLanguage==='en'?'Each local return counts in the historic area containing its tile for this census.':tr('Historic Tiles join local boundaries.');
   if(nativeCensus(tile.outline))return 'The area joins whole census units across boundary changes. Earlier and later returns use the same comparison ID.';

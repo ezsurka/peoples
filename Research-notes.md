@@ -822,7 +822,7 @@ The current audit checks that each historic component has one owner and that gro
 | Albac | 25 | 5,719 | 5,715 Romanian, 3 Hungarian, 1 other |
 | Câmpeni | 12 | 4,996 | 4,912 Romanian, 41 Hungarian, 28 Roma, 8 German, 4 other, 3 Jewish |
 
-The default Tiles view covers **71 of 78 dates** somewhere in Europe, with 456,708 contributing entries across 305,069 area-year combinations. Historic Tiles has 444,244 contributions across 228,855 area-year combinations. Seven dates have only point locations. The border archive lacks a historical layer for 1881, so that year uses modern borders. The optional historical reference covers 37 dates. Original ID links cover 34 of them. The 1910 Tiles view has **24,953 filled units**. The alternative district view for the Austrian lands gives 16,625 filled units across all regions.
+The default Tiles view covers **71 of 78 dates** somewhere in Europe, with 456,708 contributing entries across 305,069 area-year combinations. Historic Tiles has 447,324 contributions across 229,327 area-year combinations. Seven dates have only point locations. The border archive lacks a historical layer for 1881, so that year uses modern borders. The optional historical reference covers 37 dates. Original ID links cover 34 of them. The 1910 Tiles view has **24,953 filled units**. The alternative district view for the Austrian lands gives 16,625 filled units across all regions.
 
 **Solid green-gray lines** show modern national borders from the 2025 edition of Large Scale International Boundaries on both census and regional maps. **Oak dashes** mark historical land borders. The date appears beside the dashed sample. Modern lines take precedence when a stretch is shared. Coastlines always follow the modern basemap. Where tracks nearly coincide, a display mask omits dashes within 2.75 screen pixels or 0.0225 projected degrees of the modern path, whichever is wider. To avoid apparent changes along generalized rivers, the renderer also suppresses segments identical to those in the final 2019 CShapes snapshot when the sampled path stays within 0.1 projected degrees of a modern outline. These are cartographic tolerances. Small border changes can disappear and differences in survey or resolution can remain visible.
 
@@ -1371,10 +1371,10 @@ The final five columns use the automatic measure and default map settings. Contr
 | 1890 | 12,966 | 0 | 12,966 | 0 | 0 | 12,966 | 12,459 | 12,459 | 12,396 | 7,309 |
 | 1891 | 15 | 0 | 15 | 0 | 0 | 15 | 0 | 0 | 0 | 0 |
 | 1897 | 589 | 0 | 589 | 0 | 0 | 589 | 0 | 0 | 0 | 0 |
-| 1900 | 22,263 | 17 | 16,500 | 5,746 | 0 | 22,263 | 21,588 | 21,227 | 21,358 | 12,098 |
+| 1900 | 22,263 | 17 | 16,500 | 5,746 | 0 | 22,263 | 21,588 | 21,227 | 21,486 | 12,195 |
 | 1901 | 15 | 0 | 15 | 0 | 0 | 15 | 0 | 0 | 0 | 0 |
 | 1907 | 84 | 0 | 84 | 0 | 0 | 68 | 16 | 16 | 16 | 16 |
-| 1910 | 31,706 | 0 | 16,895 | 14,811 | 0 | 31,477 | 30,814 | 24,953 | 25,806 | 15,616 |
+| 1910 | 31,706 | 0 | 16,895 | 14,811 | 0 | 31,477 | 30,814 | 24,953 | 28,758 | 15,991 |
 | 1911 | 15 | 0 | 15 | 0 | 0 | 15 | 0 | 0 | 0 | 0 |
 | 1919 | 107 | 107 | 0 | 0 | 0 | 107 | 7 | 5 | 7 | 5 |
 | 1920 | 10,689 | 3,948 | 6,741 | 0 | 0 | 10,673 | 10,120 | 10,117 | 10,091 | 6,565 |
@@ -1451,7 +1451,11 @@ The [notes on Valea Ierii, pp. 157–158](https://www.kia.hu/kiakonyvtar/konyvta
 
 In **Historic Tiles**, the local returns within each dated outline must come from the same territory, year and question and cover at least 20% of the full reference area. Each compatible census question is tested independently in order of preference. Land belonging to several reporting polygons counts once. The same test applies with either choice of outline.
 
-The [review CSV](https://peoples-of-europe.vercel.app/linked-returns.csv) checks 78 dates in the main map. It lists 838 area–years below the 20% minimum and 13 cross-border cases. In each case the historic area stays blank for that date.
+Some Austrian districts cover several municipalities and have no single historic area to receive their returns. For a separately enumerated settlement or municipality, the atlas checks whether the same place has a municipal link in a later census. All available later links must agree. The point must lie in both the original district and the linked municipality in the same present-day country. Existing historic assignments take precedence. District totals stay intact.
+
+The original reporting polygons still determine land coverage. Their overlap with a reference area measures geographic coverage only. It cannot establish that every settlement reported. The atlas marks these sums as partial and lists the source counts under **View sources**. The later census supplies only a location link. In Ljubljana in 1910, four additional local returns bring the geographic overlap from 18.1% to 29.5%. The nine contributing returns total 49,484 people.
+
+The [review CSV](https://peoples-of-europe.vercel.app/linked-returns.csv) checks 78 dates in the main map. It lists 847 area–years below the 20% minimum and 13 cross-border cases. In each case the historic area stays blank for that date.
 
 The chart, map totals and contributing entries use the same assignment. In the review CSV, `local_tiles` describes the inventory and `local_ids` lists the reporting polygons. The file keeps the original column names for compatibility.
 

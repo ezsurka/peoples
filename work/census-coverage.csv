@@ -53,7 +53,7 @@
 1900,vhr,Árpád E. Varga · Harghita · p. 78,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/hretn02.pdf#page=78,Settlement,162,162,162,155
 1900,vcv,Árpád E. Varga · Covasna · p. 44,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cvetn02.pdf#page=44,Settlement,102,102,102,102
 1900,hr00,Croatia-Slavonia · 1900 · p. 459,https://web.archive.org/web/20241125182855id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wMDEucGRm#page=258,Political commune,529,529,524,514
-1900,+buko00M,Peoples of Europe · Bukovina 1900,https://europeanpeoplesatlas.org/data/census/bukovina-1900.csv,Municipality,136,136,136,1
+1900,+buko00M,Peoples of Europe · Bukovina 1900,https://europeanpeoplesatlas.org/data/census/bukovina-1900.csv,Municipality,136,136,136,129
 1900,+Gal00,Peoples of Europe · Galicia 1900,https://europeanpeoplesatlas.org/data/census/galicia-1900.csv,Municipality,5610,5610,5472,5456
 1900,wCH1900,Swiss Federal Statistical Office · Switzerland 1900,https://statistik.admin.ch/en/asset/32067221,Municipality,3165,3165,3165,3165
 1900,xRS1900N,Population Statistics · Kingdom of Serbia 1900,https://pop-stat.mashke.org/serbia-ethnic1900.htm,District or city,17,17,0,0
@@ -67,16 +67,16 @@
 1910,+Boh10,Peoples of Europe · Bohemia 1910,https://files.europeanpeoplesatlas.org/datasets/bohemia-1910-part2of2.zip,Municipality,5969,5969,5969,5894
 1910,+Mor10,Peoples of Europe · Moravia 1910,https://files.europeanpeoplesatlas.org/datasets/moravia-1910.zip,Municipality,2472,2472,2472,2446
 1910,+loweaust10M,Peoples of Europe · Lower Austria 1910,https://europeanpeoplesatlas.org/data/census/lower-austria-1910.csv,Municipality,15,15,15,15
-1910,+dalm10S,Peoples of Europe · Dalmatia 1910,https://europeanpeoplesatlas.org/data/census/dalmatia-1910.csv,Settlement,533,533,533,0
-1910,+dalm10M,Peoples of Europe · Dalmatia 1910,https://europeanpeoplesatlas.org/data/census/dalmatia-1910.csv,Municipality,5,5,5,0
-1910,+litt10S,Peoples of Europe · Austrian Littoral 1910,https://europeanpeoplesatlas.org/data/census/littoral-1910.csv,Settlement,672,672,672,184
-1910,+litt10M,Peoples of Europe · Austrian Littoral 1910,https://europeanpeoplesatlas.org/data/census/littoral-1910.csv,Municipality,53,53,53,17
-1910,+carn10S,Peoples of Europe · Carniola 1910,https://europeanpeoplesatlas.org/data/census/carniola-1910.csv,Settlement,1079,1079,1073,97
-1910,+carn10M,Peoples of Europe · Carniola 1910,https://europeanpeoplesatlas.org/data/census/carniola-1910.csv,Municipality,21,21,21,1
-1910,+styr10S,Peoples of Europe · Styria 1910,https://europeanpeoplesatlas.org/data/census/styria-1910.csv,Settlement,1036,1036,1033,167
-1910,+styr10M,Peoples of Europe · Styria 1910,https://europeanpeoplesatlas.org/data/census/styria-1910.csv,Municipality,226,226,225,111
-1910,+cari10S,Peoples of Europe · Carinthia 1910,https://europeanpeoplesatlas.org/data/census/carinthia-1910.csv,Settlement,1695,1695,1695,3
-1910,+cari10M,Peoples of Europe · Carinthia 1910,https://europeanpeoplesatlas.org/data/census/carinthia-1910.csv,Municipality,10,10,10,1
+1910,+dalm10S,Peoples of Europe · Dalmatia 1910,https://europeanpeoplesatlas.org/data/census/dalmatia-1910.csv,Settlement,533,533,533,493
+1910,+dalm10M,Peoples of Europe · Dalmatia 1910,https://europeanpeoplesatlas.org/data/census/dalmatia-1910.csv,Municipality,5,5,5,5
+1910,+litt10S,Peoples of Europe · Austrian Littoral 1910,https://europeanpeoplesatlas.org/data/census/littoral-1910.csv,Settlement,672,672,672,638
+1910,+litt10M,Peoples of Europe · Austrian Littoral 1910,https://europeanpeoplesatlas.org/data/census/littoral-1910.csv,Municipality,53,53,53,50
+1910,+carn10S,Peoples of Europe · Carniola 1910,https://europeanpeoplesatlas.org/data/census/carniola-1910.csv,Settlement,1079,1079,1073,1007
+1910,+carn10M,Peoples of Europe · Carniola 1910,https://europeanpeoplesatlas.org/data/census/carniola-1910.csv,Municipality,21,21,21,20
+1910,+styr10S,Peoples of Europe · Styria 1910,https://europeanpeoplesatlas.org/data/census/styria-1910.csv,Settlement,1036,1036,1033,994
+1910,+styr10M,Peoples of Europe · Styria 1910,https://europeanpeoplesatlas.org/data/census/styria-1910.csv,Municipality,226,226,225,223
+1910,+cari10S,Peoples of Europe · Carinthia 1910,https://europeanpeoplesatlas.org/data/census/carinthia-1910.csv,Settlement,1695,1695,1695,97
+1910,+cari10M,Peoples of Europe · Carinthia 1910,https://europeanpeoplesatlas.org/data/census/carinthia-1910.csv,Municipality,10,10,10,6
 1910,+loweaust10S,Peoples of Europe · Lower Austria 1910,https://europeanpeoplesatlas.org/data/census/lower-austria-1910.csv,Settlement,3,3,3,3
 1910,+tyrovora10M,Peoples of Europe · Tyrol and Vorarlberg 1910,https://europeanpeoplesatlas.org/data/census/tyrol-vorarlberg-1910.csv,Municipality,214,214,205,205
 1910,+tyrovora10S,Peoples of Europe · Tyrol and Vorarlberg 1910,https://europeanpeoplesatlas.org/data/census/tyrol-vorarlberg-1910.csv,Settlement,406,406,402,402

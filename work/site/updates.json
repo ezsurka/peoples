@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-30T10:01:24Z",
+    "title": "More local returns in Historic Tiles for 1900 and 1910",
+    "note": "The 1910 map now shows 174 Slovenian municipalities, up from 25. Croatia, Austria, Montenegro, Romania and Ukraine also gain coverage. Where old districts span several municipalities, the atlas can link individual places through later censuses. These partial totals use the original counts.",
+    "map": "slovenia-1910-historic"
+  },
+  {
     "at": "2026-12-30T09:54:51Z",
     "title": "The 1890s from Bohemia to the Bay of Kotor",
     "note": "Five census returns fill the 1890s in Countries. Trieste and Carinthia also gain a 1900 entry. Montenegro and Slovenia now have evidence in each decade since 1880. Their 1890 figures cover twelve coastal municipalities and the Duchy of Carniola respectively."

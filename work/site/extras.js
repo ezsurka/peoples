@@ -239,7 +239,9 @@ function exportCSV(history,components=false){
    const g=regionalView()?p.outline:mapStyle==='pie'?displayBoundary(p,r):area?.outline||displayBoundary(p,r);
    const title=item?.outline?.labelPlace||p;
    const [x,y]=p.swiss?db.swiss[r[7]]:[p[3],p[4]],name=countryView()?db.ext[r[2]][1]:p.swiss&&!historicTiles?r[6].split(' · ')[0]:title[0];
-   const notes=countryView()?db.ext[r[2]][5]:regionalView()?p.outline.note:area?.wider?'Village membership in the larger 1956 return.':area?.origins?(parent?assignmentNote(p,parent):comparisonMethod(area)) : parts?'Grouped by linked boundary, nearby name or coordinates. Coverage may be partial.'+(sharesOnly(r[2])?' Population-weighted shares.':''):[r[6],parent&&assignmentNote(p,parent),cautions(p,r),db.ext[r[2]]?.[5],db.ext[r[2]]?.[6]].filter(Boolean).join(' · ');
+   const notes=countryView()?db.ext[r[2]][5]:regionalView()?p.outline.note:area?.wider?'Village membership in the larger 1956 return.':
+     area?.origins||area?.laterLinks?(parent?assignmentNote(p,parent):comparisonMethod(area)):
+     parts?'Grouped by linked boundary, nearby name or coordinates. Coverage may be partial.'+(sharesOnly(r[2])?' Population-weighted shares.':''):[r[6],parent&&assignmentNote(p,parent),cautions(p,r),db.ext[r[2]]?.[5],db.ext[r[2]]?.[6]].filter(Boolean).join(' · ');
    const ids=parts?parts.map(a=>a.p[6]).join(' '):p[6];
    const origins=area?.origins?(parent?[area.origins.get(p)]:[...new Set(area.origins.values())]):[];
    const owner=regionalView()?p[6]:area?.comparisonID||(history&&historicTiles&&comparison?comparison.id:'');

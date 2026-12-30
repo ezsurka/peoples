@@ -106,7 +106,9 @@ function areaPlan(rows,historic=historicTiles){
   for(const [id,g] of units){
     const parts=g.parts,base=areaShape(id,g.first),p=localSeat(id,base,parts);
     const outline=!historic&&parts.some(a=>a.p[6]===id)?reportingOutline(id,g.first,base,units):base;
-    if(parts.length===1&&p===parts[0].p&&!g.large){
+    // Keep even a lone linked settlement in the source list. Its name
+    // can coincide with that of the municipality without covering it.
+    if(parts.length===1&&p===parts[0].p&&!g.large&&!(historic&&laterMunicipalities.has(g.first))){
       const a=parts[0];
       output.push({...a,outline,lead:a.r[4][0],value:selectedValue(a.r)});continue
     }
@@ -232,6 +234,11 @@ function areaProfile(tile){
   return Object.assign([...selected],{5:[],x:selected.x,y:selected.y,nearby:[]})
 }
 function assignmentNote(p,tile,formatOverlap){
+  const link=tile.laterLinks?.get(p);
+  if(link){
+    const g=officialOutlines.get(link.unit);
+    return tr('Linked boundary')+' · '+link.year+' · '+g.co+' '+g.code+' · '+tr('Inside the boundary')
+  }
   if(tile.wider)return 'Village or municipality on the larger commune footprint';
   if(tile.origins)return comparisonNote(p,tile,formatOverlap);
   if(tile.outline.divided)return 'Inside this side of the dated border';
@@ -258,7 +265,7 @@ function areaNotes(tile){
   const {r,parts,large}=tile;
   // Keep the messages separate so each has an exact catalogue entry.
   const notes=[];
-  if(db.chapter||nativeCensus(tile.outline))notes.push(comparisonMethod(tile));
+  if(tile.laterLinks||db.chapter||nativeCensus(tile.outline))notes.push(comparisonMethod(tile));
   else if(tile.wider)notes.push('These entries belong to the larger commune in the 1956 table.');
   else if(tile.origins)notes.push(comparisonMethod(tile),'Percentages measure overlap with the reference boundary.');
   else notes.push(large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.');

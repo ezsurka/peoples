@@ -2,6 +2,31 @@
 // area retains its identity when a dated edition refines a shared edge.
 const fixedOutlines=new Map(),fixedCells=new Map();
 function fixedID(id){return db.fixed.owners[id]||id}
+// A district spanning several reference areas can have no single owner.
+// Recover individually enumerated places only. The district remains the
+// reporting footprint for the land minimum and the ordinary Tiles view.
+const laterMunicipalities=new WeakMap();
+function laterMunicipality(p,r,cell){
+  if(!districtID(cell)||isDistrict(r)||!['Settlement','Municipality'].includes(noteBySrc(r[2])))return null;
+  const cached=laterMunicipalities.get(r);
+  if(cached)return cached.unit;
+  const links=db.official.links[p[6]];
+  if(!links)return null;
+  let unit,year;
+  for(const other of p[5]){
+    if(other[0]<=r[0])continue;
+    const id=links[other[2]]?.[0];
+    if(!id)continue;
+    if(unit&&unit!==id)return null;
+    unit=id;year=Math.min(year??Infinity,other[0])
+  }
+  const g=officialOutlines.get(unit);
+  if(!g||!p[6].startsWith(g.co)||!db.fixed.units[historicID(unit,r)])return null;
+  const inside=shape=>shape?.paths.some(f=>queryPath.isPointInPath(f.p,p.x,p.y,'evenodd'));
+  if(!inside(g)||!inside(surveyShape(cell,r)))return null;
+  laterMunicipalities.set(r,{unit,year});
+  return unit
+}
 function fixedSource(p,r,g=boundaryFor(p,r),cell=localSource(p,r,g)){
   // Use the local Tiles assignment before the administrative fallback.
   // Several villages can share a commune code but have different tiles.
@@ -14,7 +39,8 @@ function fixedSource(p,r,g=boundaryFor(p,r),cell=localSource(p,r,g)){
   const source=parent||sourceID(p,r,g);
   const local=source||db.spatial.targets[p[6]]||p[6];
   const id=fixedID(local);
-  if(!db.fixed.units[id]||!comparisonOutline(local))return null;
+  if(!db.fixed.units[id])return local===cell?laterMunicipality(p,r,cell):null;
+  if(!comparisonOutline(local))return null;
   const co=censusTerritory(r);
   const ref=officialOutlines.get(id);
   if(co&&ref?.co&&ref.co!==co)return null;
