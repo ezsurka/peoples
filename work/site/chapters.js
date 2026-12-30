@@ -62,5 +62,5 @@ function chapterNotes(){
    <p>Administrative boundaries © EuroGeographics for the administrative boundaries. For noncommercial use. ${anchor('https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units','Source and terms')}</p>`;
   modal('Sources and methods',`<p>${counts}.</p><div class="links">${links}</div>${tables}
    <p><a download href="${atlasPage(db.chapter,'','csv')}">Download the checked census rows (CSV)</a></p>
-   <h3>Map credits</h3><p>Modern borders from the US Department of State, historical frontiers from CShapes 2.0 and HistoGIS, Austrian Academy of Sciences (CC BY 4.0). GeoNames, Natural Earth and NOAA ETOPO1 provide map context. ${anchor('https://peoples-of-europe.vercel.app/research-notes.md','Full credits and methods')}</p>`)
+   <h3>Map credits</h3>${historicBorderCredits()}<p>Modern borders from the US Department of State. GeoNames, Natural Earth and NOAA ETOPO1 provide map context. ${anchor('https://peoples-of-europe.vercel.app/research-notes.md','Full credits and methods')}</p>`)
 }

@@ -230,11 +230,39 @@ def inspect_lines(name):
         if excluded:
             assert len(excluded)==1 and excluded[0]==sorted(set(excluded[0]))
             assert all(0<=idx<len(arr)//2-1 for idx in excluded[0])
-    assert dated=={1850,1880,*range(1886,2020)}
+    assert dated=={1850,1880,1881,*range(1886,2020)}
     return dated,vertices
 dated,reference_count=inspect_lines('borders')
 dates_drawn,full_count=inspect_lines('historicLines')
 assert dates_drawn==dated and full_count>reference_count
+def inspect_frontiers():
+    # Each edge can recur in other time periods, but never twice on the same map.
+    seen={}
+    for lo,hi,arr,*_ in read('historicLines'):
+        mask=((1<<(hi-lo+1))-1)<<(lo-1850)
+        points=list(zip(arr[::2],arr[1::2]))
+        for a,b in zip(points,points[1:]):
+            key=(a,b) if a<b else (b,a)
+            assert a!=b and not seen.get(key,0)&mask,(lo,hi,key)
+            seen[key]=seen.get(key,0)|mask
+    sources=defaultdict(set)
+    with open('historic-border-sources.csv',encoding='utf-8') as stream:
+        for r in csv.DictReader(stream):
+            years=set(range(int(r['from_year']),int(r['to_year'])+1))
+            assert years and years<=dated and int(r['source_vertices'])>=2
+            if r['decision']=='draw':
+                sources[r['source']].update(years)
+                if r['source']=='HistoGIS' and 'Österreich-Ungarn' in (r['area'],r['neighbour_or_extent']):
+                    assert max(years)<1918
+    assert sources=={
+        'HistoGIS':{1850,1880,1881,*range(1886,1920)},
+        'Ostafin et al.':{1880,1881,*range(1886,1918)},
+        'GISta Hungarorum':set(range(1888,1918)),
+        'Atlas Fontium':set(range(1921,1938)), 'RoHGIS':set(range(1929,1939)),
+        'BKG VG-Hist':set(range(1945,1990)), 'CShapes 2.0':set(range(1886,2020)),
+    }
+    print('Historical borders',len(dated),'dates,',full_count,'vertices,',len(sources),'sources')
+inspect_frontiers()
 def inspect_survey():
     edges=set()
     extra=0

@@ -27,10 +27,11 @@ with sync_playwright() as pw:
         p.press('#year','Home')
         for j,t in enumerate(ticks):
             if j:p.press('#year','ArrowRight')
+            assert not errors,(t,errors)
             assert p.inner_text('#yearLabel')==t,(t,p.inner_text('#yearLabel'))
             assert p.evaluate("mode==='c'?all.length>0:cellIndex.some(v=>v>0)")
             assert p.evaluate("""()=>{
-                const y=mode==='c'?shownYears().at(-1):year,old=y<=2019&&y!==1881;
+                const y=mode==='c'?shownYears().at(-1):year,old=y<=2019;
                 return borderYear===y&&borderMode===(old?'both':'modern')&&
                     $('carto').querySelector('.modernLine')?.textContent==='Modern'&&
                     (old?$('carto').querySelector('.oakLine')?.textContent===String(y):!$('carto').querySelector('.oakLine'))

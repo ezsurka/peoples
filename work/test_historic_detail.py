@@ -54,24 +54,32 @@ with sync_playwright() as pw:
                 sync()
                 assert ev("comparison.id")==uid
         assert ev("tileByID.get('URO21_26653').outline.fineTiles.join()==='M3709006,M3709037'")
-        # A CShapes point absent from the old simplified 1910 outline.
-        for zoom in (6000,10000):
-            center(19.41224,-58.2689,zoom)
-            stats=ev("""()=>{
+        def check_bend(date, lon, north, zoom=6000):
+            center(lon/100000, north/100000, zoom)
+            stats=ev("""([lon,north])=>{
               const blocks=cPaths.filter(f=>f.lo<=borderYear&&borderYear<=f.hi&&intersects(f));
               const exact=blocks.some(f=>{
                 const xy=visibleVertices(f,displayTolerance(z,bg));
-                for(let i=0;i<xy.length;i+=2)if(xy[i]===1941224&&xy[i+1]===-5826890)return true
+                for(let i=0;i<xy.length;i+=2)if(xy[i]===lon&&xy[i+1]===north)return true
               });
               const x=(borderCanvas.width-bg.canvas.width+W*dpr)/2;
               const y=(borderCanvas.height-bg.canvas.height+H*dpr)/2;
-              const pixels=borderCanvas.getContext('2d').getImageData(x-7,y-7,15,15).data;
+              const pixels=borderCanvas.getContext('2d').getImageData(x-9,y-9,19,19).data;
               let oak=0;
               for(let i=0;i<pixels.length;i+=4)
                 if(pixels[i]>pixels[i+1]+28&&pixels[i+1]>pixels[i+2]+21&&pixels[i+3]>180)oak++;
               return [borderYear,displayTolerance(z,bg),exact,oak]
-            }""")
-            assert stats[:3]==[1910,0,True] and stats[3]>0,stats
+            }""",[lon,north])
+            assert stats[:3]==[date,0,True] and stats[3]>0,(lon,north,stats)
+
+        # Check both high-detail eastern sectors, including the public shortcut.
+        for zoom in (6000,10000):
+            check_bend(1910,2573444,-5116647,zoom)
+        ev("location.hash='carpathians-1890-areas'")
+        p.wait_for_function("year===1890&&borderYear===1890&&activeArea==='carpathians'&&requestedStyle==='area'")
+        sync()
+        check_bend(1890,2573444,-5116647)
+        check_bend(1890,2019953,-5811660)
         # A bend in the dated HistoGIS outline at the Danube. Check both the
         # focused year and the last census date used by an ordinary window.
         ev("openFeatured('danube-1890-areas')")
@@ -98,6 +106,28 @@ with sync_playwright() as pw:
               return [borderYear,vertices.has('2056091,-5028114'),vertices.has('2059418,-5040916'),oak]
             }""")
             assert stats[:3]==[date,True,False] and stats[3]>0,stats
-        print(w,'1890 and 1897 Danube, 1910 border detail and Sântandrei and Oradea verified',flush=True)
+        for lon, north in [(2019953,-5811660), (1183274,-5239534), (691913,-5580216)]:
+            check_bend(1897,lon,north)
+        for date, points in [(1881, [(2573460,-5348765)]),
+                             (1931, [(2674274,-5862937), (2958886,-5309253)]),
+                             (1970, [(1004656,-6017675)])]:
+            ev("t=>changeYear(t,false,true)",date)
+            sync()
+            for lon,north in points:
+                check_bend(date,lon,north)
+        p.evaluate("setMode('e');changeYear(1989)")
+        sync()
+        check_bend(1989,1005627,-6017569)
+        check_bend(1989,1315907,-6172927)
+        ev("changeYear(1990)")
+        sync()
+        assert ev("""()=>borderYear===1990&&!cPaths.some(f=>f.lo<=1990&&f.hi>=1990&&
+          visibleVertices(f,0).some((n,i,a)=>n===1005627&&a[i+1]===-6017569))""")
+        (p.tap if mobile else p.click)('#carto')
+        p.wait_for_selector('#dialog[open]')
+        assert all(t in p.inner_text('#dialog') for t in ['BKG','HistoGIS','GISta','Ostafin','RoHGIS','Atlas Fontium','CShapes'])
+        assert p.locator('#dialog a[href$="historic-border-sources.csv"]').count()==1
+        assert not errors,errors
+        print(w,'Sântandrei, Oradea and frontier detail from 1881 through reunification verified',flush=True)
         p.close()
     browser.close()

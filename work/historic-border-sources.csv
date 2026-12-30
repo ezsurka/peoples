@@ -1,0 +1,683 @@
+from_year,to_year,source,source_ids,area,neighbour_or_extent,source_vertices,km,decision
+1850,1850,HistoGIS,10001 / 10047,Mecklenburg-Schwerin,Hannover,47,75.021,draw
+1850,1850,HistoGIS,10001 / 10063,Mecklenburg-Schwerin,Preußen,209,381.858,draw
+1850,1850,HistoGIS,10002 / 10004,Hessen-Kassel,Waldeck,96,94.622,draw
+1850,1850,HistoGIS,10002 / 10008,Hessen-Kassel,Frankfurt,46,29.62,draw
+1850,1850,HistoGIS,10002 / 10009,Hessen-Kassel,Nassau,16,9.302,draw
+1850,1850,HistoGIS,10002 / 10044,Hessen-Kassel,Bayern,178,202.057,draw
+1850,1850,HistoGIS,10002 / 10047,Hessen-Kassel,Hannover,170,195.872,draw
+1850,1850,HistoGIS,10002 / 10048,Hessen-Kassel,Sachsen-Meiningen,40,40.639,draw
+1850,1850,HistoGIS,10002 / 10050,Hessen-Kassel,Sachsen-Coburg und Gotha,35,44.72,draw
+1850,1850,HistoGIS,10002 / 10063,Hessen-Kassel,Preußen,130,153.497,draw
+1850,1850,HistoGIS,10003 / 10048,Schwarzburg-Sondershausen,Sachsen-Meiningen,39,23.884,draw
+1850,1850,HistoGIS,10003 / 10050,Schwarzburg-Sondershausen,Sachsen-Coburg und Gotha,110,69.173,draw
+1850,1850,HistoGIS,10003 / 10063,Schwarzburg-Sondershausen,Preußen,85,105.599,draw
+1850,1850,HistoGIS,10004 / 10047,Waldeck,Hannover,11,18.031,draw
+1850,1850,HistoGIS,10004 / 10063,Waldeck,Preußen,79,113.991,draw
+1850,1850,HistoGIS,10008 / 10009,Frankfurt,Nassau,40,30.33,draw
+1850,1850,HistoGIS,10009 / 10063,Nassau,Preußen,224,265.224,draw
+1850,1850,HistoGIS,10011 / 10012,Portugal,España,1034,1182.593,draw
+1850,1850,HistoGIS,10012 / 10014,España,Andorra,56,59.204,draw
+1850,1850,HistoGIS,10012 / 10022,España,Gibraltar,2,1.111,draw
+1850,1850,HistoGIS,10012 / 10059,España,France,549,597.37,draw
+1850,1850,HistoGIS,10013 / 10042,Baden,Schweiz,379,281.697,draw
+1850,1850,HistoGIS,10013 / 10044,Baden,Bayern,217,230.85,draw
+1850,1850,HistoGIS,10013 / 10059,Baden,France,174,179.538,draw
+1850,1850,HistoGIS,10013 / 10063,Baden,Preußen,170,150.582,draw
+1850,1850,HistoGIS,10014 / 10059,Andorra,France,51,51.323,draw
+1850,1850,HistoGIS,10015 / 10032,San Marino,Status Pontificius,37,34.56,draw
+1850,1850,HistoGIS,10016 / 10038,Sverige,Rossiya,859,1416.703,draw
+1850,1850,HistoGIS,10030 / 10045,Holstein,Danmark,102,131.68,draw
+1850,1850,HistoGIS,10030 / 10047,Holstein,Hannover,4,6.278,draw
+1850,1850,HistoGIS,10032 / 10046,Status Pontificius,Regno delle Due Sicilie,347,347.146,draw
+1850,1850,HistoGIS,10032 / 10054,Status Pontificius,Modena,60,153.421,draw
+1850,1850,HistoGIS,10032 / 10062,Status Pontificius,Toscana,672,537.599,draw
+1850,1850,HistoGIS,10033 / 10034,Parma,Sardegna,54,128.634,draw
+1850,1850,HistoGIS,10033 / 10054,Parma,Modena,33,77.615,draw
+1850,1850,HistoGIS,10033 / 10062,Parma,Toscana,12,48.926,draw
+1850,1850,HistoGIS,10034 / 10042,Sardegna,Schweiz,401,436.337,draw
+1850,1850,HistoGIS,10034 / 10054,Sardegna,Modena,20,39.091,draw
+1850,1850,HistoGIS,10034 / 10059,Sardegna,France,452,501.547,draw
+1850,1850,HistoGIS,10034 / 10062,Sardegna,Toscana,17,34.501,draw
+1850,1850,HistoGIS,10035 / 10044,Sachsen,Bayern,27,21.669,draw
+1850,1850,HistoGIS,10035 / 10049,Sachsen,Sachsen-Altenburg,185,148.361,draw
+1850,1850,HistoGIS,10035 / 10063,Sachsen,Preußen,224,327.598,draw
+1850,1850,HistoGIS,10036 / 10038,Polska,Rossiya,21847,1279.565,draw
+1850,1850,HistoGIS,10036 / 10063,Polska,Preußen,424,1014.824,draw
+1850,1850,HistoGIS,10038 / 10055,Rossiya,Devlet-i Aliyye-i Osmâniyye,659,714.527,draw
+1850,1850,HistoGIS,10038 / 10063,Rossiya,Preußen,66,170.927,draw
+1850,1850,HistoGIS,10041 / 10042,Liechtenstein,Schweiz,39,39.797,draw
+1850,1850,HistoGIS,10042 / 10059,Schweiz,France,300,328.534,draw
+1850,1850,HistoGIS,10044 / 10048,Bayern,Sachsen-Meiningen,163,156.205,draw
+1850,1850,HistoGIS,10044 / 10050,Bayern,Sachsen-Coburg und Gotha,157,124.627,draw
+1850,1850,HistoGIS,10044 / 10059,Bayern,France,105,107.798,draw
+1850,1850,HistoGIS,10044 / 10063,Bayern,Preußen,129,149.479,draw
+1850,1850,HistoGIS,10047 / 10051,Hannover,Bremen,43,61.008,draw
+1850,1850,HistoGIS,10047 / 10060,Hannover,Koninkrijk der Nederlanden,65,164.538,draw
+1850,1850,HistoGIS,10047 / 10063,Hannover,Preußen,408,664.068,draw
+1850,1850,HistoGIS,10048 / 10049,Sachsen-Meiningen,Sachsen-Altenburg,92,47.681,draw
+1850,1850,HistoGIS,10048 / 10050,Sachsen-Meiningen,Sachsen-Coburg und Gotha,94,81.282,draw
+1850,1850,HistoGIS,10048 / 10063,Sachsen-Meiningen,Preußen,85,123.616,draw
+1850,1850,HistoGIS,10049 / 10063,Sachsen-Altenburg,Preußen,56,56.66,draw
+1850,1850,HistoGIS,10050 / 10063,Sachsen-Coburg und Gotha,Preußen,144,189.418,draw
+1850,1850,HistoGIS,10053 / 10055,Vasílio tis Elládos,Devlet-i Aliyye-i Osmâniyye,153,208.286,draw
+1850,1850,HistoGIS,10054 / 10062,Modena,Toscana,73,192.437,draw
+1850,1850,HistoGIS,10058 / 10059,Lëtzebuerg,France,76,62.611,draw
+1850,1850,HistoGIS,10058 / 10061,Lëtzebuerg,Belgique,115,112.005,draw
+1850,1850,HistoGIS,10058 / 10063,Lëtzebuerg,Preußen,100,114.725,draw
+1850,1850,HistoGIS,10059 / 10061,France,Belgique,525,527.738,draw
+1850,1850,HistoGIS,10059 / 10063,France,Preußen,61,91.323,draw
+1850,1850,HistoGIS,10060 / 10061,Koninkrijk der Nederlanden,Belgique,322,401.969,draw
+1850,1850,HistoGIS,10060 / 10063,Koninkrijk der Nederlanden,Preußen,185,315.384,draw
+1850,1850,HistoGIS,10061 / 10063,Belgique,Preußen,57,89.811,draw
+1850,1850,HistoGIS,9907 / 10032,Österreich,Status Pontificius,113,118.843,draw
+1850,1850,HistoGIS,9907 / 10033,Österreich,Parma,139,150.007,draw
+1850,1850,HistoGIS,9907 / 10034,Österreich,Sardegna,144,174.81,draw
+1850,1850,HistoGIS,9907 / 10035,Österreich,Sachsen,472,417.65,draw
+1850,1850,HistoGIS,9907 / 10036,Österreich,Polska,463,572.584,draw
+1850,1850,HistoGIS,9907 / 10038,Österreich,Rossiya,1624,625.72,draw
+1850,1850,HistoGIS,9907 / 10041,Österreich,Liechtenstein,70,34.29,draw
+1850,1850,HistoGIS,9907 / 10042,Österreich,Schweiz,496,599.025,draw
+1850,1850,HistoGIS,9907 / 10044,Österreich,Bayern,1152,1033.117,draw
+1850,1850,HistoGIS,9907 / 10054,Österreich,Modena,60,77.657,draw
+1850,1850,HistoGIS,9907 / 10055,Österreich,Devlet-i Aliyye-i Osmâniyye,1666,2502.702,draw
+1850,1850,HistoGIS,9907 / 10063,Österreich,Preußen,593,666.923,draw
+1850,1850,HistoGIS,9977 / 10008,Hessen-Homburg,Frankfurt,7,5.22,draw
+1850,1850,HistoGIS,9977 / 10009,Hessen-Homburg,Nassau,19,18.963,draw
+1850,1850,HistoGIS,9977 / 10044,Hessen-Homburg,Bayern,20,22.643,draw
+1850,1850,HistoGIS,9977 / 10063,Hessen-Homburg,Preußen,46,52.218,draw
+1850,1850,HistoGIS,9977 / 9981,Hessen-Homburg,Oldenburg,4,2.149,draw
+1850,1850,HistoGIS,9977 / 9991,Hessen-Homburg,Hessen-Darmstadt,37,32.303,draw
+1850,1850,HistoGIS,9980 / 10063,Anhalt-Bernburg,Preußen,119,192.334,draw
+1850,1850,HistoGIS,9980 / 9983,Anhalt-Bernburg,Anhalt-Köthen,73,63.383,draw
+1850,1850,HistoGIS,9980 / 9998,Anhalt-Bernburg,Anhalt-Dessau,38,36.556,draw
+1850,1850,HistoGIS,9980 / 9999,Anhalt-Bernburg,Braunschweig,11,10.76,draw
+1850,1850,HistoGIS,9981 / 10030,Oldenburg,Holstein,114,124.601,draw
+1850,1850,HistoGIS,9981 / 10047,Oldenburg,Hannover,193,379.788,draw
+1850,1850,HistoGIS,9981 / 10051,Oldenburg,Bremen,28,24.576,draw
+1850,1850,HistoGIS,9981 / 10063,Oldenburg,Preußen,91,123.233,draw
+1850,1850,HistoGIS,9981 / 9988,Oldenburg,Lübeck,54,50.599,draw
+1850,1850,HistoGIS,9982 / 10001,Lauenburg,Mecklenburg-Schwerin,36,66.315,draw
+1850,1850,HistoGIS,9982 / 10030,Lauenburg,Holstein,42,65.37,draw
+1850,1850,HistoGIS,9982 / 10047,Lauenburg,Hannover,12,19.689,draw
+1850,1850,HistoGIS,9982 / 9988,Lauenburg,Lübeck,84,107.845,draw
+1850,1850,HistoGIS,9982 / 9989,Lauenburg,Mecklenburg-Strelitz,50,61.982,draw
+1850,1850,HistoGIS,9982 / 9997,Lauenburg,Bergedorf,30,33.093,draw
+1850,1850,HistoGIS,9983 / 10063,Anhalt-Köthen,Preußen,138,177.369,draw
+1850,1850,HistoGIS,9983 / 9998,Anhalt-Köthen,Anhalt-Dessau,119,92.162,draw
+1850,1850,HistoGIS,9984 / 10013,Württemberg,Baden,629,614.311,draw
+1850,1850,HistoGIS,9984 / 10044,Württemberg,Bayern,417,411.279,draw
+1850,1850,HistoGIS,9984 / 10063,Württemberg,Preußen,372,349.789,draw
+1850,1850,HistoGIS,9984 / 9991,Württemberg,Hessen-Darmstadt,31,22.452,draw
+1850,1850,HistoGIS,9986 / 10030,Hamburg,Holstein,94,115.082,draw
+1850,1850,HistoGIS,9986 / 10047,Hamburg,Hannover,53,69.868,draw
+1850,1850,HistoGIS,9986 / 9997,Hamburg,Bergedorf,12,12.83,draw
+1850,1850,HistoGIS,9987 / 10003,Schwarzburg-Rudolstadt,Schwarzburg-Sondershausen,211,124.439,draw
+1850,1850,HistoGIS,9987 / 10048,Schwarzburg-Rudolstadt,Sachsen-Meiningen,187,117.174,draw
+1850,1850,HistoGIS,9987 / 10049,Schwarzburg-Rudolstadt,Sachsen-Altenburg,31,16.767,draw
+1850,1850,HistoGIS,9987 / 10050,Schwarzburg-Rudolstadt,Sachsen-Coburg und Gotha,24,12.653,draw
+1850,1850,HistoGIS,9987 / 10063,Schwarzburg-Rudolstadt,Preußen,72,88.101,draw
+1850,1850,HistoGIS,9987 / 9990,Schwarzburg-Rudolstadt,Sachsen-Weimar-Eisenach,99,56.373,draw
+1850,1850,HistoGIS,9987 / 9992,Schwarzburg-Rudolstadt,Reuß ältere Linie (Reuß-Greiz),12,8.538,draw
+1850,1850,HistoGIS,9987 / 9996,Schwarzburg-Rudolstadt,Reuß jüngere Linie (Reuß-Schleiz),41,24.037,draw
+1850,1850,HistoGIS,9988 / 10001,Lübeck,Mecklenburg-Schwerin,8,8.408,draw
+1850,1850,HistoGIS,9988 / 10030,Lübeck,Holstein,12,12.872,draw
+1850,1850,HistoGIS,9988 / 9989,Lübeck,Mecklenburg-Strelitz,38,43.189,draw
+1850,1850,HistoGIS,9989 / 10001,Mecklenburg-Strelitz,Mecklenburg-Schwerin,304,246.525,draw
+1850,1850,HistoGIS,9989 / 10063,Mecklenburg-Strelitz,Preußen,135,258.423,draw
+1850,1850,HistoGIS,9990 / 10002,Sachsen-Weimar-Eisenach,Hessen-Kassel,103,109.121,draw
+1850,1850,HistoGIS,9990 / 10003,Sachsen-Weimar-Eisenach,Schwarzburg-Sondershausen,49,27.98,draw
+1850,1850,HistoGIS,9990 / 10035,Sachsen-Weimar-Eisenach,Sachsen,37,21.947,draw
+1850,1850,HistoGIS,9990 / 10044,Sachsen-Weimar-Eisenach,Bayern,111,97.02,draw
+1850,1850,HistoGIS,9990 / 10048,Sachsen-Weimar-Eisenach,Sachsen-Meiningen,508,279.271,draw
+1850,1850,HistoGIS,9990 / 10049,Sachsen-Weimar-Eisenach,Sachsen-Altenburg,213,132.553,draw
+1850,1850,HistoGIS,9990 / 10050,Sachsen-Weimar-Eisenach,Sachsen-Coburg und Gotha,192,106.036,draw
+1850,1850,HistoGIS,9990 / 10063,Sachsen-Weimar-Eisenach,Preußen,131,188.863,draw
+1850,1850,HistoGIS,9990 / 9992,Sachsen-Weimar-Eisenach,Reuß ältere Linie (Reuß-Greiz),75,43.306,draw
+1850,1850,HistoGIS,9990 / 9996,Sachsen-Weimar-Eisenach,Reuß jüngere Linie (Reuß-Schleiz),124,59.698,draw
+1850,1850,HistoGIS,9991 / 10002,Hessen-Darmstadt,Hessen-Kassel,428,436.985,draw
+1850,1850,HistoGIS,9991 / 10004,Hessen-Darmstadt,Waldeck,79,74.573,draw
+1850,1850,HistoGIS,9991 / 10008,Hessen-Darmstadt,Frankfurt,54,39.921,draw
+1850,1850,HistoGIS,9991 / 10009,Hessen-Darmstadt,Nassau,168,154.928,draw
+1850,1850,HistoGIS,9991 / 10013,Hessen-Darmstadt,Baden,283,180.788,draw
+1850,1850,HistoGIS,9991 / 10044,Hessen-Darmstadt,Bayern,277,160.652,draw
+1850,1850,HistoGIS,9991 / 10063,Hessen-Darmstadt,Preußen,138,163.534,draw
+1850,1850,HistoGIS,9992 / 10035,Reuß ältere Linie (Reuß-Greiz),Sachsen,79,76.199,draw
+1850,1850,HistoGIS,9992 / 10063,Reuß ältere Linie (Reuß-Greiz),Preußen,6,6.506,draw
+1850,1850,HistoGIS,9992 / 9996,Reuß ältere Linie (Reuß-Greiz),Reuß jüngere Linie (Reuß-Schleiz),197,118.546,draw
+1850,1850,HistoGIS,9993 / 10002,Schaumburg-Lippe,Hessen-Kassel,45,60.322,draw
+1850,1850,HistoGIS,9993 / 10047,Schaumburg-Lippe,Hannover,23,37.834,draw
+1850,1850,HistoGIS,9993 / 10063,Schaumburg-Lippe,Preußen,21,27.003,draw
+1850,1850,HistoGIS,9994 / 10002,Lippe-Detmold,Hessen-Kassel,12,22.634,draw
+1850,1850,HistoGIS,9994 / 10004,Lippe-Detmold,Waldeck,8,9.492,draw
+1850,1850,HistoGIS,9994 / 10047,Lippe-Detmold,Hannover,14,19.183,draw
+1850,1850,HistoGIS,9994 / 10063,Lippe-Detmold,Preußen,122,159.746,draw
+1850,1850,HistoGIS,9996 / 10035,Reuß jüngere Linie (Reuß-Schleiz),Sachsen,68,51.391,draw
+1850,1850,HistoGIS,9996 / 10044,Reuß jüngere Linie (Reuß-Schleiz),Bayern,39,37.233,draw
+1850,1850,HistoGIS,9996 / 10048,Reuß jüngere Linie (Reuß-Schleiz),Sachsen-Meiningen,11,6.843,draw
+1850,1850,HistoGIS,9996 / 10049,Reuß jüngere Linie (Reuß-Schleiz),Sachsen-Altenburg,138,72.02,draw
+1850,1850,HistoGIS,9996 / 10063,Reuß jüngere Linie (Reuß-Schleiz),Preußen,47,59.467,draw
+1850,1850,HistoGIS,9997 / 10047,Bergedorf,Hannover,10,15.688,draw
+1850,1850,HistoGIS,9998 / 10063,Anhalt-Dessau,Preußen,137,206.602,draw
+1850,1850,HistoGIS,9999 / 10004,Braunschweig,Waldeck,5,4.187,draw
+1850,1850,HistoGIS,9999 / 10047,Braunschweig,Hannover,437,699.915,draw
+1850,1850,HistoGIS,9999 / 10063,Braunschweig,Preußen,251,350.44,draw
+1880,1880,HistoGIS,10079 / 10099,Vasílio tis Elládos,Devlet-i Aliyye-i Osmâniyye,153,208.286,draw
+1880,1880,HistoGIS,10094 / 10095,România,Rossiya,662,714.641,draw
+1880,1880,HistoGIS,10094 / 10096,România,Srbija,92,104.201,draw
+1880,1880,HistoGIS,10094 / 10099,România,Devlet-i Aliyye-i Osmâniyye,276,610.53,draw
+1880,1880,HistoGIS,10096 / 10099,Srbija,Devlet-i Aliyye-i Osmâniyye,292,486.359,draw
+1880,1880,HistoGIS,10097 / 10099,Crna Gora,Devlet-i Aliyye-i Osmâniyye,193,189.583,draw
+1880,1880,HistoGIS,10099 / 10101,Devlet-i Aliyye-i Osmâniyye,Bosna i Hercegovina,36,155.894,draw
+1880,1880,HistoGIS,9949 / 10094,Österreich-Ungarn,România,638,1070.365,draw
+1880,1881,HistoGIS,10011 / 10093,Portugal,España,1034,1182.593,draw
+1880,1881,HistoGIS,10014 / 10091,Andorra,France,51,51.323,draw
+1880,1881,HistoGIS,10014 / 10093,Andorra,España,56,59.204,draw
+1880,1881,HistoGIS,10015 / 10088,San Marino,Italia,37,34.56,draw
+1880,1881,HistoGIS,10016 / 10095,Sverige,Rossiya,866,1416.703,draw
+1880,1881,HistoGIS,10022 / 10093,Gibraltar,España,2,1.111,draw
+1880,1881,HistoGIS,10041 / 10042,Liechtenstein,Schweiz,39,39.797,draw
+1880,1881,HistoGIS,10042 / 10088,Schweiz,Italia,600,652.48,draw
+1880,1881,HistoGIS,10042 / 10091,Schweiz,France,358,448.354,draw
+1880,1881,HistoGIS,10042 / 10092,Schweiz,Deutsches Reich,481,349.885,draw
+1880,1881,HistoGIS,10058 / 10061,Lëtzebuerg,Belgique,115,112.005,draw
+1880,1881,HistoGIS,10058 / 10091,Lëtzebuerg,France,14,11.552,draw
+1880,1881,HistoGIS,10058 / 10092,Lëtzebuerg,Deutsches Reich,176,165.783,draw
+1880,1881,HistoGIS,10060 / 10061,Koninkrijk der Nederlanden,Belgique,322,401.969,draw
+1880,1881,HistoGIS,10060 / 10092,Koninkrijk der Nederlanden,Deutsches Reich,308,479.922,draw
+1880,1881,HistoGIS,10061 / 10091,Belgique,France,525,527.738,draw
+1880,1881,HistoGIS,10061 / 10092,Belgique,Deutsches Reich,57,89.811,draw
+1880,1881,HistoGIS,10083 / 10092,Danmark,Deutsches Reich,82,79.752,draw
+1880,1881,HistoGIS,10088 / 10091,Italia,France,1672,472.359,draw
+1880,1881,HistoGIS,10091 / 10092,France,Deutsches Reich,424,389.192,draw
+1880,1881,HistoGIS,10091 / 10093,France,España,549,597.37,draw
+1880,1881,HistoGIS,10092 / 10095,Deutsches Reich,Rossiya,624,1185.751,draw
+1880,1881,HistoGIS,10096 / 10101,Srbija,Bosna i Hercegovina,300,468.946,draw
+1880,1881,HistoGIS,10097 / 10101,Crna Gora,Bosna i Hercegovina,272,273.731,draw
+1880,1881,HistoGIS,9949 / 10041,Österreich-Ungarn,Liechtenstein,70,34.29,draw
+1880,1881,HistoGIS,9949 / 10042,Österreich-Ungarn,Schweiz,174,197.962,draw
+1880,1881,HistoGIS,9949 / 10088,Österreich-Ungarn,Italia,532,717.838,draw
+1880,1881,HistoGIS,9949 / 10092,Österreich-Ungarn,Deutsches Reich,2534,2117.69,draw
+1880,1881,HistoGIS,9949 / 10095,Österreich-Ungarn,Rossiya,36,52.86,draw
+1880,1881,HistoGIS,9949 / 10095,Österreich-Ungarn,Rossiya,2096,1198.304,partly replaced by Ostafin et al.
+1880,1881,HistoGIS,9949 / 10096,Österreich-Ungarn,Srbija,172,384.223,draw
+1880,1881,HistoGIS,9949 / 10097,Österreich-Ungarn,Crna Gora,28,64.183,draw
+1880,1881,HistoGIS,9949 / 10101,Österreich-Ungarn,Bosna i Hercegovina,824,978.142,draw
+1880,1881,Ostafin et al.,13_GAL_1910_DP,Österreich-Ungarn,Rossiya,26395,1272.011,draw
+1881,1881,HistoGIS,10095 / 10103,Rossiya,România,662,714.641,draw
+1881,1881,HistoGIS,10096 / 10103,Srbija,România,92,104.201,draw
+1881,1881,HistoGIS,10096 / 10104,Srbija,Devlet-i Aliyye-i Osmâniyye,292,486.359,draw
+1881,1881,HistoGIS,10097 / 10104,Crna Gora,Devlet-i Aliyye-i Osmâniyye,193,189.583,draw
+1881,1881,HistoGIS,10101 / 10104,Bosna i Hercegovina,Devlet-i Aliyye-i Osmâniyye,36,155.894,draw
+1881,1881,HistoGIS,10102 / 10104,Vasílio tis Elládos,Devlet-i Aliyye-i Osmâniyye,414,348.7,draw
+1881,1881,HistoGIS,10103 / 10104,România,Devlet-i Aliyye-i Osmâniyye,276,610.53,draw
+1881,1881,HistoGIS,9949 / 10103,Österreich-Ungarn,România,638,1070.365,draw
+1886,1887,HistoGIS,9949 / 10103,Österreich-Ungarn,România,638,1070.365,draw
+1886,1892,CShapes 2.0,700 / 750,Afghanistan,India,101,929.202,draw
+1886,1898,CShapes 2.0,640 / 651,Turkey (Ottoman Empire),Egypt,69,564.337,draw
+1886,1901,CShapes 2.0,600 / 615,Morocco,Algeria,57,430.672,draw
+1886,1901,CShapes 2.0,615 / 640,Algeria,Turkey (Ottoman Empire),10,42.302,draw
+1886,1904,CShapes 2.0,365 / 380,Russia (Soviet Union),Sweden,331,1302.459,replaced by HistoGIS
+1886,1904,HistoGIS,10016 / 10095,Sverige,Rossiya,866,1416.703,draw
+1886,1907,CShapes 2.0,300 / 340,Austria-Hungary,Serbia,50,310.208,replaced by HistoGIS
+1886,1907,CShapes 2.0,300 / 341,Austria-Hungary,Montenegro,6,14.592,replaced by HistoGIS
+1886,1907,CShapes 2.0,300 / 3461,Austria-Hungary,Bosnia,105,587.177,replaced by HistoGIS
+1886,1907,CShapes 2.0,300 / 3462,Austria-Hungary,Herzegovina,34,174.317,replaced by HistoGIS
+1886,1907,CShapes 2.0,340 / 3461,Serbia,Bosnia,37,216.843,replaced by HistoGIS
+1886,1907,CShapes 2.0,341 / 3461,Montenegro,Bosnia,9,43.677,replaced by HistoGIS
+1886,1907,CShapes 2.0,341 / 3462,Montenegro,Herzegovina,19,90.333,replaced by HistoGIS
+1886,1907,CShapes 2.0,3461 / 3462,Bosnia,Herzegovina,23,178.098,draw
+1886,1907,CShapes 2.0,355 / 640,Bulgaria,Turkey (Ottoman Empire),92,584.701,draw
+1886,1907,CShapes 2.0,640 / 3461,Turkey (Ottoman Empire),Bosnia,15,83.061,replaced by HistoGIS
+1886,1907,HistoGIS,10097 / 10104,Crna Gora,Devlet-i Aliyye-i Osmâniyye,193,189.583,draw
+1886,1907,HistoGIS,10101 / 10104,Bosna i Hercegovina,Devlet-i Aliyye-i Osmâniyye,36,155.894,draw
+1886,1907,HistoGIS,10102 / 10104,Vasílio tis Elládos,Devlet-i Aliyye-i Osmâniyye,414,348.7,draw
+1886,1907,HistoGIS,10103 / 10104,România,Devlet-i Aliyye-i Osmâniyye,276,610.53,draw
+1886,1907,HistoGIS,10104 / 10105,Devlet-i Aliyye-i Osmâniyye,Srbija,292,486.359,draw
+1886,1907,HistoGIS,9949 / 10101,Österreich-Ungarn,Bosna i Hercegovina,824,978.142,draw
+1886,1908,HistoGIS,10097 / 10101,Crna Gora,Bosna i Hercegovina,272,273.731,draw
+1886,1908,HistoGIS,10101 / 10105,Bosna i Hercegovina,Srbija,300,468.946,draw
+1886,1908,HistoGIS,9949 / 10041,Österreich-Ungarn,Liechtenstein,70,34.29,draw
+1886,1908,HistoGIS,9949 / 10042,Österreich-Ungarn,Schweiz,174,197.962,draw
+1886,1908,HistoGIS,9949 / 10088,Österreich-Ungarn,Italia,532,717.838,draw
+1886,1908,HistoGIS,9949 / 10092,Österreich-Ungarn,Deutsches Reich,2534,2117.69,draw
+1886,1908,HistoGIS,9949 / 10095,Österreich-Ungarn,Rossiya,36,52.86,draw
+1886,1908,HistoGIS,9949 / 10095,Österreich-Ungarn,Rossiya,2096,1198.304,partly replaced by Ostafin et al.
+1886,1908,HistoGIS,9949 / 10097,Österreich-Ungarn,Crna Gora,28,64.183,draw
+1886,1908,HistoGIS,9949 / 10105,Österreich-Ungarn,Srbija,172,384.223,draw
+1886,1909,HistoGIS,10011 / 10093,Portugal,España,1034,1182.593,draw
+1886,1911,CShapes 2.0,616 / 640,Tunisia,Turkey (Ottoman Empire),59,442.402,draw
+1886,1912,CShapes 2.0,340 / 355,Serbia,Bulgaria,34,255.405,replaced by HistoGIS
+1886,1912,CShapes 2.0,340 / 640,Serbia,Turkey (Ottoman Empire),59,328.374,replaced by HistoGIS
+1886,1912,CShapes 2.0,341 / 640,Montenegro,Turkey (Ottoman Empire),44,231.224,replaced by HistoGIS
+1886,1912,CShapes 2.0,350 / 640,Greece,Turkey (Ottoman Empire),62,279.236,replaced by HistoGIS
+1886,1912,CShapes 2.0,355 / 360,Bulgaria,Rumania,114,583.618,replaced by HistoGIS
+1886,1912,HistoGIS,10095 / 10103,Rossiya,România,662,714.641,draw
+1886,1912,HistoGIS,10103 / 10105,România,Srbija,92,104.201,draw
+1886,1917,CShapes 2.0,225 / 300,Switzerland,Austria-Hungary,34,173.079,replaced by HistoGIS
+1886,1917,CShapes 2.0,255 / 300,Germany (Prussia),Austria-Hungary,334,1648.994,replaced by HistoGIS
+1886,1917,CShapes 2.0,255 / 365,Germany (Prussia),Russia (Soviet Union),241,994.162,replaced by HistoGIS
+1886,1917,CShapes 2.0,300 / 325,Austria-Hungary,Italy/Sardinia,132,573.311,replaced by HistoGIS
+1886,1917,CShapes 2.0,300 / 360,Austria-Hungary,Rumania,145,883.995,replaced by HistoGIS
+1886,1917,CShapes 2.0,300 / 365,Austria-Hungary,Russia (Soviet Union),175,847.961,replaced by HistoGIS
+1886,1917,CShapes 2.0,340 / 360,Serbia,Rumania,26,97.23,replaced by HistoGIS
+1886,1917,CShapes 2.0,365 / 630,Russia (Soviet Union),Iran (Persia),259,1585.548,draw
+1886,1917,CShapes 2.0,365 / 640,Russia (Soviet Union),Turkey (Ottoman Empire),50,444.732,draw
+1886,1917,CShapes 2.0,630 / 640,Iran (Persia),Turkey (Ottoman Empire),246,1610.081,draw
+1886,1917,HistoGIS,10083 / 10092,Danmark,Deutsches Reich,82,79.752,draw
+1886,1917,HistoGIS,10092 / 10095,Deutsches Reich,Rossiya,624,1185.751,draw
+1886,1917,Ostafin et al.,13_GAL_1910_DP,Österreich-Ungarn,Rossiya,26395,1272.011,draw
+1886,1918,CShapes 2.0,212 / 255,Luxembourg,Germany (Prussia),31,143.462,replaced by HistoGIS
+1886,1918,CShapes 2.0,220 / 225,France,Switzerland,58,362.59,replaced by HistoGIS
+1886,1918,CShapes 2.0,220 / 255,France,Germany (Prussia),78,316.766,replaced by HistoGIS
+1886,1918,CShapes 2.0,225 / 255,Switzerland,Germany (Prussia),74,288.864,replaced by HistoGIS
+1886,1918,CShapes 2.0,225 / 325,Switzerland,Italy/Sardinia,98,519.402,replaced by HistoGIS
+1886,1918,CShapes 2.0,360 / 365,Rumania,Russia (Soviet Union),88,550.699,replaced by HistoGIS
+1886,1918,HistoGIS,10042 / 10088,Schweiz,Italia,600,652.48,draw
+1886,1918,HistoGIS,10042 / 10091,Schweiz,France,358,448.354,draw
+1886,1918,HistoGIS,10042 / 10092,Schweiz,Deutsches Reich,481,349.885,draw
+1886,1918,HistoGIS,10058 / 10091,Lëtzebuerg,France,14,11.552,draw
+1886,1918,HistoGIS,10058 / 10092,Lëtzebuerg,Deutsches Reich,176,165.783,draw
+1886,1918,HistoGIS,10091 / 10092,France,Deutsches Reich,424,389.192,draw
+1886,1919,CShapes 2.0,210 / 211,Netherlands,Belgium,77,333.726,replaced by HistoGIS
+1886,1919,CShapes 2.0,210 / 255,Netherlands,Germany (Prussia),97,423.402,replaced by HistoGIS
+1886,1919,CShapes 2.0,211 / 212,Belgium,Luxembourg,18,95.846,replaced by HistoGIS
+1886,1919,CShapes 2.0,211 / 220,Belgium,France,65,408.155,replaced by HistoGIS
+1886,1919,CShapes 2.0,211 / 255,Belgium,Germany (Prussia),18,92.519,replaced by HistoGIS
+1886,1919,CShapes 2.0,220 / 230,France,Spain,87,497.757,replaced by HistoGIS
+1886,1919,CShapes 2.0,220 / 325,France,Italy/Sardinia,51,369.679,replaced by HistoGIS
+1886,1919,CShapes 2.0,230 / 235,Spain,Portugal,157,985.256,replaced by HistoGIS
+1886,1919,CShapes 2.0,255 / 390,Germany (Prussia),Denmark,39,87.312,replaced by HistoGIS
+1886,1919,CShapes 2.0,365 / 700,Russia (Soviet Union),Afghanistan,113,612.272,draw
+1886,1919,CShapes 2.0,365 / 7020,Russia (Soviet Union),Bokhara,96,932.64,draw
+1886,1919,CShapes 2.0,365 / 7030,Russia (Soviet Union),Khiva,201,1934.845,draw
+1886,1919,CShapes 2.0,700 / 7020,Afghanistan,Bokhara,51,346.023,draw
+1886,1919,CShapes 2.0,700 / 7030,Afghanistan,Khiva,2,6.597,draw
+1886,1919,CShapes 2.0,7020 / 7030,Bokhara,Khiva,54,527.742,draw
+1886,1919,HistoGIS,10014 / 10091,Andorra,France,51,51.323,draw
+1886,1919,HistoGIS,10014 / 10093,Andorra,España,56,59.204,draw
+1886,1919,HistoGIS,10015 / 10088,San Marino,Italia,37,34.56,draw
+1886,1919,HistoGIS,10022 / 10093,Gibraltar,España,2,1.111,draw
+1886,1919,HistoGIS,10041 / 10042,Liechtenstein,Schweiz,39,39.797,draw
+1886,1919,HistoGIS,10058 / 10061,Lëtzebuerg,Belgique,115,112.005,draw
+1886,1919,HistoGIS,10060 / 10061,Koninkrijk der Nederlanden,Belgique,322,401.969,draw
+1886,1919,HistoGIS,10060 / 10092,Koninkrijk der Nederlanden,Deutsches Reich,308,479.922,draw
+1886,1919,HistoGIS,10061 / 10091,Belgique,France,525,527.738,draw
+1886,1919,HistoGIS,10061 / 10092,Belgique,Deutsches Reich,57,89.811,draw
+1886,1919,HistoGIS,10088 / 10091,Italia,France,1672,472.359,draw
+1886,1919,HistoGIS,10091 / 10093,France,España,549,597.37,draw
+1886,1946,CShapes 2.0,630 / 750,Iran (Persia),India,9,117.455,draw
+1886,2019,CShapes 2.0,615 / 616,Algeria,Tunisia,110,896.407,draw
+1886,2019,CShapes 2.0,630 / 700,Iran (Persia),Afghanistan,94,843.062,draw
+1888,1908,HistoGIS,9949 / 10103,Österreich-Ungarn,România,181,321.769,draw
+1888,1908,HistoGIS,9949 / 10103,Österreich-Ungarn,România,638,1070.365,partly replaced by GISta Hungarorum
+1888,1917,GISta Hungarorum,MO_Megye,Österreich-Ungarn,România,5373,861.097,draw
+1893,1946,CShapes 2.0,700 / 750,Afghanistan,India,118,1065.407,draw
+1895,1901,CShapes 2.0,430 / 600,French West Africa,Morocco,159,907.606,draw
+1895,1901,CShapes 2.0,430 / 615,French West Africa,Algeria,19,1128.153,draw
+1895,1901,CShapes 2.0,430 / 640,French West Africa,Turkey (Ottoman Empire),18,209.366,draw
+1899,1911,CShapes 2.0,640 / 651,Turkey (Ottoman Empire),Egypt,79,820.443,draw
+1902,1911,CShapes 2.0,615 / 640,Algeria,Turkey (Ottoman Empire),27,251.668,draw
+1902,2019,CShapes 2.0,600 / 615,Morocco,Algeria,215,1338.278,draw
+1905,1916,CShapes 2.0,365 / 380,Russia (Soviet Union),Sweden,111,466.688,replaced by HistoGIS
+1905,1916,CShapes 2.0,365 / 385,Russia (Soviet Union),Norway,221,835.771,replaced by HistoGIS
+1905,1916,HistoGIS,10095 / 10108,Rossiya,Sverige,436,526.405,draw
+1905,1916,HistoGIS,10095 / 10109,Rossiya,Norge,430,889.818,draw
+1905,1919,CShapes 2.0,380 / 385,Sweden,Norway,246,1593.104,replaced by HistoGIS
+1905,1919,HistoGIS,10108 / 10109,Sverige,Norge,3792,1631.743,draw
+1908,1908,HistoGIS,10097 / 10106,Crna Gora,Devlet-i Aliyye-i Osmâniyye,193,189.583,draw
+1908,1908,HistoGIS,10101 / 10106,Bosna i Hercegovina,Devlet-i Aliyye-i Osmâniyye,36,155.894,draw
+1908,1908,HistoGIS,10102 / 10106,Vasílio tis Elládos,Devlet-i Aliyye-i Osmâniyye,414,348.7,draw
+1908,1908,HistoGIS,10105 / 10106,Srbija,Devlet-i Aliyye-i Osmâniyye,117,197.35,draw
+1908,1908,HistoGIS,10106 / 10107,Devlet-i Aliyye-i Osmâniyye,Balgarija,988,902.676,draw
+1908,1908,HistoGIS,9949 / 10101,Österreich-Ungarn,Bosna i Hercegovina,824,978.142,annexation in CShapes
+1908,1912,CShapes 2.0,300 / 340,Austria-Hungary,Serbia,86,527.052,replaced by HistoGIS
+1908,1912,CShapes 2.0,300 / 341,Austria-Hungary,Montenegro,31,143.25,replaced by HistoGIS
+1908,1912,CShapes 2.0,300 / 640,Austria-Hungary,Turkey (Ottoman Empire),15,83.061,replaced by HistoGIS
+1908,1912,CShapes 2.0,355 / 640,Bulgaria,Turkey (Ottoman Empire),92,584.701,replaced by HistoGIS
+1908,1912,HistoGIS,10103 / 10107,România,Balgarija,276,610.53,draw
+1908,1912,HistoGIS,10105 / 10107,Srbija,Balgarija,176,289.009,draw
+1909,1909,HistoGIS,10097 / 10112,Crna Gora,Devlet-i Aliyye-i Osmâniyye,332,301.294,draw
+1909,1909,HistoGIS,9950 / 10097,Österreich-Ungarn,Crna Gora,162,229.524,draw
+1909,1912,HistoGIS,10102 / 10112,Vasílio tis Elládos,Devlet-i Aliyye-i Osmâniyye,414,348.7,draw
+1909,1912,HistoGIS,10105 / 10112,Srbija,Devlet-i Aliyye-i Osmâniyye,230,395.76,draw
+1909,1912,HistoGIS,10107 / 10112,Balgarija,Devlet-i Aliyye-i Osmâniyye,988,902.676,draw
+1909,1912,HistoGIS,9950 / 10103,Österreich-Ungarn,România,181,321.769,draw
+1909,1912,HistoGIS,9950 / 10103,Österreich-Ungarn,România,638,1070.365,partly replaced by GISta Hungarorum
+1909,1912,HistoGIS,9950 / 10105,Österreich-Ungarn,Srbija,359,654.76,draw
+1909,1912,HistoGIS,9950 / 10112,Österreich-Ungarn,Devlet-i Aliyye-i Osmâniyye,108,127.454,draw
+1909,1917,HistoGIS,9950 / 10041,Österreich-Ungarn,Liechtenstein,70,34.29,draw
+1909,1917,HistoGIS,9950 / 10042,Österreich-Ungarn,Schweiz,174,197.962,draw
+1909,1917,HistoGIS,9950 / 10088,Österreich-Ungarn,Italia,532,717.838,draw
+1909,1917,HistoGIS,9950 / 10092,Österreich-Ungarn,Deutsches Reich,2533,2117.69,draw
+1909,1917,HistoGIS,9950 / 10095,Österreich-Ungarn,Rossiya,36,52.86,draw
+1909,1917,HistoGIS,9950 / 10095,Österreich-Ungarn,Rossiya,2096,1198.304,partly replaced by Ostafin et al.
+1910,1912,HistoGIS,10111 / 10112,Crna Gora,Devlet-i Aliyye-i Osmâniyye,332,301.294,draw
+1910,1912,HistoGIS,9950 / 10111,Österreich-Ungarn,Crna Gora,162,229.524,draw
+1910,1919,HistoGIS,10093 / 10110,España,Portugal,1034,1182.593,draw
+1912,1918,CShapes 2.0,615 / 620,Algeria,Libya,27,251.668,draw
+1912,1919,CShapes 2.0,640 / 651,Turkey (Ottoman Empire),Egypt,32,196.449,draw
+1912,1924,CShapes 2.0,620 / 651,Libya,Egypt,47,623.994,draw
+1912,1955,CShapes 2.0,600 / 602,Morocco,Spanish Morocco,39,455.652,draw
+1912,2019,CShapes 2.0,616 / 620,Tunisia,Libya,58,442.402,draw
+1913,1917,CShapes 2.0,300 / 340,Austria-Hungary,Serbia,91,549.695,replaced by HistoGIS
+1913,1917,CShapes 2.0,300 / 341,Austria-Hungary,Montenegro,40,203.668,replaced by HistoGIS
+1913,1917,CShapes 2.0,339 / 340,Albania,Serbia,34,201.044,replaced by HistoGIS
+1913,1917,CShapes 2.0,339 / 341,Albania,Montenegro,33,201.732,replaced by HistoGIS
+1913,1917,CShapes 2.0,340 / 341,Serbia,Montenegro,40,229.149,replaced by HistoGIS
+1913,1917,CShapes 2.0,340 / 350,Serbia,Greece,29,200.078,replaced by HistoGIS
+1913,1917,CShapes 2.0,340 / 355,Serbia,Bulgaria,58,417.052,replaced by HistoGIS
+1913,1917,CShapes 2.0,355 / 360,Bulgaria,Rumania,120,544.027,replaced by HistoGIS
+1913,1917,HistoGIS,10115 / 10118,Shqipëri,Srbija,1265,283.849,draw
+1913,1917,HistoGIS,10115 / 10120,Shqipëri,Crna Gora,685,182.172,draw
+1913,1917,HistoGIS,10118 / 10119,Srbija,România,92,104.201,draw
+1913,1917,HistoGIS,10118 / 10120,Srbija,Crna Gora,1435,245.033,draw
+1913,1917,HistoGIS,10118 / 10121,Srbija,Vasílio tis Elládos,7204,241.668,draw
+1913,1917,HistoGIS,10118 / 10123,Srbija,Balgarija,1758,531.577,draw
+1913,1917,HistoGIS,10119 / 10123,România,Balgarija,255,570.808,draw
+1913,1917,HistoGIS,9950 / 10118,Österreich-Ungarn,Srbija,381,699.689,draw
+1913,1917,HistoGIS,9950 / 10119,Österreich-Ungarn,România,181,321.769,draw
+1913,1917,HistoGIS,9950 / 10119,Österreich-Ungarn,România,638,1070.365,partly replaced by GISta Hungarorum
+1913,1917,HistoGIS,9950 / 10120,Österreich-Ungarn,Crna Gora,247,312.049,draw
+1913,1918,CShapes 2.0,350 / 355,Greece,Bulgaria,43,243.079,replaced by HistoGIS
+1913,1918,CShapes 2.0,355 / 640,Bulgaria,Turkey (Ottoman Empire),56,329.051,replaced by HistoGIS
+1913,1918,HistoGIS,10095 / 10119,Rossiya,România,662,714.641,draw
+1913,1918,HistoGIS,10121 / 10123,Vasílio tis Elládos,Balgarija,4111,338.185,draw
+1913,1918,HistoGIS,10123 / 10124,Balgarija,Devlet-i Aliyye-i Osmâniyye,3424,485.169,draw
+1913,1919,CShapes 2.0,339 / 350,Albania,Greece,39,205.362,replaced by HistoGIS
+1913,1919,HistoGIS,10115 / 10121,Shqipëri,Vasílio tis Elládos,427,243.737,draw
+1917,1917,HistoGIS,10095 / 10108,Rossiya,Sverige,436,526.405,separate Finland in CShapes
+1917,1917,HistoGIS,10095 / 10109,Rossiya,Norge,430,889.818,separate Finland in CShapes
+1917,1939,CShapes 2.0,365 / 375,Russia (Soviet Union),Finland,191,1450.385,draw
+1917,1939,CShapes 2.0,375 / 385,Finland,Norway,221,835.771,draw
+1917,2019,CShapes 2.0,375 / 380,Finland,Sweden,111,466.688,draw
+1918,1918,CShapes 2.0,225 / 305,Switzerland,Austria,34,173.079,draw
+1918,1918,CShapes 2.0,255 / 290,Germany (Prussia),Poland,190,806.118,draw
+1918,1918,CShapes 2.0,255 / 305,Germany (Prussia),Austria,130,656.853,draw
+1918,1918,CShapes 2.0,255 / 315,Germany (Prussia),Czechoslovakia,206,992.141,draw
+1918,1918,CShapes 2.0,290 / 305,Poland,Austria,107,443.379,draw
+1918,1918,CShapes 2.0,290 / 365,Poland,Russia (Soviet Union),73,404.719,draw
+1918,1918,CShapes 2.0,305 / 310,Austria,Hungary,132,859.211,draw
+1918,1918,CShapes 2.0,305 / 315,Austria,Czechoslovakia,205,1054.38,draw
+1918,1918,CShapes 2.0,305 / 325,Austria,Italy/Sardinia,132,573.311,draw
+1918,1918,CShapes 2.0,305 / 345,Austria,Yugoslavia,49,258.467,draw
+1918,1918,CShapes 2.0,305 / 365,Austria,Russia (Soviet Union),58,363.917,draw
+1918,1918,CShapes 2.0,310 / 345,Hungary,Yugoslavia,138,798.95,draw
+1918,1918,CShapes 2.0,310 / 360,Hungary,Rumania,145,883.995,draw
+1918,1918,CShapes 2.0,310 / 365,Hungary,Russia (Soviet Union),12,40.665,draw
+1918,1918,CShapes 2.0,355 / 360,Bulgaria,Rumania,114,583.618,draw
+1918,1918,HistoGIS,10092 / 10095,Deutsches Reich,Rossiya,624,1185.751,changed after 1917
+1918,1918,HistoGIS,10095 / 10108,Rossiya,Sverige,436,526.405,changed after 1917
+1918,1918,HistoGIS,10095 / 10109,Rossiya,Norge,430,889.818,changed after 1917
+1918,1918,HistoGIS,10119 / 10123,România,Balgarija,255,570.808,changed after 1917
+1918,1919,CShapes 2.0,290 / 368,Poland,Lithuania,38,164.611,draw
+1918,1919,CShapes 2.0,310 / 315,Hungary,Czechoslovakia,138,703.867,draw
+1918,1919,CShapes 2.0,345 / 360,Yugoslavia,Rumania,26,97.23,draw
+1918,1919,CShapes 2.0,365 / 368,Russia (Soviet Union),Lithuania,101,428.515,draw
+1918,1919,CShapes 2.0,367 / 368,Latvia,Lithuania,152,494.96,draw
+1918,1919,CShapes 2.0,630 / 640,Iran (Persia),Turkey (Ottoman Empire),250,1655.01,draw
+1918,1919,HistoGIS,10092 / 10126,Deutsches Reich,Danmark,82,79.752,draw
+1918,1919,HistoGIS,10115 / 10118,Shqipëri,Srbija,1265,283.849,changed after 1917
+1918,1919,HistoGIS,10115 / 10120,Shqipëri,Crna Gora,685,182.172,changed after 1917
+1918,1919,HistoGIS,10118 / 10119,Srbija,România,92,104.201,changed after 1917
+1918,1919,HistoGIS,10118 / 10120,Srbija,Crna Gora,1435,245.033,changed after 1917
+1918,1919,HistoGIS,10118 / 10121,Srbija,Vasílio tis Elládos,7204,241.668,changed after 1917
+1918,1919,HistoGIS,10118 / 10123,Srbija,Balgarija,1758,531.577,changed after 1917
+1918,1937,CShapes 2.0,255 / 368,Germany (Prussia),Lithuania,52,188.044,draw
+1918,1939,CShapes 2.0,365 / 366,Russia (Soviet Union),Estonia,48,314.275,draw
+1918,1939,CShapes 2.0,365 / 367,Russia (Soviet Union),Latvia,48,215.896,draw
+1918,1939,CShapes 2.0,366 / 367,Estonia,Latvia,64,276.488,draw
+1918,1990,CShapes 2.0,339 / 345,Albania,Yugoslavia,66,402.776,draw
+1918,1990,CShapes 2.0,345 / 350,Yugoslavia,Greece,29,200.078,draw
+1918,1990,CShapes 2.0,345 / 355,Yugoslavia,Bulgaria,58,417.052,draw
+1918,1990,CShapes 2.0,365 / 630,Russia (Soviet Union),Iran (Persia),255,1540.619,draw
+1918,1990,CShapes 2.0,365 / 640,Russia (Soviet Union),Turkey (Ottoman Empire),66,463.359,draw
+1919,1919,CShapes 2.0,290 / 310,Poland,Hungary,5,14.094,draw
+1919,1919,CShapes 2.0,290 / 360,Poland,Rumania,15,164.164,draw
+1919,1919,CShapes 2.0,290 / 365,Poland,Russia (Soviet Union),130,768.636,draw
+1919,1919,CShapes 2.0,305 / 310,Austria,Hungary,49,252.99,draw
+1919,1919,CShapes 2.0,305 / 345,Austria,Yugoslavia,28,190.173,draw
+1919,1919,CShapes 2.0,310 / 345,Hungary,Yugoslavia,202,1226.913,draw
+1919,1919,CShapes 2.0,310 / 360,Hungary,Rumania,110,750.511,draw
+1919,1919,CShapes 2.0,355 / 360,Bulgaria,Rumania,120,544.027,replaced by HistoGIS
+1919,1919,CShapes 2.0,360 / 365,Rumania,Russia (Soviet Union),99,591.364,draw
+1919,1919,HistoGIS,10042 / 10088,Schweiz,Italia,600,652.48,changed after 1917
+1919,1919,HistoGIS,10042 / 10091,Schweiz,France,358,448.354,changed after 1917
+1919,1919,HistoGIS,10042 / 10092,Schweiz,Deutsches Reich,481,349.885,changed after 1917
+1919,1919,HistoGIS,10058 / 10091,Lëtzebuerg,France,14,11.552,changed after 1917
+1919,1919,HistoGIS,10058 / 10092,Lëtzebuerg,Deutsches Reich,176,165.783,changed after 1917
+1919,1919,HistoGIS,10091 / 10092,France,Deutsches Reich,424,389.192,changed after 1917
+1919,1919,HistoGIS,10119 / 10123,România,Balgarija,255,570.808,draw
+1919,1919,HistoGIS,10121 / 10123,Vasílio tis Elládos,Balgarija,4111,338.185,changed after 1917
+1919,1919,HistoGIS,10123 / 10124,Balgarija,Devlet-i Aliyye-i Osmâniyye,3424,485.169,changed after 1917
+1919,1920,CShapes 2.0,255 / 290,Germany (Prussia),Poland,269,1370.322,draw
+1919,1920,CShapes 2.0,290 / 291,Poland,Danzig,44,121.773,draw
+1919,1920,CShapes 2.0,290 / 315,Poland,Czechoslovakia,136,695.23,draw
+1919,1937,CShapes 2.0,255 / 291,Germany (Prussia),Danzig,26,57.298,draw
+1919,1937,CShapes 2.0,255 / 305,Germany (Prussia),Austria,115,583.322,draw
+1919,1937,CShapes 2.0,255 / 315,Germany (Prussia),Czechoslovakia,202,970.881,draw
+1919,1937,CShapes 2.0,305 / 315,Austria,Czechoslovakia,73,380.41,draw
+1919,1944,CShapes 2.0,212 / 255,Luxembourg,Germany (Prussia),21,94.682,draw
+1919,1944,CShapes 2.0,220 / 255,France,Germany (Prussia),68,349.157,draw
+1919,1944,CShapes 2.0,225 / 255,Switzerland,Germany (Prussia),60,240.776,draw
+1919,1991,CShapes 2.0,325 / 345,Italy/Sardinia,Yugoslavia,39,178.411,draw
+1919,2019,CShapes 2.0,212 / 220,Luxembourg,France,11,48.78,draw
+1919,2019,CShapes 2.0,220 / 225,France,Switzerland,72,410.679,draw
+1919,2019,CShapes 2.0,225 / 305,Switzerland,Austria,28,135.242,draw
+1919,2019,CShapes 2.0,225 / 325,Switzerland,Italy/Sardinia,104,557.239,draw
+1919,2019,CShapes 2.0,305 / 325,Austria,Italy/Sardinia,49,313.685,draw
+1919,2019,CShapes 2.0,350 / 355,Greece,Bulgaria,61,378.241,draw
+1919,2019,CShapes 2.0,350 / 640,Greece,Turkey (Ottoman Empire),22,150.197,draw
+1919,2019,CShapes 2.0,355 / 640,Bulgaria,Turkey (Ottoman Empire),35,178.853,draw
+1919,2019,CShapes 2.0,615 / 620,Algeria,Libya,29,163.452,draw
+1920,1920,CShapes 2.0,290 / 360,Poland,Rumania,21,193.003,draw
+1920,1920,CShapes 2.0,290 / 365,Poland,Russia (Soviet Union),228,1182.406,draw
+1920,1920,CShapes 2.0,290 / 367,Poland,Latvia,10,70.147,draw
+1920,1920,CShapes 2.0,290 / 368,Poland,Lithuania,90,394.404,draw
+1920,1922,CShapes 2.0,652 / 663,Syria,Jordan,24,258.827,draw
+1920,1928,CShapes 2.0,310 / 360,Hungary,Rumania,68,342.135,draw
+1920,1928,CShapes 2.0,315 / 360,Czechoslovakia,Rumania,26,137.583,draw
+1920,1928,CShapes 2.0,345 / 360,Yugoslavia,Rumania,95,445.703,draw
+1920,1928,CShapes 2.0,355 / 360,Bulgaria,Rumania,120,544.027,draw
+1920,1928,CShapes 2.0,360 / 365,Rumania,Russia (Soviet Union),115,546.517,draw
+1920,1937,CShapes 2.0,310 / 315,Hungary,Czechoslovakia,113,566.284,draw
+1920,1939,CShapes 2.0,367 / 368,Latvia,Lithuania,143,424.812,draw
+1920,1944,CShapes 2.0,210 / 255,Netherlands,Germany (Prussia),97,423.402,draw
+1920,1944,CShapes 2.0,211 / 255,Belgium,Germany (Prussia),18,92.519,draw
+1920,1944,CShapes 2.0,255 / 390,Germany (Prussia),Denmark,15,50.36,draw
+1920,1947,CShapes 2.0,651 / 665,Egypt,Palestine,36,196.449,draw
+1920,1947,CShapes 2.0,652 / 665,Syria,Palestine,16,68.712,draw
+1920,1947,CShapes 2.0,660 / 665,Lebanon,Palestine,11,64.637,draw
+1920,1947,CShapes 2.0,663 / 665,Jordan,Palestine,50,366.863,draw
+1920,1966,CShapes 2.0,652 / 660,Syria,Lebanon,47,294.716,draw
+1920,1990,CShapes 2.0,365 / 700,Russia (Soviet Union),Afghanistan,164,964.892,draw
+1920,1991,CShapes 2.0,305 / 345,Austria,Yugoslavia,31,209.025,draw
+1920,1991,CShapes 2.0,310 / 345,Hungary,Yugoslavia,74,416.256,draw
+1920,2019,CShapes 2.0,210 / 211,Netherlands,Belgium,77,333.726,draw
+1920,2019,CShapes 2.0,211 / 212,Belgium,Luxembourg,18,95.846,draw
+1920,2019,CShapes 2.0,211 / 220,Belgium,France,65,408.155,draw
+1920,2019,CShapes 2.0,220 / 230,France,Spain,87,497.757,draw
+1920,2019,CShapes 2.0,220 / 325,France,Italy/Sardinia,51,369.679,draw
+1920,2019,CShapes 2.0,230 / 235,Spain,Portugal,157,985.256,draw
+1920,2019,CShapes 2.0,305 / 310,Austria,Hungary,46,234.139,draw
+1920,2019,CShapes 2.0,339 / 350,Albania,Greece,39,205.362,draw
+1920,2019,CShapes 2.0,380 / 385,Sweden,Norway,246,1593.104,draw
+1920,2019,CShapes 2.0,630 / 640,Iran (Persia),Turkey (Ottoman Empire),52,415.785,draw
+1920,2019,CShapes 2.0,630 / 645,Iran (Persia),Iraq,199,1239.225,draw
+1920,2019,CShapes 2.0,640 / 645,Turkey (Ottoman Empire),Iraq,45,288.718,draw
+1920,2019,CShapes 2.0,640 / 652,Turkey (Ottoman Empire),Syria,108,741.249,draw
+1920,2019,CShapes 2.0,645 / 652,Iraq,Syria,39,596.21,draw
+1921,1925,Atlas Fontium,p_19210,Poland,Land frontier,120065,5469.5,draw
+1921,1937,CShapes 2.0,255 / 290,Germany (Prussia),Poland,269,1370.322,replaced by Atlas Fontium
+1921,1937,CShapes 2.0,290 / 291,Poland,Danzig,44,121.773,replaced by Atlas Fontium
+1921,1937,CShapes 2.0,290 / 315,Poland,Czechoslovakia,136,695.23,replaced by Atlas Fontium
+1921,1937,CShapes 2.0,290 / 360,Poland,Rumania,21,193.003,replaced by Atlas Fontium
+1921,1937,CShapes 2.0,290 / 365,Poland,Russia (Soviet Union),287,1021.171,replaced by Atlas Fontium
+1921,1937,CShapes 2.0,290 / 367,Poland,Latvia,10,70.147,replaced by Atlas Fontium
+1921,1937,CShapes 2.0,290 / 368,Poland,Lithuania,90,394.404,replaced by Atlas Fontium
+1921,2019,CShapes 2.0,200 / 205,United Kingdom,Ireland,53,311.981,draw
+1923,1966,CShapes 2.0,652 / 663,Syria,Jordan,28,351.506,draw
+1923,2019,CShapes 2.0,645 / 663,Iraq,Jordan,7,179.006,draw
+1925,2019,CShapes 2.0,620 / 651,Libya,Egypt,40,319.402,draw
+1926,1937,Atlas Fontium,p_19310,Poland,Land frontier,120460,5471.494,draw
+1929,1937,RoHGIS,jud_interb,Romania,Except Poland,9306,2677.813,draw
+1929,1938,CShapes 2.0,310 / 360,Hungary,Rumania,68,342.135,replaced by RoHGIS
+1929,1938,CShapes 2.0,315 / 360,Czechoslovakia,Rumania,26,137.583,replaced by RoHGIS
+1929,1938,CShapes 2.0,345 / 360,Yugoslavia,Rumania,95,445.703,replaced by RoHGIS
+1929,1938,CShapes 2.0,355 / 360,Bulgaria,Rumania,120,544.027,replaced by RoHGIS
+1929,1938,CShapes 2.0,360 / 365,Rumania,Russia (Soviet Union),115,546.517,replaced by RoHGIS
+1932,2019,CShapes 2.0,645 / 670,Iraq,Saudi Arabia,13,811.678,draw
+1932,2019,CShapes 2.0,663 / 670,Jordan,Saudi Arabia,26,731.107,draw
+1938,1938,CShapes 2.0,290 / 360,Poland,Rumania,21,193.003,replaced by RoHGIS
+1938,1938,RoHGIS,jud_interb,Romania,Land frontier,10077,3009.029,draw
+1938,1939,CShapes 2.0,255 / 368,Germany (Prussia),Lithuania,55,188.044,draw
+1938,1939,CShapes 2.0,290 / 365,Poland,Russia (Soviet Union),287,1021.171,draw
+1938,1939,CShapes 2.0,290 / 367,Poland,Latvia,10,70.147,draw
+1938,1939,CShapes 2.0,290 / 368,Poland,Lithuania,90,394.404,draw
+1938,1944,CShapes 2.0,255 / 290,Germany (Prussia),Poland,312,1492.094,draw
+1938,1944,CShapes 2.0,255 / 305,Germany (Prussia),Austria,134,690.25,draw
+1938,1944,CShapes 2.0,255 / 315,Germany (Prussia),Czechoslovakia,95,843.572,draw
+1938,1944,CShapes 2.0,290 / 315,Poland,Czechoslovakia,136,695.23,draw
+1938,1944,CShapes 2.0,305 / 315,Austria,Czechoslovakia,54,273.482,draw
+1938,1944,CShapes 2.0,310 / 315,Hungary,Czechoslovakia,87,655.192,draw
+1939,1939,CShapes 2.0,290 / 360,Poland,Rumania,21,193.003,draw
+1939,1939,CShapes 2.0,355 / 360,Bulgaria,Rumania,120,544.027,draw
+1939,1939,CShapes 2.0,360 / 365,Rumania,Russia (Soviet Union),115,546.517,draw
+1939,1944,CShapes 2.0,315 / 360,Czechoslovakia,Rumania,26,137.583,draw
+1939,2005,CShapes 2.0,345 / 360,Yugoslavia,Rumania,95,445.703,draw
+1939,2019,CShapes 2.0,310 / 360,Hungary,Rumania,68,342.135,draw
+1940,1944,CShapes 2.0,255 / 365,Germany (Prussia),Russia (Soviet Union),55,188.044,draw
+1940,1944,CShapes 2.0,290 / 360,Poland,Rumania,5,14.094,draw
+1940,1944,CShapes 2.0,290 / 365,Poland,Russia (Soviet Union),401,1664.631,draw
+1940,1944,CShapes 2.0,360 / 365,Rumania,Russia (Soviet Union),122,707.813,draw
+1940,2019,CShapes 2.0,355 / 360,Bulgaria,Rumania,114,583.618,draw
+1940,2019,CShapes 2.0,365 / 375,Russia (Soviet Union),Finland,222,1213.628,draw
+1940,2019,CShapes 2.0,365 / 385,Russia (Soviet Union),Norway,51,164.668,draw
+1940,2019,CShapes 2.0,375 / 385,Finland,Norway,171,671.102,draw
+1945,1946,CShapes 2.0,310 / 315,Hungary,Czechoslovakia,63,528.735,draw
+1945,1946,CShapes 2.0,310 / 365,Hungary,Russia (Soviet Union),25,126.458,draw
+1945,1946,CShapes 2.0,315 / 365,Czechoslovakia,Russia (Soviet Union),8,50.003,draw
+1945,1948,BKG VG-Hist,VG_HIST,Western zones,Soviet zone,2549,1248.681,draw
+1945,1989,CShapes 2.0,260 / 265,German Federal Republic,German Democratic Republic,68,655.804,replaced by BKG VG-Hist
+1945,1989,CShapes 2.0,260 / 315,German Federal Republic,Czechoslovakia,48,238.543,draw
+1945,1989,CShapes 2.0,265 / 290,German Democratic Republic,Poland,64,376.09,draw
+1945,1989,CShapes 2.0,265 / 315,German Democratic Republic,Czechoslovakia,70,281.635,draw
+1945,1990,CShapes 2.0,290 / 365,Poland,Russia (Soviet Union),171,991.425,draw
+1945,1990,CShapes 2.0,360 / 365,Rumania,Russia (Soviet Union),151,859.489,draw
+1945,1992,CShapes 2.0,290 / 315,Poland,Czechoslovakia,161,898.448,draw
+1945,1992,CShapes 2.0,305 / 315,Austria,Czechoslovakia,73,380.41,draw
+1945,2019,CShapes 2.0,210 / 260,Netherlands,German Federal Republic,97,423.402,draw
+1945,2019,CShapes 2.0,211 / 260,Belgium,German Federal Republic,18,92.519,draw
+1945,2019,CShapes 2.0,212 / 260,Luxembourg,German Federal Republic,21,94.682,draw
+1945,2019,CShapes 2.0,220 / 260,France,German Federal Republic,68,349.157,draw
+1945,2019,CShapes 2.0,225 / 260,Switzerland,German Federal Republic,60,240.776,draw
+1945,2019,CShapes 2.0,260 / 305,German Federal Republic,Austria,115,583.322,draw
+1945,2019,CShapes 2.0,260 / 390,German Federal Republic,Denmark,15,50.36,draw
+1947,1990,CShapes 2.0,310 / 365,Hungary,Russia (Soviet Union),21,92.13,draw
+1947,1990,CShapes 2.0,315 / 365,Czechoslovakia,Russia (Soviet Union),12,84.331,draw
+1947,1992,CShapes 2.0,310 / 315,Hungary,Czechoslovakia,93,474.154,draw
+1947,2019,CShapes 2.0,630 / 770,Iran (Persia),Pakistan,9,117.455,draw
+1947,2019,CShapes 2.0,700 / 770,Afghanistan,Pakistan,118,1065.407,draw
+1948,1966,CShapes 2.0,651 / 6511,Egypt,Gaza,4,12.892,draw
+1948,1966,CShapes 2.0,651 / 666,Egypt,Israel,40,183.557,draw
+1948,1966,CShapes 2.0,652 / 666,Syria,Israel,16,68.712,draw
+1948,1966,CShapes 2.0,660 / 666,Lebanon,Israel,11,64.637,draw
+1948,1966,CShapes 2.0,663 / 6631,Jordan,West Bank,16,102.509,draw
+1948,1966,CShapes 2.0,663 / 666,Jordan,Israel,36,264.354,draw
+1948,1966,CShapes 2.0,666 / 6511,Israel,Gaza,10,56.792,draw
+1948,1966,CShapes 2.0,666 / 6631,Israel,West Bank,52,274.975,draw
+1948,1971,BKG VG-Hist,XWB,West Berlin,Surrounding sectors,234,157.487,draw
+1949,1975,BKG VG-Hist,VG_HIST,West Germany,East Germany,2549,1248.681,draw
+1961,2019,CShapes 2.0,645 / 690,Iraq,Kuwait,26,196.318,draw
+1961,2019,CShapes 2.0,670 / 690,Saudi Arabia,Kuwait,5,83.868,draw
+1967,1978,CShapes 2.0,651 / 666,Egypt,Israel,13,141.906,draw
+1967,2019,CShapes 2.0,652 / 660,Syria,Lebanon,44,274.146,draw
+1967,2019,CShapes 2.0,652 / 663,Syria,Jordan,26,338.263,draw
+1967,2019,CShapes 2.0,652 / 666,Syria,Israel,7,71.062,draw
+1967,2019,CShapes 2.0,660 / 666,Lebanon,Israel,14,85.206,draw
+1967,2019,CShapes 2.0,663 / 666,Jordan,Israel,52,380.106,draw
+1972,1987,BKG VG-Hist,XWB,West Berlin,Surrounding sectors,227,156.801,draw
+1976,1989,BKG VG-Hist,VG_HIST,West Germany,East Germany,2547,1248.541,draw
+1979,2019,CShapes 2.0,651 / 666,Egypt,Israel,44,196.449,draw
+1988,1989,BKG VG-Hist,XWB,West Berlin,Surrounding sectors,197,148.182,draw
+1990,1992,CShapes 2.0,260 / 315,German Federal Republic,Czechoslovakia,117,520.178,draw
+1990,2019,CShapes 2.0,260 / 290,German Federal Republic,Poland,64,376.09,draw
+1991,1992,CShapes 2.0,315 / 369,Czechoslovakia,Ukraine,12,84.331,draw
+1991,2005,CShapes 2.0,339 / 345,Albania,Yugoslavia,42,251.772,draw
+1991,2005,CShapes 2.0,343 / 345,Macedonia (FYROM/North Macedonia),Yugoslavia,29,188.297,draw
+1991,2005,CShapes 2.0,345 / 355,Yugoslavia,Bulgaria,39,280.273,draw
+1991,2013,CShapes 2.0,365 / 369,Russia (Soviet Union),Ukraine,282,1423.749,draw
+1991,2019,CShapes 2.0,290 / 365,Poland,Russia (Soviet Union),37,197.392,draw
+1991,2019,CShapes 2.0,290 / 368,Poland,Lithuania,14,80.293,draw
+1991,2019,CShapes 2.0,290 / 369,Poland,Ukraine,70,390.69,draw
+1991,2019,CShapes 2.0,290 / 370,Poland,Belarus (Byelorussia),53,323.051,draw
+1991,2019,CShapes 2.0,310 / 369,Hungary,Ukraine,21,92.13,draw
+1991,2019,CShapes 2.0,339 / 343,Albania,Macedonia (FYROM/North Macedonia),25,151.004,draw
+1991,2019,CShapes 2.0,343 / 350,Macedonia (FYROM/North Macedonia),Greece,29,200.078,draw
+1991,2019,CShapes 2.0,343 / 355,Macedonia (FYROM/North Macedonia),Bulgaria,20,136.778,draw
+1991,2019,CShapes 2.0,359 / 360,Moldova,Rumania,55,372.63,draw
+1991,2019,CShapes 2.0,359 / 369,Moldova,Ukraine,138,775.839,draw
+1991,2019,CShapes 2.0,360 / 369,Rumania,Ukraine,98,486.86,draw
+1991,2019,CShapes 2.0,365 / 366,Russia (Soviet Union),Estonia,58,264.535,draw
+1991,2019,CShapes 2.0,365 / 367,Russia (Soviet Union),Latvia,36,191.197,draw
+1991,2019,CShapes 2.0,365 / 368,Russia (Soviet Union),Lithuania,52,188.044,draw
+1991,2019,CShapes 2.0,365 / 370,Russia (Soviet Union),Belarus (Byelorussia),144,852.696,draw
+1991,2019,CShapes 2.0,365 / 372,Russia (Soviet Union),Georgia,126,683.007,draw
+1991,2019,CShapes 2.0,365 / 373,Russia (Soviet Union),Azerbaijan,42,262.469,draw
+1991,2019,CShapes 2.0,365 / 705,Russia (Soviet Union),Kazakhstan,764,3870.057,draw
+1991,2019,CShapes 2.0,366 / 367,Estonia,Latvia,59,238.885,draw
+1991,2019,CShapes 2.0,367 / 368,Latvia,Lithuania,146,432.236,draw
+1991,2019,CShapes 2.0,367 / 370,Latvia,Belarus (Byelorussia),34,132.619,draw
+1991,2019,CShapes 2.0,368 / 370,Lithuania,Belarus (Byelorussia),96,458.667,draw
+1991,2019,CShapes 2.0,369 / 370,Ukraine,Belarus (Byelorussia),169,811.017,draw
+1991,2019,CShapes 2.0,371 / 372,Armenia,Georgia,26,138.385,draw
+1991,2019,CShapes 2.0,371 / 373,Armenia,Azerbaijan,139,724.64,draw
+1991,2019,CShapes 2.0,371 / 630,Armenia,Iran (Persia),9,33.128,draw
+1991,2019,CShapes 2.0,371 / 640,Armenia,Turkey (Ottoman Empire),33,246.945,draw
+1991,2019,CShapes 2.0,372 / 373,Georgia,Azerbaijan,56,286.588,draw
+1991,2019,CShapes 2.0,372 / 640,Georgia,Turkey (Ottoman Empire),32,208.196,draw
+1991,2019,CShapes 2.0,373 / 630,Azerbaijan,Iran (Persia),104,581.049,draw
+1991,2019,CShapes 2.0,373 / 640,Azerbaijan,Turkey (Ottoman Empire),3,8.218,draw
+1991,2019,CShapes 2.0,630 / 701,Iran (Persia),Turkmenistan,144,926.442,draw
+1991,2019,CShapes 2.0,700 / 701,Afghanistan,Turkmenistan,125,695.489,draw
+1991,2019,CShapes 2.0,700 / 702,Afghanistan,Tajikistan,16,143.849,draw
+1991,2019,CShapes 2.0,700 / 704,Afghanistan,Uzbekistan,25,125.554,draw
+1991,2019,CShapes 2.0,701 / 704,Turkmenistan,Uzbekistan,298,1554.61,draw
+1991,2019,CShapes 2.0,701 / 705,Turkmenistan,Kazakhstan,58,376.516,draw
+1991,2019,CShapes 2.0,702 / 704,Tajikistan,Uzbekistan,111,628.013,draw
+1991,2019,CShapes 2.0,704 / 705,Uzbekistan,Kazakhstan,122,1917.848,draw
+1992,2005,CShapes 2.0,310 / 345,Hungary,Yugoslavia,20,130.312,draw
+1992,2005,CShapes 2.0,344 / 345,Croatia,Yugoslavia,47,209.374,draw
+1992,2005,CShapes 2.0,345 / 346,Yugoslavia,Bosnia-Herzegovina,82,460.007,draw
+1992,2019,CShapes 2.0,305 / 349,Austria,Slovenia,31,209.025,draw
+1992,2019,CShapes 2.0,310 / 344,Hungary,Croatia,41,217.572,draw
+1992,2019,CShapes 2.0,310 / 349,Hungary,Slovenia,15,68.371,draw
+1992,2019,CShapes 2.0,325 / 349,Italy/Sardinia,Slovenia,39,178.411,draw
+1992,2019,CShapes 2.0,344 / 346,Croatia,Bosnia-Herzegovina,133,735.402,draw
+1992,2019,CShapes 2.0,344 / 349,Croatia,Slovenia,67,377.599,draw
+1993,2019,CShapes 2.0,260 / 316,German Federal Republic,Czech Republic,117,520.178,draw
+1993,2019,CShapes 2.0,290 / 316,Poland,Czech Republic,97,523.653,draw
+1993,2019,CShapes 2.0,290 / 317,Poland,Slovakia,65,374.796,draw
+1993,2019,CShapes 2.0,305 / 316,Austria,Czech Republic,57,301.537,draw
+1993,2019,CShapes 2.0,305 / 317,Austria,Slovakia,17,78.873,draw
+1993,2019,CShapes 2.0,310 / 317,Hungary,Slovakia,93,474.154,draw
+1993,2019,CShapes 2.0,316 / 317,Czech Republic,Slovakia,33,194.814,draw
+1993,2019,CShapes 2.0,317 / 369,Slovakia,Ukraine,12,84.331,draw
+2006,2007,CShapes 2.0,339 / 340,Albania,Serbia,20,95.291,draw
+2006,2007,CShapes 2.0,340 / 341,Serbia,Montenegro,37,205.361,draw
+2006,2007,CShapes 2.0,340 / 343,Serbia,Macedonia (FYROM/North Macedonia),29,188.297,draw
+2006,2019,CShapes 2.0,310 / 340,Hungary,Serbia,20,130.312,draw
+2006,2019,CShapes 2.0,339 / 341,Albania,Montenegro,23,156.481,draw
+2006,2019,CShapes 2.0,340 / 344,Serbia,Croatia,41,194.781,draw
+2006,2019,CShapes 2.0,340 / 346,Serbia,Bosnia-Herzegovina,47,265.579,draw
+2006,2019,CShapes 2.0,340 / 355,Serbia,Bulgaria,39,280.273,draw
+2006,2019,CShapes 2.0,340 / 360,Serbia,Rumania,95,445.703,draw
+2006,2019,CShapes 2.0,341 / 344,Montenegro,Croatia,6,14.592,draw
+2006,2019,CShapes 2.0,341 / 346,Montenegro,Bosnia-Herzegovina,36,194.429,draw
+2008,2019,CShapes 2.0,339 / 347,Albania,Kosovo,20,95.291,draw
+2008,2019,CShapes 2.0,340 / 341,Serbia,Montenegro,25,143.778,draw
+2008,2019,CShapes 2.0,340 / 343,Serbia,Macedonia (FYROM/North Macedonia),14,74.978,draw
+2008,2019,CShapes 2.0,340 / 347,Serbia,Kosovo,93,308.195,draw
+2008,2019,CShapes 2.0,341 / 347,Montenegro,Kosovo,13,61.584,draw
+2008,2019,CShapes 2.0,343 / 347,Macedonia (FYROM/North Macedonia),Kosovo,16,113.318,draw
+2014,2019,CShapes 2.0,365 / 369,Russia (Soviet Union),Ukraine,284,1432.646,draw

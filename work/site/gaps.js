@@ -83,6 +83,20 @@ function visibleBorderRemainder(f){
   }
   return Math.abs(twice)>=2*(1e4/coordinateScale)**2
 }
+function subtractCoveredLand(subject,masks){
+  try{
+    return polygonClipping.difference(subject,...masks)
+  }catch(error){
+    // At large projected coordinates the sweep can lose a near-coincident
+    // segment (e.g. the 1980–2000 window). Retry the same integer vertices
+    // relative to the first point, keeping the full grid and all masks.
+    if(!error.message.includes('Unable to find segment'))throw error;
+    const [x,y]=subject[0][0][0];
+    const local=poly=>poly.map(ring=>ring.map(([a,b])=>[a-x,b-y]));
+    const result=polygonClipping.difference(subject.map(local),...masks.map(local));
+    return result.map(poly=>poly.map(ring=>ring.map(([a,b])=>[a+x,b+y])))
+  }
+}
 function unoccupiedPaths(g,covered){
   let cache=remainderPaths.get(g.paths);
   if(!cache)remainderPaths.set(g.paths,cache=new Map());
@@ -91,7 +105,7 @@ function unoccupiedPaths(g,covered){
     // Test in the drawing projection. Most bounding-box neighbours only
     // touch along a shared edge, and do not belong in the subtraction.
     const masks=covered.filter(f=>landIntersection(g,[{paths:[f]}],y=>y)>1e-12);
-    const result=polygonClipping.difference(g.paths.map(clippingPolygon),...masks.map(clippingPolygon));
+    const result=subtractCoveredLand(g.paths.map(clippingPolygon),masks.map(clippingPolygon));
     const paths=mapPolygons(g.fixedID,result);
     cache.set(signature,g.trimmed?paths.filter(visibleBorderRemainder):paths)
   }
