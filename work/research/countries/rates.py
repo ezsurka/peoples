@@ -10,17 +10,23 @@ def attach_rates(data, roster):
     def add(code, country, scope, kind, question, answer, values, publisher, url, location, note,
             *, basis='U'):
         place = roster[code]
-        title = place['name'] + ' · ' + country if '-' in code else country
-        group = group_id(answer, data['extraLabels'])
+        title = place['name'] + ' · ' + country if '-' in code and place['name'] != country else country
         assert code not in data['countrySurveys']
         # A place can have different questions and sources over time.
         rows = points.setdefault(code, [place['name'], float(place['longitude']), float(place['latitude']), []])[3]
         for year, value in values:
             source = f'CR{code}{year}'
-            assert source not in data['ext'] and 0 < value <= 100
+            # Single-answer series have one label for all their dates.
+            # Multi-answer rates bring a mapping of language to share.
+            shares = {answer: value} if answer is not None else value
+            assert source not in data['ext'] and shares and all(0 < v <= 100 for v in shares.values())
+            pairs = sorted(shares.items(), key=lambda pair: -pair[1])
+            groups = [(group_id(k, data['extraLabels']), v) for k, v in pairs]
+            assert len(dict(groups)) == len(shares)
             data['ext'][source] = [publisher, title, kind, url, 'census-rate', note, location]
-            rows.append([year, basis, source, None, [group, value], None, question, scope])
-            catalogue.append((code, year, title, question, answer, value, publisher, url, location, note))
+            rows.append([year, basis, source, None, [x for pair in groups for x in pair], None, question, scope])
+            for label, share in pairs:
+                catalogue.append((code, year, title, question, label, share, publisher, url, location, note))
 
     # Table date and percentage from the Andorra row. Note 207 gives
     # other language figures that cannot form an exclusive breakdown.
@@ -34,6 +40,34 @@ def attach_rates(data, roster):
         'for ability to speak it blank. This estimate draws on earlier surveys with no single '
         'fieldwork date. The other percentages in note 207 do not form a consistent breakdown '
         'with this one. No other shares or headcounts are inferred.')
+
+    # Each dated entry supplies independent speaker percentages. There
+    # is no common survey base or evidence for a complementary category.
+    source = ('https://github.com/ontologyportal/sumo/blob/'
+              '8d921b5e023ece7ea75ff2aa0d555c4947397113/Languages.kif')
+    sil = 'Ethnologue (SIL International) · archived in SUMO'
+    add('AD-USE', 'Andorra', 'Andorra · 1986 estimates', 'Language estimates',
+        'Estimated speaker shares', None, [(1986, {'Spanish': 60, 'French': 6})],
+        sil, source + '#L10420-L10422',
+        'Languages.kif, Andorra entries for Spanish (lines 10420–10422) and French (9837–9839).',
+        'The separate estimates give 24,600 Spanish speakers and 2,400 French speakers. '
+        'The printed percentages are rounded and can overlap. The Catalan entry refers to 1990. '
+        'No share for Catalan or other languages is inferred for 1986.')
+    add('MC', 'Monaco', 'Monaco · 1988 estimates', 'Language estimates',
+        'Estimated speaker shares', None, [(1988, {'French': 58, 'Ligurian': 17, 'Provençal': 15})],
+        sil, source + '#L9909-L9911',
+        'Languages.kif, Monaco entries for French (lines 9909–9911), Ligurian (9715–9719) '
+        'and Provençal (10225–10227).',
+        'The separate estimates give 17,400 French speakers, 5,100 Ligurian speakers and 4,500 '
+        'Provençal speakers. Ligurian includes Monégasque and Genoese. The shares may overlap. '
+        'The 1991 source uses a different definition of French use.')
+    add('SM-USE', 'San Marino', 'San Marino · 1993 estimate', 'Language estimate',
+        'Estimated share speaking Sammarinese', 'Sammarinese', [(1993, 83)],
+        sil, source + '#L9699-L9701',
+        'Languages.kif, Emiliano-Romagnolo, San Marino entry, lines 9699–9701, citing Johnstone (1993).',
+        'The historical entry gives 20,112 speakers and 83% under Emiliano-Romagnolo, '
+        'naming the local variety Sammarinese. The source gives no survey method. '
+        'A speaker may also use Italian. No complementary Italian share is implied.')
 
     add('SM-PRI', 'San Marino', 'Primary pupils · 2001–02', 'School report',
         'Mother tongue other than Italian · approximate', 'Other than Italian', [(2002, 2)],

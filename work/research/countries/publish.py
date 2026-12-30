@@ -56,10 +56,15 @@ def publish(root, roster, catalogue, surveys, rates):
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow(['series', 'marker', 'year', 'reporting_unit', 'question', 'answer', 'share_percent',
                          'publisher', 'source_url', 'source_location', 'limits', 'map'])
+        # A rate may have several language rows sharing a single map link.
+        published = set()
         for marker, year, unit, question, *fields in rates:
             code = marker.split('-')[0]
             url = f'/#rate-{marker}-{year}'
             writer.writerow([code, marker, year, unit, question, *fields, ATLAS + url])
+            if url in published:
+                continue
+            published.add(url)
             percentages[code, year // 20 * 20].append((year, '%', unit, question, url, marker))
     headings = [f'<th scope="col"><a href="/#countries-{t}">{t}<span>–{t+19 if t<2020 else "today"}</span></a></th>'
                 for t in WINDOWS]
@@ -130,8 +135,10 @@ def publish(root, roster, catalogue, surveys, rates):
                     summary += '<br><small>Displaced only</small>'
                 elif all(r[-1].endswith('-EST') for r in entries):
                     summary += '<br><small>Estimates only</small>'
-                elif all(r[-1] == 'AD-USE' for r in entries):
+                elif all(r[-1] in ('AD-USE', 'SM-USE') for r in entries):
                     summary += '<br><small>Language estimate</small>'
+                elif any(r[-1] == 'AD-USE' for r in entries):
+                    summary += '<br><small>Surveys + estimates</small>'
                 elif all(r[-1] == 'NL-ZVL' for r in entries):
                     summary += '<br><small>Profiles only</small>'
                 elif all(r[-1] == 'SM-EAST' for r in entries):

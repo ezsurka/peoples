@@ -207,12 +207,18 @@ function surveyDetail(p,names){
     `<button data-y="${x[0]}" aria-pressed="${r===x}">${x[0]}</button>`).join('')}</div>`;
   if(!r)return out+`<p class="info">No percentage for this area in ${periodTitle()}. Choose an available year above.</p>`;
   const rate=censusRate(r[2]);
+  let note='Only positive shares appear here. Rounding and multiple answers can affect the total.';
+  if(rate){
+    const limit=p.region.endsWith('-EST')?'Rounding can affect the total.':'People may speak more than one language.';
+    note=r[4].length>2?'The ring shows the largest estimated share. '+limit:
+      'The ring highlights one percentage. Check the source note for who was counted.'
+  }
   out+=`<div class="subrow"><h3>${question(r)}</h3><span class="stamp">${r[0]}</span></div>
     <p class="minor">${rate?esc(r[7]):esc(surveySample(r))+' · '+esc(r[7])+' · survey percentages'}</p>
     <div class="surveyShares">${pairs(r[4]).map(([k,v])=>`
       <div><span class="key" translate="no">${dot(k,r[1])}${esc(groupLabel(k,r[1]))}</span><strong>${groupPct(v,100,r[2])}</strong>
       <span class="surveyBar"><i style="width:${v}%;background:${color(k,r[1])}"></i></span></div>`).join('')}</div>
-    <p class="info">${rate&&r[4].length>2?'The ring shows the largest estimated share. Rounding can affect the total.':rate?'The ring highlights one percentage. Check the source note for who was counted.':'Only positive shares appear here. Rounding and multiple answers can affect the total.'}</p>`;
+    <p class="info">${note}</p>`;
   return out+regionalNotes(p,r)
 }
 function detail(){

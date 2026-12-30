@@ -68,7 +68,9 @@ const limitedReturns={
 const wartimeReturns={SK:['SK-WAR','SK-S'],UA:['UA-ZAK']};
 // In shifted windows a national survey can overlap departmental rates.
 // Keep the two layouts' sets of parent and child markers independent.
-const percentageReturns={};
+// The national Sammarinese estimate and the school result can meet
+// in shifted windows. Only one should appear, including in an export.
+const percentageReturns={'SM-USE':['SM-PRI']};
 const percentageEvidence=new Map();
 function hasYugoslavBreakdown(code,t){
   const units=t===1921?kingdomUnits:yugoslavUnits;
