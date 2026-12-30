@@ -472,9 +472,9 @@ def check(browser, base):
             observations = by_decade[row['series'], start, field]
             assert int(row[field.replace('dates', 'records')]) == len(observations)
             assert list(map(int, row[field].split())) == sorted(set(observations.values()))
-    assert sum(bool(row['dates']) for row in decades) == 473
-    assert sum(bool(row['dates'] or row['survey_dates'] or row['rate_dates']) for row in decades) == 566
-    assert '566 of 780' in page.inner_text('.intro') and '370 of 416' in page.inner_text('.intro')
+    assert sum(bool(row['dates']) for row in decades) == 475
+    assert sum(bool(row['dates'] or row['survey_dates'] or row['rate_dates']) for row in decades) == 568
+    assert '568 of 780' in page.inner_text('.intro') and '370 of 416' in page.inner_text('.intro')
     assert all(r['dates'] for r in decades if r['series'] == 'RS')
     assert {t for code, t in combined if code == 'MC'} == {2000}
     assert len(combined) == 370 and rate_dates.keys() - counts.keys() == {
@@ -544,6 +544,9 @@ def check(browser, base):
           count('GE-AKH',1886,'Georgian')===9771&&count('GE-AKH',1886,'Kurdish')===689&&
           count('PL',1921,'Tutejsi (local)')===38943&&count('PL',1921,'Unknown / unavailable')===631&&
           count('KZ',1999,'Kazakh')===8011452&&count('KZ',1999,'Tat')===51&&
+          count('KZ',1926,'Kazakh (1926)')===3713394&&count('KZ',1926,'Russian')===1279979&&
+          count('MD-MAS',1926,'Moldovan')===172419&&count('MD-MAS',1926,'Ukrainian')===277515&&
+          count('MD-MAS',1926,'Georgian')===18&&
           count('GE-TIF',1917,'German')===6830&&count('GE-TIF',1917,'Ossetian')===89119&&
           count('ES-CAT',1981,'Not recorded')===80758&&count('ES-CAT',1986,'Not recorded')===20481&&
           count('ES-CAT',1991,'Understands Catalan')===5577855&&
@@ -810,6 +813,7 @@ def check(browser, base):
             mapped_groups(['MT'], {'MT': 165037})
             mapped_groups(['GR', 'GR-TH-EDU'], {'GR-TH-EDU': 202})
         if start == 1920:
+            assert expected.pop('MD-MAS')[2] == 'CTMD-MAS1926N'
             assert expected.pop('IT-TRS')[2] == 'CTIT-TRS1921L'
             vg = mapped_groups(['IT-VG', 'IT-TRS'], {'IT-VG': 1001719})
             assert len(vg) == 10 and vg['Italian'] == 606623 and vg['Slovene'] == 251760
@@ -958,7 +962,7 @@ def check(browser, base):
     # Every window containing 1890 uses one geography. Croatia-Slavonia
     # is separate from the seven regions, unlike present Croatian territory.
     assert ev("""()=>{
-        const codes=['HU',...db.countryPartitions.HU[0],'RS-VOJ','SK','HR'];
+        const codes=['HU',...db.countryPartitions.HU[0][0],'RS-VOJ','SK','HR'];
         try{
             for(windowSize of [5,10,20])for(let t=1880;t<=1890;t++){
                 if(t+windowSize<=1890)continue;
@@ -1018,6 +1022,14 @@ def check(browser, base):
         assert mapped_groups(parts, parts) == balances[parent]
         page.click('#censusDetail')
         assert full_groups(parent, parts, total) == balances[parent]
+    for parent, child, total, part in [('RU', 'KZ', 100891244, 6503006), ('UA', 'MD-MAS', 29018187, 572339)]:
+        ev(f"openFeatured('country-{parent}-1926-N')")
+        codes = [parent, child]
+        whole = mapped_groups(codes, {parent: total})
+        page.click('#censusDetail')
+        assert mapped_groups(codes, {parent: total - part, child: part}) == whole
+        page.click('#censusDetail')
+        assert mapped_groups(codes, {parent: total}) == whole
     page.goto(base + '#country-RS-VOJ-1880-L')
     page.wait_for_function("selected?.region==='RS-VOJ'&&year===1880&&!grouped&&!dirty&&!drawId")
     assert mapped_groups(['RS-VOJ', 'RS'], {'RS-VOJ': 145204}) == {
@@ -1269,6 +1281,29 @@ def check(browser, base):
         basis='auto';
         return true
     }""")
+    # A full republic hides its child. A remainder must always have its
+    # counterpart, even across a competing 1915 district or 1939 census.
+    assert ev("""()=>{
+        for(const full of [null,'RU','UA']){
+          setCountryDetail(full,1926);
+          for(windowSize of [5,10,20])for(let t=1927-windowSize;t<=1926;t++){
+            offsetYear=t%windowSize;
+            const row=k=>choose(countryPoints.get(k),t);
+            for(basis of ['auto','lang','eth'])for(preferredYear of [null,1915,1926,1930,1939]){
+              for(const [parent,child] of [['RU','KZ'],['UA','MD-MAS']]){
+                const big=row(parent),small=row(child);
+                if((small?.[0]===1926)!==(big?.[2]==='CT'+parent+'1926Nrest'))return false;
+                if(big?.[0]===1926&&(parent===full?small:small?.[0]!==1926))return false;
+                if(preferredYear===1926&&basis!=='lang'&&big?.[0]!==1926)return false;
+              }
+              if(t+windowSize>1930&&preferredYear===1926&&basis!=='lang'&&row('MD')?.[0]!==1930)return false;
+            }
+          }
+        }
+        setCountryDetail(null);
+        windowSize=20;basis='auto';preferredYear=null;
+        return true
+    }""")
     assert ev("""()=>{
         for(let start=1902;start<=1931;start++){
           offsetYear=start%20;
@@ -1285,7 +1320,7 @@ def check(browser, base):
               if([...kingdomUnits].reduce((n,k)=>n+used.get(k)[3],0)!==11984911)return false;
             }
             if(start===1920&&focus===1931&&[...yugoslavUnits].some(k=>used.get(k)?.[0]!==1931))return false;
-            if(used.get('RU')?.[0]===1926&&used.get('KZ'))return false;
+            if(used.get('RU')?.[0]===1926&&used.get('KZ')?.[0]!==1926)return false;
             if(start===1920&&focus===1926&&used.get('RU')?.[0]!==1926)return false;
           }
         }

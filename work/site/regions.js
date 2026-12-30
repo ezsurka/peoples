@@ -66,7 +66,7 @@ function hasYugoslavBreakdown(code,t){
 // groups were later enumerated by Poland. Kars oblast crossed the later
 // Turkish, Armenian and Georgian borders. Its schools cannot be split.
 const easternDistricts=new Map([
-  ['RU-SPB',['RU','RU']],['KZ-AKM',['KZ','RU']],
+  ['RU-SPB',['RU','RU']],['KZ-AKM',['KZ','RU','KZ']],
   ['AM-ERI',['AM','AM']],['AZ-RUR',['AZ','AZ']],['GE-AKH',['GE','GE']],
   ['AZ-BAK',['AZ','AZ']],['EE-TAL',['EE','EE']],['LV-RIG',['LV','LV']],['GE-TIF',['GE','GE']],
   ['BY-GRO',['BY','PL']],['PL-BIA',['BY','PL']],['LT-VIL',['LT','PL']],
@@ -80,29 +80,33 @@ let preferYugoslavTotal=false,preferAlsace=false;
 // In the detailed view the parent reports only what remains. Replace its
 // row in the displayed series so the chart and CSV use the same geography.
 const censusParts=new Map();
+const censusPart=(code,t)=>censusParts.get(code+'-'+t);
 function setCountryDetail(code,date){
   preferAlsace=code==='FR-AL';
-  for(const [parent,[members,rest]] of Object.entries(db.countryPartitions||{})){
-    const series=db.countryReturns[parent][3];
-    const full=series.find(r=>r[0]===rest[0]&&r[1]===rest[1]);
-    const whole=code===parent&&date===full[0];
-    countryPoints.get(parent)[5]=whole?series:series.map(r=>r===full?rest:r);
-    const group={parent,full,whole,first:members[0]};
-    for(const unit of [parent,...members])censusParts.set(unit,group)
+  for(const [parent,editions] of Object.entries(db.countryPartitions||{})){
+    const series=db.countryReturns[parent][3].slice();
+    for(const [members,rest] of editions){
+      const i=series.findIndex(r=>r[0]===rest[0]&&r[1]===rest[1]);
+      const full=series[i],whole=code===parent&&date===full[0];
+      if(!whole)series[i]=rest;
+      const group={parent,full,whole,first:members[0]};
+      for(const unit of [parent,...members])censusParts.set(unit+'-'+full[0],group)
+    }
+    countryPoints.get(parent)[5]=series
   }
 }
 function useCountryYear(p,r,start,end){
-  const group=censusParts.get(p.region);
   // The seven regions cross modern borders. The 1880 town sample and
   // present-territory counts cannot be added to the 1890 enumeration.
   // Croatia-Slavonia is outside it, but present Croatia includes Baranya.
   if(start<=1890&&end>=1890&&
-     (group?.parent==='HU'||p.region==='SK'||p.region==='RS-VOJ'||p.region==='HR')){
+     (censusPart(p.region,1890)?.parent==='HU'||p.region==='SK'||p.region==='RS-VOJ'||p.region==='HR')){
     const pinned=preferredYear>=start&&preferredYear<=end&&[1880,1900].includes(preferredYear);
     return r[0]===(pinned?preferredYear:1890)
   }
   // The full 1880 return and its components balance as a set. The 1890
   // returns cover less land, including only part of Kotor district.
+  const group=censusPart(p.region,1880);
   if(group?.parent!=='AT'||group.full[0]<start||group.full[0]>end)return true;
   return r[0]===group.full[0]||r[0]===preferredYear
 }
@@ -135,8 +139,8 @@ function useCountryReturn(p,r,start,end){
   }
   if(p.layout==='surveys')return matchesTerritory(percentageReturns);
   if(start<=1921&&end>=1921&&!matchesTerritory(polishDistricts))return false;
-  const group=censusParts.get(p.region);
-  if(group?.whole&&p.region!==group.parent&&r[0]===group.full[0])return false;
+  const group=censusPart(p.region,r[0]);
+  if(group?.whole&&p.region!==group.parent)return false;
   // Keep the 1897 partition intact unless the reader selects a district
   // year. Then omit the overlapping governorates (or the empire total).
   if(r[0]===1897&&group?.parent==='RU'&&preferredYear>=start&&preferredYear<=end){
@@ -183,9 +187,8 @@ function useCountryReturn(p,r,start,end){
     if(include1921!==(r[0]===1921))return false
   }
   if(!matchesTerritory(territorialReturns))return false;
-  // The 1926 Russian SFSR includes the Kazakh ASSR. The 1939 returns
-  // show the two republics separately.
-  if(p.region==='KZ'&&start<=1926&&preferredYear===1926)return false;
+  // The 1939 Ukrainian SSR includes the Moldavian ASSR east of the Dniester.
+  if(p.region==='MD-MAS'&&outranks('UA',false))return false;
   return true
 }
 
@@ -211,7 +214,10 @@ async function initRegions(){
     for(const [code,[name,x,y,series]] of Object.entries(records||{})){
       if(code.includes('-')){
         const country=code.split('-')[0];
-        if(layout==='countries')territorialReturns[country]?.push(code);
+        // The 1930 Bessarabian census west of the Dniester excludes the Moldavian ASSR.
+        if(layout==='countries'){
+          if(code!=='MD-MAS')territorialReturns[country]?.push(code)
+        }
         else (percentageReturns[country]??=[]).push(code)
       }
       const p=[name,'',noteBySrc(series[0][2]),x,y,series,prefix+code,''];
@@ -331,11 +337,11 @@ function regionalNotes(p,r){
   const [name,url]=source(r),index=Number(r[2].slice(2));
   if(countryView()){
     const [,,,,,note,location]=db.ext[r[2]];
-    const group=censusParts.get(p.region);
+    const group=censusPart(p.region,r[0]);
     const splitLabel=group?.parent==='RS'?
       (group.whole?'Show Kosovo and Macedonian districts':'Show the full Serbian province'):
       (group?.whole?'Show separate territories':'Show the full census total');
-    const alternate=group?.full[0]===r[0]?
+    const alternate=group?
       `<button class="link" id="censusDetail" data-target="country-${group.whole?group.first:group.parent}-${r[0]}-${r[1]}">${splitLabel} · ${r[0]} ${icon('right')}</button>`:
       r[0]===1900&&['DE','FR-AL'].includes(p.region)?
       `<button class="link" id="censusDetail" data-target="country-${p.region==='DE'?'FR-AL':'DE'}-1900-L">${p.region==='DE'?'Show Alsace-Lorraine':'Show the German Empire'} · 1900 ${icon('right')}</button>`:

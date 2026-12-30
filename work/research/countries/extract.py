@@ -2337,6 +2337,27 @@ def tiflis(cache):
         'omitted from the settlement breakdown. The original nationality categories are retained.', reported[2])
 
 
+def autonomous_republics(rows, url, indices, names):
+    # These are already in the union check. Read the same columns as the
+    # parent rows, excluding all four "of which" columns under Georgian.
+    for label, code, name, total, note in [
+        ('{Казакская АССР}', 'KZ', 'Kazakh ASSR · Russian SFSR', 6503006,
+         'Includes the Karakalpak autonomous region. The census uses the historical Kazakh '
+         'classification. Borders differ from the later Kazakh SSR.'),
+        ('Молдавская АССР', 'MD-MAS', 'Moldavian ASSR · Ukrainian SSR', 572339,
+         'East of the Dniester, including land in present Ukraine. The point marks Balta, '
+         'then the capital. The 1930 Bessarabian census covers the other side of the river. '
+         'One Adjarian is already in the Georgian count.'),
+    ]:
+        row, = (r for r in rows if r[0] == label)
+        groups = dict(zip(names, numbers(row, 1, indices), strict=True))
+        assert int(row[1]) == total
+        if code == 'MD-MAS':
+            assert groups['Georgian'] == 18 and row[rows[0].index('в т.ч. Аджарцы')] == '1'
+        add(code, 1926, 'N', name + ' · USSR', 'Census nationality', total, 'Population Statistics',
+            url, 'Population by region, ' + label, note, groups)
+
+
 def eastern(cache):
     for year in [*REPUBLICS, 2002, 2010, 2021]:
         soviet = year in REPUBLICS
@@ -2375,6 +2396,8 @@ def eastern(cache):
             add(code, year, 'N', territory, 'Census nationality', int(row[start]), 'Population Statistics',
                 url, 'Population by region, ' + row[0], note, dict(zip(names, values, strict=True)))
         assert [sum(col) for col in zip(*components, strict=True)] == control, year
+        if year == 1926:
+            autonomous_republics(rows, url, indices, names)
 
 
 # Reviewed returns from UN Demographic Statistics Database tables 26 and 27.

@@ -16,6 +16,8 @@ PARTITIONS = {
     ('HU', 1890, 'L'): ('SK-DL', 'HU-DR', 'SK-TR', 'HU-TL', 'RO-TM', 'RO-TR'),
     ('RS', 1921, 'L'): ('XK', 'MK'),
     ('RU', 1897, 'L'): ('PL', 'MD', 'UA', 'LT', 'BY', 'EE', 'LV', 'GE', 'AM', 'AZ', 'KZ', 'TR-KAR'),
+    ('RU', 1926, 'N'): ('KZ',),
+    ('UA', 1926, 'N'): ('MD-MAS',),
 }
 
 # First row of each published yugoslavia-ethnicYYYY.htm table. Compare
@@ -218,7 +220,7 @@ def country_rows(data):
 
 
 def country_partitions(data, records):
-    partitions = {}
+    partitions = defaultdict(list)
     for (code, year, basis), members in PARTITIONS.items():
         source = f'CT{code}{year}{basis}'
         title, question, total, publisher, url, location, _, counts, _ = records[code, year, basis]
@@ -239,10 +241,14 @@ def country_partitions(data, records):
             rest.subtract(dict(zip(values[::2], values[1::2])))
         assert min(rest.values()) >= 0 and sum(rest.values()) == total > 0
         remainder = source + 'rest'
-        unit = {'RU': 'Rest of the Russian Empire', 'AT': 'Rest of Cisleithania',
-                'DE-SH': 'Rest of Schleswig-Holstein', 'RS': 'Rest of the Serbian province',
-                'HU': 'Danube–Tisza · Hungary'}[code]
-        note = f'{title} minus the following territories, subtracted separately for each language. ' + ' · '.join(names)
+        unit = {('RU', 1897): 'Rest of the Russian Empire', ('AT', 1880): 'Rest of Cisleithania',
+                ('DE-SH', 1890): 'Rest of Schleswig-Holstein', ('RS', 1921): 'Rest of the Serbian province',
+                ('HU', 1890): 'Danube–Tisza · Hungary', ('RU', 1926): 'Rest of the Russian SFSR',
+                ('UA', 1926): 'Rest of the Ukrainian SSR'}[code, year]
+        if basis == 'N':
+            note = f'{title} excluding the {names[0]}. Each nationality is subtracted separately.'
+        else:
+            note = f'{title} minus the following territories, subtracted separately for each language. ' + ' · '.join(names)
         if (code, year) == ('HU', 1890):
             note = ('The area between the Danube and Tisza includes Budapest and part of present Serbia. '
                     'The other six statistical regions appear separately. Civilian population only.')
@@ -258,7 +264,7 @@ def country_partitions(data, records):
                     'the complete list of languages and bilingual responses.')
         data['ext'][remainder] = [publisher, unit, 'Country or constituent', url, 'country', note, location]
         values = [v for k, n in rest.most_common() if n for v in (k, n)]
-        partitions[code] = [members, [year, basis, remainder, total, values, None, question]]
+        partitions[code].append([members, [year, basis, remainder, total, values, None, question]])
     return partitions
 
 

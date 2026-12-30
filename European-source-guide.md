@@ -6,7 +6,7 @@ The local maps in the [main atlas](https://peoples-of-europe.vercel.app/) cover 
 
 ### Countries and historical constituents
 
-Open [Regional history → Countries](https://peoples-of-europe.vercel.app/#countries-1940) and the [20-year index](https://peoples-of-europe.vercel.app/country-coverage.html). The country layer has its own [catalogue](https://peoples-of-europe.vercel.app/country-returns.csv) of 671 records with counts in 120 distinct years. Forty-three of those dates are absent from the local inventory. The two catalogues together span 121 years. Neither includes annual values interpolated from the regional estimates.
+Open [Regional history → Countries](https://peoples-of-europe.vercel.app/#countries-1940) and the [20-year index](https://peoples-of-europe.vercel.app/country-coverage.html). The country layer has its own [catalogue](https://peoples-of-europe.vercel.app/country-returns.csv) of 673 records with counts in 120 distinct years. Forty-three of those dates are absent from the local inventory. The two catalogues together span 121 years. Neither includes annual values interpolated from the regional estimates.
 
 The [1886 city and district figures](https://peoples-of-europe.vercel.app/#country-AM-ERI-1886-N) appear in the Armenia, Azerbaijan and Georgia series. [Poland in 1921](https://peoples-of-europe.vercel.app/#country-PL-1921-N) and [Kazakhstan in 1999](https://peoples-of-europe.vercel.app/#country-KZ-1999-N) have separate nationality tables. [Russia in 1994](https://peoples-of-europe.vercel.app/#survey-RU-1994) uses sample percentages. The [research notes](https://peoples-of-europe.vercel.app/research-notes.md#south-caucasus-in-the-1880s) explain the coverage limits.
 
