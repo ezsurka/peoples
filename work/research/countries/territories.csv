@@ -4,11 +4,13 @@ AL-NC,Four Albanian districts,19.82,41.33,
 AD,Andorra,1.52,42.51,20
 AM,Armenia,44.51,40.18,51
 AM-EDU,Erivan province schools,44.51,40.18,
+AM-ERI,Erivan city,44.51,40.18,
 AT,Austria,16.37,48.21,40
 AT-BGL,Burgenland,16.52,47.85,
 AT-KTN,Carinthia,14.31,46.62,
 AZ,Azerbaijan,49.87,40.41,31
 AZ-BAK,Baku,49.87,40.41,
+AZ-RUR,Rural Baku governorate,49.87,40.41,
 BY,Belarus,27.56,53.90,112
 BY-GRO,Grodno districts,23.83,53.68,
 BE,Belgium,4.35,50.85,56
@@ -32,6 +34,7 @@ FR-FIN,Finistère,-4.10,48.00,
 FR-HR,Haut-Rhin,7.36,48.08,
 FR-MOS,Moselle,6.18,49.12,
 GE,Georgia,44.79,41.72,268
+GE-AKH,Rural Akhalkalaki,43.49,41.41,
 GE-TIF,Rural Tiflis,44.79,41.72,
 DE,Germany,13.4,52.52,276
 DE-NW,North Rhine-Westphalia,6.77,51.23,

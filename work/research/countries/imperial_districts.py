@@ -1,11 +1,56 @@
-"""City and district returns in former Russian imperial territory, 1900–1916."""
+"""City and district returns in former Russian imperial territory, 1880–1916."""
 
 from collections import Counter, defaultdict
 import csv
 from pathlib import Path
 
 
+def transcaucasia(add):
+    # City populations only. Verify each published total separately by sex.
+    for year, total, locator, groups, sexes in [
+        (1880, 12449, 'note 23, Zelinskiy, Gorod Erivan, pp. 40–41',
+         ['Tatar', 'Armenian', 'Russian', 'Georgian'],
+         [(3252, 3041), (3216, 2759), (79, 76), (18, 8)]),
+        (1886, 14738, 'note 22, Transcaucasian family lists, part III',
+         ['Tatar', 'Armenian', 'Russian', 'Other'],
+         [(3797, 3431), (3827, 3315), (171, 142), (28, 27)]),
+    ]:
+        if year == 1886:
+            assert tuple(map(sum, zip(*sexes))) == (7823, 6915)
+        add('AM-ERI', year, 'N', 'Erivan city · Russian Empire', 'Recorded ethnic group',
+            total, 'Ziyad Amrahov · Journal of Migration and Settlement Studies 1 (2023)',
+            'https://jomiss.com.tr/files/77/manuscript/manuscript_3818/jomiss-3818-manuscript-091153.pdf#page=10',
+            'The Ethnic Composition of the Population of Irevan Uyezd, p. 84, ' + locator + '.',
+            'Erivan (Yerevan) city only. The surrounding district and the separate counts of houses '
+            'are excluded. Tatar is the historical category in the source.',
+            dict(zip(groups, map(sum, sexes), strict=True)))
+
+    # The six towns used different categories, some assigned by confession.
+    # Include only the independently tabulated districts outside the towns.
+    assert 573051 + 139652 == 712703
+    add('AZ-RUR', 1886, 'N', 'Baku governorate · six rural districts', 'Ethnic group in family lists',
+        573051, 'Geghard Scientific Analytical Foundation',
+        'https://geghard-saf.am/ru/318/bakvi-nahang-bnakchutyun',
+        'Baku governorate in the 1886 family lists, district paragraph. Transcaucasian Statistical '
+        'Committee, Tiflis (1893).',
+        'Districts of Baku, Quba, Lankaran, Shamakhi, Goychay and Javad. The marker is at the '
+        'governorate seat. The six towns (139,652 people) are excluded because some urban categories '
+        'were assigned by religion. The rural list distinguishes Tat, Talysh and Tatar.',
+        {'Russian': 19313, 'Polish': 33, 'Tat': 118165, 'Talysh': 47296, 'Armenian': 25712,
+         'Jewish': 1913, 'Kyurin': 41849, 'Khinalug': 2167, 'Haput': 1078, 'Jek': 7403,
+         'Kryz': 2027, 'Budukh': 2625, 'Tatar': 303470})
+
+    add('GE-AKH', 1886, 'N', 'Akhalkalaki district · Tiflis governorate', 'Ethnic group in family lists',
+        59496, 'H. F. B. Lynch · Armenia, Travels and Studies (1901)',
+        'https://mer-anin.ru/wp-content/uploads/2020/02/LYNCH-ARMENIA-Travels-and-Studies.pdf',
+        'Vol. I, chapter V, At Akhalkalaki, p. 86, note 1. Family lists of 1886, Tiflis (1893).',
+        'Villages only. The town of Akhalkalaki is outside this count. The table uses the published '
+        'family lists. The governor’s separate estimate is excluded.',
+        {'Armenian': 42301, 'Georgian': 9771, 'Russian': 6617, 'Kurdish': 689, 'Other': 118})
+
+
 def add_returns(add):
+    transcaucasia(add)
     # St Petersburg, table X, pp. 48–53. The last three lines of each
     # spread give city, suburbs and grand total in the same column order.
     languages = ('Russian|Belarusian|Little Russian|English|Armenian|Bashkir|Bulgarian|'

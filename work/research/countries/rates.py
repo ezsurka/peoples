@@ -1,4 +1,4 @@
-"""Local percentages from published sources, separate from population counts."""
+"""Single percentages from published sources, separate from population counts."""
 
 from . import group_id
 
@@ -8,7 +8,7 @@ def attach_rates(data, roster):
 
     def add(code, country, scope, kind, question, answer, values, publisher, url, location, note):
         place = roster[code]
-        title = place['name'] + ' · ' + country
+        title = place['name'] + ' · ' + country if '-' in code else country
         group = group_id(answer, data['extraLabels'])
         rows = []
         assert code not in data['countrySurveys'] and code not in points
@@ -97,6 +97,19 @@ def attach_rates(data, roster):
         'The German school in Porto reported that three quarters of its 181 pupils had '
         'Portuguese as their mother tongue. The share is approximate. No exact language '
         'counts or citywide figures are available from this report.')
+
+    # The 2022 and 2024 estimates carry this 2016 percentage forward.
+    # Only the original reporting year contributes to coverage.
+    french = round(100 * 37308 / 38499, 2)
+    assert french == 96.91
+    add('MC', 'Monaco', 'Monaco · national estimate', 'OIF questionnaire',
+        'Reported share of French speakers', 'French speakers', [(2016, french)],
+        'ODSEF · Université Laval and Organisation internationale de la Francophonie',
+        'https://www.odsef.fss.ulaval.ca/sites/odsef.fss.ulaval.ca/files/uploads/odsef-lfdm-2022.pdf#page=100',
+        'Marcoux, Richard and Wolff (2022), Monaco, pp. 87–88. OIF questionnaire of 2017, 2016 figures.',
+        'The national return reports 37,308 French speakers among 38,499 residents. '
+        'It does not specify their first language or whether they spoke other languages. '
+        'Later projections reuse the 2016 share and provide no new observation.')
 
     data['countryRates'] = points
     return catalogue

@@ -67,11 +67,15 @@ function hasYugoslavBreakdown(code,t){
 // Turkish, Armenian and Georgian borders. Its schools cannot be split.
 const easternDistricts=new Map([
   ['RU-SPB',['RU','RU']],['KZ-AKM',['KZ','RU']],
+  ['AM-ERI',['AM','AM']],['AZ-RUR',['AZ','AZ']],['GE-AKH',['GE','GE']],
   ['AZ-BAK',['AZ','AZ']],['EE-TAL',['EE','EE']],['LV-RIG',['LV','LV']],['GE-TIF',['GE','GE']],
   ['BY-GRO',['BY','PL']],['PL-BIA',['BY','PL']],['LT-VIL',['LT','PL']],
   ['AM-EDU',['AM','AM']],['TR-KAR-EDU',['TR-KAR','TR','AM','GE']]
 ]);
 const districtParents=new Set([...easternDistricts.values()].flatMap(units=>units.slice(1)));
+// Both 1910 Galicia groups overlap the 1921 Polish return. Keep the
+// earlier districts together when a selected local year displaces it.
+const polishDistricts={PL:['PL-GAL','UA-GAL','BY-GRO','PL-BIA','LT-VIL']};
 let preferYugoslavTotal=false,preferAlsace=false;
 // In the detailed view the parent reports only what remains. Replace its
 // row in the displayed series so the chart and CSV use the same geography.
@@ -130,6 +134,7 @@ function useCountryReturn(p,r,start,end){
     return true
   }
   if(p.layout==='surveys')return matchesTerritory(percentageReturns);
+  if(start<=1921&&end>=1921&&!matchesTerritory(polishDistricts))return false;
   const group=censusParts.get(p.region);
   if(group?.whole&&p.region!==group.parent&&r[0]===group.full[0])return false;
   // Keep the 1897 partition intact unless the reader selects a district

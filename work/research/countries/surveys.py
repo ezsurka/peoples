@@ -253,9 +253,37 @@ def balkan_surveys():
         yield 'MK', year, n, dict(zip(labels, shares, strict=True))
 
 
+def eastern_surveys():
+    # Institute of Sociology, monitoring appendix, e6. Keep both languages
+    # as a single answer and retain the other and nonresponse columns.
+    labels = ['Ukrainian', 'Russian', 'Ukrainian and Russian', 'Other', 'No answer']
+    for year, values in [
+        (1992, [36.8, 29.0, 32.0, 2.0, 0.2]),
+        (1994, [36.7, 32.4, 29.4, 0.7, 0.8]),
+        (1996, [36.9, 33.1, 29.6, 0.4, 0.0]),
+        (1998, [37.6, 33.4, 28.4, 0.5, 0.1]),
+    ]:
+        assert round(sum(values), 1) == 100
+        yield 'UA', year, None, dict(zip(labels, values, strict=True))
+
+    # Russian Statistical Yearbook 2002, table 5.11, both 1994 columns.
+    # Rates per 100,000, not a sample of 100,000 people.
+    per_100k = {
+        'Russian': 82950, 'Tatar': 3773, 'Ukrainian': 2345, 'Chuvash': 1172, 'Bashkir': 936,
+        'Belarusian': 662, 'Mordovian': 636, 'German': 536, 'Udmurt': 485, 'Armenian': 485,
+        'Avar': 411, 'Mari': 405, 'Kazakh': 387, 'Ossetian': 315, 'Buryat': 308, 'Sakha (Yakut)': 300,
+        'Kabardian': 274, 'Jewish': 268, 'Komi': 244, 'Lezgin': 201, 'Kumyk': 195, 'Ingush': 172,
+        'Tuvan': 144,
+    }
+    assert sum(per_100k.values()) == 97604
+    per_100k['Remaining population'] = 100000 - sum(per_100k.values())
+    yield 'RU', 1994, None, {k: v / 1000 for k, v in per_100k.items()}
+
+
 def national_surveys():
     yield from early_surveys()
     yield from balkan_surveys()
+    yield from eastern_surveys()
     # Gallup reports the national shares, but gives no interview count.
     yield 'DK', 1950, None, {'Yes': 20, 'Partly': 12, 'No': 68}
     # Table 3, sample I. Table 1 covers only parents from the same sample.
@@ -477,7 +505,8 @@ def attach_surveys(data, roster):
             n = int(row['interviews']) if row['interviews'] else None
             values = json.loads(row['percentages'])
             assert all(v is None or type(v) in (int, float) and 0 <= v <= 100 for v in values.values())
-            assert n is None if (code, year) == ('DK', 1950) else n and n > 0
+            assert n is not None or (code, year) in local
+            assert n is None or n > 0
             name = 'Czechia' if code == 'CZ' else roster[code]['name']
             ages, unit = '15+', 'interviews'
             basis = 'L'
@@ -740,6 +769,28 @@ def attach_surveys(data, roster):
                          'Urban residents in the 2024 study. The survey panel changed from 2023.')
                 note = (f'Online quota survey. {scope} Shares overlap. English has no published percentage for this '
                         'question. The 2020 survey counted bilingual responses separately.')
+            elif code == 'UA' and year < 2000:
+                basis, ages = 'U', 'over 18'
+                title = 'Ukraine · national monitoring survey'
+                question = 'Usual language at home'
+                publisher = 'Institute of Sociology · National Academy of Sciences of Ukraine'
+                url = 'https://i-soc.com.ua/assets/files/monitoring/dodatki2018.pdf#page=48'
+                sample_url = 'https://i-soc.com.ua/assets/files/monitoring/dodatki2016.pdf#page=2'
+                location = f'2018 monitoring appendix, table e6, {year} column. Sample design in the 2016 appendix.'
+                note = ('Adults over 18. The mixed response means either language depending on circumstances. '
+                        'The series averaged about 1,800 respondents per wave. The table gives no exact '
+                        'sample size for this year. Later surveys here ask about native language.')
+            elif (code, year) == ('RU', 1994):
+                basis, ages = 'N', 'all'
+                title = 'Russian Federation · 1994 microcensus'
+                question = 'Nationality in the microcensus'
+                publisher = 'Goskomstat of Russia · Russian Statistical Yearbook 2002'
+                url = 'https://istmat.org/files/uploads/43527/rossiyskiy_statisticheskiy_ezhegodnik_2002.pdf#page=94'
+                sample_url = 'https://www.demoscope.ru/weekly/knigi/ns_r16/acrobat/nr16.pdf#page=23'
+                location = 'Table 5.11, p. 93, both 1994 columns. Sample design in Население России 2016, §1.3.'
+                note = ('February 1994 sample of about 5% of residents. Excludes Chechnya, closed towns and '
+                        'some institutions. The 23 published rates per 100,000 sum to 97.604%. The remaining '
+                        '2.396% is the difference. Some categories combine groups for comparison with earlier censuses.')
             elif code == 'UA':
                 _, dates, sample_path = UKRAINE_WAVES[year]
                 publisher = 'Razumkov Centre'
@@ -772,6 +823,8 @@ def attach_surveys(data, roster):
             assert len(dict(shares)) == len(shares) and shares
             ordered = [v for pair in sorted(shares, key=lambda item: -item[1]) for v in pair]
             scope = ages if unit in ('pupils', 'households') else 'ages ' + ages
+            if ages == 'all':
+                scope = 'all ages'
             p[3].append([year, basis, source, n, ordered, None, question, scope, unit])
             catalogue.append([code, year, title, question, n, publisher, url, location, sample_url, note, values])
     assert not local and not standard

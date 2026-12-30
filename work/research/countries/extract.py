@@ -314,6 +314,38 @@ def baltic():
 
 
 def kazakhstan():
+    # The 1999 column in the 2009 volume has its own row order and
+    # categories. Read the national total before the urban/rural panels.
+    groups = ('Kazakh|Russian|Abaza|Abkhaz|Avar|Austrian|Agul|Adyghe|Azerbaijani|Albanian|Aleut|Altai|'
+              'American|English|Arab|Armenian|Assyrian|Afghan|Balkar|Bashkir|Belarusian|Baloch|Bulgarian|'
+              'Buryat|Hungarian|Veps|Vietnamese|Gagauz|Dutch|Greek|Georgian|Dargin|Dolgan|Dungan|Jewish|'
+              'Mountain Jewish|Georgian Jewish|Central Asian Jewish|Izhorian|Ingush|Spanish|Italian|'
+              'Itelmen|Kabardian|Kalmyk|Karaim|Karakalpak|Karachay|Karelian|Ket|Kyrgyz|Chinese|Komi|'
+              'Komi-Permyak|Korean|Koryak|Krymchak|Cuban|Kumyk|Kurdish|Lak|Latvian|Lezgin|Livonian|'
+              'Lithuanian|Mansi|Mari|Moldovan|Mongol|Mordvin|Nanai|Peoples of India and Pakistan|German|'
+              'Nenets|Negidal|Nivkh|Nogai|Oroch|Ossetian|Persian|Polish|Romanian|Rutul|Rushani|Sámi|'
+              'Sakha (Yakut)|Selkup|Serbian|Slovak|Tabasaran|Tajik|Talysh|Tatar|Crimean Tatar|Tat|Tofa|'
+              'Tuvan|Turkish|Turkmen|Udi|Udmurt|Udege|Uzbek|Uyghur|Ukrainian|Ulta (Orok)|Ulch|Finnish|'
+              'French|Croatian|Khakas|Khanty|Tsakhur|Roma|Circassian|Czech|Chechen|Chuvan|Chuvash|Chukchi|'
+              'Swedish|Shor|Shughni|Evenk|Even|Enets|Estonian|Yukaghir|Japanese')
+    counts = [
+        8011452, 4480675, 64, 185, 1407, 45, 126, 130, 78325, 46, 8, 462, 98, 81, 533, 14762, 371, 491, 2079,
+        23247, 111924, 33, 6916, 553, 440, 30, 29, 678, 21, 12705, 5361, 879, 25, 36945, 6745, 14, 18, 28, 15,
+        16900, 34, 113, 2, 23, 731, 28, 1497, 1400, 411, 5, 10925, 3510, 387, 935, 99944, 48, 20, 50, 643,
+        32764, 590, 1816, 4619, 3, 7070, 8, 6495, 19462, 602, 16145, 19, 682, 353462, 83, 1, 8, 350, 4, 2039,
+        2870, 47302, 594, 113, 20, 2, 115, 3, 1, 48, 298, 25673, 691, 249052, 1007, 51, 29, 35, 78711, 1733,
+        294, 9095, 47, 370765, 210377, 547065, 1, 3, 547, 31, 39, 355, 24, 17, 5130, 182, 945, 31802, 375,
+        11864, 19, 24, 212, 21, 30, 28, 7, 1819, 6, 35]
+    values = dict(zip(groups.split('|'), counts, strict=True))
+    assert len(values) == 129
+    add('KZ', 1999, 'N', 'Kazakhstan', 'Census nationality', 14981281,
+        'Agency of Statistics of the Republic of Kazakhstan',
+        'https://stat.gov.kz/upload/medialibrary/7e7/0xycss5fu6xv4tgr7uznyaivd43mc235/'
+        '%D0%9D%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D1%81%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BA%D0%B0%D0%B7.pdf#page=5',
+        '2009 census results, Халықтың ұлттық құрамы, pp. 4–6, Барлық халық, 1999 column.',
+        'Whole country including its Asian territory. This retrospective table supplies both the '
+        '1999 total and its breakdown. It separates Tat, Tatar and Crimean Tatar.', values)
+
     # Table 1, all residents, both sexes. Resolve ambiguous translations in
     # the English edition against the original names in the Kazakh edition.
     # Preserve separate entries for Tat and Tatar, Even and Evenk, etc.
@@ -1941,6 +1973,19 @@ def liechtenstein():
 
 
 def poland():
+    add('PL', 1921, 'N', 'Poland · 1921 census area', 'Declared nationality', 25694700,
+        'Polish census · reproduced by A. Jeziorkowska-Polakowska and S. J. Dąbrowski',
+        'https://biblioteka.teatrnn.pl/Content/131636/%C5%BBydowskie%20organizacje%20skautowe%20'
+        'na%20Lubelszczy%C5%BAnie%201916-1949.pdf#page=16',
+        'Narodowości według spisu z 1921 r., introduction, note 5. Census of 30 September 1921, '
+        'Tablice państwowe, vol. 31, p. 56.',
+        'Includes the military. Excludes Upper Silesia and the Vilnius territories outside the census. '
+        'Boycotts and nonparticipation affected the figures. The source renders Ruthenian as Ukrainian. '
+        'Tutejsi (local) is separate from other and unknown answers.',
+        {'Polish': 17789287, 'Ruthenian': 3898428, 'Jewish': 2048878, 'Belarusian': 1035693,
+         'German': 769392, 'Lithuanian': 24044, 'Russian': 48920, 'Tutejsi (local)': 38943,
+         'Czech': 30628, 'Other': 9856, 'Unknown': 631})
+
     # Supplement, p. XVI. Footnote b includes 304,322 in Poland's total
     # but excludes them from both geographic splits and the four categories.
     towns = [6395670, 189911, 785450, 53558]
