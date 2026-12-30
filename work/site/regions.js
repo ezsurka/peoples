@@ -50,8 +50,10 @@ const territorialReturns={
   'GB-WLS':['GB-CAE-EDU','GB-CGN-EDU'],
   // Populate from the country prefix. Shifted periods can include
   // both a 1930 census and earlier district or school registers.
-  GB:[],DE:[],AL:[],BA:[],GR:[],MD:[],MK:[],RO:[],RS:[],XK:[],SE:[],VA:[]
+  GB:[],DE:[],AL:[],BA:[],CZ:[],GR:[],MD:[],MK:[],RO:[],RS:[],XK:[],SE:[],VA:[]
 };
+// Earlier Hungarian and Austrian partitions have their own rules.
+const wartimeReturns={SK:['SK-WAR','SK-S'],UA:['UA-ZAK']};
 // In shifted windows a national survey can overlap departmental rates.
 // Keep the two layouts' sets of parent and child markers independent.
 const percentageReturns={};
@@ -115,6 +117,10 @@ function useCountryReturn(p,r,start,end){
   const points=countryPools[p.layout];
   let include1921=true;
   const eligible=row=>row[0]>=start&&row[0]<=end&&matchMeasure(row)&&(include1921||row[0]!==1921);
+  // Orava and Spiš cross the Polish census boundary. If a Polish
+  // return qualifies, use it unless the reader has selected 1940.
+  const polishOverlap=start<=1940&&end>=1940&&p.layout==='countries'&&basis!=='lang';
+  const preferPoland=polishOverlap&&preferredYear!==1940&&points.get('PL')[5].some(eligible);
   const outranks=(code,preferTie,row=r)=>points.get(code)?.[5].some(other=>
     eligible(other)&&(dateRank(other[0])>dateRank(row[0])||preferTie&&other[0]===row[0]));
   function matchesTerritory(territories){
@@ -125,6 +131,7 @@ function useCountryReturn(p,r,start,end){
       // Check the national census date on both sides of the comparison.
       // A 1928 Greek return and the Dodecanese in 1947 can coexist.
       const included=(code,t)=>!(code==='GR-TH-EDU'&&t<1912||code==='GR-DOD'&&t<1947||
+        code==='SK-WAR'&&preferPoland||code==='UA-ZAK'&&t<1945||
         code==='RS-VOJ'&&country==='RS'&&t<1918);
       const preferParts=country!=='YU'||!preferYugoslavTotal;
       // These enrolment figures cover only students. Use them when
@@ -139,6 +146,8 @@ function useCountryReturn(p,r,start,end){
     return true
   }
   if(p.layout==='surveys')return matchesTerritory(percentageReturns);
+  if(p.region==='SK-WAR'&&preferPoland||p.region==='PL'&&polishOverlap&&preferredYear===1940)return false;
+  if(start<=1941&&end>=1940&&!matchesTerritory(wartimeReturns))return false;
   // The 1941 Estonian registration includes Petseri. Part of that
   // district was in the Russian SFSR by the time of the 1959 census.
   if(p.region==='RU'&&r[0]===1959&&start<=1941&&preferredYear===1941)return false;

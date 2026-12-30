@@ -223,6 +223,52 @@ def transcriptions():
             dict(zip(groups, values[1:], strict=True)))
 
 
+def central_europe():
+    add('CZ-BOH', 1900, 'U', 'Bohemia · Austria-Hungary', 'Language of everyday use',
+        6271012, 'David Spielbüchler · University of Vienna',
+        'https://utheses.univie.ac.at/thesis/54506#page=15',
+        'Table 4, p. 15, 1900 row, after Peter Urbanitsch.',
+        'Kingdom of Bohemia only. Moravia and Austrian Silesia are outside this table. '
+        'The language counts exclude foreign citizens. Prague locates the kingdom.',
+        {'German': 2337013, 'Czech': 3930093, 'Other': 3906})
+
+    # The 51,776 people in the second column are already in the first.
+    add('CZ-BOR', 1945, 'N', 'Czech borderlands · Czechoslovakia',
+        'Postwar administrative classification', 3649137, 'Eliška Petrová · Charles University',
+        'https://dspace.cuni.cz/bitstream/handle/20.500.11956/152740/130304048.pdf?sequence=1#page=53',
+        'Appendix 3, p. 53, 9 December 1945, citing Tomáš Staněk, p. 114.',
+        'Borderlands only, during the forced displacement of Germans. The table groups Czechs with '
+        'other Slavs. Its 51,776 German anti-fascists are a subset of the German count. '
+        'Liberec marks the region. These are administrative categories.',
+        {'German': 1918181, 'Czechs and other Slavs': 1730956})
+
+    study = 'https://www.muzeologia.sk/index_htm_files/Premeny_obyvatelstva_TISLIAR%2C%20SPROCHA.pdf#page=80'
+    authors = 'Pavol Tišliar and Branislav Šprocha'
+    add('SK', 1900, 'L', 'Slovakia · territory reconstructed under Austria-Hungary',
+        'Mother tongue', 2792569, authors, study, 'Table 15, p. 80, 1900 row and note 274.',
+        'People present in the territory reconstructed by the authors from the Hungarian census. '
+        'Other reconstructions use slightly different borders and totals.',
+        {'Slovak': 1700842, 'Hungarian': 759173, 'German': 214302, 'Ruthenian': 84906, 'Other': 33346})
+
+    # The footnote changes both the population base and the labels.
+    add('SK-WAR', 1940, 'N', 'Slovakia · wartime borders', 'Nationality of citizens',
+        2591368, authors, study, 'Table 15, p. 80, 1940 row and footnote. See also p. 25.',
+        'Citizens only. The first column includes 3,253 Czechs. The fourth means Ukrainian in 1940. '
+        'The territory excluded southern areas then in Hungary and included parts of Orava and Spiš '
+        'counted by Poland in other years. The wartime classification was subject to political pressure.',
+        {'Slovak and Czech': 2244264, 'Hungarian': 45880, 'German': 130192, 'Ukrainian': 61270,
+         'Other': 109762})
+
+    add('SK-S', 1941, 'L', 'Southern Slovakia · Hungary', 'Mother tongue', 857347,
+        'Károly Kocsis · Hungarian census',
+        'https://kisebbsegkutato.tk.elte.hu/uploads/files/olvasoszoba/migraciokot/Telepitesek_es_az_etnikai%20terszerkezet.pdf#page=25',
+        'Table 1, Belvederi Dél-Szlovákia, 1941 row and territorial note.',
+        'Only the part of present Slovakia transferred to Hungary in November 1938. '
+        'The table balances at 857,347. The prose gives 857,529, with the same Hungarian and Slovak '
+        'counts. The map uses the table throughout. Košice marks the area.',
+        {'Slovak': 113619, 'Hungarian': 728904, 'Other': 14824})
+
+
 def czechia(cache):
     # Bohemia, Moravia and Austrian Silesia. Check both margins of table 1.
     lands = [(4241918, 2467724, 1541, 1761, 6712944),
@@ -2951,6 +2997,7 @@ def historical(cache):
 def main(cache):
     cache.mkdir(parents=True, exist_ok=True)
     transcriptions()
+    central_europe()
     czechia(cache)
     baltic()
     baltic_censuses(cache)

@@ -100,11 +100,25 @@ def country_rows(data):
                'The other categories used language affiliation.'),
         1951: (276136, 'Everyday language', 'The four counts sum to the Statistics Austria population total.'),
     }
-    for idx, code in [(3, 'SK'), (7, 'HR'), (8, 'HR'), (9, 'AT-BGL'), (12, 'HU'), (13, 'HU')]:
+    for idx, code in [(3, 'SK'), (5, 'UA-ZAK'), (7, 'HR'), (8, 'HR'), (9, 'AT-BGL'), (12, 'HU'), (13, 'HU')]:
         name, url, _, rows = data['regions'][idx]
         if not url.startswith('https://'):
             url = 'https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/tables/' + url
         for j, (year, kind, n, groups) in enumerate(rows):
+            if idx == 5:
+                # Table 1 specifies mother tongue in 1941 despite the
+                # generic heading in the condensed regional series.
+                if year != 1941:
+                    continue
+                full = more[idx, j]
+                assert n == 854772 and len(full) == 14
+                record(code, year, 'L', 'Transcarpathia · Hungary', 'Mother tongue', n,
+                       'Kocsis et al.', url, 'Table 1, present territory of Transcarpathia, 1941 and notes',
+                       'Hungarian census on the present territory of Transcarpathia. Uzhhorod marks '
+                       'the region. The source combines Ruthenians and Ukrainians and labels one '
+                       'language group Jewish. The Ukrainian SSR did not include this area until after the war.',
+                       dict(zip(full[::2], full[1::2], strict=True)))
+                continue
             if idx == 9:
                 if year not in burgenland:
                     continue

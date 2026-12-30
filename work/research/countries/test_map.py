@@ -499,10 +499,13 @@ def check(browser, base):
             observations = by_decade[row['series'], start, field]
             assert int(row[field.replace('dates', 'records')]) == len(observations)
             assert list(map(int, row[field].split())) == sorted(set(observations.values()))
-    assert sum(bool(row['dates']) for row in decades) == 481
-    assert sum(bool(row['dates'] or row['survey_dates'] or row['rate_dates']) for row in decades) == 580
-    assert '580 of 780' in page.inner_text('.intro') and '372 of 416' in page.inner_text('.intro')
-    assert all(r['dates'] for r in decades if r['series'] in ('RS', 'RO'))
+    assert sum(bool(row['dates']) for row in decades) == 486
+    assert sum(bool(row['dates'] or row['survey_dates'] or row['rate_dates']) for row in decades) == 585
+    assert '585 of 780' in page.inner_text('.intro') and '372 of 416' in page.inner_text('.intro')
+    assert all(r['dates'] for r in decades if r['series'] in ('RS', 'RO', 'CZ', 'SK'))
+    assert [links['country-' + code][2] for code in (
+        'CZ-BOH-1900-U', 'CZ-BOR-1945-N', 'SK-1900-L', 'SK-WAR-1940-N',
+        'SK-S-1941-L', 'UA-ZAK-1941-L')] == [6271012, 3649137, 2792569, 2591368, 857347, 854772]
     assert {t for code, t in combined if code == 'MC'} == {2000}
     assert len(combined) == 372 and rate_dates.keys() - counts.keys() == {
         ('MC', 2000), ('AL', 1880),
@@ -569,6 +572,11 @@ def check(browser, base):
           count('EE',1881,'Estonian')===790455&&count('EE',1881,'Unknown / unavailable')===732&&
           count('EE',1941,'Separately registered')===17927&&count('EE',1941,'Unknown / unavailable')===1313&&
           count('LV-RIG',1881,'German')===66775&&count('GR-DOD',1947,'Greek')===108031&&
+          count('CZ-BOH',1900,'Czech')===3930093&&count('CZ-BOH',1900,'Other')===3906&&
+          count('CZ-BOR',1945,'German')===1918181&&count('CZ-BOR',1945,'Czechs and other Slavs')===1730956&&
+          count('SK',1900,'Slovak')===1700842&&count('SK-WAR',1940,'Slovak and Czech')===2244264&&
+          count('SK-WAR',1940,'Ukrainian')===61270&&count('SK-S',1941,'Hungarian')===728904&&
+          count('UA-ZAK',1941,'Ruthenian / Ukrainian')===502329&&count('UA-ZAK',1941,'Hungarian')===233840&&
           count('EE-TAL',1913,'Estonian')===83133&&count('LV-RIG',1913,'German')===68728&&
           count('AZ-BAK',1913,'Armenian')===41685&&count('LT-VIL',1916,'Polish')===127261&&
           count('AM-ERI',1880,'Georgian')===26&&count('AM-ERI',1886,'Armenian')===7142&&
@@ -868,6 +876,10 @@ def check(browser, base):
             mapped_groups(['AL', 'AL-NC'], {'AL': 1003097})
             mapped_groups(['MD', 'MD-CH-EDU', 'MD-BD-EDU'], {'MD': 2864402})
         if start == 1940:
+            for code, suffix in [('CZ-BOR', '1945N'), ('SK-WAR', '1940N'), ('SK-S', '1941L'), ('UA-ZAK', '1941L')]:
+                assert expected.pop(code)[2] == 'CT' + code + suffix
+            mapped_groups(['CZ', 'CZ-BOR', 'SK', 'SK-S', 'SK-WAR', 'UA', 'UA-ZAK', 'PL'],
+                          {'CZ': 8896133, 'SK': 3442317, 'UA': 41869046, 'PL': 23929757})
             assert expected.pop('GB-CGN-EDU')[2] == 'CTGB-CGN-EDU1949L'
             assert expected.pop('GB-CAE-EDU')[2] == 'CTGB-CAE-EDU1943L'
             assert expected.pop('GR-DOD')[2] == 'CTGR-DOD1947L'
@@ -885,6 +897,8 @@ def check(browser, base):
             assert cyprus.pop('No English or unspecified') == 407568
             assert sum(cyprus.values()) == 42546 and cyprus['English mother tongue'] == 1057
         if start == 1900:
+            assert expected.pop('CZ-BOH')[2] == 'CTCZ-BOH1900U'
+            mapped_groups(['CZ', 'CZ-BOH', 'SK'], {'CZ': 10059257, 'SK': 2935139})
             assert expected.pop('AT-KTN')[2] == 'CTAT-KTN1900U'
             mapped_groups(['GR', 'GR-TH-EDU'], {'GR': 2631952, 'GR-TH-EDU': 162})
             assert expected.pop('FR-AL')[2] == 'CTFR-AL1900L'
@@ -1021,7 +1035,7 @@ def check(browser, base):
                     }
                     const expected=preferredYear===1880&&t===1880?1880:
                         preferredYear===1900&&t+windowSize>1900?1900:1890;
-                    if(rows.some(r=>r[0]!==expected)||rows.length!==({1880:4,1890:8,1900:2})[expected])return false
+                    if(rows.some(r=>r[0]!==expected)||rows.length!==({1880:4,1890:8,1900:3})[expected])return false
                 }
             }
             return true
@@ -1296,6 +1310,33 @@ def check(browser, base):
         setCountryDetail(null);
         windowSize=20;offsetYear=0;basis='auto';preferredYear=null;
         return true
+    }""")
+    # A shifted window can include Poland's interwar or postwar totals,
+    # wartime Slovakia, its disjoint southern strip, and the 1950 census.
+    assert ev("""()=>{
+        try{
+          for(windowSize of [5,10,20])for(let t=1881;t<=1945;t++){
+            offsetYear=t%windowSize;
+            const date=k=>choose(countryPoints.get(k),t)?.[0];
+            const inside=y=>t<=y&&y<t+windowSize;
+            for(basis of ['auto','lang','eth'])for(preferredYear of [null,1900,1930,1939,1940,1941,1945,1946,1950,1959]){
+              if(date('CZ')&&(date('CZ-BOH')||date('CZ-BOR')))return false;
+              if(inside(1900)&&basis!=='eth'&&preferredYear===1900&&
+                 (date('CZ-BOH')!==1900||date('SK')!==1900))return false;
+              if(inside(1945)&&basis!=='lang'&&preferredYear===1945&&date('CZ-BOR')!==1945)return false;
+              if(date('SK')&&(date('SK-WAR')||date('SK-S'))||date('SK-WAR')&&date('PL'))return false;
+              if(date('UA-ZAK')&&date('UA')>=1945)return false;
+              if(inside(1940)&&preferredYear===1940&&basis!=='lang'&&date('SK-WAR')!==1940)return false;
+              if(inside(1941)&&preferredYear===1941&&basis!=='eth'&&
+                 (date('SK-S')!==1941||date('UA-ZAK')!==1941))return false;
+              if(t===1940&&windowSize===10&&basis==='auto'&&preferredYear===null&&
+                 (date('PL')!==1946||date('SK-S')!==1941||date('UA-ZAK')!==1941||date('CZ-BOR')!==1945))return false;
+              if(t===1930&&windowSize===20&&basis==='auto'&&preferredYear===null&&
+                 (date('UA')!==1939||date('UA-ZAK')!==1941))return false
+            }
+          }
+          return true
+        }finally{basis='auto';preferredYear=null;offsetYear=0;windowSize=20}
     }""")
     # Riga and the 1881 Estonian counties can displace the overlapping
     # Russian return. Check the empire and constituent versions.
