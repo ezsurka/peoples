@@ -14,7 +14,7 @@ For changes to census inputs, grouping or map selection, follow [the import chec
 
 ## Production
 
-1. Before pushing, verify that the existing Vercel project [peoples-atlas](https://vercel.com/ezsurkas-projects/peoples-atlas/settings/git) is connected to [ezsurka/peoples](https://github.com/ezsurka/peoples) with production branch `main`.
+1. Before pushing, verify that the existing Vercel project [peoplesofeurope](https://vercel.com/ezsurkas-projects/peoplesofeurope/settings/git) is connected to [ezsurka/peoplesofeurope](https://github.com/ezsurka/peoplesofeurope) with production branch `main`.
 2. Push to GitHub and wait for Vercel's automatic production deployment of that exact commit to reach `READY`. Keep the existing project and domain. Do not substitute a manual deployment unless the user explicitly requests one.
 3. Confirm that [the public atlas](https://peoples-of-europe.vercel.app/) serves that deployment. Reproduce the requested behavior there in a fresh browser session before reporting the change as live.
 

@@ -47,7 +47,7 @@ The checked inputs live in the map directory. The web build needs no network and
 
 ## Reproducing the checks
 
-Use Python 3.10+ and openpyxl from the atlas requirements. From the [atlas checkout](https://github.com/ezsurka/peoples/tree/main/work/research) run the following commands at the repository root. Choose directories outside the public web build.
+Use Python 3.10+ and openpyxl from the atlas requirements. From the [atlas checkout](https://github.com/ezsurka/peoplesofeurope/tree/main/work/research) run the following commands at the repository root. Choose directories outside the public web build.
 
 ~~~sh
 python3 work/research/collect.py --cache /tmp/census-input --out /tmp/census-review --download --check

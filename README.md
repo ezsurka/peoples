@@ -185,7 +185,7 @@ The default build serves every file from the existing site. To use a separate Cl
 
 Verify the uploaded byte hashes and cross-origin headers before setting the main web build's `ATLAS_ASSET_ORIGIN` to the HTTPS origin of that project. Keep the assets in the main deployment as well. If a mirrored file is missing, damaged or late, the browser requests that file from the main site. Unset the variable and rebuild to use only the main site again. The domain, map links, downloads and subscription feed continue to use their existing URLs.
 
-The [peoples-atlas project](https://vercel.com/ezsurkas-projects/peoples-atlas/settings/git) should build and publish pushes to `ezsurka/peoples` on `main` automatically. Follow the [release checks](AGENTS.md) to verify the Git connection, production commit and live map. To check the 20% land rule on the deployed map, run `python3 work/test_gaps.py https://peoples-of-europe.vercel.app/` with the browser test dependencies installed.
+The [peoplesofeurope project](https://vercel.com/ezsurkas-projects/peoplesofeurope/settings/git) should build and publish pushes to `ezsurka/peoplesofeurope` on `main` automatically. Follow the [release checks](AGENTS.md) to verify the Git connection, production commit and live map. To check the 20% land rule on the deployed map, run `python3 work/test_gaps.py https://peoples-of-europe.vercel.app/` with the browser test dependencies installed.
 
 ## Publishing an atlas update
 
