@@ -1209,5 +1209,19 @@
   "window": "venster",
   "year": "jaar",
   "years": "jaar",
-  "{share} of tile inside reference area": "{share} van het gebied ligt binnen het referentiegebied"
+  "{share} of tile inside reference area": "{share} van het gebied ligt binnen het referentiegebied",
+  "Country": "Land",
+  "Countries": "Landen",
+  "Nationwide": "Landelijk",
+  "All countries": "Alle landen",
+  "New": "Nieuw",
+  "Covered": "Gedekt",
+  "Gap": "Ontbreekt",
+  "Recorded": "Vastgelegd",
+  "Added": "Toegevoegd",
+  "today": "nu",
+  "Latest data": "Nieuwste gegevens",
+  "Coverage by country": "Dekking per land",
+  "Includes partial records.": "Ook gedeeltelijke gegevens tellen mee.",
+  "Select a cell to see the sources and open the map.": "Selecteer een cel om de bronnen te bekijken en de kaart te openen."
 }

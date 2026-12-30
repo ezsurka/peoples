@@ -1,16 +1,21 @@
 const releases=/*RELEASES*/;
+const runtimeSnapshot=/*ATLAS_RUNTIME*/null;
 const contactEmail=/*CONTACT_EMAIL*/null;
 const feedUrl=document.querySelector('link[type="application/atom+xml"]').href;
 const atomLink=()=>`<a class="atomLink" target="_blank" rel="noopener noreferrer" href="${esc(feedUrl)}">${icon('feed')} Atom feed</a>`;
 
-function dataMenu(){
-  modal('Data',`<button id="sources" class="choose">${icon('book')} Sources</button>
-    <button id="updates" class="choose">${icon('log')} Update log</button>`,420);
-  $('sources').onclick=()=>sources();
-  $('updates').onclick=()=>updateLog()
+function positionContact(){
+  const panel=$('contactPanel');
+  if(panel.hidden)return;
+  const button=$('contact').getBoundingClientRect();
+  panel.style.left=clamp(button.left+(button.width-panel.offsetWidth)/2,10,innerWidth-panel.offsetWidth-10)+'px';
+  panel.style.top=button.bottom+8+'px'
 }
 function contact(){
-  modal('Contact',`<p><a id="contactEmail" href="mailto:${esc(contactEmail)}" translate="no" dir="ltr">${esc(contactEmail)}</a></p>`,420)
+  popup('contactPanel','contact');
+  if($('contactPanel').hidden)return;
+  positionContact();
+  $('contactEmail').focus({preventScroll:true})
 }
 function subscription(){
   const url=new URL('https://feedrabbit.com/subscriptions/new');
@@ -42,21 +47,38 @@ function updateLog(id,day){
        <h3>${esc(title)}</h3><p>${esc(note)}</p>${target}
     </li>`
   });
+  const days=Object.entries(runtimeSnapshot.daily_ms).reverse();
+  const hours=ms=>(ms/3600000).toFixed(1)+'h';
+  const total=hours(days.reduce((sum,[,ms])=>sum+ms,0));
+  const through=new Date(runtimeSnapshot.through);
   modal('Update log',`<div class="row followRow">
     <button id="emailLog" class="subscribeAction">${icon('mail')} Get updates by email</button>
-    <small class="releaseRunTime" translate="no">Total run time: 16.3h (Astra 6.3 Max)</small>
+    <button class="releaseRunTime" translate="no" aria-expanded="false" aria-controls="runtimeBreakdown">Total run time: ${total} (Astra 6.3 Max) ${icon('arrow')}</button>
     ${atomLink()}
-  </div><ol class="releases">${cards.join('')}</ol>`,640);
+  </div><section id="runtimeBreakdown" hidden translate="no">
+    <strong>Recorded through <time datetime="${runtimeSnapshot.through}">${releaseDate.format(through)} · ${releaseTime.format(through)} UTC</time></strong>
+    <p>Elapsed time on atlas development tasks includes tool use. Parallel runs count separately. Unfinished runs count only through their last recorded activity.</p>
+    <dl>${days.map(([day,ms])=>`<div><dt>${releaseDate.format(new Date(day))}</dt><dd>${hours(ms)}</dd></div>`).join('')}</dl>
+    <small>Days follow Budapest time. Each figure is rounded independently.</small>
+  </section><ol class="releases">${cards.join('')}</ol>`,undefined,'updates');
   $('emailLog').onclick=subscription;
-  for(const a of document.querySelectorAll('.releaseMap'))a.onclick=event=>{
+  $('dialog').querySelector('.releaseRunTime').onclick=event=>{
+    $('runtimeBreakdown').hidden=!$('runtimeBreakdown').hidden;
+    event.currentTarget.setAttribute('aria-expanded',!$('runtimeBreakdown').hidden)
+  };
+  bindMapLinks($('modalContent'));
+  const entry=$('dialog').querySelector('.linked');
+  if(entry) $('dialog').scrollTop=entry.offsetTop-$('modalHead').offsetHeight-5
+}
+function bindMapLinks(root){
+  for(const a of root.querySelectorAll('a[data-map]'))a.onclick=event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     $('dialog').close();
     if(ready&&location.pathname===a.pathname&&location.hash===a.hash)openFeatured(a.dataset.map)
   };
-  const entry=$('dialog').querySelector('.linked');
-  if(entry) $('dialog').scrollTop=entry.offsetTop-$('modalHead').offsetHeight-5
 }
 function openFeatured(hash){
+  if(['coverage','sources','subscribe','update-log'].includes(hash))return;
   if(hash&&!regionalLink(hash)&&requireSettlements(()=>openFeatured(location.hash.slice(1))))return;
   if(/-(areas|historic)$/.test(hash)&&requireTileGeometry(()=>openFeatured(location.hash.slice(1)),
      hash.endsWith('-historic')?'historic':'area'))return;
@@ -96,6 +118,8 @@ function openAtlasLink(){
   const hash=location.hash.slice(1);
   if(hash==='subscribe')return subscription();
   if(hash==='update-log')return updateLog();
+  if(hash==='coverage')return openCoverage();
+  if(hash==='sources')return sources();
   if(!hash){
     const query=new URLSearchParams(location.search),id=query.get('update'),day=query.get('digest');
     if(day&&releases.some(item=>digestDate.format(new Date(item.at))===day))return updateLog(null,day);
@@ -106,6 +130,12 @@ function openAtlasLink(){
 }
 // Readers following a notification can open the log before any map data arrive.
 $('contact').onclick=contact;
+$('contactEmail').href='mailto:'+contactEmail;
+$('contactEmail').querySelector('span').textContent=contactEmail;
+window.addEventListener('resize',positionContact);
+$('contactPanel').addEventListener('focusout',event=>{
+  if(event.relatedTarget&&event.relatedTarget!==$('contact')&&!$('contactPanel').contains(event.relatedTarget))closePops()
+});
 $('subscribe').onclick=subscription;
 $('dismiss').onclick=()=>$('dialog').close();
 $('dialog').onclick=e=>{

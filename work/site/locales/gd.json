@@ -1210,5 +1210,19 @@
   "window": "uinneag",
   "year": "bliadhna",
   "years": "bliadhna",
-  "{share} of tile inside reference area": "Pàirt den sgìre taobh a-staigh na crìche iomraidh — {share}"
+  "{share} of tile inside reference area": "Pàirt den sgìre taobh a-staigh na crìche iomraidh — {share}",
+  "Country": "Dùthaich",
+  "Countries": "Dùthchannan",
+  "Nationwide": "Air feadh na dùthcha",
+  "All countries": "Gach dùthaich",
+  "New": "Ùr",
+  "Covered": "Còmhdaichte",
+  "Gap": "Beàrn",
+  "Recorded": "Clàr",
+  "Added": "Air a chur ris",
+  "today": "an-diugh",
+  "Latest data": "Dàta as ùire",
+  "Coverage by country": "Còmhdach a rèir dùthcha",
+  "Includes partial records.": "Tha dàta pàirteach ann cuideachd.",
+  "Select a cell to see the sources and open the map.": "Tagh cealla gus na tùsan fhaicinn agus am mapa fhosgladh."
 }

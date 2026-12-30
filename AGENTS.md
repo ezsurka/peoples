@@ -2,7 +2,13 @@
 
 Unless the user directs otherwise, test completed changes, commit only the relevant files and push to the current branch's configured upstream. Verify the full commit SHA on GitHub.
 
-For production releases, follow these steps.
+## Astra 6.3 Max run time
+
+On every day you use Astra 6.3 Max to develop this atlas, refresh the Update log counter before the last build and include the result in that day's Git release. From `work/`, run `python3 -B atlas_runtime.py`. For an isolated release checkout, pass `--project-root` with the original Peoples of Europe workspace. The release entry command also refreshes this snapshot in the original workspace. Repeated refreshes replace the totals for the same tasks.
+
+Check `site/runtime.json` and the displayed total. Commit only the aggregate dates and durations. Never add session files, prompts or account identifiers. Count only verified Astra 6.3 Max project work. Skip inactive days. If the records are unavailable, preserve the last verified snapshot and report the gap. A runtime refresh alone needs no new email announcement.
+
+## Production
 
 1. Before pushing, verify that the existing Vercel project [peoples-atlas](https://vercel.com/ezsurkas-projects/peoples-atlas/settings/git) is connected to [ezsurka/peoples](https://github.com/ezsurka/peoples) with production branch `main`.
 2. Push to GitHub and wait for Vercel's automatic production deployment of that exact commit to reach `READY`. Keep the existing project and domain. Do not substitute a manual deployment unless the user explicitly requests one.

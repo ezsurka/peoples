@@ -1198,5 +1198,19 @@
   "window": "uinneag",
   "year": "bhliain",
   "years": "bliana",
-  "{share} of tile inside reference area": "Cuid den limistéar laistigh den teorainn tagartha — {share}"
+  "{share} of tile inside reference area": "Cuid den limistéar laistigh den teorainn tagartha — {share}",
+  "Country": "Tír",
+  "Countries": "Tíortha",
+  "Nationwide": "Ar fud na tíre",
+  "All countries": "Gach tír",
+  "New": "Nua",
+  "Covered": "Clúdaithe",
+  "Gap": "Bearna",
+  "Recorded": "Taifead",
+  "Added": "Curtha leis",
+  "today": "inniu",
+  "Latest data": "Sonraí is déanaí",
+  "Coverage by country": "Clúdach de réir tíre",
+  "Includes partial records.": "Tá sonraí páirteacha san áireamh.",
+  "Select a cell to see the sources and open the map.": "Roghnaigh cill chun na foinsí a fheiceáil agus an léarscáil a oscailt."
 }

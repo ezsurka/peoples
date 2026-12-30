@@ -1172,5 +1172,19 @@
   "window": "prozor",
   "year": "godine",
   "years": "godina",
-  "{share} of tile inside reference area": "Udio područja unutar referentnih granica je {share}"
+  "{share} of tile inside reference area": "Udio područja unutar referentnih granica je {share}",
+  "Country": "Država",
+  "Countries": "Države",
+  "Nationwide": "Cijela država",
+  "All countries": "Sve države",
+  "New": "Novo",
+  "Covered": "Pokriveno",
+  "Gap": "Praznina",
+  "Recorded": "Zapis",
+  "Added": "Dodano",
+  "today": "danas",
+  "Latest data": "Najnoviji podaci",
+  "Coverage by country": "Pokrivenost po državama",
+  "Includes partial records.": "Uključeni su i djelimični podaci.",
+  "Select a cell to see the sources and open the map.": "Odaberite polje za izvore i kartu."
 }

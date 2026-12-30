@@ -350,5 +350,18 @@
   "table only": "mo tabella",
   "visible areas with totals and contributing IDs": "territoris visibels cun totals ed identificaziuns",
   "years": "onns",
-  "{share} of tile inside reference area": "Part dal territori entaifer ils cunfins da referenza — {share}"
+  "{share} of tile inside reference area": "Part dal territori entaifer ils cunfins da referenza — {share}",
+  "Countries": "Pajais",
+  "Nationwide": "Entir pajais",
+  "All countries": "Tut ils pajais",
+  "New": "Nov",
+  "Covered": "Cuvert",
+  "Gap": "Largia",
+  "Recorded": "Registrà",
+  "Added": "Agiuntà",
+  "today": "oz",
+  "Latest data": "Ultimas datas",
+  "Coverage by country": "Cuverta per pajais",
+  "Includes partial records.": "Er datas parzialas èn inclusas.",
+  "Select a cell to see the sources and open the map.": "Tscherna ina cella per vesair las funtaunas ed avrir la charta."
 }

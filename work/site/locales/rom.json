@@ -350,5 +350,18 @@
   "table only": "feri tabela",
   "visible areas with totals and contributing IDs": "dikhle thana le gindenca thaj kodurenca",
   "years": "berša",
-  "{share} of tile inside reference area": "Kotor le thanesko ande le graniče — {share}"
+  "{share} of tile inside reference area": "Kotor le thanesko ande le graniče — {share}",
+  "Countries": "Thema",
+  "Nationwide": "Sa o them",
+  "All countries": "Sa le thema",
+  "New": "Nevo",
+  "Covered": "Učhardo",
+  "Gap": "Nane",
+  "Recorded": "Ramome",
+  "Added": "Thodo",
+  "today": "akana",
+  "Latest data": "Neve date",
+  "Coverage by country": "Date pal-o them",
+  "Includes partial records.": "Si vi nesave kotora andar le date.",
+  "Select a cell to see the sources and open the map.": "Alosar jekh kotor te dikhes le surse thaj te putres e karta."
 }

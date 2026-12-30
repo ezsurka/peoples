@@ -1183,5 +1183,19 @@
   "window": "ikkunan",
   "year": "Vuosi",
   "years": "vuotta",
-  "{share} of tile inside reference area": "Vertailualueen sisällä on {share} alueesta"
+  "{share} of tile inside reference area": "Vertailualueen sisällä on {share} alueesta",
+  "Country": "Maa",
+  "Countries": "Maat",
+  "Nationwide": "Valtakunnallinen",
+  "All countries": "Kaikki maat",
+  "New": "Uusi",
+  "Covered": "Katettu",
+  "Gap": "Puuttuu",
+  "Recorded": "Tietue",
+  "Added": "Lisätty",
+  "today": "nykyhetki",
+  "Latest data": "Uusimmat tiedot",
+  "Coverage by country": "Kattavuus maittain",
+  "Includes partial records.": "Mukana on myös osittaisia tietoja.",
+  "Select a cell to see the sources and open the map.": "Valitse solu nähdäksesi lähteet ja avataksesi kartan."
 }

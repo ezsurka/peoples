@@ -112,7 +112,16 @@ def check_page(url,screens=None):
             assert p.inner_text('#modalHead h2')=='Update log'
             counter=p.locator('#emailLog + .releaseRunTime')
             assert counter.is_visible()
-            assert counter.inner_text()=='Total run time: 16.3h (Astra 6.3 Max)'
+            snapshot=updates.runtime()
+            hours=sum(snapshot['daily_ms'].values())/3600000
+            assert counter.inner_text().strip()==f'Total run time: {hours:.1f}h (Astra 6.3 Max)'
+            click('.releaseRunTime')
+            assert p.is_visible('#runtimeBreakdown')
+            assert p.get_attribute('#runtimeBreakdown time','datetime')==snapshot['through']
+            assert p.locator('#runtimeBreakdown dd').all_inner_texts()==[
+                f'{ms/3600000:.1f}h' for ms in reversed(snapshot['daily_ms'].values())]
+            click('.releaseRunTime')
+            assert not p.is_visible('#runtimeBreakdown')
             assert ev("$('dialog').scrollWidth<=$('dialog').clientWidth+1")
             shot('updates')
             target=next(item['map'] for item in releases if 'map' in item and not item['map'].startswith(('districts-', 'trentino-')))
@@ -127,17 +136,22 @@ def check_page(url,screens=None):
                 'archive','data','contact','download','subscribe']
             assert ev("getComputedStyle($('download')).borderTopWidth==='1px'&&getComputedStyle($('subscribe')).borderRadius==='7px'")
             click('#contact')
-            assert p.inner_text('#modalHead h2')=='Contact'
+            assert p.is_visible('#contactPanel') and not p.is_visible('#dialog')
+            assert p.get_attribute('#contact','aria-expanded')=='true'
             assert p.inner_text('#contactEmail')==updates.REPLY_EMAIL
             assert p.get_attribute('#contactEmail','href')=='mailto:'+updates.REPLY_EMAIL
+            p.keyboard.press('Escape')
+            assert not p.is_visible('#contactPanel') and ev("document.activeElement===$('contact')")
+            click('#data')
+            assert p.inner_text('#modalHead h2')=='Sources & methods'
+            assert p.locator('#dataTabs button').all_inner_texts()==['Sources','Update log','Coverage']
+            assert p.get_attribute('#sources','aria-selected')=='true'
+            click('#updates')
+            assert p.inner_text('#modalHead h2')=='Update log'
             click('#dismiss')
             click('#data')
-            assert p.inner_text('#modalHead h2')=='Data'
-            assert p.locator('#modalContent .choose').all_inner_texts()==['Sources','Update log']
-            click('#sources')
-            assert p.inner_text('#modalHead h2')=='Sources & methods'
-            click('#dismiss')
-            click('#data');click('#updates');click('#emailLog');p.press('#provider','Escape')
+            assert p.get_attribute('#sources','aria-selected')=='true'
+            click('#updates');click('#emailLog');p.press('#provider','Escape')
             assert not p.is_visible('#dialog')
             shot('atlas')
             if w>500:

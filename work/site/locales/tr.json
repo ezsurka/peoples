@@ -1218,5 +1218,19 @@
   "window": "Pencere",
   "year": "yıl",
   "years": "yıl",
-  "{share} of tile inside reference area": "Alanın referans bölgesi içinde kalan payı {share}"
+  "{share} of tile inside reference area": "Alanın referans bölgesi içinde kalan payı {share}",
+  "Country": "Ülke",
+  "Countries": "Ülkeler",
+  "Nationwide": "Ülke geneli",
+  "All countries": "Tüm ülkeler",
+  "New": "Yeni",
+  "Covered": "Kapsanıyor",
+  "Gap": "Eksik",
+  "Recorded": "Kayıt",
+  "Added": "Eklendi",
+  "today": "bugün",
+  "Latest data": "Son veriler",
+  "Coverage by country": "Ülkeye göre kapsam",
+  "Includes partial records.": "Kısmi veriler de dahildir.",
+  "Select a cell to see the sources and open the map.": "Kaynakları görmek ve haritayı açmak için bir hücre seçin."
 }

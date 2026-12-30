@@ -1231,5 +1231,20 @@
   "year": "anno",
   "years": "anni",
   "{share} of tile inside reference area": "Quota dell’area entro i confini di riferimento — {share}",
-  "© EuroGeographics for the administrative boundaries": "Confini amministrativi © EuroGeographics"
+  "© EuroGeographics for the administrative boundaries": "Confini amministrativi © EuroGeographics",
+  "Country": "Paese",
+  "Countries": "Paesi",
+  "Nationwide": "Copertura nazionale",
+  "All countries": "Tutti i paesi",
+  "New": "Nuovo",
+  "Covered": "Coperto",
+  "Gap": "Lacuna",
+  "Recorded": "Presente",
+  "Added": "Aggiunto",
+  "today": "oggi",
+  "Latest data": "Ultimi dati",
+  "Coverage by country": "Copertura per paese",
+  "Includes partial records.": "Sono inclusi anche i dati parziali.",
+  "Select a cell to see the sources and open the map.": "Seleziona una cella per vedere le fonti e aprire la mappa.",
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Le {n} aggiunte colmano {gaps} lacune. «Nuovo» indica la prima ripartizione nazionale per quel periodo."
 }

@@ -62,13 +62,13 @@ function showGuide(){
   for(const button of $('atlasGuide').querySelectorAll('[data-tool]')){
     button.onclick=async event=>{
       event.stopPropagation();
+      if(button.dataset.tool==='sources'){sources();return}
       $('dialog').close();
       if(!$('loading').hidden){
         const hash=location.hash;
         await startAtlas(button.dataset.tool);
         if(!$('loading').hidden||$('dialog').open||hash!==location.hash)return
       }
-      if(button.dataset.tool==='sources'){sources();return}
       const control=$(button.dataset.tool);
       if(control.parentElement===$('display')&&mode==='e')$('cens').click();
       if(control.disabled){$('year').focus();return}

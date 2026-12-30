@@ -1224,5 +1224,20 @@
   "year": "année",
   "years": "ans",
   "{share} of tile inside reference area": "{share} de la zone se trouvent dans le périmètre de référence",
-  "© EuroGeographics for the administrative boundaries": "Limites administratives © EuroGeographics"
+  "© EuroGeographics for the administrative boundaries": "Limites administratives © EuroGeographics",
+  "Country": "Pays",
+  "Countries": "Pays",
+  "Nationwide": "Couverture nationale",
+  "All countries": "Tous les pays",
+  "New": "Nouveau",
+  "Covered": "Couvert",
+  "Gap": "Lacune",
+  "Recorded": "Relevé",
+  "Added": "Ajouté",
+  "today": "aujourd’hui",
+  "Latest data": "Dernières données",
+  "Coverage by country": "Couverture par pays",
+  "Includes partial records.": "Les données partielles sont incluses.",
+  "Select a cell to see the sources and open the map.": "Sélectionnez une case pour voir les sources et ouvrir la carte.",
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Les {n} ajouts comblent {gaps} lacunes. « Nouveau » indique une première ventilation nationale pour la période."
 }

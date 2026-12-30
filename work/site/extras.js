@@ -1,9 +1,12 @@
-function modal(title,html,width=730){
+function modal(title,html,width=730,tab=''){
   stop();closePops();hideSearch();$('hint').hidden=true;
+  setDataTab(tab);
   $('modalHead').querySelector('h2').textContent=title;
-  $('modalContent').innerHTML=html;$('dialog').style.width='min(94vw,'+width+'px)';
+  $('modalContent').innerHTML=html;$('dialog').style.width='min(94vw,'+(tab?1220:width)+'px)';
   localize($('dialog'));
-  if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0
+  if(!$('dialog').open)$('dialog').showModal();
+  if(tab&&(!$('dialog').contains(document.activeElement)||$('dataTabs').contains(document.activeElement)))$(tab).focus({preventScroll:true});
+  $('dialog').scrollTop=0
 }
 const gistFiles={
  h80:['8_/8_MO_1865_1910_settlement.accdb','MO_1880_etnika_vallas_NEM ÖSSZEVONT'],
@@ -87,16 +90,18 @@ function historicBorderCredits(){
   <p><b>Other borders.</b> ${anchor(csurl,'CShapes 2.0')} by Schvitz et al. supplies the 1886–2019 year-end reference and remaining lines under ${anchor('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0')}. Some wartime changes, including the 1941 frontier in Northern Transylvania, are absent. From 2020 onward the map shows modern borders only.</p>`
 }
 function sources(section='data'){
- if(requireSettlements(()=>sources(section)))return;
+ withDataIndex('sources',info=>sourceNotes(info,section))
+}
+function sourceNotes(db,section){
  if(db.chapter)return chapterNotes();
- const total=places.reduce((s,p)=>s+p[5].length,0);
+ const {records:total,places:count,years}=db.dataIndex;
  const b=(id,n)=>`<button data-section="${id}" aria-pressed="${id===section}">${n}</button>`;
- let html=`<div class="tabs">${b('data','Sources')}${b('limits','Coverage')}${b('map','Map credits')}</div>`;
+ let html=`<div class="sourceSections">${b('data','Census data')}${b('limits','Census years')}${b('map','Map credits')}</div>`;
  const distinct=[...new Map(Object.values(db.ext).map(v=>[v[3],v])).values()];
  const newLinks=classList=>distinct.filter(a=>classList.includes(a[4])).map(a=>anchor(a[3],a[3].split('/').pop().replace(/\.(htm|csv|zip)$/,'').replaceAll('-',' '))).join('');
  const pubLinks=Object.entries(db.poplinks).map(([k,url])=>anchor(url,continents[k.slice(0,2)]+' '+k.slice(2,6)+(k.endsWith('L')?' · language':k.startsWith('RC')||k==='RO2021'?' · communes':''))).join('');
  if(section==='data')html+=`
- <p>${fmt(total)} census records across ${fmt(places.length)} mapped places and reporting units. Select a symbol, then open its source notes to check the original table.</p>
+ <p>${fmt(total)} census records across ${fmt(count)} mapped places and reporting units. Select a symbol, then open its source notes to check the original table.</p>
  <h3>Regional comparisons</h3><p>${anchor(atlasPage('districts','districts-1931-historic'),'Poland by district · 1921 and 1931')} and ${anchor(atlasPage('trentino','trentino-2021-historic'),'Trentino · 2001, 2011 and 2021')} have separate timelines. Both maps offer all three views.</p>
  <h3>England and Wales · 2001, 2011 and 2021</h3>
  <p>The Office for National Statistics publishes ethnic group counts by Middle layer Super Output Area. A symbol represents several neighbourhoods. Categories changed between censuses. The 2021 figures are subject to disclosure controls.</p>
@@ -159,7 +164,7 @@ function sources(section='data'){
   <p>Most surveys ask about first language. The ethnic affiliation surveys cover different groups. Check the sample in each panel. In Kosovo in 2009 the percentages describe household members. In North Macedonia in 2011 and 2018 they describe household heads. Norway in 2021 covers home language use by fifth graders, Switzerland in 2024 covers weekly language use and Bosnia and Herzegovina in 2023 covers ethnic affiliation. Answers could overlap in Franeker, the 1962 survey, Switzerland, Andorra, the 2023 and 2024 urban Belarus surveys and Eurobarometer 2005 and 2012. Eurobarometer 2023 shows the first answer only.</p>
   <p><b>Regional history</b> also uses totals from 14 published series on 13 territories. Choose Present territories or Historical territories for two layouts with shared edges. A region keeps its outline through time. Historical Transylvania uses the 15 eastern counties as an approximation. The historical layout also includes Greater Budapest. Regions without a census return for the chosen date and question stay blank. Estimates, early enumerations and returns with an unclear basis remain in Regional tables.</p>
   <p><b>Historic Tiles</b> compare one reference area through time. When the scale changes, whole later units can represent an earlier district. This is how the atlas compares Serbia’s 1900 districts and parts of the 1897 census, including Warsaw. The earlier and later shapes must cover at least 80% of each other for new district links. Land coverage describes the fit. Population counts always come from the census.</p>
-  <p>A published total for the same area, year and question takes priority over its village breakdown. Verified membership takes priority over geometry. <span>${esc(namesakeRule())}</span> Remaining tiles follow the largest overlap. At least <span>${minimumLandShare*100}%</span> of the reference area must report. Unreported residents are never estimated. Under Map layers, <b>Use finer historic outlines</b> shows dated surveys where available. Disputed assignments keep the reference outline.</p>
+  <p>A published total for the same area, year and question takes priority over its village breakdown. Verified membership takes priority over geometry. <span>${esc(namesakeRule(db.dataIndex.namesakeKm))}</span> Remaining tiles follow the largest overlap. At least <span>${minimumLandShare*100}%</span> of the reference area must report. Unreported residents are never estimated. Under Map layers, <b>Use finer historic outlines</b> shows dated surveys where available. Disputed assignments keep the reference outline.</p>
   <p>Where no dated local tile matches, the atlas uses the original reporting unit or its administrative link. This is a geographic approximation. Whole counties cannot be broken down into municipalities without local data. Use Tiles to see their original totals.</p>
   <p>In Romania, the reference uses 2021 GISCO municipalities. ${anchor(kia+'erd2002/hretn02.pdf#page=61','Varga’s Harghita tables, p. 61')} place Delnița and Șoimeni with Păuleni-Ciuc. Detached parcels near Agăș cannot transfer their residents. The ${anchor(kia+'erd2002/hretn02.pdf#page=87','Tulgheș total on p. 87')} records 4,659 residents in 1966. At Oradea, the ${anchor(kia+'erd2002/bhetn02.pdf#page=2','Bihor tables, pp. 1–3')} document the incorporation of Episcopia Bihorului and Seleuș by 1956.</p>
   <p>Tiles and Historic Tiles use modern national borders for every census. Local boundaries can still change with the reporting units. The dashed historical borders are a visual guide. Showing or hiding them leaves the tiles and totals unchanged.</p>
@@ -169,7 +174,7 @@ function sources(section='data'){
   <p>Participation varied by area. See ${anchor('https://iwpr.net/global-voices/macedonia-albanian-census-fears','North Macedonia in 1991 and 1994')}, the ${anchor('https://www.stat.gov.rs/en-us/vesti/20240222-uporedni-pregled-br-stanovnika-i-domacinstava/?a=0&s=09','Serbian statistical office’s census notes')} and the table notes for northern Kosovo and Albania. The small totals in some places can reflect nonparticipation.</p>
   <p><b>Place names</b> come from the census tables, historical gazetteers and ${anchor('https://download.geonames.org/export/dump/alternatenames/','GeoNames alternate names')} (CC BY 4.0). <span>Choose the language of the atlas and its place names to the right of Subscribe.</span> <span>English keeps the local title. Other settings show the chosen language first when available, followed by the local name.</span> The remaining names follow the latest available nationality shares, largest first. Where only language data exist, the latest language shares determine the order. Ties follow alphabetical order by language. The order stays the same as you change years. Click the line beneath the title to expand the ellipsis into one name per language. The list below the chart includes historical forms and other spellings. A name alone tells us nothing about the identity of the residents.</p>
   <p>Geocoding uses GISta identifiers and GeoNames. Additional matches within 10 km require supporting place names or historical records. Of 3,948 mapped Transylvanian returns from 1920, 3,943 have a direct 1910 match. All 3,948 enter a geographic total. The 1910 census recorded mother tongue and the 1920 table reports nationality. For 27 villages Varga’s notes confirm that the population and sum of groups differ. The atlas retains both. The colored shares use the group sum. Where verified commune returns span multiple modern municipalities, the 1956 map combines their outlines. Ambiguous names, incomplete tables and inconsistent totals leave gaps. An apparent change at a place can also reflect a merger or a larger reporting area. Avoid summing the map to infer national totals.</p>
-  <table><thead><tr><th>Year</th><th>Coverage</th><th>Places</th></tr></thead><tbody>${years.map(y=>{let codes=new Set();for(let p of byYear[y])for(let r of p[5])if(r[0]===y)codes.add(db.ext[r[2]]?.[1]||(r[2].startsWith('ksh')?'Hungary · counties':r[2][0]==='b'?'Budapest area':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?'Transylvania':r[2]==='at'?'Austrian districts':['hr','hr00'].includes(r[2])?'Croatia-Slavonia':r[2][0]==='h'?'Historical Hungary':continents[r[2].slice(0,2)]));return `<tr><td><button class="link" data-goto="${y}">${y}</button></td><td>${[...codes].join(' · ')}</td><td>${fmt(byYear[y].length)}</td></tr>`}).join('')}</tbody></table>
+  <table><thead><tr><th>Year</th><th>Coverage</th><th>Places</th></tr></thead><tbody>${years.map(([y,n,ids])=>{const codes=new Set(ids.map(id=>db.ext[id]?.[1]||(id.startsWith('ksh')?'Hungary · counties':id[0]==='b'?'Budapest area':id.startsWith('tk')?study(id)[0]:id[0]==='v'?'Transylvania':id==='at'?'Austrian districts':['hr','hr00'].includes(id)?'Croatia-Slavonia':id[0]==='h'?'Historical Hungary':continents[id.slice(0,2)])));return `<tr><td><button class="link" data-goto="${y}">${y}</button></td><td>${[...codes].join(' · ')}</td><td>${fmt(n)}</td></tr>`}).join('')}</tbody></table>
   <p>The table counts each stored location once per census year. The 1910 inventory includes Austrian district and local alternatives. Use Map layers to switch between local coverage with district fallback and the original district view. Avoid adding both levels together. Coverage is partial in every region. The 1948 Romanian returns cover a small set of towns. Only Budapest and nearby places appear for 1949. The 1960 and 1990 layers cover Switzerland and Hungary. Hungarian counts from 1960 to 1990 cover counties and the capital. Elsewhere, blank entries include unavailable, suppressed and unmatched records. Romanian commune series use 1992 geography for 1930, 1956, 1966 and 1977, and contemporary municipalities in 2021.</p>`;
  }else if(section==='map'){
   html+=`<h3>Historical geography</h3>
@@ -197,9 +202,15 @@ function sources(section='data'){
  <h3>Reuse</h3><p>For noncommercial use. The adapted CShapes borders retain ${anchor('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0')} conditions. The regional raster data come from the ${anchor(hgurl,'hegdata package')} (GPL-3). See also the separate ${anchor('https://icr.ethz.ch/data/heg/','ETH HEG collection')}. Individual census compilations retain their own terms. Retain the credits when exporting.</p>
   <details><summary>Fonts · SIL Open Font License</summary><p>${esc(db.licenses).replaceAll('\n','<br>')}</p></details>`;
  }
- modal('Sources & methods',html);
+ modal('Sources & methods',html,undefined,'sources');
  $('modalContent').querySelectorAll('[data-section]').forEach(e=>e.onclick=()=>sources(e.dataset.section));
- $('modalContent').querySelectorAll('[data-goto]').forEach(e=>e.onclick=()=>{$('dialog').close();mode='c';basis='auto';key='';selected=null;selectDate(+e.dataset.goto);fit()})
+ $('modalContent').querySelectorAll('[data-goto]').forEach(e=>e.onclick=()=>openCensusYear(+e.dataset.goto))
+}
+async function openCensusYear(date){
+ $('dialog').close();
+ if(!ready)await startAtlas();
+ if(assetFailure||requireSettlements(()=>openCensusYear(date),'pie'))return;
+ leaveRegions('pie');mode='c';basis='auto';key='';selected=null;selectDate(date);fit()
 }
 function archive(index=0){
  const [name,file,desc,series]=db.regions[index],url=regionURL(file);

@@ -28,7 +28,7 @@
   <nav>
    <button id="archive" title="Original regional history tables" aria-label="Regional tables"><i data-i="table"></i><span>Regional tables</span></button>
    <button id="data" aria-label="Data" title="Data" aria-haspopup="dialog" aria-controls="dialog"><i data-i="book"></i><span>Data</span></button>
-   <button id="contact" aria-label="Contact" title="Contact" aria-haspopup="dialog" aria-controls="dialog"><i data-i="contact"></i><span>Contact</span></button>
+   <button id="contact" aria-label="Contact" title="Contact" aria-expanded="false" aria-controls="contactPanel"><i data-i="contact"></i><span>Contact</span></button>
    <button id="download" aria-label="Export" title="Export map or data"><i data-i="download"></i><span>Export</span><i data-i="arrow"></i></button>
    <button id="subscribe" aria-label="Subscribe to email updates" title="Subscribe to email updates" aria-haspopup="dialog" aria-controls="dialog"><i data-i="mail"></i><span>Subscribe</span></button>
    <label id="namePicker" class="nameControl" hidden>
@@ -37,6 +37,10 @@
    </label>
   </nav>
 </header>
+<section id="contactPanel" class="float" aria-labelledby="contactHeading" hidden>
+  <div class="row"><h3 id="contactHeading">Contact</h3><button data-close aria-label="Close"><i data-i="close"></i></button></div>
+  <a id="contactEmail" translate="no" dir="ltr"><i data-i="mail"></i><span></span></a>
+</section>
 <main>
  <section class="atlas" aria-label="Interactive map">
   <div id="map">
@@ -143,7 +147,18 @@
     <div id="track"><span id="peek" hidden></span><div id="rail"><b></b></div><div id="ticks"></div><input id="year" type="range" min="0" max="19" value="4" aria-label="Map year"></div>
  </section>
 </main>
-<dialog id="dialog" aria-labelledby="modalTitle"><div id="modalHead" class="row"><h2 id="modalTitle"></h2><button aria-label="Close dialog" id="dismiss"><i data-i="close"></i></button></div><div id="modalContent"></div></dialog>
+<dialog id="dialog" aria-labelledby="modalTitle">
+ <div id="modalHead" class="row">
+  <h2 id="modalTitle"></h2>
+  <div id="dataTabs" class="tabs" role="tablist" aria-label="Data" hidden>
+   <button id="sources" role="tab" aria-controls="modalContent"><i data-i="book"></i>Sources</button>
+   <button id="updates" role="tab" aria-controls="modalContent"><i data-i="log"></i>Update log</button>
+   <button id="coverageTab" role="tab" aria-controls="modalContent"><i data-i="table"></i>Coverage</button>
+  </div>
+  <button aria-label="Close dialog" id="dismiss"><i data-i="close"></i></button>
+ </div>
+ <div id="modalContent"></div>
+</dialog>
 <div id="loading" role="status"><div><span class="spinner"></span>Preparing the atlas…</div></div>
 <script id="bundle" type="application/octet-stream">/*DATA*/</script>
 <script>/*CODE*/</script>

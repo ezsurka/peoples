@@ -528,7 +528,11 @@ nav{gap:clamp(14px,1.42vw,24px)}
 #subscribe svg,.subscribeAction svg,.atomLink svg{width:17px;height:17px}
 #subscribe:focus-visible,.subscribeAction:focus-visible{outline-offset:3px}
 #modalContent .followRow{padding-bottom:18px;border-bottom:1px solid var(--rule)}
-.releaseRunTime{flex:1 1 10rem;font-size:14px;color:var(--muted)}
+.releaseRunTime{flex:1 1 14rem;font-size:14px;color:#516261;min-height:32px;text-align:start}
+.releaseRunTime[aria-expanded=true] svg{transform:rotate(180deg)}
+#runtimeBreakdown{padding:16px;background:var(--pale);border-bottom:1px solid var(--rule)}
+#runtimeBreakdown dl{display:flex;flex-wrap:wrap;gap:12px 24px;font-size:14px}
+#runtimeBreakdown dd{margin:0;color:var(--teal);font-size:17px;font-weight:650}
 .atomLink,.releaseMap,.releaseMeta a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600}
 .atomLink:hover,.releaseMap:hover,.releaseMeta a:hover{text-decoration:underline}
 .releases{list-style:none;padding:0;margin:0}
@@ -846,3 +850,85 @@ html:not([lang=en]) #display button{min-height:34px;height:auto}
 #clearTable{position:absolute;top:69px;left:20px;max-width:calc(100% - 96px);padding:6px 12px;color:var(--teal);font-weight:600;font-size:14px;text-align:left}
 #display button:disabled{opacity:.42;cursor:default}
 @container(max-width:900px){#clearTable{top:116px;left:10px;font-size:13px}}
+
+/* Toolbar contact card */
+#contactPanel{position:fixed;z-index:10;max-width:calc(100vw - 20px);padding:11px 16px 16px;color:var(--ink)}
+#contactPanel h3{font-size:19px}
+#contactPanel button{margin-inline-end:-6px;width:30px;height:30px}
+#contactEmail{display:flex;align-items:center;gap:8px;margin-top:8px;overflow-wrap:anywhere;font-weight:550}
+
+/* Data keeps one header and a common reading area across tabs. */
+#dialog.dataDialog{height:min(91dvh,950px);max-height:91dvh;scrollbar-gutter:stable;scroll-padding-top:80px}
+.dataDialog #modalHead{display:grid;grid-template-columns:1fr auto 1fr;padding-block:14px;z-index:4}
+.dataDialog #dismiss{justify-self:end}
+#dataTabs{padding:4px;gap:3px;border-radius:9px}
+#dataTabs button{padding:7px 16px;height:auto;min-height:36px;font-size:15px}
+#dataTabs button[aria-selected=true]{background:var(--teal);color:white}
+.dataDialog #modalContent{margin:auto;overflow-wrap:anywhere}
+#modalContent[aria-labelledby=sources]{max-width:925px}
+#modalContent[aria-labelledby=updates]{max-width:820px}
+.sourceSections{display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:18px;border-bottom:1px solid var(--rule)}
+.sourceSections button{font-size:15px;color:var(--muted);padding:4px 0 10px;border-bottom:2px solid transparent}
+.sourceSections button[aria-pressed=true],.sourceSections button:hover{color:var(--teal);border-color:var(--teal)}
+#coverageKicker,.newSource{color:var(--accent);font-weight:680}
+#modalContent #coverageHeading{font-size:clamp(28px,3.2vw,43px);margin:6px 0 0;font-weight:480}
+#modalContent #coverageScope{width:auto;max-width:100%;margin:0;color:var(--teal);font-weight:600;min-height:38px}
+#modalContent #coverageSummary{max-width:86ch;font-size:16px;margin:9px 0 16px}
+#modalContent .coverageTools{justify-content:flex-start;gap:8px 15px;margin-bottom:12px}
+#modalContent .coverageTools .tabs{margin:0;background:#e6ece4;border-radius:8px}
+#modalContent .coverageTools button{min-height:33px}
+#coverageStats{font-size:15px;color:var(--teal)}
+#coverageDownload{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;font-size:15px}
+#coverageDownload svg,.evidenceCitation svg,.evidenceMap svg{width:15px;height:15px}
+#coverageScroll{position:relative;max-height:min(50dvh,465px);overflow:auto;border:1px solid #cad6ce;border-radius:10px;scroll-padding:62px 5px 5px 166px}
+#coverageScroll table{border-collapse:separate;border-spacing:0;font-size:15px;font-variant-numeric:tabular-nums}
+#coverageScroll th,#coverageScroll td{text-align:center;padding:5px;border-bottom:1px solid #e2e5df;min-width:106px}
+#coverageScroll th{position:sticky;background:var(--paper);z-index:1}
+#coverageScroll th:first-child{left:0;min-width:162px;text-align:left;padding-inline:12px}
+#coverageScroll thead th{top:0;background:var(--teal);color:white;padding-block:10px;border:0;z-index:2}
+#coverageScroll thead th:first-child{z-index:3}
+#coverageScroll tr:last-child :is(th,td){border:0}
+#coverageScroll span{display:block;font-size:13px;font-weight:425;line-height:1.2}
+#coverageScroll th span{margin-top:3px}
+#coverageScroll tbody th span{color:var(--muted)}
+#coverageScroll button{flex-direction:column;gap:4px;min-height:55px;width:100%;border-radius:6px;font-size:14px;font-weight:670;padding:5px 3px}
+#coverageScroll .gap{background:#f7ecd9;color:#89430f}
+#coverageScroll .fresh{background:#116462;color:white}
+#coverageScroll .filled{background:#e2eee9;color:#174e50}
+#coverageScroll button:hover{filter:brightness(.93)}
+#coverageScroll button[aria-current]{outline:2px solid var(--accent);outline-offset:1px}
+#coverageScroll button:focus-visible{box-shadow:inset 0 0 0 2px #3573ac}
+#coverageDetail{margin-top:19px;padding:18px 20px;border:1px solid #cdd9d2;border-radius:10px;background:#fffefa}
+#modalContent #coverageDetail h3{font-size:25px;margin-bottom:15px;font-weight:500}
+#coverageDetail article+article{margin-top:16px;border-top:1px solid var(--rule);padding-top:16px}
+#coverageDetail article{max-width:88ch}
+.evidenceMap{font-weight:650;font-size:17px}
+#coverageDetail i{vertical-align:middle}
+.newSource{font-size:13px;margin-inline-start:8px}
+.evidenceCitation{font-size:14px;margin-top:6px}
+@media(max-width:1020px){
+  .dataDialog #modalTitle{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .dataDialog #modalHead{grid-template-columns:1fr auto;padding:12px 14px;gap:7px}
+  #dataTabs{justify-self:start}
+}
+@media(max-width:670px){
+  #dialog.dataDialog{scrollbar-gutter:auto}
+  .dataDialog #modalHead{padding:10px;gap:4px}
+  #dataTabs{width:100%;padding:3px;gap:2px}
+  #dataTabs button{flex:1 1 auto;padding:5px 3px;font-size:14px;line-height:1.08;overflow-wrap:anywhere}
+  #dataTabs i{display:none}
+  .dataDialog #modalContent{padding:15px 13px 22px}
+  .sourceSections{gap:4px 14px}
+  .sourceSections button{font-size:14px}
+  #modalContent #coverageSummary{font-size:15px;margin-bottom:10px}
+  #modalContent .coverageTools{gap:7px}
+  #modalContent .coverageTools button{padding-inline:10px;font-size:14px}
+  #coverageStats{width:100%;order:3}
+  #coverageScroll{scroll-padding-left:113px;max-height:46dvh}
+  #coverageScroll th,#coverageScroll td{min-width:91px;padding:4px;font-size:14px}
+  #coverageScroll th:first-child{min-width:108px;padding-inline:7px}
+  #coverageScroll button{font-size:13px;min-height:49px}
+  #coverageScroll span{font-size:12px}
+  #coverageDetail{margin-top:12px;padding:13px}
+  #modalContent #coverageDetail h3{font-size:21px;margin-bottom:10px}
+}

@@ -1284,5 +1284,19 @@
   "window": "פֿענצטער",
   "year": "יאָר",
   "years": "יאָר",
-  "{share} of tile inside reference area": "טייל פֿונעם געביט אין די רעפֿערענץ־גרענעצן — {share}"
+  "{share} of tile inside reference area": "טייל פֿונעם געביט אין די רעפֿערענץ־גרענעצן — {share}",
+  "Country": "לאַנד",
+  "Countries": "לענדער",
+  "Nationwide": "גאַנץ לאַנד",
+  "All countries": "אַלע לענדער",
+  "New": "נײַ",
+  "Covered": "פֿאַראַן",
+  "Gap": "פֿעלט",
+  "Recorded": "רשימה",
+  "Added": "צוגעגעבן",
+  "today": "הײַנט",
+  "Latest data": "לעצטע דאַטן",
+  "Coverage by country": "פֿאַרנעם לויטן לאַנד",
+  "Includes partial records.": "טיילווײַזע דאַטן זײַנען אויך אַרײַנגערעכנט.",
+  "Select a cell to see the sources and open the map.": "קלײַבט אויס אַ קעסטל צו זען די מקורים און עפֿענען די מאַפּע."
 }

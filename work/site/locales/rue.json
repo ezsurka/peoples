@@ -350,5 +350,18 @@
   "table only": "лем табліця",
   "visible areas with totals and contributing IDs": "видимы области з чіслами і кодами",
   "years": "років",
-  "{share} of tile inside reference area": "Часть области в референчных граніцях — {share}"
+  "{share} of tile inside reference area": "Часть области в референчных граніцях — {share}",
+  "Countries": "Країны",
+  "Nationwide": "Цїла країна",
+  "All countries": "Вшыткы країны",
+  "New": "Нове",
+  "Covered": "Покрыте",
+  "Gap": "Хыбить",
+  "Recorded": "Запис",
+  "Added": "Додане",
+  "today": "днесь",
+  "Latest data": "Найновшы даны",
+  "Coverage by country": "Обсяг подля країн",
+  "Includes partial records.": "Включены і часточны даны.",
+  "Select a cell to see the sources and open the map.": "Выберте поле про жерела і мапу."
 }

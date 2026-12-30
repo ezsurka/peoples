@@ -1193,5 +1193,19 @@
   "window": "fönster",
   "year": "år",
   "years": "år",
-  "{share} of tile inside reference area": "{share} av området ligger inom referensområdet"
+  "{share} of tile inside reference area": "{share} av området ligger inom referensområdet",
+  "Country": "Land",
+  "Countries": "Länder",
+  "Nationwide": "Rikstäckande",
+  "All countries": "Alla länder",
+  "New": "Nytt",
+  "Covered": "Täckt",
+  "Gap": "Lucka",
+  "Recorded": "Uppgift",
+  "Added": "Tillagt",
+  "today": "idag",
+  "Latest data": "Senaste data",
+  "Coverage by country": "Täckning per land",
+  "Includes partial records.": "Även ofullständiga uppgifter ingår.",
+  "Select a cell to see the sources and open the map.": "Välj en cell för att visa källorna och öppna kartan."
 }

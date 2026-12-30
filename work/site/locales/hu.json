@@ -1404,5 +1404,20 @@
   "· Kocsis and collaborators, Geographical Research Institute. Any remaining population is shown in gray.": "· Kocsis és munkatársai, Földrajztudományi Kutatóintézet. A fennmaradó népességet szürke szín jelöli.",
   "Árpád E. Varga": "Varga E. Árpád",
   "Šokac": "Sokác",
-  "Šokci": "Sokácok"
+  "Šokci": "Sokácok",
+  "Country": "Ország",
+  "Countries": "Országok",
+  "Nationwide": "Országos",
+  "All countries": "Összes ország",
+  "New": "Új",
+  "Covered": "Lefedett",
+  "Gap": "Hiány",
+  "Recorded": "Van adat",
+  "Added": "Hozzáadva",
+  "today": "ma",
+  "Latest data": "Legfrissebb adatok",
+  "Coverage by country": "Lefedettség országonként",
+  "Includes partial records.": "A részleges adatok is szerepelnek.",
+  "Select a cell to see the sources and open the map.": "Válasszon egy cellát a források megtekintéséhez és a térkép megnyitásához.",
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "A {n} új forrás {gaps} hiányt pótolt. Az „Új” jelzés az első országos bontást mutatja az adott időszakban."
 }

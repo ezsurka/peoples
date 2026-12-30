@@ -1201,5 +1201,19 @@
   "window": "ffenestr",
   "year": "flwyddyn",
   "years": "mlynedd",
-  "{share} of tile inside reference area": "Cyfran o’r ardal o fewn y ffin gyfeirio — {share}"
+  "{share} of tile inside reference area": "Cyfran o’r ardal o fewn y ffin gyfeirio — {share}",
+  "Country": "Gwlad",
+  "Countries": "Gwledydd",
+  "Nationwide": "Cenedlaethol",
+  "All countries": "Pob gwlad",
+  "New": "Newydd",
+  "Covered": "Ar gael",
+  "Gap": "Bwlch",
+  "Recorded": "Cofnod",
+  "Added": "Ychwanegwyd",
+  "today": "heddiw",
+  "Latest data": "Data diweddaraf",
+  "Coverage by country": "Cwmpas fesul gwlad",
+  "Includes partial records.": "Mae data rhannol wedi’u cynnwys.",
+  "Select a cell to see the sources and open the map.": "Dewiswch gell i weld y ffynonellau ac agor y map."
 }

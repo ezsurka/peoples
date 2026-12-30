@@ -1204,5 +1204,20 @@
   "year": "an",
   "years": "ani",
   "{share} of tile inside reference area": "{share} din zonă se află în teritoriul de referință",
-  "© EuroGeographics for the administrative boundaries": "Limite administrative © EuroGeographics"
+  "© EuroGeographics for the administrative boundaries": "Limite administrative © EuroGeographics",
+  "Country": "Țară",
+  "Countries": "Țări",
+  "Nationwide": "Nivel național",
+  "All countries": "Toate țările",
+  "New": "Nou",
+  "Covered": "Acoperit",
+  "Gap": "Lipsă",
+  "Recorded": "Date",
+  "Added": "Adăugat",
+  "today": "astăzi",
+  "Latest data": "Cele mai recente date",
+  "Coverage by country": "Acoperire pe țări",
+  "Includes partial records.": "Sunt incluse și date parțiale.",
+  "Select a cell to see the sources and open the map.": "Selectați o celulă pentru a vedea sursele și a deschide harta.",
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Cele {n} surse adăugate au acoperit {gaps} lacune. „Nou” indică prima defalcare la nivel național pentru perioada respectivă."
 }

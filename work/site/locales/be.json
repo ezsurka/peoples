@@ -1214,5 +1214,19 @@
   "window": "акно",
   "year": "год",
   "years": "гадоў",
-  "{share} of tile inside reference area": "У межах апорнай тэрыторыі — {share}"
+  "{share} of tile inside reference area": "У межах апорнай тэрыторыі — {share}",
+  "Country": "Краіна",
+  "Countries": "Краіны",
+  "Nationwide": "Па ўсёй краіне",
+  "All countries": "Усе краіны",
+  "New": "Новае",
+  "Covered": "Ёсць даныя",
+  "Gap": "Прабел",
+  "Recorded": "Запіс",
+  "Added": "Дададзена",
+  "today": "сёння",
+  "Latest data": "Апошнія даныя",
+  "Coverage by country": "Ахоп па краінах",
+  "Includes partial records.": "Уключаны і няпоўныя даныя.",
+  "Select a cell to see the sources and open the map.": "Выберыце ячэйку, каб убачыць крыніцы і адкрыць карту."
 }

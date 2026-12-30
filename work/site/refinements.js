@@ -153,8 +153,8 @@ function refinedLabel(g){
   const source=g.year==null?'Modern cadastre':g.year+' '+g.source;
   return count>1?count+' local tiles · '+source:'Local tile · '+source
 }
-function namesakeRule(){
-  return tr('A matching full name within {km} km takes priority over land overlap.').replace('{km}',db.refinements.namesakeKm)
+function namesakeRule(km=db.refinements.namesakeKm){
+  return tr('A matching full name within {km} km takes priority over land overlap.').replace('{km}',km)
 }
 function refinedDescription(g,edition){
   const n=g.fineTiles.length;

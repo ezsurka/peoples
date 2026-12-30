@@ -1222,5 +1222,19 @@
   "window": "παράθυρο",
   "year": "έτος",
   "years": "έτη",
-  "{share} of tile inside reference area": "Ποσοστό της περιοχής εντός των ορίων αναφοράς — {share}"
+  "{share} of tile inside reference area": "Ποσοστό της περιοχής εντός των ορίων αναφοράς — {share}",
+  "Country": "Χώρα",
+  "Countries": "Χώρες",
+  "Nationwide": "Εθνική κάλυψη",
+  "All countries": "Όλες οι χώρες",
+  "New": "Νέο",
+  "Covered": "Κάλυψη",
+  "Gap": "Κενό",
+  "Recorded": "Καταγραφή",
+  "Added": "Προσθήκη",
+  "today": "σήμερα",
+  "Latest data": "Νεότερα στοιχεία",
+  "Coverage by country": "Κάλυψη ανά χώρα",
+  "Includes partial records.": "Περιλαμβάνονται και μερικά στοιχεία.",
+  "Select a cell to see the sources and open the map.": "Επιλέξτε ένα κελί για να δείτε τις πηγές και να ανοίξετε τον χάρτη."
 }

@@ -1196,5 +1196,20 @@
   "year": "rok",
   "years": "lat",
   "{share} of tile inside reference area": "W granicach obszaru odniesienia leży {share} powierzchni",
-  "© EuroGeographics for the administrative boundaries": "Granice administracyjne © EuroGeographics"
+  "© EuroGeographics for the administrative boundaries": "Granice administracyjne © EuroGeographics",
+  "Country": "Kraj",
+  "Countries": "Kraje",
+  "Nationwide": "Cały kraj",
+  "All countries": "Wszystkie kraje",
+  "New": "Nowe",
+  "Covered": "Pełne",
+  "Gap": "Brak",
+  "Recorded": "Zapis",
+  "Added": "Dodano",
+  "today": "dziś",
+  "Latest data": "Najnowsze dane",
+  "Coverage by country": "Zakres danych według kraju",
+  "Includes partial records.": "Uwzględniono również dane częściowe.",
+  "Select a cell to see the sources and open the map.": "Wybierz komórkę, aby zobaczyć źródła i otworzyć mapę.",
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Dodano {n} źródeł i uzupełniono {gaps} luk. „Nowe” oznacza pierwszy podział ogólnokrajowy dla danego okresu."
 }

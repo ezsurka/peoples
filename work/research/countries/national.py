@@ -34,6 +34,40 @@ REVIEWED = {
 KINDS = {'returns': 'Census', 'rates': 'Estimate', 'surveys': 'Survey'}
 
 
+# The 30 December 2026 review (408060f). Keep map IDs, including the
+# question for a census, so adding a second table cannot create a new period.
+ADDITIONS = """
+rate-AT-EST-1910 rate-AT-EST-1934 rate-AT-EST-1951 rate-AT-EST-1959
+rate-SI-EST-1880 rate-SI-EST-1890 rate-SI-EST-1900 rate-SI-EST-1910
+rate-UA-EST-1900 rate-UA-EST-1914 rate-UA-EST-1926 rate-UA-EST-1941
+survey-UA-2000 survey-UA-2002 survey-UA-2004 survey-UA-HOME-2006
+survey-UA-2008 survey-UA-2010 survey-UA-2012 survey-UA-2013
+rate-MK-NATIONAL-EST-1900 rate-MK-NATIONAL-EST-1921
+country-BG-1946-L country-BG-1975-L country-BG-1992-L country-BG-2011-N
+""".split()
+
+
+def data_index(roster, data):
+    """Keep Sources and Coverage usable without downloading the settlement map."""
+    census = data['census']
+    counts = defaultdict(int)
+    codes = defaultdict(dict)
+    total = 0
+    for place in census:
+        seen = set()
+        for year, _, source, *_ in place[5]:
+            total += 1
+            codes[year][source] = None
+            if year not in seen:
+                counts[year] += 1
+                seen.add(year)
+    names = {code: r['name'] for code, r in sorted(roster.items(), key=lambda p: p[1]['name'])
+             if '-' not in code}
+    return dict(records=total, places=len(census), namesakeKm=data['refinements']['namesakeKm'],
+                years=[[year, counts[year], list(codes[year])] for year in sorted(counts)],
+                names=names, windows=WINDOWS, national=NAMES, reviewed=REVIEWED, added=ADDITIONS)
+
+
 def reviewed_rows(root):
     # Read the public inventories so a survey with many answers contributes
     # one source link and no headcounts. Exclude local and one-group rates.
@@ -51,6 +85,8 @@ def reviewed_rows(root):
                     records[r['series']][link] = year, kind, r['question']
         assert seen == required, required - seen
     assert set(records) == set(NAMES)
+    links = {link.split('#')[-1] for group in records.values() for link in group}
+    assert set(ADDITIONS) <= links, set(ADDITIONS) - links
     return records
 
 

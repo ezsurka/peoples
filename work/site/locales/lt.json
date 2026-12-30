@@ -1218,5 +1218,19 @@
   "window": "langas",
   "year": "metų",
   "years": "m.",
-  "{share} of tile inside reference area": "Į atskaitos teritoriją patenka {share} ploto"
+  "{share} of tile inside reference area": "Į atskaitos teritoriją patenka {share} ploto",
+  "Country": "Šalis",
+  "Countries": "Šalys",
+  "Nationwide": "Visa šalis",
+  "All countries": "Visos šalys",
+  "New": "Nauja",
+  "Covered": "Aprėpta",
+  "Gap": "Spraga",
+  "Recorded": "Įrašas",
+  "Added": "Pridėta",
+  "today": "šiandien",
+  "Latest data": "Naujausi duomenys",
+  "Coverage by country": "Aprėptis pagal šalį",
+  "Includes partial records.": "Įtraukti ir daliniai duomenys.",
+  "Select a cell to see the sources and open the map.": "Pasirinkite langelį, kad pamatytumėte šaltinius ir atvertumėte žemėlapį."
 }

@@ -15,6 +15,7 @@ FEED = SITE + 'updates.xml'
 TITLE = 'Peoples of Europe'
 REPLY_EMAIL = 'eduard.zsurka@gmail.com'
 LOG = ROOT/'site/updates.json'
+RUNTIME = ROOT/'site/runtime.json'
 # Keep the already published items and dates intact for existing subscribers.
 LAST_INDIVIDUAL = '2026-12-27T22:01:13Z'
 ZONE = ZoneInfo('Europe/Budapest')
@@ -45,6 +46,20 @@ def validate(items):
 
 def load():
     return validate(json.loads(LOG.read_text(encoding='utf-8')))
+
+
+def runtime():
+    snapshot=json.loads(RUNTIME.read_text(encoding='utf-8'))
+    if set(snapshot)!={'through','daily_ms'}:
+        raise ValueError('Only aggregate runtime fields may be published')
+    datetime.strptime(snapshot['through'],STAMP)
+    if not snapshot['daily_ms']:
+        raise ValueError('Missing atlas runtime history')
+    for day,ms in snapshot['daily_ms'].items():
+        datetime.strptime(day,'%Y-%m-%d')
+        if type(ms) is not int or ms<=0:
+            raise ValueError('Expected positive task durations in milliseconds')
+    return snapshot
 
 
 def url(at):
@@ -146,6 +161,9 @@ if __name__=='__main__':
     if any((row['title'],row['note'])==(args.title,args.note) for row in items):
         parser.error('This entry is already in the log')
     items=validate([item,*items])
+    from atlas_runtime import refresh
+    if not refresh():
+        print('Local atlas history unavailable. Keeping the last verified runtime snapshot.')
     LOG.write_text(json.dumps(items,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     if (ROOT.parent/'api').is_dir():
         (ROOT.parent/'api/digest.mjs').write_text(function(items))

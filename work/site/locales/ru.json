@@ -1208,5 +1208,19 @@
   "year": "год",
   "years": "лет",
   "{share} of tile inside reference area": "В пределах территории сравнения — {share} площади участка",
-  "© EuroGeographics for the administrative boundaries": "Административные границы © EuroGeographics"
+  "© EuroGeographics for the administrative boundaries": "Административные границы © EuroGeographics",
+  "Country": "Страна",
+  "Countries": "Страны",
+  "Nationwide": "Вся страна",
+  "All countries": "Все страны",
+  "New": "Новые",
+  "Covered": "Есть данные",
+  "Gap": "Пробел",
+  "Recorded": "Запись",
+  "Added": "Добавлено",
+  "today": "сегодня",
+  "Latest data": "Последние данные",
+  "Coverage by country": "Охват по странам",
+  "Includes partial records.": "Учтены и частичные данные.",
+  "Select a cell to see the sources and open the map.": "Выберите ячейку, чтобы увидеть источники и открыть карту."
 }

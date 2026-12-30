@@ -350,5 +350,18 @@
   "table only": "mas tabela",
   "visible areas with totals and contributing IDs": "zone vidzuti cu totale shi coduri",
   "years": "anji",
-  "{share} of tile inside reference area": "Parti di zonã nuntru di hotarãli di referintsã — {share}"
+  "{share} of tile inside reference area": "Parti di zonã nuntru di hotarãli di referintsã — {share}",
+  "Countries": "Țări",
+  "Nationwide": "Toată țara",
+  "All countries": "Toati țărili",
+  "New": "Nou",
+  "Covered": "Acupirit",
+  "Gap": "Lipsă",
+  "Recorded": "Dată",
+  "Added": "Adăugat",
+  "today": "azã",
+  "Latest data": "Date noi",
+  "Coverage by country": "Acupiriri după țară",
+  "Includes partial records.": "Suntu și date parțiali.",
+  "Select a cell to see the sources and open the map.": "Aleadzi ună celulă tră s-veḑ sursili și s-dişcliḑ harta."
 }

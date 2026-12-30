@@ -60,7 +60,7 @@ function attach(){
  $('jump').onchange=e=>jump(e.target.value);
  $('plus').onclick=()=>zoom(1.6);$('minus').onclick=()=>zoom(1/1.6);
  $('fit').onclick=fit;$('showArea').onclick=$('limitedArea').onclick=fit;$('expand').onclick=toggleWide;
- $('data').onclick=dataMenu;$('archive').onclick=()=>archive();$('download').onclick=exportsMenu;
+ $('data').onclick=()=>sources();$('archive').onclick=()=>archive();$('download').onclick=exportsMenu;
  $('carto').onclick=()=>sources('map');
  $('guide').onclick=showGuide;
  $('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('play').onclick=autoplay;
@@ -169,7 +169,7 @@ function attach(){
  document.addEventListener('click',e=>{
    let b=e.target.closest('[data-key]');
    if(b)filterKey(b.dataset.key);
-   if(e.target.closest('[data-close]')||!e.target.closest('#settings,#keyPopup,#layers,#legToggle,#period,#periodPopup'))closePops();
+   if(e.target.closest('[data-close]')||!e.target.closest('#settings,#keyPopup,#layers,#legToggle,#period,#periodPopup,#contact,#contactPanel'))closePops();
    if(!e.target.closest('#searchBox'))hideSearch()
  });
  new ResizeObserver(resize).observe($('map'));

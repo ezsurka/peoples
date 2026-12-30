@@ -1173,5 +1173,19 @@
   "window": "akmeņu",
   "year": "gadu",
   "years": "gadi",
-  "{share} of tile inside reference area": "Atskaites teritorijā ietilpst {share} platības"
+  "{share} of tile inside reference area": "Atskaites teritorijā ietilpst {share} platības",
+  "Country": "Valsts",
+  "Countries": "Valstis",
+  "Nationwide": "Visa valsts",
+  "All countries": "Visas valstis",
+  "New": "Jauns",
+  "Covered": "Aptverts",
+  "Gap": "Trūkst",
+  "Recorded": "Ieraksts",
+  "Added": "Pievienots",
+  "today": "šodien",
+  "Latest data": "Jaunākie dati",
+  "Coverage by country": "Aptvērums pēc valsts",
+  "Includes partial records.": "Iekļauti arī daļēji dati.",
+  "Select a cell to see the sources and open the map.": "Atlasiet šūnu, lai skatītu avotus un atvērtu karti."
 }

@@ -1193,5 +1193,19 @@
   "window": "okna",
   "year": "rok",
   "years": "let",
-  "{share} of tile inside reference area": "V referenčním území leží {share} plochy"
+  "{share} of tile inside reference area": "V referenčním území leží {share} plochy",
+  "Country": "Země",
+  "Countries": "Země",
+  "Nationwide": "Celostátní",
+  "All countries": "Všechny země",
+  "New": "Nové",
+  "Covered": "Pokryto",
+  "Gap": "Chybí",
+  "Recorded": "Záznam",
+  "Added": "Přidáno",
+  "today": "dnes",
+  "Latest data": "Nejnovější data",
+  "Coverage by country": "Pokrytí podle zemí",
+  "Includes partial records.": "Zahrnuty jsou i dílčí údaje.",
+  "Select a cell to see the sources and open the map.": "Vyberte buňku pro zobrazení zdrojů a otevření mapy."
 }

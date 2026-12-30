@@ -5,7 +5,7 @@ import updates, icons
 from place_names import MAP_LANGUAGES, NAME_MATCH_KM
 log=updates.load()
 src=Path('site');built=Path('built')
-code='\n'.join((src/f).read_text() for f in ('atlas.js','tables.js','i18n.js','polygon-clipping.umd.min.js','regions.js','names.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','territory.js','areas.js','comparisons.js','gaps.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','guide.js','updates.js','assets.js','start.js'))
+code='\n'.join((src/f).read_text() for f in ('atlas.js','tables.js','i18n.js','polygon-clipping.umd.min.js','regions.js','names.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','territory.js','areas.js','comparisons.js','gaps.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','guide.js','data.js','updates.js','assets.js','start.js'))
 # Include the language catalogue in all editions, including the two smaller
 # maps that do not carry the full place-name gazetteer. Store each key once.
 languages=json.loads((built/'placeNames.json').read_text())['languages']
@@ -24,6 +24,7 @@ catalogue={'languages':languages,'mapLanguages':MAP_LANGUAGES,'nameMatchKm':NAME
 code=code.replace('/*LANGUAGES*/null',json.dumps(catalogue,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c'))
 html=(src/'template.html').read_text().replace('/*FEED*/',updates.FEED)
 code=code.replace('/*RELEASES*/',updates.embedded(log))
+code=code.replace('/*ATLAS_RUNTIME*/null',json.dumps(updates.runtime(),separators=(',',':')))
 code=code.replace('/*CONTACT_EMAIL*/null',json.dumps(updates.REPLY_EMAIL))
 code=code.replace('/*BULGARIA_LICENSE*/',Path('bg-gazetteer-LICENSE.txt').read_text().strip().replace('\n\n','</p><p>'))
 fonts=''
@@ -59,11 +60,13 @@ from research.commune_returns import attach_communes
 attach_stable(data)
 attach_communes(data)
 from research.countries import attach_countries
+from research.countries.national import data_index
 from research.countries.surveys import attach_surveys
 from research.countries.rates import attach_rates
 country_roster, country_catalogue = attach_countries(data)
 survey_catalogue = attach_surveys(data, country_roster)
 rate_catalogue = attach_rates(data, country_roster)
+data['dataIndex'] = data_index(country_roster, data)
 delta_encode(data['official']['tiles'])
 data['licenses']='\n'.join(f.read_text() for f in sorted(Path('fonts').glob('*.LICENSE')))
 binary=(built/'heg.bin').read_bytes()

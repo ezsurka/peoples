@@ -1189,5 +1189,20 @@
   "window": "прозор",
   "year": "година",
   "years": "година",
-  "{share} of tile inside reference area": "Удео области унутар референтних граница износи {share}"
+  "{share} of tile inside reference area": "Удео области унутар референтних граница износи {share}",
+  "Country": "Држава",
+  "Countries": "Државе",
+  "Nationwide": "Цела држава",
+  "All countries": "Све државе",
+  "New": "Ново",
+  "Covered": "Покривено",
+  "Gap": "Празнина",
+  "Recorded": "Запис",
+  "Added": "Додато",
+  "today": "данас",
+  "Latest data": "Најновији подаци",
+  "Coverage by country": "Покривеност по државама",
+  "Includes partial records.": "Укључени су и делимични подаци.",
+  "Select a cell to see the sources and open the map.": "Изаберите поље да видите изворе и отворите карту.",
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Додато је {n} извора и попуњено {gaps} празнина. „Ново“ означава прву расподелу на нивоу целе државе за тај период."
 }

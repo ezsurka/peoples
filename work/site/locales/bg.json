@@ -1205,5 +1205,20 @@
   "window": "прозорец",
   "year": "година",
   "years": "години",
-  "{share} of tile inside reference area": "В референтната територия попадат {share} от областта"
+  "{share} of tile inside reference area": "В референтната територия попадат {share} от областта",
+  "Country": "Държава",
+  "Countries": "Държави",
+  "Nationwide": "Национален обхват",
+  "All countries": "Всички държави",
+  "New": "Ново",
+  "Covered": "Покрито",
+  "Gap": "Липса",
+  "Recorded": "Има данни",
+  "Added": "Добавено",
+  "today": "днес",
+  "Latest data": "Последни данни",
+  "Coverage by country": "Покритие по държави",
+  "Includes partial records.": "Включени са и частични данни.",
+  "Select a cell to see the sources and open the map.": "Изберете клетка, за да видите източниците и да отворите картата.",
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Добавени са {n} източника и са запълнени {gaps} празнини. „Ново“ означава първата национална разбивка за периода."
 }

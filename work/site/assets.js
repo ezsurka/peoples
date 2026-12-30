@@ -50,13 +50,27 @@ async function assetSection(files,raw=false){
   return raw?res.arrayBuffer():res.json()
 }
 const regionalLink=hash=>/^(?:countries|surveys|regions|country|survey|rate)-/.test(hash)||featured[hash]?.[1]==='regional';
-const overviewFields=new Set(['$shared','$modern','$relief','$estimates','heg','admin','hydro','historicLines',
-  'countryRates','countrySurveys','countryReturns','countryPartitions','extraLabels','ext','cities','regions','additions']);
+const indexFields=new Set(['$shared','ext','dataIndex','countryRates','countrySurveys','countryReturns']);
+const overviewFields=new Set([...indexFields,'$modern','$relief','$estimates','heg','admin','hydro','historicLines',
+  'countryPartitions','extraLabels','cities','regions','additions']);
+let indexJob;
+function readDataIndex(){
+  if(db)return db;
+  if(atlasLoaded)return atlasLoaded.then(()=>db);
+  return indexJob??=readSections('index').catch(error=>{indexJob=null;throw error})
+}
 async function readSections(level){
   const result={};
   $('bundle')?.remove();
-  const sections=Object.entries(assetIndex.fields).filter(([name])=>
-    level==='all'||overviewFields.has(name)===(level==='base'));
+  // A direct link to Data can precede boot. Reuse those sections when
+  // the reader follows a source to the map, including a request in flight.
+  const reuse=level==='all'||level==='base'?indexJob:null;
+  const sections=Object.entries(assetIndex.fields).filter(([name])=>{
+    if(level==='index')return indexFields.has(name);
+    if(reuse&&indexFields.has(name))return false;
+    return level==='all'||overviewFields.has(name)===(level==='base')
+  });
+  if(reuse)Object.assign(result,await reuse);
   if(level==='base')sections.push(['placeNames',assetIndex.towns]);
   await Promise.all(sections.map(async ([name,files])=>{
     const value=await assetSection(files,['$modern','$relief','$estimates'].includes(name));

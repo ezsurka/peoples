@@ -1216,5 +1216,20 @@
   "year": "рік",
   "years": "років",
   "{share} of tile inside reference area": "У межах території порівняння — {share} площі ділянки",
-  "© EuroGeographics for the administrative boundaries": "Адміністративні межі © EuroGeographics"
+  "© EuroGeographics for the administrative boundaries": "Адміністративні межі © EuroGeographics",
+  "Country": "Країна",
+  "Countries": "Країни",
+  "Nationwide": "Уся країна",
+  "All countries": "Усі країни",
+  "New": "Нові",
+  "Covered": "Є дані",
+  "Gap": "Прогалина",
+  "Recorded": "Запис",
+  "Added": "Додано",
+  "today": "сьогодні",
+  "Latest data": "Останні дані",
+  "Coverage by country": "Охоплення за країнами",
+  "Includes partial records.": "Враховано також часткові дані.",
+  "Select a cell to see the sources and open the map.": "Виберіть комірку, щоб переглянути джерела й відкрити карту.",
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Додано {n} джерел і заповнено {gaps} прогалин. «Нові» позначає перший загальнонаціональний розподіл за цей період."
 }

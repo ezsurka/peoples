@@ -350,5 +350,18 @@
   "table only": "in tabula tantum",
   "visible areas with totals and contributing IDs": "areae visae cum summis et indicibus",
   "years": "anni",
-  "{share} of tile inside reference area": "Pars areae intra fines datos — {share}"
+  "{share} of tile inside reference area": "Pars areae intra fines datos — {share}",
+  "Countries": "Civitates",
+  "Nationwide": "Tota civitas",
+  "All countries": "Omnes civitates",
+  "New": "Novum",
+  "Covered": "Exstat",
+  "Gap": "Lacuna",
+  "Recorded": "Relatum",
+  "Added": "Additum",
+  "today": "hodie",
+  "Latest data": "Data recentissima",
+  "Coverage by country": "Data per civitates",
+  "Includes partial records.": "Etiam data ex parte collecta continentur.",
+  "Select a cell to see the sources and open the map.": "Elige cellulam ut fontes videas et tabulam aperias."
 }

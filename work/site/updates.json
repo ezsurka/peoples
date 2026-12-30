@@ -1,5 +1,10 @@
 [
   {
+    "at": "2026-12-30T19:22:30Z",
+    "title": "Compare coverage in the Data tab",
+    "note": "Data opens to Sources. Switch to Update log or Coverage at the top. Compare 10- or 20-year periods, select a country and period to inspect its sources, and follow a record to its map. Contact now opens below the toolbar button. Select the Astra run time to see the daily totals."
+  },
+  {
     "at": "2026-12-30T19:05:56Z",
     "title": "Smaller map downloads",
     "note": "The welcome guide, subscription form and update log open without downloading map data. Country links load the regional map first. Opening a local view or changing dates brings in more data as needed. Your browser can reuse unchanged sections on later visits."

@@ -921,6 +921,8 @@ function legend(){
 }
 function filterKey(k){key=key===k?'':k;closePops();updateRecords()}
 function closePops(){
+ if($('contactPanel').contains(document.activeElement))$('contact').focus({preventScroll:true});
+ $('contactPanel').hidden=true;$('contact').setAttribute('aria-expanded',false);
  $('periodPopup').hidden=$('keyPopup').hidden=$('settings').hidden=true;$('period').setAttribute('aria-expanded',false);
  $('layers').setAttribute('aria-expanded',false);$('legToggle').setAttribute('aria-expanded',false)
 }

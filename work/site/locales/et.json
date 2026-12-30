@@ -1183,5 +1183,19 @@
   "window": "akna",
   "year": "aasta",
   "years": "aastat",
-  "{share} of tile inside reference area": "Võrdlusalasse jääb {share} alast"
+  "{share} of tile inside reference area": "Võrdlusalasse jääb {share} alast",
+  "Country": "Riik",
+  "Countries": "Riigid",
+  "Nationwide": "Üleriigiline",
+  "All countries": "Kõik riigid",
+  "New": "Uus",
+  "Covered": "Kaetud",
+  "Gap": "Lünk",
+  "Recorded": "Kirje",
+  "Added": "Lisatud",
+  "today": "täna",
+  "Latest data": "Uusimad andmed",
+  "Coverage by country": "Katvus riigiti",
+  "Includes partial records.": "Kaasa on arvatud ka osalised andmed.",
+  "Select a cell to see the sources and open the map.": "Valige lahter allikate vaatamiseks ja kaardi avamiseks."
 }

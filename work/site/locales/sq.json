@@ -1202,5 +1202,19 @@
   "window": "dritare",
   "year": "vit",
   "years": "vjet",
-  "{share} of tile inside reference area": "Brenda kufijve të referencës ndodhet {share} e zonës"
+  "{share} of tile inside reference area": "Brenda kufijve të referencës ndodhet {share} e zonës",
+  "Country": "Shteti",
+  "Countries": "Shtetet",
+  "Nationwide": "Mbarë vendi",
+  "All countries": "Të gjitha shtetet",
+  "New": "E re",
+  "Covered": "Mbuluar",
+  "Gap": "Mungesë",
+  "Recorded": "Shënim",
+  "Added": "Shtuar",
+  "today": "sot",
+  "Latest data": "Të dhënat e fundit",
+  "Coverage by country": "Mbulimi sipas shtetit",
+  "Includes partial records.": "Përfshihen edhe të dhënat e pjesshme.",
+  "Select a cell to see the sources and open the map.": "Zgjidhni një qelizë për të parë burimet dhe për të hapur hartën."
 }
