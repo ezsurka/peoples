@@ -6,6 +6,7 @@ from shutil import copyfile
 
 from . import HERE, WINDOWS
 from .estimates import publish_estimates
+from .national import publish_national
 
 ATLAS = 'https://peoples-of-europe.vercel.app'
 
@@ -149,6 +150,10 @@ def publish(root, roster, catalogue, surveys, rates):
                     summary += '<br><small>Census + refugees</small>'
                 elif code == 'IT' and records and (waves or reported):
                     summary += '<br><small>Partial counts<br>National %</small>'
+                elif any(r[-1] == 'MK-NATIONAL-EST' for r in entries):
+                    summary += '<br><small>National + local</small>'
+                elif any(r[-1] == 'UA-HOME' for r in entries):
+                    summary += '<br><small>Two questions</small>'
                 elif any(r[-1] != code and not r[-1].endswith('-EST') for r in entries):
                     summary += '<br><small>Partial</small>'
                 elif not records and code == 'BY' and t == 2020:
@@ -180,3 +185,4 @@ def publish(root, roster, catalogue, surveys, rates):
                        'LAST': last}.items():
         page = page.replace('{' + key + '}', str(value))
     (root / 'country-coverage.html').write_text(page)
+    publish_national(root, roster)

@@ -286,9 +286,18 @@ def eastern_surveys():
         (1994, [36.7, 32.4, 29.4, 0.7, 0.8]),
         (1996, [36.9, 33.1, 29.6, 0.4, 0.0]),
         (1998, [37.6, 33.4, 28.4, 0.5, 0.1]),
+        (2000, [39.1, 36.0, 24.8, 0.2, 0.0]),
+        (2002, [38.2, 33.2, 28.0, 0.5, 0.1]),
+        (2004, [38.4, 34.3, 26.3, 0.9, 0.1]),
+        (2006, [38.0, 39.2, 22.6, 0.3, 0.0]),
+        (2008, [42.0, 36.8, 19.9, 0.8, 0.4]),
+        (2010, [41.7, 34.9, 22.1, 0.9, 0.4]),
+        (2012, [42.9, 35.4, 20.9, 0.3, 0.4]),
+        (2013, [38.7, 37.9, 22.8, 0.6, 0.1]),
     ]:
-        assert round(sum(values), 1) == 100
-        yield 'UA', year, None, dict(zip(labels, values, strict=True))
+        assert 99.9 <= round(sum(values), 1) <= 100.1
+        # The 2006 native-language survey has its own existing link.
+        yield 'UA-HOME' if year == 2006 else 'UA', year, None, dict(zip(labels, values, strict=True))
 
     # Russian Statistical Yearbook 2002, table 5.11, both 1994 columns.
     # Rates per 100,000, not a sample of 100,000 people.
@@ -1072,17 +1081,20 @@ def attach_surveys(data, roster):
                             'Grades on p. 19, coverage on p. 353 and pupils assessed on p. 355.')
                 note = (f'{scope} The sample size counts pupils assessed. The rounded percentages '
                         'describe how often pupils used the test language, regardless of their first language.')
-            elif code == 'UA' and year < 2000:
+            elif code == 'UA-HOME' or (code == 'UA' and year not in UKRAINE_WAVES):
                 basis, ages = 'U', 'over 18'
-                title = 'Ukraine · national monitoring survey'
+                title = 'Ukraine · monitoring survey' if year == 1992 else 'Ukraine · national monitoring survey'
                 question = 'Usual language at home'
                 publisher = 'Institute of Sociology · National Academy of Sciences of Ukraine'
                 url = 'https://i-soc.com.ua/assets/files/monitoring/dodatki2018.pdf#page=48'
                 sample_url = 'https://i-soc.com.ua/assets/files/monitoring/dodatki2016.pdf#page=2'
-                location = f'2018 monitoring appendix, table e6, {year} column. Sample design in the 2016 appendix.'
-                note = ('Adults over 18. The mixed response means either language depending on circumstances. '
-                        'The series averaged about 1,800 respondents per wave. The table gives no exact '
-                        'sample size for this year. Later surveys here ask about native language.')
+                location = (f'2018 monitoring appendix, e6, p. 462 and residence table s13, p. 525, '
+                            f'{year} column. Sample design in the 2016 appendix.')
+                scope = ('Several regions have no entries in the residence table.' if year == 1992 else
+                         'The residence table includes Crimea, Donetsk and Luhansk.')
+                note = (f'Adults over 18. {scope} The mixed response means either language depending on '
+                        'circumstances. Rounded shares can differ from 100% in total. The series averaged '
+                        'about 1,800 respondents per wave. The table gives no exact sample size for this year.')
             elif (code, year) == ('RU', 1994):
                 basis, ages = 'N', 'all'
                 title = 'Russian Federation · 1994 microcensus'

@@ -11,21 +11,34 @@ class Estimate:
     series: str
     year: int
     source_location: str
-    total: int
+    total: int | float
     groups: dict[str, int | float]
     note: str = ''
     unit: str = 'thousands of people'
     published_percent: dict[str, float] | None = None
+    source: tuple[str, str, str] | None = None
+    scope: str = ''
+    basis: str = 'N'
+    question: str = ''
+    marker_code: str = ''
+
+    @property
+    def reference(self):
+        return self.source or SOURCES[self.year]
 
     @property
     def marker(self):
-        return self.series + '-EST'
+        return self.marker_code or self.series + '-EST'
 
     @property
     def shares(self):
         # A one-group estimate cannot supply a breakdown of the remainder.
+        assert all(n > 0 for n in self.groups.values()) and self.total > 0
+        if self.unit == 'percent':
+            # total is the population. Never turn rounded shares into group headcounts.
+            assert len(self.groups) > 1 and fsum(self.groups.values()) == 100
+            return dict(sorted(self.groups.items(), key=lambda pair: -pair[1]))
         assert self.unit in ('people', 'thousands of people')
-        assert all(n > 0 for n in self.groups.values())
         if (self.series, self.year) == ('TR', 1980):
             # Nezan prints 23.8%. His figures give 23.87%, consistent only
             # with truncation to one decimal. Keep the discrepancy visible.
@@ -99,9 +112,135 @@ KOSOVO_1991 = Estimate(
     unit='people')
 
 
-# The 1930, 1955, 1959 and 1961 tabulations use thousands, as does the 1978
-# handbook. Later estimates give people and percentages.
+# These are reconstructions for the territory of the country. The map uses
+# the last year of the printed interval, once, for a composite estimate.
+SLOVENIA = ('Živko Šifrer · reproduced by Milivoja Šircelj, Statistical Office of Slovenia',
+            'https://www.stat.si/doc/pub/sestava_preb_slo.pdf#page=116',
+            'Verska, jezikovna in narodna sestava prebivalstva Slovenije')
+MACEDONIA = ('A. Stojmilov and B. Apostolovska-Toševska · Ss. Cyril and Methodius University, Skopje',
+             'https://ukim.edu.mk/wp-content/uploads/2025/06/socioekonomska_geografija_na_republika_makedonija.pdf#page=65',
+             'Социоекономска географија на Република Македонија (2016)')
+NAULKO = ('Vsevolod Naulko · National Academy of Sciences of Ukraine',
+          'https://nte.etnolog.org.ua/uploads/2003/5-6/publications/22.pdf#page=5',
+          'Етнодемографічний розвиток людства і Україна')
+UKRAINE_COLUMNS = ('Ukrainian', 'Russian', 'Jewish', 'Polish', 'German', 'Moldovan and Romanian',
+                   'Greek', 'Bulgarian', 'Belarusian', 'Czech and Slovak', 'Hungarian', 'Tatar',
+                   'Crimean Tatar', 'Armenian', 'Gagauz', 'Other')
+
+
+def national_estimates():
+    # Table 49 publishes a population and rounded shares, no group counts.
+    columns = ('Slovene', 'German', 'Hungarian', 'Italian', 'Other')
+    for year, total, values in [
+        (1880, 1172918, (89.1, 7, 1.1, 2, 0.8)),
+        (1890, 1223439, (88.9, 7.2, 1.2, 2.2, 0.5)),
+        (1900, 1254708, (88.7, 7.3, 1.4, 2.3, 0.3)),
+        (1910, 1291913, (87.6, 8.1, 1.6, 2.4, 0.3)),
+    ]:
+        yield Estimate('SI', year, f'table 49, p. 116, {year} row', total, dict(zip(columns, values, strict=True)),
+                       f'Šifrer reconstructed the ethnic composition of {total:,} people within present borders '
+                       'from languages of everyday use. These are rounded shares. The census did not ask '
+                       'people to identify their ethnicity. The separate Carniola table covers a smaller area.',
+                       unit='percent', source=SLOVENIA, scope=f'Slovenia · present borders, {year}')
+
+    columns = ('Macedonian', 'Albanian', 'Turkish', 'Roma', 'Vlach', 'Other')
+    for year, total, values, note in [
+        (1900, 909000, (534000, 88000, 175000, 20000, 30000, 62000),
+         'The printed whole percentages differ from the counts. Bitola city has its own separate estimate.'),
+        (1921, 797841, (540000, 111000, 119000, 7800, 9000, 11041),
+         'The seven districts in the language table use different borders and include Preševo.'),
+    ]:
+        yield Estimate('MK', year, f'national composition table, p. 63, {year} row', total,
+                       dict(zip(columns, values, strict=True)),
+                       f'The authors reconstruct national groups for the territory of North Macedonia. '
+                       f'Shares use their figures for {total:,} people. {note}',
+                       unit='people', source=MACEDONIA, scope=f'North Macedonia · present borders, {year}',
+                       marker_code='MK-NATIONAL-EST')
+
+    for date, total, values, note in [
+        ('1897–1900', 29397.4, (21100, 2401, 2615.3, 1255.9, 616.9, 419.4, 100.2, 188.3, 122.1,
+                                34.4, 108.3, 51.1, 195.1, 15.5, 22.1, 151.8),
+         'The 1897 Russian and 1900 Austro-Hungarian censuses used language classifications.'),
+        ('1921–1926', 38569, (28625.6, 3164.8, 2491.9, 2193.8, 624.9, 454.4, 120.7, 223.1, 85.7,
+                              84.2, 123.3, 22.3, 179.1, 21.1, 22.1, 132),
+         'The table combines Polish and Soviet returns. The footnote also cites Romania’s 1930 census. '
+         'The separate 1926 Ukrainian SSR census covers a smaller territory.'),
+    ]:
+        yield Estimate('UA', int(date[-4:]), f'national composition table, PDF p. 5, {date} column and footnote',
+                       total, dict(zip(UKRAINE_COLUMNS, values, strict=True)),
+                       f'Naulko’s reconstruction combines several censuses within modern borders. {note} '
+                       'Shares use rounded thousands. The map places the combined estimate once, '
+                       'at the end of the printed interval.',
+                       source=NAULKO, scope=f'Ukraine · present borders, {date}')
+    yield Estimate('UA', 1914, 'chapter III, p. 55, opening paragraph', 37000000,
+                   {'Ukrainian': 73, 'Russian speakers': 8.1, 'Jewish': 8.8, 'Polish': 5.4,
+                    'Remaining population': 4.7},
+                   'About 37 million residents on the eve of World War I. The author explains that the '
+                   'statistics classified Russian speakers as Russian, including some Ukrainians. '
+                   'The 4.7% remainder is the difference from the four published shares.',
+                   unit='percent', scope='Ukraine · present borders, eve of World War I',
+                   source=('Piotr Eberhardt · Polish Academy of Sciences',
+                           'https://rcin.org.pl/Content/31433/PDF/WA51_44605_r2006-vol13_Geopolitical-Studies.pdf#page=57',
+                           'Geopolitical Studies 13 (2006)'))
+    yield Estimate('UA', 1941, 'pp. 86–87, Estimated National Composition of Ukraine, June 1941', 41149316,
+                   {'Ukrainian': 30187139, 'Russian': 5118975, 'Jewish': 2419580, 'Polish': 1789995,
+                    'Romanian': 477332, 'German': 473217, 'Greek': 119333, 'Bulgarian': 230436,
+                    'Belarusian': 90528, 'Other': 242781},
+                   'The study estimated 41,149,316 people in the Ukrainian SSR before the German invasion. '
+                   'It held reconstructed group shares constant and assumed average Soviet population growth. '
+                   'The republic then excluded Crimea and Transcarpathia.',
+                   unit='people', scope='Ukrainian SSR · June 1941 borders',
+                   source=('University of Chicago · Human Relations Area Files',
+                           'https://diasporiana.org.ua/wp-content/uploads/books/30275/file.pdf#page=101',
+                           'Aspects of Contemporary Ukraine'))
+
+    # Hecke's provisional West Hungary includes land outside Burgenland.
+    # Take only his Alpine subtotal and both Carinthian plebiscite areas.
+    german = 5711970 + 50562 + 22579
+    other = 156836 + 5795 + 49100
+    foreign = 353899 + 2253 + 459
+    assert german == 5785111 and german + other + foreign == 6353453  # Table 3
+    assert 217072 + 26225 + 43633 + 4870 == 291800  # Burgenland, table 35
+    yield Estimate('AT', 1910, 'tables 2–3, pp. 51–52, Austria excluding West Hungary. '
+                   'Burgenland from Kocsis and Kocsis-Hodosi, Ethnic Geography, table 35, p. 198 '
+                   '(https://www.hungarian-geography.hu/konyvtar/kiadv/Ethnic_geography.pdf#page=201)',
+                   6645253, {'German': german + 217072, 'Other languages': other + 291800 - 217072,
+                             'Foreign nationals without language data': foreign},
+                   'Approximation for the later republic. Hecke’s Alpine provinces and both Carinthian '
+                   'voting areas report everyday language for citizens. Foreigners remain unclassified. '
+                   'The 291,800 people in present Burgenland come from a separate mother tongue table, '
+                   'replacing the broader West Hungary row. Small boundary differences remain.',
+                   unit='people', basis='U', scope='Austria · approximate republic borders, 1910',
+                   question='Everyday language and Burgenland mother tongue',
+                   source=('Wilhelm Hecke · Károly Kocsis and Eszter Kocsis-Hodosi',
+                           'https://www.zobodat.at/pdf/Mitt-Oesterr-Geograph-Ges_63_0049-0053.pdf#page=3',
+                           'Das neue Staatsgebiet Österreichs (1920)'))
+
+    for year, total, values, measure in [
+        (1934, 6760, {'German': 6585, 'Czech': 48, 'Slovak': 3.6, 'Slovene': 31.4,
+                      'Croatian and Serbian': 42, 'Romani': 7, 'Hungarian': 18, 'Other and unknown': 25},
+         'Language affiliation'),
+        (1951, 6934, {'German': 6843, 'Czech': 4.9, 'Slovak': 0.7, 'Slovene': 24,
+                      'Croatian and Serbian': 34, 'Hungarian': 11, 'Other and unknown': 16.4},
+         'Language of everyday use'),
+    ]:
+        yield Estimate('AT', year, f'table 32, p. 122, {year} language column, notes 1–3', total, values,
+                       f'{measure} in the census, rounded to thousands. German includes German-speaking '
+                       'Austrians, Germans and German Swiss. The table combines Croatian and Serbian. '
+                       'Note 2 warns of undercounts for these languages and Slovene.',
+                       basis='L' if year == 1934 else 'U', source=SOURCES[1959],
+                       scope=f'Austria · {year} census, rounded figures')
+    yield Estimate('AT', 1959, 'table 32, p. 122, 1959 column, notes 5–6', 7049,
+                   {'Austrian': 6530, 'German': 300, 'German Swiss': 2, 'Dutch': 1, 'Jewish': 10,
+                    'English': 1, 'American': 1, 'Russian': 1, 'Ukrainian': 2, 'Polish': 3, 'Czech': 10,
+                    'Slovak': 2, 'Slovene': 80, 'Croatian': 50, 'Serbian': 3, 'Bulgarian': 1, 'Italian': 10,
+                    'French': 1, 'Romanian': 2, 'Roma': 2, 'Hungarian': 30, 'Other and unknown': 7},
+                   'The German estimate includes resettled people. The compilers used religious statistics '
+                   'for the Jewish estimate.')
+
+
 ESTIMATES = (
+    *national_estimates(),
     # Only the city row in each source. Do not mix the district returns,
     # house counts or C. S. Blunt’s alternative 1897 estimate into it.
     Estimate('MK', 1897, 'appendix 3, p. 50, Bitolja, columns 3–14', 34260, {
@@ -303,10 +442,15 @@ def attach_estimates(data, roster, points, catalogue):
         # A local estimate has its own marker coordinates in the roster.
         place = roster.get(code, roster[row.series])
         title = 'West Germany' if row.series == 'DE' else place['name']
-        publisher, url, book = SOURCES[row.year]
+        publisher, url, book = row.reference
         location = f'{book}, {row.source_location}.'
-        basis = 'N'
-        if code in roster:
+        basis = row.basis
+        if row.scope:
+            kind = 'Demographic estimate'
+            question = row.question or {'N': 'Estimated ethnic composition', 'L': 'Language affiliation',
+                                        'U': 'Language of everyday use'}[basis]
+            scope, note = row.scope, row.note
+        elif code in roster:
             kind = 'Local demographic estimate'
             question = 'Estimated groups · city only'
             scope = f'{title} · {row.year} estimate'
@@ -362,10 +506,11 @@ def publish_estimates(root, atlas):
         writer.writerow(['series', 'year', 'group', 'estimated', 'total', 'unit', 'share_percent',
                          'scope', 'source_url', 'source_location', 'limits', 'map'])
         for row in ESTIMATES:
-            _, url, book = SOURCES[row.year]
+            _, url, book = row.reference
             partial = len(row.groups) == 1
             for label, share in row.shares.items():
-                writer.writerow([row.series, row.year, label, row.groups[label], row.total,
+                value = '' if row.unit == 'percent' else row.groups[label]
+                writer.writerow([row.series, row.year, label, value, row.total,
                                  row.unit, share,
                                  'one category' if partial else 'full estimate', url,
                                  f'{book}, {row.source_location}.', row.note,

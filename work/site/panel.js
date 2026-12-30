@@ -220,12 +220,13 @@ function surveyDetail(p,names){
       <div><span class="key" translate="no">${dot(k,r[1])}${esc(groupLabel(k,r[1]))}</span><strong>${groupPct(v,100,r[2])}</strong>
       <span class="surveyBar"><i style="width:${v}%;background:${color(k,r[1])}"></i></span></div>`).join('')}</div>
     <p class="info">${note}</p>`;
-  // Two national surveys can ask different questions in the same year.
-  const other=percentageEvidence.get(p.region.split('-')[0])?.find(q=>
-    q!==p&&q.x===p.x&&q.y===p.y&&q[5].some(row=>row[0]===r[0]));
+  // Switch questions or compare the city and national estimates one at a time.
+  const model=p.region.endsWith('-EST'),pool=model?percentageModels:percentageEvidence;
+  const other=pool.get(p.region.split('-')[0])?.find(q=>
+    q!==p&&(model||q.x===p.x&&q.y===p.y)&&q[5].some(row=>row[0]===r[0]));
   if(other){
     const alternate=other[5].find(row=>row[0]===r[0]);
-    out+=`<button class="link" id="alternateSurvey" data-target="${other[6]}-${r[0]}">${esc(question(alternate))} · ${r[0]} ${icon('right')}</button>`
+    out+=`<button class="link" id="alternateSurvey" data-target="${other[6]}-${r[0]}">${model?esc(other[0])+' · ':''}${esc(question(alternate))} · ${r[0]} ${icon('right')}</button>`
   }
   return out+regionalNotes(p,r)
 }

@@ -2407,6 +2407,38 @@ def poland():
         'A second identity was allowed. Only the first declaration is counted, including unknown responses.', groups)
 
 
+def bulgarian_censuses():
+    # Table 8 gives language. Table 7 labels the 1975 ethnic counts as 1985.
+    # Do not recreate an ethnic census in a year without that question.
+    for year, total, values in [
+        (1946, 7029349, (6151424, 701141, 99270, 77514)),
+        (1975, 8727771, (8321001, 399722, 1193, 5855)),
+    ]:
+        note = 'These returns reflect the categories and recording practices of the time.'
+        if year == 1975:
+            note += ' Assimilation policies make comparisons for Turkish and Romani especially difficult.'
+        add('BG', year, 'L', 'Bulgaria', 'Mother tongue', total,
+            'Stamen Marinov · Economic Thought Journal',
+            'https://etj.iki.bas.bg/etj/article/download/506/976/982#page=14',
+            'Major Tendencies in the Development of Bulgarian Population in the XXth Century, table 8, p. 185.',
+            note, dict(zip(('Bulgarian', 'Turkish', 'Romani', 'Other'), values, strict=True)))
+
+    publisher = 'National Statistical Institute of Bulgaria'
+    add('BG', 1992, 'L', 'Bulgaria', 'Mother tongue', 8487317, publisher,
+        'https://www.nsi.bg/file/17644/God1994.pdf#page=111',
+        'Statistical Yearbook 1994, table 34, p. 77, 4 December 1992.',
+        'National column. The urban and rural columns subdivide the same people.',
+        {'Bulgarian': 7275717, 'Turkish': 813639, 'Romani': 310425, 'Tatar': 7833,
+         'Jewish': 780, 'Armenian': 9996, 'Gagauz': 402, 'Other': 60044, 'Unknown': 8481})
+    add('BG', 2011, 'N', 'Bulgaria', 'Ethnic group', 7364570, publisher,
+        'https://www.nsi.bg/census2011/pdocs2/census2011final_en.pdf#page=23',
+        'Census 2011, final results, ethnic group, pp. 22–23.',
+        'All residents. The published percentages refer to 6,680,980 respondents. Other includes the '
+        '235 double declarations once. Undeclared is separate from the 683,590 missing responses.',
+        {'Bulgarian': 5664624, 'Turkish': 588318, 'Roma': 325343, 'Other': 49304,
+         'Undeclared': 53391, 'No answer': 7364570 - 6680980})
+
+
 def central(cache):
     url = 'https://censusresults.nsi.bg/Census/Reports/1/2/R7.aspx'
     page = dom.fromstring(read(cache, 'bg.html', url).decode('utf8'))
@@ -3261,6 +3293,7 @@ def main(cache):
     soviet_students()
     poland()
     central(cache)
+    bulgarian_censuses()
     tiflis(cache)
     eastern(cache)
     united_nations(cache)

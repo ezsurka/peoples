@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nationwide coverage · Peoples of Europe</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#163738;background:#faf8f2;font:16px/1.5 system-ui,sans-serif}
+main,nav{max-width:1220px;margin:auto;padding:0 24px}
+header{background:#fffdf9;border-bottom:1px solid #dcded6}
+nav,.bar,.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{min-height:66px;padding-block:12px}
+a{color:#115a58;text-underline-offset:3px}
+nav a:first-child{font:bold 23px Georgia,serif;text-decoration:none}
+h1,h2{font:normal clamp(36px,5vw,54px)/1.07 Georgia,serif;margin:10px 0}
+h2{font-size:28px;margin-top:30px}
+.kicker{margin-top:30px;color:#a34327;font-size:12px;text-transform:uppercase;font-weight:bold;letter-spacing:.11em}
+p,li{color:#435759;max-width:86ch}
+p{margin:12px 0 18px}
+.bar{margin:26px 0 12px;font-size:15px}
+.switch{gap:4px;padding:4px;background:#e6ebe3;border-radius:9px}
+button{color:#29484a;cursor:pointer;font:600 14px system-ui,sans-serif;padding:9px 14px;border:none;border-radius:6px;background:none}
+button[aria-pressed=true]{color:white;background:#115555}
+button:hover{box-shadow:inset 0 0 0 1px #115555}
+.stats{color:#115555;margin-right:auto;font-size:15px}
+.scroll{overflow:auto;max-height:73vh;border:1px solid #cdd7cf;background:#fffdf9;border-radius:10px}
+table{width:100%;border-spacing:0;font:14px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+th,td{text-align:center;background:#fffdf9;padding:5px;border-bottom:1px solid #e6e9e1;min-width:118px}
+tr:last-child td,tr:last-child th{border-bottom:0}
+tr th:first-child{position:sticky;left:0;text-align:left;min-width:165px;z-index:1;padding:9px 12px}
+thead th{background:#144e50;color:white;position:sticky;top:0;z-index:2;padding:10px 0}
+thead tr th:first-child{z-index:3}
+span{display:block;font-size:12px;font-weight:450;margin-top:3px}
+thead span{color:#d6e4da}
+tbody th span{color:#5f716f}
+summary{padding:9px 6px;cursor:pointer;list-style:none;border-radius:5px;background:#d8eae2;color:#144d47;font-weight:600}
+summary::-webkit-details-marker{display:none}
+.rates summary{background:#f8e6c6;color:#783f10}
+.surveys summary{background:#dee9f3;color:#224e70}
+.gap{color:#786c60;font-size:13px}
+td summary:hover,td details[open] summary{background:#165d5b;color:white}
+details a{display:block;border-bottom:1px solid #e4e6df;padding:8px 3px}
+details a:hover{color:#963f22;background:#fcf1e7}
+details a span{color:#435759;max-width:19ch}
+td:has(details[open]){vertical-align:top}
+.foot{font-size:14px}
+ul{padding:0 0 30px 21px}
+li{margin:9px 0}
+@media(max-width:650px){nav,main{padding-inline:13px}body{font-size:15px}
+tr th:first-child{min-width:108px;max-width:108px;padding:7px 6px}
+th,td{min-width:94px;padding:3px}table{font-size:13px}.bar{gap:9px}.stats{width:100%;order:3}button{padding:8px}}
+</style>
+</head>
+<body>
+<header><nav><a href="/">Peoples of Europe</a><a href="/country-coverage.html">All country records →</a></nav></header>
+<main>
+<div class="kicker">Regional history · Five countries</div>
+<h1>Nationwide coverage</h1>
+<p>Choose a period to open its sources on the map. A window counts once if it has a countrywide breakdown of language or ethnicity. A gap means no qualifying source has been verified here.</p>
+<div class="bar">
+<div class="switch" aria-label="Period length" role="group">
+<button aria-pressed="true" aria-controls="period20" data-width="20">20 years</button>
+<button aria-pressed="false" aria-controls="period10" data-width="10">10 years</button>
+</div>
+<strong class="stats" aria-live="polite"><b id="score">{TOTAL20}</b> country periods covered</strong>
+<a href="/national-windows.csv" download>Download both tables ↓</a>
+</div>
+<div class="scroll" tabindex="0" role="region" aria-label="20-year coverage" id="period20" data-count="{TOTAL20}">{TABLE20}</div>
+<div class="scroll" tabindex="0" role="region" aria-label="10-year coverage" id="period10" data-count="{TOTAL10}" hidden>{TABLE10}</div>
+<p class="foot">Cells show the latest census where available, then a countrywide estimate or a survey. The plus sign gives the number of additional records. Open a cell for all sources and dates. A reconstruction spanning several years appears once, at the end of its printed interval.</p>
+<h2>Which areas count?</h2>
+<p>Coverage refers to the territory represented by the source. It can cover a historical republic, a constituent territory or a reconstruction within later borders. Nationwide surveys may cover specific ages, citizens or households. These measures describe different populations and stay separate on the map.</p>
+<ul>
+<li><b>Austria.</b> The 1910 reconstruction combines the Alpine provinces, both Carinthian voting districts and Burgenland. Borders are approximate. The 1934 and 1951 language figures are rounded. The 1971–1991 returns cover citizens.</li>
+<li><b>Slovenia.</b> The 1880–1910 estimates use present borders. In 1921 and 1931 the figures cover Slovenia within Yugoslavia, excluding land then in Italy.</li>
+<li><b>Ukraine.</b> The 1897–1900, 1914 and 1921–1926 estimates use present borders. Soviet records use the republic of the time. The 1941 estimate excludes Crimea and Transcarpathia. The 1992 survey lacks some regions. Surveys since 2015 exclude territory. Both remain available in the <a href="/country-coverage.html">full index</a>.</li>
+<li><b>North Macedonia.</b> The 1900 and 1921 reconstructions cover the country. The <a href="/#rate-MK-EST-1900">Bitola city estimate</a> and seven historical districts have different boundaries. The surveys in 2011 and 2018 describe household heads.</li>
+<li><b>Bulgaria.</b> The 1985 census omitted the language and ethnicity questions. The <a href="/#rate-BG-EST-1989">1989 administrative figure</a> reports only the Turkish share, leaving the decade open.</li>
+</ul>
+</main>
+<script>
+const buttons=document.querySelectorAll('button[data-width]');
+for(const button of buttons)button.onclick=()=>{
+  for(const item of buttons){
+    const active=item===button,panel=document.getElementById(item.getAttribute('aria-controls'));
+    item.setAttribute('aria-pressed',String(active));
+    panel.hidden=!active;
+    if(active)document.getElementById('score').textContent=panel.dataset.count
+  }
+};
+document.addEventListener('toggle',event=>{
+  if(event.target.open)for(const d of document.querySelectorAll('details[open]'))if(d!==event.target)d.open=false
+},true)
+</script>
+</body></html>

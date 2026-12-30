@@ -71,7 +71,7 @@ const wartimeReturns={SK:['SK-WAR','SK-S'],UA:['UA-ZAK']};
 // The national Sammarinese estimate and the school result can meet
 // in shifted windows. Only one should appear, including in an export.
 const percentageReturns={'SM-USE':['SM-PRI']};
-const percentageEvidence=new Map();
+const percentageEvidence=new Map(),percentageModels=new Map();
 function hasYugoslavBreakdown(code,t){
   const units=t===1921?kingdomUnits:yugoslavUnits;
   if(code!=='YU'&&!units.has(code))return false;
@@ -165,13 +165,19 @@ function useCountryReturn(p,r,start,end){
     // A broad estimate is a fallback for the whole series. It cannot
     // accompany a survey or even a local rate from the same territory.
     const country=p.region.split('-')[0];
-    const model=points.get(country+'-EST');
-    if(model){
+    const models=percentageModels.get(country);
+    if(models){
+      // A city and its country can have estimates for the same date.
+      // Prefer the national one, keeping explicit links to either scope.
+      const pinned=models.filter(q=>q[5].some(row=>eligible(row)&&row[0]===preferredYear));
       const reports=percentageEvidence.get(country)||[];
-      const useEstimate=model[5].some(row=>eligible(row)&&row[0]===preferredYear)||
-        !reports.some(point=>point[5].some(eligible));
-      if(model===p)return useEstimate;
-      if(useEstimate)return false
+      const choices=pinned.length?pinned:reports.some(q=>q[5].some(eligible))?[]:
+        models.filter(q=>q[5].some(eligible));
+      if(choices.length){
+        if((!grouped||pinned.length)&&choices.includes(selected))return p===selected;
+        return p===(choices.find(q=>q.region.endsWith('-NATIONAL-EST'))||choices[0])
+      }
+      if(models.includes(p))return false
     }
     return matchesTerritory(percentageReturns)
   }
@@ -294,10 +300,10 @@ async function initRegions(){
       const idx=[norm(name),...series.map(r=>norm(db.ext[r[2]][1]))];
       countryPools[layout].set(code,Object.assign(p,{x,y:merc(y),layout,region:code,idx,nearby:[],
         pop:Math.max(...series.map(r=>r[3]))}))
-      if(layout==='surveys'&&!code.endsWith('-EST')){
-        const country=code.split('-')[0];
-        if(!percentageEvidence.has(country))percentageEvidence.set(country,[]);
-        percentageEvidence.get(country).push(p)
+      if(layout==='surveys'){
+        const country=code.split('-')[0],pool=code.endsWith('-EST')?percentageModels:percentageEvidence;
+        if(!pool.has(country))pool.set(country,[]);
+        pool.get(country).push(p)
       }
     }
   }

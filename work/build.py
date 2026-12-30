@@ -80,7 +80,7 @@ if '--web' in sys.argv:
  publish_datasets(root)
  from research.countries.publish import publish as publish_countries
  publish_countries(root, country_roster, country_catalogue, survey_catalogue, rate_catalogue)
- html=html.replace('<!--COUNTRY_INDEX-->', ' <a href="/country-coverage.html" target="_blank" rel="noopener">Browse all 20-year windows</a>')
+ html=html.replace('<!--COUNTRY_INDEX-->', ' <a href="/country-coverage.html" target="_blank" rel="noopener">Browse all 20-year windows</a> · <a href="/national-coverage.html" target="_blank" rel="noopener">Nationwide coverage</a>')
  code=code.replace('<h3>Regional comparisons</h3>', '<p><a href="/country-coverage.html" target="_blank" rel="noopener">Country coverage since 1880</a></p><h3>Regional comparisons</h3>')
  code=code.replace('<h3>Regional comparisons</h3>', '<p><a href="/additional-datasets.html" target="_blank" rel="noopener">Additional census datasets</a> · 44 mapped tables and 15 under review</p><h3>Regional comparisons</h3>')
  # A Vercel function handles /updates.xml after each completed calendar day.
