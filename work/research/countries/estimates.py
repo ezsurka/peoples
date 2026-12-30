@@ -23,10 +23,15 @@ class Estimate:
 
     @property
     def shares(self):
-        # The Bulgarian table mixes religion and ethnicity. Reproduce its one
-        # published share without assigning anyone else to a residual group.
+        # A one-group estimate cannot supply a breakdown of the remainder.
         assert self.unit in ('people', 'thousands of people')
         assert all(n > 0 for n in self.groups.values())
+        if (self.series, self.year) == ('TR', 1980):
+            # Nezan prints 23.8%. His figures give 23.87%, consistent only
+            # with truncation to one decimal. Keep the discrepancy visible.
+            assert set(self.groups) == {'Kurdish'}
+            assert self.published_percent == {'Kurdish': (1000 * self.groups['Kurdish'] // self.total) / 10}
+            return self.published_percent
         if self.series == 'BG':
             assert self.year == 1989 and set(self.groups) == {'Turkish'} and self.published_percent
         else:
@@ -51,6 +56,9 @@ SOURCES = {
            'https://djvu.online/file/a5e1vD6jVefm4', 'Атлас народов мира · Этнический состав населения стран мира'),
     1978: ('S. I. Bruk · Nauka (1981)', 'https://books.google.com/books?id=CAAuAAAAMAAJ',
            'Население мира · Этнодемографический справочник'),
+    1980: ('Kendal Nezan · Studia Kurdica (1990)',
+           'https://bnk.institutkurde.org/images/pdf/74FXNJ321G.pdf#page=71',
+           'Kürt kültürünün Türkiye’de ikinci hayatî sınavı'),
     1988: ('Republic of Cyprus · cited by the Federal Research Division, Library of Congress',
            'https://tile.loc.gov/storage-services/master/frd/frdcstdy/cy/'
            'cypruscountrystu00sols/cypruscountrystu00sols.pdf#page=96',
@@ -64,7 +72,7 @@ SOURCES = {
 SOURCES[1955] = SOURCES[1959]
 
 # The 1955, 1959 and 1961 tabulations use thousands, as does the 1978
-# handbook. The 1988 and 1989 estimates give people and percentages.
+# handbook. Later estimates give people and percentages.
 ESTIMATES = (
     # Köznevelés figures as reprinted in the 1955 column of table 26.
     Estimate('HU', 1955, 'table 26, p. 117, 1955 column and note 4', 9749, {
@@ -184,6 +192,13 @@ ESTIMATES = (
         'Georgian': 90, 'Laz': 30, 'Bulgarian': 35, 'Bosnian': 30, 'Serbian': 5, 'Greek': 120,
         'Armenian': 100, 'Roma': 30, 'Jewish': 30, 'Albanian': 15, 'Spanish': 12, 'French': 6,
         'Other and unknown': 47}, 'The national estimate includes both Europe and Asia.'),
+    Estimate('TR', 1980, 'pp. 68–69, note 6, calculation for 1980', 44736957,
+             {'Kurdish': 10680000},
+             'Nezan estimated the Kurdish share using regional populations and assumptions about migration. '
+             'He reported 23.8% for 1980. His figures of 10,680,000 out of 44,736,957 imply 23.87%. '
+             'The map preserves his printed share. Other estimates differ substantially. '
+             'The census supplied no published ethnic breakdown.',
+             unit='people', published_percent={'Kurdish': 23.8}),
     Estimate('CY', 1988, 'p. 58, Population', 687500, {
         'Greek Cypriot': 550400, 'Turkish Cypriot': 128200, 'Other groups': 8900},
         'The original estimate for all 687,500 island residents includes 6,300 Armenians and Maronites '
@@ -210,6 +225,10 @@ def attach_estimates(data, roster, points, catalogue):
         if row.series == 'BG':
             kind = 'Administrative estimate'
             question, scope = 'Share classified as Turkish', 'Bulgaria · 1 January 1989'
+            note = row.note
+        elif (row.series, row.year) == ('TR', 1980):
+            kind = 'Demographic estimate'
+            question, scope = 'Kurdish share in Nezan’s estimate', 'Türkiye · 1980 estimate'
             note = row.note
         elif (row.series, row.year) == ('CY', 1988):
             kind = 'Demographic estimate'
@@ -243,7 +262,7 @@ def publish_estimates(root, atlas):
                          'scope', 'source_url', 'source_location', 'limits', 'map'])
         for row in ESTIMATES:
             _, url, book = SOURCES[row.year]
-            partial = row.series == 'BG'
+            partial = len(row.groups) == 1
             for label, share in row.shares.items():
                 writer.writerow([row.series, row.year, label, row.groups[label], row.total,
                                  row.unit, share,

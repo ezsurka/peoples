@@ -292,7 +292,33 @@ def eastern_surveys():
     yield 'RU', 1994, None, {k: v / 1000 for k, v in per_100k.items()}
 
 
+def zeeland_profiles():
+    # RND III, numbered profiles only. Check each local denominator before
+    # pooling speakers. Averaging the percentages of 30 places would bias it.
+    columns = {
+        'local_dialect': 'Usual local dialect',
+        'specific_setting': 'Dialect in a specific setting',
+        'dutch_or_standard': 'Dutch or standard speech',
+        'mixed': 'Mixed dialect and Dutch',
+        'unclear': 'Usual speech unclear',
+    }
+    sites, totals = set(), Counter()
+    with (HERE / 'zeeland-1933-35.csv').open(encoding='utf8') as f:
+        for row in csv.DictReader(f):
+            site = row['atlas_id']
+            assert site not in sites and f'/{site}_' in row['source_url']
+            sites.add(site)
+            counts = {label: int(row[key]) for key, label in columns.items()}
+            assert min(counts.values()) >= 0 and sum(counts.values()) == int(row['profiles']) > 0
+            totals.update(counts)
+    n = sum(totals.values())
+    assert len(sites) == 30 and n == 100
+    # Reker gives the fieldwork interval for volume III, not a date for each profile.
+    return 'NL-ZVL', 1935, n, {label: 100 * count / n for label, count in totals.items()}
+
+
 def national_surveys():
+    yield zeeland_profiles()
     yield from early_surveys()
     yield from balkan_surveys()
     yield from eastern_surveys()
@@ -645,6 +671,20 @@ def attach_surveys(data, roster):
                 url, location = ANDORRA + '#page=12', 'Llengua inicial, printed p. 10. Sample sizes on pp. 44–45.'
                 sample_url = ANDORRA + ('#page=46' if year <= 2009 else '#page=47')
                 note = 'Residents aged 15 and over in all parishes. Answers can overlap.'
+            elif (code, year) == ('NL-ZVL', 1935):
+                basis, ages, unit = 'U', 'Children and adults', 'profiles'
+                title = 'Zeeuws-Vlaanderen · 1933–35 speaker profiles'
+                question = 'Everyday speech described in selected dialect profiles'
+                publisher = 'E. Blancquaert · Reeks Nederlandse Dialectatlassen III · Ghent University'
+                url = ('https://www.dialectzinnen.ugent.be/transcripties/'
+                       'noord-oost-vlaanderen-en-zeeuws-vlaanderen/')
+                sample_url = 'https://nederlandsedialecten.org/wp-content/uploads/2015/09/1997_het-dialectenboek-4.pdf#page=53'
+                location = ('Volume III, introduction pp. IV, VI and numbered Zegslieden in 30 Dutch locations. '
+                            'S. Reker, Het Dialectenboek 4 (1997), appendix IV, p. 51, dates the fieldwork to 1933–35.')
+                note = ('1935 marks the end of the fieldwork period. The atlas selected dialect speakers. '
+                        'These percentages describe their profiles only. Ten mention dialect in a particular '
+                        'setting such as outside school. Seven leave usual speech unclear. The sample cannot '
+                        'measure language use among residents of Zeeland or the Netherlands.')
             elif (code, year) == ('NL', 1955):
                 basis, ages, unit = 'U', 'Primary school', 'pupils'
                 title = 'Franeker · School language survey'
@@ -917,7 +957,7 @@ def attach_surveys(data, roster):
             shares = [(group_id(k, data['extraLabels']), v) for k, v in values.items() if v]
             assert len(dict(shares)) == len(shares) and shares
             ordered = [v for pair in sorted(shares, key=lambda item: -item[1]) for v in pair]
-            scope = ages if unit in ('pupils', 'households') else 'ages ' + ages
+            scope = ages if unit in ('pupils', 'households', 'profiles') else 'ages ' + ages
             if ages == 'all':
                 scope = 'all ages'
             p[3].append([year, basis, source, n, ordered, None, question, scope, unit])

@@ -28,7 +28,7 @@ def write_window(writer, code, name, start, years, records, waves, rates):
 def publish(root, roster, catalogue, surveys, rates):
     for name in ('austrian-districts.csv', 'austria-1890.csv', 'ober-ost-districts.csv',
                  'balkan-districts-1916.csv', 'southern-serbia-1921.csv', 'hungary-1890.csv',
-                 'vojvodina-1880.csv'):
+                 'vojvodina-1880.csv', 'zeeland-1933-35.csv'):
         copyfile(HERE / name, root / name)
     publish_estimates(root, ATLAS)
     cells, polls, percentages = defaultdict(list), defaultdict(list), defaultdict(list)
@@ -126,6 +126,8 @@ def publish(root, roster, catalogue, surveys, rates):
                     summary = '1894–97 <small>%</small><br><small>Lin only</small>'
                 elif all(r[-1].endswith('-EST') for r in entries):
                     summary += '<br><small>Estimates only</small>'
+                elif all(r[-1] == 'NL-ZVL' for r in entries):
+                    summary += '<br><small>Profiles only</small>'
                 elif any(r[-1] != code and not r[-1].endswith('-EST') for r in entries):
                     summary += '<br><small>Partial</small>'
                 elif not records and code == 'BY' and t == 2020:

@@ -10,6 +10,7 @@ AM-ERI,Erivan city,44.51,40.18,
 AT,Austria,16.37,48.21,40
 AT-BGL,Burgenland,16.52,47.85,
 AT-KTN,Carinthia,14.31,46.62,
+AT-KTN-EDU,Bilingual primary schools in Carinthia,14.31,46.55,
 AZ,Azerbaijan,49.87,40.41,31
 AZ-UNI,Azerbaijan · higher education,49.87,40.41,
 AZ-BAK,Baku,49.87,40.41,
@@ -117,6 +118,7 @@ NL-ROT-EDU,German school in Rotterdam,4.479,51.922,
 NL-SPK-EDU,Spekholzerheide school,6.02,50.86,
 NL-STY-EDU,Two schools in Steyl,6.119,51.332,
 NL-VLO-EDU,St Ludwig school in Vlodrop,6.076,51.133,
+NL-ZVL,Zeeuws-Vlaanderen,3.83,51.336,
 MK,North Macedonia,21.43,42.00,807
 MK-BIT-EDU,Bitola girls’ school,21.34,41.03,
 MK-KP,Kočani and Kriva Palanka,22.41,41.92,
@@ -127,6 +129,7 @@ PL,Poland,21.01,52.23,616
 PL-BIA,Białystok districts,23.17,53.13,
 PL-GAL,Galicia · Kraków,19.94,50.06,
 PL-MIE,Miechucino,18.02,54.34,
+PL-RUM,Rumia,18.39,54.57,
 PT,Portugal,-9.14,38.72,620
 PT-LIS-EDU,German school in Lisbon,-9.150,38.725,
 PT-MIR,Miranda do Douro,-6.273,41.497,

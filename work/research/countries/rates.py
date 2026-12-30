@@ -22,6 +22,16 @@ def attach_rates(data, roster):
             rows.append([year, basis, source, None, [group, value], None, question, scope])
             catalogue.append((code, year, title, question, answer, value, publisher, url, location, note))
 
+    add('PL-RUM', 'Poland', 'Rumia · 1987–88 study', 'Local survey',
+        'Identified fully as Kashubian', 'Kashubian', [(1988, 54.9)],
+        'Marek Latoszek · cited in Historia Rumi w latach 1945–1990',
+        'https://rumia.eu/assets/historia_rumi_II_ebook.pdf#page=70',
+        'Vol. II, p. 69, note 184, citing Pomorze (1996), p. 118. Fieldwork dates in '
+        'Kaszubski portret, Dziennik Bałtycki, 2 December 1991, p. 3.',
+        '1988 marks the end of the 1987–88 study. The local history reports 54.9% in Rumia. '
+        'It distinguishes partial Kashubian identity and gives no local sample size. '
+        'This share cannot describe all of Poland or measure language use.', basis='N')
+
     add('LT-KLA', 'Lithuania', 'Klaipėda region · 1932', 'Regional estimate',
         'Estimated share classified as Lithuanian', 'Lithuanian', [(1932, 58.5)],
         'Mindaugas Nefas · Lithuanian University of Educational Sciences',

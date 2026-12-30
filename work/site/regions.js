@@ -54,6 +54,7 @@ const territorialReturns={
 // School registers and the 1933 citizen-only districts yield to a wider
 // return unless their date is selected. Check each enclosing level.
 const limitedReturns={
+  'AT-KTN':['AT-KTN-EDU'],
   'GB-WLS':['GB-CAE-EDU','GB-CGN-EDU'],
   'ES-CAT':['ES-BCN-EDU'],'ES-BCN':['ES-BCN-EDU'],
   'ES-PV':['ES-BIL-EDU','ES-SS-EDU'],'ES-BIL':['ES-BIL-EDU'],
@@ -212,7 +213,8 @@ function useCountryReturn(p,r,start,end){
   }
   // The seven lands in 1890 and 1910 include Carinthia. Burgenland was outside them.
   if(p.region==='AT'&&(r[0]===1890||r[0]===1910))return !outranks('AT-KTN',false);
-  if(p.region==='AT-KTN')return !outranks('AT',true);
+  // A retained Carinthian census still competes with the 1948–49 school register.
+  if(p.region==='AT-KTN'&&outranks('AT',true))return false;
   // The empire includes both provinces. Alsace-Lorraine is a separate
   // choice for the same date, and can coexist with the Schleswig returns.
   if(start<=1900&&end>=1900&&basis!=='eth'&&['DE','DE-SH','DK-NS','FR-AL'].includes(p.region)){

@@ -1842,6 +1842,23 @@ def alsace_lorraine():
          'No answer': total - replies})
 
 
+def carinthian_schools():
+    # The upper schools have a Slovene count but no matching denominator here.
+    total, slovene = 12868, 6247
+    assert slovene + 486 == 6733
+    add('AT-KTN-EDU', 1949, 'L', 'Carinthia · Bilingual primary schools · Austria',
+        'Mother tongue as recorded by teachers · pupils only', total,
+        'Carinthian education authorities · reproduced by Janko Pleterski',
+        'https://www.sistory.si/media/legacy/publikacije/1-1000/791/Avstrija_in_njeni_slovenci_1945-1976.pdf#page=68',
+        'Avstrija in njeni Slovenci (2000), pp. 69 and 188, citing Verordnungsblatt für das Schulwesen '
+        'in Kärnten, 1949, XI/XII, p. 99.',
+        'In 1948–49 teachers recorded 6,247 of 12,868 pupils in the participating bilingual primary '
+        'schools as having Slovene as their mother tongue. The remaining 6,621 are the difference. '
+        'The separate 486 in upper schools are excluded. Teachers assessed language and the schools '
+        'covered only part of Carinthia.',
+        {'Slovene': slovene, 'Remaining pupils': total - slovene})
+
+
 def interwar_and_occupation():
     # Statistik des Deutschen Reichs, vol. 451, section 4. The table on
     # p. 4/43 defines the areas. Page 4/46 partitions each into exclusive
@@ -3178,6 +3195,7 @@ def main(cache):
     swiss_guard()
     austria(cache)
     interwar_and_occupation()
+    carinthian_schools()
     german_states()
     alsace_lorraine()
     schleswig()
