@@ -405,6 +405,7 @@ function choose(p,y,asWindow=grouped,style=requestedStyle){
     if(r[0]<t)continue;
     if(r[0]>last)break;
     if(!eligible(p,r,style)||asWindow&&!useInventory(r,t,last,style))continue;
+    if(asWindow&&p.layout==='countries'&&!useCountryYear(p,r,t,last))continue;
     if(!found||(asWindow?dateRank(found[0])<dateRank(r[0]):found[0]<r[0]))found=r;
   }
   if(found&&countryPoint(p)&&!useCountryReturn(p,found,t,last))return;

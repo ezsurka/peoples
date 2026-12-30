@@ -26,6 +26,7 @@ def check(browser, base):
     index = rows(context.request.get(base + 'country-windows.csv'))
     tables = rows(context.request.get(base + 'country-returns.csv'))
     districts = rows(context.request.get(base + 'austrian-districts.csv'))
+    lands = rows(context.request.get(base + 'austria-1890.csv'))
     ober_ost = rows(context.request.get(base + 'ober-ost-districts.csv'))
     balkans = rows(context.request.get(base + 'balkan-districts-1916.csv'))
     surveys = rows(context.request.get(base + 'country-surveys.csv'))
@@ -191,7 +192,6 @@ def check(browser, base):
     assert links['country-GB-WLS-1951-L'][1:3] == ['Welsh language · ages 3+', 2472429]
     assert links['country-GB-SCT-1911-L'][2] == 4760904
     assert all(('GB', t) in counts for t in windows)
-    assert {t // 10 * 10 for (code, _), years in dates.items() if code == 'GB' for t in years} == set(range(1880, 2021, 10))
     assert page.locator('summary:has-text("Nations + schools")').count() == 2
     assert links['country-GB-CAE-EDU-1943-L'][2] == 11718 + 3895
     assert [links[f'country-GB-CGN-EDU-{t}-L'][2] for t in (1928, 1932, 1945, 1949)] == [7611, 6905, 5778, 4770]
@@ -290,8 +290,11 @@ def check(browser, base):
     assert dates['FI', 1980] == set(range(1980, 2000)) and counts['FI', 1980] == 20
     assert [links[f'country-FI-{t}-L'][2] for t in (1980, 1985, 1989, 1990)] == [
         4787778, 4910664, 4974383, 4998478]
-    for code in ('FI', 'HR'):
+    for code in ('FI', 'HR', 'GB', 'ME'):
         assert {year // 10 for (k, _), years in dates.items() if k == code for year in years} == set(range(188, 203))
+    # Slovenia has survey evidence only in the two latest decades.
+    assert {year // 10 for (k, _), years in dates.items() if k == 'SI' for year in years} == set(range(188, 201))
+    assert {201, 202} <= {year // 10 for (k, _), years in survey_dates.items() if k == 'SI' for year in years}
     assert [links[f'country-ES-CAT-{t}-L'][2] for t in (1981, 1986, 1991, 1996, 2001)] == [
         5782455, 5856435, 5949177, 5984334, 6176751]
     assert [links[f'country-{k}-1913-N'][2] for k in ('AZ-BAK', 'EE-TAL', 'LV-RIG')] == [214679, 116132, 507635]
@@ -302,6 +305,19 @@ def check(browser, base):
     assert counts['AT', 1920] == 6 and counts['AT', 1940] == 2
     assert links['country-AT-KTN-1951-U'][2] == 474764 and links['country-AT-BGL-1951-U'][2] == 276136
     assert links['country-ME-KOT-1900-U'][2] == 33689 and links['country-ME-KOT-1910-U'][2] == 36014
+    assert links['country-ME-KOT-1890-U'][2] == 16657
+    assert links['country-IT-TRS-1890-U'][2] == 135415 and links['country-IT-TRS-1900-U'][2] == 151010
+    assert links['country-AT-KTN-1900-U'][2] == 360800
+    assert page.locator('a[href="/austria-1890.csv"]').count() == 1
+    assert len(lands) == len({row['crown_lands'] for row in lands}) == 14
+    crown_groups = defaultdict(Counter)
+    for row in lands:
+        counts_by_language = {k: int(row[k]) for k in list(row)[3:] if int(row[k])}
+        assert sum(counts_by_language.values()) == int(row['denominator'])
+        crown_groups[row['marker']].update(counts_by_language)
+    assert [sum(c.values()) for c in (crown_groups['AT'], crown_groups['CZ'], crown_groups['SI'])] == [
+        5920772, 8654903, 495654]
+    assert sum(sum(c.values()) for c in crown_groups.values()) == 23473056
     assert {('MK', 1900), ('XK', 1900), ('IT', 1940)} <= partial
     assert dates['MK', 1880] == {1885} and all(('MK', t) in counts for t in windows)
     assert links['country-MK-BIT-EDU-1885-N'][2] == 42
@@ -525,6 +541,22 @@ def check(browser, base):
             result.update(dict(groups))
         return result
 
+    def austrian_groups(counts):
+        names = {'Ruthenian': 'Ruthenian / Rusyn', 'Italian and Ladin': 'Italian & Ladin'}
+        return Counter({names.get(k, k): v for k, v in counts.items() if v})
+
+    ev("openFeatured('country-ME-KOT-1890-U')")
+    assert ev("regionLabel(selected)==='Inner Bay of Kotor'")
+    assert mapped_groups(['ME-KOT'], {'ME-KOT': 16657}) == {
+        'Serbo-Croatian': 14189, 'German': 534, 'Italian': 836, 'Other': 1098}
+    for marker in ('AT', 'CZ', 'SI'):
+        values = austrian_groups(crown_groups[marker])
+        assert mapped_groups([marker], {marker: sum(values.values())}) == values
+    assert mapped_groups(['IT-TRS'], {'IT-TRS': 135415})['Slovene'] == 27725
+    ev("openFeatured('country-AT-KTN-1900-U')")
+    assert mapped_groups(['AT', 'AT-KTN'], {'AT-KTN': 360800})['Slovene'] == 90495
+    assert mapped_groups(['IT-TRS'], {'IT-TRS': 151010})['Slovene'] == 24679
+
     for t, expected in {
         1996: (19, 5, 3, 1), 2007: (22, 11, 3, 2), 2016: (11, 10, 1, 1), 2019: (12, 4, 5, 2),
         2020: (22, 12, 3, 1), 2021: (23, 8, 2, 1), 2022: (22, 12, 2, 0), 2023: (12, 7, 2, 2),
@@ -653,6 +685,9 @@ def check(browser, base):
         if start == 1880:
             assert expected.pop('TR-KAR-EDU')[2] == 'CTTR-KAR-EDU1898N'
             for parent, t, basis, total, parts in partitions:
+                if parent == 'AT':
+                    for code in parts:
+                        expected[code] = (t, 0, f'CT{code}{t}{basis}')
                 expected[parent] = (t, 0, f'CT{parent}{t}{basis}rest')
                 balances[parent] = mapped_groups(parts, parts)
                 assert sum(balances[parent].values()) == total
@@ -691,6 +726,7 @@ def check(browser, base):
             assert cyprus.pop('No English or unspecified') == 407568
             assert sum(cyprus.values()) == 42546 and cyprus['English mother tongue'] == 1057
         if start == 1900:
+            assert expected.pop('AT-KTN')[2] == 'CTAT-KTN1900U'
             mapped_groups(['GR', 'GR-TH-EDU'], {'GR': 2631952, 'GR-TH-EDU': 162})
             assert expected.pop('FR-AL')[2] == 'CTFR-AL1900L'
             assert mapped_groups(['ES-MAL-EDU', 'ES-BIL'], {'ES-MAL-EDU': 42}) == malaga
@@ -786,11 +822,28 @@ def check(browser, base):
             parts = {k: sum(v.values()) for (year, k), v in district_totals.items() if year == t and k.endswith(suffix)}
             assert len(parts) == 2 and sum(parts.values()) == total
             for marker, n in parts.items():
-                names = {'Ruthenian': 'Ruthenian / Rusyn', 'Italian and Ladin': 'Italian & Ladin'}
-                expected = Counter({names.get(k, k): v for k, v in district_totals[t, marker].items() if v})
+                expected = austrian_groups(district_totals[t, marker])
                 assert mapped_groups([marker], {marker: n}) == expected
     ev("openFeatured('countries-2020')")
     page.wait_for_function('grouped&&windowSize===20&&firstYear(year)===2020&&!dirty&&!drawId')
+    assert ev("""()=>{
+        const codes=['AT','CZ','SI','IT-TRS','ME-KOT'];
+        try{
+            for(windowSize of [5,10,20])for(let t=1880;t<=1900;t++){
+                offsetYear=t%windowSize;
+                const date=k=>choose(countryPoints.get(k),t)?.[0];
+                for(preferredYear of [null,1880,1890,1900,1910]){
+                    if(date('AT')&&date('AT-KTN'))return false;
+                    if(t===1880){
+                        const wanted=windowSize===20&&preferredYear===1890?1890:1880;
+                        if(codes.some(k=>date(k)!==wanted))return false
+                    }
+                    if(t===1890&&windowSize===10&&codes.some(k=>date(k)!==1890))return false
+                }
+            }
+            return true
+        }finally{windowSize=20;offsetYear=0;preferredYear=null}
+    }""")
     # Check shifted windows across changes in geography and census dates.
     # A pinned year can make the earlier map the preferred one.
     assert ev("""()=>{

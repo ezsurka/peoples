@@ -85,6 +85,13 @@ function setCountryDetail(code,date){
     for(const unit of [parent,...members])censusParts.set(unit,group)
   }
 }
+function useCountryYear(p,r,start,end){
+  // The full 1880 return and its components balance as a set. The 1890
+  // returns cover less land, including only part of Kotor district.
+  const group=censusParts.get(p.region);
+  if(group?.parent!=='AT'||group.full[0]<start||group.full[0]>end)return true;
+  return r[0]===group.full[0]||r[0]===preferredYear
+}
 function useCountryReturn(p,r,start,end){
   const points=countryPools[p.layout];
   const eligible=row=>row[0]>=start&&row[0]<=end&&matchMeasure(row);
@@ -130,8 +137,8 @@ function useCountryReturn(p,r,start,end){
     for(const [district,parents] of easternDistricts)
       if(parents.includes(p.region,1)&&outranks(district,false))return false
   }
-  // The seven lands in 1910 include Carinthia. Burgenland was outside them.
-  if(p.region==='AT'&&r[0]===1910)return !outranks('AT-KTN',false);
+  // The seven lands in 1890 and 1910 include Carinthia. Burgenland was outside them.
+  if(p.region==='AT'&&(r[0]===1890||r[0]===1910))return !outranks('AT-KTN',false);
   if(p.region==='AT-KTN')return !outranks('AT',true);
   // The empire includes both provinces. Alsace-Lorraine is a separate
   // choice for the same date, and can coexist with the Schleswig returns.

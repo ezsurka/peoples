@@ -778,7 +778,90 @@ def sweden():
             (', and table 10, p. 76' if year == 1982 else ''), note, groups)
 
 
+def austrian_language_returns():
+    # 1890, both printings of table 5 checked against the Galician handbook,
+    # table 6. The first value in each row is the published denominator.
+    # The Küstenland and Dalmatia totals are checks, never extra map points.
+    lands, by_marker = {}, defaultdict(list)
+    with (HERE / 'austria-1890.csv').open(encoding='utf-8', newline='') as f:
+        rows = csv.reader(f)
+        columns = next(rows)[3:]
+        for land, marker, total, *values in rows:
+            assert land not in lands and marker in ('', 'AT', 'CZ', 'SI')
+            assert len(values) == len(columns) == 9
+            counts = tuple(map(int, values))
+            assert min(counts) >= 0 and sum(counts) == int(total), land
+            lands[land] = (int(total), *counts)
+            by_marker[marker].append(land)
+    assert len(lands) == 14
+    assert tuple(map(sum, zip(*lands.values()))) == (
+        23473056, 8461580, 5472871, 3719232, 3105221, 1176672, 644926, 675305, 209110, 8139)
+    assert lands['Carniola'][5] + lands['Carniola'][6] == 466928
+    question = 'Language of everyday use'
+    source = ('https://www.stat.gov.rs/media/2570/'
+              'spisakstarihstatistickihknjigaaustougarskemonarhije-1887-1901.pdf#page=27')
+    for code, title, expected, scope in [
+        ('AT', 'Seven Austrian crown lands', 5920772,
+         'The same seven lands as in 1910. Tyrol and Vorarlberg share a row.'),
+        ('CZ', 'Czech lands', 8654903, 'Includes the whole of Austrian Silesia.'),
+        ('SI', 'Duchy of Carniola', 495654, 'Only part of present Slovenia.'),
+    ]:
+        names = by_marker[code]
+        total, *values = map(sum, zip(*(lands[name] for name in names)))
+        assert total == expected
+        add(code, 1890, 'U', title + ' · Austria-Hungary', question, total,
+            'Austrian Central Statistical Commission', source,
+            'Österreichisches Statistisches Handbuch, 1898 and 1899 volumes, III, p. 5, table 5. '
+            + ', '.join(names) + '.',
+            f'Austrian citizens present on 31 December 1890. {scope} The language columns were '
+            'checked against the totals for all 14 reporting areas.',
+            dict(zip(columns, values, strict=True)))
+
+    add('AT-KTN', 1900, 'U', 'Duchy of Carinthia · Austria-Hungary', question, 360800,
+        'Fran Zwitter · SIstory',
+        'https://www.sistory.si/media/legacy/publikacije/9001-10000/9169/fran_zwitter_prebivalstvo-na-slovenskem_1936_A.pdf#page=94',
+        'Prebivalstvo na Slovenskem, p. 94, Koroška, 1900 columns.',
+        'Austrian citizens present in historical Carinthia, including territory now in Slovenia '
+        'and Italy. The table gives only the Slovene count and the total.',
+        {'Slovene': 90495, 'All other languages': 360800 - 90495})
+
+    # The Trieste language totals and Slovene counts also appear in
+    # Zwitter, pp. 93–94. The population column includes foreign citizens.
+    for year, present, total, values in [
+        (1890, 157466, 135415, (7107, 100039, 27725, 404, 140)),
+        (1900, 178599, 151010, (8880, 116825, 24679, 451, 175)),
+    ]:
+        assert values[2] == {1890: 27725, 1900: 24679}[year]
+        add('IT-TRS', year, 'U', 'Trieste and its territory · Austria-Hungary', question, total,
+            'Francesco Scabar · Quaderni 30 (2019)', 'https://hrcak.srce.hr/en/file/368464#page=4',
+            f'P. 310, Andamento popolazione Trieste, {year} row. Zwitter, pp. 93–94, Trst.',
+            f'The five language columns cover {total:,} Austrian citizens among {present:,} people present. '
+            'Only Trieste and its territory within the Austrian Littoral.',
+            dict(zip(('German', 'Italian', 'Slovene', 'Serbo-Croatian', 'Other'), values, strict=True)))
+
+    # Table 3. Combine the municipal rows once, checking each judicial
+    # subdivision. The parallel religion columns cover a different base.
+    bay = [
+        ((3902, 117, 80, 372), [(2789, 108, 80, 359), (1113, 9, 0, 13)]),
+        ((7809, 353, 714, 712), [(3355, 327, 646, 603), (666, 7, 17, 7), (925, 1, 0, 0),
+                               (678, 0, 0, 1), (526, 15, 2, 96), (584, 1, 35, 0),
+                               (339, 0, 0, 0), (736, 2, 14, 5)]),
+        ((2478, 64, 42, 14), [(957, 2, 6, 5), (1521, 62, 36, 9)]),
+    ]
+    for subtotal, towns in bay:
+        assert tuple(map(sum, zip(*towns))) == subtotal
+    values = tuple(map(sum, zip(*(subtotal for subtotal, towns in bay))))
+    assert values == (14189, 534, 836, 1098)
+    add('ME-KOT', 1890, 'U', 'Inner Bay of Kotor · Austria-Hungary', question, 18006 - 1349,
+        'Ivan Crkvenčić and Antun Schaller · Hrvatski geografski glasnik 68/1 (2006)',
+        'https://hrcak.srce.hr/en/file/15258#page=5', 'P. 55, table 3, Govorni jezici. Scope on p. 52.',
+        'The language table covers 16,657 of 18,006 people in twelve coastal municipalities. '
+        'This is a smaller area than Kotor district in the other years. The Principality of Montenegro is outside it.',
+        dict(zip(('Serbo-Croatian', 'German', 'Italian', 'Other'), values, strict=True)))
+
+
 def alpine_lands(cache):
+    austrian_language_returns()
     question = 'Language of everyday use'
     territory = 'Duchy of Carniola · Austria-Hungary'
     add('SI', 1900, 'U', territory, question, 504332, 'Fran Zwitter · SIstory',
