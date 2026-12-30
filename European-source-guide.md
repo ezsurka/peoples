@@ -6,7 +6,9 @@ The local maps in the [main atlas](https://peoples-of-europe.vercel.app/) cover 
 
 ### Countries and historical constituents
 
-Open [Regional history → Countries](https://peoples-of-europe.vercel.app/#countries-1940) and the [20-year index](https://peoples-of-europe.vercel.app/country-coverage.html). The country layer has its own [catalogue](https://peoples-of-europe.vercel.app/country-returns.csv) of 725 records with counts in 120 distinct years. Forty-three of those dates are absent from the local inventory. The two catalogues together span 121 years. Neither includes annual values interpolated from the regional estimates.
+Open [Regional history → Countries](https://peoples-of-europe.vercel.app/#countries-1940) and the [20-year index](https://peoples-of-europe.vercel.app/country-coverage.html). The country layer has its own [catalogue](https://peoples-of-europe.vercel.app/country-returns.csv) of 736 records with counts in 122 distinct years. Forty-five of those dates are absent from the local inventory. The two catalogues together span 123 years. Neither includes annual values interpolated from the regional estimates.
+
+The [German districts in 1933](https://peoples-of-europe.vercel.app/#country-DE-OS-1933-L) cover citizens only. The occupation authorities excluded Jewish residents from the [1942 Lithuanian census](https://peoples-of-europe.vercel.app/#country-LT-1942-N) and the [1943 registration in Latvia](https://peoples-of-europe.vercel.app/#rate-LV-REG-1943). See the [limits and boundaries](https://peoples-of-europe.vercel.app/research-notes.md#language-districts-and-wartime-registers) before comparing the periods.
 
 The [1960–61 student registers](https://peoples-of-europe.vercel.app/research-notes.md#higher-education-in-eleven-soviet-republics) cover 11 Soviet republics. The [Belgian language tables](https://peoples-of-europe.vercel.app/research-notes.md#belgian-language-combinations) include 1880, 1910 and 1920. A school survey in [northern Sweden](https://peoples-of-europe.vercel.app/#survey-SE-TOR-1956) gives percentages for first-year pupils in 1956.
 

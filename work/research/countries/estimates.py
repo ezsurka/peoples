@@ -14,6 +14,8 @@ class Estimate:
     total: int
     groups: dict[str, int | float]
     note: str = ''
+    unit: str = 'thousands of people'
+    published_percent: dict[str, float] | None = None
 
     @property
     def marker(self):
@@ -23,11 +25,16 @@ class Estimate:
     def shares(self):
         # The Bulgarian table mixes religion and ethnicity. Reproduce its one
         # published share without assigning anyone else to a residual group.
-        if self.series == 'BG':
-            assert self.year == 1989 and round(100 * self.groups['Turkish'] / self.total, 1) == 9.5
-            return {'Turkish': 9.5}
-        assert len(self.groups) > 1 and fsum(self.groups.values()) == self.total, (self.series, self.year)
+        assert self.unit in ('people', 'thousands of people')
         assert all(n > 0 for n in self.groups.values())
+        if self.series == 'BG':
+            assert self.year == 1989 and set(self.groups) == {'Turkish'} and self.published_percent
+        else:
+            assert len(self.groups) > 1 and fsum(self.groups.values()) == self.total, (self.series, self.year)
+        if self.published_percent:
+            assert self.published_percent == {
+                k: round(100 * n / self.total, 1) for k, n in self.groups.items()}
+            return self.published_percent
         items = sorted(self.groups.items(), key=lambda pair: -pair[1])
         # A thousand people in the French or Polish table would round to
         # zero at two decimals. Preserve those small positive categories.
@@ -44,6 +51,10 @@ SOURCES = {
            'https://djvu.online/file/a5e1vD6jVefm4', 'Атлас народов мира · Этнический состав населения стран мира'),
     1978: ('S. I. Bruk · Nauka (1981)', 'https://books.google.com/books?id=CAAuAAAAMAAJ',
            'Население мира · Этнодемографический справочник'),
+    1988: ('Republic of Cyprus · cited by the Federal Research Division, Library of Congress',
+           'https://tile.loc.gov/storage-services/master/frd/frdcstdy/cy/'
+           'cypruscountrystu00sols/cypruscountrystu00sols.pdf#page=96',
+           'Eric Solsten, ed., Cyprus: A Country Study'),
     1989: ('Bulgarian Ministry of the Interior and local authorities · reproduced in Геополитика',
            'https://www.geopolitica.eu/spisanie-geopolitika/74-2004/broi1-2004/'
            '1697-kursyt-kym-asimilaciq-krahut-na-demografskite-reformi-v-sicualisticheska-bylgariq',
@@ -53,7 +64,7 @@ SOURCES = {
 SOURCES[1955] = SOURCES[1959]
 
 # The 1955, 1959 and 1961 tabulations use thousands, as does the 1978
-# handbook. The 1989 administrative estimate is in individual people.
+# handbook. The 1988 and 1989 estimates give people and percentages.
 ESTIMATES = (
     # Köznevelés figures as reprinted in the 1955 column of table 26.
     Estimate('HU', 1955, 'table 26, p. 117, 1955 column and note 4', 9749, {
@@ -173,11 +184,19 @@ ESTIMATES = (
         'Georgian': 90, 'Laz': 30, 'Bulgarian': 35, 'Bosnian': 30, 'Serbian': 5, 'Greek': 120,
         'Armenian': 100, 'Roma': 30, 'Jewish': 30, 'Albanian': 15, 'Spanish': 12, 'French': 6,
         'Other and unknown': 47}, 'The national estimate includes both Europe and Asia.'),
+    Estimate('CY', 1988, 'p. 58, Population', 687500, {
+        'Greek Cypriot': 550400, 'Turkish Cypriot': 128200, 'Other groups': 8900},
+        'The original estimate for all 687,500 island residents includes 6,300 Armenians and Maronites '
+        'in the Greek Cypriot figure. After the 1992 census, the statistical service revised its estimates '
+        'to account for emigration. The revised 1988 total of 666,900 has a different breakdown. '
+        'The shares here use the original figures throughout.',
+        unit='people', published_percent={'Greek Cypriot': 80.1, 'Turkish Cypriot': 18.6, 'Other groups': 1.3}),
     Estimate('BG', 1989, 'Table 1, 1 January 1989 column, Turkish row', 8949618,
              {'Turkish': 847584},
              'The authorities classified 847,584 of 8,949,618 residents as Turkish before the 1989 exodus. '
              'Only this published share is shown. The table mixes religious and ethnic categories. '
-             'The 1985 census did not ask about ethnicity.'),
+             'The 1985 census did not ask about ethnicity.',
+             unit='people', published_percent={'Turkish': 9.5}),
 )
 
 
@@ -191,6 +210,10 @@ def attach_estimates(data, roster, points, catalogue):
         if row.series == 'BG':
             kind = 'Administrative estimate'
             question, scope = 'Share classified as Turkish', 'Bulgaria · 1 January 1989'
+            note = row.note
+        elif (row.series, row.year) == ('CY', 1988):
+            kind = 'Demographic estimate'
+            question, scope = 'Estimated community shares', 'Cyprus · whole island, 1988 estimate'
             note = row.note
         else:
             kind = 'Demographic estimate'
@@ -223,7 +246,7 @@ def publish_estimates(root, atlas):
             partial = row.series == 'BG'
             for label, share in row.shares.items():
                 writer.writerow([row.series, row.year, label, row.groups[label], row.total,
-                                 'people' if partial else 'thousands of people', share,
+                                 row.unit, share,
                                  'one category' if partial else 'full estimate', url,
                                  f'{book}, {row.source_location}.', row.note,
                                  f'{atlas}/#rate-{row.marker}-{row.year}'])

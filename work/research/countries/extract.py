@@ -1842,6 +1842,64 @@ def alsace_lorraine():
          'No answer': total - replies})
 
 
+def interwar_and_occupation():
+    # Statistik des Deutschen Reichs, vol. 451, section 4. The table on
+    # p. 4/43 defines the areas. Page 4/46 partitions each into exclusive
+    # mother-tongue categories. Never add bilingual rows to either language.
+    url = 'https://digi.bib.uni-mannheim.de/fileadmin/gv/364900261_19330451/pdf/364900261_0550.pdf'
+    czech = 'Czech or Moravian'
+    districts = [
+        ('OS', 'Oberschlesien', 1456364, 1084883,
+         {'Polish': (266375, 99193), czech: (2574, 338)}, 3001),
+        ('NSL', 'Niederschlesische Grenzkreise', 143818, 142634, {'Polish': (788, 224)}, 172),
+        ('GL', 'Kreise Glatz und Strehlen', 177949, 174644, {'Czech': (1591, 1299)}, 415),
+        ('GM', 'Grenzmark Posen-Westpreußen', 335392, 325542, {'Polish': (3194, 6357)}, 299),
+        ('WP', 'Abstimmungsgebiet Westpreußen', 176213, 170249, {'Polish': (4193, 1635)}, 136),
+        ('OP', 'Lauenburg und Bütow', 89461, 86397, {'Kashubian': (1298, 976), 'Polish': (511, 212)}, 67),
+        ('ALL', 'Abstimmungsgebiet Allenstein', 587100, 531145,
+         {'Masurian': (24103, 15689), 'Polish': (10031, 5389)}, 743),
+        ('SME', 'Südmemelkreise', 261607, 259192, {'Lithuanian': (1272, 965)}, 178),
+        ('LAU', 'Lausitz', 844724, 785321, {'Sorbian': (33203, 23964)}, 2236),
+        ('MSH', 'Mittelschleswig', 205806, 193651, {'Danish': (1301, 2826), 'Frisian': (772, 6947)}, 309),
+    ]
+    assert sum(row[2] for row in districts) == 4278434
+    for district, label, total, german, answers, other in districts:
+        code = 'DE-' + district
+        groups = {'German only': german}
+        for language, (both, alone) in answers.items():
+            groups['German and ' + language] = both
+            groups[language] = alone
+        groups['Other'] = other
+        note = ('The 1933 census under Nazi rule published this table for German citizens in selected '
+                'districts only. Each bilingual answer counts once. The marker locates the historical '
+                'area approximately, regardless of present borders.')
+        if district == 'OS':
+            note += ' The Czech or Moravian figures cover only Ratibor city and district and Leobschütz.'
+        if district == 'LAU':
+            note += ' The table uses Wendisch for Sorbian and combines three areas of Lusatia.'
+            assert total == 365038 + 141532 + 338154
+        add(code, 1933, 'L', COUNTRIES[code]['name'] + ' · German Reich', 'Mother tongue · citizens only', total,
+            'Statistisches Reichsamt · Universitätsbibliothek Mannheim', url,
+            f'16 June 1933 census, p. 4/46, {label}. See also the district list on p. 4/43.', note, groups)
+
+    # The first two columns are complementary territories. The final
+    # column already includes both and is the only one on the map.
+    vilnius = [324234, 315042, 81257, 22792, 3109]
+    rest = [1930783, 41028, 4923, 56209, 18463]
+    combined = [2255017, 356070, 86180, 79001, 21572]
+    assert sum(vilnius) == 746434 and sum(rest) == 2051406
+    assert [a + b for a, b in zip(vilnius, rest, strict=True)] == combined
+    add('LT', 1942, 'N', 'Lithuania · German occupation', 'Recorded nationality · Jewish residents excluded',
+        2797840, 'Aleksander Srebrakowski · Wrocławskie Studia Wschodnie 1 (1997)',
+        'https://hist.uwr.edu.pl/wp-content/uploads/sites/74/2022/07/'
+        'A.-Srebrakowski-Liczba-Polako%CC%81w-na-Litwie.-Spis-1942.pdf#page=6',
+        '27 May 1942 census, table 2, p. 174, final column. See p. 172 on exclusions.',
+        'The Nazi occupation authorities excluded Jewish residents during the Holocaust. '
+        'These figures describe only those enumerated within the 1942 boundaries, including Vilnius '
+        'and parts of present-day Belarus. The source discusses the reliability of the classifications.',
+        dict(zip(('Lithuanian', 'Polish', 'Belarusian', 'Russian', 'Other'), combined, strict=True)))
+
+
 def german_states():
     publisher = 'Statistisches Landesamt Schleswig-Holstein'
     url = ('https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/'
@@ -3119,6 +3177,7 @@ def main(cache):
     sweden()
     swiss_guard()
     austria(cache)
+    interwar_and_occupation()
     german_states()
     alsace_lorraine()
     schleswig()

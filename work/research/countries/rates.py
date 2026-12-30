@@ -7,7 +7,8 @@ from .estimates import attach_estimates
 def attach_rates(data, roster):
     points, catalogue = {}, []
 
-    def add(code, country, scope, kind, question, answer, values, publisher, url, location, note):
+    def add(code, country, scope, kind, question, answer, values, publisher, url, location, note,
+            *, basis='U'):
         place = roster[code]
         title = place['name'] + ' · ' + country if '-' in code else country
         group = group_id(answer, data['extraLabels'])
@@ -18,8 +19,27 @@ def attach_rates(data, roster):
             source = f'CR{code}{year}'
             assert source not in data['ext'] and 0 < value <= 100
             data['ext'][source] = [publisher, title, kind, url, 'census-rate', note, location]
-            rows.append([year, 'U', source, None, [group, value], None, question, scope])
+            rows.append([year, basis, source, None, [group, value], None, question, scope])
             catalogue.append((code, year, title, question, answer, value, publisher, url, location, note))
+
+    add('LT-KLA', 'Lithuania', 'Klaipėda region · 1932', 'Regional estimate',
+        'Estimated share classified as Lithuanian', 'Lithuanian', [(1932, 58.5)],
+        'Mindaugas Nefas · Lithuanian University of Educational Sciences',
+        'https://portalcris.vdu.lt/server/api/core/bitstreams/f5f2090b-3a07-489d-8470-ef866d391df5/content#page=79',
+        'Section 5.1, p. 79, note 406, citing R. Valsonokas, Klaipėdos problema, p. 274.',
+        'The author reports about 81,800 Lithuanians in the Klaipėda region in 1932. '
+        'The classification of people identifying with the region was contested. '
+        'The totals for the 1925 census and for 1938 refer to different years.', basis='N')
+
+    add('LV-REG', 'Latvia', 'Latvia · 1943 register', 'Wartime registration',
+        'Recorded as Latvian · Jewish residents excluded', 'Latvian', [(1943, 80.1)],
+        'Pēteris Veģis · Latvian National Encyclopedia',
+        'https://enciklopedija.lv/skirklis/98697-1943-gada-iedz%C4%ABvot%C4%81ju-uzskaite-Latvij%C4%81',
+        '24 February 1943 registration, methodology and results, updated 27 March 2025.',
+        'The Nazi occupation authorities excluded Jewish residents, prisoners of war, members of the '
+        'armed forces, police and labour service, among others. This is the published share of the '
+        '1,803,104 people registered. The Latvian count is rounded and other shares have inconsistent '
+        'denominators. Only the Latvian percentage is shown.', basis='N')
 
     # Table 2 dates the estimates to 1894–97. Use its closing year,
     # not the 1900 publication date. The text disputes three other village
@@ -112,6 +132,26 @@ def attach_rates(data, roster):
         'The German school in Porto reported that three quarters of its 181 pupils had '
         'Portuguese as their mother tongue. The share is approximate. No exact language '
         'counts or citywide figures are available from this report.')
+
+    # Table date, census year and questionnaire reference year are
+    # distinct. Do not treat the Senate publication as a new survey.
+    add('MC', 'Monaco', 'Monaco · 1991 estimate', 'Language estimate',
+        'Estimated regular users of French', 'Regular French users', [(1991, 100 * 27 / 30)],
+        'Xavier Michel · Haut Conseil de la francophonie, reproduced by the French Senate',
+        'https://www.senat.fr/rap/1993-1994/i1993_1994_0102_12.pdf#page=38',
+        'Senate report 102, annex II, pp. 38–39, Europe, Monaco. See also p. 27.',
+        'The table prepared in 1991 estimates 27,000 regular French users among 30,000 residents. '
+        'Both numbers are in rounded thousands. The date identifies the estimate. '
+        'The table supplies no separate fieldwork date or mother-tongue breakdown.')
+    add('MC', 'Monaco', 'Monaco · 2008 census', 'Census percentage',
+        'French as mother tongue', 'French', [(2008, 57.2)],
+        'Organisation internationale de la Francophonie · La langue française dans le monde (2010)',
+        'https://www.odsef.fss.ulaval.ca/sites/odsef.fss.ulaval.ca/files/uploads/'
+        'langue_francaise_monde_integral.pdf#page=16',
+        'Chapter 1, p. 16, note 6, Monaco census of 2008.',
+        'The census recorded 17,808 people with French as a mother tongue. The 57.2% applies to that '
+        'question only. Page 15 carries forward an older 78% estimate of French speakers. '
+        'The two measures cannot be compared directly.', basis='L')
 
     # The 2022 and 2024 estimates carry this 2016 percentage forward.
     # Only the original reporting year contributes to coverage.

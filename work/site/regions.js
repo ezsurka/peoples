@@ -51,9 +51,9 @@ const territorialReturns={
   // both a 1930 census and earlier district or school registers.
   GB:[],DE:[],AL:[],BA:[],CZ:[],GR:[],MD:[],MK:[],RO:[],RS:[],XK:[],SE:[],VA:[]
 };
-// A school register yields to a wider return unless its date is selected.
-// Check each enclosing level, even when the intermediate year is absent.
-const schoolReturns={
+// School registers and the 1933 citizen-only districts yield to a wider
+// return unless their date is selected. Check each enclosing level.
+const limitedReturns={
   'GB-WLS':['GB-CAE-EDU','GB-CGN-EDU'],
   'ES-CAT':['ES-BCN-EDU'],'ES-BCN':['ES-BCN-EDU'],
   'ES-PV':['ES-BIL-EDU','ES-SS-EDU'],'ES-BIL':['ES-BIL-EDU'],
@@ -142,9 +142,7 @@ function useCountryReturn(p,r,start,end){
         code==='SK-WAR'&&preferPoland||code==='UA-ZAK'&&t<1945||
         code==='RS-VOJ'&&country==='RS'&&t<1918);
       const preferParts=country!=='YU'||!preferYugoslavTotal;
-      // These enrolment figures cover only students. Use them when
-      // no census qualifies or the reader selects the academic year.
-      const replacesWhole=(code,row)=>territories===schoolReturns?
+      const replacesWhole=(code,row)=>territories===limitedReturns?
         points.get(code)[5].some(other=>other[0]===preferredYear&&eligible(other)):
         outranks(code,preferParts,row);
       const whole=points.get(country)?.[5].some(row=>eligible(row)&&included(p.region,row[0])&&
@@ -169,6 +167,26 @@ function useCountryReturn(p,r,start,end){
   }
   if(p.region==='SK-WAR'&&preferPoland||p.region==='PL'&&polishOverlap&&preferredYear===1940)return false;
   if(start<=1941&&end>=1940&&!matchesTerritory(wartimeReturns))return false;
+  // The 1933 language districts belong to the 1925 census area. Across
+  // the change of borders, Central Schleswig meets postwar Schleswig-
+  // Holstein. Eight other districts and part of Lusatia meet Poland.
+  if(start<=1933&&end>=1946&&basis!=='eth'){
+    if(preferredYear===1933){
+      if(p.region==='DE-SH'||p.region==='PL'&&r[0]===1946)return false
+    }else if(p.region.startsWith('DE-')&&r[0]===1933){
+      // A pinned 1931 Polish return still uses the prewar border.
+      if(p.region==='DE-MSH'||preferPoland&&preferredYear!==1931)return false
+    }
+  }
+  // Wartime Lithuania includes Vilnius (Poland in 1931) and parts of
+  // the 1959 Byelorussian SSR. In shifted windows show one side only.
+  if(start<=1942&&end>=1942){
+    if(start<=1931&&basis==='auto'){
+      if(p.region==='LT'&&r[0]===1942&&preferredYear===1931)return false;
+      if(p.region==='PL'&&r[0]===1931&&preferredYear!==1931)return false
+    }
+    if(end>=1959&&p.region==='BY'&&r[0]===1959&&preferredYear===1942)return false
+  }
   // The 1941 Estonian registration includes Petseri. Part of that
   // district was in the Russian SFSR by the time of the 1959 census.
   if(p.region==='RU'&&r[0]===1959&&start<=1941&&preferredYear===1941)return false;
@@ -220,7 +238,7 @@ function useCountryReturn(p,r,start,end){
     include1921=!territorialReturns.YU.some(code=>outranks(code,false,[1921]));
     if(include1921!==(r[0]===1921))return false
   }
-  if(!matchesTerritory(territorialReturns)||!matchesTerritory(schoolReturns))return false;
+  if(!matchesTerritory(territorialReturns)||!matchesTerritory(limitedReturns))return false;
   // The Romanian 1920 return predates the Banat border exchange. Match
   // it against the kingdom or just the component that includes Banat.
   if(p.region==='RO-TM'&&r[0]===1920&&outranks('YU',false))return false;
@@ -255,7 +273,8 @@ async function initRegions(){
         const country=code.split('-')[0];
         // The 1930 Bessarabian census west of the Dniester excludes the Moldavian ASSR.
         if(layout==='countries'){
-          if(code.endsWith('-UNI'))(schoolReturns[country]??=[]).push(code)
+          if(code.endsWith('-UNI')||country==='DE'&&series[0][0]===1933)
+            (limitedReturns[country]??=[]).push(code)
           else if(code!=='MD-MAS')territorialReturns[country]?.push(code)
         }
         else if(!code.endsWith('-EST'))(percentageReturns[country]??=[]).push(code)
