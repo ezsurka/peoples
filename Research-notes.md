@@ -258,6 +258,21 @@ Bessarabia included areas in present-day Ukraine and excluded the territory east
 
 [Poland in February 1946](https://peoples-of-europe.vercel.app/#country-PL-1946-N) follows the [summary census supplement, p. XVI](https://statlibr.stat.gov.pl/exlibris/aleph/a22_1/apache_media/473MVL6RCN1X85KD5XQ2KTRRQRC36L.pdf#page=16). Both the town and village split and the two territorial subtotals reproduce the four categories. These include 417,431 people awaiting verification or rehabilitation. Footnote b accounts for a further 304,322 people outside the breakdown, bringing the total to 23,929,757. Population transfers were still underway.
 
+### Romania in the 1920s and 1980s
+
+The Romanian statistical office in Cluj carried out a regional enumeration in December 1920. It classified people by origin, a different criterion from the earlier Hungarian mother-tongue censuses. [E. Árpád Varga, table 7, pp. 17–19](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd69-20.pdf#page=17) gives three regional rows. Each column reproduces the total in [Kocsis and Kocsis-Hodosi, table 20](https://kisebbsegkutato.tk.hun-ren.hu/uploads/files/olvasoszoba/intezetikiadvanyok/Ethnic_geography.pdf#page=119). The map shows only the parts. Open a 1920 source to see all three together.
+
+| Region | Romanian | Hungarian | German | Jewish | Other | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| [Left bank of the Tisza](https://peoples-of-europe.vercel.app/#country-RO-LB-1920-N) | 660,198 | 334,448 | 42,131 | 97,284 | 34,483 | 1,168,544 |
+| [Tisza–Maros](https://peoples-of-europe.vercel.app/#country-RO-TM-1920-N) | 733,705 | 186,363 | 273,229 | 21,882 | 95,783 | 1,310,962 |
+| [Historical Transylvania](https://peoples-of-europe.vercel.app/#country-RO-TR-1920-N) | 1,536,217 | 784,942 | 224,067 | 62,174 | 27,218 | 2,634,618 |
+| Total | 2,930,120 | 1,305,753 | 539,427 | 181,340 | 157,484 | 5,114,124 |
+
+[The boundary notes on p. 3](https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd69-20.pdf#page=3) explain that the alternative row marked h uses 1910 figures for places acquired in the later exchange with Yugoslavia. The map uses the original 1920 rows. The [1921 kingdom breakdown](https://pop-stat.mashke.org/yugoslavia-lang-oldcomm1921.htm) includes Jaša Tomić in Banat. A combined window can therefore overlap the original Tisza–Maros row. The map keeps the later Banat return by default. Choosing 1920 gives Tisza–Maros priority. The 1930 national census supersedes all three Romanian regions when it takes precedence. The settlement maps retain their own sources.
+
+For [1989–90](https://peoples-of-europe.vercel.app/#country-RO-UNI-1989-N), [Belényi, Flóra and Szolár, table 2, p. 126](https://mek.oszk.hu/11800/11865/11865.pdf#page=126) and [Csata, table 3](https://adatbank.ro/vendeg/htmlk/pdf4287.pdf#page=7) report 7,100 Hungarian minority students among 164,507 in higher education. The map uses the first academic year and places the other 157,407 students in one residual group. Both tables print 4.31%. Dividing the counts gives 4.316% to three decimal places. The figures describe enrolled students across Romania, regardless of teaching language. A national census takes precedence unless the reader selects the academic year.
+
 ### The kingdom censuses in 1921 and 1931
 
 The [1921 census](https://peoples-of-europe.vercel.app/#country-YU-1921-L) counted **11,984,911** people present on 31 January, including civilians and military personnel. The [first table of the official publication](https://publikacije.stat.gov.rs/G1921/Pdf/G19214001.pdf#page=1) gives 15 mother tongue columns for each of seven provinces. The importer checks them against the [district](https://pop-stat.mashke.org/yugoslavia-lang-1921.htm) and [commune](https://pop-stat.mashke.org/yugoslavia-lang-oldcomm1921.htm) editions after accounting for the different column order. Each column reproduces the kingdom total.
@@ -491,9 +506,9 @@ Question 8 asked about affiliation (*Volkszugehörigkeit*). Across all citizensh
 
 ### Country index totals
 
-In the December 2026 compilation, 157 tables assembled from existing atlas series cover 70 distinct series and period combinations. The 516 newly compiled tables cover 260, of which 17 overlap those 70. Together they fill 313 cells, including three with only Swiss Guard recruits. This measures the country index. It does not measure new land area or the number of people added to local maps.
+In the December 2026 compilation, 157 tables assembled from existing atlas series cover 70 distinct series and period combinations. The 520 newly compiled tables cover 260, of which 17 overlap those 70. Together they fill 313 cells, including three with only Swiss Guard recruits. This measures the country index. It does not measure new land area or the number of people added to local maps.
 
-For the decade check, group the dates into 1880–1889, 1890–1899 and so on. Count each series once per decade, even if it has several questions, territories or dates. The [decade inventory](https://peoples-of-europe.vercel.app/country-decades.csv) gives the underlying year lists, including empty decades. Across 52 series and 15 decades from the 1880s to the ongoing 2020s, 475 of 780 combinations have counts. Including surveys and individual rates brings this to 568. Seven series have evidence in all 15 decades. Italy reaches that threshold with the five provinces in 1936 and Serbia with the nine towns in 1880. Geographical scope can change between decades.
+For the decade check, group the dates into 1880–1889, 1890–1899 and so on. Count each series once per decade, even if it has several questions, territories or dates. The [decade inventory](https://peoples-of-europe.vercel.app/country-decades.csv) gives the underlying year lists, including empty decades. Across 52 series and 15 decades from the 1880s to the ongoing 2020s, 477 of 780 combinations have counts. Including surveys and individual rates brings this to 570. Eight series have evidence in all 15 decades. Italy reaches that threshold with the five provinces in 1936 and Serbia with the nine towns in 1880. Geographical scope can change between decades.
 
 The reviewed counts and source references are in `work/research/countries/returns.csv`. From `work`, run `python3 -m research.countries.extract /path/to/cache` with requests, lxml and openpyxl to combine the documented transcriptions and downloaded tables again. The build rechecks those rows and combines them with selected regional or municipal inventories. It generates the index and downloads from the same records as the map. Standard builds need no network access.
 

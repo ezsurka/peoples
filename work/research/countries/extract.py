@@ -1972,6 +1972,41 @@ def liechtenstein():
         dict(zip(names, counts, strict=True)))
 
 
+def romania():
+    # Table 7, unadjusted December 1920 enumeration. Row h fills in
+    # absent settlements using 1910 figures after the border exchange.
+    regions = [
+        ('RO-LB', 'Left bank of the Tisza', 'Tisza bal partja', 17,
+         [1168544, 660198, 334448, 42131, 97284, 34483]),
+        ('RO-TM', 'Tisza–Maros', 'Tisza-Maros szöge', 18,
+         [1310962, 733705, 186363, 273229, 21882, 95783]),
+        ('RO-TR', 'Historical Transylvania', 'Királyhágóntúl', 18,
+         [2634618, 1536217, 784942, 224067, 62174, 27218]),
+    ]
+    assert [sum(col) for col in zip(*(r[-1] for r in regions), strict=True)] == [
+        5114124, 2930120, 1305753, 539427, 181340, 157484]
+    for code, name, original, page, (total, *values) in regions:
+        note = ('Romanian enumeration in December 1920. Officials classified people by origin. '
+                'The 1910 census asked for mother tongue. The three regional rows together cover '
+                '5,114,124 people in Transylvania and western Romania.')
+        if code == 'RO-TM':
+            note += (' Includes villages later transferred to Yugoslavia. In a combined period '
+                     'this row and the overlapping Banat return are alternatives.')
+        add(code, 1920, 'N', name + ' · Romania', 'Nationality by origin', total, 'E. Árpád Varga',
+            f'https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd69-20.pdf#page={page}',
+            f'Table 7, {original}, 1920. See notes a and h on p. 19.', note,
+            dict(zip(('Romanian', 'Hungarian', 'German', 'Jewish', 'Other'), values, strict=True)))
+
+    total, hungarian = 164507, 7100
+    add('RO-UNI', 1989, 'N', 'Higher education · Romania', 'Hungarian minority students', total,
+        'Emese Belényi, Gábor Flóra and Éva Szolár', 'https://mek.oszk.hu/11800/11865/11865.pdf#page=126',
+        'Minority Higher Education in Romania, table 2, p. 126, academic year 1989/90.',
+        'Students enrolled in higher education only. The table counts Hungarian minority students '
+        'regardless of the teaching language. The remaining students have no further breakdown. '
+        'The source prints 4.31%. The map calculates the share from the two published counts.',
+        {'Hungarian': hungarian, 'Remaining students': total - hungarian})
+
+
 def poland():
     add('PL', 1921, 'N', 'Poland · 1921 census area', 'Declared nationality', 25694700,
         'Polish census · reproduced by A. Jeziorkowska-Polakowska and S. J. Dąbrowski',
@@ -2862,6 +2897,7 @@ def main(cache):
     cyprus()
     uk_censuses(cache)
     liechtenstein()
+    romania()
     poland()
     central(cache)
     tiflis(cache)

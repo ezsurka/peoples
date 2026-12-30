@@ -27,6 +27,7 @@ const countryPoint=p=>Object.hasOwn(countryPools,p?.layout);
 function registerScope(p){
   if(p?.layout!=='countries')return;
   if(p.region==='LU-DUD')return {title:'Wartime register',count:'Surviving cards',unit:'surviving cards'};
+  if(p.region==='RO-UNI')return {title:'Higher education',count:'Enrolled students',unit:'students'};
   if(p.region.endsWith('-EDU'))return {title:'School register',count:'Enrolled children',dates:'register dates'};
   if(p.region==='VA-SG')return {title:'Swiss Guard ceremony',count:'Recruits sworn in',dates:'ceremonies'}
 }
@@ -49,7 +50,7 @@ const territorialReturns={
   'GB-WLS':['GB-CAE-EDU','GB-CGN-EDU'],
   // Populate from the country prefix. Shifted periods can include
   // both a 1930 census and earlier district or school registers.
-  GB:[],DE:[],AL:[],BA:[],GR:[],MD:[],MK:[],RS:[],XK:[],SE:[],VA:[]
+  GB:[],DE:[],AL:[],BA:[],GR:[],MD:[],MK:[],RO:[],RS:[],XK:[],SE:[],VA:[]
 };
 // In shifted windows a national survey can overlap departmental rates.
 // Keep the two layouts' sets of parent and child markers independent.
@@ -126,9 +127,9 @@ function useCountryReturn(p,r,start,end){
         country==='RS'&&r[0]<1918?members.filter(k=>k!=='RS-VOJ'):members;
       if(country!==p.region&&!units.includes(p.region))continue;
       const preferParts=country!=='YU'||!preferYugoslavTotal;
-      // School rolls cover only pupils. Use them to fill a gap in Wales
-      // or when the reader explicitly selects a school year.
-      const replacesWhole=(code,row)=>country==='GB-WLS'?
+      // These enrolment figures cover only students. Use them when
+      // no census qualifies or the reader selects the academic year.
+      const replacesWhole=(code,row)=>country==='GB-WLS'||code==='RO-UNI'?
         points.get(code)[5].some(other=>other[0]===preferredYear&&eligible(other)):
         outranks(code,preferParts,row);
       const whole=points.get(country)?.[5].some(row=>eligible(row)&&
@@ -187,6 +188,11 @@ function useCountryReturn(p,r,start,end){
     if(include1921!==(r[0]===1921))return false
   }
   if(!matchesTerritory(territorialReturns))return false;
+  // The Romanian 1920 return predates the Banat border exchange. Match
+  // it against the kingdom or just the component that includes Banat.
+  if(p.region==='RO-TM'&&r[0]===1920&&outranks('YU',false))return false;
+  if((p.region==='YU'||p.region==='YU-BBB'||p.region==='RS'&&r[0]===1931)&&
+     (r[0]===1921||r[0]===1931)&&outranks('RO-TM',false))return false;
   // The 1939 Ukrainian SSR includes the Moldavian ASSR east of the Dniester.
   if(p.region==='MD-MAS'&&outranks('UA',false))return false;
   return true
