@@ -72,6 +72,32 @@ with sync_playwright() as pw:
               return [borderYear,displayTolerance(z,bg),exact,oak]
             }""")
             assert stats[:3]==[1910,0,True] and stats[3]>0,stats
-        print(w,'1910 border detail, Sântandrei and Oradea shared line and tile membership verified',flush=True)
+        # A bend in the dated HistoGIS outline at the Danube. Check both the
+        # focused year and the last census date used by an ordinary window.
+        ev("openFeatured('danube-1890-areas')")
+        sync()
+        assert ev("year===1890&&borderYear===1890&&grouped&&windowSize===10&&requestedStyle==='area'")
+        for date in (1890,1897):
+            if date==1897:
+                ev("changeYear(1890)")
+                sync()
+            center(20.56091,-50.28114,6100)
+            stats=ev("""()=>{
+              const vertices=new Set();
+              for(const f of cPaths)if(f.lo<=borderYear&&borderYear<=f.hi){
+                const xy=visibleVertices(f,0);
+                for(let i=0;i<xy.length;i+=2)
+                  if(xy[i]>2040000&&xy[i]<2060000)vertices.add(xy[i]+','+xy[i+1])
+              }
+              const x=(borderCanvas.width-bg.canvas.width+W*dpr)/2;
+              const y=(borderCanvas.height-bg.canvas.height+H*dpr)/2;
+              const pixels=borderCanvas.getContext('2d').getImageData(x-10,y-10,21,21).data;
+              let oak=0;
+              for(let i=0;i<pixels.length;i+=4)
+                if(pixels[i]>pixels[i+1]+28&&pixels[i+1]>pixels[i+2]+21&&pixels[i+3]>180)oak++;
+              return [borderYear,vertices.has('2056091,-5028114'),vertices.has('2059418,-5040916'),oak]
+            }""")
+            assert stats[:3]==[date,True,False] and stats[3]>0,stats
+        print(w,'1890 and 1897 Danube, 1910 border detail and Sântandrei and Oradea verified',flush=True)
         p.close()
     browser.close()

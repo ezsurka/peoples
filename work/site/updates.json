@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-30T13:34:42Z",
+    "title": "Compare Serbia across censuses",
+    "note": "Follow the same 62 areas in the 12 censuses that cover both northern and central Serbia between 1900 and 2022. Historic Tiles also links eight other national series. The 1890 frontier along the Sava and Danube now comes from the Austrian Academy of Sciences’ HistoGIS map.",
+    "map": "serbia-1910-historic"
+  },
+  {
     "at": "2026-12-30T13:31:44Z",
     "title": "A source in every decade for the Czech lands and Slovakia",
     "note": "Bohemia, the Czech borderlands and three Slovak returns fill four missing decades. Transcarpathia adds a fifth for Ukraine. The country index now covers 585 of 780 decades. Choose 1940 to see Slovakia’s wartime census. Poland’s overlapping count stays separate."

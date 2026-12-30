@@ -34,8 +34,10 @@ with sync_playwright() as pw:
             }''')
             count = rows if button == 'pies' else tiles
             if button == 'historic':
-                count = {'xBG2021L': 264, 'xHR2001L': 506, 'xHR2021L': 506,
-                         'xRS1910L': 17}.get(code, tiles)
+                count = 8 if code.startswith('xFI') else {
+                    'xBG2021L': 16, 'xHR2001L': 506, 'xHR2021L': 506,
+                    'xRS1900N': 16, 'xRS1910L': 16, 'xMK2021L': 71,
+                    'xGR1947L': 1, 'xAL1989N': 12}.get(code, tiles)
             print(code, button, result, flush=True)
             assert result == [count, count, rows, rows, True, control], (code, button, result, count, rows, control)
     page.click('#clearTable')

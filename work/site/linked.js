@@ -23,8 +23,10 @@ function tileOwner(cell,r){
   const country=censusTerritory(r);
   if(!country||comparisonOutline(owner)?.co===country)return owner
 }
+function commonID(id){return db.common?.parents[id]||id}
 function historicID(k,r){
-  return (r&&tileOwner(k,r))||fixedID(k)
+  // Without a return the caller is still choosing the local inventory.
+  return r?commonID(tileOwner(k,r)||fixedID(k)):fixedID(k)
 }
 function namesakeMatch(owner,id){
   const match=db.refinements?.namesakes?.[id];

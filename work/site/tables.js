@@ -5,11 +5,14 @@ let activeTable='';
 const tablePeriods=new Map();
 const comparisonTables=new Set(['xSK1980N','xBY2019U']);
 const languageTables=new Set(['xBG1926L','xBG2021L','xHR2001L','xHR2021L','xGB2011L','xMK2021L','xBY2019L']);
-function tableEligible(r){
+function tableEligible(r,style=requestedStyle){
   const s=r[2];
   if(activeTable)return s===activeTable;
   if(s[0]==='x'){
     if(s.startsWith('xYU')||comparisonTables.has(s))return false;
+    // The 1926 ethnicity table covers cities alone. Let each historic
+    // district try the full language roster if the cities fail the land test.
+    if(s==='xBG1926L'&&style==='historic'&&basis==='auto')return true;
     if(languageTables.has(s))return basis==='lang'
   }
   // The Slovenia table is the complete 1991 municipal retabulation.
@@ -48,7 +51,7 @@ function useInventory(r,start,end,style){
   if(!rows)return true;
   let latest=r[0],competing=false;
   for(const q of rows){
-    if(q[0]<start||q[0]>end||!tableEligible(q)||!matchMeasure(q)||!resolutionVisible(q,style))continue;
+    if(q[0]<start||q[0]>end||!tableEligible(q,style)||!matchMeasure(q)||!resolutionVisible(q,style))continue;
     if(db.additions[q[2]])competing=true;
     if(dateRank(q[0])>dateRank(latest))latest=q[0]
   }
@@ -75,6 +78,8 @@ function leaveTable(){
 // another census inventory (e.g. wards over the ethnic-group MSOAs).
 const tableCountries=new Set();
 function useReference(g){
+  if(g.common)return !activeTable&&!g.fixedID.startsWith('DYU');
+  if(commonID(g.fixedID)!==g.fixedID)return false;
   if(g.fixedID.startsWith('D')||activeTable)return false;
   return !tableCountries.has(g.co)
 }
@@ -115,7 +120,7 @@ function openTable(id){
 }
 function tableControls(){
   tableCountries.clear();
-  if(historicTiles)for(const a of mapped)if(a.outline.fixedID?.startsWith('D'))tableCountries.add(a.outline.co);
+  if(historicTiles)for(const a of mapped)if(!a.outline.common&&a.outline.fixedID?.startsWith('D'))tableCountries.add(a.outline.co);
   const m=db.additions?.[activeTable];
   $('tableRow').hidden=!db.additions||mode!=='c'||regionalView();
   $('censusTable').value=activeTable;

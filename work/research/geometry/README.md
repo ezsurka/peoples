@@ -14,7 +14,12 @@ python3 research/geometry/districts.py "$DATA"
 python3 research/geometry/regions.py "$DATA"
 python3 research/geometry/galicia.py "$DATA"
 python3 research/geometry/croatia.py
+python3 research/geometry/comparisons.py
 ```
+
+The last step reads the reference inventories and the current modern-border repairs. It writes [the whole-unit crosswalk](../map/comparison-links.csv) and the dissolved outlines in `comparisons.json.gz`. The overlap column measures the fraction of a unit inside its candidate reference on an equal-area cylinder. Where the source supplies a parent code, that code takes priority. The Finnish island matches use spellings in the 1880 register. The script keeps border repairs out of the statistical denominator.
+
+The atlas applies the crosswalk after assigning the individual census tiles. For Serbia the 1900 districts supply the groups. The separate capital and district share one modern reference, and Vojvodina retains its municipal series. Both the original statistical returns and the original local drawings remain available under Tiles. Isolated alternative inventories such as the Yugoslav federal tables keep their own scale.
 
 All map files are compiled on the atlas grid. Shared boundaries are traced once. For the supplemental tables, each edition has a source-row crosswalk, one local unit per row and at most one comparison owner per unit. The compiler checks the new polygon layers for overlaps. `research/integrate.py` checks the entire source roster during every build. The pre-existing Finnish register grid is referenced by ID.
 

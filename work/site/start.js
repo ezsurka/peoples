@@ -138,7 +138,8 @@ function attach(){
    }else if(button.dataset.view!==requestedStyle&&db.chapter&&selectedTile?.parts&&
       (selectedTile.parts.every(a=>a.p!==selected)||!choose(selected,year))){
      selected=selectedTile.parts[0].p
-   }else if(button.dataset.view!==requestedStyle&&selectedTile?.parts&&!choose(selected,year)){
+   }else if(button.dataset.view!==requestedStyle&&selectedTile?.parts&&!choose(selected,year)&&
+      !choose(selected,year,grouped,button.dataset.view)){
      selected=selectedTile.parts[0].p
    }
    requestedStyle=button.dataset.view;
@@ -153,7 +154,7 @@ function attach(){
      const countySeat=id.startsWith('UAL23_')&&originals.find(q=>q!==selected&&selected[0]===q[0]+' County'&&choose(q,year));
      selected=countySeat||originals.find(q=>q!==selected&&choose(q,year))||originals.find(q=>q!==selected)||null
    }
-   if(db.chapter||key||shownYears().some(t=>[1907,1920,1928].includes(t)||municipalDates.has(t))){key='';updateRecords()}
+   if(db.chapter||key||shownYears().some(t=>[1907,1920,1926,1928].includes(t)||municipalDates.has(t))){key='';updateRecords()}
    else{updateStyle();timeUI();legend();detail();requestMap(true)}
  };
  $('finer').onchange=()=>{

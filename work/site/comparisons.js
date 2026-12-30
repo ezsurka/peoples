@@ -82,7 +82,7 @@ function historicLabel(g){
 // successors. Never count the union as another missing settlement.
 const componentIDs=k=>db.hrUnions?.[k]||[k];
 function historicLayers(id,g){
-  if(nativeCensus(g)||g.partition?.swiss||swissGeometries.has(id))return null;
+  if(g.common||nativeCensus(g)||g.partition?.swiss||swissGeometries.has(id))return null;
   const modern=db.fixed.units[id]||[id];
   if(g.co==='SK'&&db.municipalGroups[id]){
     const early=[...(historicMembers.get(id)||[])].filter(k=>k.startsWith('M'));
@@ -99,9 +99,12 @@ function comparableTile(id,tiles){
   const direct=tiles.find(a=>geometryID(a)===id);
   // Reusing a later municipal link locates a component, not a census
   // total for the whole reference area. Keep the original city as well.
-  const complete=direct&&!direct.parts?.some(q=>laterMunicipalities.has(q.r))&&
+  // An unmatched commune can inherit the district ID for comparison only.
+  // It must not replace the other communes that actually have local tiles.
+  const complete=direct&&tiles.length>1&&(direct.parts||[direct]).every(q=>
+    !laterMunicipalities.has(q.r)&&localSource(q.p,q.r,boundaryFor(q.p,q.r))===id)&&
     (!base.group||base.group.units.length===base.components.length);
-  const whole=direct&&(tiles.length===1||(complete&&!['Settlement','Locality / municipality'].includes(noteBySrc(direct.r[2]))))?direct:null;
+  const whole=direct&&(tiles.length===1||(!base.common&&complete&&!['Settlement','Locality / municipality'].includes(noteBySrc(direct.r[2]))))?direct:null;
   const keys=tiles.map(geometryID);
   const outline=base;
   if(whole){
@@ -116,7 +119,10 @@ function comparableTile(id,tiles){
     }
   }
   const r=mergeArea(parts);
-  const cells=base.editions?.get(r[0])?.tiles;
+  // The detailed inventory of a single member cannot describe the entire
+  // group. Only count missing modern units on their own grid.
+  const cells=base.common?(keys.every(k=>base.components.includes(k))?base.components:null):
+    base.editions?.get(r[0])?.tiles;
   const modern=layers&&keys.some(k=>layers.modern.includes(k));
   const expected=cells?cells.length:layers?(modern?layers.modern:layers.early).length:0;
   const coveredCells=new Set();
@@ -146,7 +152,7 @@ function poolHistoric(tiles,windowYear=null,rejected=null){
   for(const a of tiles){
     const id=historicID(geometryID(a),a.r),fixed=fixedOutlines.get(id);
     if(!fixed)continue;
-    if(!historicMembers.has(id)&&!fixed.editions?.get(a.r[0])?.tiles){
+    if(!fixed.common&&!historicMembers.has(id)&&!fixed.editions?.get(a.r[0])?.tiles){
       const tile={...a,outline:fixed,comparisonID:id};
       if(measuredCoverage(tile,rejected))eligible.push(tile);
       continue
@@ -258,7 +264,13 @@ function flagFragments(id,rows,outline){
 function checkReportingScope(id,rows){
   for(const a of rows){
     const [year,,src]=a.r;
-    if(id==='UHR21_03123'&&year<1900){
+    if(id==='URS21_belgrade'&&[1900,1910].includes(year)){
+      a.scopeNote='The capital and the surrounding district are combined. Separate returns across the Sava and Danube are outside this census.'
+    }else if(a.outline.common&&a.outline.co==='FI'&&year<=1940){
+      a.scopeNote='The province totals follow the census roster. Earlier territory can extend beyond the modern comparison outline.'
+    }else if(id==='DCY81_1'&&year>=2011){
+      a.scopeNote='The recent return covers only the enumerated part of Nicosia district.'
+    }else if(id==='UHR21_03123'&&year<1900){
       a.fragment=true;
       a.scopeNote='Only settlements across the Drava contribute here. Osijek city first appears in the 1900 table.'
     }else if(id==='URO21_86810'&&src==='vhd'&&(year===1948||year===1956)){
@@ -268,9 +280,9 @@ function checkReportingScope(id,rows){
     }else if(id==='URO21_87219'&&year<=1920&&membersOf(a).every(k=>k==='M5507001')){
       a.fragment=true;
       a.scopeNote='Only Iscroni has a separate return here. Aninoasa was counted with Livezeni.'
-    }else if(['URS21_70963','URS21_70351'].includes(id)&&[1991,2011].includes(year)){
+    }else if(id==='DRS00_14'&&[1991,2011].includes(year)){
       a.fragment=true;
-      a.scopeNote='Many residents did not participate. These are enumerated returns only.'
+      a.scopeNote='Participation was incomplete in Bujanovac and Preševo. Only returns available for this question contribute.'
     }else if(id==='USI21_050'&&year===1953&&!membersOf(a).includes('SI3197753')){
       a.fragment=true;
       a.scopeNote='The mapped 1953 returns omit Koper itself.'
@@ -347,6 +359,7 @@ function syncTile(){
 }
 function comparisonLabel(a){
   const g=a.outline;
+  if(g.common)return 'Fixed '+g.year+' '+g.source+' outline';
   if(nativeCensus(g)){
     const n=g.fineTiles?.length||(g.annual?1:g.components.length);
     return (n>1?n+' local areas · ':'')+g.year+' '+g.source+' outline'
@@ -362,6 +375,14 @@ function comparisonLabel(a){
   return 'Fixed '+ref+' outline'
 }
 function comparisonMethod(tile){
+  if(tile.outline.common){
+    if(nameLanguage!=='en')return tr('Historic Tiles join local boundaries.');
+    const co=tile.outline.co;
+    if(co==='RS'&&!tile.comparisonID.startsWith('URS21_8'))
+      return 'Whole municipalities approximate the 1900 districts. Belgrade includes its district. The 1910 subdivisions follow their published districts. Counts cover only the territory enumerated in each census.';
+    if(co==='FI'||co==='BG')return 'Whole municipalities approximate the earlier '+(co==='FI'?'provinces.':'districts.')+' The counts follow the census roster for each date.';
+    return 'This comparison follows the same area across censuses. Only whole returns for the selected date and question contribute.'
+  }
   const geography=db.additions?.[tile.r[2]]?.geography;
   if(geography)return geography;
   if(tile.laterLinks&&[...tile.laterLinks.values()].some(link=>link.byLocation))

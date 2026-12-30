@@ -40,8 +40,8 @@ with sync_playwright() as pw:
         assert ev("""()=>{
           const si=mapped.filter(a=>geometryID(a).startsWith('USI21_'));
           const a=selectedTile;
-          return si.length===175&&si.filter(q=>q.laterLinks).length===154&&
-            si.reduce((n,q)=>n+(q.laterLinks?.size||0),0)===2278&&
+          return si.length===161&&si.filter(q=>q.laterLinks).length===140&&
+            si.reduce((n,q)=>n+(q.laterLinks?.size||0),0)===2279&&
             a.comparisonID==='USI21_061'&&a.r[3]===49484&&a.parts.length===9&&
             a.laterLinks.size===4&&a.fragment&&a.landShare>.29&&a.landShare<.30&&
             comparison.profile.areas.get(choose(comparison.profile,year)).r[3]===a.r[3]&&
@@ -108,6 +108,18 @@ with sync_playwright() as pw:
                         USI21_055=[2549,8,8], USI21_070=[33922,19,15],
                         USI21_118=[1251,5,5], USI21_181=[1052,4,4],
                         USI21_195=[1508,5,5])
+                    # Check the earlier component totals against the published
+                    # crosswalk. Trebnje's six returns now clear the minimum
+                    # together with its successors. Novo Mesto falls below it.
+                    with (Path(__file__).parent/'research/map/comparison-links.csv').open() as links:
+                        owners={r['unit_id']:r['historic_id'] for r in csv.DictReader(links)}
+                    expected['USI21_130']=[593,6,6]
+                    assert expected.pop('USI21_206')==[729,5,5]
+                    combined={}
+                    for unit,counts in expected.items():
+                        key=owners.get(unit,unit)
+                        combined[key]=[x+y for x,y in zip(combined.get(key,[0]*3),counts)]
+                    expected=combined
                 # Check the earlier census links against the original report,
                 # independently of the additional containment-only matches.
                 actual,extra=ev("""()=>{
@@ -121,7 +133,7 @@ with sync_playwright() as pw:
                     for(const q of added){
                       const [cell,unit]=db.districtPlaces[q.p[6]][q.r[2]];
                       const local=localSource(q.p,q.r,boundaryFor(q.p,q.r));
-                      if(cell!==(db.frontiers.divided[local]?.[0]||local)||unit!==geometryID(a))throw Error(q.p[6]);
+                      if(cell!==(db.frontiers.divided[local]?.[0]||local)||commonID(unit)!==geometryID(a))throw Error(q.p[6]);
                       extra.push(q.p[6])
                     }
                     if(a.laterLinks.size>added.length)earlier[geometryID(a)]=[

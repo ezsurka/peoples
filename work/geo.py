@@ -37,14 +37,35 @@ def get(k):
 def coords(g,tol,minlength=0):
     return [ll(p.simplify(tol,preserve_topology=False).coords) for p in feature(g) if p.length>minlength]
 states=[]
+edges=defaultdict(list)
+full=defaultdict(list)
+def add_border(shared,start,end):
+    # Keep the coarse audit separate from the unsimplified display lines.
+    for part in feature(shared):
+        xy=np.rint(project(get_coordinates(part))*scale).astype(int)
+        xy=xy[np.r_[True,np.any(xy[1:]!=xy[:-1],axis=1)]]
+        if len(xy)>1:full[tuple(xy.ravel().tolist())].append((start,end))
+    for arr in coords(shared,.0016,.0005):
+        if len(arr)>=4:edges[tuple(arr)].append((start,end))
+
+# The inland kingdom has a single exterior, including the Sava and Danube
+# frontier. Use that complete dated line rather than intersecting two
+# differently digitised riverbanks or fitting it to the modern hydrography.
+serbia=(1886,1912)
+replaced=[]
 for g,r in get('cs'):
     # CShapes international boundaries at December 31. Join adjacent states
     # before generalizing so shared lines have one stroke and no sea outlines.
     a,b=r.gwsyear,r.gweyear-int((r.gwemonth,r.gweday)<(12,31))
     if a>b:continue
+    if r.gwcode==340 and a<=serbia[1] and b>=serbia[0]:
+        replaced.append((a,b))
+        continue
     states.append((g.boundary,a,b,r.gwcode))
+assert replaced==[serbia]
 # Dated state layers from the Austrian Academy of Sciences. Use only the
 # state series, excluding administrative subdivisions and Lake Constance.
+replacement=[]
 with zipfile.ZipFile('histogis.zip') as archive:
     for member in sorted(archive.namelist()):
         if not member.endswith('.geojson'):continue
@@ -52,14 +73,19 @@ with zipfile.ZipFile('histogis.zip') as archive:
         p=json.loads(raw)['properties']
         if not p['source_name'].startswith(('Europe Stateborders','German States Stateborders','German Empire Stateborders')):continue
         if p['title']=='Bodensee':continue
+        if p['id']==10105:
+            assert p['title']=='Srbija' and p['start_date']<='1886-12-31' and p['end_date']=='1913-08-10'
+            g=from_geojson(raw)
+            assert g.is_valid and len(g.geoms)==1 and W.contains(g)
+            replacement.append(g.geoms[0].exterior)
         for year in (1850,1880):
             if not p['start_date']<=f'{year}-12-31'<=p['end_date']:continue
             g=from_geojson(raw)
             if not g.is_valid:g=g.buffer(0)
             edge=g.boundary.intersection(W)
             if not edge.is_empty:states.append((edge,year,year,p['id']))
-edges=defaultdict(list)
-full=defaultdict(list)
+line,=replacement
+add_border(line,*serbia)
 index=STRtree([g for g,*_ in states])
 for i,(g,a,b,code) in enumerate(states):
     for j in sorted(index.query(g)):
@@ -68,14 +94,7 @@ for i,(g,a,b,code) in enumerate(states):
         start,end=max(a,c),min(b,d)
         if code==other or start>end:continue
         shared=line_merge(intersection(g,h,grid_size=.000001))
-        # Keep the coarse border audit reproducible. Independently collect every
-        # source vertex for the overlay at the same precision as LSIB.
-        for part in feature(shared):
-            xy=np.rint(project(get_coordinates(part))*scale).astype(int)
-            xy=xy[np.r_[True,np.any(xy[1:]!=xy[:-1],axis=1)]]
-            if len(xy)>1:full[tuple(xy.ravel().tolist())].append((start,end))
-        for arr in coords(shared,.0016,.0005):
-            if len(arr)>=4:edges[tuple(arr)].append((start,end))
+        add_border(shared,start,end)
 def series(edges):
     for arr,dates in edges.items():
         intervals=[]

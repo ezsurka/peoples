@@ -73,7 +73,7 @@ with sync_playwright() as pw:
               return [
                 [1992,2002,2011,2021].map(t=>row('URO21_95239',t)[0]),
                 [1850,1900,1910,1920,1930,1941,1966].map(t=>row('URO21_87175',t)[0]),
-                row('URO21_87219',1920),row('URS21_70963',2011),row('UHR21_01554',1953),
+                row('URO21_87219',1920),row('DRS00_14',2011),row('UHR21_01554',1953),
                 [1900,1910,1991,2001].map(t=>row('A104022',t)[0]),
                 [1953,1961,1971,1981].map(t=>row('UXK17_46174442B68655904469874',t)[0]),
                 [1971,1981,1991].map(t=>row('UHR21_01988',t)[0]),
@@ -83,10 +83,13 @@ with sync_playwright() as pw:
             print('Historic reconciliations',result,flush=True)
             assert result[0]==[3369,3421,4577,8295]
             assert result[1]==[1389,3016,10439,12177,14053,8075,21979]
-            assert result[2:5]==[[951,True,True],[2776,True,True],[28306,False,True]]
-            assert result[5]==[None,24218,None,24068]
+            # The 1953 commune is recorded at Imotski but has no qualifying
+            # reporting polygon. It cannot supply the entire municipality.
+            assert ev("byID.get('HR3199111')[5].some(r=>r[2]==='+HR1953N'&&r[3]===28306)")
+            assert result[2:5]==[[951,True,True],[336927,True,True],[None,False,False]]
+            assert result[5]==[None,21349,None,24068]
             assert result[6][0]>40000 and min(result[7])>6000
-            assert result[8]==[9109,11403,12901,13467,12699]
+            assert result[8]==[9362,11727,12901,13467,12699]
         p.select_option('#jump','hunedoara-1956')
         sync()
         for mode,pop in [('areas',38330),('historic',38330),('pies',36498)]:

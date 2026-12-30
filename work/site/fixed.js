@@ -66,7 +66,19 @@ function initFixed(){
     const raw=officialOutlines.get(id)||swissGeometries.get(id)?.outline||outlines.get(id)?.values().next().value;
     if(!raw)throw Error('Missing reference geometry '+id);
     const base=borderShape(id,raw),adjusted=db.fixed.edits[id];
+    const common=db.common?.areas[id];
     const g={...base,fixedID:id,components,paths:adjusted?adjusted.map(r=>polygon(r,id)):base.paths};
+    if(common){
+      const [members,outline,display]=common;
+      g.common=true;
+      g.components=members;
+      if(outline){
+        const grid=officialOutlines.get(members[0]);
+        g.year=grid.year;g.source=grid.source;g.trimmed=true;
+        g.paths=borderPaths(outline,id)
+      }
+      if(display)g.display={...g,base:g,trimmed:true,paths:borderPaths(display,id)}
+    }
     fixedOutlines.set(id,g);
     const seen=new Set();
     const include=cell=>{
@@ -75,7 +87,7 @@ function initFixed(){
       if(!fixedCells.has(cell))fixedCells.set(cell,[]);
       fixedCells.get(cell).push(g)
     };
-    for(const f of g.paths)cellsIn({l:f.a,r:f.c,t:f.b,b:f.d},include);
+    for(const f of (g.display||g).paths)cellsIn({l:f.a,r:f.c,t:f.b,b:f.d},include);
     if(nativeCensus(g))indexVintages(g,vintages.get(id),include);
     else indexRefinements(g,include)
   }

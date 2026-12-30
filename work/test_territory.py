@@ -45,9 +45,9 @@ with sync_playwright() as pw:
           const id='URS21_belgrade',r=rejectedAreas.get(id);
           return year===1880&&historicTiles&&comparison.id===id&&!selectedTile&&
             !tileByID.has(id)&&Math.abs(r.share-.05440292)<1e-6&&
-            tileByID.get('URS21_80292')?.outline.fineTiles.includes('M4802008')&&
+            tileByID.get('URS21_80292')?.parts.some(q=>q.p[6]==='M4802008')&&
             !r.parts.some(a=>a.p[6]==='M4802008')&&
-            comparison.profile[5][0][0]===1921&&comparison.profile[5].every(r=>r[0]>=1921)&&
+            comparison.profile[5][0][0]===1900&&comparison.profile[5].every(r=>r[0]>=1900)&&
             [...comparison.profile.areas.values(),...mapped].every(a=>meetsLandMinimum(a.landShare))
         }""")
         assert '5.4%' in p.inner_text('#detail') and '20%' in p.inner_text('#detail')
@@ -66,7 +66,7 @@ with sync_playwright() as pw:
                 click('#saveHistory')
             with open(save.value.path(),encoding='utf-8-sig') as file:
                 rows=list(csv.DictReader(file))
-            assert min(int(r['year']) for r in rows)==1921
+            assert min(int(r['year']) for r in rows)==1900
             assert all(float(r['historic_coverage_percent'])>=20 for r in rows)
             assert {r['fixed_area_id'] for r in rows}=={'URS21_belgrade'}
         click('#layers');click('#finer');click('#layers')
@@ -78,9 +78,10 @@ with sync_playwright() as pw:
         assert ev("mapped.filter(a=>['M4809003','M4809001'].includes(a.p[6])).reduce((s,a)=>s+a.r[3],0)===2484")
         click('#historic')
         assert ev("!selectedTile&&comparison.id==='URS21_belgrade'")
-        for year,total in [(1921,183217),(1961,908879)]:
+        for year,total in [(1900,195886),(1910,245691),(1921,183217),(1961,908879),(2022,1640529)]:
             click(f'#plot [aria-label^="{year} "]')
             assert ev("[selectedTile.r[0],selectedTile.r[3],meetsLandMinimum(selectedTile.landShare),grouped,windowSize]")==[year,total,True,True,10]
+            assert ev("comparison.id==='URS21_belgrade'&&selectedTile.outline===fixedOutlines.get(comparison.id)")
         print(w,'Belgrade coverage, original settlements and comparable years verified')
         p.close()
     browser.close()

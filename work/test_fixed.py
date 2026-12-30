@@ -175,7 +175,7 @@ def check_browser(url):
                   }
                   return [years.length,feature.size,n]
                 }""")
-                assert seen==[78,46115,231681],seen
+                assert seen==[78,44672,217714],seen
                 print('Years, fixed units with returns, area-years',seen,flush=True)
             assert not errors,errors
             print(w,'Șinteu and fixed history passed',flush=True)

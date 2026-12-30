@@ -9,16 +9,17 @@ def check(page, historic):
     result = page.evaluate("""() => {
       const tiles=mapped.filter(a=>a.r[2]==='xRS1910L');
       const parts=tiles.flatMap(a=>a.parts||[a]);
-      const belgrade=tiles.find(a=>geometryID(a)==='DRS00_6');
+      const belgrade=tiles.find(a=>geometryID(a)===(historicTiles?'URS21_belgrade':'DRS00_6'));
       return [activeTable,year,windowSize,grouped,requestedStyle,tiles.length,
         new Set(tiles.map(geometryID)).size,parts.length,new Set(parts.map(q=>q.r[5])).size,
         tiles.reduce((n,a)=>n+a.r[3],0),belgrade?.parts.length,belgrade?.r[3],
         parts.every(q=>q.r[0]===1910&&q.r[1]==='L')]
     }""")
     print(page.viewport_size['width'],result,flush=True)
-    count = 17 if historic else 82
+    count = 16 if historic else 82
+    capital = [13,245691] if historic else [8,89876]
     assert result == ['',1910,10,True,'historic' if historic else 'area',count,count,
-                      105,105,2911701,8,89876,True]
+                      105,105,2911701,*capital,True]
     # The 1910 state line used to cut through the local surveys. Check
     # the actual painted polygons on both sides, including the modern
     # border south of Serbia. The 20% reporting minimum still applies.
@@ -33,13 +34,20 @@ def check(page, historic):
       expect(19.838573,44.740375,historic?'URS21_80357':'H6904004');
       expect(20.51,43.14,historic?'DRS00_41':'DRS10_130');
       expect(20.82,42.65,'');
-      expect(20.314964,44.855434,historic?'':'H6900001');
+      expect(20.314964,44.855434,historic?'URS21_belgrade':'H6900001');
       if(historic){
-        const id='URS21_belgrade',g=historicOutline(id,1910);
-        const share=rejectedAreas.get(id)?.share;
-        if(!(share>.19&&share<.2)||!g.paths.some(f=>
-          queryPath.isPointInPath(f.p,20.314964,merc(44.855434),'evenodd')))
-          throw Error('Check Zemun and the Belgrade coverage minimum '+share)
+        const a=tileByID.get('URS21_belgrade');
+        if(!a.partial||Math.abs(a.landShare-.57672347)>1e-6||a.parts.some(q=>q.r[2]!=='xRS1910L'))
+          throw Error('Belgrade must only count the city and district in the Serbian table');
+        const areas=mapped.filter(a=>a.outline.co==='RS');
+        if(areas.length!==62)throw Error('Unexpected Serbian reference count '+areas.length);
+        const dates=[1900,1910,1921,1948,1953,1961,1971,1981,1991,2002,2011,2022];
+        for(const a of areas){
+          const id=geometryID(a),history=tileHistory(id,null,true).profile;
+          const years=new Set(history[5].map(r=>r[0]));
+          if(!dates.every(t=>years.has(t))||[...history.areas.values()].some(t=>t.outline!==a.outline))
+            throw Error('Disconnected Serbian history '+id)
+        }
       }
     }""",historic)
 
@@ -64,7 +72,7 @@ with sync_playwright() as pw:
             click('#dismiss')
         if mobile:
             check(p,True)
-            assert p.evaluate("selectedTile.r[3]===89876")
+            assert p.evaluate("selectedTile.r[3]===245691")
         else:
             p.select_option('#jump','serbia')
         for button in ('areas','historic'):

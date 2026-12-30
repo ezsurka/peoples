@@ -153,6 +153,23 @@ def map_note(key, original):
     return original
 
 
+def comparison_links(data):
+    # Keep the source crosswalk intact for Tiles. This second lookup operates
+    # on whole reference areas, after any dated local and namesake decisions.
+    parents, areas = {}, {}
+    refs = data['fixed']['units']
+    for key, (items, members, outline, display) in unpack('comparisons').items():
+        assert key in refs and set(items + members) <= refs.keys(), key
+        assert bool(outline) == (members != [key])
+        areas[key] = [members, outline, display]
+        for uid in items:
+            if uid != key:
+                assert uid not in parents, uid
+                parents[uid] = key
+    assert not parents.keys() & areas.keys()
+    data['common'] = dict(parents=parents, areas=areas)
+
+
 def attach(data):
     tables = unpack('returns')
     tiles = unpack('outlines')
@@ -184,6 +201,8 @@ def attach(data):
     assert owners.keys() <= tiles.keys() and set(owners.values()) <= tiles.keys()-owners.keys()
     data['fixed']['units'].update({k: [k] for k in tiles if k not in owners})
     data['fixed']['owners'].update(owners)
+    comparison_links(data)
+    parents = data['common']['parents']
     categories = json.loads((MAP / 'categories.json').read_text())
     for k, label in categories.values():
         if label:
@@ -202,9 +221,10 @@ def attach(data):
         data['ext'][key] = [s['publisher'], s['place'], s['unit'], s['url'], 'catalogue']
         metadata[key] = dict(year=t, question=s['question'], note=map_note(key,s['note']),
                              tiles=0 if '' in refs else len(refs), rows=len(rows))
+        roots = {data['fixed']['owners'].get(uid,uid) for uid in refs}
+        metadata[key]['historic'] = len({parents.get(uid,uid) for uid in roots})
         if key in attached:
-            metadata[key].update(geography=attached[key],
-                                 historic=len({owners.get(uid,uid) for uid in refs}))
+            metadata[key]['geography'] = attached[key]
         for pid, marker, tile, address, total, counts in rows:
             if pid not in by_id:
                 assert marker

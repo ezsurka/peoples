@@ -45,7 +45,7 @@ function indexHistoricLabels(){
     owners.set(k,owners.has(k)&&owners.get(k)!==id?null:id)
   }
   for(const [id,g] of fixedOutlines){
-    if(!g.editions||nativeCensus(g))continue;
+    if(g.common||!g.editions||nativeCensus(g))continue;
     const seat=historicSeat(id,g),key=seat[6];
     // A borrowed polygon containing a point is insufficient evidence.
     // Use the tile ID or the gazetteer's checked name link.
@@ -116,7 +116,8 @@ function windowEdition(country,t){
   return date
 }
 function historicOutline(id,t,asWindow=false,fine=finerBorders){
-  const g=fixedOutlines.get(id);
+  const g=fixedOutlines.get(commonID(id));
+  if(g?.common)return g.display||g;
   if(!fine||!g?.editions)return g;
   const stamp=asWindow?windowEdition(g.territory,t):t;
   const version=g.editions.get(stamp);
@@ -135,6 +136,7 @@ function drawEdition(tile,windowYear){
   const t=windowYear??tile.r[0];
   const outline=historicOutline(id,t,windowYear!=null);
   tile.outline=outline;
+  if(outline.common&&tile.landShare<.95)tile.partial=true;
   if(outline.localCells||outline.annual)tile.edition=windowYear!=null?windowEdition(outline.territory,t):t;
   return tile
 }

@@ -1,0 +1,1918 @@
+historic_id,unit_id,unit_name,reference_id,method,overlap_percent
+DBG26_1,DBG26_1,Бургаз,DBG26_1,1926 district,100.0
+DBG26_1,UBG21_BGS01,Айтос,DBG26_1,largest overlap,100.0
+DBG26_1,UBG21_BGS04,Бургас,DBG26_1,largest overlap,99.547
+DBG26_1,UBG21_BGS06,Средец,DBG26_1,largest overlap,99.999
+DBG26_1,UBG21_BGS08,Камено,DBG26_1,largest overlap,100.0
+DBG26_1,UBG21_BGS09,Карнобат,DBG26_1,largest overlap,100.0
+DBG26_1,UBG21_BGS12,Малко Търново,DBG26_1,largest overlap,99.994
+DBG26_1,UBG21_BGS13,Царево,DBG26_1,largest overlap,99.573
+DBG26_1,UBG21_BGS15,Несебър,DBG26_1,largest overlap,66.497
+DBG26_1,UBG21_BGS17,Поморие,DBG26_1,largest overlap,95.662
+DBG26_1,UBG21_BGS18,Руен,DBG26_1,largest overlap,98.419
+DBG26_1,UBG21_BGS21,Созопол,DBG26_1,largest overlap,99.431
+DBG26_1,UBG21_BGS23,Сунгурларе,DBG26_1,largest overlap,99.639
+DBG26_1,UBG21_BGS27,Приморско,DBG26_1,largest overlap,99.516
+DBG26_1,UBG21_HKV32,Тополовград,DBG26_1,largest overlap,49.159
+DBG26_1,UBG21_JAM03,Болярово,DBG26_1,largest overlap,99.998
+DBG26_1,UBG21_JAM07,Елхово,DBG26_1,largest overlap,99.998
+DBG26_1,UBG21_JAM22,Стралджа,DBG26_1,largest overlap,100.0
+DBG26_1,UBG21_JAM25,Тунджа,DBG26_1,largest overlap,91.644
+DBG26_1,UBG21_JAM26,Ямбол,DBG26_1,largest overlap,100.0
+DBG26_1,UBG21_SLV11,Котел,DBG26_1,largest overlap,75.366
+DBG26_1,UBG21_SLV20,Сливен,DBG26_1,largest overlap,88.259
+DBG26_10,DBG26_10,Плѣвен,DBG26_10,1926 district,100.0
+DBG26_10,UBG21_LOV02,Априлци,DBG26_10,largest overlap,47.99
+DBG26_10,UBG21_LOV17,Летница,DBG26_10,largest overlap,100.0
+DBG26_10,UBG21_LOV18,Ловеч,DBG26_10,largest overlap,99.878
+DBG26_10,UBG21_LOV19,Луковит,DBG26_10,largest overlap,100.0
+DBG26_10,UBG21_LOV33,Тетевен,DBG26_10,largest overlap,65.662
+DBG26_10,UBG21_LOV34,Троян,DBG26_10,largest overlap,82.955
+DBG26_10,UBG21_LOV36,Угърчин,DBG26_10,largest overlap,100.0
+DBG26_10,UBG21_LOV38,Ябланица,DBG26_10,largest overlap,100.0
+DBG26_10,UBG21_PVN03,Белене,DBG26_10,largest overlap,93.518
+DBG26_10,UBG21_PVN08,Гулянци,DBG26_10,largest overlap,99.668
+DBG26_10,UBG21_PVN10,Долна Митрополия,DBG26_10,largest overlap,68.832
+DBG26_10,UBG21_PVN11,Долни Дъбник,DBG26_10,largest overlap,100.0
+DBG26_10,UBG21_PVN16,Левски,DBG26_10,largest overlap,87.442
+DBG26_10,UBG21_PVN21,Никопол,DBG26_10,largest overlap,99.999
+DBG26_10,UBG21_PVN23,Искър,DBG26_10,largest overlap,67.485
+DBG26_10,UBG21_PVN24,Плевен,DBG26_10,largest overlap,100.0
+DBG26_10,UBG21_PVN27,Пордим,DBG26_10,largest overlap,100.0
+DBG26_10,UBG21_PVN37,Червен бряг,DBG26_10,largest overlap,58.832
+DBG26_11,DBG26_11,Русе,DBG26_11,1926 district,100.0
+DBG26_11,UBG21_RAZ11,Завет,DBG26_11,largest overlap,100.0
+DBG26_11,UBG21_RAZ14,Исперих,DBG26_11,largest overlap,89.772
+DBG26_11,UBG21_RAZ16,Кубрат,DBG26_11,largest overlap,100.0
+DBG26_11,UBG21_RAZ17,Лозница,DBG26_11,largest overlap,89.84
+DBG26_11,UBG21_RAZ26,Разград,DBG26_11,largest overlap,100.0
+DBG26_11,UBG21_RAZ29,Самуил,DBG26_11,largest overlap,56.698
+DBG26_11,UBG21_RAZ36,Цар Калоян,DBG26_11,largest overlap,97.767
+DBG26_11,UBG21_RSE03,Борово,DBG26_11,largest overlap,99.999
+DBG26_11,UBG21_RSE04,Бяла,DBG26_11,largest overlap,82.495
+DBG26_11,UBG21_RSE05,Ветово,DBG26_11,largest overlap,100.0
+DBG26_11,UBG21_RSE08,Две могили,DBG26_11,largest overlap,96.431
+DBG26_11,UBG21_RSE13,Иваново,DBG26_11,largest overlap,99.999
+DBG26_11,UBG21_RSE27,Русе,DBG26_11,largest overlap,99.999
+DBG26_11,UBG21_RSE33,Сливо поле,DBG26_11,largest overlap,99.998
+DBG26_11,UBG21_SLS07,Главиница,DBG26_11,largest overlap,99.999
+DBG26_11,UBG21_SLS32,Ситово,DBG26_11,largest overlap,99.999
+DBG26_11,UBG21_SLS34,Тутракан,DBG26_11,largest overlap,99.995
+DBG26_12,DBG26_12,София,DBG26_12,1926 district,100.0
+DBG26_12,UBG21_PER08,Брезник,DBG26_12,largest overlap,81.795
+DBG26_12,UBG21_PER32,Перник,DBG26_12,largest overlap,83.419
+DBG26_12,UBG21_PER51,Трън,DBG26_12,largest overlap,90.864
+DBG26_12,UBG21_SFO06,Божурище,DBG26_12,largest overlap,100.0
+DBG26_12,UBG21_SFO07,Ботевград,DBG26_12,largest overlap,99.386
+DBG26_12,UBG21_SFO09,Годеч,DBG26_12,largest overlap,64.889
+DBG26_12,UBG21_SFO10,Горна Малина,DBG26_12,largest overlap,100.0
+DBG26_12,UBG21_SFO16,Драгоман,DBG26_12,largest overlap,99.996
+DBG26_12,UBG21_SFO17,Елин Пелин,DBG26_12,largest overlap,100.0
+DBG26_12,UBG21_SFO18,Етрополе,DBG26_12,largest overlap,79.162
+DBG26_12,UBG21_SFO20,Ихтиман,DBG26_12,largest overlap,86.432
+DBG26_12,UBG21_SFO24,Копривщица,DBG26_12,largest overlap,77.503
+DBG26_12,UBG21_SFO25,Костенец,DBG26_12,largest overlap,89.11
+DBG26_12,UBG21_SFO26,Костинброд,DBG26_12,largest overlap,100.0
+DBG26_12,UBG21_SFO34,Правец,DBG26_12,largest overlap,71.628
+DBG26_12,UBG21_SFO39,Самоков,DBG26_12,largest overlap,96.271
+DBG26_12,UBG21_SFO43,Своге,DBG26_12,largest overlap,72.186
+DBG26_12,UBG21_SFO45,Сливница,DBG26_12,largest overlap,100.0
+DBG26_12,UBG21_SFO47,Златица,DBG26_12,largest overlap,74.83
+DBG26_12,UBG21_SFO54,Антон,DBG26_12,largest overlap,100.0
+DBG26_12,UBG21_SFO55,Пирдоп,DBG26_12,largest overlap,100.0
+DBG26_12,UBG21_SFO56,Мирково,DBG26_12,largest overlap,92.62
+DBG26_12,UBG21_SFO57,Чавдар,DBG26_12,largest overlap,100.0
+DBG26_12,UBG21_SFO58,Челопеч,DBG26_12,largest overlap,100.0
+DBG26_12,UBG21_SFO59,Долна баня,DBG26_12,largest overlap,100.0
+DBG26_12,UBG21_SOF46,Столична,DBG26_12,largest overlap,100.0
+DBG26_13,DBG26_13,Стара Загора,DBG26_13,1926 district,100.0
+DBG26_13,UBG21_SLV16,Нова Загора,DBG26_13,largest overlap,98.193
+DBG26_13,UBG21_SLV24,Твърдица,DBG26_13,largest overlap,60.619
+DBG26_13,UBG21_SZR04,Братя Даскалови,DBG26_13,largest overlap,94.179
+DBG26_13,UBG21_SZR12,Казанлък,DBG26_13,largest overlap,95.729
+DBG26_13,UBG21_SZR22,Мъглиж,DBG26_13,largest overlap,100.0
+DBG26_13,UBG21_SZR23,Опан,DBG26_13,largest overlap,89.253
+DBG26_13,UBG21_SZR24,Павел баня,DBG26_13,largest overlap,91.235
+DBG26_13,UBG21_SZR27,Раднево,DBG26_13,largest overlap,92.628
+DBG26_13,UBG21_SZR31,Стара Загора,DBG26_13,largest overlap,100.0
+DBG26_13,UBG21_SZR36,Чирпан,DBG26_13,largest overlap,95.926
+DBG26_13,UBG21_SZR37,Гурково,DBG26_13,largest overlap,79.035
+DBG26_13,UBG21_SZR38,Николаево,DBG26_13,largest overlap,100.0
+DBG26_14,DBG26_14,Търново,DBG26_14,1926 district,100.0
+DBG26_14,UBG21_GAB05,Габрово,DBG26_14,largest overlap,97.662
+DBG26_14,UBG21_GAB12,Дряново,DBG26_14,largest overlap,100.0
+DBG26_14,UBG21_GAB29,Севлиево,DBG26_14,largest overlap,88.24
+DBG26_14,UBG21_GAB35,Трявна,DBG26_14,largest overlap,93.191
+DBG26_14,UBG21_RSE37,Ценово,DBG26_14,largest overlap,58.032
+DBG26_14,UBG21_VTR04,Велико Търново,DBG26_14,largest overlap,100.0
+DBG26_14,UBG21_VTR06,Горна Оряховица,DBG26_14,largest overlap,100.0
+DBG26_14,UBG21_VTR13,Елена,DBG26_14,largest overlap,99.663
+DBG26_14,UBG21_VTR14,Златарица,DBG26_14,largest overlap,98.4
+DBG26_14,UBG21_VTR20,Лясковец,DBG26_14,largest overlap,100.0
+DBG26_14,UBG21_VTR22,Павликени,DBG26_14,largest overlap,94.214
+DBG26_14,UBG21_VTR26,Полски Тръмбеш,DBG26_14,largest overlap,98.113
+DBG26_14,UBG21_VTR28,Свищов,DBG26_14,largest overlap,98.932
+DBG26_14,UBG21_VTR31,Стражица,DBG26_14,largest overlap,76.251
+DBG26_14,UBG21_VTR32,Сухиндол,DBG26_14,largest overlap,83.849
+DBG26_15,DBG26_15,Хасково,DBG26_15,1926 district,100.0
+DBG26_15,UBG21_HKV09,Димитровград,DBG26_15,largest overlap,77.31
+DBG26_15,UBG21_HKV17,Любимец,DBG26_15,largest overlap,95.858
+DBG26_15,UBG21_HKV18,Маджарово,DBG26_15,largest overlap,53.607
+DBG26_15,UBG21_HKV19,Минерални бани,DBG26_15,largest overlap,99.998
+DBG26_15,UBG21_HKV28,Свиленград,DBG26_15,largest overlap,93.969
+DBG26_15,UBG21_HKV29,Симеоновград,DBG26_15,largest overlap,100.0
+DBG26_15,UBG21_HKV30,Стамболово,DBG26_15,largest overlap,58.947
+DBG26_15,UBG21_HKV33,Харманли,DBG26_15,largest overlap,100.0
+DBG26_15,UBG21_HKV34,Хасково,DBG26_15,largest overlap,95.778
+DBG26_15,UBG21_PDV23,Първомай,DBG26_15,largest overlap,86.912
+DBG26_15,UBG21_SZR07,Гълъбово,DBG26_15,largest overlap,79.101
+DBG26_16,DBG26_16,Шумен,DBG26_16,1926 district,100.0
+DBG26_16,UBG21_SHU07,Венец,DBG26_16,largest overlap,100.0
+DBG26_16,UBG21_SHU10,Върбица,DBG26_16,largest overlap,83.205
+DBG26_16,UBG21_SHU11,Хитрино,DBG26_16,largest overlap,100.0
+DBG26_16,UBG21_SHU18,Каолиново,DBG26_16,largest overlap,100.0
+DBG26_16,UBG21_SHU19,Каспичан,DBG26_16,largest overlap,87.082
+DBG26_16,UBG21_SHU21,Никола Козлево,DBG26_16,largest overlap,83.904
+DBG26_16,UBG21_SHU22,Нови пазар,DBG26_16,largest overlap,92.813
+DBG26_16,UBG21_SHU23,Велики Преслав,DBG26_16,largest overlap,100.0
+DBG26_16,UBG21_SHU25,Смядово,DBG26_16,largest overlap,83.191
+DBG26_16,UBG21_SHU30,Шумен,DBG26_16,largest overlap,95.521
+DBG26_16,UBG21_SLS01,Алфатар,DBG26_16,largest overlap,99.652
+DBG26_16,UBG21_SLS10,Дулово,DBG26_16,largest overlap,65.067
+DBG26_16,UBG21_SLS31,Силистра,DBG26_16,largest overlap,62.56
+DBG26_16,UBG21_TGV02,Антоново,DBG26_16,largest overlap,79.896
+DBG26_16,UBG21_TGV22,Омуртаг,DBG26_16,largest overlap,97.67
+DBG26_16,UBG21_TGV23,Опака,DBG26_16,largest overlap,90.789
+DBG26_16,UBG21_TGV24,Попово,DBG26_16,largest overlap,92.746
+DBG26_16,UBG21_TGV35,Търговище,DBG26_16,largest overlap,94.134
+DBG26_2,DBG26_2,Варна,DBG26_2,1926 district,100.0
+DBG26_2,UBG21_DOB03,Балчик,DBG26_2,largest overlap,99.869
+DBG26_2,UBG21_DOB12,Генерал Тошево,DBG26_2,largest overlap,99.997
+DBG26_2,UBG21_DOB15,Добрич-селска,DBG26_2,largest overlap,100.0
+DBG26_2,UBG21_DOB17,Каварна,DBG26_2,largest overlap,99.743
+DBG26_2,UBG21_DOB20,Крушари,DBG26_2,largest overlap,100.0
+DBG26_2,UBG21_DOB27,Тервел,DBG26_2,largest overlap,63.172
+DBG26_2,UBG21_DOB28,Добрич,DBG26_2,largest overlap,100.0
+DBG26_2,UBG21_DOB29,Шабла,DBG26_2,largest overlap,99.497
+DBG26_2,UBG21_SLS15,Кайнарджа,DBG26_2,largest overlap,97.099
+DBG26_2,UBG21_VAR01,Аврен,DBG26_2,largest overlap,99.819
+DBG26_2,UBG21_VAR02,Аксаково,DBG26_2,largest overlap,99.999
+DBG26_2,UBG21_VAR04,Белослав,DBG26_2,largest overlap,91.005
+DBG26_2,UBG21_VAR05,Бяла,DBG26_2,largest overlap,99.379
+DBG26_2,UBG21_VAR06,Варна,DBG26_2,largest overlap,93.136
+DBG26_2,UBG21_VAR08,Ветрино,DBG26_2,largest overlap,93.29
+DBG26_2,UBG21_VAR09,Вълчи дол,DBG26_2,largest overlap,99.584
+DBG26_2,UBG21_VAR13,Долни чифлик,DBG26_2,largest overlap,92.169
+DBG26_2,UBG21_VAR14,Девня,DBG26_2,largest overlap,99.419
+DBG26_2,UBG21_VAR16,Дългопол,DBG26_2,largest overlap,81.944
+DBG26_2,UBG21_VAR24,Провадия,DBG26_2,largest overlap,99.939
+DBG26_2,UBG21_VAR26,Суворово,DBG26_2,largest overlap,100.0
+DBG26_3,DBG26_3,Видин,DBG26_3,1926 district,100.0
+DBG26_3,UBG21_MON07,Брусарци,DBG26_3,largest overlap,93.989
+DBG26_3,UBG21_MON11,Вълчедръм,DBG26_3,largest overlap,76.993
+DBG26_3,UBG21_MON24,Лом,DBG26_3,largest overlap,99.997
+DBG26_3,UBG21_MON26,Медковец,DBG26_3,largest overlap,97.439
+DBG26_3,UBG21_MON38,Якимово,DBG26_3,largest overlap,98.566
+DBG26_3,UBG21_VID01,Белоградчик,DBG26_3,largest overlap,99.997
+DBG26_3,UBG21_VID03,Бойница,DBG26_3,largest overlap,99.991
+DBG26_3,UBG21_VID06,Брегово,DBG26_3,largest overlap,99.992
+DBG26_3,UBG21_VID09,Видин,DBG26_3,largest overlap,99.994
+DBG26_3,UBG21_VID15,Грамада,DBG26_3,largest overlap,100.0
+DBG26_3,UBG21_VID16,Димово,DBG26_3,largest overlap,99.999
+DBG26_3,UBG21_VID22,Кула,DBG26_3,largest overlap,99.997
+DBG26_3,UBG21_VID25,Макреш,DBG26_3,largest overlap,99.996
+DBG26_3,UBG21_VID30,Ново село,DBG26_3,largest overlap,99.999
+DBG26_3,UBG21_VID33,Ружинци,DBG26_3,largest overlap,92.242
+DBG26_3,UBG21_VID37,Чупрене,DBG26_3,largest overlap,67.169
+DBG26_4,DBG26_4,Вратца,DBG26_4,1926 district,100.0
+DBG26_4,UBG21_MON02,Берковица,DBG26_4,largest overlap,100.0
+DBG26_4,UBG21_MON04,Бойчиновци,DBG26_4,largest overlap,92.125
+DBG26_4,UBG21_MON12,Вършец,DBG26_4,largest overlap,100.0
+DBG26_4,UBG21_MON14,Георги Дамяново,DBG26_4,largest overlap,99.997
+DBG26_4,UBG21_MON29,Монтана,DBG26_4,largest overlap,98.189
+DBG26_4,UBG21_MON36,Чипровци,DBG26_4,largest overlap,99.999
+DBG26_4,UBG21_PVN39,Кнежа,DBG26_4,largest overlap,99.197
+DBG26_4,UBG21_VRC05,Борован,DBG26_4,largest overlap,100.0
+DBG26_4,UBG21_VRC08,Бяла Слатина,DBG26_4,largest overlap,100.0
+DBG26_4,UBG21_VRC10,Враца,DBG26_4,largest overlap,100.0
+DBG26_4,UBG21_VRC20,Козлодуй,DBG26_4,largest overlap,99.996
+DBG26_4,UBG21_VRC21,Криводол,DBG26_4,largest overlap,100.0
+DBG26_4,UBG21_VRC27,Мездра,DBG26_4,largest overlap,91.22
+DBG26_4,UBG21_VRC28,Мизия,DBG26_4,largest overlap,100.0
+DBG26_4,UBG21_VRC31,Оряхово,DBG26_4,largest overlap,99.996
+DBG26_4,UBG21_VRC32,Роман,DBG26_4,largest overlap,43.782
+DBG26_4,UBG21_VRC35,Хайредин,DBG26_4,largest overlap,100.0
+DBG26_5,DBG26_5,Кюстендил,DBG26_5,1926 district,100.0
+DBG26_5,UBG21_KNL04,Бобов дол,DBG26_5,largest overlap,100.0
+DBG26_5,UBG21_KNL05,Бобошево,DBG26_5,largest overlap,100.0
+DBG26_5,UBG21_KNL27,Кочериново,DBG26_5,largest overlap,84.542
+DBG26_5,UBG21_KNL29,Кюстендил,DBG26_5,largest overlap,99.997
+DBG26_5,UBG21_KNL31,Невестино,DBG26_5,largest overlap,97.005
+DBG26_5,UBG21_KNL38,Рила,DBG26_5,largest overlap,61.386
+DBG26_5,UBG21_KNL41,Сапарева баня,DBG26_5,largest overlap,51.533
+DBG26_5,UBG21_KNL48,Дупница,DBG26_5,largest overlap,100.0
+DBG26_5,UBG21_KNL50,Трекляно,DBG26_5,largest overlap,99.996
+DBG26_5,UBG21_PER19,Земен,DBG26_5,largest overlap,97.367
+DBG26_5,UBG21_PER22,Ковачевци,DBG26_5,largest overlap,100.0
+DBG26_5,UBG21_PER36,Радомир,DBG26_5,largest overlap,96.055
+DBG26_6,DBG26_6,Мъстанли,DBG26_6,1926 district,100.0
+DBG26_6,UBG21_HKV11,Ивайловград,DBG26_6,largest overlap,96.766
+DBG26_6,UBG21_KRZ02,Ардино,DBG26_6,largest overlap,76.496
+DBG26_6,UBG21_KRZ15,Крумовград,DBG26_6,largest overlap,89.328
+DBG26_6,UBG21_KRZ16,Кърджали,DBG26_6,largest overlap,100.0
+DBG26_6,UBG21_KRZ21,Момчилград,DBG26_6,largest overlap,82.893
+DBG26_6,UBG21_KRZ35,Черноочене,DBG26_6,largest overlap,72.192
+DBG26_6,UBG21_SML02,Баните,DBG26_6,largest overlap,95.568
+DBG26_7,DBG26_7,Пашмакли,DBG26_7,1926 district,100.0
+DBG26_7,UBG21_KRZ08,Джебел,DBG26_7,largest overlap,83.064
+DBG26_7,UBG21_KRZ14,Кирково,DBG26_7,largest overlap,80.09
+DBG26_7,UBG21_SML05,Борино,DBG26_7,largest overlap,99.623
+DBG26_7,UBG21_SML09,Девин,DBG26_7,largest overlap,76.066
+DBG26_7,UBG21_SML10,Доспат,DBG26_7,largest overlap,59.552
+DBG26_7,UBG21_SML11,Златоград,DBG26_7,largest overlap,99.992
+DBG26_7,UBG21_SML16,Мадан,DBG26_7,largest overlap,76.003
+DBG26_7,UBG21_SML18,Неделино,DBG26_7,largest overlap,100.0
+DBG26_7,UBG21_SML27,Рудозем,DBG26_7,largest overlap,99.993
+DBG26_7,UBG21_SML31,Смолян,DBG26_7,largest overlap,80.0
+DBG26_8,DBG26_8,Петрич,DBG26_8,1926 district,100.0
+DBG26_8,UBG21_BLG01,Банско,DBG26_8,largest overlap,100.0
+DBG26_8,UBG21_BLG02,Белица,DBG26_8,largest overlap,77.348
+DBG26_8,UBG21_BLG03,Благоевград,DBG26_8,largest overlap,95.57
+DBG26_8,UBG21_BLG11,Гоце Делчев,DBG26_8,largest overlap,100.0
+DBG26_8,UBG21_BLG13,Гърмен,DBG26_8,largest overlap,98.498
+DBG26_8,UBG21_BLG28,Кресна,DBG26_8,largest overlap,99.999
+DBG26_8,UBG21_BLG33,Петрич,DBG26_8,largest overlap,99.994
+DBG26_8,UBG21_BLG37,Разлог,DBG26_8,largest overlap,99.102
+DBG26_8,UBG21_BLG40,Сандански,DBG26_8,largest overlap,99.999
+DBG26_8,UBG21_BLG42,Сатовча,DBG26_8,largest overlap,98.705
+DBG26_8,UBG21_BLG44,Симитли,DBG26_8,largest overlap,99.924
+DBG26_8,UBG21_BLG49,Струмяни,DBG26_8,largest overlap,99.996
+DBG26_8,UBG21_BLG52,Хаджидимово,DBG26_8,largest overlap,99.995
+DBG26_9,DBG26_9,Пловдив,DBG26_9,1926 district,100.0
+DBG26_9,UBG21_BLG53,Якоруда,DBG26_9,largest overlap,51.364
+DBG26_9,UBG21_PAZ03,Батак,DBG26_9,largest overlap,92.287
+DBG26_9,UBG21_PAZ04,Белово,DBG26_9,largest overlap,95.899
+DBG26_9,UBG21_PAZ06,Брацигово,DBG26_9,largest overlap,100.0
+DBG26_9,UBG21_PAZ14,Лесичово,DBG26_9,largest overlap,99.441
+DBG26_9,UBG21_PAZ19,Пазарджик,DBG26_9,largest overlap,100.0
+DBG26_9,UBG21_PAZ20,Панагюрище,DBG26_9,largest overlap,88.282
+DBG26_9,UBG21_PAZ21,Пещера,DBG26_9,largest overlap,100.0
+DBG26_9,UBG21_PAZ24,Ракитово,DBG26_9,largest overlap,100.0
+DBG26_9,UBG21_PAZ29,Септември,DBG26_9,largest overlap,99.848
+DBG26_9,UBG21_PAZ32,Стрелча,DBG26_9,largest overlap,98.828
+DBG26_9,UBG21_PDV01,Асеновград,DBG26_9,largest overlap,64.473
+DBG26_9,UBG21_PDV07,Брезово,DBG26_9,largest overlap,75.459
+DBG26_9,UBG21_PDV12,Калояново,DBG26_9,largest overlap,100.0
+DBG26_9,UBG21_PDV13,Карлово,DBG26_9,largest overlap,91.929
+DBG26_9,UBG21_PDV15,Лъки,DBG26_9,largest overlap,88.784
+DBG26_9,UBG21_PDV17,Марица,DBG26_9,largest overlap,100.0
+DBG26_9,UBG21_PDV22,Пловдив,DBG26_9,largest overlap,100.0
+DBG26_9,UBG21_PDV25,Раковски,DBG26_9,largest overlap,100.0
+DBG26_9,UBG21_PDV26,Родопи,DBG26_9,largest overlap,98.156
+DBG26_9,UBG21_PDV28,Садово,DBG26_9,largest overlap,95.394
+DBG26_9,UBG21_PDV33,Съединение,DBG26_9,largest overlap,100.0
+DBG26_9,UBG21_PDV37,Хисаря,DBG26_9,largest overlap,100.0
+DBG26_9,UBG21_PDV39,Кричим,DBG26_9,largest overlap,100.0
+DBG26_9,UBG21_PDV40,Перущица,DBG26_9,largest overlap,100.0
+DBG26_9,UBG21_PDV41,Стамболийски,DBG26_9,largest overlap,100.0
+DBG26_9,UBG21_PDV42,Куклен,DBG26_9,largest overlap,100.0
+DBG26_9,UBG21_PDV43,Сопот,DBG26_9,largest overlap,100.0
+DBG26_9,UBG21_SML38,Чепеларе,DBG26_9,largest overlap,83.701
+DBG26_9,UBG21_Velingrad2011,Велинград,DBG26_9,largest overlap,90.977
+DCY81_1,DCY21_1,Nicosia,DCY81_1,district code,100.0
+DCY81_4,DCY21_4,Larnaca,DCY81_4,district code,100.0
+DCY81_5,DCY21_5,Limassol,DCY81_5,district code,100.0
+DCY81_6,DCY21_6,Paphos,DCY81_6,district code,100.0
+DFI_Häme,DFI_Häme,Hämeen lääni,DFI_Häme,province roster,100.0
+DFI_Häme,UFI21_016,Asikkala,DFI_Häme,largest overlap,98.358
+DFI_Häme,UFI21_020,Akaa,DFI_Häme,largest overlap,100.0
+DFI_Häme,UFI21_061,Forssa,DFI_Häme,largest overlap,100.0
+DFI_Häme,UFI21_082,Hattula,DFI_Häme,largest overlap,100.0
+DFI_Häme,UFI21_086,Hausjärvi,DFI_Häme,largest overlap,94.275
+DFI_Häme,UFI21_098,Hollola,DFI_Häme,largest overlap,98.066
+DFI_Häme,UFI21_103,Humppila,DFI_Häme,largest overlap,97.205
+DFI_Häme,UFI21_109,Hämeenlinna,DFI_Häme,largest overlap,100.0
+DFI_Häme,UFI21_165,Janakkala,DFI_Häme,largest overlap,100.0
+DFI_Häme,UFI21_169,Jokioinen,DFI_Häme,largest overlap,99.999
+DFI_Häme,UFI21_177,Juupajoki,DFI_Häme,largest overlap,100.0
+DFI_Häme,UFI21_179,Jyväskylä,DFI_Häme,largest overlap,55.028
+DFI_Häme,UFI21_182,Jämsä,DFI_Häme,largest overlap,98.526
+DFI_Häme,UFI21_211,Kangasala,DFI_Häme,largest overlap,100.0
+DFI_Häme,UFI21_291,Kuhmoinen,DFI_Häme,largest overlap,99.359
+DFI_Häme,UFI21_316,Kärkölä,DFI_Häme,largest overlap,95.858
+DFI_Häme,UFI21_398,Lahti,DFI_Häme,largest overlap,93.168
+DFI_Häme,UFI21_418,Lempäälä,DFI_Häme,largest overlap,100.0
+DFI_Häme,UFI21_433,Loppi,DFI_Häme,largest overlap,98.535
+DFI_Häme,UFI21_500,Muurame,DFI_Häme,largest overlap,83.43
+DFI_Häme,UFI21_508,Mänttä-Vilppula,DFI_Häme,largest overlap,64.729
+DFI_Häme,UFI21_536,Nokia,DFI_Häme,largest overlap,68.379
+DFI_Häme,UFI21_562,Orivesi,DFI_Häme,largest overlap,100.0
+DFI_Häme,UFI21_576,Padasjoki,DFI_Häme,largest overlap,99.44
+DFI_Häme,UFI21_604,Pirkkala,DFI_Häme,largest overlap,100.0
+DFI_Häme,UFI21_635,Pälkäne,DFI_Häme,largest overlap,100.0
+DFI_Häme,UFI21_694,Riihimäki,DFI_Häme,largest overlap,94.102
+DFI_Häme,UFI21_702,Ruovesi,DFI_Häme,largest overlap,97.405
+DFI_Häme,UFI21_761,Somero,DFI_Häme,largest overlap,96.039
+DFI_Häme,UFI21_834,Tammela,DFI_Häme,largest overlap,100.0
+DFI_Häme,UFI21_837,Tampere,DFI_Häme,largest overlap,100.0
+DFI_Häme,UFI21_887,Urjala,DFI_Häme,largest overlap,97.914
+DFI_Häme,UFI21_908,Valkeakoski,DFI_Häme,largest overlap,100.0
+DFI_Häme,UFI21_922,Vesilahti,DFI_Häme,largest overlap,97.381
+DFI_Häme,UFI21_980,Ylöjärvi,DFI_Häme,largest overlap,73.598
+DFI_Häme,UFI21_981,Ypäjä,DFI_Häme,largest overlap,59.897
+DFI_Kuopio,DFI_Kuopio,Kuopion lääni,DFI_Kuopio,province roster,100.0
+DFI_Kuopio,UFI21_077,Hankasalmi,DFI_Kuopio,largest overlap,88.28
+DFI_Kuopio,UFI21_140,Iisalmi,DFI_Kuopio,largest overlap,100.0
+DFI_Kuopio,UFI21_146,Ilomantsi,DFI_Kuopio,largest overlap,99.981
+DFI_Kuopio,UFI21_167,Joensuu,DFI_Kuopio,largest overlap,96.339
+DFI_Kuopio,UFI21_176,Juuka,DFI_Kuopio,largest overlap,100.0
+DFI_Kuopio,UFI21_204,Kaavi,DFI_Kuopio,largest overlap,100.0
+DFI_Kuopio,UFI21_239,Keitele,DFI_Kuopio,largest overlap,82.189
+DFI_Kuopio,UFI21_260,Kitee,DFI_Kuopio,largest overlap,98.635
+DFI_Kuopio,UFI21_263,Kiuruvesi,DFI_Kuopio,largest overlap,98.102
+DFI_Kuopio,UFI21_275,Konnevesi,DFI_Kuopio,largest overlap,95.756
+DFI_Kuopio,UFI21_276,Kontiolahti,DFI_Kuopio,largest overlap,100.0
+DFI_Kuopio,UFI21_297,Kuopio,DFI_Kuopio,largest overlap,100.0
+DFI_Kuopio,UFI21_309,Outokumpu,DFI_Kuopio,largest overlap,98.095
+DFI_Kuopio,UFI21_402,Lapinlahti,DFI_Kuopio,largest overlap,100.0
+DFI_Kuopio,UFI21_420,Leppävirta,DFI_Kuopio,largest overlap,99.39
+DFI_Kuopio,UFI21_422,Lieksa,DFI_Kuopio,largest overlap,99.645
+DFI_Kuopio,UFI21_426,Liperi,DFI_Kuopio,largest overlap,97.63
+DFI_Kuopio,UFI21_541,Nurmes,DFI_Kuopio,largest overlap,99.45
+DFI_Kuopio,UFI21_595,Pielavesi,DFI_Kuopio,largest overlap,99.455
+DFI_Kuopio,UFI21_607,Polvijärvi,DFI_Kuopio,largest overlap,100.0
+DFI_Kuopio,UFI21_686,Rautalampi,DFI_Kuopio,largest overlap,99.711
+DFI_Kuopio,UFI21_687,Rautavaara,DFI_Kuopio,largest overlap,99.94
+DFI_Kuopio,UFI21_707,Rääkkylä,DFI_Kuopio,largest overlap,97.826
+DFI_Kuopio,UFI21_749,Siilinjärvi,DFI_Kuopio,largest overlap,100.0
+DFI_Kuopio,UFI21_762,Sonkajärvi,DFI_Kuopio,largest overlap,98.378
+DFI_Kuopio,UFI21_778,Suonenjoki,DFI_Kuopio,largest overlap,95.799
+DFI_Kuopio,UFI21_844,Tervo,DFI_Kuopio,largest overlap,100.0
+DFI_Kuopio,UFI21_848,Tohmajärvi,DFI_Kuopio,largest overlap,98.44
+DFI_Kuopio,UFI21_857,Tuusniemi,DFI_Kuopio,largest overlap,100.0
+DFI_Kuopio,UFI21_921,Vesanto,DFI_Kuopio,largest overlap,93.436
+DFI_Kuopio,UFI21_925,Vieremä,DFI_Kuopio,largest overlap,99.962
+DFI_Mikkeli,DFI_Mikkeli,Mikkelin lääni,DFI_Mikkeli,province roster,100.0
+DFI_Mikkeli,UFI21_046,Enonkoski,DFI_Mikkeli,largest overlap,100.0
+DFI_Mikkeli,UFI21_081,Hartola,DFI_Mikkeli,largest overlap,100.0
+DFI_Mikkeli,UFI21_090,Heinävesi,DFI_Mikkeli,largest overlap,88.921
+DFI_Mikkeli,UFI21_097,Hirvensalmi,DFI_Mikkeli,largest overlap,100.0
+DFI_Mikkeli,UFI21_111,Heinola,DFI_Mikkeli,largest overlap,93.512
+DFI_Mikkeli,UFI21_171,Joroinen,DFI_Mikkeli,largest overlap,99.615
+DFI_Mikkeli,UFI21_172,Joutsa,DFI_Mikkeli,largest overlap,89.374
+DFI_Mikkeli,UFI21_178,Juva,DFI_Mikkeli,largest overlap,100.0
+DFI_Mikkeli,UFI21_213,Kangasniemi,DFI_Mikkeli,largest overlap,89.098
+DFI_Mikkeli,UFI21_435,Luhanka,DFI_Mikkeli,largest overlap,89.415
+DFI_Mikkeli,UFI21_491,Mikkeli,DFI_Mikkeli,largest overlap,90.194
+DFI_Mikkeli,UFI21_507,Mäntyharju,DFI_Mikkeli,largest overlap,96.305
+DFI_Mikkeli,UFI21_593,Pieksämäki,DFI_Mikkeli,largest overlap,96.961
+DFI_Mikkeli,UFI21_623,Puumala,DFI_Mikkeli,largest overlap,96.87
+DFI_Mikkeli,UFI21_681,Rantasalmi,DFI_Mikkeli,largest overlap,100.0
+DFI_Mikkeli,UFI21_740,Savonlinna,DFI_Mikkeli,largest overlap,98.871
+DFI_Mikkeli,UFI21_768,Sulkava,DFI_Mikkeli,largest overlap,100.0
+DFI_Mikkeli,UFI21_781,Sysmä,DFI_Mikkeli,largest overlap,98.394
+DFI_Mikkeli,UFI21_915,Varkaus,DFI_Mikkeli,largest overlap,82.266
+DFI_Oulu1880,DFI_Lappi,Lapin lääni,DFI_Lappi,province roster,100.0
+DFI_Oulu1880,DFI_Oulu,Oulun lääni,DFI_Oulu,province roster,100.0
+DFI_Oulu1880,DFI_Oulu1880,Oulun lääni,DFI_Oulu1880,province roster,100.0
+DFI_Oulu1880,DFI_Oulu1930,Oulun lääni,DFI_Oulu1930,province roster,100.0
+DFI_Oulu1880,UFI21_009,Alavieska,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_047,Enontekiö,DFI_Oulu1880,largest overlap,96.888
+DFI_Oulu1880,UFI21_069,Haapajärvi,DFI_Oulu1880,largest overlap,99.565
+DFI_Oulu1880,UFI21_071,Haapavesi,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_072,Hailuoto,DFI_Oulu1880,Hailuoto,0.0
+DFI_Oulu1880,UFI21_105,Hyrynsalmi,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_139,Ii,DFI_Oulu1880,largest overlap,93.07
+DFI_Oulu1880,UFI21_148,Inari,DFI_Oulu1880,largest overlap,98.885
+DFI_Oulu1880,UFI21_205,Kajaani,DFI_Oulu1880,largest overlap,98.946
+DFI_Oulu1880,UFI21_208,Kalajoki,DFI_Oulu1880,largest overlap,66.733
+DFI_Oulu1880,UFI21_240,Kemi,DFI_Oulu1880,largest overlap,33.298
+DFI_Oulu1880,UFI21_241,Keminmaa,DFI_Oulu1880,largest overlap,97.937
+DFI_Oulu1880,UFI21_244,Kempele,DFI_Oulu1880,largest overlap,88.72
+DFI_Oulu1880,UFI21_261,Kittilä,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_273,Kolari,DFI_Oulu1880,largest overlap,95.367
+DFI_Oulu1880,UFI21_290,Kuhmo,DFI_Oulu1880,largest overlap,94.646
+DFI_Oulu1880,UFI21_305,Kuusamo,DFI_Oulu1880,largest overlap,99.85
+DFI_Oulu1880,UFI21_317,Kärsämäki,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_320,Kemijärvi,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_425,Liminka,DFI_Oulu1880,largest overlap,97.353
+DFI_Oulu1880,UFI21_436,Lumijoki,DFI_Oulu1880,largest overlap,97.937
+DFI_Oulu1880,UFI21_483,Merijärvi,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_494,Muhos,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_498,Muonio,DFI_Oulu1880,largest overlap,96.811
+DFI_Oulu1880,UFI21_535,Nivala,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_563,Oulainen,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_564,Oulu,DFI_Oulu1880,largest overlap,95.59
+DFI_Oulu1880,UFI21_578,Paltamo,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_583,Pelkosenniemi,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_614,Posio,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_615,Pudasjärvi,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_620,Puolanka,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_625,Pyhäjoki,DFI_Oulu1880,largest overlap,95.05
+DFI_Oulu1880,UFI21_626,Pyhäjärvi,DFI_Oulu1880,largest overlap,94.398
+DFI_Oulu1880,UFI21_630,Pyhäntä,DFI_Oulu1880,largest overlap,99.041
+DFI_Oulu1880,UFI21_678,Raahe,DFI_Oulu1880,largest overlap,95.671
+DFI_Oulu1880,UFI21_683,Ranua,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_691,Reisjärvi,DFI_Oulu1880,largest overlap,98.606
+DFI_Oulu1880,UFI21_697,Ristijärvi,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_698,Rovaniemi,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_732,Salla,DFI_Oulu1880,largest overlap,98.332
+DFI_Oulu1880,UFI21_742,Savukoski,DFI_Oulu1880,largest overlap,96.631
+DFI_Oulu1880,UFI21_746,Sievi,DFI_Oulu1880,largest overlap,96.23
+DFI_Oulu1880,UFI21_748,Siikajoki,DFI_Oulu1880,largest overlap,95.778
+DFI_Oulu1880,UFI21_751,Simo,DFI_Oulu1880,largest overlap,96.561
+DFI_Oulu1880,UFI21_758,Sodankylä,DFI_Oulu1880,largest overlap,99.924
+DFI_Oulu1880,UFI21_765,Sotkamo,DFI_Oulu1880,largest overlap,99.583
+DFI_Oulu1880,UFI21_777,Suomussalmi,DFI_Oulu1880,largest overlap,99.91
+DFI_Oulu1880,UFI21_785,Vaala,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_791,Siikalatva,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_832,Taivalkoski,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_845,Tervola,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_851,Tornio,DFI_Oulu1880,largest overlap,92.987
+DFI_Oulu1880,UFI21_854,Pello,DFI_Oulu1880,largest overlap,94.018
+DFI_Oulu1880,UFI21_859,Tyrnävä,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_889,Utajärvi,DFI_Oulu1880,largest overlap,100.0
+DFI_Oulu1880,UFI21_890,Utsjoki,DFI_Oulu1880,largest overlap,95.418
+DFI_Oulu1880,UFI21_976,Ylitornio,DFI_Oulu1880,largest overlap,96.85
+DFI_Oulu1880,UFI21_977,Ylivieska,DFI_Oulu1880,largest overlap,100.0
+DFI_Turku1880,DFI_Abo-Björneborg,Turun ja Porin lääni,DFI_Abo-Björneborg,province roster,100.0
+DFI_Turku1880,DFI_Ahvenanmaa,Ahvenanmaan maakunta,DFI_Ahvenanmaa,province roster,100.0
+DFI_Turku1880,DFI_Turku1880,Turun ja Porin lääni,DFI_Turku1880,province roster,100.0
+DFI_Turku1880,UFI21_019,Aura,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_035,Brändö,DFI_Turku1880,largest overlap,99.978
+DFI_Turku1880,UFI21_043,Eckerö,DFI_Turku1880,largest overlap,99.994
+DFI_Turku1880,UFI21_050,Eura,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_051,Eurajoki,DFI_Turku1880,largest overlap,91.061
+DFI_Turku1880,UFI21_060,Finström,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_062,Föglö,DFI_Turku1880,largest overlap,99.999
+DFI_Turku1880,UFI21_065,Geta,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_076,Hammarland,DFI_Turku1880,largest overlap,99.979
+DFI_Turku1880,UFI21_079,Harjavalta,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_102,Huittinen,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_108,Hämeenkyrö,DFI_Turku1880,largest overlap,98.482
+DFI_Turku1880,UFI21_143,Ikaalinen,DFI_Turku1880,largest overlap,99.998
+DFI_Turku1880,UFI21_170,Jomala,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_181,Jämijärvi,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_202,Kaarina,DFI_Turku1880,largest overlap,79.437
+DFI_Turku1880,UFI21_214,Kankaanpää,DFI_Turku1880,largest overlap,94.866
+DFI_Turku1880,UFI21_230,Karvia,DFI_Turku1880,largest overlap,92.604
+DFI_Turku1880,UFI21_250,Kihniö,DFI_Turku1880,largest overlap,95.698
+DFI_Turku1880,UFI21_271,Kokemäki,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_284,Koski Tl,DFI_Turku1880,largest overlap,96.603
+DFI_Turku1880,UFI21_295,Kumlinge,DFI_Turku1880,largest overlap,99.987
+DFI_Turku1880,UFI21_304,Kustavi,DFI_Turku1880,Kustawi,0.0
+DFI_Turku1880,UFI21_318,Kökar,DFI_Turku1880,largest overlap,99.974
+DFI_Turku1880,UFI21_322,Kimitoön,DFI_Turku1880,largest overlap,72.325
+DFI_Turku1880,UFI21_400,Laitila,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_417,Lemland,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_423,Lieto,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_430,Loimaa,DFI_Turku1880,largest overlap,99.268
+DFI_Turku1880,UFI21_438,Lumparland,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_445,Pargas,DFI_Turku1880,Paraisten p.,0.0
+DFI_Turku1880,UFI21_478,Mariehamn,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_480,Marttila,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_481,Masku,DFI_Turku1880,largest overlap,88.76
+DFI_Turku1880,UFI21_484,Merikarvia,DFI_Turku1880,largest overlap,88.506
+DFI_Turku1880,UFI21_503,Mynämäki,DFI_Turku1880,largest overlap,99.336
+DFI_Turku1880,UFI21_529,Naantali,DFI_Turku1880,largest overlap,33.93
+DFI_Turku1880,UFI21_531,Nakkila,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_538,Nousiainen,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_561,Oripää,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_577,Paimio,DFI_Turku1880,largest overlap,99.28
+DFI_Turku1880,UFI21_581,Parkano,DFI_Turku1880,largest overlap,91.539
+DFI_Turku1880,UFI21_608,Pomarkku,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_609,Pori,DFI_Turku1880,largest overlap,91.396
+DFI_Turku1880,UFI21_619,Punkalaidun,DFI_Turku1880,largest overlap,97.881
+DFI_Turku1880,UFI21_631,Pyhäranta,DFI_Turku1880,largest overlap,88.768
+DFI_Turku1880,UFI21_636,Pöytyä,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_680,Raisio,DFI_Turku1880,largest overlap,96.517
+DFI_Turku1880,UFI21_684,Rauma,DFI_Turku1880,largest overlap,90.269
+DFI_Turku1880,UFI21_704,Rusko,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_734,Salo,DFI_Turku1880,largest overlap,93.942
+DFI_Turku1880,UFI21_736,Saltvik,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_738,Sauvo,DFI_Turku1880,largest overlap,86.439
+DFI_Turku1880,UFI21_747,Siikainen,DFI_Turku1880,largest overlap,99.985
+DFI_Turku1880,UFI21_766,Sottunga,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_771,Sund,DFI_Turku1880,largest overlap,99.995
+DFI_Turku1880,UFI21_783,Säkylä,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_790,Sastamala,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_833,Taivassalo,DFI_Turku1880,largest overlap,58.513
+DFI_Turku1880,UFI21_853,Turku,DFI_Turku1880,largest overlap,74.383
+DFI_Turku1880,UFI21_886,Ulvila,DFI_Turku1880,largest overlap,100.0
+DFI_Turku1880,UFI21_895,Uusikaupunki,DFI_Turku1880,largest overlap,55.511
+DFI_Turku1880,UFI21_918,Vehmaa,DFI_Turku1880,largest overlap,98.289
+DFI_Turku1880,UFI21_941,Vårdö,DFI_Turku1880,largest overlap,99.987
+DFI_Uusimaa,DFI_Uusimaa,Uudenmaan lääni,DFI_Uusimaa,province roster,100.0
+DFI_Uusimaa,UFI21_018,Askola,DFI_Uusimaa,largest overlap,100.0
+DFI_Uusimaa,UFI21_049,Espoo,DFI_Uusimaa,largest overlap,96.631
+DFI_Uusimaa,UFI21_078,Hanko,DFI_Uusimaa,largest overlap,80.21
+DFI_Uusimaa,UFI21_091,Helsinki,DFI_Uusimaa,largest overlap,82.908
+DFI_Uusimaa,UFI21_092,Vantaa,DFI_Uusimaa,largest overlap,100.0
+DFI_Uusimaa,UFI21_106,Hyvinkää,DFI_Uusimaa,largest overlap,62.667
+DFI_Uusimaa,UFI21_142,Iitti,DFI_Uusimaa,largest overlap,94.952
+DFI_Uusimaa,UFI21_149,Ingå,DFI_Uusimaa,largest overlap,83.779
+DFI_Uusimaa,UFI21_186,Järvenpää,DFI_Uusimaa,largest overlap,100.0
+DFI_Uusimaa,UFI21_224,Karkkila,DFI_Uusimaa,largest overlap,89.92
+DFI_Uusimaa,UFI21_235,Kauniainen,DFI_Uusimaa,largest overlap,100.0
+DFI_Uusimaa,UFI21_245,Kerava,DFI_Uusimaa,largest overlap,100.0
+DFI_Uusimaa,UFI21_257,Kirkkonummi,DFI_Uusimaa,largest overlap,90.968
+DFI_Uusimaa,UFI21_407,Lapinjärvi,DFI_Uusimaa,largest overlap,100.0
+DFI_Uusimaa,UFI21_434,Loviisa,DFI_Uusimaa,largest overlap,89.015
+DFI_Uusimaa,UFI21_444,Lohja,DFI_Uusimaa,largest overlap,98.694
+DFI_Uusimaa,UFI21_504,Myrskylä,DFI_Uusimaa,largest overlap,100.0
+DFI_Uusimaa,UFI21_505,Mäntsälä,DFI_Uusimaa,largest overlap,95.174
+DFI_Uusimaa,UFI21_543,Nurmijärvi,DFI_Uusimaa,largest overlap,100.0
+DFI_Uusimaa,UFI21_560,Orimattila,DFI_Uusimaa,largest overlap,94.568
+DFI_Uusimaa,UFI21_611,Pornainen,DFI_Uusimaa,largest overlap,100.0
+DFI_Uusimaa,UFI21_616,Pukkila,DFI_Uusimaa,largest overlap,100.0
+DFI_Uusimaa,UFI21_638,Porvoo,DFI_Uusimaa,largest overlap,76.604
+DFI_Uusimaa,UFI21_710,Raseborg,DFI_Uusimaa,largest overlap,75.26
+DFI_Uusimaa,UFI21_753,Sipoo,DFI_Uusimaa,largest overlap,92.978
+DFI_Uusimaa,UFI21_755,Siuntio,DFI_Uusimaa,largest overlap,98.855
+DFI_Uusimaa,UFI21_858,Tuusula,DFI_Uusimaa,largest overlap,93.741
+DFI_Uusimaa,UFI21_927,Vihti,DFI_Uusimaa,largest overlap,97.437
+DFI_Vaasa,DFI_Vaasa,Vaasan lääni,DFI_Vaasa,province roster,100.0
+DFI_Vaasa,UFI21_005,Alajärvi,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_010,Alavus,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_052,Evijärvi,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_074,Halsua,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_145,Ilmajoki,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_151,Isojoki,DFI_Vaasa,largest overlap,99.36
+DFI_Vaasa,UFI21_152,Isokyrö,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_216,Kannonkoski,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_217,Kannus,DFI_Vaasa,largest overlap,98.252
+DFI_Vaasa,UFI21_218,Karijoki,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_226,Karstula,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_231,Kaskinen,DFI_Vaasa,Kaskinen,0.0
+DFI_Vaasa,UFI21_232,Kauhajoki,DFI_Vaasa,largest overlap,99.84
+DFI_Vaasa,UFI21_233,Kauhava,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_236,Kaustinen,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_249,Keuruu,DFI_Vaasa,largest overlap,99.94
+DFI_Vaasa,UFI21_256,Kinnula,DFI_Vaasa,largest overlap,99.687
+DFI_Vaasa,UFI21_265,Kivijärvi,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_272,Kokkola,DFI_Vaasa,largest overlap,94.079
+DFI_Vaasa,UFI21_280,Korsnäs,DFI_Vaasa,largest overlap,73.093
+DFI_Vaasa,UFI21_287,Kristinestad,DFI_Vaasa,largest overlap,95.938
+DFI_Vaasa,UFI21_288,Kronoby,DFI_Vaasa,largest overlap,96.707
+DFI_Vaasa,UFI21_300,Kuortane,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_301,Kurikka,DFI_Vaasa,largest overlap,99.993
+DFI_Vaasa,UFI21_312,Kyyjärvi,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_399,Laihia,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_403,Lappajärvi,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_408,Lapua,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_410,Laukaa,DFI_Vaasa,largest overlap,90.666
+DFI_Vaasa,UFI21_421,Lestijärvi,DFI_Vaasa,largest overlap,97.939
+DFI_Vaasa,UFI21_440,Larsmo,DFI_Vaasa,largest overlap,9.893
+DFI_Vaasa,UFI21_475,Malax,DFI_Vaasa,largest overlap,85.445
+DFI_Vaasa,UFI21_495,Multia,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_499,Korsholm,DFI_Vaasa,largest overlap,58.321
+DFI_Vaasa,UFI21_545,Närpes,DFI_Vaasa,largest overlap,92.439
+DFI_Vaasa,UFI21_584,Perho,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_592,Petäjävesi,DFI_Vaasa,largest overlap,99.768
+DFI_Vaasa,UFI21_598,Jakobstad,DFI_Vaasa,largest overlap,81.791
+DFI_Vaasa,UFI21_599,Pedersöre,DFI_Vaasa,largest overlap,96.991
+DFI_Vaasa,UFI21_601,Pihtipudas,DFI_Vaasa,largest overlap,97.746
+DFI_Vaasa,UFI21_729,Saarijärvi,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_743,Seinäjoki,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_759,Soini,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_846,Teuva,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_849,Toholampi,DFI_Vaasa,largest overlap,99.943
+DFI_Vaasa,UFI21_850,Toivakka,DFI_Vaasa,largest overlap,72.466
+DFI_Vaasa,UFI21_892,Uurainen,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_893,Nykarleby,DFI_Vaasa,largest overlap,89.689
+DFI_Vaasa,UFI21_905,Vaasa,DFI_Vaasa,largest overlap,84.102
+DFI_Vaasa,UFI21_924,Veteli,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_931,Viitasaari,DFI_Vaasa,largest overlap,97.223
+DFI_Vaasa,UFI21_934,Vimpeli,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_936,Virrat,DFI_Vaasa,largest overlap,93.018
+DFI_Vaasa,UFI21_946,Vörå,DFI_Vaasa,largest overlap,80.403
+DFI_Vaasa,UFI21_989,Ähtäri,DFI_Vaasa,largest overlap,100.0
+DFI_Vaasa,UFI21_992,Äänekoski,DFI_Vaasa,largest overlap,96.319
+DFI_Vyborg,DFI_Vyborg,Viipurin lääni,DFI_Vyborg,province roster,100.0
+DFI_Vyborg,UFI21_075,Hamina,DFI_Vyborg,largest overlap,94.919
+DFI_Vyborg,UFI21_153,Imatra,DFI_Vyborg,largest overlap,100.0
+DFI_Vyborg,UFI21_285,Kotka,DFI_Vyborg,largest overlap,79.154
+DFI_Vyborg,UFI21_286,Kouvola,DFI_Vyborg,largest overlap,55.551
+DFI_Vyborg,UFI21_405,Lappeenranta,DFI_Vyborg,largest overlap,100.0
+DFI_Vyborg,UFI21_416,Lemi,DFI_Vyborg,largest overlap,100.0
+DFI_Vyborg,UFI21_441,Luumäki,DFI_Vyborg,largest overlap,100.0
+DFI_Vyborg,UFI21_489,Miehikkälä,DFI_Vyborg,largest overlap,100.0
+DFI_Vyborg,UFI21_580,Parikkala,DFI_Vyborg,largest overlap,90.725
+DFI_Vyborg,UFI21_624,Pyhtää,DFI_Vyborg,largest overlap,71.344
+DFI_Vyborg,UFI21_689,Rautjärvi,DFI_Vyborg,largest overlap,100.0
+DFI_Vyborg,UFI21_700,Ruokolahti,DFI_Vyborg,largest overlap,92.464
+DFI_Vyborg,UFI21_739,Savitaipale,DFI_Vyborg,largest overlap,98.742
+DFI_Vyborg,UFI21_831,Taipalsaari,DFI_Vyborg,largest overlap,95.483
+DFI_Vyborg,UFI21_935,Virolahti,DFI_Vyborg,largest overlap,93.859
+DLT11,DLT11,Alytaus miesto,DLT11,2001 municipality,100.0
+DLT11,ULT11_1100,Alytaus miesto savivaldybė,DLT11,municipality code,94.788
+DLT12,DLT12,Birštono,DLT12,2001 municipality,100.0
+DLT12,ULT11_1201,Birštono seniūnija,DLT12,municipality code,98.924
+DLT13,DLT13,Vilniaus miesto,DLT13,2001 municipality,100.0
+DLT13,ULT11_1301,Antakalnio seniūnija,DLT13,municipality code,95.637
+DLT13,ULT11_1302,Fabijoniškių seniūnija,DLT13,municipality code,99.935
+DLT13,ULT11_1303,Justiniškių seniūnija,DLT13,municipality code,100.0
+DLT13,ULT11_1304,Karoliniškių seniūnija,DLT13,municipality code,100.0
+DLT13,ULT11_1305,Lazdynų seniūnija,DLT13,municipality code,100.0
+DLT13,ULT11_1306,Naujamiesčio seniūnija,DLT13,municipality code,100.0
+DLT13,ULT11_1307,Naujininkų seniūnija,DLT13,municipality code,98.894
+DLT13,ULT11_1308,Naujosios Vilnios seniūnija,DLT13,municipality code,94.029
+DLT13,ULT11_1309,Panerių seniūnija,DLT13,municipality code,95.837
+DLT13,ULT11_1310,Pašilaičių seniūnija,DLT13,municipality code,89.02
+DLT13,ULT11_1311,Pilaitės seniūnija,DLT13,municipality code,95.057
+DLT13,ULT11_1312,Rasų seniūnija,DLT13,municipality code,96.067
+DLT13,ULT11_1313,Verkių seniūnija,DLT13,municipality code,97.436
+DLT13,ULT11_1314,Senamiesčio seniūnija,DLT13,municipality code,100.0
+DLT13,ULT11_1315,Šeškinės seniūnija,DLT13,municipality code,100.0
+DLT13,ULT11_1316,Šnipiškių seniūnija,DLT13,municipality code,100.0
+DLT13,ULT11_1317,Vilkpėdės seniūnija,DLT13,municipality code,100.0
+DLT13,ULT11_1318,Viršuliškių seniūnija,DLT13,municipality code,100.0
+DLT13,ULT11_1319,Žirmūnų seniūnija,DLT13,municipality code,100.0
+DLT13,ULT11_1320,Žvėryno seniūnija,DLT13,municipality code,100.0
+DLT13,ULT11_1321,Grigiškių seniūnija,DLT13,municipality code,94.352
+DLT15,DLT15,Druskininkų,DLT15,2001 municipality,100.0
+DLT15,ULT11_1500,Druskininkų savivaldybė,DLT15,municipality code,100.0
+DLT15,ULT11_1545,Leipalingio seniūnija,DLT15,municipality code,99.287
+DLT15,ULT11_1570,Viečiūnų seniūnija,DLT15,municipality code,99.656
+DLT18,DLT18,Marijampolės,DLT18,2001 municipality,100.0
+DLT18,ULT11_1801,Degučių seniūnija,DLT18,municipality code,100.0
+DLT18,ULT11_1802,Mokolų seniūnija,DLT18,municipality code,100.0
+DLT18,ULT11_1803,Narto seniūnija,DLT18,municipality code,100.0
+DLT18,ULT11_1820,Gudelių seniūnija,DLT18,municipality code,98.773
+DLT18,ULT11_1830,Igliaukos seniūnija,DLT18,municipality code,99.101
+DLT18,ULT11_1842,Liudvinavo seniūnija,DLT18,municipality code,99.652
+DLT18,ULT11_1847,Marijampolės seniūnija,DLT18,municipality code,99.865
+DLT18,ULT11_1867,Sasnavos seniūnija,DLT18,municipality code,99.464
+DLT18,ULT11_1876,Šunskų seniūnija,DLT18,municipality code,99.519
+DLT19,DLT19,Kauno miesto,DLT19,2001 municipality,100.0
+DLT19,ULT11_1901,Centro seniūnija,DLT19,municipality code,100.0
+DLT19,ULT11_1902,Žaliakalnio seniūnija,DLT19,municipality code,100.0
+DLT19,ULT11_1903,Šančių seniūnija,DLT19,municipality code,100.0
+DLT19,ULT11_1904,Dainavos seniūnija,DLT19,municipality code,99.835
+DLT19,ULT11_1905,Gričiupio seniūnija,DLT19,municipality code,100.0
+DLT19,ULT11_1906,Petrašiūnų seniūnija,DLT19,municipality code,98.409
+DLT19,ULT11_1907,Panemunės seniūnija,DLT19,municipality code,94.272
+DLT19,ULT11_1908,Aleksoto seniūnija,DLT19,municipality code,94.168
+DLT19,ULT11_1909,Eigulių seniūnija,DLT19,municipality code,95.438
+DLT19,ULT11_1910,Vilijampolės seniūnija,DLT19,municipality code,90.892
+DLT19,ULT11_1911,Šilainių seniūnija,DLT19,municipality code,97.452
+DLT21,DLT21,Klaipėdos miesto,DLT21,2001 municipality,100.0
+DLT21,ULT11_2100,Klaipėdos miesto savivaldybė,DLT21,municipality code,99.194
+DLT21,ULT11_2101,Melnragės ir Girulių seniūnija,DLT21,municipality code,99.959
+DLT23,DLT23,Neringos,DLT23,2001 municipality,100.0
+DLT23,ULT11_2300,Neringos savivaldybė,DLT23,municipality code,98.364
+DLT25,DLT25,Palangos miesto,DLT25,2001 municipality,100.0
+DLT25,ULT11_2500,Palangos miesto savivaldybė,DLT25,municipality code,99.491
+DLT27,DLT27,Panevėžio miesto,DLT27,2001 municipality,100.0
+DLT27,ULT11_2700,Panevėžio miesto savivaldybė,DLT27,municipality code,97.116
+DLT29,DLT29,Šiaulių miesto,DLT29,2001 municipality,100.0
+DLT29,ULT11_2900,Šiaulių miesto savivaldybė,DLT29,municipality code,99.152
+DLT29,ULT11_2901,Rėkyvos seniūnija,DLT29,municipality code,97.585
+DLT29,ULT11_2902,Medelyno seniūnija,DLT29,municipality code,99.173
+DLT30,DLT30,Visagino miesto,DLT30,2001 municipality,100.0
+DLT30,ULT11_3000,Visagino savivaldybė,DLT30,municipality code,99.011
+DLT32,DLT32,Akmenės rajono,DLT32,2001 municipality,100.0
+DLT32,ULT11_3204,Akmenės seniūnija,DLT32,municipality code,99.49
+DLT32,ULT11_3242,Kruopių seniūnija,DLT32,municipality code,99.824
+DLT32,ULT11_3245,Naujosios Akmenės kaimiškoji seniūnija,DLT32,municipality code,99.988
+DLT32,ULT11_3249,Papilės seniūnija,DLT32,municipality code,99.664
+DLT32,ULT11_3252,Ventos seniūnija,DLT32,municipality code,99.994
+DLT32,ULT11_3260,Naujosios Akmenės miesto seniūnija,DLT32,municipality code,100.0
+DLT33,DLT33,Alytaus rajono,DLT33,2001 municipality,100.0
+DLT33,ULT11_3301,Alytaus seniūnija,DLT33,municipality code,98.569
+DLT33,ULT11_3302,Alovės seniūnija,DLT33,municipality code,99.084
+DLT33,ULT11_3310,Butrimonių seniūnija,DLT33,municipality code,99.777
+DLT33,ULT11_3317,Daugų seniūnija,DLT33,municipality code,99.562
+DLT33,ULT11_3330,Krokialaukio seniūnija,DLT33,municipality code,99.874
+DLT33,ULT11_3338,Miroslavo seniūnija,DLT33,municipality code,99.944
+DLT33,ULT11_3342,Nemunaičio seniūnija,DLT33,municipality code,98.856
+DLT33,ULT11_3348,Pivašiūnų seniūnija,DLT33,municipality code,99.826
+DLT33,ULT11_3353,Punios seniūnija,DLT33,municipality code,99.78
+DLT33,ULT11_3359,Raitininkų seniūnija,DLT33,municipality code,99.517
+DLT33,ULT11_3380,Simno seniūnija,DLT33,municipality code,99.346
+DLT34,DLT34,Anykščių rajono,DLT34,2001 municipality,100.0
+DLT34,ULT11_3408,Anykščių seniūnija,DLT34,municipality code,100.0
+DLT34,ULT11_3410,Andrioniškio seniūnija,DLT34,municipality code,100.0
+DLT34,ULT11_3413,Viešintų seniūnija,DLT34,municipality code,99.559
+DLT34,ULT11_3418,Debeikių seniūnija,DLT34,municipality code,99.94
+DLT34,ULT11_3422,Kavarsko seniūnija,DLT34,municipality code,99.796
+DLT34,ULT11_3426,Kurklių seniūnija,DLT34,municipality code,99.752
+DLT34,ULT11_3442,Svėdasų seniūnija,DLT34,municipality code,99.677
+DLT34,ULT11_3449,Skiemonių seniūnija,DLT34,municipality code,99.621
+DLT34,ULT11_3462,Traupio seniūnija,DLT34,municipality code,99.7
+DLT34,ULT11_3469,Troškūnų seniūnija,DLT34,municipality code,99.863
+DLT36,DLT36,Biržų rajono,DLT36,2001 municipality,100.0
+DLT36,ULT11_3601,Biržų miesto seniūnija,DLT36,municipality code,100.0
+DLT36,ULT11_3604,Širvėnos seniūnija,DLT36,municipality code,99.968
+DLT36,ULT11_3609,Vabalninko seniūnija,DLT36,municipality code,99.801
+DLT36,ULT11_3640,Nemunėlio Radviliškio seniūnija,DLT36,municipality code,99.708
+DLT36,ULT11_3648,Pabiržės seniūnija,DLT36,municipality code,99.556
+DLT36,ULT11_3649,Pačeriaukštės seniūnija,DLT36,municipality code,99.727
+DLT36,ULT11_3651,Papilio seniūnija,DLT36,municipality code,99.841
+DLT36,ULT11_3654,Parovėjos seniūnija,DLT36,municipality code,99.979
+DLT38,DLT38,Varėnos rajono,DLT38,2001 municipality,100.0
+DLT38,ULT11_3805,Valkininkų seniūnija,DLT38,municipality code,99.582
+DLT38,ULT11_3808,Varėnos seniūnija,DLT38,municipality code,99.924
+DLT38,ULT11_3813,Vydenių seniūnija,DLT38,municipality code,99.815
+DLT38,ULT11_3826,Kaniavos seniūnija,DLT38,municipality code,99.924
+DLT38,ULT11_3838,Marcinkonių seniūnija,DLT38,municipality code,99.923
+DLT38,ULT11_3842,Matuizų seniūnija,DLT38,municipality code,99.695
+DLT38,ULT11_3847,Merkinės seniūnija,DLT38,municipality code,99.584
+DLT38,ULT11_3879,Jakėnų seniūnija,DLT38,municipality code,99.808
+DLT39,DLT39,Vilkaviškio rajono,DLT39,2001 municipality,100.0
+DLT39,ULT11_3910,Vilkaviškio miesto seniūnija,DLT39,municipality code,100.0
+DLT39,ULT11_3914,Bartninkų seniūnija,DLT39,municipality code,99.664
+DLT39,ULT11_3920,Vištyčio seniūnija,DLT39,municipality code,99.881
+DLT39,ULT11_3926,Gižų seniūnija,DLT39,municipality code,99.837
+DLT39,ULT11_3930,Gražiškių seniūnija,DLT39,municipality code,99.582
+DLT39,ULT11_3935,Klausučių seniūnija,DLT39,municipality code,99.748
+DLT39,ULT11_3938,Keturvalakių seniūnija,DLT39,municipality code,99.872
+DLT39,ULT11_3942,Kybartų seniūnija,DLT39,municipality code,99.838
+DLT39,ULT11_3956,Pajevonio seniūnija,DLT39,municipality code,100.0
+DLT39,ULT11_3960,Pilviškių seniūnija,DLT39,municipality code,99.485
+DLT39,ULT11_3977,Šeimenos seniūnija,DLT39,municipality code,100.0
+DLT39,ULT11_3979,Virbalio seniūnija,DLT39,municipality code,100.0
+DLT41,DLT41,Vilniaus rajono,DLT41,2001 municipality,100.0
+DLT41,ULT11_4101,Nemenčinės miesto seniūnija,DLT41,municipality code,100.0
+DLT41,ULT11_4102,Avižienių seniūnija,DLT41,municipality code,98.922
+DLT41,ULT11_4107,Buivydžių seniūnija,DLT41,municipality code,99.805
+DLT41,ULT11_4110,Bezdonių seniūnija,DLT41,municipality code,99.734
+DLT41,ULT11_4112,Zujūnų seniūnija,DLT41,municipality code,96.013
+DLT41,ULT11_4115,Pagirių seniūnija,DLT41,municipality code,97.337
+DLT41,ULT11_4122,Šatrininkų seniūnija,DLT41,municipality code,98.168
+DLT41,ULT11_4128,Dūkštų seniūnija,DLT41,municipality code,99.376
+DLT41,ULT11_4139,Kalvelių seniūnija,DLT41,municipality code,99.98
+DLT41,ULT11_4142,Lavoriškių seniūnija,DLT41,municipality code,99.898
+DLT41,ULT11_4145,Maišiagalos seniūnija,DLT41,municipality code,99.662
+DLT41,ULT11_4146,Marijampolio seniūnija,DLT41,municipality code,99.476
+DLT41,ULT11_4148,Mickūnų seniūnija,DLT41,municipality code,98.765
+DLT41,ULT11_4151,Medininkų seniūnija,DLT41,municipality code,99.578
+DLT41,ULT11_4154,Nemenčinės seniūnija,DLT41,municipality code,100.0
+DLT41,ULT11_4157,Nemėžio seniūnija,DLT41,municipality code,97.711
+DLT41,ULT11_4160,Paberžės seniūnija,DLT41,municipality code,99.759
+DLT41,ULT11_4168,Riešės seniūnija,DLT41,municipality code,98.949
+DLT41,ULT11_4171,Rudaminos seniūnija,DLT41,municipality code,100.0
+DLT41,ULT11_4174,Rukainių seniūnija,DLT41,municipality code,99.967
+DLT41,ULT11_4178,Sudervės seniūnija,DLT41,municipality code,99.844
+DLT41,ULT11_4181,Sužionių seniūnija,DLT41,municipality code,99.741
+DLT41,ULT11_4194,Juodšilių seniūnija,DLT41,municipality code,98.153
+DLT42,DLT42,Elektrėnų,DLT42,2001 municipality,100.0
+DLT42,ULT11_4209,Gilučių seniūnija,DLT42,municipality code,96.558
+DLT42,ULT11_4215,Elektrėnų seniūnija,DLT42,municipality code,100.0
+DLT42,ULT11_4216,Pastrėvio seniūnija,DLT42,municipality code,99.997
+DLT42,ULT11_4218,Vievio seniūnija,DLT42,municipality code,99.531
+DLT42,ULT11_4219,Kazokiškių seniūnija,DLT42,municipality code,99.047
+DLT42,ULT11_4230,Kietaviškių seniūnija,DLT42,municipality code,98.918
+DLT42,ULT11_4287,Semeliškių seniūnija,DLT42,municipality code,99.822
+DLT42,ULT11_4288,Beižionių seniūnija,DLT42,municipality code,98.296
+DLT43,DLT43,Zarasų rajono,DLT43,2001 municipality,100.0
+DLT43,ULT11_4307,Antazavės seniūnija,DLT43,municipality code,99.209
+DLT43,ULT11_4310,Antalieptės seniūnija,DLT43,municipality code,99.578
+DLT43,ULT11_4326,Degučių seniūnija,DLT43,municipality code,99.853
+DLT43,ULT11_4328,Dusetų seniūnija,DLT43,municipality code,99.794
+DLT43,ULT11_4330,Zarasų seniūnija,DLT43,municipality code,99.973
+DLT43,ULT11_4332,Imbrado seniūnija,DLT43,municipality code,99.879
+DLT43,ULT11_4348,Salako seniūnija,DLT43,municipality code,99.773
+DLT43,ULT11_4350,Zarasų miesto seniūnija,DLT43,municipality code,100.0
+DLT43,ULT11_4362,Suvieko seniūnija,DLT43,municipality code,99.737
+DLT43,ULT11_4371,Turmanto seniūnija,DLT43,municipality code,99.747
+DLT45,DLT45,Ignalinos rajono,DLT45,2001 municipality,100.0
+DLT45,ULT11_4501,Ignalinos miesto seniūnija,DLT45,municipality code,100.0
+DLT45,ULT11_4504,Vidiškių seniūnija,DLT45,municipality code,100.0
+DLT45,ULT11_4520,Didžiasalio seniūnija,DLT45,municipality code,99.619
+DLT45,ULT11_4522,Dūkšto seniūnija,DLT45,municipality code,99.929
+DLT45,ULT11_4525,Ignalinos seniūnija,DLT45,municipality code,99.4
+DLT45,ULT11_4528,Kazitiškio seniūnija,DLT45,municipality code,99.619
+DLT45,ULT11_4534,Linkmenų seniūnija,DLT45,municipality code,99.373
+DLT45,ULT11_4537,Mielagėnų seniūnija,DLT45,municipality code,99.521
+DLT45,ULT11_4542,Naujojo Daugėliškio seniūnija,DLT45,municipality code,99.991
+DLT45,ULT11_4549,Rimšės seniūnija,DLT45,municipality code,99.831
+DLT45,ULT11_4559,Tverečiaus  seniūnija,DLT45,municipality code,99.827
+DLT45,ULT11_4562,Ceikinių seniūnija,DLT45,municipality code,99.364
+DLT46,DLT46,Jonavos rajono,DLT46,2001 municipality,100.0
+DLT46,ULT11_4601,Jonavos miesto seniūnija,DLT46,municipality code,100.0
+DLT46,ULT11_4607,Bukonių seniūnija,DLT46,municipality code,99.655
+DLT46,ULT11_4613,Dumsių seniūnija,DLT46,municipality code,99.971
+DLT46,ULT11_4620,Ruklos seniūnija,DLT46,municipality code,99.746
+DLT46,ULT11_4624,Žeimių seniūnija,DLT46,municipality code,99.182
+DLT46,ULT11_4635,Kulvos seniūnija,DLT46,municipality code,99.183
+DLT46,ULT11_4657,Upninkų seniūnija,DLT46,municipality code,99.367
+DLT46,ULT11_4668,Užusalių seniūnija,DLT46,municipality code,99.094
+DLT46,ULT11_4677,Šilų seniūnija,DLT46,municipality code,99.882
+DLT47,DLT47,Joniškio rajono,DLT47,2001 municipality,100.0
+DLT47,ULT11_4713,Gataučių seniūnija,DLT47,municipality code,99.436
+DLT47,ULT11_4720,Gaižaičių seniūnija,DLT47,municipality code,99.418
+DLT47,ULT11_4726,Žagarės seniūnija,DLT47,municipality code,99.814
+DLT47,ULT11_4731,Kriukų seniūnija,DLT47,municipality code,99.825
+DLT47,ULT11_4735,Kepalių seniūnija,DLT47,municipality code,99.941
+DLT47,ULT11_4744,Rudiškių seniūnija,DLT47,municipality code,99.431
+DLT47,ULT11_4747,Satkūnų seniūnija,DLT47,municipality code,99.881
+DLT47,ULT11_4751,Saugėlaukio seniūnija,DLT47,municipality code,100.0
+DLT47,ULT11_4756,Skaistgirio seniūnija,DLT47,municipality code,99.924
+DLT47,ULT11_4760,Joniškio seniūnija,DLT47,municipality code,100.0
+DLT48,DLT48,Kalvarijos,DLT48,2001 municipality,100.0
+DLT48,ULT11_4814,Akmenynų seniūnija,DLT48,municipality code,98.549
+DLT48,ULT11_4834,Kalvarijos seniūnija,DLT48,municipality code,99.672
+DLT48,ULT11_4839,Liubavo seniūnija,DLT48,municipality code,99.725
+DLT48,ULT11_4862,Sangrūdos seniūnija,DLT48,municipality code,99.94
+DLT49,DLT49,Kaišiadorių rajono,DLT49,2001 municipality,100.0
+DLT49,ULT11_4909,Žąslių seniūnija,DLT49,municipality code,99.646
+DLT49,ULT11_4913,Žiežmarių apylinkės seniūnija,DLT49,municipality code,99.408
+DLT49,ULT11_4915,Žiežmarių seniūnija,DLT49,municipality code,100.0
+DLT49,ULT11_4917,Kaišiadorių miesto seniūnija,DLT49,municipality code,100.0
+DLT49,ULT11_4921,Kaišiadorių apylinkės seniūnija,DLT49,municipality code,100.0
+DLT49,ULT11_4937,Kruonio seniūnija,DLT49,municipality code,99.676
+DLT49,ULT11_4940,Nemaitonių seniūnija,DLT49,municipality code,99.772
+DLT49,ULT11_4942,Palomenės seniūnija,DLT49,municipality code,99.842
+DLT49,ULT11_4946,Paparčių seniūnija,DLT49,municipality code,98.652
+DLT49,ULT11_4952,Rumšiškių seniūnija,DLT49,municipality code,99.885
+DLT49,ULT11_4953,Pravieniškių seniūnija,DLT49,municipality code,99.989
+DLT52,DLT52,Kauno rajono,DLT52,2001 municipality,100.0
+DLT52,ULT11_5203,Alšėnų seniūnija,DLT52,municipality code,99.502
+DLT52,ULT11_5207,Babtų seniūnija,DLT52,municipality code,99.863
+DLT52,ULT11_5209,Ežerėlio seniūnija,DLT52,municipality code,100.0
+DLT52,ULT11_5210,Batniavos seniūnija,DLT52,municipality code,100.0
+DLT52,ULT11_5215,Vandžiogalos seniūnija,DLT52,municipality code,99.486
+DLT52,ULT11_5218,Vilkijos apylinkių seniūnija,DLT52,municipality code,99.777
+DLT52,ULT11_5219,Vilkijos seniūnija,DLT52,municipality code,100.0
+DLT52,ULT11_5221,Garliavos apylinkių seniūnija,DLT52,municipality code,98.586
+DLT52,ULT11_5223,Garliavos seniūnija,DLT52,municipality code,100.0
+DLT52,ULT11_5226,Domeikavos seniūnija,DLT52,municipality code,99.28
+DLT52,ULT11_5229,Zapyškio seniūnija,DLT52,municipality code,99.715
+DLT52,ULT11_5233,Karmėlavos seniūnija,DLT52,municipality code,98.629
+DLT52,ULT11_5236,Kačerginės seniūnija,DLT52,municipality code,100.0
+DLT52,ULT11_5241,Kulautuvos seniūnija,DLT52,municipality code,100.0
+DLT52,ULT11_5243,Linksmakalnio seniūnija,DLT52,municipality code,98.679
+DLT52,ULT11_5245,Ringaudų seniūnija,DLT52,municipality code,98.049
+DLT52,ULT11_5247,Neveronių seniūnija,DLT52,municipality code,99.171
+DLT52,ULT11_5257,Lapių seniūnija,DLT52,municipality code,99.625
+DLT52,ULT11_5259,Raudondvario seniūnija,DLT52,municipality code,99.778
+DLT52,ULT11_5262,Rokų seniūnija,DLT52,municipality code,98.933
+DLT52,ULT11_5267,Samylų seniūnija,DLT52,municipality code,99.71
+DLT52,ULT11_5272,Taurakiemio seniūnija,DLT52,municipality code,99.824
+DLT52,ULT11_5277,Užliedžių seniūnija,DLT52,municipality code,97.965
+DLT52,ULT11_5282,Čekiškės seniūnija,DLT52,municipality code,99.721
+DLT52,ULT11_5290,Akademijos seniūnija,DLT52,municipality code,100.0
+DLT53,DLT53,Kėdainių rajono,DLT53,2001 municipality,100.0
+DLT53,ULT11_5301,Kėdainių miesto seniūnija,DLT53,municipality code,100.0
+DLT53,ULT11_5302,Vilainių seniūnija,DLT53,municipality code,99.97
+DLT53,ULT11_5305,Gudžiūnų seniūnija,DLT53,municipality code,99.897
+DLT53,ULT11_5313,Dotnuvos seniūnija,DLT53,municipality code,100.0
+DLT53,ULT11_5317,Josvainių seniūnija,DLT53,municipality code,99.924
+DLT53,ULT11_5325,Krakių seniūnija,DLT53,municipality code,99.485
+DLT53,ULT11_5349,Pelėdnagių seniūnija,DLT53,municipality code,99.614
+DLT53,ULT11_5352,Pernaravos seniūnija,DLT53,municipality code,98.977
+DLT53,ULT11_5355,Surviliškio seniūnija,DLT53,municipality code,99.933
+DLT53,ULT11_5370,Truskavos seniūnija,DLT53,municipality code,99.55
+DLT53,ULT11_5377,Šėtos seniūnija,DLT53,municipality code,99.362
+DLT54,DLT54,Kelmės rajono,DLT54,2001 municipality,100.0
+DLT54,ULT11_5401,Kelmės seniūnija,DLT54,municipality code,100.0
+DLT54,ULT11_5405,Vaiguvos seniūnija,DLT54,municipality code,100.0
+DLT54,ULT11_5409,Kukečių seniūnija,DLT54,municipality code,99.742
+DLT54,ULT11_5419,Kelmės apylinkių seniūnija,DLT54,municipality code,100.0
+DLT54,ULT11_5425,Kražių seniūnija,DLT54,municipality code,99.902
+DLT54,ULT11_5437,Liolių seniūnija,DLT54,municipality code,99.548
+DLT54,ULT11_5456,Pakražančio seniūnija,DLT54,municipality code,99.273
+DLT54,ULT11_5473,Tytuvėnų seniūnija,DLT54,municipality code,100.0
+DLT54,ULT11_5475,Tytuvėnų apylinkių seniūnija,DLT54,municipality code,99.424
+DLT54,ULT11_5477,Užvenčio seniūnija,DLT54,municipality code,99.847
+DLT54,ULT11_5480,Šaukėnų seniūnija,DLT54,municipality code,99.819
+DLT55,DLT55,Klaipėdos rajono,DLT55,2001 municipality,100.0
+DLT55,ULT11_5501,Gargždų seniūnija,DLT55,municipality code,100.0
+DLT55,ULT11_5504,Agluonėnų seniūnija,DLT55,municipality code,99.852
+DLT55,ULT11_5510,Judrėnų seniūnija,DLT55,municipality code,99.748
+DLT55,ULT11_5513,Vėžaičių seniūnija,DLT55,municipality code,99.559
+DLT55,ULT11_5518,Veiviržėnų seniūnija,DLT55,municipality code,99.862
+DLT55,ULT11_5525,Dauparų - Kvietinių seniūnija,DLT55,municipality code,99.977
+DLT55,ULT11_5536,Dovilų seniūnija,DLT55,municipality code,99.853
+DLT55,ULT11_5547,Kretingalės seniūnija,DLT55,municipality code,99.719
+DLT55,ULT11_5566,Priekulės seniūnija,DLT55,municipality code,99.457
+DLT55,ULT11_5570,Sendvario seniūnija,DLT55,municipality code,99.756
+DLT55,ULT11_5581,Endriejavo seniūnija,DLT55,municipality code,99.728
+DLT56,DLT56,Kretingos rajono,DLT56,2001 municipality,100.0
+DLT56,ULT11_5601,Kretingos miesto seniūnija,DLT56,municipality code,99.988
+DLT56,ULT11_5610,Salantų miesto seniūnija,DLT56,municipality code,100.0
+DLT56,ULT11_5618,Darbėnų seniūnija,DLT56,municipality code,99.891
+DLT56,ULT11_5623,Žalgirio seniūnija,DLT56,municipality code,99.691
+DLT56,ULT11_5634,Imbarės seniūnija,DLT56,municipality code,99.804
+DLT56,ULT11_5645,Kartenos seniūnija,DLT56,municipality code,99.318
+DLT56,ULT11_5651,Kretingos seniūnija,DLT56,municipality code,99.964
+DLT56,ULT11_5656,Kūlupėnų seniūnija,DLT56,municipality code,99.851
+DLT57,DLT57,Kupiškio rajono,DLT57,2001 municipality,100.0
+DLT57,ULT11_5711,Alizavos seniūnija,DLT57,municipality code,99.874
+DLT57,ULT11_5719,Kupiškio seniūnija,DLT57,municipality code,99.905
+DLT57,ULT11_5744,Noriūnų seniūnija,DLT57,municipality code,99.85
+DLT57,ULT11_5777,Skapiškio seniūnija,DLT57,municipality code,99.6
+DLT57,ULT11_5785,Subačiaus seniūnija,DLT57,municipality code,99.627
+DLT57,ULT11_5795,Šimonių seniūnija,DLT57,municipality code,99.308
+DLT58,DLT58,Kazlų Rūdos,DLT58,2001 municipality,100.0
+DLT58,ULT11_5800,Kazlų Rūdos savivaldybė,DLT58,municipality code,100.0
+DLT58,ULT11_5832,Kazlų Rūdos seniūnija,DLT58,municipality code,99.749
+DLT58,ULT11_5833,Plutiškių seniūnija,DLT58,municipality code,99.737
+DLT58,ULT11_5867,Antanavo seniūnija,DLT58,municipality code,99.061
+DLT58,ULT11_5894,Jankų seniūnija,DLT58,municipality code,99.868
+DLT59,DLT59,Lazdijų rajono,DLT59,2001 municipality,100.0
+DLT59,ULT11_5901,Lazdijų miesto seniūnija,DLT59,municipality code,100.0
+DLT59,ULT11_5904,Veisiejų miesto seniūnija,DLT59,municipality code,100.0
+DLT59,ULT11_5908,Būdviečio seniūnija,DLT59,municipality code,99.762
+DLT59,ULT11_5913,Veisiejų seniūnija,DLT59,municipality code,99.791
+DLT59,ULT11_5925,Kapčiamiesčio seniūnija,DLT59,municipality code,99.757
+DLT59,ULT11_5930,Krosnos seniūnija,DLT59,municipality code,99.668
+DLT59,ULT11_5937,Kučiūnų seniūnija,DLT59,municipality code,99.938
+DLT59,ULT11_5940,Lazdijų seniūnija,DLT59,municipality code,99.99
+DLT59,ULT11_5950,Noragėlių seniūnija,DLT59,municipality code,99.592
+DLT59,ULT11_5969,Seirijų seniūnija,DLT59,municipality code,99.698
+DLT59,ULT11_5974,Teizų seniūnija,DLT59,municipality code,99.884
+DLT59,ULT11_5979,Šventežerio seniūnija,DLT59,municipality code,100.0
+DLT59,ULT11_5984,Šlavantų seniūnija,DLT59,municipality code,100.0
+DLT59,ULT11_5990,Šeštokų seniūnija,DLT59,municipality code,99.942
+DLT61,DLT61,Mažeikių rajono,DLT61,2001 municipality,100.0
+DLT61,ULT11_6107,Židikų seniūnija,DLT61,municipality code,99.836
+DLT61,ULT11_6111,Mažeikių seniūnija,DLT61,municipality code,100.0
+DLT61,ULT11_6112,Laižuvos seniūnija,DLT61,municipality code,99.767
+DLT61,ULT11_6119,Mažeikių apylinkės seniūnija,DLT61,municipality code,99.932
+DLT61,ULT11_6120,Viekšnių seniūnija,DLT61,municipality code,99.397
+DLT61,ULT11_6124,Reivyčių seniūnija,DLT61,municipality code,99.874
+DLT61,ULT11_6135,Sedos seniūnija,DLT61,municipality code,99.601
+DLT61,ULT11_6146,Tirkšlių seniūnija,DLT61,municipality code,99.93
+DLT61,ULT11_6168,Šerkšnėnų seniūnija,DLT61,municipality code,99.678
+DLT62,DLT62,Molėtų rajono,DLT62,2001 municipality,100.0
+DLT62,ULT11_6200,Molėtų rajono savivaldybė,DLT62,municipality code,100.0
+DLT62,ULT11_6204,Alantos seniūnija,DLT62,municipality code,99.861
+DLT62,ULT11_6213,Balninkų seniūnija,DLT62,municipality code,99.332
+DLT62,ULT11_6219,Videniškių seniūnija,DLT62,municipality code,99.771
+DLT62,ULT11_6230,Giedraičių seniūnija,DLT62,municipality code,99.635
+DLT62,ULT11_6237,Dubingių seniūnija,DLT62,municipality code,99.912
+DLT62,ULT11_6246,Inturkės seniūnija,DLT62,municipality code,99.852
+DLT62,ULT11_6250,Joniškio seniūnija,DLT62,municipality code,97.627
+DLT62,ULT11_6258,Luokesos seniūnija,DLT62,municipality code,100.0
+DLT62,ULT11_6262,Mindūnų seniūnija,DLT62,municipality code,98.745
+DLT62,ULT11_6285,Suginčių seniūnija,DLT62,municipality code,99.457
+DLT62,ULT11_6296,Čiulėnų seniūnija,DLT62,municipality code,99.944
+DLT63,DLT63,Pagėgių,DLT63,2001 municipality,100.0
+DLT63,ULT11_6308,Lumpėnų seniūnija,DLT63,municipality code,99.724
+DLT63,ULT11_6309,Vilkyškių seniūnija,DLT63,municipality code,99.418
+DLT63,ULT11_6360,Pagėgių seniūnija,DLT63,municipality code,99.745
+DLT63,ULT11_6361,Natkiškių seniūnija,DLT63,municipality code,99.36
+DLT63,ULT11_6378,Stoniškių seniūnija,DLT63,municipality code,99.838
+DLT65,DLT65,Pakruojo rajono,DLT65,2001 municipality,100.0
+DLT65,ULT11_6504,Guostagalio seniūnija,DLT65,municipality code,99.832
+DLT65,ULT11_6512,Žeimelio seniūnija,DLT65,municipality code,99.784
+DLT65,ULT11_6518,Klovainių seniūnija,DLT65,municipality code,99.471
+DLT65,ULT11_6529,Lygumų seniūnija,DLT65,municipality code,99.69
+DLT65,ULT11_6536,Linkuvos seniūnija,DLT65,municipality code,100.0
+DLT65,ULT11_6546,Pakruojo seniūnija,DLT65,municipality code,100.0
+DLT65,ULT11_6558,Pašvitinio seniūnija,DLT65,municipality code,99.905
+DLT65,ULT11_6568,Rozalimo seniūnija,DLT65,municipality code,99.811
+DLT66,DLT66,Panevėžio rajono,DLT66,2001 municipality,100.0
+DLT66,ULT11_6608,Vadoklių seniūnija,DLT66,municipality code,99.983
+DLT66,ULT11_6616,Velžio seniūnija,DLT66,municipality code,99.488
+DLT66,ULT11_6625,Karsakiškio seniūnija,DLT66,municipality code,99.689
+DLT66,ULT11_6630,Krekenavos seniūnija,DLT66,municipality code,99.718
+DLT66,ULT11_6637,Miežiškių seniūnija,DLT66,municipality code,99.849
+DLT66,ULT11_6642,Naujamiesčio seniūnija,DLT66,municipality code,99.937
+DLT66,ULT11_6647,Panevėžio seniūnija,DLT66,municipality code,99.054
+DLT66,ULT11_6661,Raguvos seniūnija,DLT66,municipality code,99.889
+DLT66,ULT11_6664,Ramygalos seniūnija,DLT66,municipality code,99.839
+DLT66,ULT11_6679,Smilgių seniūnija,DLT66,municipality code,99.451
+DLT66,ULT11_6690,Upytės seniūnija,DLT66,municipality code,100.0
+DLT66,ULT11_6695,UNK,DLT66,municipality code,99.495
+DLT67,DLT67,Pasvalio rajono,DLT67,2001 municipality,100.0
+DLT67,ULT11_6701,Pasvalio miesto seniūnija,DLT67,municipality code,100.0
+DLT67,ULT11_6704,Joniškėlio miesto seniūnija,DLT67,municipality code,100.0
+DLT67,ULT11_6706,Vaškų seniūnija,DLT67,municipality code,99.756
+DLT67,ULT11_6715,Daujėnų seniūnija,DLT67,municipality code,99.889
+DLT67,ULT11_6724,Joniškėlio apylinkių seniūnija,DLT67,municipality code,99.749
+DLT67,ULT11_6738,Krinčino seniūnija,DLT67,municipality code,99.371
+DLT67,ULT11_6749,Pasvalio apylinkių seniūnija,DLT67,municipality code,100.0
+DLT67,ULT11_6752,Pumpėnų seniūnija,DLT67,municipality code,99.281
+DLT67,ULT11_6754,Pušaloto seniūnija,DLT67,municipality code,99.375
+DLT67,ULT11_6773,Saločių seniūnija,DLT67,municipality code,99.832
+DLT67,ULT11_6780,Namišių seniūnija,DLT67,municipality code,100.0
+DLT68,DLT68,Plungės rajono,DLT68,2001 municipality,100.0
+DLT68,ULT11_6801,Plungės miesto seniūnija,DLT68,municipality code,100.0
+DLT68,ULT11_6807,Alsėdžių seniūnija,DLT68,municipality code,99.619
+DLT68,ULT11_6809,Babrungo seniūnija,DLT68,municipality code,100.0
+DLT68,ULT11_6819,Žemaičių Kalvarijos seniūnija,DLT68,municipality code,99.705
+DLT68,ULT11_6826,Žlibinų seniūnija,DLT68,municipality code,99.674
+DLT68,ULT11_6837,Kulių seniūnija,DLT68,municipality code,99.287
+DLT68,ULT11_6855,Nausodžio seniūnija,DLT68,municipality code,99.998
+DLT68,ULT11_6860,Paukštakių seniūnija,DLT68,municipality code,99.921
+DLT68,ULT11_6866,Platelių seniūnija,DLT68,municipality code,99.789
+DLT68,ULT11_6883,Stalgėnų seniūnija,DLT68,municipality code,99.792
+DLT68,ULT11_6895,Šateikių seniūnija,DLT68,municipality code,99.903
+DLT69,DLT69,Prienų rajono,DLT69,2001 municipality,100.0
+DLT69,ULT11_6901,Prienų seniūnija,DLT69,municipality code,98.497
+DLT69,ULT11_6904,Ašmintos seniūnija,DLT69,municipality code,99.552
+DLT69,ULT11_6908,Balbieriškio seniūnija,DLT69,municipality code,99.49
+DLT69,ULT11_6925,Veiverių seniūnija,DLT69,municipality code,99.49
+DLT69,ULT11_6930,Jiezno seniūnija,DLT69,municipality code,99.51
+DLT69,ULT11_6935,Išlaužo seniūnija,DLT69,municipality code,99.908
+DLT69,ULT11_6950,Naujosios Ūtos seniūnija,DLT69,municipality code,99.624
+DLT69,ULT11_6961,Pakuonio seniūnija,DLT69,municipality code,99.202
+DLT69,ULT11_6973,Stakliškių seniūnija,DLT69,municipality code,99.563
+DLT69,ULT11_6984,Šilavoto seniūnija,DLT69,municipality code,99.472
+DLT71,DLT71,Radviliškio rajono,DLT71,2001 municipality,100.0
+DLT71,ULT11_7108,Aukštelkų seniūnija,DLT71,municipality code,99.795
+DLT71,ULT11_7113,Baisogalos seniūnija,DLT71,municipality code,100.0
+DLT71,ULT11_7115,Grinkiškio seniūnija,DLT71,municipality code,99.814
+DLT71,ULT11_7127,Pakalniškių seniūnija,DLT71,municipality code,99.796
+DLT71,ULT11_7135,Radviliškio seniūnija,DLT71,municipality code,99.812
+DLT71,ULT11_7149,Sidabravo seniūnija,DLT71,municipality code,99.84
+DLT71,ULT11_7154,Skėmių seniūnija,DLT71,municipality code,99.949
+DLT71,ULT11_7160,Radviliškio miesto seniūnija,DLT71,municipality code,100.0
+DLT71,ULT11_7161,Šeduvos miesto seniūnija,DLT71,municipality code,100.0
+DLT71,ULT11_7172,Šaukoto seniūnija,DLT71,municipality code,99.796
+DLT71,ULT11_7184,Šiaulėnų seniūnija,DLT71,municipality code,99.877
+DLT71,ULT11_7187,Tyrulių seniūnija,DLT71,municipality code,99.519
+DLT72,DLT72,Raseinių rajono,DLT72,2001 municipality,100.0
+DLT72,ULT11_7201,Raseinių miesto seniūnija,DLT72,municipality code,100.0
+DLT72,ULT11_7205,Ariogalos miesto seniūnija,DLT72,municipality code,100.0
+DLT72,ULT11_7209,Ariogalos seniūnija,DLT72,municipality code,99.169
+DLT72,ULT11_7213,Betygalos seniūnija,DLT72,municipality code,99.748
+DLT72,ULT11_7219,Viduklės seniūnija,DLT72,municipality code,99.345
+DLT72,ULT11_7226,Girkalnio seniūnija,DLT72,municipality code,99.581
+DLT72,ULT11_7245,Kalnujų seniūnija,DLT72,municipality code,99.609
+DLT72,ULT11_7251,Nemakščių seniūnija,DLT72,municipality code,99.36
+DLT72,ULT11_7262,Pagojukų seniūnija,DLT72,municipality code,99.489
+DLT72,ULT11_7273,Paliepių seniūnija,DLT72,municipality code,99.977
+DLT72,ULT11_7284,Raseinių seniūnija,DLT72,municipality code,100.0
+DLT72,ULT11_7295,Šiluvos seniūnija,DLT72,municipality code,99.267
+DLT73,DLT73,Rokiškio rajono,DLT73,2001 municipality,100.0
+DLT73,ULT11_7301,Rokiškio miesto seniūnija,DLT73,municipality code,100.0
+DLT73,ULT11_7312,Kazliškio seniūnija,DLT73,municipality code,100.0
+DLT73,ULT11_7315,Kamajų seniūnija,DLT73,municipality code,99.906
+DLT73,ULT11_7319,Kriaunų seniūnija,DLT73,municipality code,99.66
+DLT73,ULT11_7326,Obelių seniūnija,DLT73,municipality code,99.75
+DLT73,ULT11_7329,Pandėlio seniūnija,DLT73,municipality code,99.805
+DLT73,ULT11_7331,Panemunėlio seniūnija,DLT73,municipality code,99.97
+DLT73,ULT11_7345,Rokiškio kaimiškoji seniūnija,DLT73,municipality code,99.997
+DLT73,ULT11_7375,Jūžintų seniūnija,DLT73,municipality code,99.684
+DLT73,ULT11_7386,Juodupės seniūnija,DLT73,municipality code,99.958
+DLT74,DLT74,Rietavo,DLT74,2001 municipality,100.0
+DLT74,ULT11_7401,Rietavo miesto seniūnija,DLT74,municipality code,100.0
+DLT74,ULT11_7440,Medingėnų seniūnija,DLT74,municipality code,99.661
+DLT74,ULT11_7475,Rietavo seniūnija,DLT74,municipality code,99.817
+DLT74,ULT11_7483,Daugėdų seniūnija,DLT74,municipality code,99.941
+DLT74,ULT11_7489,Tverų seniūnija,DLT74,municipality code,99.722
+DLT75,DLT75,Skuodo rajono,DLT75,2001 municipality,100.0
+DLT75,ULT11_7501,Skuodo miesto seniūnija,DLT75,municipality code,100.0
+DLT75,ULT11_7508,Aleksandrijos seniūnija,DLT75,municipality code,99.986
+DLT75,ULT11_7512,Barstyčių seniūnija,DLT75,municipality code,99.754
+DLT75,ULT11_7524,Ylakių seniūnija,DLT75,municipality code,99.811
+DLT75,ULT11_7535,Lenkimų seniūnija,DLT75,municipality code,99.469
+DLT75,ULT11_7546,Mosėdžio seniūnija,DLT75,municipality code,99.843
+DLT75,ULT11_7557,Notėnų seniūnija,DLT75,municipality code,99.383
+DLT75,ULT11_7579,Skuodo seniūnija,DLT75,municipality code,99.916
+DLT75,ULT11_7580,Šačių seniūnija,DLT75,municipality code,100.0
+DLT77,DLT77,Tauragės rajono,DLT77,2001 municipality,100.0
+DLT77,ULT11_7701,Tauragės miesto seniūnija,DLT77,municipality code,100.0
+DLT77,ULT11_7712,Batakių seniūnija,DLT77,municipality code,99.84
+DLT77,ULT11_7724,Gaurės seniūnija,DLT77,municipality code,99.326
+DLT77,ULT11_7737,Žygaičių seniūnija,DLT77,municipality code,99.703
+DLT77,ULT11_7748,Lauksargių seniūnija,DLT77,municipality code,99.56
+DLT77,ULT11_7757,Mažonų seniūnija,DLT77,municipality code,99.486
+DLT77,ULT11_7778,Skaudvilės seniūnija,DLT77,municipality code,99.205
+DLT77,ULT11_7794,Tauragės seniūnija,DLT77,municipality code,99.944
+DLT78,DLT78,Telšių rajono,DLT78,2001 municipality,100.0
+DLT78,ULT11_7810,Telšių miesto seniūnija,DLT78,municipality code,100.0
+DLT78,ULT11_7811,Varnių seniūnija,DLT78,municipality code,99.8
+DLT78,ULT11_7815,Viešvėnų seniūnija,DLT78,municipality code,100.0
+DLT78,ULT11_7819,Gadūnavo seniūnija,DLT78,municipality code,99.685
+DLT78,ULT11_7824,Degaičių seniūnija,DLT78,municipality code,100.0
+DLT78,ULT11_7829,Žarėnų seniūnija,DLT78,municipality code,99.662
+DLT78,ULT11_7836,Luokės seniūnija,DLT78,municipality code,99.939
+DLT78,ULT11_7847,Nevarėnų seniūnija,DLT78,municipality code,99.159
+DLT78,ULT11_7869,Ryškėnų seniūnija,DLT78,municipality code,99.639
+DLT78,ULT11_7874,Tryškių seniūnija,DLT78,municipality code,99.892
+DLT78,ULT11_7881,Upynos seniūnija,DLT78,municipality code,99.841
+DLT79,DLT79,Trakų rajono,DLT79,2001 municipality,100.0
+DLT79,ULT11_7904,Aukštadvario seniūnija,DLT79,municipality code,99.774
+DLT79,ULT11_7910,Lentvario seniūnija,DLT79,municipality code,98.479
+DLT79,ULT11_7927,Grendavės seniūnija,DLT79,municipality code,99.764
+DLT79,ULT11_7969,Onuškio seniūnija,DLT79,municipality code,99.663
+DLT79,ULT11_7973,Paluknio seniūnija,DLT79,municipality code,99.816
+DLT79,ULT11_7981,Rūdiškių seniūnija,DLT79,municipality code,99.946
+DLT79,ULT11_7990,Senųjų Trakų seniūnija,DLT79,municipality code,99.776
+DLT79,ULT11_7994,Trakų seniūnija,DLT79,municipality code,99.712
+DLT81,DLT81,Ukmergės rajono,DLT81,2001 municipality,100.0
+DLT81,ULT11_8101,Ukmergės miesto seniūnija,DLT81,municipality code,100.0
+DLT81,ULT11_8112,Vidiškių seniūnija,DLT81,municipality code,99.968
+DLT81,ULT11_8118,Veprių seniūnija,DLT81,municipality code,99.804
+DLT81,ULT11_8124,Deltuvos seniūnija,DLT81,municipality code,99.981
+DLT81,ULT11_8129,Želvos seniūnija,DLT81,municipality code,99.346
+DLT81,ULT11_8133,Žemaitkiemio seniūnija,DLT81,municipality code,99.667
+DLT81,ULT11_8150,Lyduokių seniūnija,DLT81,municipality code,100.0
+DLT81,ULT11_8161,Pabaisko seniūnija,DLT81,municipality code,99.819
+DLT81,ULT11_8172,Siesikų seniūnija,DLT81,municipality code,99.849
+DLT81,ULT11_8177,Taujėnų seniūnija,DLT81,municipality code,99.649
+DLT81,ULT11_8185,Pivonijos seniūnija,DLT81,municipality code,99.924
+DLT81,ULT11_8190,Šešuolių seniūnija,DLT81,municipality code,99.984
+DLT82,DLT82,Utenos rajono,DLT82,2001 municipality,100.0
+DLT82,ULT11_8201,Utenos miesto seniūnija,DLT82,municipality code,100.0
+DLT82,ULT11_8206,Vyžuonų seniūnija,DLT82,municipality code,99.974
+DLT82,ULT11_8212,Daugailių seniūnija,DLT82,municipality code,99.607
+DLT82,ULT11_8223,Kuktiškių seniūnija,DLT82,municipality code,99.592
+DLT82,ULT11_8226,Leliūnų seniūnija,DLT82,municipality code,99.732
+DLT82,ULT11_8248,Saldutiškio seniūnija,DLT82,municipality code,99.7
+DLT82,ULT11_8260,Sudeikių seniūnija,DLT82,municipality code,99.935
+DLT82,ULT11_8271,Tauragnų seniūnija,DLT82,municipality code,99.778
+DLT82,ULT11_8274,Utenos seniūnija,DLT82,municipality code,99.907
+DLT82,ULT11_8276,Užpalių seniūnija,DLT82,municipality code,99.832
+DLT84,DLT84,Šakių rajono,DLT84,2001 municipality,100.0
+DLT84,ULT11_8405,Barzdų seniūnija,DLT84,municipality code,99.88
+DLT84,ULT11_8409,Kudirkos Naumiesčio seniūnija,DLT84,municipality code,99.827
+DLT84,ULT11_8413,Gelgaudiškio seniūnija,DLT84,municipality code,99.7
+DLT84,ULT11_8417,Griškabūdžio seniūnija,DLT84,municipality code,99.977
+DLT84,ULT11_8430,Kidulių seniūnija,DLT84,municipality code,99.882
+DLT84,ULT11_8435,Kriūkų seniūnija,DLT84,municipality code,99.506
+DLT84,ULT11_8443,Lukšių seniūnija,DLT84,municipality code,100.0
+DLT84,ULT11_8449,Lekėčių seniūnija,DLT84,municipality code,98.999
+DLT84,ULT11_8455,Plokščių seniūnija,DLT84,municipality code,99.23
+DLT84,ULT11_8471,Sintautų seniūnija,DLT84,municipality code,100.0
+DLT84,ULT11_8475,Slavikų seniūnija,DLT84,municipality code,99.942
+DLT84,ULT11_8479,Sudargo seniūnija,DLT84,municipality code,99.926
+DLT84,ULT11_8483,Šakių seniūnija,DLT84,municipality code,100.0
+DLT84,ULT11_8497,Žvirgždaičių seniūnija,DLT84,municipality code,99.135
+DLT85,DLT85,Šalčininkų rajono,DLT85,2001 municipality,100.0
+DLT85,ULT11_8503,Baltosios Vokės seniūnija,DLT85,municipality code,99.369
+DLT85,ULT11_8505,Akmenynės seniūnija,DLT85,municipality code,99.942
+DLT85,ULT11_8509,Butrimonių seniūnija,DLT85,municipality code,99.928
+DLT85,ULT11_8514,Gerviškių seniūnija,DLT85,municipality code,99.884
+DLT85,ULT11_8519,Dainavos seniūnija,DLT85,municipality code,99.734
+DLT85,ULT11_8527,Dieveniškių seniūnija,DLT85,municipality code,99.887
+DLT85,ULT11_8534,Kalesninkų seniūnija,DLT85,municipality code,99.376
+DLT85,ULT11_8550,Pabarės seniūnija,DLT85,municipality code,99.816
+DLT85,ULT11_8554,Poškonių seniūnija,DLT85,municipality code,99.888
+DLT85,ULT11_8563,Turgelių seniūnija,DLT85,municipality code,99.412
+DLT85,ULT11_8575,Šalčininkų seniūnija,DLT85,municipality code,99.976
+DLT85,ULT11_8580,Eišiškių seniūnija,DLT85,municipality code,99.589
+DLT85,ULT11_8593,Jašiūnų seniūnija,DLT85,municipality code,99.448
+DLT86,DLT86,Švenčionių rajono,DLT86,2001 municipality,100.0
+DLT86,ULT11_8601,Švenčionių miesto seniūnija,DLT86,municipality code,100.0
+DLT86,ULT11_8602,Švenčionėlių miesto seniūnija,DLT86,municipality code,100.0
+DLT86,ULT11_8603,Pabradės miesto seniūnija,DLT86,municipality code,100.0
+DLT86,ULT11_8604,Adutiškio seniūnija,DLT86,municipality code,99.743
+DLT86,ULT11_8613,Kaltanėnų seniūnija,DLT86,municipality code,98.902
+DLT86,ULT11_8615,Labanoro seniūnija,DLT86,municipality code,98.678
+DLT86,ULT11_8629,Magūnų seniūnija,DLT86,municipality code,99.657
+DLT86,ULT11_8644,Pabradės seniūnija,DLT86,municipality code,99.494
+DLT86,ULT11_8657,Sarių seniūnija,DLT86,municipality code,99.994
+DLT86,ULT11_8659,Svirkų seniūnija,DLT86,municipality code,99.366
+DLT86,ULT11_8662,Strūnaičio seniūnija,DLT86,municipality code,99.972
+DLT86,ULT11_8669,Cirkliškio seniūnija,DLT86,municipality code,100.0
+DLT86,ULT11_8671,Švenčionėlių seniūnija,DLT86,municipality code,99.797
+DLT86,ULT11_8682,Švenčionių seniūnija,DLT86,municipality code,99.683
+DLT87,DLT87,Šilalės rajono,DLT87,2001 municipality,100.0
+DLT87,ULT11_8701,Šilalės miesto seniūnija,DLT87,municipality code,100.0
+DLT87,ULT11_8703,Bijotų seniūnija,DLT87,municipality code,98.903
+DLT87,ULT11_8705,Bilionių seniūnija,DLT87,municipality code,100.0
+DLT87,ULT11_8707,Didkiemio seniūnija,DLT87,municipality code,99.204
+DLT87,ULT11_8711,Kaltinėnų seniūnija,DLT87,municipality code,99.84
+DLT87,ULT11_8715,Kvėdarnos seniūnija,DLT87,municipality code,99.903
+DLT87,ULT11_8719,Laukuvos seniūnija,DLT87,municipality code,99.885
+DLT87,ULT11_8736,Pajūrio seniūnija,DLT87,municipality code,99.907
+DLT87,ULT11_8741,Palentinio seniūnija,DLT87,municipality code,99.412
+DLT87,ULT11_8749,Tenenių seniūnija,DLT87,municipality code,99.256
+DLT87,ULT11_8769,Upynos seniūnija,DLT87,municipality code,99.455
+DLT87,ULT11_8770,Šilalės kaimiškoji seniūnija,DLT87,municipality code,99.977
+DLT87,ULT11_8771,Traksėdžio seniūnija,DLT87,municipality code,100.0
+DLT87,ULT11_8777,Žadeikių seniūnija,DLT87,municipality code,99.963
+DLT88,DLT88,Šilutės rajono,DLT88,2001 municipality,100.0
+DLT88,ULT11_8801,Šilutės seniūnija,DLT88,municipality code,99.981
+DLT88,ULT11_8806,Vainuto seniūnija,DLT88,municipality code,99.75
+DLT88,ULT11_8813,Gardamo seniūnija,DLT88,municipality code,99.999
+DLT88,ULT11_8820,Žemaičių Naumiesčio seniūnija,DLT88,municipality code,100.0
+DLT88,ULT11_8840,Katyčių seniūnija,DLT88,municipality code,99.408
+DLT88,ULT11_8850,Kintų seniūnija,DLT88,municipality code,99.89
+DLT88,ULT11_8866,Rusnės seniūnija,DLT88,municipality code,98.641
+DLT88,ULT11_8872,Saugų seniūnija,DLT88,municipality code,99.783
+DLT88,ULT11_8884,Usėnų seniūnija,DLT88,municipality code,99.81
+DLT88,ULT11_8888,Švėkšnos seniūnija,DLT88,municipality code,99.48
+DLT88,ULT11_8897,Juknaičių seniūnija,DLT88,municipality code,99.815
+DLT89,DLT89,Širvintų rajono,DLT89,2001 municipality,100.0
+DLT89,ULT11_8904,Alionių seniūnija,DLT89,municipality code,99.517
+DLT89,ULT11_8910,Kernavės seniūnija,DLT89,municipality code,99.705
+DLT89,ULT11_8923,Gelvonų seniūnija,DLT89,municipality code,99.838
+DLT89,ULT11_8934,Zibalų seniūnija,DLT89,municipality code,99.773
+DLT89,ULT11_8967,Musninkų seniūnija,DLT89,municipality code,100.0
+DLT89,ULT11_8978,Čiobiškio seniūnija,DLT89,municipality code,99.669
+DLT89,ULT11_8982,Širvintų seniūnija,DLT89,municipality code,99.997
+DLT89,ULT11_8989,Jauniūnų seniūnija,DLT89,municipality code,99.573
+DLT91,DLT91,Šiaulių rajono,DLT91,2001 municipality,100.0
+DLT91,ULT11_9101,Kuršėnų miesto seniūnija,DLT91,municipality code,100.0
+DLT91,ULT11_9107,Bubių seniūnija,DLT91,municipality code,99.819
+DLT91,ULT11_9108,Ginkūnų seniūnija,DLT91,municipality code,99.932
+DLT91,ULT11_9109,Gruzdžių seniūnija,DLT91,municipality code,99.663
+DLT91,ULT11_9113,Kairių seniūnija,DLT91,municipality code,99.544
+DLT91,ULT11_9120,Kužių seniūnija,DLT91,municipality code,100.0
+DLT91,ULT11_9132,Kuršėnų kaimiškoji seniūnija,DLT91,municipality code,99.851
+DLT91,ULT11_9148,Meškuičių seniūnija,DLT91,municipality code,99.526
+DLT91,ULT11_9164,Raudėnų seniūnija,DLT91,municipality code,99.693
+DLT91,ULT11_9182,Šakynos seniūnija,DLT91,municipality code,99.545
+DLT91,ULT11_9193,Šiaulių kaimiškoji seniūnija,DLT91,municipality code,99.716
+DLT94,DLT94,Jurbarko rajono,DLT94,2001 municipality,100.0
+DLT94,ULT11_9418,Veliuonos seniūnija,DLT94,municipality code,99.731
+DLT94,ULT11_9422,Viešvilės seniūnija,DLT94,municipality code,99.053
+DLT94,ULT11_9435,Girdžių seniūnija,DLT94,municipality code,100.0
+DLT94,ULT11_9450,Raudonės seniūnija,DLT94,municipality code,99.709
+DLT94,ULT11_9460,Skirsnemunės seniūnija,DLT94,municipality code,99.663
+DLT94,ULT11_9469,Seredžiaus seniūnija,DLT94,municipality code,99.747
+DLT94,ULT11_9475,Smalininkų seniūnija,DLT94,municipality code,99.775
+DLT94,ULT11_9480,Šimkaičių seniūnija,DLT94,municipality code,99.503
+DLT94,ULT11_9485,Eržvilko seniūnija,DLT94,municipality code,99.405
+DLT94,ULT11_9490,Juodaičių seniūnija,DLT94,municipality code,99.025
+DLT94,ULT11_9494,Jurbarko miesto seniūnija,DLT94,municipality code,100.0
+DLT94,ULT11_9497,Jurbarkų seniūnija,DLT94,municipality code,99.684
+DRS00_11,DRS00_11,Valjevski,DRS00_11,1900 district,100.0
+DRS00_11,URS21_70360,Valjevo,DRS00_11,largest overlap,83.291
+DRS00_11,URS21_70700,Lajkovac,DRS00_11,largest overlap,100.0
+DRS00_11,URS21_70769,Ljig,DRS00_11,largest overlap,47.694
+DRS00_11,URS21_70831,Mionica,DRS00_11,largest overlap,99.951
+DRS00_11,URS21_70882,Osečina,DRS00_11,largest overlap,51.046
+DRS00_11,URS21_71218,Ub,DRS00_11,largest overlap,91.643
+DRS00_14,DRS00_14,Vranjski,DRS00_14,1900 district,100.0
+DRS00_14,URS21_70297,Bojnik,DRS00_14,largest overlap,100.0
+DRS00_14,URS21_70335,Bosilegrad,DRS00_14,largest overlap,99.996
+DRS00_14,URS21_70351,Bujanovac,DRS00_14,largest overlap,99.993
+DRS00_14,URS21_70416,Vladičin Han,DRS00_14,largest overlap,100.0
+DRS00_14,URS21_70424,Vlasotince,DRS00_14,largest overlap,67.892
+DRS00_14,URS21_70432,Vranje,DRS00_14,largest overlap,99.999
+DRS00_14,URS21_70513,Doljevac,DRS00_14,largest overlap,50.602
+DRS00_14,URS21_70718,Lebane,DRS00_14,largest overlap,100.0
+DRS00_14,URS21_70726,Leskovac,DRS00_14,largest overlap,100.0
+DRS00_14,URS21_70815,Medveđa,DRS00_14,largest overlap,99.996
+DRS00_14,URS21_70963,Preševo,DRS00_14,largest overlap,99.991
+DRS00_14,URS21_71137,Surdulica,DRS00_14,largest overlap,99.997
+DRS00_14,URS21_71161,Trgovište,DRS00_14,largest overlap,99.996
+DRS00_14,URS21_71226,Crna Trava,DRS00_14,largest overlap,65.172
+DRS00_14,URS21_71358,Vranjska Banja,DRS00_14,largest overlap,100.0
+DRS00_17,DRS00_17,Kragujevački,DRS00_17,1900 district,100.0
+DRS00_17,URS21_70033,Arandjelovac,DRS00_17,largest overlap,53.812
+DRS00_17,URS21_70076,Batočina,DRS00_17,largest overlap,97.801
+DRS00_17,URS21_70599,Knić,DRS00_17,largest overlap,90.059
+DRS00_17,URS21_70645,Kragujevac,DRS00_17,largest overlap,78.892
+DRS00_17,URS21_71013,Rača,DRS00_17,largest overlap,99.556
+DRS00_17,URS21_71153,Topola,DRS00_17,largest overlap,86.493
+DRS00_17,URS21_71277,Lapovo,DRS00_17,largest overlap,85.35
+DRS00_20,DRS00_20,Krajinski,DRS00_20,1900 district,100.0
+DRS00_20,URS21_70327,Bor,DRS00_20,largest overlap,52.983
+DRS00_20,URS21_70572,Kladovo,DRS00_20,largest overlap,99.191
+DRS00_20,URS21_70785,Majdanpek,DRS00_20,largest overlap,59.163
+DRS00_20,URS21_70840,Negotin,DRS00_20,largest overlap,93.037
+DRS00_23,DRS00_23,Kruševački,DRS00_23,1900 district,100.0
+DRS00_23,URS21_70017,Aleksandrovac,DRS00_23,largest overlap,84.579
+DRS00_23,URS21_70343,Brus,DRS00_23,largest overlap,69.438
+DRS00_23,URS21_70459,Vrnjačka Banja,DRS00_23,largest overlap,58.495
+DRS00_23,URS21_70670,Kruševac,DRS00_23,largest overlap,96.44
+DRS00_23,URS21_71005,Ražanj,DRS00_23,largest overlap,85.419
+DRS00_23,URS21_71170,Trstenik,DRS00_23,largest overlap,98.505
+DRS00_23,URS21_71196,Ćićevac,DRS00_23,largest overlap,74.29
+DRS00_26,DRS00_26,Moravski,DRS00_26,1900 district,100.0
+DRS00_26,URS21_70378,Varvarin,DRS00_26,largest overlap,92.379
+DRS00_26,URS21_70491,Despotovac,DRS00_26,largest overlap,89.436
+DRS00_26,URS21_70904,Paraćin,DRS00_26,largest overlap,99.554
+DRS00_26,URS21_71030,Rekovac,DRS00_26,largest overlap,99.065
+DRS00_26,URS21_71048,Jagodina,DRS00_26,largest overlap,83.537
+DRS00_26,URS21_71056,Svilajnac,DRS00_26,largest overlap,85.561
+DRS00_26,URS21_71200,Ćuprija,DRS00_26,largest overlap,100.0
+DRS00_29,DRS00_29,Niški,DRS00_29,1900 district,100.0
+DRS00_29,URS21_70025,Aleksinac,DRS00_29,largest overlap,83.815
+DRS00_29,URS21_70467,Gadžin Han,DRS00_29,largest overlap,48.216
+DRS00_29,URS21_71064,Svrljig,DRS00_29,largest overlap,85.031
+DRS00_29,URS21_71129,Sokobanja,DRS00_29,largest overlap,92.118
+DRS00_29,URS21_nis,Niš,DRS00_29,largest overlap,89.167
+DRS00_32,DRS00_32,Pirotski,DRS00_32,1900 district,100.0
+DRS00_32,URS21_70050,Babušnica,DRS00_32,largest overlap,99.577
+DRS00_32,URS21_70084,Bela Palanka,DRS00_32,largest overlap,98.563
+DRS00_32,URS21_70505,Dimitrovgrad,DRS00_32,largest overlap,99.996
+DRS00_32,URS21_70939,Pirot,DRS00_32,largest overlap,98.374
+DRS00_35,DRS00_35,Podrinski,DRS00_35,1900 district,100.0
+DRS00_35,URS21_70289,Bogatić,DRS00_35,largest overlap,99.87
+DRS00_35,URS21_70408,Vladimirci,DRS00_35,largest overlap,93.168
+DRS00_35,URS21_70637,Koceljeva,DRS00_35,largest overlap,54.291
+DRS00_35,URS21_70661,Krupanj,DRS00_35,largest overlap,98.159
+DRS00_35,URS21_70734,Loznica,DRS00_35,largest overlap,98.377
+DRS00_35,URS21_70777,Ljubovija,DRS00_35,largest overlap,63.943
+DRS00_35,URS21_70793,Mali Zvornik,DRS00_35,largest overlap,99.997
+DRS00_35,URS21_71269,Šabac,DRS00_35,largest overlap,96.541
+DRS00_38,DRS00_38,Požarevački,DRS00_38,1900 district,100.0
+DRS00_38,URS21_70394,Veliko Gradište,DRS00_38,largest overlap,99.635
+DRS00_38,URS21_70475,Golubac,DRS00_38,largest overlap,98.221
+DRS00_38,URS21_70521,Žabari,DRS00_38,largest overlap,76.478
+DRS00_38,URS21_70530,Žagubica,DRS00_38,largest overlap,97.097
+DRS00_38,URS21_70696,Kučevo,DRS00_38,largest overlap,100.0
+DRS00_38,URS21_70807,Malo Crniće,DRS00_38,largest overlap,100.0
+DRS00_38,URS21_70912,Petrovac na Mlavi,DRS00_38,largest overlap,95.117
+DRS00_38,URS21_70947,Požarevac,DRS00_38,largest overlap,93.546
+DRS00_38,URS21_71340,Kostolac,DRS00_38,largest overlap,39.087
+DRS00_41,DRS00_41,Rudnički,DRS00_41,1900 district,100.0
+DRS00_41,URS21_70483,Gornji Milanovac,DRS00_41,largest overlap,85.791
+DRS00_41,URS21_70564,Ivanjica,DRS00_41,largest overlap,86.827
+DRS00_41,URS21_70653,Kraljevo,DRS00_41,largest overlap,93.705
+DRS00_41,URS21_70742,Lučani,DRS00_41,largest overlap,90.448
+DRS00_41,URS21_70874,Novi Pazar,DRS00_41,largest overlap,99.998
+DRS00_41,URS21_71021,Raška,DRS00_41,largest overlap,99.771
+DRS00_41,URS21_71072,Sjenica,DRS00_41,largest overlap,82.246
+DRS00_41,URS21_71188,Tutin,DRS00_41,largest overlap,99.997
+DRS00_41,URS21_71242,Čačak,DRS00_41,largest overlap,94.294
+DRS00_44,DRS00_44,Smederevski,DRS00_44,1900 district,100.0
+DRS00_44,URS21_70386,Velika Plana,DRS00_44,largest overlap,97.76
+DRS00_44,URS21_71099,Smederevo,DRS00_44,largest overlap,97.793
+DRS00_44,URS21_71102,Smederevska Palanka,DRS00_44,largest overlap,83.516
+DRS00_47,DRS00_47,Timočki,DRS00_47,1900 district,100.0
+DRS00_47,URS21_70319,Boljevac,DRS00_47,largest overlap,92.631
+DRS00_47,URS21_70556,Zaječar,DRS00_47,largest overlap,73.287
+DRS00_47,URS21_70602,Knjaževac,DRS00_47,largest overlap,60.138
+DRS00_50,DRS00_50,Toplički,DRS00_50,1900 district,100.0
+DRS00_50,URS21_70262,Blace,DRS00_50,largest overlap,95.925
+DRS00_50,URS21_70548,Žitorađa,DRS00_50,largest overlap,51.563
+DRS00_50,URS21_70688,Kuršumlija,DRS00_50,largest overlap,69.555
+DRS00_50,URS21_70823,Merošina,DRS00_50,largest overlap,89.474
+DRS00_50,URS21_70998,Prokuplje,DRS00_50,largest overlap,90.102
+DRS00_53,DRS00_53,Užički,DRS00_53,1900 district,100.0
+DRS00_53,URS21_70041,Arilje,DRS00_53,largest overlap,96.548
+DRS00_53,URS21_70068,Bajina Bašta,DRS00_53,largest overlap,99.998
+DRS00_53,URS21_70629,Kosjerić,DRS00_53,largest overlap,98.816
+DRS00_53,URS21_70866,Nova Varoš,DRS00_53,largest overlap,92.935
+DRS00_53,URS21_70955,Požega,DRS00_53,largest overlap,99.694
+DRS00_53,URS21_70971,Priboj,DRS00_53,largest overlap,99.997
+DRS00_53,URS21_70980,Prijepolje,DRS00_53,largest overlap,99.999
+DRS00_53,URS21_71145,Užice,DRS00_53,largest overlap,100.0
+DRS00_53,URS21_71234,Čajetina,DRS00_53,largest overlap,100.0
+DRS00_53,URS21_71366,Sevojno,DRS00_53,largest overlap,100.0
+DYU61_HR,DYU48_HR,Hrvatska,DYU48_HR,republic roster,100.0
+DYU61_SI,DYU48_SI,Slovenija,DYU48_SI,republic roster,100.0
+UAL23_01,DALAL311,Berat,UAL23_01,largest overlap,99.402
+UAL23_01,DALAL313,Skrapar,UAL23_01,largest overlap,99.678
+UAL23_02,DALAL111,Dibër,UAL23_02,largest overlap,99.604
+UAL23_02,DALAL113,Mat,UAL23_02,largest overlap,99.698
+UAL23_03,DALAL121,Durrës,UAL23_03,largest overlap,50.038
+UAL23_03,DALAL122,Krujë,UAL23_03,largest overlap,55.481
+UAL23_04,DALAL211,Elbasan,UAL23_04,largest overlap,99.707
+UAL23_04,DALAL214,Gramsh,UAL23_04,largest overlap,99.686
+UAL23_04,DALAL215,Librazhd,UAL23_04,largest overlap,99.741
+UAL23_05,DALAL321,Lushnjë,UAL23_05,largest overlap,98.637
+UAL23_05,DALAL322,Fier,UAL23_05,largest overlap,99.538
+UAL23_06,DALAL331,Gjirokastër,UAL23_06,largest overlap,99.716
+UAL23_06,DALAL333,Përmet,UAL23_06,largest overlap,99.692
+UAL23_06,DALAL336,Tepelenë,UAL23_06,largest overlap,99.697
+UAL23_07,DALAL341,Korçë,UAL23_07,largest overlap,99.796
+UAL23_07,DALAL342,Kolonjë,UAL23_07,largest overlap,99.671
+UAL23_07,DALAL345,Pogradec,UAL23_07,largest overlap,99.234
+UAL23_08,DALAL131,Kukës,UAL23_08,largest overlap,99.752
+UAL23_08,DALAL133,Tropojë,UAL23_08,largest overlap,99.808
+UAL23_09,DALAL142,Lezhë,UAL23_09,largest overlap,98.514
+UAL23_09,DALAL143,Mirditë,UAL23_09,largest overlap,99.499
+UAL23_10,DALAL151,Pukë,UAL23_10,largest overlap,99.471
+UAL23_10,DALAL152,Shkodër,UAL23_10,largest overlap,99.717
+UAL23_11,DALAL221,Tiranë,UAL23_11,largest overlap,99.579
+UAL23_12,DALAL351,Sarandë,UAL23_12,largest overlap,99.496
+UAL23_12,DALAL352,Vlorë,UAL23_12,largest overlap,99.271
+UEL10_421,DEL61010000,Κάλυμνος,UEL10_421,Dodecanese,93.08
+UEL10_421,DEL61030000,Ἀστυπάλαια,UEL10_421,Dodecanese,92.065
+UEL10_421,DEL61040000,Λειψοὶ,UEL10_421,Dodecanese,82.537
+UEL10_421,DEL61050000,Λέρος,UEL10_421,Dodecanese,91.184
+UEL10_421,DEL61060000,Πάτμος,UEL10_421,Dodecanese,85.955
+UEL10_421,DEL62010101,Κάρπαθος,UEL10_421,Dodecanese,97.125
+UEL10_421,DEL62020000,Κάσος,UEL10_421,Dodecanese,93.783
+UEL10_421,DEL64010101,Κῶς,UEL10_421,Dodecanese,98.679
+UEL10_421,DEL64020001,Νίσυρος,UEL10_421,Dodecanese,96.059
+UEL10_421,DEL69010101,Ρόδος,UEL10_421,Dodecanese,99.126
+UEL10_421,DEL69020000,Καστελλόριζον,UEL10_421,Dodecanese,95.166
+UEL10_421,DEL69030000,Σύμη,UEL10_421,Dodecanese,93.359
+UEL10_421,DEL69040001,Τῆλος,UEL10_421,Dodecanese,94.064
+UEL10_421,DEL69050000,Χάλκη,UEL10_421,Dodecanese,92.206
+UMK11_MK00101,DMKMK00101,Велес,UMK11_MK00101,largest overlap,98.995
+UMK11_MK00102,DMKMK00102,Градско,UMK11_MK00102,largest overlap,97.972
+UMK11_MK00103,DMKMK00103,Демир Капија,UMK11_MK00103,largest overlap,98.146
+UMK11_MK00104,DMKMK00104,Кавадарци,UMK11_MK00104,largest overlap,98.549
+UMK11_MK00105,DMKMK00105,Лозово,UMK11_MK00105,largest overlap,99.301
+UMK11_MK00106,DMKMK00106,Неготино,UMK11_MK00106,largest overlap,98.378
+UMK11_MK00107,DMKMK00107,Росоман,UMK11_MK00107,largest overlap,98.162
+UMK11_MK00108,DMKMK00108,Свети Николе,UMK11_MK00108,largest overlap,99.25
+UMK11_MK00109,DMKMK00109,Чашка,UMK11_MK00109,largest overlap,99.638
+UMK11_MK00201,DMKMK00201,Берово,UMK11_MK00201,largest overlap,99.655
+UMK11_MK00202,DMKMK00202,Виница,UMK11_MK00202,largest overlap,99.66
+UMK11_MK00203,DMKMK00203,Делчево,UMK11_MK00203,largest overlap,99.546
+UMK11_MK00204,DMKMK00204,Зрновци,UMK11_MK00204,largest overlap,99.456
+UMK11_MK00205,DMKMK00205,Карбинци,UMK11_MK00205,largest overlap,98.76
+UMK11_MK00206,DMKMK00206,Кочани,UMK11_MK00206,largest overlap,99.311
+UMK11_MK00207,DMKMK00207,Македонска Каменица,UMK11_MK00207,largest overlap,99.28
+UMK11_MK00208,DMKMK00208,Пехчево,UMK11_MK00208,largest overlap,99.391
+UMK11_MK00209,DMKMK00209,Пробиштип,UMK11_MK00209,largest overlap,99.248
+UMK11_MK00210,DMKMK00210,Чешиново-Облешево,UMK11_MK00210,largest overlap,99.006
+UMK11_MK00211,DMKMK00211,Штип,UMK11_MK00211,largest overlap,99.214
+UMK11_MK00301,DMKMK00301,Вевчани,UMK11_MK00301,largest overlap,96.799
+UMK11_MK00302,DMKMK00307,Кичево,UMK11_MK00302,largest overlap,99.499
+UMK11_MK00303,DMKMK00303,Дебар,UMK11_MK00303,largest overlap,98.29
+UMK11_MK00304,DMKMK00304,Дебрца,UMK11_MK00304,largest overlap,99.351
+UMK11_MK00308,DMKMK00308,Македонски Брод,UMK11_MK00308,largest overlap,99.695
+UMK11_MK00310,DMKMK00310,Охрид,UMK11_MK00310,largest overlap,99.157
+UMK11_MK00311,DMKMK00311,Пласница,UMK11_MK00311,largest overlap,98.693
+UMK11_MK00312,DMKMK00312,Струга,UMK11_MK00312,largest overlap,99.216
+UMK11_MK00313,DMKMK00313,Центар Жупа,UMK11_MK00313,largest overlap,98.435
+UMK11_MK00401,DMKMK00401,Богданци,UMK11_MK00401,largest overlap,99.416
+UMK11_MK00402,DMKMK00402,Босилово,UMK11_MK00402,largest overlap,99.089
+UMK11_MK00403,DMKMK00403,Валандово,UMK11_MK00403,largest overlap,99.04
+UMK11_MK00404,DMKMK00404,Василево,UMK11_MK00404,largest overlap,98.994
+UMK11_MK00405,DMKMK00405,Гевгелија,UMK11_MK00405,largest overlap,98.138
+UMK11_MK00406,DMKMK00406,Дојран,UMK11_MK00406,largest overlap,98.857
+UMK11_MK00407,DMKMK00407,Конче,UMK11_MK00407,largest overlap,99.305
+UMK11_MK00408,DMKMK00408,Ново Село,UMK11_MK00408,largest overlap,99.457
+UMK11_MK00409,DMKMK00409,Радовиш,UMK11_MK00409,largest overlap,99.347
+UMK11_MK00410,DMKMK00410,Струмица,UMK11_MK00410,largest overlap,99.356
+UMK11_MK00501,DMKMK00501,Битола,UMK11_MK00501,largest overlap,99.626
+UMK11_MK00502,DMKMK00502,Демир Хисар,UMK11_MK00502,largest overlap,99.656
+UMK11_MK00503,DMKMK00503,Долнени,UMK11_MK00503,largest overlap,99.451
+UMK11_MK00504,DMKMK00504,Кривогаштани,UMK11_MK00504,largest overlap,98.325
+UMK11_MK00505,DMKMK00505,Крушево,UMK11_MK00505,largest overlap,99.324
+UMK11_MK00506,DMKMK00506,Могила,UMK11_MK00506,largest overlap,99.192
+UMK11_MK00507,DMKMK00507,Новаци,UMK11_MK00507,largest overlap,99.566
+UMK11_MK00508,DMKMK00508,Прилеп,UMK11_MK00508,largest overlap,99.627
+UMK11_MK00509,DMKMK00509,Ресен,UMK11_MK00509,largest overlap,99.398
+UMK11_MK00601,DMKMK00601,Боговиње,UMK11_MK00601,largest overlap,99.427
+UMK11_MK00602,DMKMK00602,Брвеница,UMK11_MK00602,largest overlap,99.239
+UMK11_MK00603,DMKMK00603,Врапчиште,UMK11_MK00603,largest overlap,99.103
+UMK11_MK00604,DMKMK00604,Гостивар,UMK11_MK00604,largest overlap,99.366
+UMK11_MK00605,DMKMK00605,Желино,UMK11_MK00605,largest overlap,99.125
+UMK11_MK00606,DMKMK00606,Јегуновце,UMK11_MK00606,largest overlap,99.011
+UMK11_MK00607,DMKMK00607,Маврово и Ростуше,UMK11_MK00607,largest overlap,99.58
+UMK11_MK00608,DMKMK00608,Теарце,UMK11_MK00608,largest overlap,99.415
+UMK11_MK00609,DMKMK00609,Тетово,UMK11_MK00609,largest overlap,99.466
+UMK11_MK00701,DMKMK00701,Кратово,UMK11_MK00701,largest overlap,99.341
+UMK11_MK00702,DMKMK00702,Крива Паланка,UMK11_MK00702,largest overlap,99.551
+UMK11_MK00703,DMKMK00703,Куманово,UMK11_MK00703,largest overlap,99.469
+UMK11_MK00704,DMKMK00704,Липково,UMK11_MK00704,largest overlap,99.415
+UMK11_MK00705,DMKMK00705,Ранковце,UMK11_MK00705,largest overlap,99.479
+UMK11_MK00706,DMKMK00706,Старо Нагоричане,UMK11_MK00706,largest overlap,99.494
+UMK11_MK00802,DMKMK00802,Арачиново,UMK11_MK00802,largest overlap,98.491
+UMK11_MK00806,DMKMK00806,Зелениково,UMK11_MK00806,largest overlap,99.03
+UMK11_MK00807,DMKMK00807,Илинден,UMK11_MK00807,largest overlap,98.95
+UMK11_MK00810,DMKMK00810,Петровец,UMK11_MK00810,largest overlap,98.426
+UMK11_MK00812,DMKMK00812,Сопиште,UMK11_MK00812,largest overlap,99.554
+UMK11_MK00813,DMKMK00813,Студеничани,UMK11_MK00813,largest overlap,99.203
+UMK11_MK00816,DMKMK00816,Чучер-Сандево,UMK11_MK00816,largest overlap,99.631
+UMK11_skopje,DMKMK00801,Скопје - Аеродром,UMK11_skopje,largest overlap,96.312
+UMK11_skopje,DMKMK00803,Скопје - Бутел,UMK11_skopje,largest overlap,99.408
+UMK11_skopje,DMKMK00804,Скопје - Гази Баба,UMK11_skopje,largest overlap,98.522
+UMK11_skopje,DMKMK00805,Скопје - Ѓорче Петров,UMK11_skopje,largest overlap,99.319
+UMK11_skopje,DMKMK00808,Скопје - Карпош,UMK11_skopje,largest overlap,99.886
+UMK11_skopje,DMKMK00809,Скопје - Кисела Вода,UMK11_skopje,largest overlap,99.063
+UMK11_skopje,DMKMK00811,Скопје - Сарај,UMK11_skopje,largest overlap,99.496
+UMK11_skopje,DMKMK00814,Скопје - Центар,UMK11_skopje,largest overlap,100.0
+UMK11_skopje,DMKMK00815,Скопје - Чаир,UMK11_skopje,largest overlap,100.0
+UMK11_skopje,DMKMK00817,Скопје - Шуто Оризари,UMK11_skopje,largest overlap,99.771
+URS21_80012,URS21_80012,Ada,URS21_80012,northern municipality,100.0
+URS21_80039,URS21_80039,Alibunar,URS21_80039,northern municipality,100.0
+URS21_80047,URS21_80047,Apatin,URS21_80047,northern municipality,100.0
+URS21_80055,URS21_80055,Bač,URS21_80055,northern municipality,100.0
+URS21_80063,URS21_80063,Bačka Palanka,URS21_80063,northern municipality,100.0
+URS21_80071,URS21_80071,Bačka Topola,URS21_80071,northern municipality,100.0
+URS21_80080,URS21_80080,Bački Petrovac,URS21_80080,northern municipality,100.0
+URS21_80098,URS21_80098,Bela Crkva,URS21_80098,northern municipality,100.0
+URS21_80101,URS21_80101,Beočin,URS21_80101,northern municipality,100.0
+URS21_80110,URS21_80110,Bečej,URS21_80110,northern municipality,100.0
+URS21_80128,URS21_80128,Vršac,URS21_80128,northern municipality,100.0
+URS21_80136,URS21_80136,Žabalj,URS21_80136,northern municipality,100.0
+URS21_80144,URS21_80144,Žitište,URS21_80144,northern municipality,100.0
+URS21_80152,URS21_80152,Zrenjanin,URS21_80152,northern municipality,100.0
+URS21_80179,URS21_80179,Inđija,URS21_80179,northern municipality,100.0
+URS21_80187,URS21_80187,Irig,URS21_80187,northern municipality,100.0
+URS21_80195,URS21_80195,Kanjiža,URS21_80195,northern municipality,100.0
+URS21_80209,URS21_80209,Kikinda,URS21_80209,northern municipality,100.0
+URS21_80217,URS21_80217,Kovačica,URS21_80217,northern municipality,100.0
+URS21_80225,URS21_80225,Kovin,URS21_80225,northern municipality,100.0
+URS21_80233,URS21_80233,Kula,URS21_80233,northern municipality,100.0
+URS21_80241,URS21_80241,Mali Iđoš,URS21_80241,northern municipality,100.0
+URS21_80250,URS21_80250,Nova Crnja,URS21_80250,northern municipality,100.0
+URS21_80268,URS21_80268,Novi Bečej,URS21_80268,northern municipality,100.0
+URS21_80276,URS21_80276,Novi Kneževac,URS21_80276,northern municipality,100.0
+URS21_80284,URS21_80284,Novi Sad,URS21_80284,northern municipality,100.0
+URS21_80292,URS21_80292,Opovo,URS21_80292,northern municipality,100.0
+URS21_80306,URS21_80306,Odžaci,URS21_80306,northern municipality,100.0
+URS21_80314,URS21_80314,Pančevo,URS21_80314,northern municipality,100.0
+URS21_80322,URS21_80322,Pećinci,URS21_80322,northern municipality,100.0
+URS21_80349,URS21_80349,Plandište,URS21_80349,northern municipality,100.0
+URS21_80357,URS21_80357,Ruma,URS21_80357,northern municipality,100.0
+URS21_80365,URS21_80365,Senta,URS21_80365,northern municipality,100.0
+URS21_80373,URS21_80373,Sečanj,URS21_80373,northern municipality,100.0
+URS21_80381,URS21_80381,Sombor,URS21_80381,northern municipality,100.0
+URS21_80390,URS21_80390,Srbobran,URS21_80390,northern municipality,100.0
+URS21_80403,URS21_80403,Sremska Mitrovica,URS21_80403,northern municipality,100.0
+URS21_80411,URS21_80411,Sremski Karlovci,URS21_80411,northern municipality,100.0
+URS21_80420,URS21_80420,Stara Pazova,URS21_80420,northern municipality,100.0
+URS21_80438,URS21_80438,Subotica,URS21_80438,northern municipality,100.0
+URS21_80446,URS21_80446,Temerin,URS21_80446,northern municipality,100.0
+URS21_80454,URS21_80454,Titel,URS21_80454,northern municipality,100.0
+URS21_80462,URS21_80462,Vrbas,URS21_80462,northern municipality,100.0
+URS21_80489,URS21_80489,Čoka,URS21_80489,northern municipality,100.0
+URS21_80497,URS21_80497,Šid,URS21_80497,northern municipality,100.0
+URS21_80519,URS21_80519,Petrovaradin,URS21_80519,northern municipality,100.0
+URS21_belgrade,DRS00_6,Beograd,DRS00_6,capital and district,100.0
+URS21_belgrade,DRS00_8,Beogradski,DRS00_8,1900 district,100.0
+URS21_belgrade,URS21_belgrade,Belgrade,DRS00_8,largest overlap,56.666
+USI21_001,DSI001,Ajdovščina,DSI001,1991 municipality,100.0
+USI21_001,USI21_001,Ajdovščina,DSI001,largest overlap,100.0
+USI21_002,DSI002,Beltinci,DSI002,1991 municipality,100.0
+USI21_002,USI21_002,Beltinci,DSI002,largest overlap,100.0
+USI21_003,DSI003,Bled,DSI003,1991 municipality,100.0
+USI21_003,USI21_003,Bled,DSI003,largest overlap,100.0
+USI21_003,USI21_207,Gorje,DSI003,largest overlap,100.0
+USI21_004,DSI004,Bohinj,DSI004,1991 municipality,100.0
+USI21_004,USI21_004,Bohinj,DSI004,largest overlap,100.0
+USI21_005,DSI005,Borovnica,DSI005,1991 municipality,100.0
+USI21_005,USI21_005,Borovnica,DSI005,largest overlap,100.0
+USI21_006,DSI006,Bovec,DSI006,1991 municipality,100.0
+USI21_006,USI21_006,Bovec,DSI006,largest overlap,100.0
+USI21_007,DSI007,Brda,DSI007,1991 municipality,100.0
+USI21_007,USI21_007,Brda,DSI007,largest overlap,99.998
+USI21_008,DSI008,Brezovica,DSI008,1991 municipality,100.0
+USI21_008,USI21_008,Brezovica,DSI008,largest overlap,100.0
+USI21_009,DSI009,Brežice,DSI009,1991 municipality,100.0
+USI21_009,USI21_009,Brežice,DSI009,largest overlap,100.0
+USI21_010,DSI010,Tišina,DSI010,1991 municipality,100.0
+USI21_010,USI21_010,Tišina,DSI010,largest overlap,99.999
+USI21_011,DSI011,Celje,DSI011,1991 municipality,100.0
+USI21_011,USI21_011,Celje,DSI011,largest overlap,100.0
+USI21_012,DSI012,Cerklje na Gorenjskem,DSI012,1991 municipality,100.0
+USI21_012,USI21_012,Cerklje na Gorenjskem,DSI012,largest overlap,100.0
+USI21_013,DSI013,Cerknica,DSI013,1991 municipality,100.0
+USI21_013,USI21_013,Cerknica,DSI013,largest overlap,100.0
+USI21_014,DSI014,Cerkno,DSI014,1991 municipality,100.0
+USI21_014,USI21_014,Cerkno,DSI014,largest overlap,100.0
+USI21_015,DSI015,Črenšovci,DSI015,1991 municipality,100.0
+USI21_015,USI21_015,Črenšovci,DSI015,largest overlap,100.0
+USI21_016,DSI016,Črna na Koroškem,DSI016,1991 municipality,100.0
+USI21_016,USI21_016,Črna na Koroškem,DSI016,largest overlap,100.0
+USI21_017,DSI017,Črnomelj,DSI017,1991 municipality,100.0
+USI21_017,USI21_017,Črnomelj,DSI017,largest overlap,100.0
+USI21_018,DSI018,Destrnik,DSI018,1991 municipality,100.0
+USI21_018,USI21_018,Destrnik,DSI018,largest overlap,100.0
+USI21_019,DSI019,Divača,DSI019,1991 municipality,100.0
+USI21_019,USI21_019,Divača,DSI019,largest overlap,100.0
+USI21_020,DSI020,Dobrepolje,DSI020,1991 municipality,100.0
+USI21_020,USI21_020,Dobrepolje,DSI020,largest overlap,99.995
+USI21_021,DSI021,Dobrova - Polhov Gradec,DSI021,1991 municipality,100.0
+USI21_021,USI21_021,Dobrova - Polhov Gradec,DSI021,largest overlap,100.0
+USI21_022,DSI022,Dol pri Ljubljani,DSI022,1991 municipality,100.0
+USI21_022,USI21_022,Dol pri Ljubljani,DSI022,largest overlap,100.0
+USI21_023,DSI023,Domžale,DSI023,1991 municipality,100.0
+USI21_023,USI21_023,Domžale,DSI023,largest overlap,100.0
+USI21_024,DSI024,Dornava,DSI024,1991 municipality,100.0
+USI21_024,USI21_024,Dornava,DSI024,largest overlap,100.0
+USI21_025,DSI025,Dravograd,DSI025,1991 municipality,100.0
+USI21_025,USI21_025,Dravograd,DSI025,largest overlap,99.999
+USI21_026,DSI026,Duplek,DSI026,1991 municipality,100.0
+USI21_026,USI21_026,Duplek,DSI026,largest overlap,100.0
+USI21_027,DSI027,Gorenja vas - Poljane,DSI027,1991 municipality,100.0
+USI21_027,USI21_027,Gorenja vas - Poljane,DSI027,largest overlap,100.0
+USI21_028,DSI028,Gorišnica,DSI028,1991 municipality,100.0
+USI21_028,USI21_028,Gorišnica,DSI028,largest overlap,100.0
+USI21_028,USI21_196,Cirkulane,DSI028,largest overlap,100.0
+USI21_029,DSI029,Gornja Radgona,DSI029,1991 municipality,100.0
+USI21_029,USI21_029,Gornja Radgona,DSI029,largest overlap,100.0
+USI21_029,USI21_195,Apače,DSI029,largest overlap,99.998
+USI21_030,DSI030,Gornji Grad,DSI030,1991 municipality,100.0
+USI21_030,USI21_030,Gornji Grad,DSI030,largest overlap,100.0
+USI21_031,DSI031,Gornji Petrovci,DSI031,1991 municipality,100.0
+USI21_031,USI21_031,Gornji Petrovci,DSI031,largest overlap,99.999
+USI21_032,DSI032,Grosuplje,DSI032,1991 municipality,100.0
+USI21_032,USI21_032,Grosuplje,DSI032,largest overlap,100.0
+USI21_033,DSI033,Šalovci,DSI033,1991 municipality,100.0
+USI21_033,USI21_033,Šalovci,DSI033,largest overlap,99.999
+USI21_034,DSI034,Hrastnik,DSI034,1991 municipality,100.0
+USI21_034,USI21_034,Hrastnik,DSI034,largest overlap,100.0
+USI21_035,DSI035,Hrpelje - Kozina,DSI035,1991 municipality,100.0
+USI21_035,USI21_035,Hrpelje - Kozina,DSI035,largest overlap,100.0
+USI21_036,DSI036,Idrija,DSI036,1991 municipality,100.0
+USI21_036,USI21_036,Idrija,DSI036,largest overlap,100.0
+USI21_037,DSI037,Ig,DSI037,1991 municipality,100.0
+USI21_037,USI21_037,Ig,DSI037,largest overlap,99.997
+USI21_038,DSI038,Ilirska Bistrica,DSI038,1991 municipality,100.0
+USI21_038,USI21_038,Ilirska Bistrica,DSI038,largest overlap,100.0
+USI21_039,DSI039,Ivančna Gorica,DSI039,1991 municipality,100.0
+USI21_039,USI21_039,Ivančna Gorica,DSI039,largest overlap,100.0
+USI21_040,DSI040,Izola,DSI040,1991 municipality,100.0
+USI21_040,USI21_040,Izola/Isola,DSI040,largest overlap,100.0
+USI21_041,DSI041,Jesenice,DSI041,1991 municipality,100.0
+USI21_041,USI21_041,Jesenice,DSI041,largest overlap,99.999
+USI21_042,DSI042,Juršinci,DSI042,1991 municipality,100.0
+USI21_042,USI21_042,Juršinci,DSI042,largest overlap,100.0
+USI21_043,DSI043,Kamnik,DSI043,1991 municipality,100.0
+USI21_043,USI21_043,Kamnik,DSI043,largest overlap,100.0
+USI21_044,DSI044,Kanal,DSI044,1991 municipality,100.0
+USI21_044,USI21_044,Kanal,DSI044,largest overlap,100.0
+USI21_045,DSI045,Kidričevo,DSI045,1991 municipality,100.0
+USI21_045,USI21_045,Kidričevo,DSI045,largest overlap,99.997
+USI21_046,DSI046,Kobarid,DSI046,1991 municipality,100.0
+USI21_046,USI21_046,Kobarid,DSI046,largest overlap,100.0
+USI21_047,DSI047,Kobilje,DSI047,1991 municipality,100.0
+USI21_047,USI21_047,Kobilje,DSI047,largest overlap,99.998
+USI21_048,DSI048,Kočevje,DSI048,1991 municipality,100.0
+USI21_048,USI21_048,Kočevje,DSI048,largest overlap,99.998
+USI21_049,DSI049,Komen,DSI049,1991 municipality,100.0
+USI21_049,USI21_049,Komen,DSI049,largest overlap,99.999
+USI21_050,DSI050,Koper,DSI050,1991 municipality,100.0
+USI21_050,USI21_050,Koper/Capodistria,DSI050,largest overlap,99.999
+USI21_050,USI21_213,Ankaran,DSI050,largest overlap,100.0
+USI21_051,DSI051,Kozje,DSI051,1991 municipality,100.0
+USI21_051,USI21_051,Kozje,DSI051,largest overlap,100.0
+USI21_052,DSI052,Kranj,DSI052,1991 municipality,100.0
+USI21_052,USI21_052,Kranj,DSI052,largest overlap,100.0
+USI21_053,DSI053,Kranjska Gora,DSI053,1991 municipality,100.0
+USI21_053,USI21_053,Kranjska Gora,DSI053,largest overlap,100.0
+USI21_054,DSI054,Krško,DSI054,1991 municipality,100.0
+USI21_054,USI21_054,Krško,DSI054,largest overlap,100.0
+USI21_054,USI21_197,Kostanjevica na Krki,DSI054,largest overlap,100.0
+USI21_055,DSI055,Kungota,DSI055,1991 municipality,100.0
+USI21_055,USI21_055,Kungota,DSI055,largest overlap,99.999
+USI21_056,DSI056,Kuzma,DSI056,1991 municipality,100.0
+USI21_056,USI21_056,Kuzma,DSI056,largest overlap,99.999
+USI21_057,DSI057,Laško,DSI057,1991 municipality,100.0
+USI21_057,USI21_057,Laško,DSI057,largest overlap,100.0
+USI21_058,DSI058,Lenart,DSI058,1991 municipality,100.0
+USI21_058,USI21_058,Lenart,DSI058,largest overlap,100.0
+USI21_058,USI21_204,Sveta Trojica v Slov. goricah,DSI058,largest overlap,100.0
+USI21_058,USI21_210,Sveti Jurij v Slov. goricah,DSI058,largest overlap,100.0
+USI21_059,DSI059,Lendava,DSI059,1991 municipality,100.0
+USI21_059,USI21_059,Lendava/Lendva,DSI059,largest overlap,99.999
+USI21_060,DSI060,Litija,DSI060,1991 municipality,100.0
+USI21_060,USI21_060,Litija,DSI060,largest overlap,100.0
+USI21_060,USI21_194,Šmartno pri Litiji,DSI060,largest overlap,100.0
+USI21_061,DSI061,Ljubljana,DSI061,1991 municipality,100.0
+USI21_061,USI21_061,Ljubljana,DSI061,largest overlap,100.0
+USI21_062,DSI062,Ljubno,DSI062,1991 municipality,100.0
+USI21_062,USI21_062,Ljubno,DSI062,largest overlap,100.0
+USI21_063,DSI063,Ljutomer,DSI063,1991 municipality,100.0
+USI21_063,USI21_063,Ljutomer,DSI063,largest overlap,100.0
+USI21_064,DSI064,Logatec,DSI064,1991 municipality,100.0
+USI21_064,USI21_064,Logatec,DSI064,largest overlap,100.0
+USI21_065,DSI065,Loška dolina,DSI065,1991 municipality,100.0
+USI21_065,USI21_065,Loška dolina,DSI065,largest overlap,100.0
+USI21_066,DSI066,Loški Potok,DSI066,1991 municipality,100.0
+USI21_066,USI21_066,Loški Potok,DSI066,largest overlap,100.0
+USI21_067,DSI067,Luče,DSI067,1991 municipality,100.0
+USI21_067,USI21_067,Luče,DSI067,largest overlap,99.992
+USI21_068,DSI068,Lukovica,DSI068,1991 municipality,100.0
+USI21_068,USI21_068,Lukovica,DSI068,largest overlap,100.0
+USI21_069,DSI069,Majšperk,DSI069,1991 municipality,100.0
+USI21_069,USI21_069,Majšperk,DSI069,largest overlap,99.999
+USI21_070,DSI070,Maribor,DSI070,1991 municipality,100.0
+USI21_070,USI21_070,Maribor,DSI070,largest overlap,100.0
+USI21_071,DSI071,Medvode,DSI071,1991 municipality,100.0
+USI21_071,USI21_071,Medvode,DSI071,largest overlap,100.0
+USI21_072,DSI072,Mengeš,DSI072,1991 municipality,100.0
+USI21_072,USI21_072,Mengeš,DSI072,largest overlap,100.0
+USI21_073,DSI073,Metlika,DSI073,1991 municipality,100.0
+USI21_073,USI21_073,Metlika,DSI073,largest overlap,99.999
+USI21_074,DSI074,Mežica,DSI074,1991 municipality,100.0
+USI21_074,USI21_074,Mežica,DSI074,largest overlap,99.999
+USI21_075,DSI075,Miren - Kostanjevica,DSI075,1991 municipality,100.0
+USI21_075,USI21_075,Miren - Kostanjevica,DSI075,largest overlap,99.996
+USI21_076,DSI076,Mislinja,DSI076,1991 municipality,100.0
+USI21_076,USI21_076,Mislinja,DSI076,largest overlap,100.0
+USI21_077,DSI077,Moravče,DSI077,1991 municipality,100.0
+USI21_077,USI21_077,Moravče,DSI077,largest overlap,100.0
+USI21_078,DSI078,Moravske Toplice,DSI078,1991 municipality,100.0
+USI21_078,USI21_078,Moravske Toplice,DSI078,largest overlap,100.0
+USI21_079,DSI079,Mozirje,DSI079,1991 municipality,100.0
+USI21_079,USI21_079,Mozirje,DSI079,largest overlap,100.0
+USI21_079,USI21_209,Rečica ob Savinji,DSI079,largest overlap,100.0
+USI21_080,DSI080,Murska Sobota,DSI080,1991 municipality,100.0
+USI21_080,USI21_080,Murska Sobota,DSI080,largest overlap,100.0
+USI21_081,DSI081,Muta,DSI081,1991 municipality,100.0
+USI21_081,USI21_081,Muta,DSI081,largest overlap,99.999
+USI21_082,DSI082,Naklo,DSI082,1991 municipality,100.0
+USI21_082,USI21_082,Naklo,DSI082,largest overlap,100.0
+USI21_083,DSI083,Nazarje,DSI083,1991 municipality,100.0
+USI21_083,USI21_083,Nazarje,DSI083,largest overlap,100.0
+USI21_084,DSI084,Nova Gorica,DSI084,1991 municipality,100.0
+USI21_084,USI21_084,Nova Gorica,DSI084,largest overlap,100.0
+USI21_084,USI21_201,Renče - Vogrsko,DSI084,largest overlap,100.0
+USI21_085,DSI085,Novo mesto,DSI085,1991 municipality,100.0
+USI21_085,USI21_085,Novo mesto,DSI085,largest overlap,100.0
+USI21_085,USI21_203,Straža,DSI085,largest overlap,100.0
+USI21_085,USI21_206,Šmarješke Toplice,DSI085,largest overlap,100.0
+USI21_086,DSI086,Odranci,DSI086,1991 municipality,100.0
+USI21_086,USI21_086,Odranci,DSI086,largest overlap,100.0
+USI21_087,DSI087,Ormož,DSI087,1991 municipality,100.0
+USI21_087,USI21_087,Ormož,DSI087,largest overlap,100.0
+USI21_087,USI21_202,Središče ob Dravi,DSI087,largest overlap,99.999
+USI21_087,USI21_205,Sveti Tomaž,DSI087,largest overlap,100.0
+USI21_088,DSI088,Osilnica,DSI088,1991 municipality,100.0
+USI21_088,USI21_088,Osilnica,DSI088,largest overlap,99.998
+USI21_089,DSI089,Pesnica,DSI089,1991 municipality,100.0
+USI21_089,USI21_089,Pesnica,DSI089,largest overlap,100.0
+USI21_090,DSI090,Piran,DSI090,1991 municipality,100.0
+USI21_090,USI21_090,Piran/Pirano,DSI090,largest overlap,99.893
+USI21_091,DSI091,Pivka,DSI091,1991 municipality,100.0
+USI21_091,USI21_091,Pivka,DSI091,largest overlap,100.0
+USI21_092,DSI092,Podčetrtek,DSI092,1991 municipality,100.0
+USI21_092,USI21_092,Podčetrtek,DSI092,largest overlap,99.999
+USI21_093,DSI093,Podvelka,DSI093,1991 municipality,100.0
+USI21_093,USI21_093,Podvelka,DSI093,largest overlap,100.0
+USI21_094,DSI094,Postojna,DSI094,1991 municipality,100.0
+USI21_094,USI21_094,Postojna,DSI094,largest overlap,100.0
+USI21_095,DSI095,Preddvor,DSI095,1991 municipality,100.0
+USI21_095,USI21_095,Preddvor,DSI095,largest overlap,100.0
+USI21_096,DSI096,Ptuj,DSI096,1991 municipality,100.0
+USI21_096,USI21_096,Ptuj,DSI096,largest overlap,100.0
+USI21_097,DSI097,Puconci,DSI097,1991 municipality,100.0
+USI21_097,USI21_097,Puconci,DSI097,largest overlap,100.0
+USI21_098,DSI098,Rače - Fram,DSI098,1991 municipality,100.0
+USI21_098,USI21_098,Rače - Fram,DSI098,largest overlap,100.0
+USI21_099,DSI099,Radeče,DSI099,1991 municipality,100.0
+USI21_099,USI21_099,Radeče,DSI099,largest overlap,100.0
+USI21_100,DSI100,Radenci,DSI100,1991 municipality,100.0
+USI21_100,USI21_100,Radenci,DSI100,largest overlap,99.991
+USI21_101,DSI101,Radlje ob Dravi,DSI101,1991 municipality,100.0
+USI21_101,USI21_101,Radlje ob Dravi,DSI101,largest overlap,99.999
+USI21_102,DSI102,Radovljica,DSI102,1991 municipality,100.0
+USI21_102,USI21_102,Radovljica,DSI102,largest overlap,100.0
+USI21_103,DSI103,Ravne na Koroškem,DSI103,1991 municipality,100.0
+USI21_103,USI21_103,Ravne na Koroškem,DSI103,largest overlap,100.0
+USI21_104,DSI104,Ribnica,DSI104,1991 municipality,100.0
+USI21_104,USI21_104,Ribnica,DSI104,largest overlap,100.0
+USI21_105,DSI105,Rogašovci,DSI105,1991 municipality,100.0
+USI21_105,USI21_105,Rogašovci,DSI105,largest overlap,99.999
+USI21_106,DSI106,Rogaška Slatina,DSI106,1991 municipality,100.0
+USI21_106,USI21_106,Rogaška Slatina,DSI106,largest overlap,100.0
+USI21_107,DSI107,Rogatec,DSI107,1991 municipality,100.0
+USI21_107,USI21_107,Rogatec,DSI107,largest overlap,99.999
+USI21_108,DSI108,Ruše,DSI108,1991 municipality,100.0
+USI21_108,USI21_108,Ruše,DSI108,largest overlap,100.0
+USI21_109,DSI109,Semič,DSI109,1991 municipality,100.0
+USI21_109,USI21_109,Semič,DSI109,largest overlap,100.0
+USI21_110,DSI110,Sevnica,DSI110,1991 municipality,100.0
+USI21_110,USI21_110,Sevnica,DSI110,largest overlap,100.0
+USI21_111,DSI111,Sežana,DSI111,1991 municipality,100.0
+USI21_111,USI21_111,Sežana,DSI111,largest overlap,100.0
+USI21_112,DSI112,Slovenj Gradec,DSI112,1991 municipality,100.0
+USI21_112,USI21_112,Slovenj Gradec,DSI112,largest overlap,100.0
+USI21_113,DSI113,Slovenska Bistrica,DSI113,1991 municipality,100.0
+USI21_113,USI21_113,Slovenska Bistrica,DSI113,largest overlap,100.0
+USI21_113,USI21_198,Makole,DSI113,largest overlap,100.0
+USI21_113,USI21_200,Poljčane,DSI113,largest overlap,100.0
+USI21_114,DSI114,Slovenske Konjice,DSI114,1991 municipality,100.0
+USI21_114,USI21_114,Slovenske Konjice,DSI114,largest overlap,100.0
+USI21_115,DSI115,Starše,DSI115,1991 municipality,100.0
+USI21_115,USI21_115,Starše,DSI115,largest overlap,100.0
+USI21_116,DSI116,Sveti Jurij,DSI116,1991 municipality,100.0
+USI21_116,USI21_116,Sveti Jurij ob Ščavnici,DSI116,largest overlap,100.0
+USI21_117,DSI117,Šenčur,DSI117,1991 municipality,100.0
+USI21_117,USI21_117,Šenčur,DSI117,largest overlap,100.0
+USI21_118,DSI118,Šentilj,DSI118,1991 municipality,100.0
+USI21_118,USI21_118,Šentilj,DSI118,largest overlap,100.0
+USI21_119,DSI119,Šentjernej,DSI119,1991 municipality,100.0
+USI21_119,USI21_119,Šentjernej,DSI119,largest overlap,100.0
+USI21_120,DSI120,Šentjur pri Celju,DSI120,1991 municipality,100.0
+USI21_120,USI21_120,Šentjur,DSI120,largest overlap,100.0
+USI21_121,DSI121,Škocjan,DSI121,1991 municipality,100.0
+USI21_121,USI21_121,Škocjan,DSI121,largest overlap,100.0
+USI21_122,DSI122,Škofja Loka,DSI122,1991 municipality,100.0
+USI21_122,USI21_122,Škofja Loka,DSI122,largest overlap,100.0
+USI21_123,DSI123,Škofljica,DSI123,1991 municipality,100.0
+USI21_123,USI21_123,Škofljica,DSI123,largest overlap,100.0
+USI21_124,DSI124,Šmarje pri Jelšah,DSI124,1991 municipality,100.0
+USI21_124,USI21_124,Šmarje pri Jelšah,DSI124,largest overlap,100.0
+USI21_125,DSI125,Šmartno ob Paki,DSI125,1991 municipality,100.0
+USI21_125,USI21_125,Šmartno ob Paki,DSI125,largest overlap,100.0
+USI21_126,DSI126,Šoštanj,DSI126,1991 municipality,100.0
+USI21_126,USI21_126,Šoštanj,DSI126,largest overlap,100.0
+USI21_127,DSI127,Štore,DSI127,1991 municipality,100.0
+USI21_127,USI21_127,Štore,DSI127,largest overlap,100.0
+USI21_128,DSI128,Tolmin,DSI128,1991 municipality,100.0
+USI21_128,USI21_128,Tolmin,DSI128,largest overlap,100.0
+USI21_129,DSI129,Trbovlje,DSI129,1991 municipality,100.0
+USI21_129,USI21_129,Trbovlje,DSI129,largest overlap,100.0
+USI21_130,DSI130,Trebnje,DSI130,1991 municipality,100.0
+USI21_130,USI21_130,Trebnje,DSI130,largest overlap,100.0
+USI21_130,USI21_199,Mokronog - Trebelno,DSI130,largest overlap,100.0
+USI21_130,USI21_211,Šentrupert,DSI130,largest overlap,100.0
+USI21_130,USI21_212,Mirna,DSI130,largest overlap,100.0
+USI21_131,DSI131,Tržič,DSI131,1991 municipality,100.0
+USI21_131,USI21_131,Tržič,DSI131,largest overlap,100.0
+USI21_132,DSI132,Turnišče,DSI132,1991 municipality,100.0
+USI21_132,USI21_132,Turnišče,DSI132,largest overlap,100.0
+USI21_133,DSI133,Velenje,DSI133,1991 municipality,100.0
+USI21_133,USI21_133,Velenje,DSI133,largest overlap,100.0
+USI21_134,DSI134,Velike Lašče,DSI134,1991 municipality,100.0
+USI21_134,USI21_134,Velike Lašče,DSI134,largest overlap,100.0
+USI21_135,DSI135,Videm,DSI135,1991 municipality,100.0
+USI21_135,USI21_135,Videm,DSI135,largest overlap,100.0
+USI21_136,DSI136,Vipava,DSI136,1991 municipality,100.0
+USI21_136,USI21_136,Vipava,DSI136,largest overlap,100.0
+USI21_137,DSI137,Vitanje,DSI137,1991 municipality,100.0
+USI21_137,USI21_137,Vitanje,DSI137,largest overlap,100.0
+USI21_138,DSI138,Vodice,DSI138,1991 municipality,100.0
+USI21_138,USI21_138,Vodice,DSI138,largest overlap,100.0
+USI21_139,DSI139,Vojnik,DSI139,1991 municipality,100.0
+USI21_139,USI21_139,Vojnik,DSI139,largest overlap,100.0
+USI21_140,DSI140,Vrhnika,DSI140,1991 municipality,100.0
+USI21_140,USI21_140,Vrhnika,DSI140,largest overlap,100.0
+USI21_140,USI21_208,Log - Dragomer,DSI140,largest overlap,100.0
+USI21_141,DSI141,Vuzenica,DSI141,1991 municipality,100.0
+USI21_141,USI21_141,Vuzenica,DSI141,largest overlap,100.0
+USI21_142,DSI142,Zagorje ob Savi,DSI142,1991 municipality,100.0
+USI21_142,USI21_142,Zagorje ob Savi,DSI142,largest overlap,100.0
+USI21_143,DSI143,Zavrč,DSI143,1991 municipality,100.0
+USI21_143,USI21_143,Zavrč,DSI143,largest overlap,99.999
+USI21_144,DSI144,Zreče,DSI144,1991 municipality,100.0
+USI21_144,USI21_144,Zreče,DSI144,largest overlap,100.0
+USI21_146,DSI146,Železniki,DSI146,1991 municipality,100.0
+USI21_146,USI21_146,Železniki,DSI146,largest overlap,100.0
+USI21_147,DSI147,Žiri,DSI147,1991 municipality,100.0
+USI21_147,USI21_147,Žiri,DSI147,largest overlap,100.0
+USI21_148,DSI148,Benedikt,DSI148,1991 municipality,100.0
+USI21_148,USI21_148,Benedikt,DSI148,largest overlap,100.0
+USI21_149,DSI149,Bistrica ob Sotli,DSI149,1991 municipality,100.0
+USI21_149,USI21_149,Bistrica ob Sotli,DSI149,largest overlap,99.999
+USI21_150,DSI150,Bloke,DSI150,1991 municipality,100.0
+USI21_150,USI21_150,Bloke,DSI150,largest overlap,100.0
+USI21_151,DSI151,Braslovče,DSI151,1991 municipality,100.0
+USI21_151,USI21_151,Braslovče,DSI151,largest overlap,100.0
+USI21_152,DSI152,Cankova,DSI152,1991 municipality,100.0
+USI21_152,USI21_152,Cankova,DSI152,largest overlap,100.0
+USI21_153,DSI153,Cerkvenjak,DSI153,1991 municipality,100.0
+USI21_153,USI21_153,Cerkvenjak,DSI153,largest overlap,100.0
+USI21_154,DSI154,Dobje,DSI154,1991 municipality,100.0
+USI21_154,USI21_154,Dobje,DSI154,largest overlap,100.0
+USI21_155,DSI155,Dobrna,DSI155,1991 municipality,100.0
+USI21_155,USI21_155,Dobrna,DSI155,largest overlap,100.0
+USI21_156,DSI156,Dobrovnik,DSI156,1991 municipality,100.0
+USI21_156,USI21_156,Dobrovnik/Dobronak,DSI156,largest overlap,100.0
+USI21_157,DSI157,Dolenjske Toplice,DSI157,1991 municipality,100.0
+USI21_157,USI21_157,Dolenjske Toplice,DSI157,largest overlap,100.0
+USI21_158,DSI158,Grad,DSI158,1991 municipality,100.0
+USI21_158,USI21_158,Grad,DSI158,largest overlap,100.0
+USI21_159,DSI159,Hajdina,DSI159,1991 municipality,100.0
+USI21_159,USI21_159,Hajdina,DSI159,largest overlap,100.0
+USI21_160,DSI160,Hoče - Slivnica,DSI160,1991 municipality,100.0
+USI21_160,USI21_160,Hoče - Slivnica,DSI160,largest overlap,100.0
+USI21_161,DSI161,Hodoš,DSI161,1991 municipality,100.0
+USI21_161,USI21_161,Hodoš/Hodos,DSI161,largest overlap,99.999
+USI21_162,DSI162,Horjul,DSI162,1991 municipality,100.0
+USI21_162,USI21_162,Horjul,DSI162,largest overlap,100.0
+USI21_163,DSI163,Jezersko,DSI163,1991 municipality,100.0
+USI21_163,USI21_163,Jezersko,DSI163,largest overlap,100.0
+USI21_164,DSI164,Komenda,DSI164,1991 municipality,100.0
+USI21_164,USI21_164,Komenda,DSI164,largest overlap,100.0
+USI21_165,DSI165,Kostel,DSI165,1991 municipality,100.0
+USI21_165,USI21_165,Kostel,DSI165,largest overlap,99.948
+USI21_166,DSI166,Križevci,DSI166,1991 municipality,100.0
+USI21_166,USI21_166,Križevci,DSI166,largest overlap,100.0
+USI21_167,DSI167,Lovrenc na Pohorju,DSI167,1991 municipality,100.0
+USI21_167,USI21_167,Lovrenc na Pohorju,DSI167,largest overlap,100.0
+USI21_168,DSI168,Markovci,DSI168,1991 municipality,100.0
+USI21_168,USI21_168,Markovci,DSI168,largest overlap,100.0
+USI21_169,DSI169,Miklavž na Dravskem polju,DSI169,1991 municipality,100.0
+USI21_169,USI21_169,Miklavž na Dravskem polju,DSI169,largest overlap,100.0
+USI21_170,DSI170,Mirna Peč,DSI170,1991 municipality,100.0
+USI21_170,USI21_170,Mirna Peč,DSI170,largest overlap,100.0
+USI21_171,DSI171,Oplotnica,DSI171,1991 municipality,100.0
+USI21_171,USI21_171,Oplotnica,DSI171,largest overlap,100.0
+USI21_172,DSI172,Podlehnik,DSI172,1991 municipality,100.0
+USI21_172,USI21_172,Podlehnik,DSI172,largest overlap,100.0
+USI21_173,DSI173,Polzela,DSI173,1991 municipality,100.0
+USI21_173,USI21_173,Polzela,DSI173,largest overlap,100.0
+USI21_174,DSI174,Prebold,DSI174,1991 municipality,100.0
+USI21_174,USI21_174,Prebold,DSI174,largest overlap,100.0
+USI21_175,DSI175,Prevalje,DSI175,1991 municipality,100.0
+USI21_175,USI21_175,Prevalje,DSI175,largest overlap,100.0
+USI21_176,DSI176,Razkrižje,DSI176,1991 municipality,100.0
+USI21_176,USI21_176,Razkrižje,DSI176,largest overlap,99.999
+USI21_177,DSI177,Ribnica na Pohorju,DSI177,1991 municipality,100.0
+USI21_177,USI21_177,Ribnica na Pohorju,DSI177,largest overlap,100.0
+USI21_178,DSI178,Selnica ob Dravi,DSI178,1991 municipality,100.0
+USI21_178,USI21_178,Selnica ob Dravi,DSI178,largest overlap,99.999
+USI21_179,DSI179,Sodražica,DSI179,1991 municipality,100.0
+USI21_179,USI21_179,Sodražica,DSI179,largest overlap,100.0
+USI21_180,DSI180,Solčava,DSI180,1991 municipality,100.0
+USI21_180,USI21_180,Solčava,DSI180,largest overlap,100.0
+USI21_181,DSI181,Sveta Ana,DSI181,1991 municipality,100.0
+USI21_181,USI21_181,Sveta Ana,DSI181,largest overlap,100.0
+USI21_182,DSI182,Sveti Andraž v Slov. goricah,DSI182,1991 municipality,100.0
+USI21_182,USI21_182,Sveti Andraž v Slov. goricah,DSI182,largest overlap,100.0
+USI21_183,DSI183,Šempeter - Vrtojba,DSI183,1991 municipality,100.0
+USI21_183,USI21_183,Šempeter - Vrtojba,DSI183,largest overlap,99.999
+USI21_184,DSI184,Tabor,DSI184,1991 municipality,100.0
+USI21_184,USI21_184,Tabor,DSI184,largest overlap,100.0
+USI21_185,DSI185,Trnovska vas,DSI185,1991 municipality,100.0
+USI21_185,USI21_185,Trnovska vas,DSI185,largest overlap,100.0
+USI21_186,DSI186,Trzin,DSI186,1991 municipality,100.0
+USI21_186,USI21_186,Trzin,DSI186,largest overlap,100.0
+USI21_187,DSI187,Velika Polana,DSI187,1991 municipality,100.0
+USI21_187,USI21_187,Velika Polana,DSI187,largest overlap,100.0
+USI21_188,DSI188,Veržej,DSI188,1991 municipality,100.0
+USI21_188,USI21_188,Veržej,DSI188,largest overlap,100.0
+USI21_189,DSI189,Vransko,DSI189,1991 municipality,100.0
+USI21_189,USI21_189,Vransko,DSI189,largest overlap,100.0
+USI21_190,DSI190,Žalec,DSI190,1991 municipality,100.0
+USI21_190,USI21_190,Žalec,DSI190,largest overlap,100.0
+USI21_191,DSI191,Žetale,DSI191,1991 municipality,100.0
+USI21_191,USI21_191,Žetale,DSI191,largest overlap,100.0
+USI21_192,DSI192,Žirovnica,DSI192,1991 municipality,100.0
+USI21_192,USI21_192,Žirovnica,DSI192,largest overlap,100.0
+USI21_193,DSI193,Žužemberk,DSI193,1991 municipality,100.0
+USI21_193,USI21_193,Žužemberk,DSI193,largest overlap,100.0

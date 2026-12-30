@@ -285,6 +285,7 @@ function detail(){
     else if(selectedTile?.partial)out+='<p class="small">The full historic outline is shown. Only some component tiles have separate returns for this date.</p>';
     if(mapStyle==='area'&&!selectedTile)out+='<p class="small">This record has no area fill. Switch to Pie charts for its location.</p>';
     let warning=cautions(selectedTile?.outline.labelPlace?selectedTile.p:p,r);
+    if(selectedTile?.outline.common&&r[2].startsWith('xRS'))warning=db.additions[r[2]].note+' '+comparisonMethod(selectedTile);
     if(warning)out+=`<p class="caution">${esc(warning)}</p>`;
     else if(/sum of [0-9]+ city parts/.test(r[6]||''))out+=`<p class="small">${esc(r[6].split(' · ').at(-1).replace('sum of','Sum of'))}. The area covered can change between censuses.</p>`;
    }else{

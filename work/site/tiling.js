@@ -190,8 +190,13 @@ function planTiling(){
       if(!batches.has(key))batches.set(key,{region,inventory,points:new Map()});
       const b=batches.get(key);
       const direct=id===old&&outlines.has(old)&&!officialOutlines.has(old)&&!areaLevel(old);
-      const fine=inventory.early.has(old)||direct?old:null;
       const local=officialOutlines.get(unit)?.co===co?unit:null;
+      // Some linked towns (Senj, for example) have a verified cell in
+      // this census inventory even though the static overlap list lacks
+      // their municipality. Require agreement with the dated owner.
+      const linked=local&&id!==old&&!areaLevel(old)&&outlines.has(old)&&
+        !officialOutlines.has(old)&&tileOwner(old,r)===fixedID(local);
+      const fine=inventory.early.has(old)||direct||linked?old:null;
       let entry=b.points.get(id);
       if(!entry){
         entry={early:fine,local,rows:[]};b.points.set(id,entry)

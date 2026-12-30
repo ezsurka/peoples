@@ -242,6 +242,7 @@ const featured={
  'vojvodina-1931':['Vojvodina · 1931','voiv',1931,'c','M2300002'],
  'vojvodina-1921':['Vojvodina · 1921','voiv',1921,'c','M2300002'],
  'belgrade-1880':['Belgrade · 1880','belgrade',1880,'c','RS792680'],
+ 'danube-1890':['Sava and Danube · 1890','belgrade',1890,'c','M4800001',10],
  'yugoslavia-1961':['Yugoslavia · 1961','yugo',1961,'c','RS792680'],
  'balkans-1990':['Western Balkans · 1991','balkan',1991,'c','BA3191281'],
  'balkans-2010':['Balkans · 2011','southeast',2011,'c','BG727011'],
@@ -402,7 +403,7 @@ function matchGreekSelection(dates){
   }
   comparison=null
 }
-const eligible=(p,r,style=requestedStyle)=>tableEligible(r)&&resolutionVisible(r,style)&&matchMeasure(r)&&!(austrianView==='district'?localReturn(r):actualDistrict(p,r));
+const eligible=(p,r,style=requestedStyle)=>tableEligible(r,style)&&resolutionVisible(r,style)&&matchMeasure(r)&&!(austrianView==='district'?localReturn(r):actualDistrict(p,r));
 function choose(p,y,asWindow=grouped,style=requestedStyle){
   let t=asWindow?firstYear(y):y,last=asWindow?t+windowSize-1:t,found;
   for(let r of p[5]){

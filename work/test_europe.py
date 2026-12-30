@@ -64,7 +64,7 @@ with sync_playwright() as pw:
         assert ev("comparison.id==='URS21_belgrade'&&selectedTile.r[3]===908879")
         print(w,'Bratislava, Košice, Skopje and Belgrade return and outline checks passed',flush=True)
         for key,co,count,fixed,n in [
-            ('finland-2025','FI',308,308,5652881),
+            ('finland-2025','FI',308,8,5652881),
             ('moldova-2024','MD',35,35,2409207),
             ('bosnia-2013','BA',142,138,3531159),
             ('kosovo-2024','XK',38,38,1585566),
@@ -82,7 +82,9 @@ with sync_playwright() as pw:
                 assert v==[size,n],(key,v)
                 assert ev("!!selectedTile&&hit.every(s=>s.area)&&!document.querySelector('.donut')&&document.body.scrollWidth<=innerWidth+1")
                 if co=='FI':
-                    assert ev("selectedTile.r[3]===694392&&comparison.profile[5].length===36")
+                    expected=[694392,40] if mode=='areas' else [1821533,47]
+                    current=ev("[selectedTile.r[3],comparison.profile[5].length]")
+                    assert current==expected,current
                 else:
                     assert ev("selectedTile.r[1]==='N'")
                     click('#other')

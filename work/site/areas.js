@@ -155,9 +155,9 @@ function municipalSelection(p,index,historic){
   if(!useMunicipal(historic?'historic':'area'))return;
   let found;
   for(const [unit] of Object.values(db.official.links[p[6]]||{})){
-    const id=historic?fixedID(unit):unit;
-    if(!db.municipal[unit]&&!db.municipal[id])continue;
-    const match=index.get(id)||index.get(fixedID(unit));
+    const ref=fixedID(unit);
+    if(!db.municipal[unit]&&!db.municipal[ref])continue;
+    const match=index.get(historic?commonID(ref):unit)||index.get(ref);
     if(match&&found&&match!==found)return;
     if(match)found=match
   }
@@ -277,7 +277,7 @@ function areaNotes(tile){
   const {r,parts,large}=tile;
   // Keep the messages separate so each has an exact catalogue entry.
   const notes=[];
-  if(tile.laterLinks||db.chapter||nativeCensus(tile.outline)||db.additions?.[r[2]]?.geography)notes.push(comparisonMethod(tile));
+  if(tile.outline.common||tile.laterLinks||db.chapter||nativeCensus(tile.outline)||db.additions?.[r[2]]?.geography)notes.push(comparisonMethod(tile));
   else if(tile.wider)notes.push('These entries belong to the larger commune in the 1956 table.');
   else if(tile.origins)notes.push(comparisonMethod(tile),'Percentages measure overlap with the reference boundary.');
   else notes.push(large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.');

@@ -91,8 +91,17 @@ with sync_playwright() as pw:
             tileByID=new Map(items.map(a=>[geometryID(a),a]));
             const counted=new Map();
             for(const a of items)for(const part of a.parts||[a])counted.set(part.r,geometryID(a));
+            const inventories=new Map();
+            for(const [ref,g] of fixedOutlines){
+              const cells=g.editions?.get(t)?.tiles;
+              if(!cells)continue;
+              const id=commonID(ref);
+              if(!inventories.has(id))inventories.set(id,[]);
+              inventories.get(id).push(...cells)
+            }
             for(const [id,g] of fixedOutlines){
-              const ids=g.editions?.get(t)?.tiles;
+              if(commonID(id)!==id)continue;
+              const ids=inventories.get(id);
               // Derive expected owners from the actual boundary inventory,
               // independently of the lookup used to assemble the totals.
               const excluded=rejected.get(id),area=tileByID.get(id);
