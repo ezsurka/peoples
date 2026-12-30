@@ -23,7 +23,7 @@ function distribution(entries,total,m,src,other=null,history=null,denominator=to
     let a=u;u+=360*v/base;return `${color(k,m)} ${a}deg ${u}deg`
   });
   let ring=multi||mapStyle==='area'?'':`<div class="donut" style="background:conic-gradient(${stops.join(',')})" aria-hidden="true"></div>`;
-  let num=grid?`<span>Strongest map evidence</span><strong style="font-size:23px">${esc(groupLabel(entries[0][0]))}</strong>`:`<span>${selectedTile?.parts?'Population in mapped entries':share?'Resident population':m==='U'&&src==='at'?'Citizens enumerated':registerScope(selected)?.count||'Recorded population'}</span><strong>${fmt(total)}</strong>`;
+  let num=grid?`<span>Strongest map evidence</span><strong style="font-size:23px">${esc(groupLabel(entries[0][0]))}</strong>`:`<span>${selectedTile?.parts?'Population in mapped entries':share?'Resident population':stateReturn(src)?db.ext[src][7]:m==='U'&&src==='at'?'Citizens enumerated':registerScope(selected)?.count||'Recorded population'}</span><strong>${fmt(total)}</strong>`;
   return `<div class="dist">${ring}<div class="num">${num}</div></div>
   ${mapStyle==='area'&&!multi?'<div class="mixLine">'+bar(entries,src,m)+'</div>':''}
   ${share?'<p class="small">'+(declaration(src)?'Shares use valid declarations. Population includes all residents.':'The source gives rounded shares and total population only.')+'</p>':''}
@@ -230,6 +230,36 @@ function surveyDetail(p,names){
   }
   return out+regionalNotes(p,r)
 }
+// National sources and state maps are different observations. Link the two
+// without attributing a state distribution to an individual municipality.
+function austrianMapLink(t,count){
+  const hash='austria-'+t+'-areas';
+  return `<a class="link" data-map="${hash}" href="${esc(mapLink(hash))}">${t} · ${count} of 9 states ${icon('right')}</a>`
+}
+function stateCount(data,t){
+  return Object.values(data.austriaStates||{}).filter(([,dates])=>dates.includes(t)).length
+}
+function austrianCoverage(p,r){
+  if(mode!=='c'||!db.austriaStates||activeTable)return '';
+  if(regionalView()){
+    if(!r||!['AT','AT-EST','AT-KTN','AT-BGL'].includes(p?.region))return '';
+    const n=stateCount(db,r[0]);
+    return n?`<p class="small">State maps · ${austrianMapLink(r[0],n)}</p>`:''
+  }
+  const start=grouped?firstYear(year):year,end=grouped?start+windowSize-1:start;
+  if(end<1920||start>1991||basis==='eth'||r&&!stateReturn(r[2])||start<=1910&&preferredYear===1910)return '';
+  const owner=selected?.[5]?.find(row=>db.austriaStates[row[2]]);
+  if(!owner&&!selected?.[5]?.some(row=>stateReturn(row[2])))return '';
+  const states=Object.values(db.austriaStates).map(([id])=>byID.get(id)).filter(q=>q&&choose(q,year));
+  if(!states.length){
+    if(start<=1949&&end>=1949)return '<p class="info">No Austrian state total here. The <a class="link" href="#country-AT-KTN-EDU-1949-L">1949 Carinthia register</a> covers pupils only.</p>';
+    return ''
+  }
+  const state=owner&&states.find(q=>q[6]===db.austriaStates[owner[2]][0]);
+  const button=state?`<button class="switch" data-state="${state[6]}">Show ${esc(state[0])} state total · ${choose(state,year)[0]} ${icon('right')}</button>`:'';
+  const scope=r?'Figures cover whole states.':state?'This place has no separate return.':'No return for the selected area.';
+  return `<p class="small">Austria · ${states.length} of 9 states with returns. ${scope}</p>${button}`
+}
 function detail(){
  if(loadingSeries)return;
  syncTile();
@@ -237,7 +267,7 @@ function detail(){
  if(mode==='e')out=gridPanel();
  else if(surveyView()){
    names=p?orderedNames(p):null;
-   out=surveyDetail(p,names)
+   out=surveyDetail(p,names)+austrianCoverage(p,p&&choose(p,year))
  }
  else if(regionalView()&&!p){
    out=`<h2>Regional history</h2><p class="info">Select a region to explore its census history. A blank outline has no return for this date and measure.</p>`
@@ -248,6 +278,7 @@ function detail(){
  }else if(!p[5].length){
    names=orderedNames(p);
    out=head(historicTiles?'Historic area':'Tile',names.title,names,coords(p.x,p[4]))+`<p class="info">${coverageExplanation(comparison?.id)||'No matching tile in this time window. Switch to Pie charts to inspect individual returns.'}</p>`
+   out+=austrianCoverage(p,null)
  }else{
    const r=mapStyle==='area'?selectedTile?.r:choose(p,year),other=p[5].find(x=>r&&x[0]===r[0]&&x[1]!==r[1]);
    const title=regionalView()?'Regional history':historicTiles?'Historic area':mapStyle==='area'?'Tile':r?noteBySrc(r[2]):'Selected place';
@@ -261,6 +292,8 @@ function detail(){
    }else if(selectedTile?.parts){
      out=head(title,names.title,names,areaSubtitle(selectedTile)+' · '+coords(p.x,p[4]))
    }else out=head(title,names.title,names,reg+' · '+coords(p.x,p[4]));
+   const coverage=austrianCoverage(p,r);
+   out+=coverage;
    if(r){
     let [t,m,s,total,counts]=r;
     out+=`<div class="subrow"><h3>${question(r)}</h3><span class="stamp">${t}</span></div>${distribution(pairs(counts),total,m,s,other,p[5],groupTotal(r))}`;
@@ -308,7 +341,8 @@ function detail(){
     else if(/sum of [0-9]+ city parts/.test(r[6]||''))out+=`<p class="small">${esc(r[6].split(' · ').at(-1).replace('sum of','Sum of'))}. The area covered can change between censuses.</p>`;
    }else{
     let best=nearest(year,p[5].map(x=>x[0]));
-    out+=`<h3>No matching record · ${periodTitle()}</h3><p class="info">${mapStyle==='area'?coverageExplanation(comparison?.id)||'This exact area has no matching return.':'This place has no record in the current map and measure.'} The chart below shows available returns.</p><button class="switch" data-y="${best}">Show ${best} ${icon('right')}</button>`;
+    if(!coverage)out+=`<h3>No matching record · ${periodTitle()}</h3><p class="info">${mapStyle==='area'?coverageExplanation(comparison?.id)||'This exact area has no matching return.':'This place has no record in the current map and measure.'} The chart below shows available returns.</p>`;
+    out+=`<button class="switch" data-y="${best}">Show ${best} ${icon('right')}</button>`;
    }
    const same=mapStyle==='area'?[]:p.nearby.filter(a=>a!==p&&a.x===p.x&&a.y===p.y&&choose(a,year));
    if(same.length)out+=`<p class="small">Same mapped coordinates · ${same.map(a=>`<button class="link" translate="no" data-place="${esc(a[6])}">${esc(a[0])} (${fmt(choose(a,year)[3])})</button>`).join(' · ')}</p>`;
@@ -342,6 +376,8 @@ function detail(){
  if($('other'))$('other').onclick=()=>{let m=(selectedTile?.r||choose(p,year))[1];setBasis(m==='N'||m==='X'?'lang':'eth')};
  if($('notes'))$('notes').onclick=$('record').onclick=()=>recordNotes(selectedTile?.p||p,selectedTile?.r||choose(p,year),selectedTile?.outline);
  for(let b of $('detail').querySelectorAll('[data-y]'))b.onclick=()=>{basis='auto';if(mode==='c')selectDate(+b.dataset.y,true);else changeYear(+b.dataset.y)};
+ const stateButton=$('detail').querySelector('[data-state]');
+ if(stateButton)stateButton.onclick=()=>select(byID.get(stateButton.dataset.state),false);
  for(let b of $('detail').querySelectorAll('[data-place]'))b.onclick=()=>select(anchorFor(b.dataset.place),true);
  for(const b of $('detail').querySelectorAll('[data-village]'))b.onclick=()=>{
    const q=byID.get(b.dataset.village);

@@ -86,6 +86,7 @@ function geometryDetails(g,r){
   if(g.fineTiles)return refinedDescription(g);
   if(g.unit?.startsWith('DGB'))return 'ONS · 2011 electoral ward '+g.code+'. Main language of residents aged three and over.';
   if(nativeCensus(g))return g.year+' '+g.source+' · '+(g.co==='GB'?'Middle layer Super Output Area':'electoral division')+' '+g.code+'. Each symbol represents the whole statistical unit.';
+  if(stateReturn(r[2]))return 'State total on a 2010 Eurostat GISCO outline. State boundaries and language questions changed between censuses.';
   if(g.fixedID)return 'Reference outline. The reporting territory may differ from this boundary.';
   if(g.source==='Atlas Fontium')return g.year+' district reconstruction · Atlas Fontium. A shared district can use its identical 1921 outline in 1931.';
   if(g.year===2010&&r[2].startsWith('ksh'))return 'Eurostat GISCO · NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.';

@@ -25,6 +25,7 @@ function recordNotes(p,r,outline=displayBoundary(p,r)){
  let txt=publication?(s[0]==='v'?
  'The Összesen row for this municipality gives the full population. Varga labels mother tongue with a and nationality or origin with n. The 1850 table lists Székely and Saxon counts separately.':
  'The municipality heading on line '+r[5]+' of the Romanian census transcription gives the total. The following village rows are available separately in Tiles.'):
+ stateReturn(s)?esc(extra[5]+' '+r[6]):
  extra?.length>5?
  (esc(extra[5])+' '+(extra[4]==='western'?'The local census table lists this area on CSV row '+fmt(r[5])+'.':s.startsWith('tn2')?'The reference uses the municipal row for '+esc(r[6])+'.':s.startsWith('wCH')?'See the original language columns starting at row '+fmt(r[5])+' in the '+anchor('https://dam-api.bfs.admin.ch/hub/api/dam/assets/32067221/master','Swiss FSO CSV')+'. The boundary is keyed to the census year, municipality and canton.':s.startsWith('wAT01')?'See PDF page '+r[5]+'.':declaration(s)?'See page '+r[5]+' and the '+anchor(extra[6],r[0]<=1991?'ASTAT population table':'ISTAT population table')+'.':s.startsWith('wPL21')?'The return starts at row '+fmt(r[5])+' in the workbook.':extra[4]==='municipal'?'The original row is '+fmt(r[5])+'.':s==='wFI11rm'?'The record contains the municipality code in the original table.':s.startsWith('wGR')?'The first component is table row '+fmt(r[5])+'.':s==='wUA01'?'See line '+fmt(r[5])+' in the '+anchor('https://datatowel.in.ua/wp-content/pages/metro-ranges/lsetls.js','settlement file')+'.':'See line '+fmt(r[5])+' of the linked Population Statistics transcription. Suppressed cells are not reassigned to named groups.')):
  extra?(m==='U'?
@@ -265,7 +266,7 @@ function exportCSV(history,components=false){
    const g=regionalView()?p.outline:mapStyle==='pie'?displayBoundary(p,r):area?.outline||displayBoundary(p,r);
    const title=item?.outline?.labelPlace||p;
    const [x,y]=p.swiss?db.swiss[r[7]]:[p[3],p[4]],name=countryView()?db.ext[r[2]][1]:p.swiss&&!historicTiles?r[6].split(' · ')[0]:title[0];
-   const notes=communeUnits.has(r)?'Published municipality total. The village breakdown is excluded.':countryView()?db.ext[r[2]][5]:regionalView()?p.outline.note:area?.wider?'Village membership in the larger 1956 return.':
+   const notes=stateReturn(r[2])?[r[6],db.ext[r[2]][5]].join(' · '):communeUnits.has(r)?'Published municipality total. The village breakdown is excluded.':countryView()?db.ext[r[2]][5]:regionalView()?p.outline.note:area?.wider?'Village membership in the larger 1956 return.':
      area?.origins||area?.laterLinks?(parent?assignmentNote(p,parent):comparisonMethod(area)):
      parts?'Grouped by linked boundary, nearby name or coordinates. Coverage may be partial.'+(sharesOnly(r[2])?' Population-weighted shares.':''):[r[6],parent&&assignmentNote(p,parent),cautions(p,r),db.ext[r[2]]?.[5],db.ext[r[2]]?.[6]].filter(Boolean).join(' · ');
    const ids=parts?parts.map(a=>a.p[6]).join(' '):p[6];

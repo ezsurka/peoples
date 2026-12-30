@@ -789,6 +789,11 @@ check_boundaries()
 from research.integrate import attach
 catalog['localAreas']=local
 attach(catalog)
+from research.countries import attach_countries
+from research.austria import attach_states
+catalog['regions'] = regions
+attach_countries(catalog)
+attach_states(catalog)
 pmr = [official['links'][p[6]]['wPMR04'][0] for p in ps if any(r[2]=='wPMR04' for r in p[5])]
 assert Counter(official['tiles'][uid][0] for uid in pmr)=={'Bender':3, 'Transnistria':113}
 assert not set(pmr).intersection(catalog['municipal'])

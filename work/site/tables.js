@@ -23,6 +23,7 @@ function tableEligible(r,style=requestedStyle){
 function inventory(s){
   if(s[0]==='x')return s.slice(1,3);
   if(s==='tksi')return 'SI';
+  if(s.startsWith('wAT'))return 'AT';
   const m=/^[+w]?(FI|BY|LT|SI|HR|GB|MK|AL|BG|RS|GR)\d/.exec(s);
   return m?.[1]
 }
@@ -49,14 +50,28 @@ function indexTables(){
   $('censusTable').onchange=e=>openTable(e.target.value);
   $('clearTable').onclick=()=>openTable('')
 }
-function useInventory(r,start,end,style){
+function useInventory(p,r,start,end,style){
   if(activeTable||!db.additions)return true;
+  // The 1910 returns straddle today's borders. Replace only the Burgenland
+  // owners and Austrian Carinthian units, keeping the Slovenian villages.
+  if(start<=1910&&end>=1920){
+    if(preferredYear===1910){
+      if(stateReturn(r[2]))return false
+    }else if(r[0]===1910){
+      if(r[2]==='h10'&&/^[UZ]AT11_1/.test(fixedID(p[6])))return false;
+      if(end>=1923&&(r[2]==='at'&&p[6].startsWith('A105')||
+          r[2].startsWith('+cari10')&&p[6].startsWith('AT')))return false
+    }
+  }
   const group=inventory(r[2]),rows=tablePeriods.get(group);
   if(!rows)return true;
   let latest=r[0],competing=false;
   for(const q of rows){
     if(q[0]<start||q[0]>end||!tableEligible(q,style)||!matchMeasure(q)||!resolutionVisible(q,style))continue;
-    if(db.additions[q[2]])competing=true;
+    // In a shifted window, use the 2001 local grid or the 1991
+    // state grid across Austria, never both. Earlier partial editions
+    // share state IDs and can keep their latest date independently.
+    if(db.additions[q[2]]||q[2].startsWith('wAT01'))competing=true;
     if(dateRank(q[0])>dateRank(latest))latest=q[0]
   }
   return !competing||r[0]===latest

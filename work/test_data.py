@@ -93,7 +93,7 @@ def check(url):
             assert page.get_attribute('#sources', 'aria-selected') == 'true'
             click('[data-section=limits]')
             page.wait_for_selector('[data-goto]')
-            assert page.locator('[data-goto]').count() == 78
+            assert page.locator('[data-goto]').count() == 80
             click('[data-section=map]')
             page.wait_for_selector('#modalContent:has-text("CShapes")')
             fits()

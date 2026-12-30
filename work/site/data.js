@@ -127,7 +127,15 @@ function coveragePanel(data){
     </article>`).join('');
     const gap=nameLanguage!=='en'?tr('Gap')+' · '+tr(national?'Nationwide':'All countries'):
       national?'No qualifying nationwide breakdown for this period.':'No country records for this period.';
-    detail.innerHTML=heading+(evidence||`<p>${gap}</p>`);
+    let stateMaps='';
+    if(code==='AT'&&data.austriaStates){
+      const dates=[...new Set(Object.values(data.austriaStates).flatMap(([,dates])=>dates))];
+      const links=dates.filter(t=>t>=start&&t<start+width).sort((a,b)=>a-b)
+                       .map(t=>austrianMapLink(t,stateCount(data,t)));
+      if(links.length)stateMaps='<p>State maps · '+links.join(' · ')+'</p>';
+      else if(start===1940)stateMaps='<p>No state totals. The 1949 Carinthia register covers pupils only.</p>'
+    }
+    detail.innerHTML=heading+stateMaps+(evidence||`<p>${gap}</p>`);
     localize(detail);bindMapLinks(detail);
     if(move){
       const offset=detail.getBoundingClientRect().top-$('dialog').getBoundingClientRect().bottom;

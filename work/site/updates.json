@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-30T19:47:09Z",
+    "title": "Austria by state, 1920–1991",
+    "note": "Explore 40 state returns in Pie charts, Tiles and Historic Tiles. The 1971, 1981 and 1991 censuses cover Austrian citizens in all nine states. Earlier coverage varies from one to five states. The 1940s have no comparable state totals. Open Data → Coverage to see the available maps for each period.",
+    "map": "austria-1971-areas"
+  },
+  {
     "at": "2026-12-30T19:22:30Z",
     "title": "Compare coverage in the Data tab",
     "note": "Data opens to Sources. Switch to Update log or Coverage at the top. Compare 10- or 20-year periods, select a country and period to inspect its sources, and follow a record to its map. Contact now opens below the toolbar button. Select the Astra run time to see the daily totals."

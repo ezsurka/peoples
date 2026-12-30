@@ -109,6 +109,9 @@ function openFeatured(hash){
   if(Object.hasOwn(featured,k)){
     const interval=featured[k][5];
     if(interval)windowSize=interval;
+    // A dated state link promises precisely that year's reporting states.
+    // In particular, 1920 and 1939 each have one, while their decades have more.
+    if(k.startsWith('austria-')&&featured[k][4].startsWith('DAT'))grouped=false;
     if(featured[k][1]==='regional'){jump(k);return}
     leaveRegions('pie');
     requestedStyle=k===hash?'pie':hash.endsWith('-historic')?'historic':'area';jump(k)

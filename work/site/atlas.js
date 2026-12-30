@@ -58,12 +58,14 @@ function responseTotal(values){
 }
 const groupPct=(v,n,s)=>reportedPercent(s)?fmt(v)+'%':sharesOnly(s)?formatShare(v/100,declaration(s)?2:1):pct(v,n);
 const rankingWeight=(v,r)=>sharesOnly(r[2])?v/10000*r[3]:v;
-const question=r=>db.additions?.[r[2]]?.question??(r[2].startsWith('RG')||r[2].startsWith('CT')||reportedPercent(r[2])?r[6]:r[2].startsWith('wGB')?'Ethnic group':r[2].startsWith('wIE')?'Ethnic or cultural background':r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wAL2023U'?'Language usually spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]]);
+const stateReturn=s=>db?.ext?.[s]?.[4]==='austrianState';
+const question=r=>stateReturn(r[2])?db.ext[r[2]][6]:db.additions?.[r[2]]?.question??(r[2].startsWith('RG')||r[2].startsWith('CT')||reportedPercent(r[2])?r[6]:r[2].startsWith('wGB')?'Ethnic group':r[2].startsWith('wIE')?'Ethnic or cultural background':r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wAL2023U'?'Language usually spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]]);
 function cautions(p,r){
   if(historicTiles&&selectedTile&&db.common?.unmatched?.[selectedTile.comparisonID]&&nameLanguage==='en')
     return 'This district has no verified match on the later grid. Its return is shown separately.';
   if(db.additions?.[r[2]])return tableNote(r[2]);
   const [t,,s]=r,cn=s.replace(/^\+/,'').slice(0,2);
+  if(stateReturn(s))return db.ext[s][5];
   if(s==='wPMR04')return 'The 2004 Transnistrian census follows its own reporting districts and city councils. The modern outlines approximate their extent.';
   if(s==='wAT018'&&['AT01803','AT01804'].includes(p[6]))return 'Dornbirn and Feldkirch share the earlier Feldkirch district outline.';
   if(s.startsWith('wGB'))return t===2001?'White British is the 2001 response. Travellers, Arab and Roma had no separate category in this table.':
@@ -331,6 +333,8 @@ const featured={
  'romania-2021':['Romania · 2021','romania',2021,'c','RO683506'],
  'poland-2021':['Poland · 2021','poland',2021,'c','PL7531754'],
  'ukraine-2001':['Ukraine · 2001','ukraine',2001,'c','UA703448'],
+ 'austria-1934':['Austria · 1934 · five states','austria',1934,'c','DAT13'],
+ 'austria-1971':['Austria · 1971 · nine states','austria',1971,'c','DAT11'],
  'austria-2001':['Austria · 2001','austria',2001,'c','M0708000'],
  'carinthia-2001':['Carinthia · 2001','carinthia',2001,'c','AT2774326'],
  'switzerland-1880':['Switzerland · 1880','switzerland',1880,'c','CH3786'],
@@ -470,7 +474,7 @@ function choose(p,y,asWindow=grouped,style=requestedStyle){
   for(let r of censusSeries(p,style==='historic')){
     if(r[0]<t)continue;
     if(r[0]>last)break;
-    if(!eligible(p,r,style)||asWindow&&!useInventory(r,t,last,style))continue;
+    if(!eligible(p,r,style)||asWindow&&!useInventory(p,r,t,last,style))continue;
     if(asWindow&&p.layout==='countries'&&!useCountryYear(p,r,t,last))continue;
     if(!found||(asWindow?dateRank(found[0])<dateRank(r[0]):found[0]<r[0]))found=r;
   }
@@ -595,6 +599,10 @@ function loadData(raw){
     requestedStyle='regional';initNames()
   }
   $('jump').innerHTML=chapterChoices()+'<optgroup label="Featured maps">'+Object.entries(featured).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><optgroup label="Regions · keep year">'+Object.entries(regions).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><option value="free" disabled>Custom view</option>';
+  // Register the remaining state dates as permalinks without crowding the menu.
+  for(const [id,dates] of Object.values(db.austriaStates||{}))for(const t of dates){
+    featured['austria-'+t]??=['Austria · '+t,'austria',t,'c',id]
+  }
   localize($('jump'));localize(document.querySelector('header'));localize($('mode'));
   indexTables();if(!db.chapter)prepareGrid();
   loadBlend()

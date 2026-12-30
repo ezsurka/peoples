@@ -28,6 +28,9 @@ def check_exported_geometry():
     # The census-specific grids replace their predecessors in the same
     # territory. Verify them independently from the base inventory.
     from research.integrate import unpack as census_data
+    states={'D'+k:geometry(v[-1]) for k,v in census_data('austria').items()}
+    assert len(states)==9 and not states.keys() & shapes.keys()
+    verify(states)
     tables=census_data('outlines')
     more={k:geometry(v[-1]) for k,v in tables.items()}
     assert len(more)==9379 and not more.keys() & shapes.keys()
@@ -169,7 +172,7 @@ def check_browser(url):
                   }
                   return [years.length,feature.size,n]
                 }""")
-                assert seen==[78,36946,207690],seen
+                assert seen==[80,36955,207730],seen
                 print('Years, fixed units with returns, area-years',seen,flush=True)
             assert not errors,errors
             print(w,'Șinteu and fixed history passed',flush=True)

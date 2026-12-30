@@ -23,7 +23,7 @@ with sync_playwright() as pw:
             p.click('#period');p.click('#single');p.click('#period')
         if mode=='estimates':p.click('#est')
         ticks=p.evaluate("mode==='c'?steps.map(t=>grouped?rangeLabel(t):String(t)):Array.from({length:135},(_,i)=>String(1886+i))")
-        assert len(ticks)=={'windows':31,'decades':16,'twenty':9,'exact':78,'estimates':135}[mode]
+        assert len(ticks)=={'windows':31,'decades':16,'twenty':9,'exact':80,'estimates':135}[mode]
         p.press('#year','Home')
         for j,t in enumerate(ticks):
             if j:p.press('#year','ArrowRight')

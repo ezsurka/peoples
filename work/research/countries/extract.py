@@ -1250,33 +1250,15 @@ def austria(cache):
             f'Bericht 2020 zur Lage der slowenischen Volksgruppe, p. 52, {year} and notes 1–5', note,
             {'German': german, 'Slovene': slovene, 'Windisch (source category)': windisch, 'Other or unknown': other})
 
-    url = 'https://www.statistik.at/fileadmin/pages/402/Umgangssprache.ods'
-    read(cache, 'atnew.ods', url)
-    with ZipFile(cache / 'atnew.ods') as book:
-        root = etree.fromstring(book.read('content.xml'))
-    table = root.findall('.//{*}table')[1]
-    rows = table.findall('{*}table-row')
-    assert 'österreichischer Staatsbürgerschaft' in ''.join(rows[0].itertext())
-    languages = {'Kroatisch': 'Croatian', 'Slowenisch': 'Slovene', 'Tschechisch': 'Czech',
-                 'Ungarisch': 'Hungarian', 'Slowakisch': 'Slovak', 'Serbokroatisch': 'Serbo-Croatian',
-                 'Türkisch': 'Turkish', 'Sonstige (einschl. unbekannt)': 'Other or unknown'}
-    # A1 counts citizens. For 2001 we already have all residents, including non-citizens.
-    for year, first, end, total in [(1971, 2, 11, 7279630), (1981, 11, 23, 7263890), (1991, 23, 35, 7278096)]:
-        assert ''.join(rows[first].itertext()).strip() == str(year)
-        values = []
-        for row in rows[first+1:end]:
-            label = ''.join(row[0].itertext()).removesuffix('2)').removesuffix('1)')
-            counts = [int(c.get('{urn:oasis:names:tc:opendocument:xmlns:office:1.0}value')) for c in row[1:11]]
-            assert len(counts) == 10 and counts[0] == sum(counts[1:])
-            values.append((label, counts[0]))
-        assert [k for k, n in values[:3]] == ['Insgesamt', 'Ausschließlich Deutsch', 'Andere Sprache']
-        groups = {languages[k]: n for k, n in values[3:]}
-        assert sum(groups.values()) == values[2][1] and values[0][1] == total
-        groups['German only'] = values[1][1]
-        add('AT', year, 'U', 'Austria · citizens only', 'Language of daily use', total, 'Statistics Austria',
-            url, f'A1, Austria column, rows {first+2}–{end}',
-            'Austrian citizens living in Austria. Languages used alongside German are counted once under '
-            'the other language. The 2001 table covers all residents.', groups)
+    from ..austria import A1, a1_columns
+    # The state map uses columns C–K. The separate country view uses B only.
+    read(cache, 'atnew.ods', A1)
+    for year, code, _, first, end, groups in a1_columns(cache / 'atnew.ods'):
+        if code == 'AT':
+            add('AT', year, 'U', 'Austria · citizens only', 'Language of daily use',
+                sum(groups.values()), 'Statistics Austria', A1, f'A1, Austria column, rows {first}–{end}',
+                'Austrian citizens living in Austria. Languages used alongside German are counted once under '
+                'the other language. The 2001 table covers all residents.', groups)
 
 
 def malta():

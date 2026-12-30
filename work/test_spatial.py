@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         p.wait_for_selector('#loading',state='hidden',timeout=90000)
         ev=p.evaluate
         def sync():
-            wait_for_map(p, '!drawId&&!dirty')
+            wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding&&!timeTween')
         def click(s):
             (p.tap if mobile else p.click)(s)
             sync()
@@ -36,7 +36,9 @@ with sync_playwright() as pw:
                 const tile=tileByID.get(id),v=tile?.r;
                 if(!v||tile.parts.length!==n||v[3]!==total)return false;
                 const actual=all.filter(a=>tile.outline.paths.some(f=>queryPath.isPointInPath(f.p,a.p.x,a.p.y,'evenodd')));
-                if(actual.length!==n||!actual.every(x=>tile.parts.includes(x)))return false;
+                // A cached layout retains the same places and returns, while
+                // updateRecords creates fresh wrappers when revisiting a year.
+                if(actual.length!==n||!actual.every(x=>tile.parts.some(q=>q.p===x.p&&q.r===x.r)))return false;
                 const sums=new Map();
                 for(const a of actual)for(const [k,v] of pairs(a.r[4]))sums.set(k,(sums.get(k)||0)+v);
                 if(v[4].length!==2*sums.size||!pairs(v[4]).every(([k,c])=>sums.get(k)===c))return false;
@@ -124,7 +126,7 @@ with sync_playwright() as pw:
               }
               return [years.length,supported]
             }""")
-            assert result==[78,37],result
+            assert result==[80,41],result
             print('Unique entries, compatible questions and totals for all dates',result,flush=True)
         assert not errors,errors
         p.context.close()

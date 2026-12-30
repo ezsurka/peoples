@@ -64,6 +64,10 @@ from research.countries.national import data_index
 from research.countries.surveys import attach_surveys
 from research.countries.rates import attach_rates
 country_roster, country_catalogue = attach_countries(data)
+# State totals are an independent reporting grid. Keep the 2001 municipal
+# comparison areas intact and reconcile the state counts against the country.
+from research.austria import attach_states, publish_states
+attach_states(data)
 survey_catalogue = attach_surveys(data, country_roster)
 rate_catalogue = attach_rates(data, country_roster)
 data['dataIndex'] = data_index(country_roster, data)
@@ -80,6 +84,7 @@ if '--web' in sys.argv:
  from research.publish import publish as publish_datasets
  publish_datasets(root)
  from research.countries.publish import publish as publish_countries
+ publish_states(data, root)
  publish_countries(root, country_roster, country_catalogue, survey_catalogue, rate_catalogue)
  html=html.replace('<!--COUNTRY_INDEX-->', ' <a href="/country-coverage.html" target="_blank" rel="noopener">Browse all 20-year windows</a> · <a href="/national-coverage.html" target="_blank" rel="noopener">Nationwide coverage</a>')
  code=code.replace('<h3>Regional comparisons</h3>', '<p><a href="/country-coverage.html" target="_blank" rel="noopener">Country coverage since 1880</a></p><h3>Regional comparisons</h3>')

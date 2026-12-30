@@ -46,7 +46,7 @@ def run():
         assert ev('grouped && windowSize===10')
         click('#period');click('#five');click('#period')
         see('Cluj-Napoca');see('60,808');see('50,704')
-        assert ev("all.length===31492 && grouped && steps.length>12 && steps.length<27 && !steps.some(t=>firstYear(t)===1885) && years.length===78 && hit.length>4000")
+        assert ev("all.length===31492 && grouped && steps.length>12 && steps.length<27 && !steps.some(t=>firstYear(t)===1885) && years.length===80 && hit.length>4000")
         assert ev("labelHits.some(h=>h.item.p[0]==='Budapest')")
         click('#more');assert p.locator('.share').count()==11;click('#more')
         p.select_option('#nameLanguage','hu');see('Kolozsvár','#detail h2');p.select_option('#nameLanguage','en');click('#layers')
@@ -63,7 +63,7 @@ def run():
         click('#layers');p.select_option('#basis','eth');click('#layers');see('248,572')
         click('#record');see('Árpád E. Varga','#dialog')
         assert p.locator('#modalContent a').first.get_attribute('href').endswith('cjetn02.pdf#page=2')
-        click('#toSources');click('[data-section=limits]');assert p.locator('[data-goto]').count()==78
+        click('#toSources');click('[data-section=limits]');assert p.locator('[data-goto]').count()==80
         click('[data-section=map]');see('CShapes','#dialog');click('#dismiss')
         click('#archive');see('1495','#dialog');click('[data-ri="0"]')
         assert p.locator('#rowStats .share').count()>2
@@ -91,7 +91,7 @@ def run():
         click('#align');click('[data-exact="1991"]')
         assert ev("!grouped && all.every(a=>a.r[0]===1991)")
         click('#period');click('#five');click('#period')
-        assert ev('grouped && all.length===34674')
+        assert ev('grouped && all.length===34683')
         click('#next');see('2000–2005','#yearLabel')
         if ev('steps.some(t=>firstYear(t)===2005)'):
             click('#next');see('2005–2010','#yearLabel')
@@ -103,7 +103,7 @@ def run():
         preset('greece-1928');see('244,680');see('Reported language')
         preset('balkans-2020');see('143,469');see('2024','.stamp')
         print('Austrian local and district layers, Balkans, shift and exact year OK',flush=True)
-        preset('transylvania-1992');assert ev('year===1992 && all.length===34674 && grouped')
+        preset('transylvania-1992');assert ev('year===1992 && all.length===34683 && grouped')
         rows=save('saveHistory')
         assert any(r['count']=='74871' and r['year']=='1992' and r['category']=='Hungarian' for r in rows)
         assert all(r['link'].startswith('https:') for r in rows)
@@ -128,7 +128,7 @@ def run():
         preset('budapest-1949');see('1,057,912');assert ev('all.length===6414')
         assert ev('!steps.includes(1953)&&steps.includes(1960)')
         click('#next');assert ev('year===1960')
-        click('#plot [aria-label^="1960"]');see('1,804,606');assert ev('all.length===25135')
+        click('#plot [aria-label^="1960"]');see('1,804,606');assert ev('all.length===25137')
         click('#plot [aria-label^="1949"]');assert ev('all.length===6414 && windowSize===5 && grouped')
         click('#period');click('#single');click('#period');assert ev('all.length===24')
         click('#limitedArea');assert ev("activeArea==='bud'")
