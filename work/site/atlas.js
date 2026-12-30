@@ -131,10 +131,14 @@ Object.assign(colors,{
   kz:'#af4b64',fi_ky:'#4baf64',extra425:'#af4b75'
 });
 Object.assign(colors,{
+  itDialect:'#cb7936',itMixed:'#3285a1',
   depupils:colors.de,restpupils:colors.rest,extra21:colors.ar,extra39:colors.jwlang,
   extra65:colors.rt,fi_kk:colors.kz,extra192:colors.kz,extra415:colors.extra425
 });
 const countrySwatches=new Map(Object.entries({
+  'Italian with everyone':'it','Only or mostly Italian':'it',
+  'Dialect with everyone':'itDialect','Only or mostly dialect':'itDialect',
+  'Depends on the relative':'itMixed','Both Italian and dialect':'itMixed','Another language':'ot',
   'Romanian and Aromanian':'roar','Moldovan and Romanian':'extra129','"Macedo-Romanians"':'mr',
   'Dutch only':'nl',Flemish:'fl','Flemish only':'nl','German only':'de',Saxons:'sx',Swabians:'sw',
   'Russians-Lipovans':'rl',Rusyns:'rt','Ruthenian or Ukrainian':'rua',

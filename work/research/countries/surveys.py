@@ -353,7 +353,35 @@ def san_marino_writing():
         yield 'SM-EAST', year, n, {label: round(100 * k / n, 2) for label, k in counts.items()}
 
 
+# The Doxa question concerns different family members. ISTAT asks for
+# habitual use and includes a fourth response. Retain the two 1988 waves.
+DOXA_FAMILY = {
+    1974: (51.3, 25.0, 23.7),
+    1982: (46.7, 29.4, 23.9),
+    1988: (39.6, 34.4, 26.0),
+}
+ISTAT_FAMILY = {
+    1988: (41.5, 32, 24.9, 0.6),
+    1995: (44.4, 23.8, 28.3, 1.5),
+    2000: (44.1, 19.1, 32.9, 3),
+    2006: (45.5, 16, 32.5, 5.1),
+    2015: (45.9, 14.1, 32.2, 6.9),
+    2024: (53.6, 9.6, 28.4, 7.7),
+}
+
+
+def italian_surveys():
+    for year, values in DOXA_FAMILY.items():
+        labels = ('Dialect with everyone', 'Italian with everyone', 'Depends on the relative')
+        assert round(sum(values), 1) == 100
+        yield 'IT', year, None, dict(zip(labels, values, strict=True))
+    for year, values in ISTAT_FAMILY.items():
+        labels = ('Only or mostly Italian', 'Only or mostly dialect', 'Both Italian and dialect', 'Another language')
+        yield 'IT-HOME', year, None, dict(zip(labels, values, strict=True))
+
+
 def national_surveys():
+    yield from italian_surveys()
     for code, (n, _, _, shares) in CEEB6_RESULTS.items():
         yield code, 1995, n, shares
     yield from san_marino_writing()
@@ -626,7 +654,32 @@ def attach_surveys(data, roster):
             basis = 'L'
             if (code, year) in local:
                 assert local.pop((code, year)) == (n, values)
-            if (code, year) == ('DK', 1950):
+            if code == 'IT' and year in DOXA_FAMILY:
+                title = 'Italy · Doxa'
+                basis = 'U'
+                question = 'Usual language with family members'
+                publisher = 'Doxa · reported by Giuseppe Antonelli'
+                url, sample_url = ('https://www.unistrada.it/docenti/24/MaterialeDidattico/'
+                                   '2012/56/Giuseppe_Antonelli_Lingua.pdf#page=13', '')
+                location = 'Lingua, table 1, p. 27, first question. See age note 14 on p. 28.'
+                note = ('Nationwide survey of people aged 15 and over. The mixed response means speaking '
+                        'dialect with some relatives and Italian with others. The source gives a range '
+                        'of sample sizes across waves without a count for this year. ISTAT asks a '
+                        'different question and includes younger children.')
+            elif code == 'IT-HOME':
+                title = 'Italy · ISTAT'
+                basis, ages = 'U', '6+'
+                question = 'Usual language at home'
+                publisher = 'Istituto Nazionale di Statistica (ISTAT)'
+                url, sample_url = ('https://www.istat.it/wp-content/uploads/2026/01/'
+                                   'Tavole_Report_lingue-e-dialetti.xlsx', '')
+                wave = '1987/88' if year == 1988 else str(year)
+                location = f'2024 language report, table 24 (tav24), In famiglia, {wave} national row.'
+                note = (f'Italy, ages 6 and over, {wave}. The first two answers include predominant use. '
+                        'Using both languages counts as one response. The listed shares fall short of 100%. '
+                        'Shares remain as published. These figures measure home use, a different question '
+                        'from mother tongue in Eurobarometer.')
+            elif (code, year) == ('DK', 1950):
                 basis, ages = 'U', '18+'
                 title = 'Denmark · Gallup'
                 publisher = 'Dansk Gallup Institut · Danmarkshistorien, Lex'

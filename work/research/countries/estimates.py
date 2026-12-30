@@ -82,7 +82,7 @@ SOURCES = {
            'World Refugee Survey 2001, Yugoslavia'),
 }
 
-SOURCES[1955] = SOURCES[1959]
+SOURCES[1930] = SOURCES[1955] = SOURCES[1959]
 
 # Table 3–2 uses these columns for the republic and each component.
 # The same provincial row is removed from the partial census in extract.py.
@@ -99,7 +99,7 @@ KOSOVO_1991 = Estimate(
     unit='people')
 
 
-# The 1955, 1959 and 1961 tabulations use thousands, as does the 1978
+# The 1930, 1955, 1959 and 1961 tabulations use thousands, as does the 1978
 # handbook. Later estimates give people and percentages.
 ESTIMATES = (
     # Only the city row in each source. Do not mix the district returns,
@@ -124,7 +124,25 @@ ESTIMATES = (
         'Romanian': 15, 'Roma': 50, 'Other and unknown': 30},
         'The editors cite the Hungarian Ministry of Education via J. S. Siegel (1958). '
         'The two groups in the brace share one figure.'),
+    # Table 37's 1921 column is citizenship. The two later columns
+    # cover different borders and use different classifications.
+    Estimate('IT', 1930, 'table 37, p. 126, 1930 column and notes 3–5', 41177, {
+        'Italian': 39888, 'Rhaeto-Romance': 17, 'French and French Swiss': 100, 'Catalan': 14,
+        'German, German Swiss and Austrian': 303, 'Slovene': 381, 'Croatian': 192,
+        'Albanian': 101, 'Greek': 35, 'Hungarian': 7, 'Other and unknown': 139},
+        'Bruk reproduces a language estimate for the Kingdom of Italy, citing Dudley Kirk. '
+        'Italian includes Friulians. Braces combine the French and German categories with '
+        'related groups. The figures in thousands total 41,177,000. The kingdom included '
+        'territories along the Adriatic now outside Italy.'),
     # 1959
+    Estimate('IT', 1959, 'table 37, p. 126, 1959 column and notes 6–8', 49052, {
+        'Italian': 48060, 'Italian Swiss': 5, 'Rhaeto-Romance': 350, 'French': 80,
+        'French Swiss': 5, 'Spanish': 3, 'Catalan': 15, 'German': 10, 'German Swiss': 3,
+        'Austrian': 200, 'Jewish': 35, 'English': 5, 'American': 5, 'Russian': 1,
+        'Polish': 3, 'Czech': 3, 'Slovak': 2, 'Slovene': 100, 'Croatian': 20, 'Serbian': 5,
+        'Albanian': 80, 'Greek': 30, 'Hungarian': 5, 'Turkish': 1, 'Other and unknown': 26},
+        'The Austrian category includes South Tyroleans. The Jewish estimate uses religion. '
+        'The national estimate uses postwar borders.'),
     Estimate('PL', 1959, 'table 24, p. 116', 29257, {
         'Polish': 28830, 'Russian': 20, 'Ukrainian': 150, 'Belarusian': 100, 'Czech': 5, 'Slovak': 20,
         'German': 50, 'Jewish': 40, 'Lithuanian': 5, 'Roma': 30, 'Tatar': 1, 'Other and unknown': 6},
@@ -172,6 +190,11 @@ ESTIMATES = (
         'Jewish': 0.2, 'Other and unknown': 3.4},
         'The authors inferred the English figure from the 1958 residual. The table covers the whole island.'),
     # 1961
+    Estimate('IT', 1961, 'Italy, maps 36–37', 49455, {
+        'Italian': 48500, 'Friulian and Ladin': 350, 'French': 80, 'Catalan': 15,
+        'Austrian': 210, 'German': 15, 'Slovene': 80, 'Croatian': 20,
+        'Albanian': 80, 'Greek': 30, 'Jewish': 30, 'Other and unknown': 45},
+        'The authors group Friulians and Ladins together.'),
     Estimate('AT', 1961, 'Austria, map 40', 7067, {
         'Austrian': 6600, 'German': 250, 'Slovene': 80, 'Croatian': 50, 'Czech': 10, 'Italian': 15,
         'Jewish': 10, 'Hungarian': 30, 'Other and unknown': 22}),
@@ -189,6 +212,13 @@ ESTIMATES = (
         'Polish': 29540, 'Ukrainian': 150, 'Belarusian': 100, 'Russian': 20, 'Slovak': 20,
         'German': 50, 'Roma': 30, 'Jewish': 30, 'Other and unknown': 25}),
     # 1978
+    Estimate('IT', 1978, 'p. 305, Italy', 56697, {
+        'Italian': 55400, 'Friulian': 520, 'French': 90, 'Ladin': 15, 'Catalan': 15,
+        'Italian Swiss': 13, 'Austrian': 300, 'Jewish': 50, 'German': 20,
+        'Luxembourgish': 15, 'Slovene': 100, 'Croatian': 5, 'Albanian': 115,
+        'Greek': 25, 'Other and unknown': 14},
+        'The table lists Friulians and Ladins separately. Shares use the amounts in thousands '
+        'to preserve small groups that the printed percentage column rounds to zero.'),
     Estimate('CY', 1978, 'p. 456, Cyprus', 620, {
         'Greek Cypriot': 492, 'Turkish Cypriot': 115, 'Armenian': 4,
         'Syrian Maronite': 4, 'Italian': 3, 'Other and unknown': 2},
@@ -275,10 +305,16 @@ def attach_estimates(data, roster, points, catalogue):
         title = 'West Germany' if row.series == 'DE' else place['name']
         publisher, url, book = SOURCES[row.year]
         location = f'{book}, {row.source_location}.'
+        basis = 'N'
         if code in roster:
             kind = 'Local demographic estimate'
             question = 'Estimated groups · city only'
             scope = f'{title} · {row.year} estimate'
+            note = row.note
+        elif (row.series, row.year) == ('IT', 1930):
+            kind = 'Demographic estimate'
+            basis = 'U'
+            question, scope = 'Estimated language groups', 'Kingdom of Italy · 1930 estimate'
             note = row.note
         elif (row.series, row.year) == ('YU', 2000):
             title = 'Internally displaced people · FR Yugoslavia'
@@ -313,7 +349,7 @@ def attach_estimates(data, roster, points, catalogue):
         values = row.shares
         groups = [(group_id(k, data['extraLabels']), v) for k, v in values.items()]
         assert len(dict(groups)) == len(groups) and all(0 < share <= 100 for _, share in groups)
-        point[3].append([row.year, 'N', source, None, [n for pair in groups for n in pair], None, question, scope])
+        point[3].append([row.year, basis, source, None, [n for pair in groups for n in pair], None, question, scope])
         # Preserve one entry per rate marker in the public inventory. The
         # separate breakdown and the map's own export include all the groups.
         answer, share = next(iter(values.items()))

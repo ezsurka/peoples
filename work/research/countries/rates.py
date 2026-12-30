@@ -28,6 +28,82 @@ def attach_rates(data, roster):
             for label, share in pairs:
                 catalogue.append((code, year, title, question, label, share, publisher, url, location, note))
 
+    # Two independent tabulations give these totals for the historic
+    # Albanian-speaking communities. Divide by the Kingdom's population
+    # in the same year, never by the population of just the settlements.
+    for year, speakers, total, status in (
+        (1881, 83508, 28459628, 'The population denominator is the census total.'),
+        (1894, 98798, 30913663, 'The denominator is the yearbook estimate. Rother cautions '
+                              'that Thallóczy’s 1894 figure may be too high.'),
+    ):
+        add('IT-USE', 'Italy', 'Kingdom of Italy · one language group', 'Language estimate',
+            'Albanian-speaking communities as a share of Italy', 'Arbëresh communities',
+            [(year, round(100 * speakers / total, 2))],
+            'Lulëzim Lajçi · Italian statistical yearbook',
+            'https://albanica.al/gjurmealbanlogjike/en/article/download/9119/12357/15808#page=12',
+            'Lajçi (1994), p. 60, note 63. Rother, Die Albaner in Süditalien, table 1. '
+            'Annuario statistico italiano 1895, p. 76, table V.',
+            f'The estimate compares {speakers:,} people in the historic Albanian language group '
+            f'of southern Italy and Sicily with all {total:,} people in the kingdom on 31 December '
+            f'{year}. {status} The sources do not describe the language of the remaining population. '
+            'These figures cannot locate individual speakers.')
+
+    # The Kingdom's special inquiries recorded selected language groups.
+    # Use all census households (including collective households) as the
+    # national base. The unexamined remainder has no language assignment.
+    censuses = 'https://ebiblio.istat.it/digibib/Censimenti%20popolazione/'
+    for year, households, municipalities, groups, volume, pages in [
+        # French, German, Slavic, Albanian, Greek and Catalan rows of table XXI.
+        (1901, 7027524, 183, (18958, 2272, 6781, 21554, 7362, 2055),
+         '1901/ist7957cp1901_v5_Relazione_sul_metodo_di_esecuzione_e_sui_risultati_del_censimento'
+         '%2BOCR_ottimizzato.pdf#page=73', '1901, vol. V, pp. XXXII and LVII, tables XIII and XXIX.'),
+        (1911, 7572760, 189, (20272, 2201, 7319, 20467, 7205, 2552),
+         '1911/ist7963censpop11vol7%2BOCR%2Bottimizzato.pdf#page=42',
+         '1911, vol. VII, pp. 32–33, tables XXI and XXII.'),
+    ]:
+        ministry = ('Ministero di Agricoltura, Industria e Commercio' if year == 1901 else
+                    'Ministero per l’Industria, il Commercio e il Lavoro')
+        n = sum(groups)
+        add('IT-USE', 'Italy', 'Kingdom of Italy · census households', 'Census percentage',
+            'Households recorded using a non-Italian language or dialect',
+            'Recorded households', [(year, round(100 * n / households, 2))], ministry,
+            censuses + 'censpop' + volume, pages,
+            f'The inquiry recorded {n:,} Italian-citizen households in {municipalities} municipalities. '
+            f'The national denominator includes all {households:,} census households, including collective '
+            'households. Officials targeted communities known to use other languages. A household could '
+            'also speak Italian. The language of other households cannot be inferred.' +
+            (' The later 1921 comparison gives 57,715. This entry uses the original 1911 table.'
+             if year == 1911 else ''))
+
+    # The old kingdom excludes both newly incorporated areas. In the two
+    # regional tables leave the combined Italian/Ladin row intact and out.
+    old = sum((80282, 12236, 90700, 19672, 37475, 8335))
+    trentino = 195650
+    giulia = 4185 + 92800 + 258944 + 1644
+    present = 37142886 + 647703 + 919987
+    assert old == 248700 and trentino + 426638 == 622288 and giulia + 530180 == 887753
+    assert present == 38710576
+    add('IT-USE', 'Italy', 'Kingdom of Italy · people present', 'Census percentage',
+        'People recorded in selected language groups', 'Recorded language groups',
+        [(1921, round(100 * (old + trentino + giulia) / present, 2))],
+        'Istituto Centrale di Statistica del Regno d’Italia',
+        censuses + 'censpop1921/VolumeII_Regioni/UBO0296435_XIX_Relazione_generale%2BOCR_ottimizzato.pdf#page=280',
+        '1921, vol. XIX, pp. 37 and 268–269. Regno, Venezia Tridentina, Venezia Giulia and old borders.',
+        f'The inquiry recorded {old + trentino + giulia:,} people, including {old:,} within the old borders, '
+        f'{trentino:,} in Venezia Tridentina '
+        f'and {giulia:,} in Venezia Giulia outside the combined Italian or Ladin category. The share uses '
+        f'all {present:,} people present in the kingdom. The inquiry targeted Italian citizens in selected '
+        'communities. It cannot establish the language of everyone else. Trieste is already included.')
+
+    add('IT-USE', 'Italy', 'Italy · around 1948', 'Language estimate',
+        'Estimated share speaking a minority language', 'Minority language', [(1948, 5.3)],
+        'Alessandro Michelucci · Land un Sproch (2019)',
+        'https://badische-heimat.de/wp-content/uploads/2021/01/LUS%E2%80%A2209%E2%80%A2-Maerz-2019.pdf#page=9',
+        'La protection asymétrique des langues minoritaires en Italie, p. 9, first paragraph.',
+        'Michelucci estimates that speakers of minority languages in 14 of the 19 regions accounted '
+        'for 5.3% of Italy’s population around the time the Constitution took effect in 1948. '
+        'He gives no survey date or breakdown by language. Speakers could also use Italian.')
+
     # Table date and percentage from the Andorra row. Note 207 gives
     # other language figures that cannot form an exclusive breakdown.
     add('AD-USE', 'Andorra', 'Andorra · 1975 estimate', 'Language estimate',

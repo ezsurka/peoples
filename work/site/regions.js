@@ -148,7 +148,10 @@ function useCountryReturn(p,r,start,end){
       const included=(code,t)=>!(code==='GR-TH-EDU'&&t<1912||code==='GR-DOD'&&t<1947||
         code==='SK-WAR'&&preferPoland||code==='UA-ZAK'&&t<1945||
         code==='RS-VOJ'&&country==='RS'&&t<1918);
-      const preferParts=country!=='YU'||!preferYugoslavTotal;
+      // Italy has two national questions in 1988 and 1995. Keep the
+      // selected survey on a tie so either source link opens its own ring.
+      const preferParts=territories===percentageReturns?
+        selected!==points.get(country):country!=='YU'||!preferYugoslavTotal;
       const replacesWhole=(code,row)=>territories===limitedReturns?
         points.get(code)[5].some(other=>other[0]===preferredYear&&eligible(other)):
         outranks(code,preferParts,row);

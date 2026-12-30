@@ -208,6 +208,7 @@ function surveyDetail(p,names){
   if(!r)return out+`<p class="info">No percentage for this area in ${periodTitle()}. Choose an available year above.</p>`;
   const rate=censusRate(r[2]);
   let note='Only positive shares appear here. Rounding and multiple answers can affect the total.';
+  if(p.region==='IT-HOME')note='The four percentages appear as published. Unreported answers remain unassigned.';
   if(rate){
     const limit=p.region.endsWith('-EST')?'Rounding can affect the total.':'People may speak more than one language.';
     note=r[4].length>2?'The ring shows the largest estimated share. '+limit:
@@ -219,6 +220,13 @@ function surveyDetail(p,names){
       <div><span class="key" translate="no">${dot(k,r[1])}${esc(groupLabel(k,r[1]))}</span><strong>${groupPct(v,100,r[2])}</strong>
       <span class="surveyBar"><i style="width:${v}%;background:${color(k,r[1])}"></i></span></div>`).join('')}</div>
     <p class="info">${note}</p>`;
+  // Two national surveys can ask different questions in the same year.
+  const other=percentageEvidence.get(p.region.split('-')[0])?.find(q=>
+    q!==p&&q.x===p.x&&q.y===p.y&&q[5].some(row=>row[0]===r[0]));
+  if(other){
+    const alternate=other[5].find(row=>row[0]===r[0]);
+    out+=`<button class="link" id="alternateSurvey" data-target="${other[6]}-${r[0]}">${esc(question(alternate))} · ${r[0]} ${icon('right')}</button>`
+  }
   return out+regionalNotes(p,r)
 }
 function detail(){
@@ -310,7 +318,7 @@ function detail(){
  localize($('detail'));
  bindNameLine(p,names);
  if($('regionTable'))$('regionTable').onclick=()=>archive(Number(selectedTile.r[2].slice(2)));
- for(const alternate of [$('censusDetail'),$('yugoslavDetail')]){
+ for(const alternate of [$('censusDetail'),$('yugoslavDetail'),$('alternateSurvey')]){
    if(alternate)alternate.onclick=()=>openFeatured(alternate.dataset.target)
  }
  if($('unpick'))$('unpick').onclick=()=>{stop();if(mode==='c')selected=null;else pin=null;legend();detail();requestMap(true)};
