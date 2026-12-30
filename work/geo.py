@@ -68,7 +68,7 @@ for i,(g,a,b,code) in enumerate(states):
         start,end=max(a,c),min(b,d)
         if code==other or start>end:continue
         shared=line_merge(intersection(g,h,grid_size=.000001))
-        # Keep the survey cuts reproducible. Independently collect every
+        # Keep the coarse border audit reproducible. Independently collect every
         # source vertex for the overlay at the same precision as LSIB.
         for part in feature(shared):
             xy=np.rint(project(get_coordinates(part))*scale).astype(int)

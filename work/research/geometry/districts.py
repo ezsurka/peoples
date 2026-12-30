@@ -4,9 +4,7 @@ from pathlib import Path
 import sys
 import numpy as np
 from scipy.interpolate import RBFInterpolator
-import shapefile
-from shapely.geometry import shape
-from boundaries import ROOT, geo, mercator, project, records, save, tile, coverage
+from boundaries import ROOT, geo, modern_land, project, records, save, tile, coverage
 from regions import lau
 
 # Seats on the two plates. Keys index the ordered census rosters (zero based).
@@ -100,9 +98,7 @@ def slovakia(path):
 def bulgaria(path):
     key = 'xBG1926L'
     districts = trace(key, 'bulgaria', BG)
-    source = shapefile.Reader(str(path/'earth/CShapes-2.0.shp'), encoding='latin1')
-    r, = [r for r in source.iterRecords() if r.cntry_name == 'Bulgaria' and r.gwsyear <= 1926 <= r.gweyear]
-    country = mercator(shape(source.shape(r.oid).__geo_interface__)).buffer(0)
+    country = modern_land(path, 'BG')
     layer = coverage({n:g.intersection(country) for n,g in districts.items()})
     assert len(layer) == 16
     assert geo.union_all(list(layer.values())).symmetric_difference(country).area < .003
@@ -113,7 +109,7 @@ def bulgaria(path):
         if uid not in tiles:
             tiles[uid] = tile(name, 1926, 'BG', uid[6:], layer[name])
     save('bulgaria', tiles, {key:links}, {}, {'DBG':'Razboynikov · 1926 districts'},
-         {key:'Returns are combined by the published district. Approximate outlines follow the 1926 subdivision map and the interwar Bulgarian frontier.'})
+         {key:'Returns are combined by the published district. Approximate 1926 subdivisions extend to modern borders. Totals cover only the places enumerated in 1926.'}, land=country)
 
 
 if __name__ == '__main__':

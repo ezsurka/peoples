@@ -2,12 +2,21 @@
 import gzip
 import json
 from pathlib import Path
+import sys
 import numpy as np
 import shapely as geo
 from shapely.geometry import Polygon
 
 ROOT = Path(__file__).resolve().parent
 MAP = ROOT.parent / 'map'
+
+
+def modern_land(path, code):
+    """Use the atlas land mask on the supplemental tables' projection grid."""
+    sys.path.append(str(ROOT.parents[1]))
+    from tile_frontiers import state_polygons, scale
+    land = state_polygons({code}, path / 'earth/modern.gpkg')[code]
+    return geo.set_precision(geo.transform(land, lambda xy: xy / scale), .0001)
 
 
 def records():
@@ -57,7 +66,7 @@ def tile(name, year, country, code, g):
     return [name, *lonlat(largest(decode(rings)).representative_point()), year, country, code, None, rings]
 
 
-def save(name, tiles, links, owners, sources, notes, existing=None):
+def save(name, tiles, links, owners, sources, notes, existing=None, land=None):
     existing = existing or {}
     used = {u for table in links.values() for u in table.values()}
     assert used | set(owners.values()) == tiles.keys() | existing.keys()
@@ -77,6 +86,9 @@ def save(name, tiles, links, owners, sources, notes, existing=None):
             assert overlaps < 1e-8, (key, overlaps)
         print(key, len(table), 'returns', len(local), 'tiles', len(fixed), 'reference areas')
     payload = dict(tiles=tiles, links=links, owners=owners, sources=sources, notes=notes)
+    if land is not None:
+        edge = land.boundary
+        payload['trimmed'] = sorted(k for k,g in geometry.items() if g.boundary.intersection(edge).length)
     b = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
     (MAP / (name+'-areas.json.gz')).write_bytes(gzip.compress(b, mtime=0))
 

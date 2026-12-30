@@ -108,8 +108,7 @@ def match_perimeter(strata,shapes,redraw,code,land):
 
 
 def compile_map(tiles,extra,raw):
-    frontiers=read('frontiers')['edits']
-    changes={k:enc for k,variants in frontiers.items() for years,enc in variants if 2021 in years}
+    changes=read('frontiers')['edits']
     def shape(k):
         return geometry(unpack(changes[k]) if k in changes else raw[k])
 

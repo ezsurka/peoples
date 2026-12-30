@@ -13,8 +13,7 @@ def check_exported_geometry():
         raw.update({k:v[-1] for k,v in read(layer)['tiles'].items()})
     data=read('fixed')
     raw.update({k:v[-1] for k,v in data['extra'].items()})
-    current={k:enc for k,variants in read('frontiers')['edits'].items()
-             for years,enc in variants if 2021 in years}
+    current=read('frontiers')['edits']
     shapes={}
     for k in data['units']:
         parts=data['edits'].get(k)
@@ -176,7 +175,7 @@ def check_browser(url):
                   }
                   return [years.length,feature.size,n]
                 }""")
-                assert seen==[78,46117,231629],seen
+                assert seen==[78,46115,231681],seen
                 print('Years, fixed units with returns, area-years',seen,flush=True)
             assert not errors,errors
             print(w,'Șinteu and fixed history passed',flush=True)

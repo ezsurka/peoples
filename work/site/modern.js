@@ -1,4 +1,5 @@
 // LSIB v11.4 land lines and the matching World Polygons shoreline.
+const modernBorderYear=2025;
 // Decode once, in blocks with independent bounds. Keep a single display
 // tolerance per visible block so a pan need not simplify unchanged lines.
 const coastRings=[],modernPaths=[],borderLabels=[];

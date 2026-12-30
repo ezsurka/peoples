@@ -19,7 +19,7 @@ locations = [
     (20.52886, 46.17113, 'M4808005', 1966, 5614),
     (20.38461, 46.14589, 'M4813013', 1966, 1607),
     (20.39281, 46.15392, 'KHU333', 1960, 434046),
-    (20.27655, 46.11495, 'URS21_80276', 1961, 22223),
+    (20.27655, 46.11495, 'URS21_80276', 1961, 23946),
     (20.29015, 46.09629, 'URO21_155724', 1966, None),
 ]
 
@@ -127,11 +127,19 @@ with sync_playwright() as pw:
           el.value=i;el.dispatchEvent(new Event('input',{bubbles:true}))
         }""")
         sync()
-        assert ev("""()=>{
-          const a=tileByID.get('M4501001');
-          return a.r[0]===1910&&a.outline===surveyShape('M4501001',a.r)&&
-            a.outline.paths.some(f=>queryPath.isPointInPath(f.p,21.08792,merc(46.24969),'evenodd'))
-        }""")
-        print(width, 'both sides, tripoint, historic shading, selection and 1910 footprint passed', flush=True)
+        # The 1910 inventory predates this national border. Check the same
+        # two patches as in 1960–70 with that earlier census on both sides.
+        for historic in (False, True):
+            if historic:
+                click('#historic')
+            assert ev("""historic=>{
+              const inside=(x,y)=>areaPaintOrder.filter(a=>a.outline.paths.some(f=>
+                queryPath.isPointInPath(f.p,x,merc(y),'evenodd')));
+              const south=inside(21.08792,46.24969),north=inside(21.08396,46.25716);
+              return south.length===1&&north.length===1&&south[0].r[0]===1910&&north[0].r[0]===1910&&
+                geometryID(south[0])===(historic?'URO21_11584':'M4406007')&&
+                geometryID(north[0])===(historic?'UHU21_18102':'M4501001')
+            }""",historic)
+        print(width, 'both sides, tripoint, historic shading, selection and modern cuts in 1910 passed', flush=True)
         p.close()
     browser.close()

@@ -122,10 +122,10 @@ def editions():
             if src=='GISta' and parts:yield from parts
     del d
     frontiers=json.loads((ROOT/'frontiers.json').read_text())
-    for versions in frontiers['edits'].values():
-        for dates,encoded in versions:yield from unpack(encoded)
-    for _,_,_,_,version in frontiers['divided'].values():
-        yield from unpack(version[1])
+    for encoded in frontiers['edits'].values():
+        yield from unpack(encoded)
+    for _,_,_,_,encoded in frontiers['divided'].values():
+        yield from unpack(encoded)
     for table in json.loads((ROOT/'borderFills.json').read_text()).values():
         for versions in table.values():
             for _,parts,_ in versions:yield from parts

@@ -30,7 +30,7 @@ def survey_index(plan,local):
                 assert child not in by_cell,child
                 by_cell[child]=(layer,parent)
     ids=list(by_cell)
-    index=geo.STRtree([local(k,None) for k in ids])
+    index=geo.STRtree([local(k) for k in ids])
     def lookup(point):
         return [ids[i] for i in sorted(index.query(point,predicate='covered_by'))]
     return by_cell,lookup

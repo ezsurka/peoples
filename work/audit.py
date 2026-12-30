@@ -482,25 +482,26 @@ for t,n in [(1900,54109),(1920,73025),(1930,88830),(1941,98621)]:
 check('M3700001',1977,'N',170531,ro=91925,hu=75125)
 frontiers=read('frontiers')
 sections=frontiers['divided']
-assert len(sections)==18 and sum(len(s[3])for s in sections.values())==21
-for id,(old,co,lead,members,version) in sections.items():
+assert len(sections)==47 and sum(len(s[3]) for s in sections.values())==385
+places_on_sides=set()
+for id,(old,co,lead,members,polys) in sections.items():
     assert old in frontiers['edits'] and lead in members and all(k in lookup for k in members)
-    assert 1910 not in version[0] and any(x[0]==version[0]for x in frontiers['edits'][old])
+    if old.startswith(('A','J')):
+        assert all(pid.startswith(co) for pid in members)
+    assert not places_on_sides.intersection(members)
+    places_on_sides.update(members)
     assert id not in unit_ids
-for items in [frontiers['edits'],{k:[s[4]] for k,s in sections.items()}]:
-    for k,variants in items.items():
-        seen=set()
-        for timestamps,polys in variants:
-            assert not seen.intersection(timestamps) and set(timestamps)<=set(frontiers['years'])
-            seen.update(timestamps)
-            assert polys and all(rings for rings in polys)
-            for rings in polys:
-                for deltas in rings:
-                    assert len(deltas)>=8 and not len(deltas)%2
-                    assert not sum(deltas[2::2]) and not sum(deltas[3::2])
+# A single modern cut for each source outline, independent of the census.
+assert set(frontiers)=={'edits','divided'}
+for items in [frontiers['edits'],{k:s[4] for k,s in sections.items()}]:
+    for k,polys in items.items():
+        assert polys and all(rings for rings in polys)
+        for rings in polys:
+            for deltas in rings:
+                assert len(deltas)>=8 and not len(deltas)%2
+                assert not sum(deltas[2::2]) and not sum(deltas[3::2])
 for k in ['M3705009','M3705018','M3709024','M3704007','M4404009']:
-    years_cut=set(t for dates,_ in frontiers['edits'][k] for t in dates)
-    assert 1910 not in years_cut and {1920,1956,1977,2021}<=years_cut
+    assert k in frontiers['edits']
 fixed=read('fixed')
 assert set(fixed['units']).isdisjoint(fixed['owners'])
 assert set(fixed['owners'].values())<=set(fixed['units'])
@@ -511,7 +512,7 @@ assert len([k for k in parts if k.startswith('UHU21_')])==3155
 assert fixed['units']['URO21_31379']==['URO21_31379']
 assert fixed['units']['RO56_M3709021']==['URO21_29467','URO21_32201']
 assert all(fixed['owners'].get(k)=='URO21_31379' for k in ['M3711003','M3711021','M4203008'])
-print('Dated border edits',len(frontiers['edits']),'fixed reference areas',len(fixed['units']),'component units',len(parts))
+print('Modern border edits',len(frontiers['edits']),'fixed reference areas',len(fixed['units']),'component units',len(parts))
 # The preceding checks target the imported base, with source versions
 # preserved. Validate the final publication after the cross-source edits.
 from collections_atlas import supplements
@@ -729,20 +730,21 @@ def check_boundaries():
             # A one-cell edition equal to its base uses the reference path.
             assert all(uid in used_by_year[t] or uid in fixed['units'] for t in years)
             used.update(years)
-    # Four detached returns have their own bounded tiles after 1920.
-    assert len(cells['RO',1910])==4150 and len(cells['RO',1941])==4154
+    # The same modern line divides the local inventory before and after 1920.
+    assert len(cells['RO',1910])==4157 and cells['RO',1910]==cells['RO',1941]
     assert 'X18' in cells['RO',1941]
-    assert all(k.endswith('_RO_0') for k in cells['RO',1941]-cells['RO',1910])
+    assert {k for k in sections if k.endswith('_RO_0')} <= cells['RO',1910]
     assert ('RO',1956) not in cells and ('UA',1941) in cells and ('RS',1931) in cells
     salonta={t:(ids,cut) for dates_,_,_,ids,_,_,cut,_ in geo['areas']['URO21_26975'] for t in dates_}
-    assert salonta[1880]==(['M3712009'],False) and salonta[1920]==(['M3712009'],True)
+    assert salonta[1880]==salonta[1920]==(['M3712009'],True)
     fills=read('borderFills')
+    assert any(1910 in years for years,*_ in fills['local']['M4406007'])
     for layer,changes in fills.items():
         assert layer in ('local','areas')
         for uid,variants in changes.items():
             used=set()
             for years,rings,box in variants:
-                assert years and min(years)>1910 and used.isdisjoint(years)
+                assert years and used.isdisjoint(years)
                 assert rings and len(box)==4 and box[0]<box[2] and box[1]<box[3]
                 if layer=='areas':
                     assert all(any(t in dates and parts and set(ids)&fills['local'].keys()

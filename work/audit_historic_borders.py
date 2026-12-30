@@ -29,7 +29,7 @@ from playwright.sync_api import sync_playwright
 import shapely as geo
 
 from modern import scale
-from tile_frontiers import clean, historic_edges, line_index
+from tile_frontiers import clean, line_index
 
 UNITS = 10_000  # The atlas uses projected degrees in fixed-point coordinates.
 STEP_KM = .25
@@ -190,6 +190,22 @@ def stations(line):
     loc = start[i] + delta[i] * ((step - end[i]) / dist[i] + 1)[:, None]
     normal = delta[i, ::-1] * [1, -1] * (per_km[i] / length[i])[:, None]
     return np.column_stack([loc, normal])
+
+
+def historic_edges():
+    """Use the same HistoGIS and CShapes year ranges as the displayed lines."""
+    lines, dates = [], []
+    for lo,hi,arr,*extra in json.loads(Path('built/borders.json').read_text()):
+        a = np.array(arr).reshape(-1,2)*10
+        shared = set(extra[0] if extra else [])
+        start = 0
+        for i in range(1,len(a)):
+            if i==len(a)-1 or (i in shared)!=((i-1) in shared) or i-start>=40:
+                if i>start:
+                    lines.append(geo.LineString(a[start:i+1]))
+                    dates.append((lo,hi,start in shared))
+                start = i
+    return geo.STRtree(lines), dates
 
 
 def boundaries(views):

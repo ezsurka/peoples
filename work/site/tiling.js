@@ -234,7 +234,7 @@ function resolvedID(p,r,outline=boundaryFor(p,r),historic=historicTiles){
 function localSource(p,r,outline){
   if(officialFirst&&tileChoices.has(r)){
     const id=tileChoices.get(r);
-    return id?datedOwner(p[6],r[0],id):null
+    return id?borderOwner(p[6],id):null
   }
   return sourceID(p,r,outline)
 }
@@ -249,10 +249,10 @@ function sourceID(p,r,outline){
     if(fine.startsWith('H')&&/^\+(BA|SI)/.test(r[2]))return null;
     if(officialFor(anchorFor(fine),r))return null
   }
-  return datedOwner(id,r[0],fine)
+  return borderOwner(id,fine)
 }
 // Local paths and their dissolved historic outlines were built from
-// the same dated edges. Never apply the fixed reference's 2021 trim here.
+// the same local grids and modern border cuts.
 function areaShape(id,r){
   const fill=db.borderFills?.local[id]?.find(v=>v[0].includes(r[0]));
   if(!fill)return surveyShape(id,r);
@@ -265,12 +265,12 @@ function areaShape(id,r){
 // A frontier repair changes the drawing, never the land for which
 // a census actually reported. Keep that footprint for the 20% test.
 function surveyShape(id,r){
-  const t=r[0],divided=db.frontiers.divided?.[id];
+  const t=r[0];
   const swiss=swissGeometries.get(id);
-  const g=divided?comparisonOutline(id):
+  const g=db.frontiers.divided?.[id]?comparisonOutline(id):
     swiss?(swiss.places.size===1?referenceFor(swiss.seat,r):swiss.outline):
     officialOutlines.get(id)||referenceFor(anchorFor(id),r);
-  const base=divided?g:datedShape(id,nativeCensus(g)?outlines.get(id).get(t)||g:g,t);
+  const base=borderShape(id,nativeCensus(g)?outlines.get(id).get(t)||g:g);
   const patch=db.refinements?.local?.[id]?.find(entry=>entry[0].includes(t));
   if(!patch)return base;
   if(!patch.shape){

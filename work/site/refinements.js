@@ -154,5 +154,5 @@ function refinedDescription(g,edition){
   const reason=fit?'Across this survey in '+edition+', the same places occupy '+fmt(fit[0])+' local tiles or '+fmt(fit[1])+' reference areas. ':'';
   const year=edition||'this census';
   return reason+'The outline joins the local cells from Tiles for '+year+'. '+namesakeRule()+' Each cell contributes land to one area. Only recorded returns count toward the population.'+
-    (g.trimmed?' The outline follows the frontier in force at that census.':'')
+    (g.trimmed?' The outline follows the modern national border.':'')
 }

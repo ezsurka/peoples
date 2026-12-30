@@ -63,7 +63,14 @@ with sync_playwright() as pw:
               return changes
             }""")
             assert 'URO21_26653' not in labels and 'URO21_114453' not in labels
-            assert labels['UPL21_1001121200102']=='Łapczyca' and labels['ZHU21_16203']=='Zsurk'
+            assert labels['UPL21_1001121200102']=='Łapczyca'
+            # The modern cut leaves Záhony with its own area alongside Zsurk.
+            assert 'ZHU21_16203' not in labels
+            assert ev("""()=>{
+              const g=fixedOutlines.get('ZHU21_16203');
+              return historicLabel(g)[0]==='Záhony'&&
+                g.editions.get(1910).tiles.join()==='M3402046,M4009023'
+            }""")
             assert 'ZHU21_05449' not in labels and 'URO21_31379' not in labels
             print(len(labels),'distinct historic area names changed',flush=True)
         assert '5 local tiles · 1910 GISta' in p.inner_text('#detail')
@@ -118,15 +125,15 @@ with sync_playwright() as pw:
                   byTile.set(tile,id);
                 }
               }
-              return byTile.size===4154&&new Set(byTile.values()).size===1124&&
+              return byTile.size===4157&&new Set(byTile.values()).size===1124&&
                 [...byTile.keys()].filter(k=>k.endsWith('_RO_0')).length===4&&
                 [...byTile.keys()].filter(k=>k.startsWith('X')).length===23
             }""")
         # These surveys formerly went straight to the coarser boundaries.
         # The comparison depends on matching places, not on country or year.
-        for link,t,tiles,score in [('vojvodina-1931',1931,3,'268 local tiles or 36 reference areas'),
+        for link,t,tiles,score in [('vojvodina-1931',1931,3,'267 local tiles or 36 reference areas'),
                                    ('prekmurje-1941',1941,11,'107 local tiles or 19 reference areas'),
-                                   ('transcarpathia-1941',1941,3,'441 local tiles or 294 reference areas')]:
+                                   ('transcarpathia-1941',1941,3,'441 local tiles or 295 reference areas')]:
             p.select_option('#jump',link)
             sync()
             status=ev("""[year,selectedTile?.r[0],selectedTile?.outline.fineTiles?.length,

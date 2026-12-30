@@ -1,5 +1,11 @@
 [
   {
+    "at": "2026-12-30T12:44:43Z",
+    "title": "Modern borders for census tiles",
+    "note": "Tiles and Historic Tiles now stop at modern national borders in every year. The dashed historical lines remain available for comparison. In 1910, Pančevo and Grabovci regain land previously cut off by a historical line. Where a district spans modern countries, separately recorded places stay on their own side.",
+    "map": "serbia-1910-historic"
+  },
+  {
     "at": "2026-12-30T12:37:28Z",
     "title": "Home language in three 1999 school surveys",
     "note": "The 1999 TIMSS survey fills three missing decades in Latvia, Lithuania and Moldova. Pupils reported how often they spoke the test language at home. The atlas shows the school sample and its limits beside each result. The decade index now has evidence in 573 of 780 periods."

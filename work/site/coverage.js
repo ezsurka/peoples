@@ -101,7 +101,7 @@ function censusCoverage(v){
       if(historicMembers.has(id)&&asWindow)return visibleGroup(id,r[0],true).some(a=>touches(a.outline));
       return touches(reportingOutline(k,r,areaShape(k,r)))
     }
-    if(g?.unit||g?.shape)return touches(datedShape(g.unit||g.shape,g,r[0]));
+    if(g?.unit||g?.shape)return touches(borderShape(g.unit||g.shape,g));
     const a=placement(p,r,g);
     if(!a)return false;
     const fine=touches(areaShape(a.fine,r));

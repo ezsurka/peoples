@@ -21,6 +21,7 @@ function officialFor(p,r){
   return target&&(outlines.get(target[0])?.get(r[0])||officialOutlines.get(target[0]))
 }
 function indexOfficial(){
+  const borderTiles=new Set(db.tableBorderTiles);
   for(const [unit,[name,x,y,year,co,code,seat,parts]] of Object.entries(db.official.tiles)){
     const p=[name,'',co,x,y,[],unit,''];
     Object.assign(p,{x,y:merc(y),nearby:[]});anchors.set(unit,p);
@@ -32,7 +33,9 @@ function indexOfficial(){
         for(let i=2;i<ring.length;i++)ring[i]+=ring[i-2];
         if(db.chapter)for(let i=0;i<ring.length;i++)ring[i]/=10
       }
-      dates.set(year,{unit,year,co,code,seat,source,paths:parts.map(rings=>polygon(rings,unit))})
+      const outline={unit,year,co,code,seat,source,paths:parts.map(rings=>polygon(rings,unit))};
+      if(borderTiles.has(unit))outline.trimmed=true;
+      dates.set(year,outline)
     }
     add(year,code,parts);
     for(const vintage of db.official.vintages?.[unit]||[])add(...vintage);
@@ -79,7 +82,7 @@ function geometryDetails(g,r){
   if(!g)return '';
   if(db.additions?.[r[2]]?.geography)return db.additions[r[2]].geography;
   if(g.joined)return 'The '+r[0]+' return for '+anchorFor(g.joined[0])[0]+' includes '+g.joined.slice(1).map(k=>anchorFor(k)[0]).join(', ')+'. These places share one total.';
-  if(g.divided)return 'This part of the 1910 settlement lies across the dated border from its former seat. Each side has its own returns.';
+  if(g.divided)return 'The modern border divides the 1910 survey area. Each side has its own returns.';
   if(g.fineTiles)return refinedDescription(g);
   if(g.unit?.startsWith('DGB'))return 'ONS · 2011 electoral ward '+g.code+'. Main language of residents aged three and over.';
   if(nativeCensus(g))return g.year+' '+g.source+' · '+(g.co==='GB'?'Middle layer Super Output Area':'electoral division')+' '+g.code+'. Each symbol represents the whole statistical unit.';

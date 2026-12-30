@@ -6,10 +6,12 @@ p. 16, explicitly assigns these 81 srez to both 1905 and 1910. The earlier
 1900 table predates the 1902 separation of Čačak from Rudnik.
 """
 import json
+from pathlib import Path
+import sys
 import numpy as np
 from scipy.interpolate import RBFInterpolator
 import shapely as geo
-from boundaries import ROOT, decode, largest, parts, project, records, save, tile
+from boundaries import ROOT, decode, largest, modern_land, parts, project, records, save, tile
 
 # Map pixel column, row and corresponding longitude, latitude. The controls
 # include towns, river bends and frontier turns. This is a generalized map.
@@ -38,7 +40,19 @@ def pixel(s):
     return int(s[:3]), int(s[3:])
 
 
-def subdivisions():
+def reporting_land(country):
+    # Vojvodina has its own returns in both surveys. Respect its recorded
+    # settlement and commune polygons inside modern Serbia. Small isolated
+    # gaps in that grid do not belong to the continuous southern districts.
+    built = ROOT.parents[1] / 'built'
+    cells = [[r] for _,r in json.loads((built/'detail.json').read_text())]
+    cells.extend(r for k,r in json.loads((built/'prov.json').read_text()) if k.startswith('H'))
+    geo.prepare(country)
+    north = [g for g in map(decode, cells) if country.intersects(g)]
+    return largest(geo.difference(country, geo.union_all(north), grid_size=.0001))
+
+
+def subdivisions(country):
     labels = {int(i):geo.Point(pixel(v)) for i,v in (
         line.split() for line in (ROOT/'serbia-labels.txt').read_text().splitlines())}
     edges = [geo.LineString([pixel(v) for v in line.split()]) for line in
@@ -48,7 +62,6 @@ def subdivisions():
     assert not any(len(item.geoms) for item in unclosed)
     assert len(labels) == len(faces.geoms) == 81
     transform = RBFInterpolator(CONTROLS[:,:2], project(*CONTROLS[:,2:].T), smoothing=105)
-    country = decode(json.loads((ROOT/'serbia-mask.json').read_text()))
     shapes = {}
     detached = []
     for face in faces.geoms:
@@ -73,9 +86,10 @@ def subdivisions():
     return shapes
 
 
-def build():
+def build(path):
     data = records()
-    fine = subdivisions()
+    country = modern_land(path, 'RS')
+    fine = subdivisions(reporting_land(country))
     earlier = {p[0]:int(row) for _,p,_,row,*_ in data['xRS1900N']}
     earlier['Чачански'] = earlier['Руднички']
     parent = {}
@@ -102,10 +116,11 @@ def build():
         outline = geo.union_all([g for k,g in fine.items() if parent[k] == i])
         tiles[unit] = tile(p[1], 1900, 'RS', p[1], outline)
         links['xRS1900N'][row] = unit
+    note = ' The drawing extends to modern borders outside the separate Vojvodina grid. Totals cover only the places enumerated at the time.'
     save('serbia', tiles, links, owners, {'DRS':'Serbia · reconstructed districts'}, {
-        'xRS1900N':'The generalized boundaries combine the 1902 subdivisions into the 16 districts of 1900 and the separate city of Belgrade.',
-        'xRS1910L':'The 1902 district map approximates the 81 subdivisions used in 1910. Each town counts with its surrounding subdivision. Belgrade combines eight returns. Historic Tiles follow the 1900 districts, including Čačak within Rudnik.'})
+        'xRS1900N':'The generalized boundaries combine the 1902 subdivisions into the 16 districts of 1900 and the separate city of Belgrade.' + note,
+        'xRS1910L':'The 1902 district map approximates the 81 subdivisions used in 1910. Each town counts with its surrounding subdivision. Belgrade combines eight returns. Historic Tiles follow the 1900 districts, including Čačak within Rudnik.' + note}, land=country)
 
 
 if __name__ == '__main__':
-    build()
+    build(Path(sys.argv[1]) if len(sys.argv)>1 else Path('.'))

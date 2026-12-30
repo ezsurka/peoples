@@ -40,8 +40,8 @@ with sync_playwright() as pw:
         assert ev("""()=>{
           const si=mapped.filter(a=>geometryID(a).startsWith('USI21_'));
           const a=selectedTile;
-          return si.length===174&&si.filter(q=>q.laterLinks).length===153&&
-            si.reduce((n,q)=>n+(q.laterLinks?.size||0),0)===2254&&
+          return si.length===175&&si.filter(q=>q.laterLinks).length===154&&
+            si.reduce((n,q)=>n+(q.laterLinks?.size||0),0)===2278&&
             a.comparisonID==='USI21_061'&&a.r[3]===49484&&a.parts.length===9&&
             a.laterLinks.size===4&&a.fragment&&a.landShare>.29&&a.landShare<.30&&
             comparison.profile.areas.get(choose(comparison.profile,year)).r[3]===a.r[3]&&
@@ -69,8 +69,10 @@ with sync_playwright() as pw:
             sync()
             click('layers')
         search('Maribor')
-        assert ev("""selectedTile.r[3]===33521&&selectedTile.parts.length===18&&
-          selectedTile.parts.some(q=>q.p[6]==='SI3195506'&&q.r[3]===27994)""")
+        assert ev("""selectedTile.r[3]===33922&&selectedTile.parts.length===19&&
+          selectedTile.parts.some(q=>q.p[6]==='SI3195506'&&q.r[3]===27994)&&
+          selectedTile.parts.some(q=>q.p[6]==='SI3200749'&&q.r[3]===401&&
+            localSource(q.p,q.r,boundaryFor(q.p,q.r))==='A104012_SI_0')""")
         search('Idrija')
         assert ev("""selectedTile.comparisonID==='USI21_036'&&selectedTile.laterLinks.has(selected)&&
           selectedTile.parts.some(q=>q.p===selected&&q.r[0]===1910&&q.r[3]===6094)""")
@@ -94,6 +96,18 @@ with sync_playwright() as pw:
                     # 20%. These are their previously excluded contributions.
                     expected.update(UHR21_03689=[1648,2,2], UAT11_20802=[636,1,1],
                                     UAT11_20909=[381,1,1])
+                    # Modern country portions of the old districts. For
+                    # example, Koper no longer counts 44 Croatian and
+                    # three Italian places on the far side of the border.
+                    expected.update(
+                        UCZ21_584975=[3402,1,1], UHR21_00426=[7934,9,9],
+                        UHR21_00434=[8149,29,29], UHR21_00477=[2791,10,10],
+                        UHR21_02232=[3492,11,11], UHR21_02461=[671,2,2],
+                        UHR21_04685=[5475,4,4], USI21_007=[5548,25,25],
+                        USI21_009=[13790,69,69], USI21_050=[25999,62,4],
+                        USI21_055=[2549,8,8], USI21_070=[33922,19,15],
+                        USI21_118=[1251,5,5], USI21_181=[1052,4,4],
+                        USI21_195=[1508,5,5])
                 # Check the earlier census links against the original report,
                 # independently of the additional containment-only matches.
                 actual,extra=ev("""()=>{
@@ -106,7 +120,8 @@ with sync_playwright() as pw:
                     const added=a.parts.filter(q=>a.laterLinks.get(q.p)?.byLocation);
                     for(const q of added){
                       const [cell,unit]=db.districtPlaces[q.p[6]][q.r[2]];
-                      if(cell!==localSource(q.p,q.r,boundaryFor(q.p,q.r))||unit!==geometryID(a))throw Error(q.p[6]);
+                      const local=localSource(q.p,q.r,boundaryFor(q.p,q.r));
+                      if(cell!==(db.frontiers.divided[local]?.[0]||local)||unit!==geometryID(a))throw Error(q.p[6]);
                       extra.push(q.p[6])
                     }
                     if(a.laterLinks.size>added.length)earlier[geometryID(a)]=[

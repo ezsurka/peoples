@@ -253,7 +253,7 @@ function assignmentNote(p,tile,formatOverlap){
   if(tile.wider)return 'Village or municipality on the larger commune footprint';
   if(tile.origins)return comparisonNote(p,tile,formatOverlap);
   if(db.hrUnions?.[tile.outline.unit])return 'Grouped 1910 communes';
-  if(tile.outline.divided)return 'Inside this side of the dated border';
+  if(tile.outline.divided)return 'On this side of the modern border';
   const k=p[6],name=db.spatial.named[k];
   if(tile.outline.unit){
     const why=Object.values(db.official.links[k]||{}).find(link=>link[0]===tile.outline.unit)?.[1];

@@ -13,7 +13,7 @@ from pathlib import Path
 import shapely as geo
 from pack_refinements import compact
 from refine_areas import inventory, geometry, read, EPS
-from tile_frontiers import clean, polygons, historic_edges, state_polygons, SHARED_DISTANCE
+from tile_frontiers import clean, polygons, state_polygons
 from modern import scale
 
 # Map and reference rings use 1/10000 projected degrees. The small buffer
@@ -57,7 +57,7 @@ def split_gap(gap, refs, reference_ids):
         yield None, piece
 
 
-def extend(land, frontier, other, refs, cells, owners, blocked, dated):
+def extend(land, frontier, other, refs, cells, owners, blocked):
     """Allocate only connected, border-facing gaps bounded by this grid."""
     keys = list(cells)
     shapes = list(cells.values())
@@ -77,8 +77,6 @@ def extend(land, frontier, other, refs, cells, owners, blocked, dated):
             continue
         contact = gap.buffer(TOLERANCE).intersection(frontier)
         if contact.length < MIN_EDGE:
-            continue
-        if dated is not None and not len(dated.query(contact, predicate='dwithin', distance=SHARED_DISTANCE * UNITS)):
             continue
         nearby = index.query(gap, predicate='dwithin', distance=TOLERANCE)
         neighbours = sorted(nearby[domestic[nearby]])
@@ -111,9 +109,6 @@ def generate(countries):
     fixed, base, original = inventory()
     editions = read('refinements')
     dates = grids(editions, fixed, countries)
-    old, intervals = historic_edges()
-    # Frontier files store 1e-5 projected degrees, the tile grids 1e-4.
-    historical = geo.transform(old.geometries, lambda xy: xy / (scale / UNITS))
     detail = {k for k, _ in read('detail')} | {k for k, _ in read('prov') if k.startswith('H')}
     result = {'local': {}, 'areas': {}}
 
@@ -134,7 +129,7 @@ def generate(countries):
         for i, (years, _) in enumerate(editions['local'].get(k, [])):
             if t in years:
                 return patched(k, i)
-        return original(k, t)
+        return original(k)
 
     for co, land in sorted(countries.items()):
         frontier = geo.line_merge(geo.union_all([
@@ -149,19 +144,12 @@ def generate(countries):
         refs = geo.STRtree([base(k) for k in ids])
         # Include the next row of local cells as well as cells on the line.
         available = sorted(detail | {k for (c, t), cells in dates.items() if c == co for k in cells})
-        grid = geo.STRtree([original(k, None) for k in available])
+        grid = geo.STRtree([original(k) for k in available])
         close = {available[i] for i in grid.query(frontier, predicate='intersects')}
         close.update(available[j] for j in grid.query(geo.union_all(refs.geometries), predicate='intersects'))
         for (code, t), owners in sorted(dates.items()):
-            if code != co or t <= 1910:
+            if code != co:
                 continue
-            # As in tile_frontiers, a modern edge is eligible only where
-            # the dated atlas marks the frontier as shared at this census.
-            shared = tuple(i for i, (lo, hi, same) in enumerate(intervals) if same and lo <= t <= hi)
-            if t <= 2019 and not shared:
-                continue
-            dated = geo.STRtree(historical[list(shared)]) if t <= 2019 else None
-
             keys = sorted(close & owners.keys())
             if not keys:
                 continue
@@ -174,7 +162,7 @@ def generate(countries):
             elif not any(k.startswith('KHU') for k in keys):
                 blocked = [base(k) for k in sorted(set(ids) - set(owners.values()))]
             cells = {k: cell(k, t) for k in keys}
-            changes = extend(land, frontier, other, (refs, ids), cells, owners, blocked, dated)
+            changes = extend(land, frontier, other, (refs, ids), cells, owners, blocked)
             for k, g in changes.items():
                 store('local', k, t, g)
             for owner in sorted({owners[k] for k in changes}):

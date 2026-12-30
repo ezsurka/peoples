@@ -7,7 +7,8 @@ function fixedID(id){return db.fixed.owners[id]||id}
 // reporting footprint for the land minimum and the ordinary Tiles view.
 const laterMunicipalities=new WeakMap();
 function laterMunicipality(p,r,cell){
-  if(!districtID(cell)||isDistrict(r)||!['Settlement','Municipality'].includes(noteBySrc(r[2])))return null;
+  const district=db.frontiers.divided?.[cell]?.[0]||cell;
+  if(!districtID(district)||isDistrict(r)||!['Settlement','Municipality'].includes(noteBySrc(r[2])))return null;
   const cached=laterMunicipalities.get(r);
   if(cached)return cached.unit;
   const links=db.official.links[p[6]],candidate=db.districtPlaces?.[p[6]]?.[r[2]];
@@ -20,7 +21,7 @@ function laterMunicipality(p,r,cell){
     if(unit&&unit!==id)return null;
     unit=id;year=Math.min(year??Infinity,other[0])
   }
-  const byLocation=!unit&&candidate?.[0]===cell;
+  const byLocation=!unit&&candidate?.[0]===district;
   if(byLocation){
     unit=candidate[1];year=officialOutlines.get(unit)?.year;
     if(!(year>r[0]))return null
@@ -64,7 +65,7 @@ function initFixed(){
   for(const [id,components] of Object.entries(db.fixed.units)){
     const raw=officialOutlines.get(id)||swissGeometries.get(id)?.outline||outlines.get(id)?.values().next().value;
     if(!raw)throw Error('Missing reference geometry '+id);
-    const base=datedShape(id,raw,2021),adjusted=db.fixed.edits[id];
+    const base=borderShape(id,raw),adjusted=db.fixed.edits[id];
     const g={...base,fixedID:id,components,paths:adjusted?adjusted.map(r=>polygon(r,id)):base.paths};
     fixedOutlines.set(id,g);
     const seen=new Set();

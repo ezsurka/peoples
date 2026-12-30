@@ -1,50 +1,39 @@
-// Border intersections are calculated in the data build. Decode a changed
-// outline once, on demand, and share it across renderer, hit tests and charts.
-const datedShapes=new WeakMap();
-function borderPaths(version,id){
-  if(!version.paths){
-    version.paths=version[1].map(rings=>polygon(rings.map(deltas=>{
-      const points=new Float64Array(deltas.length);
-      let x=0,y=0;
-      for(let i=0;i<points.length;i+=2){
-        x+=deltas[i];y+=deltas[i+1];points[i]=x/10;points[i+1]=y/10
-      }
-      return points
-    }),id));
-    version[1]=null
-  }
-  return version.paths
+// All dates share one modern land cut per source outline. Decode once
+// for the renderer, historic unions, hit testing and coverage queries.
+const borderShapes=new WeakMap();
+function borderPaths(encoded,id){
+  if(encoded.paths)return encoded.paths;
+  encoded.paths=encoded.map(rings=>polygon(rings.map(deltas=>{
+    const points=new Float64Array(deltas.length);
+    let x=0,y=0;
+    for(let i=0;i<points.length;i+=2){
+      x+=deltas[i];y+=deltas[i+1];points[i]=x/10;points[i+1]=y/10
+    }
+    return points
+  }),id));
+  encoded.length=0;
+  return encoded.paths
 }
-// A settlement cut by a frontier may have returns on *both* banks.
-// Keep separate, dated identities for the independently reported portions.
-// Do not give the new portion the seat or history of the original tile.
+// A settlement cut by a frontier may have returns on both banks.
+// Only independently reported places get a separate tile.
 const dividedByPlace=new Map();
 function indexDivisions(){
-  for(const [id,[old,co,seat,places,version]] of Object.entries(db.frontiers.divided||{})){
+  for(const [id,[old,co,seat,places,encoded]] of Object.entries(db.frontiers.divided||{})){
     const base=outlines.get(old).get(1910);
-    const g={...base,co,seat,divided:true,trimmed:true,paths:borderPaths(version,id)};
+    const g={...base,co,seat,divided:true,trimmed:true,paths:borderPaths(encoded,id)};
     outlines.set(id,new Map([[base.year,g]]));
-    const dates=new Set(version[0]);
-    for(const pid of places){
-      if(!dividedByPlace.has(pid))dividedByPlace.set(pid,[]);
-      dividedByPlace.get(pid).push({old,id,dates})
-    }
+    for(const pid of places)dividedByPlace.set(pid,{old,id})
   }
 }
-function datedOwner(pid,year,old){
-  return dividedByPlace.get(pid)?.find(x=>x.old===old&&x.dates.has(year))?.id||old
+function borderOwner(pid,old){
+  const piece=dividedByPlace.get(pid);
+  return piece&&piece.old===old?piece.id:old
 }
-function datedShape(id,g,t){
-  if(!g)return g;
-  const key=id;
-  const version=db.frontiers.edits[key]?.find(v=>v[0].includes(t));
-  if(!version)return g;
-  let cache=datedShapes.get(g);
-  if(!cache)datedShapes.set(g,cache=new Map());
-  if(!cache.has(version)){
-    cache.set(version,{...g,paths:borderPaths(version,id),trimmed:true})
-  }
-  return cache.get(version)
+function borderShape(id,g){
+  const encoded=db.frontiers.edits[id];
+  if(!g||!encoded)return g;
+  if(!borderShapes.has(g))borderShapes.set(g,{...g,paths:borderPaths(encoded,id),trimmed:true});
+  return borderShapes.get(g)
 }
 // Some historical gazetteer points fall on the far side of the frontier.
 // Reposition only the tile label, keeping census and pie coordinates intact.

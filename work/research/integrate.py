@@ -166,6 +166,9 @@ def attach(data):
         tiles.update(bundle['tiles'])
         owners.update(bundle['owners'])
         data['tableMapSources'].update(bundle['sources'])
+        if 'trimmed' in bundle:
+            assert set(bundle['trimmed']) <= bundle['tiles'].keys()
+            data.setdefault('tableBorderTiles', []).extend(bundle['trimmed'])
         for key, mapping in bundle['links'].items():
             assert key not in attached
             assert mapping.keys() == {r[3] for r in tables[key]}

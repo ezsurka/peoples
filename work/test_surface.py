@@ -11,7 +11,7 @@ for k,vs in out['local'].items():
             assert (k,t) not in repaired
             repaired[k,t]=g
 def cell(k,t):
-    return repaired[k,t] if (k,t) in repaired else local(k,t)
+    return repaired[k,t] if (k,t) in repaired else local(k)
 print('Loaded',len(repaired))
 records=0
 repeated=set()

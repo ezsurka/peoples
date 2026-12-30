@@ -139,7 +139,7 @@ with sync_playwright() as pw:
               return [comparison.id,selectedTile.r[0],g.fineTiles?.join(),g.paths.some(inside),g.trimmed,
                 mapped.filter(a=>a.outline.paths.some(inside)).length]
             }""")
-            assert stats[:5]==['URO21_26975',t,'M3712009',t<1920,t>=1920],stats
+            assert stats[:5]==['URO21_26975',t,'M3712009',False,True],stats
             assert stats[5]<=1,stats
             click('#areas')
             assert ev("selectedBoundary().paths===expected&&comparison.id==='M3712009'")
@@ -147,7 +147,7 @@ with sync_playwright() as pw:
             assert ev("selectedBoundary().paths===expected&&selectedBoundary()===tileByID.get('M3712009').outline")
             click('#historic')
             assert ev("selectedBoundary().paths===expected")
-        print(w,'Salonta including the western parcel before 1920 and the cut from 1920 passed',flush=True)
+        print(w,'Salonta ends at the modern border throughout its history',flush=True)
         if not mobile:
             click('#pies')
             ev("""()=>{const p=byID.get('H6909013');selected=p;comparison=null;

@@ -94,7 +94,7 @@ def build(plan,cache,dates=None):
         # The local inventory is independent of the order of the returns.
         # An original fine survey takes priority at a mixed survey margin.
         keys=sorted(owners,key=lambda k:(entries[owners[k]][1] is None,k.startswith(('A','J')),k))
-        shapes=np.array([local(i,t) for i in keys])
+        shapes=np.array([local(i) for i in keys])
         tiled=common_edges(shapes)
         changed={}
         byowner=defaultdict(list)
@@ -118,7 +118,7 @@ def build(plan,cache,dates=None):
             bounds=[math.floor(x) if i<2 else math.ceil(x) for i,x in enumerate(g.bounds)]
             # Single-cell editions reuse the actual local paths in the browser.
             parts=None if len(ids)==1 and not ids[0].startswith('X') else compact(g)
-            cut=any(local.version(k,t) is not None or '_' in k and k[0]=='M' for k in ids)
+            cut=any(k in local.trimmed for k in ids)
             areas[owner]=[co,src,vintage,ids,parts,bounds,cut]
         print(t,'local',len(keys),'repaired',len(changed),'historic',len(byowner),'editions',len(areas),flush=True)
         (cache/f'{t}.json').write_text(json.dumps([changed,areas],separators=(',',':'),ensure_ascii=False))

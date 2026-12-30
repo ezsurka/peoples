@@ -36,14 +36,15 @@ with sync_playwright() as pw:
         assert ev('!officialFirst')
         assert ev("""()=>{
             const linked=(a,p)=>(a.parts||[a]).some(q=>q.p===p);
-            return [['RO665362','M3908009',1086,5399],['RO674396','M3909005',1008,1297],
-              ['RO684496','M3909006',965,5576]].every(([south,north,a,b])=>{
+            return [['RO665362','M3908009',1086,5399,299],['RO674396','M3909005',1008,1297,1961],
+              ['RO684496','M3909006',965,5576,0]].every(([south,north,a,b,earlier])=>{
                 const q=byID.get(south),p=byID.get(north),x=tileByPlace.get(q),y=tileByPlace.get(p);
                 const contains=(g,t)=>g.paths.some(f=>queryPath.isPointInPath(f.p,t.x,t.y,'evenodd'));
                 const series=tileHistory(geometryID(x),x,false).profile;
                 return x.r[3]===a&&y.r[3]===b&&x.outline.divided&&x.outline.trimmed&&y.outline.trimmed&&
                   contains(x.outline,q)&&!contains(y.outline,q)&&contains(y.outline,p)&&!contains(x.outline,p)&&
-                  linked(x,q)&&linked(y,p)&&!series[5].some(r=>r[0]<=1910||r[0]===1921)&&
+                  linked(x,q)&&linked(y,p)&&!series[5].some(r=>r[0]===1910||r[0]===1921)&&
+                  (series[5].find(r=>r[0]===1900)?.[3]||0)===earlier&&
                   series[5].some(r=>r[0]===1920&&r[3]===a)
               })
         }""")

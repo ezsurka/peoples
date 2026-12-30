@@ -1,5 +1,5 @@
 """Match complete inventories to stable statistical areas, then dissolve the
-local polygons selected by Tiles, including the frontier edits for that census.
+local polygons selected by Tiles, clipped at modern land borders.
 """
 from pathlib import Path
 import json
@@ -28,24 +28,20 @@ def inventory():
     raw.update({k:v[-1] for k,v in data['extra'].items()})
     raw.update({k:v[-1] for k,v in read('new_tables')['hrTiles'].items()})
     frontiers=read('frontiers')
+    edits=frontiers['edits']
     for k,entry in frontiers['divided'].items():
-        raw[k]=unpack(entry[-1][1])
-    frontier=frontiers['edits']
-    versions={k:{y:i for i,(years,_) in enumerate(changes) for y in years} for k,changes in frontier.items()}
+        raw[k]=unpack(entry[-1])
 
     @lru_cache(None)
-    def shape(k,index):
-        return geometry(raw[k] if index is None else unpack(frontier[k][index][1]))
-
-    def local(k,t):
-        return shape(k,versions.get(k,{}).get(t))
+    def local(k):
+        return geometry(unpack(edits[k]) if k in edits else raw[k])
 
     local.keys=raw.keys
-    local.version=lambda k,t:versions.get(k,{}).get(t)
+    local.trimmed=edits.keys() | frontiers['divided'].keys()
 
     @lru_cache(None)
     def base(k):
-        return geometry(data['edits'][k]) if k in data['edits'] else local(k,2021)
+        return geometry(data['edits'][k]) if k in data['edits'] else local(k)
     return data,base,local
 
 
@@ -138,7 +134,7 @@ def match_complete(fixed,base,local,choices):
         closest={}
         misses=[]
         for i in sorted(ids):
-            g=local(i,None)
+            g=local(i)
             hits=[]
             for j in index.query(g,predicate='intersects'):
                 k=refs[j]
@@ -229,9 +225,9 @@ def dated_inventory(choices,fixed):
                     targets=Counter(a for a,items in grid.items() for i in items if i in ids)
                     target=max(targets,key=targets.get)
                 additions[target].append(k)
-            for k,(old,territory,seat,points,(years,_)) in divided.items():
-                if co!=territory or source!='GISta' or t not in years:continue
-                # After the division, the separately enumerated side
+            for k,(old,territory,seat,points,_) in divided.items():
+                if co!=territory or source!='GISta' or old.startswith(('A','J')):continue
+                # The separately enumerated side
                 # has its own municipal link. Do not copy its parent.
                 targets={assigned.get(unit,unit) for pid in points for unit,*_ in links.get(pid,{}).values()
                          if unit.startswith('U'+co)}

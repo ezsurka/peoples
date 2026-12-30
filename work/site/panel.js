@@ -268,7 +268,7 @@ function detail(){
       const names=ids.map(k=>db.refinements.cellNames?.[k]||anchorFor(k)?.[0]||swissGeometries.get(k)?.seat?.[0]||(k.startsWith('X')?'Unnamed tile '+k:k));
       out+=`<details class="edgeSource"><summary>How this outline was drawn</summary><p class="small">${esc(refinedDescription(outline,selectedTile.edition))}</p><p class="small" translate="no">${names.map(esc).join(' · ')}</p></details>`
     }
-    if(mapStyle==='area'&&!historicTiles&&outline?.trimmed)out+=`<p class="small">Follows the ${t} national border.</p>`;
+    if(mapStyle==='area'&&!historicTiles&&outline?.trimmed)out+=`<p class="small">Follows the modern national border.</p>`;
     if(historicTiles&&selectedTile?.comparisonID==='URO21_31379'){
       out+=`<p class="small">Before 1930, Peștiș included Șinteu. The earlier figures cover only the reporting villages. ${anchor(kia+'erd2002/bhetn02.pdf#page=143','Bihor, pp. 143–144')}</p>`
     }
@@ -279,7 +279,7 @@ function detail(){
     if(mapStyle==='area'&&outline?.source==='geoBoundaries'&&selectedTile?.parts){
       out+='<p class="small">Only mapped entries contribute. Place coverage can change across censuses.</p>'
     }
-    if(selectedTile?.outline.divided)out+='<p class="small">The border divided this settlement. Only returns on this side contribute.</p>';
+    if(selectedTile?.outline.divided)out+='<p class="small">Only returns from this side of the modern border contribute.</p>';
     if(selectedTile?.scopeNote)out+='<p class="small">'+esc(selectedTile.scopeNote)+'</p>';
     else if(selectedTile?.fragment)out+='<p class="small">Partial coverage. This return covers only part of the area.</p>';
     else if(selectedTile?.partial)out+='<p class="small">The full historic outline is shown. Only some component tiles have separate returns for this date.</p>';

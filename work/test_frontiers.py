@@ -106,8 +106,8 @@ with sync_playwright() as pw:
         assert contains(21.7159,47.0132)
         if not mobile:
             rows=history()
-            assert all(r['border_year']=='1977' and r['fixed_area_id']==giris for r in rows if r['year']=='1977')
-            assert len({r['outline_tiles'] for r in rows})==1 and all(not r['border_year'] for r in rows if int(r['year'])<1920)
+            assert all(r['border_year']=='2025' and r['fixed_area_id']==giris for r in rows if r['year']=='1977')
+            assert len({r['outline_tiles'] for r in rows})==1 and all(r['border_year']=='2025' for r in rows if int(r['year'])<1920)
             click('#layers')
             p.select_option('#borders','off')
             click('#layers')
@@ -117,10 +117,10 @@ with sync_playwright() as pw:
                 visibleYears=before;return !ys.includes(1977)}""")
         bar(1910)
         check(giris,1910,6728)
-        assert contains(*outside[0])
+        assert not any(contains(*point) for point in outside)
         assert ev('selectedTile.outline.base===fixedOutlines.get(comparison.id)')
         click('#areas')
-        assert ev("""()=>tileByID.get('M3705009').outline.paths.some(
+        assert ev("""()=>!tileByID.get('M3705009').outline.paths.some(
             f=>queryPath.isPointInPath(f.p,21.643,merc(47.0327),'evenodd'))""")
         click('#historic')
         for t,n in [(1920,6720),(1956,6570),(1977,7624),(2021,5822)]:
