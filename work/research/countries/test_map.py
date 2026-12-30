@@ -29,6 +29,7 @@ def check(browser, base):
     lands = rows(context.request.get(base + 'austria-1890.csv'))
     ober_ost = rows(context.request.get(base + 'ober-ost-districts.csv'))
     balkans = rows(context.request.get(base + 'balkan-districts-1916.csv'))
+    south = rows(context.request.get(base + 'southern-serbia-1921.csv'))
     surveys = rows(context.request.get(base + 'country-surveys.csv'))
     rates = rows(context.request.get(base + 'country-rates.csv'))
     by_window = defaultdict(dict)
@@ -82,7 +83,11 @@ def check(browser, base):
         assert urlsplit(r['map']).fragment == key and key not in rate_links
         assert marker.split('-')[0] == r['series']
         assert 'interviews' not in r and 'denominator' not in r
-        if marker == 'DK-AAB':
+        if marker == 'XK-PZR':
+            assert year == 1887 and r['answer'] == 'Aromanian houses'
+            assert r['source_url'].endswith('0x003bbdc1.pdf#page=85')
+            assert '200 Aromanian and 800 Serbian-speaking' in r['limits']
+        elif marker == 'DK-AAB':
             assert year == 1925 and r['answer'] == 'German-speaking families'
             assert r['source_url'].endswith('943061.pdf#page=158')
         elif marker == 'FR-FIN':
@@ -95,9 +100,10 @@ def check(browser, base):
             assert r['series'] == 'FR' and r['answer'] == 'Can speak French' and r['source_url'].endswith('#page=12')
         rate_dates[r['series'], year // 20 * 20].append(year)
         rate_links[key] = [r['reporting_unit'], r['question'], None, r['source_url'], float(r['share_percent'])]
-    assert len(rate_links) == 12 and rate_links['rate-DK-AAB-1925'][-1] == 20
+    assert len(rate_links) == 13 and rate_links['rate-DK-AAB-1925'][-1] == 20
+    assert rate_links['rate-XK-PZR-1887'][-1] == 20
     assert rate_links['rate-FR-FIN-1890'][-1] == 57 and rate_links['rate-PT-POR-EDU-1955'][-1] == 75
-    for key in ('rate-FR-FIN-1890', 'rate-PT-POR-EDU-1955'):
+    for key in ('rate-FR-FIN-1890', 'rate-PT-POR-EDU-1955', 'rate-XK-PZR-1887'):
         assert page.locator(f'td.poll:has(a[href="/#{key}"]) summary:has-text("Partial")').count() == 1
     assert page.locator('td.poll:has(a[href="/#rate-DK-AAB-1925"]) summary:has-text("Partial")').count() == 1
     for marker, values in [('FR-BR', [50.2, 57.4, 65.2]), ('FR-HR', [54.6, 61, 68.2]),
@@ -360,7 +366,23 @@ def check(browser, base):
     assert sum(provinces.values()) == links['country-YU-1921-L'][2] == 11984911
     for code, total in provinces.items():
         assert links[f'country-{code}-1921-L'][1:3] == ['Mother tongue', total]
-    assert dates['XK', 1920] == dates['MK', 1920] == {1931}
+    assert dates['XK', 1920] == dates['MK', 1920] == {1921, 1931}
+    assert page.locator('a[href="/southern-serbia-1921.csv"]').count() == 1
+    assert len(south) == len({row['district'] for row in south}) == 16
+    southern = defaultdict(Counter)
+    for row in south:
+        groups = {k: int(row[k]) for k in list(row)[3:] if int(row[k])}
+        assert sum(groups.values()) == int(row['denominator'])
+        southern[row['marker']].update(groups)
+    assert sum(sum(c.values()) for c in southern.values()) == 1476747
+    split = dict(provinces, RS=2848227, MK=856968, XK=428283)
+    assert sum(split.values()) == sum(provinces.values())
+    for marker in ('XK', 'MK'):
+        assert sum(southern[marker].values()) == links[f'country-{marker}-1921-L'][2] == split[marker]
+    assert links['country-AL-1923-N'][2] == 803959 and links['country-AL-1945-N'][2] == 1122044
+    assert links['country-IT-VG-1936-U'][2] == 1001719
+    assert {year // 10 for (k, _), years in dates.items() if k == 'IT' for year in years} == set(range(188, 203))
+    assert {year for (k, _), years in dates.items() if k == 'IS' for year in years if year >= 2013} == set(range(2013, 2025))
     yugoslav = {'BA': 2323555, 'ME': 360044, 'HR': 3443144, 'MK': 949958,
                 'SI': 1144298, 'RS': 5160975, 'XK': 552064}
     assert sum(yugoslav.values()) == links['country-YU-1931-L'][2] == 13934038
@@ -389,9 +411,9 @@ def check(browser, base):
         years = rate_dates.get(key, [])
         assert int(row['rate_records']) == len(years) and list(map(int, row['rate_dates'].split())) == sorted(set(years))
     combined = counts.keys() | survey_dates.keys() | rate_dates.keys()
-    assert len(combined) == 367 and rate_dates.keys() - counts.keys() == {
-        ('FR', 1880), ('FR', 1940), ('DK', 1920), ('PT', 1940)}
-    assert all((code, t) in combined for code in ('BA', 'PL', 'DK', 'GR', 'FR') for t in windows)
+    assert len(combined) == 368 and rate_dates.keys() - counts.keys() == {
+        ('FR', 1880), ('FR', 1940), ('DK', 1920), ('PT', 1940), ('XK', 1880)}
+    assert all((code, t) in combined for code in ('BA', 'PL', 'DK', 'GR', 'FR', 'XK') for t in windows)
     assert sorted(page.locator('tbody a').evaluate_all('a=>a.map(x=>x.hash.slice(1))')) == sorted(links | survey_links | rate_links)
     assert page.locator('tbody details').count() == len(combined)
     assert page.locator('td.poll').count() == len(combined)-len(counts)
@@ -455,12 +477,15 @@ def check(browser, base):
           count('MD-CH-EDU',1918,'Romanian')===195&&count('MD-CH-EDU',1918,'Other origins')===111&&
           count('MD-CH-EDU',1919,'Romanian')===198&&count('MD-CH-EDU',1919,'Other origins')===87&&
           count('MD-BD-EDU',1919,'Romanian')===41&&count('MD-BD-EDU',1919,'Other origins')===154&&
+          count('AL',1923,'Greek')===33706&&count('AL',1945,'Greek')===26535&&
           count('AL',1930,'Greek')===37271&&count('AL',1930,'Remaining population')===965826&&
           count('NO-EDU',1992,'Other than Norwegian or Sámi')===19978&&
           count('NO-EDU',1999,'Other than Norwegian or Sámi')===39464&&
           count('NO-EDU',2001,'Remaining pupils')===558660&&
           count('IS-EDU',1997,'Other than Icelandic')===520&&
           count('IS-EDU',2006,'Polish')===343&&count('IS-EDU',2006,'Undisclosed')===31&&
+          count('IS-EDU',2013,'Other than Icelandic')===2775&&count('IS-EDU',2017,'Other than Icelandic')===4470&&
+          count('IS-EDU',2019,'Other than Icelandic')===5343&&count('IS-EDU',2023,'Other than Icelandic')===7361&&
           count('IS-EDU',2021,'Other than Icelandic')===5810&&
           count('IS-EDU',2024,'Other than Icelandic')===7661&&
           count('DK-NS',1905,'Danish or Norwegian')===98712&&count('DK-NS',1910,'Danish')===103070&&
@@ -541,8 +566,9 @@ def check(browser, base):
             result.update(dict(groups))
         return result
 
-    def austrian_groups(counts):
-        names = {'Ruthenian': 'Ruthenian / Rusyn', 'Italian and Ladin': 'Italian & Ladin'}
+    def display_groups(counts):
+        names = {'Ruthenian': 'Ruthenian / Rusyn', 'Italian and Ladin': 'Italian & Ladin',
+                 'Serbian and Croatian': 'Serbian & Croatian'}
         return Counter({names.get(k, k): v for k, v in counts.items() if v})
 
     ev("openFeatured('country-ME-KOT-1890-U')")
@@ -550,7 +576,7 @@ def check(browser, base):
     assert mapped_groups(['ME-KOT'], {'ME-KOT': 16657}) == {
         'Serbo-Croatian': 14189, 'German': 534, 'Italian': 836, 'Other': 1098}
     for marker in ('AT', 'CZ', 'SI'):
-        values = austrian_groups(crown_groups[marker])
+        values = display_groups(crown_groups[marker])
         assert mapped_groups([marker], {marker: sum(values.values())}) == values
     assert mapped_groups(['IT-TRS'], {'IT-TRS': 135415})['Slovene'] == 27725
     ev("openFeatured('country-AT-KTN-1900-U')")
@@ -702,6 +728,9 @@ def check(browser, base):
             mapped_groups(['MT'], {'MT': 165037})
             mapped_groups(['GR', 'GR-TH-EDU'], {'GR-TH-EDU': 202})
         if start == 1920:
+            assert expected.pop('IT-TRS')[2] == 'CTIT-TRS1921L'
+            vg = mapped_groups(['IT-VG', 'IT-TRS'], {'IT-VG': 1001719})
+            assert len(vg) == 10 and vg['Italian'] == 606623 and vg['Slovene'] == 251760
             assert expected.pop('GB-CGN-EDU')[2] == 'CTGB-CGN-EDU1932L'
             assert expected.pop('YU-DAL')[2] == 'CTYU-DAL1921L'
             assert expected.pop('YU-BBB')[2] == 'CTYU-BBB1921L'
@@ -780,7 +809,7 @@ def check(browser, base):
             assert mapped_groups(['MT'], {'MT': 324386}) == {
                 'Can speak Maltese': 317311, 'Maltese not reported': 7075}
         if start == 2000:
-            mapped_groups(['NO-EDU', 'IS-EDU'], {'NO-EDU': 599468, 'IS-EDU': 43875})
+            mapped_groups(['NO-EDU', 'IS-EDU'], {'NO-EDU': 599468, 'IS-EDU': 46254})
             assert mapped_groups(spain, {'ES-CAT': 6176751})['Understands Catalan'] == 5837874
         if start == 2020:
             mapped_groups(['IS-EDU'], {'IS-EDU': 47162})
@@ -822,7 +851,7 @@ def check(browser, base):
             parts = {k: sum(v.values()) for (year, k), v in district_totals.items() if year == t and k.endswith(suffix)}
             assert len(parts) == 2 and sum(parts.values()) == total
             for marker, n in parts.items():
-                expected = austrian_groups(district_totals[t, marker])
+                expected = display_groups(district_totals[t, marker])
                 assert mapped_groups([marker], {marker: n}) == expected
     ev("openFeatured('countries-2020')")
     page.wait_for_function('grouped&&windowSize===20&&firstYear(year)===2020&&!dirty&&!drawId')
@@ -898,8 +927,17 @@ def check(browser, base):
 
     page.goto(base + '#country-YU-DAL-1921-L')
     page.wait_for_function("selected?.region==='YU-DAL'&&year===1921&&!grouped&&!dirty&&!drawId")
-    original = yugoslav_groups(provinces)
+    original = yugoslav_groups(split)
     assert len(original) == 15 and original['German'] == 505790 and original['Polish'] == 14764
+    for marker in ('XK', 'MK'):
+        page.goto(base + f'#country-{marker}-1921-L')
+        page.wait_for_function('m=>selected?.region===m&&year===1921&&!grouped&&!dirty&&!drawId', arg=marker)
+        assert original == yugoslav_groups(split)
+        assert mapped_groups([marker], {marker: split[marker]}) == display_groups(southern[marker])
+        page.click('#censusDetail')
+        assert original == yugoslav_groups(provinces)
+        page.click('#censusDetail')
+        assert original == yugoslav_groups(split)
     assert 'kingdom total' in page.locator('#yugoslavDetail').text_content()
     page.click('#yugoslavDetail')
     assert original == yugoslav_groups({'YU': 11984911})
@@ -1014,6 +1052,28 @@ def check(browser, base):
           return true
         }finally{windowSize=20;offsetYear=0;basis='auto';preferredYear=null;preferYugoslavTotal=false}
     }""")
+    # Trieste is inside the 1936 return. The 1931 kingdom is outside it,
+    # while postwar Croatia and Slovenia each include part of it.
+    assert ev("""()=>{
+        try{
+          for(windowSize of [5,10,20])for(let t=1937-windowSize;t<=1936;t++){
+            offsetYear=t%windowSize;
+            const date=k=>choose(countryPoints.get(k),t)?.[0];
+            for(basis of ['auto','lang','eth'])for(preferYugoslavTotal of [false,true])
+              for(preferredYear of [null,1921,1931,1936,1948,1953]){
+                const vg=date('IT-VG'),trieste=date('IT-TRS');
+                const other=['HR','SI','YU'].map(date).filter(Boolean);
+                if(vg&&(trieste||other.some(y=>y>=1948)))return false;
+                if(basis==='eth'){if(vg||trieste)return false;continue}
+                if(preferredYear===1936&&vg!==1936)return false;
+                if(preferredYear===1921&&t<=1921&&trieste!==1921)return false;
+                if(t<=1931&&preferredYear===1931&&(!vg||!other.includes(1931)))return false;
+                if(!preferredYear&&!!vg!==(basis==='lang'||t+windowSize<=1948))return false
+              }
+          }
+          return true
+        }finally{windowSize=20;offsetYear=0;basis='auto';preferredYear=null;preferYugoslavTotal=false}
+    }""")
     # Check every shift where the city or the four districts could meet
     # their 1897 or 1926 parent, including an explicit focus on either.
     assert ev("""()=>{
@@ -1104,8 +1164,9 @@ def check(browser, base):
             if(start===1905&&(!used.get('AT-BGL')||!(focus===1910?used.get('AT'):used.get('AT-KTN'))))return false;
             if(start===1905&&focus===1910&&(!used.get('ME-KOT')||used.get('YU')))return false;
             if((start===1905||start===1920)&&focus===1921){
-              if(used.get('YU')||used.get('ME-KOT')||used.get('XK')||used.get('MK'))return false;
-              if([...kingdomProvinces].some(k=>used.get(k)?.[0]!==1921))return false;
+              if(used.get('YU')||used.get('ME-KOT'))return false;
+              if([...kingdomUnits].some(k=>used.get(k)?.[0]!==1921))return false;
+              if([...kingdomUnits].reduce((n,k)=>n+used.get(k)[3],0)!==11984911)return false;
             }
             if(start===1920&&focus===1931&&[...yugoslavUnits].some(k=>used.get(k)?.[0]!==1931))return false;
             if(used.get('RU')?.[0]===1926&&used.get('KZ'))return false;
@@ -1150,7 +1211,7 @@ def check(browser, base):
         if start == 1920:
             expected.append('CRDK-AAB1925')
         if start == 1880:
-            expected.append('CRFR-FIN1890')
+            expected += ['CRFR-FIN1890', 'CRXK-PZR1887']
         if start == 1940:
             expected.append('CRPT-POR-EDU1955')
         assert sorted(got) == sorted(expected)
@@ -1187,6 +1248,7 @@ def check(browser, base):
         openFeatured(hash);
         const r=choose(selected,year);
         const [n,kind,scope]=({
+          'XK-PZR':[1,'Household comparison','Prizren · two Orthodox house counts'],
           'DK-AAB':[1,'Family language count','Denmark · families in one town'],
           'FR-FIN':[1,'Court records','Finistère · 300 court participants'],
           'PT-POR-EDU':[1,'School report','Porto · 181 pupils']

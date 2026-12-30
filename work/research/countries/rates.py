@@ -1,4 +1,4 @@
-"""Published language rates kept separate from population counts."""
+"""Local percentages from published sources, separate from population counts."""
 
 from . import group_id
 
@@ -19,6 +19,21 @@ def attach_rates(data, roster):
             data['ext'][source] = [publisher, title, kind, url, 'census-rate', note, location]
             rows.append([year, 'U', source, None, [group, value], None, question, scope])
             catalogue.append((code, year, title, question, answer, value, publisher, url, location, note))
+
+    # Use only the town row and the separate figure in the same report.
+    # Neither the surrounding villages nor any persons-per-house multiplier
+    # belong in this comparison.
+    serbian_speaking, aromanian = 800, 200
+    add('XK-PZR', 'Kosovo', 'Prizren · two Orthodox house counts', 'Household comparison',
+        'Share of the two reported house counts', 'Aromanian houses',
+        [(1887, 100 * aromanian / (serbian_speaking + aromanian))],
+        'Austrian Academy of Sciences · Schmitt and Frantz, eds. (2020)',
+        'https://austriaca.at/0xc1aa5572_0x003bbdc1.pdf#page=85',
+        'Hickel to Kálnoky, 2 August 1887, report 18, pp. 83–86, note 219 and the Prisren (Hauptort) row.',
+        'Calculated from 200 Aromanian and 800 Serbian-speaking Orthodox houses. '
+        'The church list omitted houses whose tax payments were uncertain. '
+        'These figures describe only the two counts in this report. They cannot establish '
+        'the composition of the town or the number of people.')
 
     # Hanssen's local count concerns families. The 1921 birthplace table
     # above it and the separate figure about parents have different bases.

@@ -397,6 +397,35 @@ def republics_1991():
         dict(zip(labels, serbia, strict=True)))
 
 
+def venezia_giulia():
+    # Krasna, p. 391. Table 1 groups smaller languages together. Both
+    # tables cover the same people and should agree, including the residual.
+    # Province, present, Italian, Slovene, Croatian, Serbian, other, non-Italian.
+    provinces = [
+        ('Fiume', 115065, 60894, 25179, 26013, 0, 2979, 54171),
+        ('Gorizia', 207750, 78475, 129185, 13, 0, 77, 129275),
+        ('Pola', 296460, 161739, 28884, 103924, 236, 1677, 134721),
+        ('Trieste', 357142, 286962, 68511, 404, 0, 1265, 70180),
+        ('Zara', 25302, 18553, 1, 4591, 1, 2156, 6749),
+    ]
+    for province, total, italian, *groups, other_languages in provinces:
+        assert total - italian == sum(groups) == other_languages, province
+    smaller = {'German': 2422, 'Albanian': 2076, 'Romanian': 2070, 'Hungarian': 1051,
+               'Polish': 228, 'Other': 307}
+    counts = {'Italian': 606623, 'Slovene': 251760, 'Croatian': 134945, 'Serbian': 237}
+    assert tuple(map(sum, zip(*(p[1:] for p in provinces)))) == (
+        1001719, *counts.values(), sum(smaller.values()), 395096)
+    add('IT-VG', 1936, 'U', 'Venezia Giulia and Zara · Kingdom of Italy',
+        'Language of use · administrative classification', 1001719,
+        'Francesca Krasna · Annales 10 (2000)',
+        'https://zdjp.si/wp-content/uploads/2000/12/Annales-22-00-PDF-A.pdf#page=130',
+        'P. 391, tables 1 and 2. Census base and classification on p. 384.',
+        'People present in Fiume, Gorizia, Pola, Trieste and Zara on 21 April 1936. '
+        'A confidential study completed in 1939 under Fascist rule supplemented census records '
+        'with police information. These classifications are not self-declared ethnic identities.',
+        {**counts, **smaller})
+
+
 def balkans():
     republics_1991()
     balkan_districts_1916()
@@ -442,6 +471,16 @@ def balkans():
             'classification draws on language and origin. Markovich labels the Romanian column Vlach.',
             dict(zip(groups, counts, strict=True)))
 
+    # Keep both numbers in each historical comparison on the same base.
+    # An archival revision of the 1923 total has no matching minority count.
+    add('AL', 1923, 'N', 'Albania', 'Greek minority · historical classification', 803959,
+        'Marenglen Çobo · European University of Tirana',
+        'https://uet.edu.al/wp-content/uploads/2018/11/Marenglen_Cobo_Punim_Final.pdf#page=72',
+        '1923 population and minority count, note 137, citing Beqir Meta, p. 50.',
+        'Original September 1923 count. A later archival total of 814,380 has no matching breakdown '
+        'here. Classification may reflect religious affiliation. The remainder includes other minorities.',
+        {'Greek': 33706, 'Remaining population': 803959 - 33706})
+
     # The state report explicitly attributes the 1935 submission to the
     # 1930 census. Use the census total in the UN Demographic Yearbook.
     # The Paris delegation's 1946 comparison used a different numerator.
@@ -452,6 +491,14 @@ def balkans():
         'The government reported 37,271 to the League of Nations in 1935. A 1946 comparison gives 40,846. '
         'This is an official classification. The remainder includes other minorities.',
         {'Greek': 37271, 'Remaining population': 1003097 - 37271})
+
+    add('AL', 1945, 'N', 'Albania', 'Greek minority · historical classification', 1122044,
+        'Idlir Lika · Nationalities Papers',
+        'https://doi.org/10.1017/nps.2026.10224',
+        'Table 1 and note 2, citing Berxholli, Protopapa and Prifti (1994), p. 429.',
+        'September 1945 census. The source reports the Greek minority and the total population. '
+        'The remaining population includes other minorities. Later returns give more detail.',
+        {'Greek': 26535, 'Remaining population': 1122044 - 26535})
 
     # INSTAT gives the overall and minority totals separately, then
     # itemises the latter. The 1989 district table is already on the map.
@@ -1391,10 +1438,28 @@ def school_registers(cache):
         'Excludes grade zero and Kárahnjúkaskóli. The register gives 1,613 pupils with a mother tongue '
         'other than Icelandic, including 31 without a specified language.',
         {**groups, 'Remaining pupils': 43875 - 1613})
-    for year, total, other, slug in [(2021, 46859, 5810, 'in-the-autumn-of-2021'), (2024, 47162, 7661, '2024')]:
+    iceland_schools()
+
+
+def iceland_schools():
+    base = 'https://www.statice.is/publications/news-archive/education/'
+    for year, total, other, path in [
+        (2013, 42734, 2775, 'the-average-age-of-teachers-in-compulsory-schools-increases'),
+        (2014, 43136, 3275, 'more-female-headmasters-in-compulsory-schools'),
+        (2015, 43760, 3543, 'pupils-and-staff-in-compulsory-schools-in-autumn-2015'),
+        (2016, 44527, 4148, 'pupils-and-staff-in-compulsory-schools-autumn-2016'),
+        (2017, 45195, 4470, 'https://hagstofa.is/utgafur/frettasafn/menntun/grunnskolar-haustid-2017'),
+        (2018, 45904, 4874, 'pupils-and-staff-in-compulsory-schools-2018'),
+        (2019, 46254, 5343, 'pupils-in-compulsory-schools-in-the-autumn-of-2019'),
+        (2020, 46688, 5611, 'pupils-in-compulsory-schools-in-the-autumn-of-2020'),
+        (2021, 46859, 5810, 'pupils-in-compulsory-schools-in-the-autumn-of-2021'),
+        (2022, 47115, 6570, 'pupils-in-compulsory-schools-2022'),
+        (2023, 47507, 7361, 'pupils-in-compulsory-schools-2023'),
+        (2024, 47162, 7661, 'pupils-in-compulsory-schools-2024'),
+    ]:
         add('IS-EDU', year, 'L', 'Iceland · compulsory schools', 'Mother tongue · pupils only', total,
-            publisher, 'https://www.statice.is/publications/news-archive/education/pupils-in-compulsory-schools-'
-            + slug + '/', f'Autumn {year}, enrolment total and foreign mother tongue count.',
+            'Statistics Iceland', (path if path.startswith('https://') else base + path) + '/',
+            f'Autumn {year}, enrolment total and foreign mother tongue count.',
             'Pupils in compulsory education. The published mother tongue count is independent of citizenship.',
             {'Other than Icelandic': other, 'Remaining pupils': total - other})
 
@@ -2333,6 +2398,43 @@ def yugoslav_provinces(cache, kingdom, languages):
             'Census of 31 January 1921, population present by mother tongue, province row, ' + name,
             '1921 census boundaries. Includes civilians and military personnel present. ' + scope, counts)
     assert combined == dict(zip(languages, numbers(kingdom[1], 1, range(2, 17)), strict=True))
+    southern_serbia(kingdom, communes, languages, original, url)
+
+
+def southern_serbia(kingdom, communes, languages, original, url):
+    # The 1921 districts cross current borders. Retain every district as
+    # printed, checking all columns against both reordered transcriptions.
+    def printed(name):
+        [row] = [r for r in kingdom if r[0] == name]
+        assert sum(r[1:] == row[1:] for r in communes) == 1
+        columns = dict(zip(languages, numbers(row, 1, range(2, 17)), strict=True))
+        return [int(row[1]), *(columns[k] for k in original)]
+
+    parts = defaultdict(list)
+    with (HERE / 'southern-serbia-1921.csv').open(encoding='utf-8', newline='') as f:
+        rows = csv.reader(f)
+        assert next(rows)[3:] == original
+        for district, marker, *cells in rows:
+            row = list(map(int, cells))
+            assert row == printed(district) and row[0] == sum(row[1:])
+            parts[marker].append((district, row))
+    districts = [d for group in parts.values() for d, _ in group]
+    assert len(districts) == len(set(districts)) == 16 and set(parts) == {'RS', 'XK', 'MK'}
+    southern = printed('Južna Srbija')
+    assert list(map(sum, zip(*(r for group in parts.values() for _, r in group)))) == southern
+    assert list(map(sum, zip(printed('Severna Srbija'), southern))) == printed('Srbija')
+    for code, label, expected in [('XK', 'Four Kosovo districts', 428283),
+                                  ('MK', 'Seven Macedonian districts', 856968)]:
+        names, rows = zip(*parts[code])
+        total, *counts = map(sum, zip(*rows))
+        assert total == expected
+        add(code, 1921, 'L', label + ' · Kingdom of Serbs, Croats and Slovenes', 'Mother tongue', total,
+            'General State Statistics · Statistical Office of the Republic of Serbia', url,
+            '31 January 1921, Južna Srbija, districts of ' + ', '.join(names) + '.',
+            'Districts grouped by the present location of their seats. Includes civilians and military '
+            'personnel present. Boundaries differ from today’s borders.' +
+            (' Kumanovo included Preševo.' if code == 'MK' else ''),
+            dict(zip(original, counts, strict=True)))
 
 
 def finland_register():
@@ -2617,6 +2719,7 @@ def main(cache):
     imperial_districts.add_returns(add)
     kazakhstan()
     balkans()
+    venezia_giulia()
     ireland(cache)
     finland_register()
     norway()

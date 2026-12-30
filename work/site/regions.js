@@ -39,10 +39,12 @@ const regionURL=file=>file.startsWith('https://')?file:original+'ethnicMAP/table
 // The 1921 provinces and the later territories are different partitions.
 const kingdomProvinces=new Set(['RS','ME','BA','YU-DAL','HR','SI','YU-BBB']);
 const yugoslavUnits=new Set(['BA','HR','ME','MK','RS','SI','XK']);
+const kingdomUnits=new Set([...kingdomProvinces,...yugoslavUnits]);
+const postwarAdriatic=new Set(['SI','HR','YU']);
 // Shifted windows can span the 1910 Kotor or 1916 district reports
 // and the kingdom. Check the districts against both enclosing levels.
 const territorialReturns={
-  YU:[...new Set([...kingdomProvinces,...yugoslavUnits]),'ME-KOT','MK-KP','XK-PRI','RS-ENUM'],
+  YU:[...kingdomUnits,'ME-KOT','MK-KP','XK-PRI','RS-ENUM'],
   'ES-CAT':['ES-BCN'],'ES-PV':['ES-BIL'],
   'GB-WLS':['GB-CAE-EDU','GB-CGN-EDU'],
   // Populate from the country prefix. Shifted periods can include
@@ -53,7 +55,7 @@ const territorialReturns={
 // Keep the two layouts' sets of parent and child markers independent.
 const percentageReturns={};
 function hasYugoslavBreakdown(code,t){
-  const units=t===1921?kingdomProvinces:yugoslavUnits;
+  const units=t===1921?kingdomUnits:yugoslavUnits;
   if(code!=='YU'&&!units.has(code))return false;
   const alternate=code==='YU'?'RS':'YU';
   return countryPoints.get(alternate)[5].some(row=>row[0]===t)
@@ -94,7 +96,8 @@ function useCountryYear(p,r,start,end){
 }
 function useCountryReturn(p,r,start,end){
   const points=countryPools[p.layout];
-  const eligible=row=>row[0]>=start&&row[0]<=end&&matchMeasure(row);
+  let include1921=true;
+  const eligible=row=>row[0]>=start&&row[0]<=end&&matchMeasure(row)&&(include1921||row[0]!==1921);
   const outranks=(code,preferTie,row=r)=>points.get(code)?.[5].some(other=>
     eligible(other)&&(dateRank(other[0])>dateRank(row[0])||preferTie&&other[0]===row[0]));
   function matchesTerritory(territories){
@@ -147,11 +150,23 @@ function useCountryReturn(p,r,start,end){
     if(provincial)return r[0]===preferredYear||p.region==='FR-AL';
     return p.region===(preferAlsace?'FR-AL':'DE')
   }
-  // Select all seven 1921 provinces together or none. In particular,
-  // Serbia already includes districts later shown in Kosovo and Macedonia.
+  // The Italian provinces included Trieste and land that joined Yugoslavia
+  // after the war. The prewar kingdom did not cover those provinces.
+  if(p.region==='IT-VG'){
+    if(outranks('IT-TRS',false))return false;
+    // A window can reach 1948 while the reader is viewing the 1931 kingdom.
+    // Check the selected return. The other side compares dates only.
+    if(end>=1948)for(const code of postwarAdriatic)
+      if(choose(points.get(code),start)?.[0]>=1948)return false
+  }else if(p.region==='IT-TRS'||r[0]>=1948&&postwarAdriatic.has(p.region)){
+    if(outranks('IT-VG',false))return false
+  }
+  // Select the 1921 partition together, including the optional split of
+  // Serbia. Later censuses divide the kingdom's territory differently.
   if(start<=1921&&1921<=end&&basis!=='eth'&&(p.region==='YU'||territorialReturns.YU.includes(p.region))){
-    const show1921=!territorialReturns.YU.some(code=>outranks(code,false,[1921]));
-    if(show1921!==(r[0]===1921))return false
+    // A hidden 1921 parent must not also hide the 1916 districts below it.
+    include1921=!territorialReturns.YU.some(code=>outranks(code,false,[1921]));
+    if(include1921!==(r[0]===1921))return false
   }
   if(!matchesTerritory(territorialReturns))return false;
   // The 1926 Russian SFSR includes the Kazakh ASSR. The 1939 returns
@@ -303,14 +318,18 @@ function regionalNotes(p,r){
   if(countryView()){
     const [,,,,,note,location]=db.ext[r[2]];
     const group=censusParts.get(p.region);
+    const splitLabel=group?.parent==='RS'?
+      (group.whole?'Show Kosovo and Macedonian districts':'Show the full Serbian province'):
+      (group?.whole?'Show separate territories':'Show the full census total');
     const alternate=group?.full[0]===r[0]?
-      `<button class="link" id="censusDetail" data-target="country-${group.whole?group.first:group.parent}-${r[0]}-${r[1]}">${group.whole?'Show separate territories':'Show the full census total'} · ${r[0]} ${icon('right')}</button>`:
+      `<button class="link" id="censusDetail" data-target="country-${group.whole?group.first:group.parent}-${r[0]}-${r[1]}">${splitLabel} · ${r[0]} ${icon('right')}</button>`:
       r[0]===1900&&['DE','FR-AL'].includes(p.region)?
       `<button class="link" id="censusDetail" data-target="country-${p.region==='DE'?'FR-AL':'DE'}-1900-L">${p.region==='DE'?'Show Alsace-Lorraine':'Show the German Empire'} · 1900 ${icon('right')}</button>`:
-      hasYugoslavBreakdown(p.region,r[0])?
+      '';
+    const kingdom=hasYugoslavBreakdown(p.region,r[0])?
       `<button class="link" id="yugoslavDetail" data-target="country-${p.region==='YU'?'RS':'YU'}-${r[0]}-${r[1]}">${p.region==='YU'?'Show seven territories':r[0]<1948?'Show the kingdom total':'Show the federal total'} · ${r[0]} ${icon('right')}</button>`:'';
     return `<div id="source"><div class="sourceLine">${icon('book')}${anchor(url,esc(name))}</div>
-      <p class="small">${esc(location)}</p>${note?`<p class="small">${esc(note)}</p>`:''}${alternate}</div>`
+      <p class="small">${esc(location)}</p>${note?`<p class="small">${esc(note)}</p>`:''}${alternate}${kingdom}</div>`
   }
   const caveat=index===3&&r[0]===1941?' This total combines language and nationality from the Hungarian and Slovak censuses. It appears only when both questions are allowed.':
     index===10&&r[0]===1948?' The source’s notes say nationality although the row is italicized.':

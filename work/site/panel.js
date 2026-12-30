@@ -212,7 +212,7 @@ function surveyDetail(p,names){
     <div class="surveyShares">${pairs(r[4]).map(([k,v])=>`
       <div><span class="key" translate="no">${dot(k)}${esc(groupLabel(k,r[1]))}</span><strong>${groupPct(v,100,r[2])}</strong>
       <span class="surveyBar"><i style="width:${v}%;background:${color(k)}"></i></span></div>`).join('')}</div>
-    <p class="info">${rate?'The source gives one percentage. The rest of the ring has no separate label.':'Only positive shares appear here. Rounding and multiple answers can affect the total.'}</p>`;
+    <p class="info">${rate?'The ring highlights one percentage. Check the source note for who was counted.':'Only positive shares appear here. Rounding and multiple answers can affect the total.'}</p>`;
   return out+regionalNotes(p,r)
 }
 function detail(){
@@ -301,8 +301,9 @@ function detail(){
  localize($('detail'));
  bindNameLine(p,names);
  if($('regionTable'))$('regionTable').onclick=()=>archive(Number(selectedTile.r[2].slice(2)));
- const alternate=$('censusDetail')||$('yugoslavDetail');
- if(alternate)alternate.onclick=()=>openFeatured(alternate.dataset.target);
+ for(const alternate of [$('censusDetail'),$('yugoslavDetail')]){
+   if(alternate)alternate.onclick=()=>openFeatured(alternate.dataset.target)
+ }
  if($('unpick'))$('unpick').onclick=()=>{stop();if(mode==='c')selected=null;else pin=null;legend();detail();requestMap(true)};
  if($('center'))$('center').onclick=()=>{
    if(regionalView()){fitRegions([selected]);return}

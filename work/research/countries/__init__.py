@@ -13,6 +13,7 @@ WINDOWS = tuple(range(1880, 2021, 20))
 PARTITIONS = {
     ('AT', 1880, 'U'): ('CZ', 'SI', 'PL-GAL', 'UA-GAL', 'RO-BUK', 'UA-BUK', 'IT-TRS', 'ME-KOT'),
     ('DE-SH', 1890, 'L'): ('DK-NS',),
+    ('RS', 1921, 'L'): ('XK', 'MK'),
     ('RU', 1897, 'L'): ('PL', 'MD', 'UA', 'LT', 'BY', 'EE', 'LV', 'GE', 'AM', 'AZ', 'KZ', 'TR-KAR'),
 }
 
@@ -238,8 +239,12 @@ def country_partitions(data, records):
         assert min(rest.values()) >= 0 and sum(rest.values()) == total > 0
         remainder = source + 'rest'
         unit = {'RU': 'Rest of the Russian Empire', 'AT': 'Rest of Cisleithania',
-                'DE-SH': 'Rest of Schleswig-Holstein'}[code]
+                'DE-SH': 'Rest of Schleswig-Holstein', 'RS': 'Rest of the Serbian province'}[code]
         note = f'{title} minus the following territories, subtracted separately for each language. ' + ' · '.join(names)
+        if (code, year) == ('RS', 1921):
+            note = ('Northern Serbia plus Berane, Bijelo Polje, Plevlje, Prijepolje and Raška. '
+                    'The other eleven southern districts appear separately in two groups. '
+                    'Banat, Bačka and Baranja had their own provincial return.')
         if (code, year) == ('DE-SH', 1890):
             note = ('Schleswig-Holstein excluding Hadersleben, Apenrade and Sonderburg. The district table '
                     'names only German, Danish and Frisian separately. Switch to the full province for '
