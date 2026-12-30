@@ -89,7 +89,7 @@ with sync_playwright() as pw:
                 assert ev("tileByID.get('DHF_8401').r[3]===1171898")
                 assert ev("tileByID.get(fixedID('D31_7104')).parts.length===2")
                 assert ev("tileByID.get(fixedID('D21_7215')).r[3]===228349")
-            click('#sources')
+            click('#data');click('#sources')
             assert page.locator('#modalContent a[download]').count()==1
             click('#dismiss')
             click('#download')
@@ -101,7 +101,7 @@ with sync_playwright() as pw:
             page.wait_for_function(ready)
             assert ev('document.documentElement.lang')==language
             assert page.inner_text('#cens')==('Cała Europa' if pl else 'Tutta l’Europa')
-            click('#sources')
+            click('#data');click('#sources')
             assert page.inner_text('#modalHead h2')==('Źródła i metody' if pl else 'Fonti e metodi')
             click('#dismiss')
             assert not errors,errors[:1]

@@ -1,7 +1,17 @@
 const releases=/*RELEASES*/;
+const contactEmail=/*CONTACT_EMAIL*/null;
 const feedUrl=document.querySelector('link[type="application/atom+xml"]').href;
 const atomLink=()=>`<a class="atomLink" target="_blank" rel="noopener noreferrer" href="${esc(feedUrl)}">${icon('feed')} Atom feed</a>`;
 
+function dataMenu(){
+  modal('Data',`<button id="sources" class="choose">${icon('book')} Sources</button>
+    <button id="updates" class="choose">${icon('log')} Update log</button>`,420);
+  $('sources').onclick=()=>sources();
+  $('updates').onclick=()=>updateLog()
+}
+function contact(){
+  modal('Contact',`<p><a id="contactEmail" href="mailto:${esc(contactEmail)}" translate="no" dir="ltr">${esc(contactEmail)}</a></p>`,420)
+}
 function subscription(){
   const url=new URL('https://feedrabbit.com/subscriptions/new');
   url.searchParams.set('url',feedUrl);
@@ -92,7 +102,7 @@ function openAtlasLink(){
   if(ready&&hash)openFeatured(hash)
 }
 // Readers following a notification can open the log before any map data arrive.
-$('updates').onclick=()=>updateLog();
+$('contact').onclick=contact;
 $('subscribe').onclick=subscription;
 $('dismiss').onclick=()=>$('dialog').close();
 $('dialog').onclick=e=>{

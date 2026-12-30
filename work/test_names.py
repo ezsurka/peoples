@@ -47,12 +47,12 @@ with sync_playwright() as pw:
             ui=ev("""()=>[document.documentElement.lang,$('nameLanguage').options[0].text,
                 document.querySelector('.brand h1').textContent,$('query').placeholder,
                 $('layers').getAttribute('aria-label'),$('number').textContent,
-                $('sources').title,$('legend').querySelector('#legToggle span').textContent]""")
+                $('data').title,$('contact').title,$('legend').querySelector('#legToggle span').textContent]""")
             expected={
-                'en':['Peoples of Europe','Search places','Map layers','Count','Sources and methods','Legend'],
-                'hu':['Európa népei','Település keresése','Térképrétegek','Létszám','Források és módszerek','Jelmagyarázat'],
-                'de':['Völker Europas','Orte suchen','Kartenebenen','Anzahl','Quellen und Methoden','Legende'],
-                'ro':['Popoarele Europei','Caută localități','Straturi de hartă','Număr','Surse și metode','Legendă']
+                'en':['Peoples of Europe','Search places','Map layers','Count','Data','Contact','Legend'],
+                'hu':['Európa népei','Település keresése','Térképrétegek','Létszám','Adatok','Kapcsolat','Jelmagyarázat'],
+                'de':['Völker Europas','Orte suchen','Kartenebenen','Anzahl','Daten','Kontakt','Legende'],
+                'ro':['Popoarele Europei','Caută localități','Straturi de hartă','Număr','Date','Contact','Legendă']
             }
             assert ui==[lang,'English',*expected[lang]],ui
             actual=ev("""()=>[document.querySelector('#detail h2').textContent,

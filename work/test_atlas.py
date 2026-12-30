@@ -168,7 +168,7 @@ def run():
         p.tap('#layers');p.tap('#query');p.fill('#query','Nagyvarad');p.tap('#result0')
         see('Oradea','#detail h2')
         p.wait_for_timeout(500);assert ev('scrollY>0')
-        p.tap('#sources');see('Sources & methods','#dialog');p.tap('#dismiss')
+        p.tap('#data');p.tap('#sources');see('Sources & methods','#dialog');p.tap('#dismiss')
         p.tap('#est');assert ev("mode==='e'")
         p.tap('#cens');p.tap('#fit')
         assert not errors,errors

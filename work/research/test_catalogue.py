@@ -19,6 +19,7 @@ with sync_playwright() as pw:
             atlas.wait_for_selector('#loading', state='hidden', timeout=120000)
             if atlas.is_visible('#atlasGuide'):
                 atlas.click('#dismiss')
+            atlas.click('#data')
             atlas.click('#sources')
             with context.expect_page() as opened:
                 atlas.get_by_role('link', name='Additional census datasets', exact=True).click()

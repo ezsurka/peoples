@@ -11,7 +11,7 @@ code='\n'.join((src/f).read_text() for f in ('atlas.js','tables.js','i18n.js','p
 languages=json.loads((built/'placeNames.json').read_text())['languages']
 translations={lang:json.loads((src/'locales'/f'{lang}.json').read_text())
               for lang in languages if lang!='en'}
-required={'Language','Peoples of Europe','Search places','Sources','Export','Update log','Subscribe',
+required={'Language','Peoples of Europe','Search places','Data','Sources','Update log','Contact','Export','Subscribe',
           'Censuses','Regional estimates','Map layers','Legend','Highlight','Color blend','Include all','Census dates','Through time',
           'Mother tongue','Ethnicity / nationality','Pie charts','Tiles','Historic Tiles','Regional history',
           'How to use the atlas','Show on startup','Map views'}
@@ -24,6 +24,7 @@ catalogue={'languages':languages,'mapLanguages':MAP_LANGUAGES,'nameMatchKm':NAME
 code=code.replace('/*LANGUAGES*/null',json.dumps(catalogue,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c'))
 html=(src/'template.html').read_text().replace('/*FEED*/',updates.FEED)
 code=code.replace('/*RELEASES*/',updates.embedded(log))
+code=code.replace('/*CONTACT_EMAIL*/null',json.dumps(updates.REPLY_EMAIL))
 code=code.replace('/*BULGARIA_LICENSE*/',Path('bg-gazetteer-LICENSE.txt').read_text().strip().replace('\n\n','</p><p>'))
 fonts=''
 for family,style in [('sans-3','normal'),('sans-3','italic'),('serif-4','normal')]:

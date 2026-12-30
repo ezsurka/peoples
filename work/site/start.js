@@ -60,7 +60,7 @@ function attach(){
  $('jump').onchange=e=>jump(e.target.value);
  $('plus').onclick=()=>zoom(1.6);$('minus').onclick=()=>zoom(1/1.6);
  $('fit').onclick=fit;$('showArea').onclick=$('limitedArea').onclick=fit;$('expand').onclick=toggleWide;
- $('sources').onclick=()=>sources();$('archive').onclick=()=>archive();$('download').onclick=exportsMenu;
+ $('data').onclick=dataMenu;$('archive').onclick=()=>archive();$('download').onclick=exportsMenu;
  $('carto').onclick=()=>sources('map');
  $('guide').onclick=showGuide;
  $('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('play').onclick=autoplay;

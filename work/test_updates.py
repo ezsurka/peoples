@@ -119,7 +119,21 @@ def check_page(url,screens=None):
                 mapStyle===(target.startsWith('regions-')||/-(areas|historic)$/.test(target)?'area':'pie')&&!drawId&&!dirty&&!$('dialog').open""",arg=target)
             assert not errors,errors
             click('#subscribe');click('#dismiss')
-            click('#updates');click('#emailLog');p.press('#provider','Escape')
+            assert ev("[...document.querySelectorAll('header nav button')].map(button=>button.id)")==[
+                'archive','data','contact','download','subscribe']
+            assert ev("getComputedStyle($('download')).borderTopWidth==='1px'&&getComputedStyle($('subscribe')).borderRadius==='7px'")
+            click('#contact')
+            assert p.inner_text('#modalHead h2')=='Contact'
+            assert p.inner_text('#contactEmail')==updates.REPLY_EMAIL
+            assert p.get_attribute('#contactEmail','href')=='mailto:'+updates.REPLY_EMAIL
+            click('#dismiss')
+            click('#data')
+            assert p.inner_text('#modalHead h2')=='Data'
+            assert p.locator('#modalContent .choose').all_inner_texts()==['Sources','Update log']
+            click('#sources')
+            assert p.inner_text('#modalHead h2')=='Sources & methods'
+            click('#dismiss')
+            click('#data');click('#updates');click('#emailLog');p.press('#provider','Escape')
             assert not p.is_visible('#dialog')
             shot('atlas')
             if w>500:

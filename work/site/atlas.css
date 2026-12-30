@@ -230,7 +230,7 @@ nav button{font-size:14px}
 }
 @media(max-width:930px){
 nav button span,nav button i[data-i=arrow]{display:none}
-#download{padding:0;border:0}
+#download{padding:0}
 #searchBox{width:min(42%,390px)}
 #time{gap:11px;padding:0 23px 0 16px}
 #track{margin-left:9px}
@@ -548,32 +548,33 @@ nav{gap:clamp(14px,1.42vw,24px)}
 .signup small{display:block;color:#546460;font-size:14px;line-height:1.35}
 .subscription .link{margin:0;font-size:15px}
 @media(min-width:931px) and (max-width:1310px){
-  #archive,#download{min-width:32px}
+  #archive{min-width:32px}
   nav{gap:17px}
   #archive span,#download span,#download i[data-i=arrow]{display:none}
-  #download{padding:0;border:0}
+  #download{min-width:39px;padding:0}
 }
 @media(max-width:930px){
   nav{gap:8px}
   nav button{width:34px}
-  #subscribe{width:39px;padding:0}
+  #download,#subscribe{width:39px;padding:0}
 }
 @media(max-width:680px){
-  header{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,39px);grid-template-rows:53px 39px;gap:0 6px}
+  header{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,39px) 57px;grid-template-rows:53px 39px;gap:0 6px}
   nav{display:contents}
   nav button{width:39px}
-  #archive{grid-area:1/2}
-  #sources{grid-area:1/3}
-  #download{grid-area:1/4}
+  header .brand{grid-area:1/1/2/3}
+  #archive{grid-area:1/3}
+  #data{grid-area:1/4}
+  #contact{grid-area:1/5;justify-self:end}
   #searchBox{grid-area:2/1/3/3;width:100%;padding:0 10px;gap:7px}
-  #updates{grid-area:2/3}
+  #download{grid-area:2/3}
   #subscribe{grid-area:2/4}
 }
 @media(max-width:365px){
-  header{padding-inline:9px;column-gap:3px;grid-template-columns:minmax(0,1fr) repeat(3,35px)}
+  header{padding-inline:9px;column-gap:3px;grid-template-columns:minmax(0,1fr) repeat(3,35px) 48px}
   .brand h1{font-size:19px}
   .mark{width:27px;height:27px}
-  nav button,#subscribe{width:35px}
+  nav button,#download,#subscribe{width:35px}
   .subscribeAction{padding-inline:10px;font-size:14px}
   #modalContent .followRow{gap:12px}
   .signup{padding:15px}
@@ -649,8 +650,8 @@ nav{gap:clamp(14px,1.42vw,24px)}
   nav{gap:clamp(14px,1.45vw,25px)}
 }
 @media(min-width:931px) and (max-width:1055px){
-  #updates span,#searchBox kbd{display:none}
-  #updates{min-width:32px}
+  #contact span,#searchBox kbd{display:none}
+  #contact{min-width:32px}
 }
 @media(min-width:681px) and (max-width:785px){
   #searchBox{padding-inline:7px;gap:6px}
@@ -661,17 +662,12 @@ nav{gap:clamp(14px,1.42vw,24px)}
   .nameControl [data-i=languages]{display:none}
 }
 @media(max-width:680px){
-  header:has(#namePicker:not([hidden])){grid-template-columns:minmax(0,1fr) repeat(3,39px) 57px}
-  header:has(#namePicker:not([hidden])) .brand{grid-column:1/3}
-  header:has(#namePicker:not([hidden])) #archive{grid-area:1/3}
-  header:has(#namePicker:not([hidden])) #sources{grid-area:1/4}
-  header:has(#namePicker:not([hidden])) #download{grid-area:1/5;justify-self:end}
-  .nameControl{grid-area:2/5;gap:3px;padding:0}
+  #namePicker{grid-area:2/5}
+  .nameControl{gap:3px;padding:0}
   .nameControl [data-i=languages]{display:none}
   #nameCode{font-size:13px}
 }
 @media(max-width:365px){
-  header:has(#namePicker:not([hidden])){grid-template-columns:minmax(0,1fr) repeat(3,35px) 48px}
   #searchBox{padding-inline:6px;gap:4px}
   #nameCode{font-size:12px}
   .nameControl{gap:1px}
@@ -750,7 +746,7 @@ html:not([lang=en]) #display button{min-height:34px;height:auto}
 }
 @media(min-width:681px) and (max-width:1330px){
   html:not([lang=en]) nav{gap:12px}
-  html:not([lang=en]) :is(#updates,#archive) span{display:none}
+  html:not([lang=en]) :is(#contact,#archive) span{display:none}
 }
 @media(max-width:680px){
   html:not([lang=en]) .brand h1{font-size:clamp(16px,5vw,22px)}

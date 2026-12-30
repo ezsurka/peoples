@@ -67,6 +67,7 @@ function showGuide(){
         await atlasLoaded;
         if(!$('loading').hidden||$('dialog').open||hash!==location.hash)return
       }
+      if(button.dataset.tool==='sources'){sources();return}
       const control=$(button.dataset.tool);
       if(control.parentElement===$('display')&&mode==='e')$('cens').click();
       if(control.disabled){$('year').focus();return}
