@@ -79,6 +79,7 @@ function bindMapLinks(root){
 }
 function openFeatured(hash){
   if(['coverage','sources','subscribe','update-log'].includes(hash))return;
+  if(regionalLink(hash)&&requireRegions(()=>openFeatured(location.hash.slice(1))))return;
   if(hash&&!regionalLink(hash)&&requireSettlements(()=>openFeatured(location.hash.slice(1))))return;
   if(/-(areas|historic)$/.test(hash)&&requireTileGeometry(()=>openFeatured(location.hash.slice(1)),
      hash.endsWith('-historic')?'historic':'area'))return;

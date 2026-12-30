@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 WORK = HERE.parent
 REPORTS = ('import-audit.csv', 'map-coverage.csv', 'table-coverage.csv')
 STAMP = HERE / 'map-audit.json'
+PUBLIC = HERE / 'extent'
 VIEWS = ('pie', 'area', 'historic')
 FILTERS = ('auto', 'lang', 'eth', 'district', 'table')
 
@@ -25,7 +26,7 @@ def inputs():
     # The host builds without a browser. Bind the measured output to the
     # actual imports and the code that chooses, loads and groups records.
     patterns = [
-        'built/*.json', 'regional-groups.json', 'boundary-fit.csv', 'census-coverage.csv',
+        'map_extent.py', 'extent/*', 'built/*.json', 'regional-groups.json', 'boundary-fit.csv', 'census-coverage.csv',
         'build.py', 'collections_atlas.py', 'web_assets.py', 'research/map/*', 'research/additional-datasets.csv',
         'research/austria-a1.csv', 'research/countries/*.csv', 'research/map_audit.js',
         'research/map_audit.py', 'research/austria.py', 'research/commune_returns.py',
@@ -47,7 +48,7 @@ def verify():
     expected = json.loads(STAMP.read_text()) if STAMP.exists() else {}
     if expected.get('inputs') != inputs() or any(
             not (HERE / name).exists() or expected.get(name) != sha256((HERE / name).read_bytes()).hexdigest()
-            for name in REPORTS):
+            for name in (*REPORTS, *('extent/'+n for n in REPORTS))):
         raise ValueError('Stale map coverage. Run python3 -m research.map_audit --refresh '
                          'from work/ and review the coverage changes before building.')
 
@@ -57,14 +58,15 @@ def read_csv(path):
         return list(csv.DictReader(stream))
 
 
-def map_index():
+def map_index(scoped=True):
     """The small coverage index loads before census geometry."""
+    folder = PUBLIC if scoped else HERE
     local, editions = defaultdict(list), defaultdict(list)
-    for row in read_csv(HERE / 'map-coverage.csv'):
+    for row in read_csv(folder / 'map-coverage.csv'):
         counts = [int(row[k]) for k in VIEWS]
         if any(counts):
             local[row['code']].append([int(row['width']), int(row['start']), *counts])
-    for row in read_csv(HERE / 'table-coverage.csv'):
+    for row in read_csv(folder / 'table-coverage.csv'):
         editions[row['code']].append([int(row['year']), row['series'], row['table'], row['question'],
                                       *(int(row[k]) for k in VIEWS)])
     return dict(local=local, editions=editions)
@@ -79,9 +81,16 @@ def measure(url):
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.set_default_timeout(180000)
-        # Start on Tiles so hosted runs also load every lazy series and polygon.
+        # A normal visit now fetches just a subset of this inventory.
         page.goto(url + '#austria-1971-areas')
         wait_for_map(page, "ready && $('loading').hidden && !drawId && !dirty && !motion")
+        page.evaluate('''async()=>{
+            if(!assetIndex)return;
+            await Promise.all([allSeries(),...assetIndex.packets.map((_,i)=>getPacket(i))]);
+            Object.assign(db,await readSections('regional'));
+            await initRegions();
+            recentLayouts.clear();recentCoverage.clear();coverageKey='';
+        }''')
         audit = page.evaluate_handle((HERE / 'map_audit.js').read_text())
         for width, measure in [(1, 'auto'), (10, 'auto'), (20, 'auto'), (1, 'lang'), (1, 'eth')]:
             print('Mapping', measure, width, flush=True)
@@ -98,15 +107,19 @@ def measure(url):
         return result
 
 
-def source_rows(result):
+def source_rows(result, scoped=False):
     fields = [m+'_'+v for m in FILTERS for v in VIEWS]
     yield ['year', 'series', 'unit', 'observations', 'reachable', 'access', *fields, 'caption', 'source_url']
     observed = result['sources'].copy()
     for row in read_csv(WORK / 'census-coverage.csv'):
         key = row['series']+'|'+row['year']
+        if scoped and key not in observed:
+            continue
         stats = observed.pop(key)
-        if stats['observations'] != int(row['observations']) or any(
-                stats.get('auto_'+v, 0) != int(row[v]) for v in VIEWS):
+        if scoped and stats['observations'] > int(row['observations']):
+            raise ValueError(f'Unexpected additional observations for {key}')
+        if not scoped and (stats['observations'] != int(row['observations']) or any(
+                stats.get('auto_'+v, 0) != int(row[v]) for v in VIEWS)):
             raise ValueError(f'Contributor counts differ from census-coverage.csv for {key}: {stats}')
         # Slovenia's older 1991 ethnic subset is superseded by the complete
         # municipal table. Its 167 language records must remain selectable.
@@ -120,25 +133,34 @@ def source_rows(result):
         raise ValueError('Uncatalogued imports: '+str(list(observed)))
 
 
-def table_rows(result):
+def table_rows(result, scoped=False):
     yield ['code', 'year', 'series', 'table', 'question', *VIEWS, 'map']
     expected = {series(row): row for row in catalogue()}
     for table in sorted(result['tables'], key=lambda t: (t['year'], t['id'])):
         key, views = table['id'], table['views']
         row = expected.pop(key)
         meta = result['metadata'][key]
+        if scoped:
+            if meta['rows'] > int(row['rows']) or meta['population'] > int(row['control']):
+                raise ValueError(f'Unexpected larger subset of {key}')
+            if meta['rows']==int(row['rows']) and meta['population']!=int(row['control']):
+                raise ValueError(f'Wrong total for {key}')
         for field, view in zip(('rows', 'tiles', 'historic'), views, strict=True):
-            if (view['rows'] != int(row['rows']) or view['population'] != int(row['control'])
-                    or view['units'] != meta[field] or table['year'] != int(row['year'])):
+            rows = meta['rows'] if scoped else int(row['rows'])
+            control = meta['population'] if scoped else int(row['control'])
+            if (view['rows'] != rows or view['population'] != control
+                    or (not scoped and view['units'] != meta[field]) or table['year'] != int(row['year'])):
                 raise ValueError(f'Unbalanced {field} in {key}: {view}')
         for code in sorted(set().union(*(v['countries'] for v in views))):
             yield [code, table['year'], key, row['place'], row['question'],
                    *(v['countries'].get(code, 0) for v in views), f'#table-{key}-{code}']
-    if expected:
+    if scoped and set(result['metadata']) != {t['id'] for t in result['tables']}:
+        raise ValueError('Missing scoped census table')
+    if not scoped and expected:
         raise ValueError('Missing balanced tables: '+str(list(expected)))
 
 
-def coverage_rows(result):
+def coverage_rows(result, scoped=False):
     yield ['code', 'territory', 'start', 'width', 'end_exclusive', *VIEWS,
            'regional_links', 'reviewed_nationwide_links', 'separate_tables']
     names = result['index']['names']
@@ -167,10 +189,10 @@ def coverage_rows(result):
         yield [code, names.get(code, code), t, width, t+width, *periods[key], links[key], reviewed[key], tables[key]]
 
 
-def reports(result):
+def reports(result, scoped=False):
     for name, rows in zip(REPORTS, (source_rows, coverage_rows, table_rows), strict=True):
         stream = io.StringIO()
-        csv.writer(stream, lineterminator='\n').writerows(rows(result))
+        csv.writer(stream, lineterminator='\n').writerows(rows(result,scoped))
         yield name, stream.getvalue().encode('utf-8-sig')
 
 
@@ -182,18 +204,25 @@ def main():
     args = parser.parse_args()
     digest = inputs()
     if args.refresh:
+        files = {}
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'atlas.html'
-            subprocess.run([sys.executable, 'build.py', str(path), '--audit-input'], check=True, cwd=WORK)
-            result = measure(path.as_uri())
+            # The research inventory retains every imported source. The public
+            # index counts only the rows actually present on the smaller map.
+            for flag, prefix in [('--audit-input',''),('--scope-input','extent/')]:
+                subprocess.run([sys.executable, 'build.py', str(path), flag], check=True, cwd=WORK)
+                result = measure(path.as_uri())
+                files.update({prefix+name: data for name,data in reports(result,bool(prefix))})
+                print(flag, len(result['sources']), 'source-years', len(result['tables']), 'tables')
     else:
         verify()
         url = args.check if args.check.startswith('http') else Path(args.check).resolve().as_uri()
         result = measure(url)
-    files = dict(reports(result))
+        files = dict(reports(result,True))
     if digest != inputs():
         raise ValueError('Imports changed during measurement')
     if args.refresh:
+        PUBLIC.mkdir(exist_ok=True)
         for name, body in files.items():
             (HERE / name).write_bytes(body)
         stamp = {name: sha256(body).hexdigest() for name, body in files.items()}
@@ -203,7 +232,7 @@ def main():
             if result['index'].get(key) != values:
                 raise ValueError('Browser coverage index differs from '+key)
         for name, body in files.items():
-            if body != (HERE / name).read_bytes():
+            if body != (PUBLIC / name).read_bytes():
                 raise ValueError('Browser output differs from '+name)
     print(len(result['sources']), 'source-years,', len(result['tables']), 'tables,',
           len(result['links']), 'regional links verified')

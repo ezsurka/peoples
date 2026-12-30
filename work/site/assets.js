@@ -44,42 +44,64 @@ async function assetBlock(hash){
     }
   }
 }
+let decoderJob;
+async function decodeFile(){
+  const [script,wasm]=assetIndex.decoder;
+  const [module,reply]=await Promise.all([import(script),fetch(wasm)]);
+  if(!reply.ok)throw Error('Could not load the map decoder');
+  const bytes=await new Response(reply.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  await module.default({module_or_path:bytes});
+  return module.decompress
+}
 async function assetSection(files,raw=false){
-  const blocks=await Promise.all(files.map(hash=>scheduleAsset(()=>assetBlock(hash))));
-  const res=new Response(new Blob(blocks).stream().pipeThrough(new DecompressionStream('gzip')));
-  return raw?res.arrayBuffer():res.json()
+  const [decode,blocks]=await Promise.all([
+    decoderJob??=decodeFile().catch(error=>{decoderJob=null;throw error}),
+    Promise.all(files.map(hash=>scheduleAsset(()=>assetBlock(hash))))
+  ]);
+  const input=blocks.length===1?blocks[0]:await new Blob(blocks).arrayBuffer();
+  const bytes=decode(new Uint8Array(input));
+  return raw?bytes.buffer:JSON.parse(new TextDecoder().decode(bytes))
 }
 const regionalLink=hash=>/^(?:countries|surveys|regions|country|survey|rate)-/.test(hash)||featured[hash]?.[1]==='regional';
-const indexFields=new Set(['$shared','ext','dataIndex','countryRates','countrySurveys','countryReturns']);
-const overviewFields=new Set([...indexFields,'$modern','$estimates','heg','admin','hydro','historicLines',
-  'countryPartitions','extraLabels','cities','regions','additions']);
-let indexJob;
-function readDataIndex(){
-  if(db)return db;
-  if(atlasLoaded)return atlasLoaded.then(()=>db);
-  return indexJob??=readSections('index').catch(error=>{indexJob=null;throw error})
+const countryFields=new Set(['countryRates','countrySurveys','countryReturns','countryPartitions']);
+const regionFields=new Set(['regions','regionGroups','regionShapes']);
+const indexFields=new Set(['$shared','ext','dataIndex']);
+const overviewFields=new Set([...indexFields,'$modern','admin','hydro','historicLines',
+  'extraLabels','cities','additions','mapMenu','mapAreas']);
+const sectionJobs=new Map();
+// Each section is fetched once, including if Coverage is opened during boot.
+function readField(name,files){
+  if(!sectionJobs.has(name)){
+    const job=assetSection(files,name==='$modern').catch(error=>{sectionJobs.delete(name);throw error});
+    sectionJobs.set(name,job)
+  }
+  return sectionJobs.get(name)
 }
 async function readSections(level){
   const result={};
   $('bundle')?.remove();
-  // A direct link to Data can precede boot. Reuse those sections when
-  // the reader follows a source to the map, including a request in flight.
-  const reuse=level==='all'||level==='base'?indexJob:null;
   const sections=Object.entries(assetIndex.fields).filter(([name])=>{
-    if(level==='index')return indexFields.has(name);
-    if(reuse&&indexFields.has(name))return false;
-    return level==='all'||overviewFields.has(name)===(level==='base')
+    if(level==='index')return indexFields.has(name)||countryFields.has(name);
+    if(countryFields.has(name)||regionFields.has(name))return level==='regional'||level==='base';
+    if(level==='regional')return false;
+    return level==='local'||overviewFields.has(name)===(level==='base')
   });
-  if(reuse)Object.assign(result,await reuse);
-  if(level==='base')sections.push(['placeNames',assetIndex.towns]);
+  if(level==='base')sections.push(['$towns',assetIndex.towns]);
   await Promise.all(sections.map(async ([name,files])=>{
-    const value=await assetSection(files,['$modern','$estimates'].includes(name));
+    const value=await readField(name,files);
     if(name==='$shared')Object.assign(result,value);
     else if(name==='$modern')result.modern=new Uint8Array(value);
-    else if(name==='$estimates')result.binary=new Uint32Array(value);
+    else if(name==='$towns')result.placeNames=value;
     else result[name]=value
   }));
   return result
+}
+async function readDataIndex(){
+  if(db?.chapter||db?.countryReturns)return db;
+  const fields=await readSections('index');
+  if(!db)return fields;
+  for(const name of countryFields)db[name]=fields[name];
+  return db
 }
 // Decode pack_rings() once per packet. Polygon paths are still constructed
 // lazily, including the intervening survey vertices used for hit testing.
@@ -131,14 +153,15 @@ function atlasError(error){
 
 // Resolve an indexed polygon only when its layer, date and geographic
 // area are needed. Both drawing and land accounting use the original rings.
-function indexedPolygon(ref,id){
+function indexedPolygon(ref,id,scale=1){
   const [packet,item,x0,y0,x1,y1]=ref;
   let actual;
   function materialize(){
     if(!actual){
       const rows=packetData.get(packet);
       if(!rows)throw new NeededPacket(packet);
-      actual=polygon(rows[item],id)
+      const rings=rows[item];
+      actual=polygon(scale===1?rings:rings.map(ring=>ring.map(v=>v/scale)),id)
     }
     return actual
   }
@@ -163,10 +186,11 @@ function refreshGeometry(){
   geometryJob=Promise.all(batch.map(getPacket)).then(()=>{
     geometryJob=null;
     recentFrames.length=0;contextView=null;
+    recentCoverage.clear();coverageKey='';
     if(repeatPlan){
       repeatPlan=false;
-      recentLayouts.clear();
-      planDisplay()
+      recentLayouts.clear();comparison=null;
+      planDisplay();detail()
     }
     requestMap(true);
     refreshGeometry()
@@ -181,28 +205,27 @@ async function finishGeometry(){
   }
 }
 let loadingTiles=null;
-function tilePackets(view){
-  // Only local Tiles and the detailed Historic option draw dated refinements.
-  return [...assetIndex.packets.keys()].filter(i=>!packetData.has(i)&&
-    (view!=='historic'||finerBorders||!assetIndex.details.includes(i)))
-}
-function requireTileGeometry(action,view='area'){
-  if(!assetIndex)return false;
-  const ids=tilePackets(view);
-  if(!ids.length&&!pendingSeries.size)return false;
+function requireRegions(action){
+  if(!assetIndex||regionPoints.length)return false;
   if(!loadingTiles){
     stop();
     $('loading').hidden=false;
     loadProgress(tr('Loading the atlas')+'…');
-    loadingTiles=Promise.all([allSeries(),...ids.map(getPacket)]).then(()=>{
+    loadingTiles=readSections('regional').then(async data=>{
+      Object.assign(db,data);
+      await initRegions();
       loadingTiles=null;
-      recentLayouts.clear();recentFrames.length=0;contextView=null;
-      action();
-      if(ready)paint();
-      if(!assetFailure&&initialPaint&&!loadingTiles&&!loadingSeries)$('loading').hidden=true
+      action();paint();
+      if(!assetFailure&&initialPaint)$('loading').hidden=true
     }).catch(atlasError)
   }
   return true
+}
+// Historic area calculations need the complete census distributions for
+// their histories. Geography is still resolved per outline and viewport.
+function requireTileGeometry(action,view='area'){
+  if(!assetIndex||view!=='historic'||!pendingSeries.size)return false;
+  return waitForSeries([...pendingSeries.keys()],action)
 }
 
 async function prepareSurveys(view){
@@ -214,10 +237,8 @@ async function prepareSurveys(view){
     const joined=incorporatedCells(id,r[0]);
     if(joined.length)for(const k of [id,...joined])for(const f of areaShape(k,r).paths)deferShape(f)
   }
-  const full=view==='historic'||view==='area';
   const ids=new Set(missingPackets);
-  if(full)for(const i of tilePackets(view))ids.add(i);
-  await Promise.all([full?allSeries():null,...Array.from(ids,getPacket)]);
+  await Promise.all([view==='historic'?allSeries():null,...Array.from(ids,getPacket)]);
   missingPackets.clear();
   indexContributors()
 }
@@ -226,7 +247,6 @@ async function addSettlements(view){
   indexSettlements();indexTablePeriods();
   await prepareSurveys(view);
   priorSettlement=byID.get('M5700001');
-  if(mode==='e')selected=priorSettlement
 }
 let addingSettlements=null;
 function requireSettlements(action,view){

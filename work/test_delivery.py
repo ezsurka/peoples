@@ -81,9 +81,7 @@ def check(url):
         assert ev("regionalView() && !db.census && selected[6]==='country-BG'")
         country = report('Country')[0]
         labels = city_labels()
-        page.click('#est')
-        settled()
-        assert ev("mode==='e' && !db.census") and report('Estimates')[0] == country
+        assert ev("!$('est') && !('$estimates' in assetIndex.fields) && !('heg' in assetIndex.fields)")
         page.goto('about:blank')
         assert page.goto(url).ok
         page.click('#loadMap')
@@ -91,11 +89,12 @@ def check(url):
         settled()
         page.click('#openMap')
         start = report('Default map')[0]
-        assert ev("places.length && mapStyle==='pie' && choose(selected,year)?.[3]>0 && all.length")
+        assert ev("places.length && !historicTiles && mapStyle==='area' && choose(selected,year)?.[3]>0 && all.length")
+        assert ev("packetData.size<assetIndex.packets.length && !regionPoints.length && !db.regions && !db.countryReturns")
         complete = city_labels()
         assert labels == complete, [(i, a and a[:2], b and b[:2])
                                      for i, (a, b) in enumerate(zip(labels, complete)) if a != b][:10]
-        for control in ('next', 'prev', 'historic', 'areas', 'pies', 'est', 'cens'):
+        for control in ('next', 'prev', 'historic', 'areas', 'pies', 'regional', 'areas'):
             page.click('#'+control)
             settled()
             size = report(control)[0]
@@ -113,8 +112,23 @@ def check(url):
         assert page.goto(url+'#agas-1930-historic').ok
         settled()
         assert ev("historicTiles && selectedTile.r[3]===3573 && selectedTile.r[4][1]===3248")
+        first = report('Historic')[0]
+        page.goto('about:blank')
+        assert page.goto(url+'#agas-1930-historic').ok
+        settled()
         used, transferred, count = report('Historic on repeat visit')
-        assert count and used > start and transferred == 0
+        assert count and used == first and transferred == 0
+        page.goto('about:blank')
+        assert page.goto(url+'#moldova-2024-areas').ok
+        settled()
+        assert ev("""year===2024 && mapStyle==='area' && !historicTiles && selected[6]==='MD618426' &&
+                  mapped.filter(a=>mapTerritory(a)==='MD').length===35 &&
+                  !byID.has('PL7531926') && !byID.has('UA703448') && !byID.has('PGB21_E02000883')""")
+        for control, n in [('historic', 26), ('pies', 858)]:
+            page.click('#'+control)
+            settled()
+            assert ev("mapped.filter(a=>mapTerritory(a)==='MD').length") == n
+        print('Moldova 2024 verified in all three views')
         assert not errors, errors
         page.context.close()
 
@@ -143,7 +157,7 @@ def check_mirror():
             page.evaluate("origin=>assetIndex.origin=origin", remote.rstrip('/'))
             page.click('[data-tool=regional]')
             page.wait_for_function("initialPaint && regionalView() && !$('dialog').open", timeout=90000)
-            local = [r for r in requests if r.startswith(url)]
+            local = [r for r in requests if r.startswith(url) and '/'+r[len(url):] not in index['decoder']]
             assert sorted(local) == sorted(url+'assets/'+k+'.bin' for k in (missing, damaged)), local
             assert len(requests) > len(local)+2 and not errors, errors
             print('Separate host verified. Only the missing and corrupt files required fallback.')

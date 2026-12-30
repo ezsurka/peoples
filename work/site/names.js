@@ -212,9 +212,24 @@ function initNames(){
     }
   }
 }
-function setNameLanguage(code){
+let languageRequest=0;
+async function setNameLanguage(code){
   if(!Object.hasOwn(catalogue.languages,code))return;
+  const request=++languageRequest;
+  if(code!=='en'&&!catalogue.strings[code]){
+    try{await loadLanguage(code)}
+    catch(error){
+      if(request===languageRequest){
+        syncNameControl();
+        if($('guideLanguage'))syncNameControl($('guideLanguage'));
+        console.warn('Could not load '+code+'. Choose the language again to retry.',error)
+      }
+      return
+    }
+  }
+  if(request!==languageRequest)return;
   useLanguage(code);
+  if($('guideLanguage'))syncNameControl($('guideLanguage'));
   try{localStorage.setItem(namePreference,code)}catch{}
   syncNameControl();
   if(!ready)return;

@@ -105,13 +105,13 @@ with sync_playwright() as pw:
             !placeLabel(['No alternate','','',0,0,[],'dummy']).italic
         }""")
         ev('lettering.clear()')
-        p.click('#est');sync()
+        p.click('#areas');sync()
         drawn('Nagyvárad',True)
+        p.select_option('#jump','debrecen-1910');sync()
         drawn('Debrecen',False)
-        p.select_option('#nameLanguage','fr');sync()
-        assert ev("placeLabel(byID.get('CH2701')).text==='Bâle'&&!placeLabel(byID.get('CH2701')).italic")
+        p.select_option('#jump','oradea-1977');sync()
         p.select_option('#nameLanguage','en');sync()
-        p.click('#cens');sync()
+        p.click('#pies');sync()
         assert ev("""()=>{
           const describe=(code,de,hu)=>{
             const p=[...byID.get('M3700001')];

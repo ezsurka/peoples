@@ -135,7 +135,7 @@ function useCountryReturn(p,r,start,end){
   // Orava and Spiš cross the Polish census boundary. If a Polish
   // return qualifies, use it unless the reader has selected 1940.
   const polishOverlap=start<=1940&&end>=1940&&p.layout==='countries'&&basis!=='lang';
-  const preferPoland=polishOverlap&&preferredYear!==1940&&points.get('PL')[5].some(eligible);
+  const preferPoland=polishOverlap&&preferredYear!==1940&&points.get('PL')?.[5].some(eligible);
   const outranks=(code,preferTie,row=r)=>points.get(code)?.[5].some(other=>
     eligible(other)&&(dateRank(other[0])>dateRank(row[0])||preferTie&&other[0]===row[0]));
   function matchesTerritory(territories){
@@ -153,7 +153,7 @@ function useCountryReturn(p,r,start,end){
       const preferParts=territories===percentageReturns?
         selected!==points.get(country):country!=='YU'||!preferYugoslavTotal;
       const replacesWhole=(code,row)=>territories===limitedReturns?
-        points.get(code)[5].some(other=>other[0]===preferredYear&&eligible(other)):
+        points.get(code)?.[5].some(other=>other[0]===preferredYear&&eligible(other)):
         outranks(code,preferParts,row);
       const whole=points.get(country)?.[5].some(row=>eligible(row)&&included(p.region,row[0])&&
         !units.some(code=>included(code,row[0])&&replacesWhole(code,row)));
@@ -214,7 +214,7 @@ function useCountryReturn(p,r,start,end){
   if(r[0]===1897&&group?.parent==='RU'&&preferredYear>=start&&preferredYear<=end){
     for(const [district,[part]] of easternDistricts){
       if(!group.whole&&p.region!==part)continue;
-      if(countryPoints.get(district)[5].some(row=>row[0]===preferredYear&&eligible(row)))return false
+      if(countryPoints.get(district)?.[5].some(row=>row[0]===preferredYear&&eligible(row)))return false
     }
   }
   const units=easternDistricts.get(p.region);
@@ -281,7 +281,7 @@ function regionalQuestion(index,t,kind){
   if(kind==='Everyday language')return ['U',kind]
 }
 async function initRegions(){
-  if(db.chapter)return;
+  if(db.chapter||!db.regions||regionPoints.length)return;
   for(const [layout,records,prefix] of [['countries',db.countryReturns,'country-'],
                                        ['surveys',db.countrySurveys,'survey-'],
                                        ['surveys',db.countryRates,'rate-']]){
@@ -308,14 +308,13 @@ async function initRegions(){
     }
   }
   // Check row identity before enriching the abbreviated regional tables.
-  for(const [i,k,t,n,groups] of /*REGIONAL_GROUPS*/null){
+  for(const [i,k,t,n,groups] of db.regionGroups){
     const row=db.regions[i][3][k];
     if(row[0]!==t||row[2]!==n)throw Error('Regional table and group counts differ');
     row[3]=groups
   }
-  const raw=atob(/*REGIONAL_BOUNDARIES*/null);
-  const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
-  const shapes=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  const shapes=db.regionShapes;
+  delete db.regionShapes;delete db.regionGroups;
   for(const [i,[name,x,y,source,edition,note]] of regionCatalog.entries()){
     const id='region-'+i;
     const paths=shapes[i].map(rings=>{
@@ -373,7 +372,7 @@ function fitRegions(points=regionFrame(currentRegions(),year)){
   if(points.length>1)activeArea='regional'
 }
 function openRegions(layout=regionLayout,index=null,date=null,measure='auto'){
-  if(db.chapter)return;
+  if(db.chapter||requireRegions(()=>openRegions(layout,index,date,measure)))return;
   stop();closePops();hideSearch();
   if(!regionalView())priorSettlement=selected;
   const point=selected||{x:cx,y:cy};

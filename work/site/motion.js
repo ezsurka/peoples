@@ -31,18 +31,16 @@ function makeContext(base){
     contextCanvas.style.width=3*w/ratio+'px';contextCanvas.style.height=3*h/ratio+'px';
     const c=contextCanvas.getContext('2d',{alpha:false});
     mapArea=viewport(w/ratio,h/ratio);
-    c.fillStyle='#cee1e2';c.fillRect(0,0,3*w,3*h);
+    c.fillStyle=db.modernInfo.scoped?'#e4e6df':'#cee1e2';c.fillRect(0,0,3*w,3*h);
     c.setTransform(z*ratio,0,0,z*ratio,w+ratio*(W/2-cx*z),h+ratio*(H/2-cy*z));
     const coast=coastPaths(intersects,displayTolerance(z,c));
     c.fillStyle='#f6f3e7';c.fill(coast.mask,'evenodd');
-    if(mode==='e'){
-      c.save();c.clip(coast.mask,'evenodd');
-      c.drawImage(gridCanvas,-24.5000622,-120,1121*.0833333,90);
-      c.restore()
-    }else if(mapStyle==='area'){
+    c.save();
+    if(db.modernInfo.scoped)c.clip(coast.mask,'evenodd');
+    if(mapStyle==='area'){
       c.lineWidth=.55/z;
       for(const a of areaPaintOrder){
-        for(const f of a.outline.paths)if(intersects(f)){
+        for(const f of a.outline.paths)if(intersects(f)&&(f.packet==null||packetData.has(f.packet))){
           c.fillStyle=key?color(key,a.r[1]):mixColor(a.r);
           c.globalAlpha=key?groupOpacity(a):1;
           c.fill(f.p,'evenodd');
@@ -55,6 +53,7 @@ function makeContext(base){
       c.setTransform(ratio,0,0,ratio,w,h);
       for(let i=marks.length-1;i>=0;i--)drawMarker(c,marks[i])
     }
+    c.restore();
     contextView={...view,mx:w/ratio,my:h/ratio,records:mapped,year,key,mode,mapStyle}
   }finally{[cx,cy,z,dpr,mapArea]=old}
 }

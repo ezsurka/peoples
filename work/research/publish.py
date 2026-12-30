@@ -19,7 +19,7 @@ def link(url, label):
     return f'<a href="{escape(url)}" target="_blank" rel="noopener noreferrer">{escape(label)} ↗</a>'
 
 
-def describe(r):
+def describe(r, mapped=None):
     n = lambda key: int(r[key])
     publisher = link(r['url'], r['publisher'])
     if r['reference']:
@@ -50,7 +50,7 @@ def describe(r):
                      '<a href="1897-provinces.csv" download>60 provincial checks (CSV)</a> · '
                      '<a href="1897-register-review.csv" download>35 register discrepancies (CSV)</a>')
     official = not r['file'].endswith('.htm')
-    if r['check'] == 'Balanced':
+    if r['check'] == 'Balanced' and (mapped is None or series(r) in mapped):
         publisher = f'<a class="open-map" href="/#table-{series(r)}">Open on map</a> &nbsp;·&nbsp; ' + publisher
     fields = {k: escape(v) for k, v in r.items()}
     return '''<details class="record" data-region="{region}" data-question="{question}" data-check="{check}"
@@ -67,7 +67,7 @@ def describe(r):
         status='ok' if r['check'] == 'Balanced' else '', facts=' &nbsp;·&nbsp; '.join(facts), links=publisher)
 
 
-def publish(root):
+def publish(root, mapped=None):
     root.mkdir(exist_ok=True, parents=True)
     with (HERE / CATALOGUE).open(encoding='utf-8-sig') as file:
         rows = list(csv.DictReader(file))
@@ -80,7 +80,7 @@ def publish(root):
         'priority': len(priority),
         'balanced': sum(r['check'] == 'Balanced' for r in rows),
         'official': sum(not r['file'].endswith('.htm') for r in rows),
-        'records': '\n'.join(describe(r) for r in rows),
+        'records': '\n'.join(describe(r, mapped) for r in rows),
     }
     page = (HERE / 'template.html').read_text(encoding='utf-8')
     for key, value in values.items():

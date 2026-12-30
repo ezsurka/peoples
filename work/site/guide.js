@@ -18,7 +18,7 @@ function showGuide(){
         <h3 class="eyebrow">Explore a place</h3>
         ${tool('query','search',regionalView()?'Search regions':chapter?esc($('query').placeholder):'Search places',
           regionalView()?'Compare census totals for entire regions.':chapter?'Select a place':'Select a place on the map or search by a current or historical name to see its census records.')}
-        ${tool('period','play','Timeline',mode==='e'?'Estimates through time':'Choose a year or a range. Press play to see the map change.')}
+        ${tool('period','play','Timeline','Choose a year or a range. Press play to see the map change.')}
         ${tool('legToggle','legend','Legend','Highlight a group or adjust the color blend on area maps.')}
         ${tool('layers','layers','Map layers','Change the census measure, borders or place labels.')}
         <div class="guideLinks">
@@ -28,11 +28,10 @@ function showGuide(){
       </section>
       <section>
         <h3 class="eyebrow">Map views</h3>
-        ${view('pies','Pie charts','Circle size shows population. Slices show each group’s share.')}
         ${view('areas','Tiles','Colors show the mix of ethnic or language groups in each census area.')}
+        ${view('pies','Pie charts','Circle size shows population. Slices show each group’s share.')}
         ${view('historic','Historic Tiles','Combine smaller tiles to follow a larger area through time.')}
-        ${chapter?'':view('regional','Regional history','Compare census totals for entire regions.')+
-          view('est','Regional estimates','Explore annual estimates on a grid from 1886 to 2020.')}
+        ${chapter?'':view('regional','Regional history','Compare census totals for entire regions.')}
       </section>
     </div>
     <div class="guideFooter">
@@ -46,8 +45,8 @@ function showGuide(){
   </div>`,866);
   $('modalTitle').prepend(document.querySelector('.brand .mark').cloneNode(true));
   syncNameControl($('guideLanguage'));
-  $('guideLanguage').onchange=e=>{
-    setNameLanguage(e.target.value);
+  $('guideLanguage').onchange=async e=>{
+    await setNameLanguage(e.target.value);
     syncNameControl(e.target);
     document.querySelector('.guideBody').scrollTop=0
   };
@@ -70,7 +69,6 @@ function showGuide(){
         if(!$('loading').hidden||$('dialog').open||hash!==location.hash)return
       }
       const control=$(button.dataset.tool);
-      if(control.parentElement===$('display')&&mode==='e')$('cens').click();
       if(control.disabled){$('year').focus();return}
       control.focus({preventScroll:true});
       if(control!==$('query'))control.click()
@@ -89,9 +87,6 @@ function guideSample(id){
       '<circle cx="24" cy="21" r="15" fill="#e05a35"/><path d="M24 21V6A15 15 0 0 1 36 30Z" fill="#efbe3c"/>'+
       '<path d="M24 21 36 30A15 15 0 0 1 22 35.87Z" fill="#337bad"/>'+
       '<circle cx="54" cy="31" r="10" fill="#efbe3c"/><path d="M54 31V21A10 10 0 0 1 64 31Z" fill="#479264"/>'
-  }else if(id==='est'){
-    drawing='<rect width="72" height="48" fill="#e4bd49"/><path fill="#749a72" d="M0 0h36v12H24v12H12v12H0z"/>'+
-      '<path fill="#df7850" d="M72 12H60v12H36v12H24v12H72z"/><path fill="none" stroke="#fff9" d="M12 0v48M24 0v48M36 0v48M48 0v48M60 0v48M0 12h72M0 24h72M0 36h72"/>'+river
   }else{
     drawing='<rect width="72" height="48" fill="#eeb84a"/>';
     if(id==='regional'){

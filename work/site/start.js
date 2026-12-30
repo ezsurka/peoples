@@ -17,7 +17,7 @@ function attach(){
  $('blendSearch').oninput=searchBlend;
  $('blendKeys').onchange=e=>changeBlend(e.target.value,e.target.checked);
  $('resetBlend').onclick=()=>{ $('blendSearch').value='';changeBlend() };
- $('cens').onclick=()=>{if(db.chapter)location.href=$('cens').dataset.href;else setMode('c')};$('est').onclick=()=>setMode('e');
+ $('cens').onclick=()=>{if(db.chapter)location.href=$('cens').dataset.href};
  $('period').onclick=()=>popup('periodPopup','period');
  for(const b of $('periodPopup').querySelectorAll('[data-years]'))b.onclick=()=>{
    const next=Number(b.dataset.years);
@@ -160,7 +160,6 @@ function attach(){
    else{updateStyle();timeUI();legend();detail();requestMap(true)}
  };
  $('finer').onchange=()=>{
-   if($('finer').checked&&historicTiles&&requireTileGeometry(()=>$('finer').onchange()))return;
    finerBorders=$('finer').checked;
    updateStyle();timeUI();detail();requestMap(true)
  };
@@ -219,32 +218,32 @@ async function embeddedData(){
  const flat=await new Response((await loadBundle()).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const v=new DataView(flat),n=v.getUint32(0,true),b=v.getUint32(4,true),m=v.getUint32(8,true);
  const obj=JSON.parse(new TextDecoder().decode(new Uint8Array(flat,12,n)));
- obj.binary=new Uint32Array(flat.slice(12+n,12+n+b));
  obj.modern=new Uint8Array(flat,12+n+b,m);
  return obj
 }
 async function boot(tool){
  if(!('DecompressionStream' in window))throw Error('Open the atlas in a recent version of Chrome, Firefox, Edge or Safari.');
  const italicLabels=document.fonts.load('italic 600 14px "Source Sans"','AŐ');
- const overview=assetIndex&&(tool==='regional'||regionalLink(location.hash.slice(1))||tool==='est');
- const obj=await (assetIndex?readSections(overview?'base':'all'):embeddedData());
- loadData(obj);await initRegions();
  const hash=location.hash.slice(1);
- if(assetIndex&&db.census)await prepareSurveys(hash.endsWith('-historic')||tool==='historic'?'historic':
-   hash.endsWith('-areas')||tool==='areas'?'area':'pie');
- if(!db.census&&!regionalLink(hash)&&tool!=='regional'&&tool!=='est')await addSettlements();
+ const overview=assetIndex&&(tool==='regional'||regionalLink(hash));
+ const obj=await (assetIndex?readSections(overview?'base':'local'):embeddedData());
+ loadData(obj);await initRegions();
+ // Bare and guide opens start on Tiles. Preserve the requested view for
+ // explicit map links, including existing pie-chart URLs without a suffix.
+ const linked=featured[hash.replace(/-(areas|historic)$/,'')]||/^(table|local)-/.test(hash);
+ if(db.census){
+   if(tool==='pies')requestedStyle='pie';
+   if(tool==='historic')requestedStyle='historic';
+   if(assetIndex)await prepareSurveys(hash.endsWith('-historic')||tool==='historic'?'historic':requestedStyle)
+ }
  ready=true;attach();resize();
  if(!db.census){
-   if(tool==='est'&&!hash){
-     mode='e';requestedStyle='pie';pin=[cx,latAt(cy),''];go('europe');updateRecords()
-   }else{
-     if(hash)openFeatured(hash);
-     if(!selected)openRegions()
-   }
- }else{
-   if(!hash||!featured[hash.replace(/-(areas|historic)$/,'')]&&!/^(table|local)-/.test(hash))updateRecords();
-   openFeatured(hash)
- }
+   if(hash)openFeatured(hash);
+   if(!selected)openRegions()
+ }else if(regionalLink(hash)||linked){
+   openFeatured(hash);
+   if(!all.length&&!loadingTiles&&!loadingSeries)updateRecords()
+ }else updateRecords();
  await finishSeries();
  if(assetFailure)throw assetFailure;
  loadProgress(tr('Drawing the map…'));
@@ -274,4 +273,5 @@ if(assetIndex){
  window.addEventListener('hashchange',()=>{if(!$('dialog').open)startAtlas()})
 }
 if(document.body.hasAttribute('data-home')&&!location.hash&&!$('dialog').open&&guideOnStartup())showGuide();
+if(savedLanguage()!=='en')setNameLanguage(savedLanguage());
 if(!assetIndex||!$('dialog').open)startAtlas();

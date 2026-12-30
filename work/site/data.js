@@ -35,7 +35,7 @@ $('dataTabs').onkeydown=event=>{
 // Notification links and the coverage permalink can precede map startup.
 // Only replace the pending panel if the reader is still on the same tab.
 function withDataIndex(tab,render){
-  if(db)return render(db);
+  if(db?.chapter||db?.countryReturns)return render(db);
   modal(tab==='sources'?'Sources & methods':'Coverage','<p id="indexPending" role="status">…</p>',undefined,tab);
   const placeholder=$('indexPending');
   queueMicrotask(async()=>{

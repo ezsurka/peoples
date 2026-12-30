@@ -3,7 +3,7 @@
 const borderShapes=new WeakMap();
 function borderPaths(encoded,id){
   if(encoded.paths)return encoded.paths;
-  encoded.paths=encoded.map(rings=>polygon(rings.map(deltas=>{
+  encoded.paths=encoded.map(rings=>typeof rings[0]==='number'?indexedPolygon(rings,id,10):polygon(rings.map(deltas=>{
     const points=new Float64Array(deltas.length);
     let x=0,y=0;
     for(let i=0;i<points.length;i+=2){
@@ -41,6 +41,7 @@ function labelPoint(a){
   const g=a.outline,p=g?.labelPlace||a.p;
   if(mapStyle!=='area'||!(g?.trimmed||g?.labelPlace))return p;
   if(g.labelFor===p)return g.labelPoint;
+  if(g.paths.some(f=>f.packet!=null&&!packetData.has(f.packet)))return p;
   g.labelFor=p;
   if(g.paths.some(f=>queryPath.isPointInPath(f.p,p.x,p.y,'evenodd')))return g.labelPoint=p;
   // Find an interior span on a horizontal line through each polygon. The

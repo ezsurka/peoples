@@ -1,7 +1,9 @@
 # Peoples of Europe
 ## Research notes and coverage
 
-The atlas answers two different questions. **Censuses** shows what a particular enumeration or published compilation recorded at a place. **Regional estimates** shows how historical maps classified the surrounding area. A counted share of people and a share of map evidence can differ considerably, even for the same year.
+The interactive map opens in Tiles and covers the prewar territory of Austria-Hungary, Romania, Moldova and the Balkans including Slovenia. The [coverage table](work/research/extent/map-coverage.csv) lists the available local units. The underlying research archive preserves the wider European comparisons and the former annual Regional estimates grid for reproducibility. The grid measured how historical maps classified an area. The atlas now presents census observations and Regional history separately.
+
+The geographic selection combines [HistoGIS 9950](https://histogis.acdh.oeaw.ac.at/shapes/shape/detail/9950) by A. Dückelmann and P. P. Marckhgott-Sanabria, ÖAW, CC BY 4.0, with [Natural Earth](https://www.naturalearthdata.com/) country polygons. The map clips the visible geometry. It keeps whole census returns and the boundary parts needed to compare them, without apportioning population by land area.
 
 The 116 South Tyrolean municipal outlines come from the [2021 Eurostat GISCO local administrative units](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units), [1:1 million scale](https://gisco-services.ec.europa.eu/distribution/v2/lau/shp/LAU_RG_01M_2021_3035.shp.zip). Each ISTAT municipality code links one outline to all six language surveys. The dotted line marks this modern reference geography. It cannot establish the exact historical boundary. [Noncommercial use](https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units). © EuroGeographics for the administrative boundaries.
 

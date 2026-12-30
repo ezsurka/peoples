@@ -48,13 +48,12 @@
     <canvas id="labelInk" aria-hidden="true"></canvas>
     <div id="symbols" tabindex="0" aria-label="Pan with arrow keys. Use plus and minus to zoom. Select a symbol for its history, or use the place search." role="img"></div>
     <div class="maptools">
-     <div id="mode" class="float">
+     <div id="mode" class="float" hidden>
       <button id="cens" aria-pressed="true"><i data-i="table"></i>Censuses</button>
-      <button id="est" aria-pressed="false"><i data-i="grid"></i>Regional estimates</button>
      </div>
      <div id="display" class="float" role="group" aria-label="Map display">
-      <button id="pies" data-view="pie" aria-label="Pie charts" title="Pie charts by population" aria-pressed="true"><i data-i="pie"></i><span>Pie charts</span><b>Pies</b></button>
-      <button id="areas" data-view="area" aria-label="Tiles" title="Compare identical tile boundaries across years" aria-pressed="false"><i data-i="area"></i><span>Tiles</span><b>Tiles</b></button>
+      <button id="areas" data-view="area" aria-label="Tiles" title="Compare identical tile boundaries across years" aria-pressed="true"><i data-i="area"></i><span>Tiles</span><b>Tiles</b></button>
+      <button id="pies" data-view="pie" aria-label="Pie charts" title="Pie charts by population" aria-pressed="false"><i data-i="pie"></i><span>Pie charts</span><b>Pies</b></button>
       <button id="historic" data-view="historic" aria-label="Historic Tiles" title="Combine smaller tiles to follow a larger area through time" aria-pressed="false"><i data-i="history"></i><span>Historic Tiles</span><b>Historic Tiles</b></button>
       <button id="regional" data-view="regional" aria-label="Regional history" title="Compare census totals for entire regions" aria-pressed="false"><i data-i="regions"></i><span>Regional history</span><b>Regions</b></button>
      </div>

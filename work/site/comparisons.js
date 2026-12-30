@@ -319,6 +319,16 @@ function tileHistory(id,seed,historic){
   const series=new Map(),rows=[];
   const candidates=officialFirst?(historic?historicContributors:localContributors).get(id):
     groupCandidates([id,seed.p[6]]);
+  // A local outline can pool records from several places, even when
+  // only one of them reports in the current window.
+  if(pendingSeries.size&&!historic){
+    const missing=new Set();
+    for(const q of candidates||[]){
+      const key=selectedSeries(q);
+      if(key!==null)missing.add(key)
+    }
+    if(waitForSeries([...missing],updateRecords))return null
+  }
   for(const q of candidates||[])for(const r of censusSeries(q,historic)){
     if(!resolutionVisible(r)||(austrianView==='district'?localReturn(r):actualDistrict(q,r)))continue;
     const g=boundaryFor(q,r);
@@ -359,6 +369,7 @@ function syncTile(){
     const id=first?geometryID(first):historicTiles&&rejectedSeats.get(selected);
     if(!id)return;
     comparison=tileHistory(id,first,historicTiles)
+    if(!comparison)return
   }
   const {id,profile}=comparison;
   const direct=tileByID.get(id);

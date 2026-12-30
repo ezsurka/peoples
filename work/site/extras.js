@@ -103,13 +103,8 @@ function sourceNotes(db,section){
  const pubLinks=Object.entries(db.poplinks).map(([k,url])=>anchor(url,continents[k.slice(0,2)]+' '+k.slice(2,6)+(k.endsWith('L')?' · language':k.startsWith('RC')||k==='RO2021'?' · communes':''))).join('');
  if(section==='data')html+=`
  <p>${fmt(total)} census records across ${fmt(count)} mapped places and reporting units. Select a symbol, then open its source notes to check the original table.</p>
- <h3>Regional comparisons</h3><p>${anchor(atlasPage('districts','districts-1931-historic'),'Poland by district · 1921 and 1931')} and ${anchor(atlasPage('trentino','trentino-2021-historic'),'Trentino · 2001, 2011 and 2021')} have separate timelines. Both maps offer all three views.</p>
- <h3>England and Wales · 2001, 2011 and 2021</h3>
- <p>The Office for National Statistics publishes ethnic group counts by Middle layer Super Output Area. A symbol represents several neighbourhoods. Categories changed between censuses. The 2021 figures are subject to disclosure controls.</p>
- <div class="links">${['wGB2001N','wGB2011N','wGB2021N'].map(k=>anchor(db.ext[k][3],db.ext[k][0]+' · '+k.slice(3,7))).join('')}</div>
- <h3>Ireland · 2011, 2016 and 2022</h3>
- <p>The Central Statistics Office counts usual residents present in the State by electoral division. Table 2.2 reports ethnic or cultural background. A missing response is counted separately.</p>
- <div class="links">${['wIE2011N','wIE2016N','wIE2022N'].map(k=>anchor(db.ext[k][3],db.ext[k][0]+' · '+k.slice(3,7))).join('')}</div>
+ <p>The map covers prewar Austria-Hungary, Romania, Moldova and the Balkans, including Slovenia, the Greek islands and European Türkiye. Census coverage varies by year. The research archive also contains tables from outside this area.</p>
+ <h3>Regional comparisons</h3><p>${anchor(atlasPage('districts','districts-1931-historic'),'Galicia by district · 1921 and 1931')} and ${anchor(atlasPage('trentino','trentino-2021-historic'),'Trentino · 2001, 2011 and 2021')} have separate timelines. Both maps offer all three views.</p>
  <h3>Hungary and the Habsburg lands</h3>
  <p>${anchor(gist,'GISta Hungarorum · OTKA K 111766')} supplies the 1910 geography, the Hungarian settlement tables for 1880, 1890 and 1910, and the 1910 Croatian-Slavonian and Cisleithanian returns. Adapted under CC BY-NC. The project identifies the historical census publications and its administrative crosswalks.</p>
  <div class="links">${[['8_/','Hungary'],['13_HOR_1910_settlement.accdb','Croatia-Slavonia · Access'],['15_/15_OMM-1910_3%20feladat.xlsx','Austria · Excel'],['1_MO-HOR_Shp/','Settlement geography'],['3_OMM_Shp/','District geography']].map(([p,n])=>anchor('https://www.gistory.hu/docs/'+p,n)).join('')}</div>
@@ -142,19 +137,16 @@ function sourceNotes(db,section){
  <h3>Local and municipal returns, 1930–2022</h3><p>${anchor('https://pop-stat.mashke.org/','Population Statistics of Eastern Europe and former USSR')} provides transcriptions of census tables. These extend the series outside Transylvania and into recent censuses. Where the returns coincide, the Hungarian project and Varga take precedence.</p>
  <details><summary>Individual tables and census documentation</summary><div class="links">${pubLinks}</div>
  <p>Read the official methodology for ${anchor('https://www.recensamantromania.ro/rezultate-rpl-2021/rezultate-definitive-caracteristici-etno-culturale-demografice/','Romania')}, ${anchor('https://nepszamlalas2022.ksh.hu/media/HCSO_census_2022_english.pdf','Hungary')}, ${anchor('https://csu.gov.cz/explanatory-notes-the-census-2021-results','Czechia')}, ${anchor('https://www.scitanie.sk/storage/app/media/dokumenty/SODB_Narodna_analyticka_sprava.pdf','Slovakia')} and ${anchor('https://popis2022.stat.gov.rs/en-US/5-vestisaopstenja/news-events/20230428-konacnirezpopisa','Serbia')}.</p></details>
- <h3>Switzerland · 1880–2000</h3>
- <p>The Swiss Federal Statistical Office publishes the ${anchor('https://statistik.admin.ch/en/asset/32067221','municipal census tables')} and ${anchor('https://data.geo.admin.ch/browser/index.html#/collections/ch.bfs.historisierte-administrative_grenzen_g0','G0 historical boundaries')}. The 13 censuses from 1880 to 2000 recorded a language per person. The earlier ${anchor('https://www.census1850.bfs.admin.ch/de/sprache.html','household returns')} are excluded. The atlas retains the original language columns. It uses the latest Swiss census in a window to avoid double counting units after mergers.</p>
  <h3>Austria in 2001</h3>
  <p>Statistics Austria’s provincial reports record everyday language in all nine provinces. Burgenland and Carinthia show municipalities, Vienna shows city districts and the other provinces show political districts and statutory cities. A joint answer with German is counted with the other language.</p>
  <h3>Local tables and surveys</h3>
  <p>Poland’s 2021 census allows multiple answers and publishes categories with at least ten respondents in a municipality. The Ukrainian 2001 table groups mother tongues other than Ukrainian and Russian. South Tyrol’s language survey gives proportions of valid declarations. Its separate population totals come from ASTAT and ISTAT.</p>
  <details><summary>Open the additional tables</summary><div class="links">${Object.entries(db.ext).filter(([id,a])=>a.length>5).map(([id,a])=>anchor(a[3],esc([a[1],a[0],db.tableTitles[id]].filter(Boolean).join(' · ')))).join('')}</div></details>
- <h3>Europe, 1886–2020</h3><p>${anchor(hgurl,'Historical Ethnic Geography · hegdata')}, Carl Müller-Crepon, Guy Schvitz and Lars-Erik Cederman, <em>“Right-Peopling” the State</em>. The baseline grids combine 73 historical maps. A percentage measures weighted cartographic evidence for an area. Time periods follow the model and can span many years. Where country rasters overlap at the margins, the last nonempty cell in the merged series is used. This atlas rounds cell weights to the nearest 0.1 percentage point.</p>
  <h3>The printed maps and regional histories</h3><p>Károly Kocsis, András Bognár and Saša Kicošev, ${anchor(original+'indexMAPe.html','Series of Ethnic Maps of the Carpatho-Pannonian Area')}, 1997–2005. The 1992 Transylvania sheet inspired the population symbols. Regional history uses figures from eight supporting tables. ${anchor(original+'ethnicMAP/001_session_e.html','Read the Transylvania commentary')}.</p>
  <div class="links">${[['Cpage_ROM','1992 sheet'],['map_001_ROM','1495 reconstruction'],['map_002_ROM','1910 language map'],['map_003_ROM','1992 ethnic map']].map(([file,n])=>anchor(original+'ethnicMAP/images/'+file+'.jpg',n)).join('')}</div>`;
  if(section==='limits'){
   html+=`<h3>How to read the map</h3>
-  <p>Five-, ten- and twenty-year windows start on the first date and end just before the second. For example, 1990–2000 includes the returns from 1990 through 1999. The default is ten years. Each place shows its latest matching return. Selecting a history bar keeps the window and prioritizes that census where available. Select the dates beside the play button to change the window size, shift it or choose a single year. The borders follow the focused census or the last census date in the window. Place histories and CSV files keep the original dates. Use Regional estimates for any year from 1886 to 2020. Blank areas can reflect missing census records or missing geometry.</p>
+  <p>Five-, ten- and twenty-year windows start on the first date and end just before the second. For example, 1990–2000 includes the returns from 1990 through 1999. The default is ten years. Each place shows its latest matching return. Selecting a history bar keeps the window and prioritizes that census where available. Select the dates beside the play button to change the window size, shift it or choose a single year. The borders follow the focused census or the last census date in the window. Place histories and CSV files keep the original dates. Blank areas can reflect missing census records or missing geometry.</p>
   <p>At a given zoom and circle scale, twice the recorded population means twice the disk area. This applies to every place, including the selected place and districts with dashed rings. Zoom in to separate villages, or reduce Circle scale under Map layers to see around large cities. The legend shows examples at the current scale. Wider views hide some overlapping points and labels.</p>
   <p>Pie charts divide each circle into group shares. Select a group to focus on its share. Select it again to restore the full composition.</p>
   <p><b>Tiles</b> keep original census units when supplied. For settlements, the atlas tries the regional grids from most to fewest polygons. It uses the finest grid that matches at least 75% of the places recorded that year. Each place counts once, including places in a shared polygon. If every grid falls short, the coarsest available grid is used. Unmatched places remain visible in Pie charts. The two views share the same local outlines at every zoom.</p>
@@ -192,15 +184,14 @@ function sourceNotes(db,section){
   <p><b>Local boundaries.</b> Census-specific outlines take priority. For borrowed outlines the atlas favors finer coverage, with official local units preferred in a tie. ${anchor('https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units','Eurostat GISCO')} supplies 2011 and 2021 local units. Latvia uses the State Land Service’s 2021 towns and parishes via ${anchor('https://www.geoboundaries.org/api/current/gbOpen/LVA/ADM2/','geoBoundaries')} (CC BY 4.0). Geometry is reprojected and simplified. Use Map layers → Area boundaries → Historical reference to compare the older coverage.</p>
   <p>The Polish crosswalk uses GUS territorial codes. Romania uses SIRUTA identifiers from ${anchor('https://ispmn.gov.ro/maps_2022/index.html','ISPMN’s census map')}, reconciled by county, municipality and population. The 2011 Romanian census identifies the parent commune of its villages. The atlas checks their names and populations before carrying those links across dates. Elsewhere, exact names and accent variants near the unit take priority over coordinates. Coverage may be partial. A local unit can contain several villages. A filled polygon describes the mapped returns and may differ from the original census territory.</p>
   <p>South Tyrol uses the 2021 municipalities from ${anchor('https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units','Eurostat GISCO')}, linked by ISTAT code across all six language surveys. ${anchor('https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units','Noncommercial use')}. © EuroGeographics for the administrative boundaries.</p>
+  <h3>Map extent</h3>
+  <p>The display area combines ${anchor('https://histogis.acdh.oeaw.ac.at/shapes/shape/detail/9950','HistoGIS, Austria-Hungary, 1909–1918')} (Austrian Academy of Sciences, CC BY 4.0) with modern outlines from ${anchor('https://www.naturalearthdata.com/','Natural Earth')}. At its edges the map shows only the portion of a district inside the frame. Counts refer to whole reporting units.</p>
   <h3>Ground and gazetteer</h3>
   <p>Modern national borders come from ${anchor('https://catalog.data.gov/dataset/large-scale-international-boundaries','Large Scale International Boundaries 11.4')}, included in the U.S. Department of State’s ${anchor('https://data.geodata.state.gov/','World Polygons 11.4')} release of 24 February 2025. Zoom in to see every stored land-border vertex. The matching shoreline is simplified. Positional accuracy varies by region. Disputed lines and their relative weights follow the source’s conventions.</p>
   <p>${anchor('https://www.naturalearthdata.com/','Natural Earth')} <span>provides rivers, lakes, internal divisions and city labels at 1:10 million scale.</span> <span>Place names and coordinates adapted from</span> ${anchor('https://www.geonames.org/about.html','GeoNames')}, CC BY 4.0. All maps use a spherical Mercator projection.</p>
   <p>Bulgarian settlement coordinates and codes · ${anchor('https://github.com/Kostadin/Places-in-Bulgaria','Places in Bulgaria')}.</p>
   <details><summary>Bulgarian gazetteer license</summary><p>/*BULGARIA_LICENSE*/</p></details>
-  <h3>British and Irish boundaries</h3>
- <p>Contains National Statistics data and OS data © Crown copyright and database right 2026 under the Open Government Licence v3.0. ${anchor('https://www.arcgis.com/home/item.html?id=b8fb1d3a978043c9831cdde3a1c25024','ONS Geography')} and the ${anchor('https://www.arcgis.com/home/item.html?id=94b5259bdd5e4216b8b70c2a79932312','2011–2021 lookup')} identify the census units. Earlier changes use codes and land overlap.</p>
- <p>Irish census data and boundaries © ${anchor('https://www.cso.ie/en/census/census2011reports/census2011boundaryfiles/','CSO')} and ${anchor('https://www.arcgis.com/home/item.html?id=deba50580cc24e4eb9cf50eb3cfebf69','Tailte Éireann')}, CC BY 4.0. The atlas simplifies outlines and combines split units for comparison.</p>
- <h3>Reuse</h3><p>For noncommercial use. The adapted CShapes borders retain ${anchor('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0')} conditions. The regional raster data come from the ${anchor(hgurl,'hegdata package')} (GPL-3). See also the separate ${anchor('https://icr.ethz.ch/data/heg/','ETH HEG collection')}. Individual census compilations retain their own terms. Retain the credits when exporting.</p>
+ <h3>Reuse</h3><p>For noncommercial use. The adapted CShapes borders retain ${anchor('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0')} conditions.</p>
   <details><summary>Fonts · SIL Open Font License</summary><p>${esc(db.licenses).replaceAll('\n','<br>')}</p></details>`;
  }
  modal('Sources & methods',html,undefined,'sources');
@@ -214,6 +205,7 @@ async function openCensusYear(date){
  leaveRegions('pie');mode='c';basis='auto';key='';selected=null;selectDate(date);fit()
 }
 function archive(index=0){
+ if(requireRegions(()=>archive(index)))return;
  const [name,file,desc,series]=db.regions[index],url=regionURL(file);
  const categories=stackOrder(series.map(r=>[r[2],pairs(r[3])]));
  const measures=regionPoints[index===13?12:index][5].filter(r=>r[2]==='RG'+index);
@@ -315,7 +307,7 @@ function exportImage(){
  c.fillStyle='#fffcf4';c.fillRect(0,0,W,foot+1);c.fillStyle='#173e42';
  const title=tr('Peoples of Europe')+'   /   '+(regions[activeArea]?.[0]?tr(regions[activeArea][0])+'   /   ':'')+periodTitle();
  const style=key?'Share of '+groupLabel(key,topYear):regionalView()?'Regional history · '+regionalLabel():historicTiles?'Historic Tiles':mapStyle==='area'?'Tiles':'Pie charts';
- const sub=mode==='c'?uiText(style)+(grouped?'   ·   '+shownYears().join(', '):''):tr('Regional estimates');
+ const sub=uiText(style)+(grouped?'   ·   '+shownYears().join(', '):'');
  c.font='600 20px "Source Serif"';c.fillText(title+(short?'':'   /   '+sub),16,27,W-32);
  c.font=legendFont;
  if(short){c.fillText(sub,16,48,W-32);c.translate(0,19)}
@@ -367,7 +359,7 @@ function exportImage(){
    borderYear>=1886?'CShapes 2.0':''
  ].filter(Boolean).join(' · ')+' · ':'';
  c.font=(short?'12':'14')+'px "Source Sans"';
- c.fillText(uiText(mode==='c'?census:'HEG · Müller-Crepon, Schvitz & Cederman · Regional map evidence'),16,112,W-32);
+ c.fillText(uiText(census),16,112,W-32);
  c.fillText(borders+'U.S. Dept. of State LSIB & World Polygons 11.4 · GeoNames · Natural Earth'+(short?'':'   /   Noncommercial · see atlas for licenses and data notes'),16,134,W-32);
  if(short)c.fillText('Noncommercial · see atlas for licenses and data notes',16,152,W-32);
  if(!$('lauCredit').hidden)c.fillText($('lauCredit').textContent,16,short?171:154,W-32);
@@ -378,9 +370,9 @@ function exportsMenu(){
  if(loadingSeries){finishSeries().then(exportsMenu);return}
  if(geometryJob||missingPackets.size){finishGeometry().then(exportsMenu);return}
  const action=(id,k,title,text)=>`<button class="choose" id="${id}">${icon(k)}<span>${title}<small>${esc(text)}</small></span></button>`;
- let data=mode==='c'?((selected&&areaProfile(selectedTile)[5].length?action('saveHistory','history',(surveyView()?'Percentage':regionalView()?'Region':selectedTile?'Area':'Place')+' history · CSV',formatPlace(areaProfile(selectedTile))+' · all years and measures'):'')+
+ const data=((selected&&areaProfile(selectedTile)[5].length?action('saveHistory','history',(surveyView()?'Percentage':regionalView()?'Region':selectedTile?'Area':'Place')+' history · CSV',formatPlace(areaProfile(selectedTile))+' · all years and measures'):'')+
      (selectedTile?.parts?action('saveEntries','table','Contributing entries · CSV',areaSubtitle(selectedTile)+' · '+selectedTile.r[0]+' · original counts and sources'):'')+
-     action('saveView','table','Current area · CSV',periodTitle()+(surveyView()?' · reported percentages in view':mapStyle==='area'?' · visible areas with totals and contributing IDs':' · all mapped records in view, including small places'))):pin?action('saveGrid','table','Grid cell history · CSV','Model periods at '+coords(pin[0],pin[1])):'';
+     action('saveView','table','Current area · CSV',periodTitle()+(surveyView()?' · reported percentages in view':mapStyle==='area'?' · visible areas with totals and contributing IDs':' · all mapped records in view, including small places')));
  modal('Export',action('saveMap','picture','Map image · PNG','High resolution with year, colors and credits')+(db.chapter?'':action('saveSheet','picture','Transylvania 1992 · PNG','Print map with ten city histories'))+data+'<p>For noncommercial use. Retain sources and attribution. See Sources for methods and licenses.</p>',480);
- for(let [id,fn] of Object.entries({saveMap:exportImage,saveSheet:exportSheet,saveHistory:()=>exportCSV(true),saveEntries:()=>exportCSV(false,true),saveView:()=>exportCSV(false),saveGrid:()=>csv([['longitude','latitude','from_year','through_year','group','map_evidence_percent','source'],...cellHistory(pin[0],pin[1]).flatMap(([a,b,v])=>v.map(([k,n])=>[pin[0],pin[1],a,b,label(k),n/10,hgurl]))],'HEG-history')}))if($(id))$(id).onclick=()=>{$('dialog').close();fn()}
+ for(let [id,fn] of Object.entries({saveMap:exportImage,saveSheet:exportSheet,saveHistory:()=>exportCSV(true),saveEntries:()=>exportCSV(false,true),saveView:()=>exportCSV(false)}))if($(id))$(id).onclick=()=>{$('dialog').close();fn()}
 }

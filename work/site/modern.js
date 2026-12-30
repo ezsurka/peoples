@@ -2,7 +2,7 @@
 const modernBorderYear=2025;
 // Decode once, in blocks with independent bounds. Keep a single display
 // tolerance per visible block so a pan need not simplify unchanged lines.
-const coastRings=[],modernPaths=[],borderLabels=[];
+const coastRings=[],shoreLines=[],modernPaths=[],borderLabels=[];
 const maxZoom=10000;
 let coordinateScale,dataFrame;
 function readModern(bytes,info){
@@ -31,7 +31,8 @@ function readModern(bytes,info){
     let a=180,b=180,c=-180,d=-180;
     for(const block of boundaryBlocks(points)){
       block.rank=rank;
-      if(rank)modernPaths.push(block);
+      if(rank===4)shoreLines.push(block);
+      else if(rank)modernPaths.push(block);
       else blocks.push(block);
       a=Math.min(a,block.a);b=Math.min(b,block.b);c=Math.max(c,block.c);d=Math.max(d,block.d)
     }
@@ -124,6 +125,12 @@ function coastPaths(visible,tolerance){
       }
     }
     mask.closePath()
+  }
+  if(db.modernInfo.scoped){
+    // The limit is a display mask, never an invented state border.
+    const shore=new Path2D();
+    for(const f of shoreLines)if(visible(f))appendBoundary(shore,f,tolerance);
+    return {mask,ink:shore}
   }
   return {mask,ink}
 }

@@ -63,8 +63,8 @@ def check(url):
                 click('#coverageTab')
             page.wait_for_selector('#coverageDetail')
             assert ev('!atlasLoaded && bytesLoaded<500000')
-            assert page.inner_text('#coverageStats') == '29 → 36 of 40 · 90.0%'
-            assert page.locator('#coverageScroll .fresh').count() == 7
+            assert page.inner_text('#coverageStats') == '24 → 30 of 32 · 93.8%'
+            assert page.locator('#coverageScroll .fresh').count() == 6
             assert page.inner_text('#coverageDetail h3') == 'Austria · 1900–1919'
             assert page.get_attribute('.evidenceMap', 'href') == '#rate-AT-EST-1910'
             assert 'Burgenland' in page.inner_text('#coverageDetail')
@@ -74,8 +74,8 @@ def check(url):
             assert 'No qualifying nationwide' in page.inner_text('#coverageDetail')
             page.press('[aria-current=true][data-start]', 'ArrowRight')
             click('[data-width="10"]')
-            assert page.inner_text('#coverageStats') == '49 → 62 of 75 · 82.7%'
-            assert page.locator('#coverageScroll .fresh').count() == 13
+            assert page.inner_text('#coverageStats') == '42 → 51 of 60 · 85.0%'
+            assert page.locator('#coverageScroll .fresh').count() == 9
             assert page.inner_text('#coverageDetail h3') == 'Austria · 1910–1919'
             fits()
             if not touch:
@@ -93,7 +93,7 @@ def check(url):
             assert page.get_attribute('#sources', 'aria-selected') == 'true'
             click('[data-section=limits]')
             page.wait_for_selector('[data-goto]')
-            assert page.locator('[data-goto]').count() == 80
+            assert page.locator('[data-goto]').count() == 47
             click('[data-section=map]')
             page.wait_for_selector('#modalContent:has-text("CShapes")')
             fits()

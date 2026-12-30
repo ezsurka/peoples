@@ -1,5 +1,10 @@
 [
   {
+    "at": "2026-12-30T22:31:25Z",
+    "title": "Tiles on first open",
+    "note": "The map opens in Tiles and loads other views and translations when you select them. Explore Austria-Hungary before the First World War, Romania, Moldova and the Balkans. Regional history remains available. The annual estimates grid has been retired."
+  },
+  {
     "at": "2026-12-30T21:46:39Z",
     "title": "A lighter base map",
     "note": "Maps now draw land, coastlines, rivers, lakes and borders without terrain shading. This saves about 1.2 MB on the first map download. The printable maps and regional editions use the same plain background."

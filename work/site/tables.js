@@ -148,6 +148,9 @@ function tableControls(){
 // a regional marker or a clipped gap fill never creates another local unit.
 function mapTerritory(a){
   const q=a.parts?.[0]||a,s=q.r[2];
+  // The included 1897 districts are from the Russian imperial survey.
+  // Keep the source identity separate from their location in Moldova.
+  if(db.modernInfo.scoped&&s==='xRU1897L')return 'MD';
   const co=censusTerritory(q.r)||q.outline?.co||presentCountry(q.p);
   if(co)return co==='EL'?'GR':co;
   if(/^ksh\d+$/.test(s))return 'HU';

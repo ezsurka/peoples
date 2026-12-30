@@ -68,11 +68,11 @@ def data_index(roster, data):
                 names=names, windows=WINDOWS, national=NAMES, reviewed=REVIEWED, added=ADDITIONS)
 
 
-def reviewed_rows(root):
+def reviewed_rows(root, names=NAMES, reviewed=REVIEWED, additions=ADDITIONS):
     # Read the public inventories so a survey with many answers contributes
     # one source link and no headcounts. Exclude local and one-group rates.
     records = defaultdict(dict)
-    for kind, markers in REVIEWED.items():
+    for kind, markers in reviewed.items():
         required = {(marker, y) for marker, years in markers.items() for y in years}
         seen = set()
         with (root / f'country-{kind}.csv').open(encoding='utf-8-sig', newline='') as f:
@@ -84,15 +84,21 @@ def reviewed_rows(root):
                     link = r['map']
                     records[r['series']][link] = year, kind, r['question']
         assert seen == required, required - seen
-    assert set(records) == set(NAMES)
+    assert set(records) == set(names)
     links = {link.split('#')[-1] for group in records.values() for link in group}
-    assert set(ADDITIONS) <= links, set(ADDITIONS) - links
+    assert set(additions) <= links, set(additions) - links
     return records
 
 
-def publish_national(root, roster):
-    records = reviewed_rows(root)
+def publish_national(root, roster, index=None):
+    names = index['national'] if index is not None else NAMES
+    records = reviewed_rows(root, names, index['reviewed'], index['added']) if index is not None else reviewed_rows(root)
     page = (HERE / 'national.html').read_text()
+    if index is not None:
+        page = page.replace('Five countries', f'{len(names)} countries')
+        page = '\n'.join(line for line in page.splitlines()
+                         if not line.startswith('<li><b>') or
+                         any(line.startswith('<li><b>'+roster[k]['name']+'.') for k in names))
     with (root / 'national-windows.csv').open('w', encoding='utf-8-sig', newline='') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow(['series', 'country', 'years', 'start', 'end_exclusive', 'census_dates',
@@ -103,7 +109,7 @@ def publish_national(root, roster):
                              for t in starts)
             body = []
             total = 0
-            for code in NAMES:
+            for code in names:
                 name = roster[code]['name']
                 cells = []
                 filled = 0
@@ -130,7 +136,7 @@ def publish_national(root, roster):
                 total += filled
                 body.append(f'<tr><th scope="row">{escape(name)}<span>{filled} / {len(starts)}</span></th>'
                             f'{"".join(cells)}</tr>')
-            page = page.replace(f'{{TOTAL{width}}}', f'{total} of {len(starts) * len(NAMES)}')
+            page = page.replace(f'{{TOTAL{width}}}', f'{total} of {len(starts) * len(names)}')
             page = page.replace(f'{{TABLE{width}}}', f'<table><thead><tr><th scope="col">Country</th>{header}'
                                 f'</tr></thead><tbody>{"".join(body)}</tbody></table>')
     (root / 'national-coverage.html').write_text(page)

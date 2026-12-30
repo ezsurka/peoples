@@ -7,12 +7,50 @@ import os
 from itertools import accumulate
 import re
 import struct
+from pathlib import Path
+import subprocess
 
 from place_names import norm
 
 
 def encode(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode()
+
+
+def languages(root, translations):
+    dest = root/'assets/languages'
+    dest.mkdir(parents=True, exist_ok=True)
+    names = {}
+    for language, messages in translations.items():
+        data = gzip.compress(encode(messages), compresslevel=7, mtime=0)
+        digest = hashlib.sha256(data).hexdigest()
+        (dest/(digest+'.bin')).write_bytes(data)
+        names[language] = digest
+    return names
+
+
+def decoder(root):
+    # The decoder stays on the application origin even when a data mirror is used.
+    dest = root/'assets'
+    source = Path('vendor/brotli')
+    module = (source/'brotli_dec_wasm.js').read_bytes()
+    wasm = gzip.compress((source/'brotli_dec_wasm_bg.wasm').read_bytes(), mtime=0)
+    files = []
+    for blob, ext in [(module,'.js'), (wasm,'.bin')]:
+        name = hashlib.sha256(blob).hexdigest()+ext
+        (dest/name).write_bytes(blob)
+        files.append('/assets/'+name)
+    (root/'brotli-LICENSE.txt').write_bytes((source/'LICENSE-MIT.txt').read_bytes())
+    return files
+
+
+def compress(data):
+    # Both the static host and the browser-equivalence tests already use Node.
+    program = """const z=require('node:zlib');
+        const b=z.brotliCompressSync(require('node:fs').readFileSync(0),
+            {params:{[z.constants.BROTLI_PARAM_QUALITY]:9}});
+        process.stdout.write(b)"""
+    return subprocess.run(['node','-e',program],input=data,stdout=subprocess.PIPE,check=True).stdout
 
 
 class Assets:
@@ -24,7 +62,7 @@ class Assets:
     def add(self, data):
         # Split within one compressed section. Changing one census can never
         # shift the offsets or change the names of unrelated map files.
-        stream = gzip.compress(data, compresslevel=7, mtime=0)
+        stream = compress(data)
         blocks = []
         size = 2 * 1024 * 1024
         for offset in range(0, len(stream), size):
@@ -37,7 +75,7 @@ class Assets:
         return blocks
 
 
-def manifest(root, html, data, binary, modern):
+def manifest(root, html, data, modern):
     files = Assets(root)
     origin = os.environ.get('ATLAS_ASSET_ORIGIN', '').rstrip('/')
     if origin and not re.fullmatch(r'https://[a-zA-Z0-9.-]+', origin):
@@ -48,15 +86,14 @@ def manifest(root, html, data, binary, modern):
     small = {}
     for key, value in data.items():
         raw = encode(value)
-        if len(raw) >= 100000 or key in ('ext', 'extraLabels', 'countryReturns', 'countrySurveys', 'countryRates'):
+        if len(raw) >= 100000 or key in ('ext', 'extraLabels', 'countryReturns', 'countrySurveys', 'countryRates', 'countryPartitions', 'regions', 'regionGroups', 'regionShapes', 'mapAreas', 'mapMenu'):
             fields[key] = files.add(raw)
         else:
             small[key] = value
     fields['$shared'] = files.add(encode(small))
     fields['$modern'] = files.add(modern)
-    fields['$estimates'] = files.add(binary)
     towns = files.add(encode(context_names(data)))
-    inventory = dict(fields=fields, packets=packets, details=details, series=series,
+    inventory = dict(decoder=decoder(root),fields=fields, packets=packets, details=details, series=series,
                      towns=towns, sizes=files.files, origin=origin)
     print('Web assets', len(files.files), sum(files.files.values()), 'bytes', len(packets), 'polygon groups')
     return html.replace('/*DATA*/', encode(inventory).decode().replace('<', '\\u003c')).replace(
@@ -169,18 +206,20 @@ def geography(data, files):
         y = list(accumulate(moves[1::2], initial=b*precision/10000))
         edges[a*2000000+b, c*2000000+d] = [v*10000/precision for v in (min(x), min(y), max(x), max(y))]
 
-    def packet(parts, layer, delta=False):
+    def packet(parts, layer, delta=False, scale=1):
         for i, rings in enumerate(parts):
             line = rings[0]
             x = line[::2]
             y = line[1::2]
             if delta:
                 x, y = list(accumulate(x)), list(accumulate(y))
-            bounds = [min(x), min(y), max(x), max(y)]
+            # Frontier edits use tenths of the usual coordinate unit.
+            # Keep their original deltas in the packet and scale only its bounds.
+            bounds = [v/scale for v in (min(x), min(y), max(x), max(y))] if scale!=1 else [min(x),min(y),max(x),max(y)]
             # Use the same intermediate survey vertices as surveyRing().
             # A bend may be visible even when both its endpoints are off screen.
             previous = None
-            for a, b in zip(x, y):
+            for a, b in (zip(x,y) if scale==1 else ()):
                 point = a*2000000+b if int(a) == a and int(b) == b else None
                 if previous is not None and point is not None:
                     edge = edges.get((previous, point) if previous < point else (point, previous))
@@ -189,7 +228,7 @@ def geography(data, files):
                                   max(bounds[2], edge[2]), max(bounds[3], edge[3])]
                 previous = point
             # Neighbouring cells on one survey tend to be needed together.
-            key = (layer, (bounds[0]+bounds[2])//100000, (bounds[1]+bounds[3])//100000)
+            key = (layer, (bounds[0]+bounds[2])//50000, (bounds[1]+bounds[3])//50000)
             parts[i] = [None, None, *bounds]
             groups[key].append((parts[i], rings, delta))
 
@@ -207,6 +246,10 @@ def geography(data, files):
     for entries in data['refinements']['local'].values():
         for dates, parts, *_ in entries:
             packet(parts, 'adjusted')
+    for parts in data['fixed']['edits'].values():
+        packet(parts,'reference')
+    for parts in data['frontiers']['edits'].values():
+        packet(parts,'frontier',True,10)
     for row in data['swiss'].values():
         packet(row[3], 'swiss')
     buckets = defaultdict(list)
@@ -214,7 +257,7 @@ def geography(data, files):
         # Avoid a separate request per tiny survey fragment.
         layer = key[0]
         kind = layer[0] if isinstance(layer, tuple) else layer
-        if sum(len(ring) for _, rings, _ in group for ring in rings) < 28000:
+        if sum(len(ring) for _, rings, _ in group for ring in rings) < 34000:
             key = (kind,)
         buckets[key].extend(group)
     packets, details = [], []

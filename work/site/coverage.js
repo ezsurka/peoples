@@ -32,6 +32,8 @@ function inFrame(x,y,v){return x>=v.l&&x<=v.r&&y>=v.t&&y<=v.b}
 function touchesFrame(f,v){
   if(f.a>=v.r||f.c<=v.l||f.b>=v.b||f.d<=v.t)return false;
   if(f.a>=v.l&&f.c<=v.r&&f.b>=v.t&&f.d<=v.b)return true;
+  // Exact edge tests run again as soon as the visible packet arrives.
+  if(deferShape(f))return false;
   if(queryPath.isPointInPath(f.p,(v.l+v.r)/2,(v.t+v.b)/2,'evenodd'))return true;
   // A corner of the bounding box alone is insufficient. Clip each edge
   // against the visible rectangle, including shorelines of interior holes.
@@ -191,24 +193,6 @@ function censusCoverage(v){
   for(const t of visibleYears)if(windows.has(firstYear(t)))windows.set(firstYear(t),t);
   return [...windows.values()].sort((a,b)=>a-b)
 }
-function gridCoverage(v){
-  const dates=[],active=new Uint8Array(1121*564);
-  const x=n=>Math.floor((n+24.5000622)/.0833333);
-  const y=n=>Math.floor((76.9999332-latAt(n))/.0833333);
-  const l=x(v.l),r=x(v.r),t=y(v.t),b=y(v.b);
-  let count=0;
-  for(let i=0;i<gridSteps.length;i++){
-    const delta=gridSteps[i];
-    for(let j=0;j<delta.length;j+=2){
-      const at=delta[j],col=at%1121,row=(at/1121)|0;
-      if(col<l||col>r||row<t||row>b)continue;
-      const next=delta[j+1]?1:0;
-      count+=next-active[at];active[at]=next
-    }
-    if(count)dates.push(1886+i)
-  }
-  return dates
-}
 // The timeline depends on the viewport, while a census layout covers all
 // places for a given date. Both use the same record and boundary settings.
 function recordSignature(){
@@ -227,7 +211,7 @@ function refreshCoverage(){
     if(mode==='c')visibleYears=cached.visibleYears;
     return
   }
-  steps=mode==='c'?censusCoverage(viewport()):gridCoverage(viewport());
+  steps=censusCoverage(viewport());
   if(recentCoverage.size>=12)recentCoverage.delete(recentCoverage.keys().next().value);
   recentCoverage.set(signature,{steps,visibleYears})
 }

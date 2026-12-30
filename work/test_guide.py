@@ -44,7 +44,7 @@ with sync_playwright() as pw:
                 sessionStorage.setItem('returnVisit','yes');
                 window.assetCount=0;
                 const fetchAsset=window.fetch,waiting=new Promise(resolve=>window.releaseAssets=resolve);
-                window.fetch=async(...args)=>{window.assetCount++;await waiting;return fetchAsset(...args)}
+                window.fetch=async(...args)=>{if(!String(args[0]).includes('/assets/languages/')){window.assetCount++;await waiting}return fetchAsset(...args)}
                 // Hold the map font until the data is ready to draw.
                 const load=FontFaceSet.prototype.load;
                 FontFaceSet.prototype.load=async function(font, text){
@@ -62,10 +62,12 @@ with sync_playwright() as pw:
         assert ev("document.activeElement.id==='dismiss'&&!ready")
         # Switch languages before census data arrive, including the RTL
         # layout. The footer and close button must remain accessible.
-        assert ev("""()=>{
+        assert ev("Object.keys(catalogue.strings).length===0")
+        assert ev("""async()=>{
             const dialog=$('dialog'),body=document.querySelector('.guideBody');
             const picker=$('guideLanguage');
             for(const code of Object.keys(catalogue.languages)){
+                await loadLanguage(code);
                 picker.value=code;
                 picker.dispatchEvent(new Event('change'));
                 if($('modalTitle').innerText!==tr('How to use the atlas')||
@@ -120,7 +122,7 @@ with sync_playwright() as pw:
         assert not p.is_visible('#dialog') and p.input_value('#nameLanguage')=='en'
         print(width,'startup, drawing, language, dismissal, reload and toolbar OK',flush=True)
 
-        for control,condition in [('est',"mode==='e'"),('regional','regionalView()'),
+        for control,condition in [('regional','regionalView()'),
                 ('areas',"mode==='c'&&requestedStyle==='area'"),('historic','historicTiles'),
                 ('pies',"mode==='c'&&requestedStyle==='pie'")]:
             shortcut(control)
@@ -139,7 +141,9 @@ with sync_playwright() as pw:
             p.keyboard.press('Escape')
         for control,title in [('sources','Sources & methods'),('download','Export')]:
             shortcut(control)
-            assert p.inner_text('#modalTitle')==title,control
+            p.wait_for_function("!$('indexPending')")
+            assert not errors,errors[:1]
+            assert p.inner_text('#modalTitle')==title,(control,p.inner_text('#modalTitle'))
             click('#dismiss')
         click('#guide')
         p.check('#guideAuto')
@@ -154,5 +158,5 @@ with sync_playwright() as pw:
         click('#openMap')
         assert ev("selected[6]==='M3700001'&&historicTiles&&year===1977")
         assert not errors,errors
-        print(width,'all five views, tools, deep links and returning to the map OK',flush=True)
+        print(width,'all four views, tools, deep links and returning to the map OK',flush=True)
         p.context.close()

@@ -94,8 +94,7 @@ function useLanguage(code){
   languageNames=new Intl.DisplayNames([locale,'en'],{type:'language',fallback:'none'});
   messages=new Map();
   if(code!=='en'){
-    const rows=catalogue.strings[code];
-    catalogue.messages.forEach((key,i)=>{if(rows[i])messages.set(key,rows[i])});
+    messages=new Map(Object.entries(catalogue.strings[code]));
     const countries=new Intl.DisplayNames([locale,'en'],{type:'region',fallback:'none'});
     for(const [name,id] of Object.entries(regionCodes)){
       if(!messages.has(name)&&countries.of(id))messages.set(name,countries.of(id))
@@ -118,4 +117,19 @@ function savedLanguage(){
   }catch{}
   return 'en'
 }
-useLanguage(savedLanguage());
+const languageJobs=new Map();
+async function loadLanguage(code){
+  if(code==='en'||catalogue.strings[code])return;
+  if(!languageJobs.has(code)){
+    const job=fetch('/assets/languages/'+catalogue.files[code]+'.bin').then(async response=>{
+      if(!response.ok)throw Error('Language unavailable');
+      const body=response.body.pipeThrough(new DecompressionStream('gzip'));
+      const strings=await new Response(body).json();
+      if(!strings.Tiles)throw Error('Incomplete translation');
+      catalogue.strings[code]=strings
+    }).finally(()=>languageJobs.delete(code));
+    languageJobs.set(code,job)
+  }
+  await languageJobs.get(code)
+}
+useLanguage('en');

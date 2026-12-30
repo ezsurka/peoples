@@ -161,7 +161,16 @@ function landShare(id,members){
   const key=keys.length===1?keys[0]:keys.sort((a,b)=>a-b).join('/');
   let seen=landCache.get(base);
   if(!seen)landCache.set(base,seen=new Map());
-  if(!seen.has(key))seen.set(key,landIntersection(base,cells.values()));
+  if(!seen.has(key)){
+    // Different editions can overlap. Wait for every surface before caching
+    // the union. An incomplete calculation must not decide the land minimum.
+    if(assetIndex){
+      let pending=false;
+      for(const shape of [base,...cells.values()])for(const f of shape.paths)if(deferShape(f))pending=true;
+      if(pending){repeatPlan=true;return 0}
+    }
+    seen.set(key,landIntersection(base,cells.values()))
+  }
   return seen.get(key)
 }
 function meetsLandMinimum(share){

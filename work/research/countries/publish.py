@@ -1,5 +1,6 @@
 """Publish the coverage index and both inventories from the map's country records."""
 import csv
+import re
 from collections import defaultdict
 from html import escape
 from shutil import copyfile
@@ -26,7 +27,14 @@ def write_window(writer, code, name, start, years, records, waves, rates):
                      dates(waves), len(waves), dates(rates), len(rates)])
 
 
-def publish(root, roster, catalogue, surveys, rates):
+def publish(root, roster, catalogue, surveys, rates, data=None):
+    if data is not None:
+        # Keep downloadable coverage tables in step with the map's own links.
+        index = data['dataIndex']
+        roster = {k:v for k,v in roster.items() if k.split('-')[0] in index['names']}
+        catalogue = [r for r in catalogue if r[0] in data['countryReturns']]
+        surveys = [r for r in surveys if r[0] in data['countrySurveys']]
+        rates = [r for r in rates if r[0] in data['countryRates']]
     for name in ('austrian-districts.csv', 'austria-1890.csv', 'ober-ost-districts.csv',
                  'balkan-districts-1916.csv', 'southern-serbia-1921.csv', 'hungary-1890.csv',
                  'vojvodina-1880.csv', 'zeeland-1933-35.csv', 'san-marino-pupils.csv'):
@@ -175,6 +183,14 @@ def publish(root, roster, catalogue, surveys, rates):
     totals = ''.join(f'<td>{sum((k,t) in cells for k in roster)} / {sum((k,t) in combined for k in roster)}</td>'
                      for t in WINDOWS)
     page = (HERE / 'template.html').read_text()
+    if data is not None:
+        # Some notes in the archive link to returns outside this edition.
+        available = {r[4] for group in (cells, polls, percentages)
+                     for rows in group.values() for r in rows}
+        page = '\n'.join(line for line in page.splitlines()
+                         if all(url in available for url in
+                                re.findall(r'href="(/#(?:country|rate|survey)-[^"]+)"', line)))
+        page = page.replace('Slovenia, Ukraine, North Macedonia', 'Slovenia, North Macedonia')
     for key, value in {'ROWS': ''.join(html), 'HEADINGS': ''.join(headings), 'TOTALS': totals,
                        'COUNT': len(catalogue), 'CELLS': len(cells), 'SCOPE': len(html),
                        'WINDOWS': len(html) * len(WINDOWS), 'DECADES': decade_count, 'FILLED_DECADES': filled_decades,
@@ -185,4 +201,4 @@ def publish(root, roster, catalogue, surveys, rates):
                        'LAST': last}.items():
         page = page.replace('{' + key + '}', str(value))
     (root / 'country-coverage.html').write_text(page)
-    publish_national(root, roster)
+    publish_national(root, roster, data['dataIndex'] if data is not None else None)

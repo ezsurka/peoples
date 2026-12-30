@@ -2,13 +2,13 @@
 import sys
 from playwright.sync_api import sync_playwright
 from atlas_browser import atlas_page, wait_for_map
-from research.map_audit import HERE, VIEWS, read_csv
+from research.map_audit import PUBLIC, VIEWS, read_csv
 
 
 def check_grid(page):
     # Compare every window, including those with regional sources but no
     # mapped units. The table index must work before loading the large map.
-    rows = read_csv(HERE / 'map-coverage.csv')
+    rows = read_csv(PUBLIC / 'map-coverage.csv')
     for width in (20, 10):
         page.click(f'[data-width="{width}"]')
         for view in VIEWS:
@@ -44,6 +44,7 @@ def check(pw, url, mobile):
         return page.inner_text('#coverageDetail')
 
     def follow(link):
+        print('Opening',link,flush=True)
         page.click(f'#coverageDetail [data-map="{link}"]')
         page.wait_for_function('''hash=>{
             if(!ready||location.hash!=='#'+hash)return false;
@@ -63,8 +64,8 @@ def check(pw, url, mobile):
         page.wait_for_selector('#coverageDetail')
 
     page.select_option('#coverageScope', 'area')
-    assert 'No local units' in cell('UA', 1970)
-    assert page.locator('#coverageDetail [data-map="country-UA-1970-N"]').count() == 1
+    assert 'No local units' in cell('MD', 1970)
+    assert page.locator('#coverageDetail [data-map="country-MD-1970-N"]').count() == 1
     assert 'No local units' in cell('AT', 1940)
     assert 'pupils only' in page.inner_text('#coverageDetail')
     assert 'Separate census tables' in cell('ME', 1950)
@@ -98,8 +99,9 @@ def check(pw, url, mobile):
         mapped.length===8 && mapped.every(a=>a.r[2]===activeTable) &&
         mapped.reduce((sum,a)=>sum+a.r[3],0)===16936573""")
     coverage()
-    cell('UA', 1960)
-    follow('country-UA-1970-N')
+    page.select_option('#coverageScope', 'all')
+    cell('MD', 1960)
+    follow('country-MD-1970-N')
     assert 'No default local map' in page.inner_text('#detail')
     assert page.evaluate("countryView() && year===1970 && !activeTable")
     assert not errors, errors

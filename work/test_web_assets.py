@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 
 from publish_assets import inventory, prepare
+from map_extent import inside
 
 
 def offline():
@@ -17,11 +18,34 @@ def offline():
     length, estimates, modern = struct.unpack_from('<III', stream)
     data = json.loads(stream[12:12+length])
     offset = 12+length
-    data['$estimates'] = stream[offset:offset+estimates]
+    assert not estimates and 'heg' not in data
     offset += estimates
     data['$modern'] = stream[offset:offset+modern]
     assert len(stream) == offset + modern, 'Unexpected data after the modern borders'
     return data
+
+
+def check_extent(data):
+    # Check both sides of the limit in Italy, Poland, Ukraine and Türkiye.
+    for x, y in [(11.12,46.07), (19.94,50.06), (24.03,49.84), (26.55,41.68),
+                 (28.835,47.02), (29.64,46.84), (14.51,46.056), (25.13,35.34)]:
+        assert inside(x, y), (x, y)
+    for x, y in [(12.48,41.9), (21.01,52.23), (30.52,50.45), (29.1,40.97),
+                 (8.54,47.38), (33.38,35.17)]:
+        assert not inside(x, y), (x, y)
+    places = {p[6] for p in data['census']}
+    assert {'MD618426', 'M3700001', 'RO686636', 'IT3181913'} <= places
+    assert not places.intersection({'PGB21_E02000883', 'UA703448', 'PL7531926', 'UA698740'})
+    assert set(data['mapMenu']) <= places
+    assert 'MD618426' in data['mapMenu'] and 'moldova' in data['mapAreas']
+    assert all(inside(p[1], p[2]) for p in data['cities'])
+    assert 'MD' in data['countryReturns'] and 'MD-MAS' not in data['countryReturns']
+    assert {'PL-GAL','UA-GAL','UA-BUK'} <= set(data['countryReturns'])
+    for key in ('countryReturns','countryRates','countrySurveys'):
+        assert not {'UA','PL','IT','TR','CH','GB'}.intersection(data[key])
+    assert len(places) == data['dataIndex']['places']
+    assert sum(len(p[5]) for p in data['census']) == data['dataIndex']['records']
+    print(len(places), 'places in selected geography,', len(data['dataIndex']['years']), 'dates')
 
 
 def check():
@@ -30,9 +54,12 @@ def check():
     with tempfile.TemporaryDirectory() as folder:
         prepare(root, Path(folder))
     original = offline()
+    check_extent(original)
 
     def inflated(files):
-        return gzip.decompress(b''.join((root/'assets'/(k+'.bin')).read_bytes() for k in files))
+        payload = b''.join((root/'assets'/(k+'.bin')).read_bytes() for k in files)
+        script = "process.stdout.write(require('node:zlib').brotliDecompressSync(require('node:fs').readFileSync(0)))"
+        return subprocess.check_output(['node', '-e', script], input=payload)
 
     web = {}
     for key, files in manifest['fields'].items():
@@ -67,12 +94,12 @@ def check():
 
     polygons = 0
 
-    def replace(parts, delta=False):
+    def replace(parts, delta=False, scale=1):
         nonlocal polygons
         for i, (packet, index, *bounds) in enumerate(parts):
             rings = packets[packet][index]
             assert rings and len(bounds) == 4
-            x, y = rings[0][::2], rings[0][1::2]
+            x, y = ([v/scale for v in rings[0][i::2]] for i in (0,1))
             assert bounds[0] <= min(x) and bounds[1] <= min(y)
             assert bounds[2] >= max(x) and bounds[3] >= max(y)
             if delta:
@@ -98,6 +125,10 @@ def check():
     for entries in web['refinements']['local'].values():
         for row in entries:
             replace(row[1])
+    for parts in web['fixed']['edits'].values():
+        replace(parts)
+    for parts in web['frontiers']['edits'].values():
+        replace(parts, True, 10)
     for row in web['swiss'].values():
         replace(row[3])
     assert not any(any(group) for group in packets)
