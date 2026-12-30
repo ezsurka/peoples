@@ -22,6 +22,19 @@ def attach_rates(data, roster):
             rows.append([year, basis, source, None, [group, value], None, question, scope])
             catalogue.append((code, year, title, question, answer, value, publisher, url, location, note))
 
+    # Table date and percentage from the Andorra row. Note 207 gives
+    # other language figures that cannot form an exclusive breakdown.
+    add('AD-USE', 'Andorra', 'Andorra · 1975 estimate', 'Language estimate',
+        'Estimated share speaking Catalan', 'Catalan', [(1975, 55)],
+        'Toni Artigues i Bonet · University of Barcelona (1980)',
+        'https://www.equitat.org/app/uploads/2025/03/0017_1_0_0.pdf#page=101',
+        'La llengua catalana dins l’ensenyança a Eivissa, Formentera, Mallorca i Menorca, '
+        'p. 97, 1975 table, Andorra, Parlen català. See note 207 on p. 141.',
+        'The table estimates that 55% spoke Catalan in 1975. It leaves the separate column '
+        'for ability to speak it blank. This estimate draws on earlier surveys with no single '
+        'fieldwork date. The other percentages in note 207 do not form a consistent breakdown '
+        'with this one. No other shares or headcounts are inferred.')
+
     add('SM-PRI', 'San Marino', 'Primary pupils · 2001–02', 'School report',
         'Mother tongue other than Italian · approximate', 'Other than Italian', [(2002, 2)],
         'European Commission against Racism and Intolerance · Council of Europe',

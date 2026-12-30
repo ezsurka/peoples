@@ -26,6 +26,7 @@ const surveyView=()=>regionalView()&&regionLayout==='surveys';
 const countryPoint=p=>Object.hasOwn(countryPools,p?.layout);
 function registerScope(p){
   if(p?.layout!=='countries')return;
+  if(p.region==='YU-REF')return {title:'Refugee register',count:'Registered refugees',unit:'registered refugees'};
   if(p.region==='LU-DUD')return {title:'Wartime register',count:'Surviving cards',unit:'surviving cards'};
   if(p.region.endsWith('-UNI'))return {title:'Higher education',count:'Enrolled students',unit:'students'};
   if(p.region.endsWith('-EDU'))return {title:'School register',count:'Enrolled children',dates:'register dates'};
@@ -54,6 +55,9 @@ const territorialReturns={
 // School registers and the 1933 citizen-only districts yield to a wider
 // return unless their date is selected. Check each enclosing level.
 const limitedReturns={
+  // The 1996 register covers the smaller federation. It yields to any
+  // overlapping census unless selected, leaving the other republics alone.
+  YU:['YU-REF'],RS:['YU-REF'],'RS-ENUM':['YU-REF'],ME:['YU-REF'],XK:['YU-REF'],
   'AT-KTN':['AT-KTN-EDU'],
   'GB-WLS':['GB-CAE-EDU','GB-CGN-EDU'],
   'ES-CAT':['ES-BCN-EDU'],'ES-BCN':['ES-BCN-EDU'],
@@ -277,7 +281,7 @@ async function initRegions(){
         if(layout==='countries'){
           if(code.endsWith('-UNI')||country==='DE'&&series[0][0]===1933)
             (limitedReturns[country]??=[]).push(code)
-          else if(code!=='MD-MAS')territorialReturns[country]?.push(code)
+          else if(code!=='MD-MAS'&&code!=='YU-REF')territorialReturns[country]?.push(code)
         }
         else if(!code.endsWith('-EST'))(percentageReturns[country]??=[]).push(code)
       }

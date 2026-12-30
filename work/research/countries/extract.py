@@ -18,6 +18,7 @@ import openpyxl
 import requests
 
 from . import check_breakdown, crown_lands, imperial_districts
+from .estimates import KOSOVO_1991, SERBIA_1991_COLUMNS
 
 HERE = Path(__file__).resolve().parent
 UN = 'https://data.un.org/Data.aspx?d=POP&f='
@@ -610,12 +611,11 @@ def republics_1991():
     # Table 3–2 flags exactly three non-overlapping estimates. Remove
     # their entire rows in the same edition and category order. Vojvodina
     # is already in the republic total. It must not be added again.
-    labels = ('Serbian|Montenegrin|Yugoslav|Albanian|Hungarian|Muslim (nationality)|'
-              'Roma|Romanian|Slovak|Croatian|Other').split('|')
+    labels = SERBIA_1991_COLUMNS
     serbia = [6446595, 139299, 323625, 1674353, 343942, 246411, 140237, 42331, 66798, 105406, 249994]
     assert sum(serbia) == 9778991
     for total, excluded in [
-        (1956196, [194190, 20365, 3457, 1596072, 142, 66189, 45745, 15, 26, 8062, 21933]),  # Kosovo
+        (KOSOVO_1991.total, [KOSOVO_1991.groups[label] for label in labels]),
         (49238, [14660, 44, 75, 29588, 0, 133, 4408, 0, 1, 9, 320]),  # Bujanovac
         (38943, [3206, 7, 35, 34992, 1, 118, 505, 0, 0, 0, 79]),  # Preševo
     ]:
@@ -630,6 +630,33 @@ def republics_1991():
         'their populations. Other includes smaller groups, regional affiliation, undeclared and '
         'unknown responses. Muslim was a census nationality.',
         dict(zip(labels, serbia, strict=True)))
+
+
+def refugee_register_1996():
+    # Table 5. Take the Bosnia and Croatia totals once, without their
+    # subrows. The other rows are Macedonia, Slovenia, FRY and no answer.
+    by_origin = [
+        [224088, 4317, 1821, 6029, 5978, 8728, 2416],
+        [281642, 1142, 2873, 391, 2712, 7125, 1658],
+        [1194, 9, 8, 2, 31, 78, 0],
+        [2769, 106, 19, 14, 36, 209, 15],
+        [842, 6, 1, 30, 23, 46, 1],
+        [5411, 171, 28, 143, 115, 3952, 96],
+    ]
+    assert list(map(sum, by_origin)) == [253377, 297543, 1322, 3168, 949, 9916]
+    groups = {'Serbian': 515946, 'Montenegrin': 5751, 'Croatian': 4750, 'Muslim (nationality)': 6609,
+              'Yugoslav': 8895, 'Other': 20138, 'No reply': 4186}
+    assert [sum(col) for col in zip(*by_origin, strict=True)] == list(groups.values())
+    assert sum(groups.values()) == 537937 + 28338 == 566275  # Table 1, Serbia and Montenegro
+    add('YU-REF', 1996, 'N', 'Registered refugees · Federal Republic of Yugoslavia',
+        'Nationality of registered refugees', 566275,
+        'UNHCR and the refugee and displacement commissions of Serbia and Montenegro',
+        'https://kirs.gov.rs/media/uploads/Dokumenti-i-publikacije/Izvestaji/'
+        'Popis%20izbeglica%20i%20drugih%20ratom%20ugrozenih%20lica%20u%20SRJ%201996.pdf#page=22',
+        'Popis izbeglica i drugih ratom ugroženih lica u Saveznoj Republici Jugoslaviji, tables 1 and 5.',
+        'Voluntary registration in Serbia and Montenegro, April–June 1996. Only registered refugees '
+        'are included. The separate 79,791 other people affected by war are excluded. Muslim was '
+        'a nationality category. These shares describe refugees only.', groups)
 
 
 def venezia_giulia():
@@ -3210,6 +3237,7 @@ def main(cache):
     imperial_districts.add_returns(add)
     kazakhstan()
     balkans()
+    refugee_register_1996()
     venezia_giulia()
     ireland(cache)
     finland_register()

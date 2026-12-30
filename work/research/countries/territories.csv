@@ -3,6 +3,7 @@ AL,Albania,19.82,41.33,8
 AL-LIN,Lin,20.64,41.07,
 AL-NC,Four Albanian districts,19.82,41.33,
 AD,Andorra,1.52,42.51,20
+AD-USE,Catalan use,1.52,42.51,
 AM,Armenia,44.51,40.18,51
 AM-UNI,Armenia · higher education,44.51,40.18,
 AM-EDU,Erivan province schools,44.51,40.18,
@@ -201,3 +202,4 @@ VA-SG,Swiss Guard recruits,12.45,41.90,
 YU,Yugoslavia,20.46,44.82,
 YU-BBB,"Banat, Bačka and Baranja",19.84,45.25,
 YU-DAL,Dalmatia,16.44,43.51,
+YU-REF,Registered refugees · FR Yugoslavia,20.46,44.82,

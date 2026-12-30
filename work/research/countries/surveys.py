@@ -90,6 +90,18 @@ UKRAINE_WAVES = {
 PORTAL = 'https://europa.eu/eurobarometer/api/deliverable/download/file?deliverableId='
 PUBLISHER = 'European Commission'
 ARCHIVE = 'ab.gov.tr/files/ardb/evt/1_avrupa_birligi/1_6_raporlar/1_4_eurobarometers/'
+CEEB6 = ('https://www.' + ARCHIVE + 'central_and_eastern_eurobarometer._public_opinion_'
+         'and_the_european_union_19_countries_survey_march_1996.pdf')
+# The four series missing the 1990s. Keep each country's reported answers
+# together. A position in the table ranks shares, not a person's languages.
+CEEB6_RESULTS = {
+    # Interviews, November 1995 fieldwork, annex, conversational languages.
+    'AL': (1005, '13–24', 44, {'Albanian': 99, 'Italian': 29, 'English': 22, 'French': 7, 'Greek': 6}),
+    'EE': (1000, '6–17', 44, {'Russian': 83, 'Estonian': 77, 'English': 22, 'Finnish': 14, 'German': 11}),
+    'AM': (1000, '1–10', 45, {'Armenian': 99, 'Russian': 78, 'English': 13, 'Azerbaijani': 5,
+                               'French / German': 3}),
+    'GE': (1059, '7–23', 45, {'Georgian': 88, 'Russian': 65, 'Armenian': 6, 'German': 5, 'Azerbaijani': 5}),
+}
 STANDARD = {
     1994: ('41.0', 'https://' + ARCHIVE + 'Eurobarometer_N41._PUBLIC_OPINION_IN_THE_EUROPEAN_UNION_July_1994.pdf',
            'Table 26, p. A38', 89, 54),
@@ -342,6 +354,8 @@ def san_marino_writing():
 
 
 def national_surveys():
+    for code, (n, _, _, shares) in CEEB6_RESULTS.items():
+        yield code, 1995, n, shares
     yield from san_marino_writing()
     yield zeeland_profiles()
     # Gushchin gives percentages of pupils separately from numbers of classes.
@@ -757,6 +771,25 @@ def attach_surveys(data, roster):
                 note = ('One class in Miechucino, Poland, in the 1977/78 school year. Of 38 pupils, '
                         '34 spoke Kashubian at home and four did not. Pupils could also use Polish. '
                         'The results apply only to this class.')
+            elif year == 1995 and code in CEEB6_RESULTS:
+                _, days, figure, _ = CEEB6_RESULTS[code]
+                basis = 'U'
+                title = f'{name} · Central and Eastern Eurobarometer 6'
+                question = 'Conversational languages including mother tongue'
+                publisher = PUBLISHER
+                url = CEEB6 + ('#page=113' if figure == 44 else '#page=114')
+                sample_url = CEEB6 + '#page=122'
+                location = (f'Annex figure {figure}. Realisation of fieldwork, {days} November 1995. '
+                            'Sampling and exclusions on PDF pp. 120–122.')
+                note = ('Face-to-face interviews at home, ages 15 and over. People could name several '
+                        'languages. The five entries rank reported shares, including mother tongues. '
+                        'They cannot measure ethnic composition or identify a first language.')
+                if code == 'AM':
+                    note += ' The table prints French and German together at 3%. The chart keeps one entry.'
+                elif code == 'EE':
+                    note += ' The survey excluded the islands of Saaremaa and Hiiumaa.'
+                elif code == 'GE':
+                    note += ' The survey excluded Abkhazia because of the war.'
             elif (code, year) == ('PL', 1995):
                 basis, ages, unit = 'U', '18+', 'questionnaires'
                 title = 'Poland · ISSP National Identity'

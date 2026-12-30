@@ -126,14 +126,20 @@ def publish(root, roster, catalogue, surveys, rates):
                     summary += f'<br><small>{scope}</small>'
                 elif all(r[-1] == 'AL-LIN' for r in entries):
                     summary = '1894–97 <small>%</small><br><small>Lin only</small>'
+                elif all(r[-1] == 'YU-EST' for r in entries):
+                    summary += '<br><small>Displaced only</small>'
                 elif all(r[-1].endswith('-EST') for r in entries):
                     summary += '<br><small>Estimates only</small>'
+                elif all(r[-1] == 'AD-USE' for r in entries):
+                    summary += '<br><small>Language estimate</small>'
                 elif all(r[-1] == 'NL-ZVL' for r in entries):
                     summary += '<br><small>Profiles only</small>'
                 elif all(r[-1] == 'SM-EAST' for r in entries):
                     summary += '<br><small>Pupil writing</small>'
                 elif not records and code == 'SM' and t == 2000:
                     summary += '<br><small>Pupils + speakers</small>'
+                elif any(r[-1] == 'YU-REF' for r in entries):
+                    summary += '<br><small>Census + refugees</small>'
                 elif any(r[-1] != code and not r[-1].endswith('-EST') for r in entries):
                     summary += '<br><small>Partial</small>'
                 elif not records and code == 'BY' and t == 2020:

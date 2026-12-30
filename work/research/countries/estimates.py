@@ -74,9 +74,30 @@ SOURCES = {
            'https://www.geopolitica.eu/spisanie-geopolitika/74-2004/broi1-2004/'
            '1697-kursyt-kym-asimilaciq-krahut-na-demografskite-reformi-v-sicualisticheska-bylgariq',
            'Geopolitika, issue 1 (2004)'),
+    1991: ('Statistical Office of the Republic of Serbia',
+           'https://publikacije.stat.gov.rs/G1997/Pdf/G19972002.pdf#page=29',
+           'Municipalities in the Republic of Serbia (1997)'),
+    2000: ('U.S. Committee for Refugees',
+           'https://www.refworld.org/reference/annualreport/uscri/2001/92740',
+           'World Refugee Survey 2001, Yugoslavia'),
 }
 
 SOURCES[1955] = SOURCES[1959]
+
+# Table 3–2 uses these columns for the republic and each component.
+# The same provincial row is removed from the partial census in extract.py.
+SERBIA_1991_COLUMNS = ('Serbian', 'Montenegrin', 'Yugoslav', 'Albanian', 'Hungarian',
+                       'Muslim (nationality)', 'Roma', 'Romanian', 'Slovak', 'Croatian', 'Other')
+KOSOVO_1991 = Estimate(
+    'XK', 1991, 'table 3–2, pp. 29–30, Kosovo province row and estimate footnotes', 1956196,
+    dict(zip(SERBIA_1991_COLUMNS, (194190, 20365, 3457, 1596072, 142, 66189,
+                                  45745, 15, 26, 8062, 21933), strict=True)),
+    'A census boycott led the statistical office to estimate the provincial distribution. '
+    'The total of 1,956,196 is excluded in full from Serbia’s partial 1991 return. '
+    'Muslim was a nationality category. Other includes smaller groups, regional affiliation, '
+    'undeclared and unknown responses. The figures cannot establish local populations.',
+    unit='people')
+
 
 # The 1955, 1959 and 1961 tabulations use thousands, as does the 1978
 # handbook. Later estimates give people and percentages.
@@ -235,6 +256,14 @@ ESTIMATES = (
              'Only this published share is shown. The table mixes religious and ethnic categories. '
              'The 1985 census did not ask about ethnicity.',
              unit='people', published_percent={'Turkish': 9.5}),
+    KOSOVO_1991,
+    Estimate('YU', 2000, 'opening figures for internal displacement at the end of 2000', 196300 + 32200,
+             {'Serbian': 176500, 'Roma': 28500, 'Muslim Slavs': 8600, 'Albanian': 1600, 'Unknown': 13300},
+             'The survey estimates 196,300 internally displaced people in Serbia and 32,200 in Montenegro '
+             'at the end of 2000. Shares use the rounded figures for these 228,500 people only. The '
+             '250,000 displaced within Kosovo are separate. The source uses the term “Muslim Slavs”. '
+             'The percentages cannot describe all residents or the earlier refugee register.',
+             unit='people'),
 )
 
 
@@ -250,6 +279,12 @@ def attach_estimates(data, roster, points, catalogue):
             kind = 'Local demographic estimate'
             question = 'Estimated groups · city only'
             scope = f'{title} · {row.year} estimate'
+            note = row.note
+        elif (row.series, row.year) == ('YU', 2000):
+            title = 'Internally displaced people · FR Yugoslavia'
+            kind = 'Displacement estimate'
+            question = 'Estimated ethnic shares among displaced people'
+            scope = 'Serbia and Montenegro · end of 2000'
             note = row.note
         elif row.series == 'BG':
             kind = 'Administrative estimate'
@@ -267,7 +302,8 @@ def attach_estimates(data, roster, points, catalogue):
             kind = 'Demographic estimate'
             question = 'Estimated ethnic composition'
             scope = f'{title} · {row.year} estimate'
-            note = (f'The estimate covers {row.total * 1000:,} people. The shares use the published '
+            note = row.note if row.unit == 'people' else (
+                    f'The estimate covers {row.total * 1000:,} people. The shares use the published '
                     'figures in thousands, rounded before conversion. These categories reflect the authors’ '
                     'judgment. They do not measure self-identification or language use. ' + row.note).strip()
         source = f'CR{code}{row.year}'
