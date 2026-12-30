@@ -44,6 +44,7 @@ const yugoslavUnits=new Set(['BA','HR','ME','MK','RS','SI','XK']);
 const territorialReturns={
   YU:[...new Set([...kingdomProvinces,...yugoslavUnits]),'ME-KOT','MK-KP','XK-PRI','RS-ENUM'],
   'ES-CAT':['ES-BCN'],'ES-PV':['ES-BIL'],
+  'GB-WLS':['GB-CAE-EDU','GB-CGN-EDU'],
   // Populate from the country prefix. Shifted periods can include
   // both a 1930 census and earlier district or school registers.
   GB:[],DE:[],AL:[],BA:[],GR:[],MD:[],MK:[],RS:[],XK:[],SE:[],VA:[]
@@ -98,8 +99,13 @@ function useCountryReturn(p,r,start,end){
       const units=country==='GR'&&r[0]<1912?members.filter(k=>k!=='GR-TH-EDU'):members;
       if(country!==p.region&&!units.includes(p.region))continue;
       const preferParts=country!=='YU'||!preferYugoslavTotal;
+      // School rolls cover only pupils. Use them to fill a gap in Wales
+      // or when the reader explicitly selects a school year.
+      const replacesWhole=(code,row)=>country==='GB-WLS'?
+        points.get(code)[5].some(other=>other[0]===preferredYear&&eligible(other)):
+        outranks(code,preferParts,row);
       const whole=points.get(country)?.[5].some(row=>eligible(row)&&
-        !units.some(code=>outranks(code,preferParts,row)));
+        !units.some(code=>replacesWhole(code,row)));
       if(!!whole!==(p.region===country))return false
     }
     return true

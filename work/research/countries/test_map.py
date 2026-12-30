@@ -191,6 +191,10 @@ def check(browser, base):
     assert links['country-GB-WLS-1951-L'][1:3] == ['Welsh language · ages 3+', 2472429]
     assert links['country-GB-SCT-1911-L'][2] == 4760904
     assert all(('GB', t) in counts for t in windows)
+    assert {t // 10 * 10 for (code, _), years in dates.items() if code == 'GB' for t in years} == set(range(1880, 2021, 10))
+    assert page.locator('summary:has-text("Nations + schools")').count() == 2
+    assert links['country-GB-CAE-EDU-1943-L'][2] == 11718 + 3895
+    assert [links[f'country-GB-CGN-EDU-{t}-L'][2] for t in (1928, 1932, 1945, 1949)] == [7611, 6905, 5778, 4770]
     assert [links[f'country-GB-{name}-{year}-N'][2] for name, year in
             [('ENG', 2021), ('WLS', 2021), ('NIR', 2021), ('SCT', 2022)]] == [56490048, 3107494, 1903179, 5439838]
     assert links['country-SI-1900-U'][2] == 504332
@@ -475,6 +479,9 @@ def check(browser, base):
           count('GB-SCT',1951,'Gaelic without English')===2178&&count('GB-SCT',1991,'Gaelic speaker')===65978&&
           count('GB-WLS',1921,'Not stated')===98437&&count('GB-WLS',1951,'English and Welsh')===673531&&
           count('GB-WLS',1961,'Welsh only')===26223&&count('GB-WLS',1991,'Can speak Welsh')===508098&&
+          count('GB-CGN-EDU',1928,'Understands but cannot speak Welsh')===339&&
+          count('GB-CGN-EDU',1932,'Can speak Welsh')===5918&&count('GB-CAE-EDU',1943,'Welsh')===11718&&
+          count('GB-CGN-EDU',1945,'Can speak Welsh')===4189&&count('GB-CGN-EDU',1949,'Welsh-speaking pupils')===3664&&
           count('GB-ENG',2021,'Indian')===1843248&&count('GB-WLS',2021,'White Irish')===13214&&
           count('GB-NIR',2021,'Irish Traveller')===2609&&count('GB-SCT',2022,'White Polish')===90736&&
           count('RS',1890,'Vlach')===143684&&count('RS',1895,'Serbian')===2083482&&
@@ -655,6 +662,7 @@ def check(browser, base):
             mapped_groups(['MT'], {'MT': 165037})
             mapped_groups(['GR', 'GR-TH-EDU'], {'GR-TH-EDU': 202})
         if start == 1920:
+            assert expected.pop('GB-CGN-EDU')[2] == 'CTGB-CGN-EDU1932L'
             assert expected.pop('YU-DAL')[2] == 'CTYU-DAL1921L'
             assert expected.pop('YU-BBB')[2] == 'CTYU-BBB1921L'
             assert mapped_groups(['ES-BIL', 'ES-PV'], {'ES-BIL': 103886}) == {
@@ -663,6 +671,8 @@ def check(browser, base):
             mapped_groups(['AL', 'AL-NC'], {'AL': 1003097})
             mapped_groups(['MD', 'MD-CH-EDU', 'MD-BD-EDU'], {'MD': 2864402})
         if start == 1940:
+            assert expected.pop('GB-CGN-EDU')[2] == 'CTGB-CGN-EDU1949L'
+            assert expected.pop('GB-CAE-EDU')[2] == 'CTGB-CAE-EDU1943L'
             assert mapped_groups(['ES-SEV-EDU'], {'ES-SEV-EDU': 120}) == {'German': 15, 'Remaining pupils': 105}
             assert mapped_groups(['LU', 'LU-DUD'], {'LU-DUD': 1945}) == cards
             assert ev("regionLabel(countryPoints.get('SE-SAM'))") == 'Sámi census supplement'
@@ -779,19 +789,25 @@ def check(browser, base):
     # Check shifted windows across changes in geography and census dates.
     # A pinned year can make the earlier map the preferred one.
     assert ev("""()=>{
-        const codes=['GB','GB-ENG','GB-NIR','GB-SCT','GB-WLS'];
+        const codes=['GB','GB-ENG','GB-NIR','GB-SCT','GB-WLS','GB-CAE-EDU','GB-CGN-EDU'];
         const view=(start,t,measure)=>{
             offsetYear=(start+20)%20;preferredYear=t;basis=measure;
             return codes.filter(k=>choose(countryPoints.get(k),start)).join(' ')
         }
         try{
+            if(view(1920,null,'auto')!=='GB-SCT GB-WLS'||view(1920,1932,'auto')!=='GB-SCT GB-CGN-EDU'||
+               view(1930,null,'lang')!=='GB-SCT GB-WLS'||view(1940,1945,'lang')!=='GB-SCT GB-CAE-EDU GB-CGN-EDU')
+                return false;
+            windowSize=10;
+            if(view(1940,null,'auto')!=='GB-CAE-EDU GB-CGN-EDU'||view(1940,null,'eth')!=='')return false;
+            windowSize=20;
             return view(1990,null,'auto')==='GB'&&view(1990,1991,'auto')==='GB-SCT GB-WLS'&&
                 view(1990,null,'lang')==='GB-SCT GB-WLS'&&
                 view(2002,null,'auto')==='GB-ENG GB-NIR GB-WLS'&&
                 view(2003,null,'auto')==='GB-ENG GB-NIR GB-SCT GB-WLS'&&
                 view(2003,2011,'auto')==='GB'&&view(2003,null,'lang')==='GB'&&
                 view(2003,2021,'eth')==='GB-ENG GB-NIR GB-SCT GB-WLS'
-        }finally{offsetYear=0;preferredYear=null;basis='auto'}
+        }finally{offsetYear=0;preferredYear=null;basis='auto';windowSize=20}
     }""")
     # Check every language at the level the two geographies have in common.
     def full_groups(parent, parts, total):

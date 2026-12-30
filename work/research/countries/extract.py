@@ -1115,9 +1115,54 @@ def salonica_school():
             note, groups)
 
 
+def welsh_schools():
+    publisher = 'D. G. Williams · The Open University (1984)'
+    url = 'https://oro.open.ac.uk/64729/1/350910.pdf#page='
+    title = 'Bilingual education in Cardiganshire, 1904–1974'
+    # Tables 3.6 and 3.13, in district order. Compare with the separate
+    # county totals. The 1928 comparison combines two kinds of non-speakers.
+    districts = {
+        1928: [(1261, 46), (1885, 675), (776, 101), (778, 52), (1074, 34), (919, 10)],
+        1945: [(899, 141), (1009, 955), (481, 252), (503, 108), (701, 86), (596, 47)],
+        1949: [(792, 116), (826, 617), (406, 192), (297, 92), (784, 54), (559, 35)],
+    }
+    for year, total, speakers, others, page, location, scope in [
+        (1928, 7611, 6693, (339, 579), 185, 'p. 156, table 3.5',
+         'Elementary school returns from six districts.'),
+        (1932, 6905, 5918, (370, 617), 185, 'p. 156, table 3.5',
+         'Elementary school headteachers reported to the inspectors.'),
+        (1945, 5778, 4189, (1589,), 189, 'p. 160, table 3.6',
+         'April primary rolls include evacuees and Bryn Road Central School.'),
+        (1949, 4770, 3664, (1106,), 200, 'pp. 170–171, table 3.13',
+         'September primary rolls after reorganisation. Bryn Road Central School had closed.'),
+    ]:
+        if year in districts:
+            assert tuple(map(sum, zip(*districts[year]))) == (speakers, sum(others))
+        groups = {'Can speak Welsh': speakers}
+        if len(others) == 2:
+            groups.update({'Understands but cannot speak Welsh': others[0], 'Does not understand Welsh': others[1]})
+        elif year == 1949:
+            groups = {'Welsh-speaking pupils': speakers, 'English-speaking pupils': others[0]}
+        else:
+            groups['Cannot speak Welsh'] = others[0]
+        question = 'Language classification' if year == 1949 else 'Ability to speak Welsh'
+        add('GB-CGN-EDU', year, 'L', 'Cardiganshire · Wales · United Kingdom', question + ' · pupils only',
+            total, publisher, url + str(page), f'{title}, {location}.',
+            f'{scope} One county only. The marker is at Aberaeron.', groups)
+
+    # Table 3.11 removes the County Schools for the comparison with
+    # Cardiganshire. The 1947 figures on p. 174 miss their total by 16.
+    add('GB-CAE-EDU', 1943, 'L', 'Caernarvonshire · Wales · United Kingdom', 'Main language · pupils only',
+        15613, publisher, url + '196', f'{title}, p. 167, table 3.11.',
+        'May school returns for one county, including evacuees. The comparison includes infant, '
+        'junior and central schools and excludes County Schools. The marker is at Caernarfon.',
+        {'Welsh': 11718, 'English': 3895})
+
+
 def school_registers(cache):
     caucasus_schools()
     salonica_school()
+    welsh_schools()
 
     # Málaga, 1 November 1908. Check both language columns against the
     # five rows of table 2 and the independent class and sex totals.

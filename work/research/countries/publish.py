@@ -88,7 +88,8 @@ def publish(root, roster, catalogue, surveys, rates):
                 elif all(r[-1] == 'VA-SG' for r in entries):
                     summary += '<br><small>Recruits only</small>'
                 elif records and all(r[-1].startswith('GB-') for r in records):
-                    summary += '<br><small>By nation</small>'
+                    scope = 'Nations + schools' if any(r[-1].endswith('-EDU') for r in records) else 'By nation'
+                    summary += f'<br><small>{scope}</small>'
                 elif all(r[-1] == 'PL-MIE' for r in entries):
                     summary += '<br><small>One class</small>'
                 elif any(r[-1] != code for r in entries):
