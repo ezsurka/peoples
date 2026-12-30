@@ -20,6 +20,20 @@ def attach_rates(data, roster):
             rows.append([year, 'U', source, None, [group, value], None, question, scope])
             catalogue.append((code, year, title, question, answer, value, publisher, url, location, note))
 
+    # Atten uses separate categories for local bilinguals and Belgian
+    # Walloons. Use only the hatched group on both charts. The first
+    # classification is retrospective, never a census language answer.
+    bilingual = [(1880, 206, 168 + 163), (1980, 3, 90 + 92)]
+    add('LU-DON', 'Luxembourg', 'Luxembourg · two villages', 'Local language study',
+        'Local bilingual Walloons as a share of residents', 'Local bilingual Walloons',
+        [(year, round(100 * n / total, 1)) for year, n, total in bilingual],
+        'Alain Atten · Le wallon frontalier de Doncols-Sonlez (1980)',
+        'https://lucyin.walon.org/diccionairaedje/wf/S44.pdf#page=10',
+        'Doncols and Sonlez, p. X, hatched groups in the two charts. See also pp. IX and XI.',
+        'Atten reconstructed the 1880 figure (206 of 331 residents). There was no precise language '
+        'survey then. His 1980 chart gives 3 of 182. He classified Walloons from Belgium separately. '
+        'These percentages cover one group in two villages. They cannot measure all Walloon speakers.')
+
     # Use only the town row and the separate figure in the same report.
     # Neither the surrounding villages nor any persons-per-house multiplier
     # belong in this comparison.

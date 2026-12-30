@@ -98,7 +98,11 @@ def check(browser, base):
         assert urlsplit(r['map']).fragment == key and key not in rate_links
         assert marker.split('-')[0] == r['series']
         assert 'interviews' not in r and 'denominator' not in r
-        if marker == 'XK-PZR':
+        if marker == 'LU-DON':
+            assert year in (1880, 1980) and r['answer'] == 'Local bilingual Walloons'
+            assert r['source_url'].endswith('/S44.pdf#page=10')
+            assert 'reconstructed' in r['limits'] and '3 of 182' in r['limits']
+        elif marker == 'XK-PZR':
             assert year == 1887 and r['answer'] == 'Aromanian houses'
             assert r['source_url'].endswith('0x003bbdc1.pdf#page=85')
             assert '200 Aromanian and 800 Serbian-speaking' in r['limits']
@@ -115,10 +119,11 @@ def check(browser, base):
             assert r['series'] == 'FR' and r['answer'] == 'Can speak French' and r['source_url'].endswith('#page=12')
         rate_dates[r['series'], year // 20 * 20].append(year)
         rate_links[key] = [r['reporting_unit'], r['question'], None, r['source_url'], float(r['share_percent'])]
-    assert len(rate_links) == 13 and rate_links['rate-DK-AAB-1925'][-1] == 20
+    assert len(rate_links) == 15 and rate_links['rate-DK-AAB-1925'][-1] == 20
+    assert [rate_links[f'rate-LU-DON-{year}'][-1] for year in (1880, 1980)] == [62.2, 1.6]
     assert rate_links['rate-XK-PZR-1887'][-1] == 20
     assert rate_links['rate-FR-FIN-1890'][-1] == 57 and rate_links['rate-PT-POR-EDU-1955'][-1] == 75
-    for key in ('rate-FR-FIN-1890', 'rate-PT-POR-EDU-1955', 'rate-XK-PZR-1887'):
+    for key in ('rate-FR-FIN-1890', 'rate-PT-POR-EDU-1955', 'rate-XK-PZR-1887', 'rate-LU-DON-1880'):
         assert page.locator(f'td.poll:has(a[href="/#{key}"]) summary:has-text("Partial")').count() == 1
     assert page.locator('td.poll:has(a[href="/#rate-DK-AAB-1925"]) summary:has-text("Partial")').count() == 1
     for marker, values in [('FR-BR', [50.2, 57.4, 65.2]), ('FR-HR', [54.6, 61, 68.2]),
@@ -454,11 +459,12 @@ def check(browser, base):
             assert int(row[field.replace('dates', 'records')]) == len(observations)
             assert list(map(int, row[field].split())) == sorted(set(observations.values()))
     assert sum(bool(row['dates']) for row in decades) == 468
-    assert sum(bool(row['dates'] or row['survey_dates'] or row['rate_dates']) for row in decades) == 557
-    assert '557 of 780' in page.inner_text('.intro') and '368 of 416' in page.inner_text('.intro')
+    assert sum(bool(row['dates'] or row['survey_dates'] or row['rate_dates']) for row in decades) == 558
+    assert '558 of 780' in page.inner_text('.intro') and '369 of 416' in page.inner_text('.intro')
     assert all(r['dates'] for r in decades if r['series'] == 'RS')
-    assert len(combined) == 368 and rate_dates.keys() - counts.keys() == {
-        ('FR', 1880), ('FR', 1940), ('DK', 1920), ('PT', 1940), ('XK', 1880)}
+    assert len(combined) == 369 and rate_dates.keys() - counts.keys() == {
+        ('FR', 1880), ('FR', 1940), ('DK', 1920), ('PT', 1940), ('XK', 1880), ('LU', 1880), ('LU', 1980)}
+    assert set(rate_dates) & set(survey_dates) == {('LU', 1980)}
     assert all((code, t) in combined for code in ('BA', 'PL', 'DK', 'GR', 'FR', 'XK') for t in windows)
     assert sorted(page.locator('tbody a').evaluate_all('a=>a.map(x=>x.hash.slice(1))')) == sorted(links | survey_links | rate_links)
     assert page.locator('tbody details').count() == len(combined)
@@ -1290,7 +1296,7 @@ def check(browser, base):
         if start == 1920:
             expected.append('CRDK-AAB1925')
         if start == 1880:
-            expected += ['CRFR-FIN1890', 'CRXK-PZR1887']
+            expected += ['CRFR-FIN1890', 'CRXK-PZR1887', 'CRLU-DON1880']
         if start == 1940:
             expected.append('CRPT-POR-EDU1955')
         assert sorted(got) == sorted(expected)
@@ -1327,6 +1333,7 @@ def check(browser, base):
         openFeatured(hash);
         const r=choose(selected,year);
         const [n,kind,scope]=({
+          'LU-DON':[1,'Local language study','Luxembourg · two villages'],
           'XK-PZR':[1,'Household comparison','Prizren · two Orthodox house counts'],
           'DK-AAB':[1,'Family language count','Denmark · families in one town'],
           'FR-FIN':[1,'Court records','Finistère · 300 court participants'],
@@ -1340,6 +1347,21 @@ def check(browser, base):
           $('detail').textContent.includes(kind)&&$('detail').textContent.includes(scope)&&
           !/interviews|survey percentages|NaN|null/.test($('detail').textContent)
     })""", list(rate_links.items()))
+    page.goto(base + '#surveys-1980')
+    page.wait_for_function('surveyView()&&grouped&&firstYear(year)===1980&&!dirty&&!drawId')
+    assert ev("""()=>{
+        const lu=()=>currentRegions().filter(p=>p.region.split('-')[0]==='LU')
+          .map(p=>choose(p,1980)?.[2]).filter(Boolean).join();
+        try{
+          for(windowSize of [10,20]){
+            preferredYear=null;
+            if(lu()!==(windowSize===10?'SVLU1987':'SVLU1995'))return false;
+            preferredYear=1980;
+            if(lu()!=='CRLU-DON1980')return false
+          }
+          return true
+        }finally{preferredYear=null;windowSize=20}
+    }""")
     page.goto(base + '#rate-DK-AAB-1925')
     page.wait_for_function("!grouped&&year===1925&&selected.region==='DK-AAB'&&!dirty&&!drawId")
     assert ev("""()=>{
