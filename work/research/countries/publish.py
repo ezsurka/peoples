@@ -107,7 +107,8 @@ def publish(root, roster, catalogue, surveys, rates):
                     if reported:
                         summary += ' <small>%</small>'
                 if records and all(r[-1].endswith('-EDU') for r in records):
-                    summary += '<br><small>Schools only</small>'
+                    scope = 'School counts' if waves or reported else 'Schools only'
+                    summary += f'<br><small>{scope}</small>'
                 elif all(r[-1] == 'VA-SG' for r in entries):
                     summary += '<br><small>Recruits only</small>'
                 elif records and all(r[-1].startswith('GB-') for r in records):

@@ -67,6 +67,18 @@ def group_id(label, extra):
     return key
 
 
+def check_breakdown(key, groups, total):
+    # Three Dutch school entries explicitly give the whole enrolment
+    # as German-speaking. Do not invent a second group for those rows.
+    full = {'NL-BUD-EDU': 78, 'NL-GLA-EDU': 36, 'NL-VLO-EDU': 205}
+    code, year, basis = key
+    assert groups and min(groups.values()) > 0 and sum(groups.values()) == total, key
+    if year == 1967 and basis == 'L' and code in full:
+        assert total == full[code] and groups == {'German-speaking pupils': total}, key
+    else:
+        assert len(groups) > 1, key
+
+
 def country_rows(data):
     with (HERE / 'territories.csv').open() as f:
         roster = {r['code']: r for r in csv.DictReader(f)}
@@ -76,13 +88,16 @@ def country_rows(data):
         key = code, year, basis
         assert code in roster and key not in records, key
         assert year // 20 * 20 in WINDOWS and url.startswith('https://'), key
-        assert len(groups) > 1 and sum(groups.values()) == n and min(groups.values()) > 0, key
+        # Reviewed rows are checked before converting labels to atlas identifiers.
+        if not new:
+            check_breakdown(key, groups, n)
         ordered = [v for pair in sorted(groups.items(), key=lambda item: -item[1]) for v in pair]
         records[key] = [title, question, n, publisher, url, locator, note, ordered, new]
 
     with (HERE / 'returns.csv').open(encoding='utf8') as f:
         for r in csv.DictReader(f):
             original = json.loads(r['groups'])
+            check_breakdown((r['code'], int(r['year']), r['basis']), original, int(r['total']))
             groups = {group_id(k, data['extraLabels']): n for k, n in original.items()}
             assert len(groups) == len(original), (r['code'], r['year'], r['basis'])
             record(r['code'], int(r['year']), r['basis'], r['territory'], r['question'], int(r['total']),

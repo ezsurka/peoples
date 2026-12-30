@@ -17,7 +17,7 @@ from lxml import etree, html as dom
 import openpyxl
 import requests
 
-from . import crown_lands, imperial_districts
+from . import check_breakdown, crown_lands, imperial_districts
 
 HERE = Path(__file__).resolve().parent
 UN = 'https://data.un.org/Data.aspx?d=POP&f='
@@ -47,7 +47,7 @@ def add(code, year, basis, territory, question, total, publisher, url, location,
     assert basis in ('N', 'U', 'L') and url.startswith('https://')
     assert all(type(v) is int and v >= 0 for v in groups.values()), key
     groups = {k: v for k, v in groups.items() if v}
-    assert len(groups) > 1 and sum(groups.values()) == total, (key, sum(groups.values()), total)
+    check_breakdown(key, groups, total)
     out[key] = [*key, territory, question, total, publisher, url, location, note,
                 json.dumps(groups, ensure_ascii=False, separators=(',', ':'))]
 
@@ -1506,6 +1506,64 @@ def welsh_schools():
         {'Welsh': 11718, 'English': 3895})
 
 
+def foreign_office_schools():
+    # V/2121, European entries for the series missing a count in the
+    # 1960s. Keep each Schülerzahlen line separate from Unterrichtssprache.
+    # Steyl has two schools at the same town marker, on separate rows.
+    for code, city, school, page, enrolled, german in [
+        ('BE-BRU-EDU', 'Brussels', 'German School', 3, 264, 248),
+        ('DK-CPH-EDU', 'Copenhagen', 'St Petri School', 3, 263, 68),
+        ('GR-ATH-EDU', 'Athens', 'German School', 4, 684, 125),
+        ('GR-TH-EDU', 'Thessaloniki', 'German School', 4, 318, 15),
+        ('NL-HAG-EDU', 'The Hague', 'German School', 6, 163, 136),
+        ('NL-ROT-EDU', 'Rotterdam', 'German School', 7, 46, 41),
+        ('NL-BUD-EDU', 'Budel', 'German School', 7, 78, 78),
+        ('PT-LIS-EDU', 'Lisbon', 'German School', 7, 626, 202),
+        ('PT-POR-EDU', 'Porto', 'German School', 7, 309, 26),
+        ('SE-STO-EDU', 'Stockholm', 'German School', 8, 283, 92),
+        ('ES-MAD-EDU', 'Madrid', 'German School', 8, 1079, 388),
+        ('ES-BCN-EDU', 'Barcelona', 'German School', 8, 899, 393),
+        ('ES-BIL-EDU', 'Bilbao', 'German School', 9, 346, 108),
+        ('ES-LPA-EDU', 'Las Palmas', 'German School', 9, 243, 79),
+        ('ES-SS-EDU', 'San Sebastián', 'German School', 9, 299, 41),
+        ('ES-TFE-EDU', 'Santa Cruz de Tenerife', 'German School', 9, 251, 70),
+        ('ES-SEV-EDU', 'Seville', 'German School', 10, 177, 27),
+        ('ES-VAL-EDU', 'Valencia', 'German School', 10, 438, 33),
+        ('ES-VIG-EDU', 'Vigo', 'German School', 10, 171, 13),
+        ('RU-MOS-EDU', 'Moscow', 'German embassy school', 10, 27, 23),
+        ('NL-GLA-EDU', 'Glanerbrug', 'St Josefs-Kolleg', 11, 36, 36),
+        ('NL-STY-EDU', 'Steyl', 'Two religious schools', 11, 134 + 192, 134 + 191),
+        ('NL-VLO-EDU', 'Vlodrop', 'Kolleg St Ludwig', 11, 205, 205),
+        ('BE-UCC-EDU', 'Brussels', 'European School', 12, 1709, 382),
+        ('BE-MOL-EDU', 'Mol', 'European School', 12, 611, 82),
+        ('DE-KAR-EDU', 'Karlsruhe', 'European School', 12, 260, 104),
+        ('LU-EUR-EDU', 'Luxembourg', 'European School', 12, 1324, 200),
+        ('NL-BER-EDU', 'Bergen', 'European School', 12, 93, 9),
+    ]:
+        country = COUNTRIES[code[:2]]['name']
+        location = f'{country}, {city}'
+        scope = 'One school only. '
+        if code == 'NL-STY-EDU':
+            scope = ('Arnold-Jansen-Schule (134 of 134) and St Michaels-Gymnasium '
+                     '(191 of 192) share one town marker. ')
+        if page == 11:
+            scope += 'The report describes these pupils as coming from West Germany. '
+        if page == 12 or code == 'BE-BRU-EDU':
+            location += f', {school}'
+        if code == 'RU-MOS-EDU':
+            location = 'Soviet Union, Moscow'
+            scope = 'One embassy school in the Russian SFSR. '
+        note = ('All pupils were recorded as German-speaking. ' if german == enrolled else
+                'It gives no language breakdown for the remaining pupils. ')
+        add(code, 1967, 'L', f'{city} · {school} · {country}',
+            'Pupils recorded as German-speaking', enrolled, 'West German Foreign Office · Bundestag',
+            f'https://dserver.bundestag.de/btd/05/021/0502121.pdf#page={page}',
+            f'Drucksache V/2121, 31 August 1967, p. {page}. {location}, Schülerzahlen.',
+            scope + 'The report lists German-speaking pupils separately from the language of instruction. '
+            + note + 'The year is the report date.',
+            {'German-speaking pupils': german, 'Remaining pupils': enrolled - german})
+
+
 def school_registers(cache):
     caucasus_schools()
     salonica_school()
@@ -1542,22 +1600,7 @@ def school_registers(cache):
             f'One school only. {scope} The school gives no further breakdown for the remaining pupils.',
             {'German': german, 'Remaining pupils': enrolled - german})
 
-    # Schülerzahlen gives the German-speaking subset separately from
-    # Unterrichtssprache, the language(s) used to teach at each school.
-    for code, city, page, enrolled, german in [
-        ('GR-ATH-EDU', 'Athens', 4, 684, 125),
-        ('GR-TH-EDU', 'Thessaloniki', 4, 318, 15),
-        ('PT-LIS-EDU', 'Lisbon', 7, 626, 202),
-        ('PT-POR-EDU', 'Porto', 7, 309, 26),
-    ]:
-        country = COUNTRIES[code[:2]]['name']
-        add(code, 1967, 'L', f'{city} · German School · {country}',
-            'Pupils recorded as German-speaking', enrolled, 'West German Foreign Office · Bundestag',
-            f'https://dserver.bundestag.de/btd/05/021/0502121.pdf#page={page}',
-            f'Drucksache V/2121, 31 August 1967, p. {page}. {country}, {city}, Schülerzahlen.',
-            'One school only. The report lists German-speaking pupils separately from the language of instruction. '
-            'It gives no language breakdown for the remaining pupils. The year is the report date.',
-            {'German-speaking pupils': german, 'Remaining pupils': enrolled - german})
+    foreign_office_schools()
 
     # The same six figures appear on p. 332 of Cities in the Balkans
     # (2021). The total in that edition is 41. Only the 2024 edition balances.

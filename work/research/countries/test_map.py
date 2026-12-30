@@ -114,10 +114,10 @@ def check(browser, base):
     assert survey_links['survey-MK-2011'][1]['Albanian'] == 19.5
     assert survey_links['survey-MK-2018'][1]['Albanian'] == 15.3
     assert survey_links['survey-DK-1950'][1] == {'Yes': 20, 'Partly': 12, 'No': 68}
-    assert survey_dates['DK', 1960] == {1971} and ('DK', 1960) not in counts
+    assert survey_dates['DK', 1960] == {1971} and dates['DK', 1960] == {1967}
     assert survey_links['survey-DK-TON-1971'][0][2] == 637
     assert survey_links['survey-DK-TON-1971'][1] == {'Used German': 6, 'Did not use German': 94}
-    assert page.locator('td.poll:has(a[href="/#survey-DK-TON-1971"]) summary:has-text("Partial")').count() == 1
+    assert page.locator('td:has(a[href="/#survey-DK-TON-1971"]) summary:has-text("School counts")').count() == 1
     rate_links, rate_dates = {}, defaultdict(list)
     for r in rates:
         year, marker = int(r['year']), r['marker']
@@ -129,6 +129,21 @@ def check(browser, base):
             assert year == 2016 and r['answer'] == 'French speakers'
             assert r['source_url'].endswith('/odsef-lfdm-2022.pdf#page=100')
             assert float(r['share_percent']) == round(100 * 37308 / 38499, 2)
+        elif marker == 'ES-NAV':
+            assert float(r['share_percent']) == {1884: 28, 1935: 17, 1975: 11}[year]
+            assert ('native language' in r['question']) == (year == 1884)
+            assert ('60,724' in r['limits']) == (year == 1935)
+            assert ('53,340' in r['limits']) == (year == 1975)
+        elif marker == 'PT-MIR':
+            assert year == 1890 and float(r['share_percent']) == round(100 * 8635 / (8635 + 385 + 800))
+            assert '8,635' in r['limits'] and r['source_url'].endswith('#page=81')
+        elif marker == 'NL-FRY':
+            assert year == 1890 and float(r['share_percent']) == round(100 * 100000 / 336000)
+            assert 'living outside' in r['question'] and 'cannot tell us' in r['limits']
+        elif marker.startswith('IE-'):
+            assert year == 1956 and float(r['share_percent']) == {'IE-BAL': 11, 'IE-BEL': 19, 'IE-CAS': 58}[marker]
+            assert r['question'].startswith('Households') == (marker != 'IE-CAS')
+            assert 'Inspectors' in r['limits'] and r['source_url'].endswith('#page=30')
         elif marker == 'AL-LIN':
             assert year == 1897 and r['answer'] == 'Classified as Albanian'
             assert '1894–1897' in r['question'] and float(r['share_percent']) == 50
@@ -154,7 +169,7 @@ def check(browser, base):
             assert r['series'] == 'FR' and r['answer'] == 'Can speak French' and r['source_url'].endswith('#page=12')
         rate_dates[r['series'], year // 20 * 20].append(year)
         rate_links[key] = [r['reporting_unit'], r['question'], None, r['source_url'], float(r['share_percent'])]
-    assert len(rate_links) == 17 and rate_links['rate-DK-AAB-1925'][-1] == 20
+    assert len(rate_links) == 25 and rate_links['rate-DK-AAB-1925'][-1] == 20
     assert page.locator('td.poll:has(a[href="/#rate-AL-LIN-1897"]) summary:has-text("Lin only")').count() == 1
     assert [rate_links[f'rate-LU-DON-{year}'][-1] for year in (1880, 1980)] == [62.2, 1.6]
     assert rate_links['rate-XK-PZR-1887'][-1] == 20
@@ -179,8 +194,8 @@ def check(browser, base):
     assert survey_links['survey-NL-1967'][0][2] == 800
     assert survey_links['survey-NL-1967'][1] == {'Frisian': 71, 'Dutch only': 13, 'Regional language': 16}
     assert survey_dates['NL', 1960] == {1962, 1967}
-    for t, scope in [(1955, 'Franeker pupils'), (1967, 'National + regional')]:
-        assert page.locator(f'td.poll:has(a[href="/#survey-NL-{t}"]) summary:has-text("{scope}")').count() == 1
+    assert page.locator('td.poll:has(a[href="/#survey-NL-1955"]) summary:has-text("Franeker pupils")').count() == 1
+    assert page.locator('td:has(a[href="/#survey-NL-1967"]) summary:has-text("School counts")').count() == 1
     assert survey_dates['PL', 1960] == {1977} and ('PL', 1960) not in counts
     assert survey_links['survey-PL-MIE-1977'][0][2] == 38
     assert survey_links['survey-PL-MIE-1977'][1] == {
@@ -291,7 +306,8 @@ def check(browser, base):
     school -= {(r['series'], int(r['year']) // 20 * 20) for r in tables if not r['marker'].endswith('-EDU')}
     assert school == {('MK', 1880), ('IS', 1980), ('IS', 2000), ('IS', 2020), ('NO', 1980), ('NO', 2000), ('MD', 1900),
                       ('AM', 1900), ('TR', 1900), ('NL', 1900), ('SE', 1960), ('SE', 1980),
-                      ('GR', 1880), ('GR', 1960), ('PT', 1960), ('ES', 1900), ('ES', 1940)}
+                      ('GR', 1880), ('GR', 1960), ('PT', 1960), ('ES', 1900), ('ES', 1940),
+                      ('DK', 1960), ('LU', 1960), ('BE', 1960), ('NL', 1960), ('DE', 1960)}
     salonica = {1897: 202, 1901: 187, 1903: 162, 1904: 160, 1905: 152, 1906: 160, 1907: 162}
     assert dates['GR', 1880] == {1897} and counts['GR', 1880] == 1
     assert dates['GR', 1900] == salonica.keys() - {1897} and counts['GR', 1900] == 7
@@ -303,7 +319,7 @@ def check(browser, base):
     assert page.locator(f'td:has(a[href="/#{malaga_link}"]) summary:has-text("Schools only")').count() == 1
     seville = {1928: (57, 24), 1955: (32, 2), 1958: (120, 15), 1971: (322, 31)}
     assert dates['ES', 1940] == {1955, 1958} and counts['ES', 1940] == 2
-    assert dates['ES', 1960] == {1971, 1975}
+    assert dates['ES', 1960] == {1967, 1971, 1975}
     assert page.locator('td:has(a[href="/#country-ES-SEV-EDU-1958-L"]) summary:has-text("Schools only")').count() == 1
     for code in ('GR', 'PT'):
         assert dates[code, 1960] == {1967} and counts[code, 1960] == 2
@@ -318,14 +334,16 @@ def check(browser, base):
         assert page.locator(f'td:has(a[href="/#{key}"]) summary:has-text("Schools only")').count() == 1
     assert dates['NL', 1900] == {1918} and counts['NL', 1900] == 1
     assert page.locator('td:has(a[href="/#country-NL-SPK-EDU-1918-N"]) summary:has-text("Schools only")').count() == 1
-    assert dates['SE', 1940] == {1945} and dates['SE', 1960] == {1978, 1979}
+    assert dates['SE', 1940] == {1945} and dates['SE', 1960] == {1967, 1978, 1979}
     assert dates['SE', 1980] == {1980, 1981, 1982}
     assert [links[f'country-SE-EDU-{t}-U'][2] for t in range(1978, 1983)] == [81214, 85449, 86596, 87002, 86718]
     assert dates['AM', 1900] == {1908, 1914} and all(('AM', t) in counts for t in windows)
     assert dates['TR', 1880] == {1884, 1897, 1898}
     assert dates['TR', 1900] == {1900, 1908, 1909, 1910, 1911, 1912, 1914}
     assert dates['MD', 1900] == {1918, 1919} and counts['MD', 1900] == 3
-    assert page.locator('summary:has-text("Schools only")').count() == len(school)
+    mixed = school & (survey_dates.keys() | rate_dates.keys())
+    assert page.locator('summary:has-text("Schools only")').count() == len(school - mixed)
+    assert page.locator('summary:has-text("School counts")').count() == len(mixed)
     assert dates['NO', 1980] | dates['NO', 2000] == set(range(1992, 2002))
     recruits = {('VA', t) for t in (1980, 2000, 2020)}
     assert {key for key in counts if key[0] == 'VA'} == recruits
@@ -356,7 +374,7 @@ def check(browser, base):
     assert links['country-MT-1901-L'][1:3] == ['Spoken English and Italian · ages 5+', 158767]
     assert links['country-MT-1995-L'][1:3] == ['Conversational Maltese · ages 10+', 324386]
     assert ('GE', 1900) in partial and all(('GE', t) in counts for t in windows)
-    assert {t for code, t in partial if code == 'ES'} == {1920, 1960, 1980, 2000, 2020}
+    assert {t for code, t in partial if code == 'ES'} == {1880, 1920, 1960, 1980, 2000, 2020}
     assert dates['ES', 1920] == {1920, 1928} and links['country-ES-BIL-1920-L'][2] == 103886
     assert dates['ES', 1980] == {1981, 1986, 1991, 1996} and dates['ES', 2000] == {2001}
     assert dates['FI', 1980] == set(range(1980, 2000)) and counts['FI', 1980] == 20
@@ -499,19 +517,20 @@ def check(browser, base):
             observations = by_decade[row['series'], start, field]
             assert int(row[field.replace('dates', 'records')]) == len(observations)
             assert list(map(int, row[field].split())) == sorted(set(observations.values()))
-    assert sum(bool(row['dates']) for row in decades) == 486
-    assert sum(bool(row['dates'] or row['survey_dates'] or row['rate_dates']) for row in decades) == 585
-    assert '585 of 780' in page.inner_text('.intro') and '372 of 416' in page.inner_text('.intro')
+    assert sum(bool(row['dates']) for row in decades) == 494
+    assert sum(bool(row['dates'] or row['survey_dates'] or row['rate_dates']) for row in decades) == 594
+    assert '594 of 780' in page.inner_text('.intro') and '375 of 416' in page.inner_text('.intro')
     assert all(r['dates'] for r in decades if r['series'] in ('RS', 'RO', 'CZ', 'SK'))
     assert [links['country-' + code][2] for code in (
         'CZ-BOH-1900-U', 'CZ-BOR-1945-N', 'SK-1900-L', 'SK-WAR-1940-N',
         'SK-S-1941-L', 'UA-ZAK-1941-L')] == [6271012, 3649137, 2792569, 2591368, 857347, 854772]
     assert {t for code, t in combined if code == 'MC'} == {2000}
-    assert len(combined) == 372 and rate_dates.keys() - counts.keys() == {
+    assert len(combined) == 375 and rate_dates.keys() - counts.keys() == {
+        ('ES', 1880), ('PT', 1880), ('NL', 1880),
         ('MC', 2000), ('AL', 1880),
         ('FR', 1880), ('FR', 1940), ('DK', 1920), ('PT', 1940), ('XK', 1880), ('LU', 1880), ('LU', 1980)}
     assert set(rate_dates) & set(survey_dates) == {('LU', 1980)}
-    assert all((code, t) in combined for code in ('AL', 'BA', 'PL', 'DK', 'GR', 'FR', 'XK') for t in windows)
+    assert all((code, t) in combined for code in ('AL', 'BA', 'PL', 'DK', 'GR', 'FR', 'XK', 'ES') for t in windows)
     assert [links[k][2] for k in ('country-EE-1881-U', 'country-EE-1941-N', 'country-LV-RIG-1881-U',
                                   'country-GR-DOD-1947-L')] == [881455, 999884 + 17927, 169320, 115343]
     assert sorted(page.locator('tbody a').evaluate_all('a=>a.map(x=>x.hash.slice(1))')) == sorted(links | survey_links | rate_links)
@@ -544,7 +563,7 @@ def check(browser, base):
             const r=choose(selected,year);
             if(!r||!mapped.some(a=>a.r===r&&a.p===selected)||grouped||
                 hash!=='country-'+selected.region+'-'+r[0]+'-'+r[1]||
-                (selected.region.endsWith('-EDU')&&(!regionLabel(selected).includes('school')||
+                (selected.region.endsWith('-EDU')&&(!regionLabel(selected).toLowerCase().includes('school')||
                   !$('detail').textContent.includes('Enrolled children')))||
                 JSON.stringify([db.ext[r[2]][1],question(r),r[3],source(r)[1]])!==JSON.stringify(expected)||
                 responseTotal(r[4])!==r[3]||pairs(r[4]).some(([k,n])=>!labels[k]||n<=0)||
@@ -761,6 +780,27 @@ def check(browser, base):
             'German-speaking pupils': german, 'Remaining pupils': total - german}
     check_two_colours()
 
+    for size in (dict(width=390, height=844), page.viewport_size):
+        page.set_viewport_size(size)
+        page.wait_for_function("W===$('map').getBoundingClientRect().width&&!dirty&&!drawId&&!motion&&!timeTween")
+        assert ev("hit.length===28&&hit.every(m=>at(m.x,m.y)?.p===m.p)")
+        assert ev("mapped.reduce((n,a)=>n+a.r[3],0)===11528")
+    # V/2121 lists enrolment first, then the German-speaking subset.
+    # Brussels has two locations and Steyl's two entries share a town.
+    school_1967 = {
+        'BE-BRU': (264, 248), 'BE-UCC': (1709, 382), 'BE-MOL': (611, 82), 'DK-CPH': (263, 68),
+        'DE-KAR': (260, 104), 'LU-EUR': (1324, 200), 'RU-MOS': (27, 23), 'SE-STO': (283, 92),
+        'NL-HAG': (163, 136), 'NL-ROT': (46, 41), 'NL-BUD': (78, 78), 'NL-BER': (93, 9),
+        'NL-GLA': (36, 36), 'NL-STY': (326, 325), 'NL-VLO': (205, 205),
+        'ES-MAD': (1079, 388), 'ES-BCN': (899, 393), 'ES-BIL': (346, 108),
+        'ES-SS': (299, 41), 'ES-TFE': (251, 70), 'ES-LPA': (243, 79), 'ES-SEV': (177, 27),
+        'ES-VAL': (438, 33), 'ES-VIG': (171, 13)}
+    for name, (total, german) in school_1967.items():
+        marker = name + '-EDU'
+        groups = mapped_groups([marker], {marker: total})
+        assert groups == Counter({'German-speaking pupils': german, 'Remaining pupils': total - german})
+    assert {r['marker'] for r in tables if '0502121.pdf#' in r['source_url']} == (
+        set(german_schools) | {k + '-EDU' for k in school_1967})
     ev("openFeatured('country-ES-MAL-EDU-1908-L')")
     assert ev("""selected[3]===-4.42&&selected[4]===36.72&&
         $('detail').textContent.includes('Mother tongue · pupils only')&&
@@ -931,6 +971,8 @@ def check(browser, base):
         guard = {1980: 28, 2000: 23, 2020: 34}.get(start)
         mapped_groups(['VA', 'VA-SG'], {'VA-SG': guard} if guard else {})
         if start == 1960:
+            for marker in ('ES-BCN-EDU', 'SE-STO-EDU', 'RU-MOS-EDU'):
+                assert expected.pop(marker)[0] == 1967
             assert mapped_groups(['GR', 'PT', *german_schools], {k: v[0] for k, v in german_schools.items()}) == {
                 'German-speaking pupils': 368, 'Remaining pupils': 1569}
             assert mapped_groups(['SE-EDU'], {'SE-EDU': 85449}) == {
@@ -1359,6 +1401,30 @@ def check(browser, base):
           return true
         }finally{setCountryDetail(null);basis='auto';preferredYear=null;offsetYear=0;windowSize=20}
     }""")
+    # No school can appear with an enclosing register. Check all shifts
+    # containing 1967, including those with two wider Barcelona returns.
+    assert ev("""()=>{
+        try{
+          const sets=[['ES-BCN-EDU','ES-BCN','ES-CAT'],['SE-STO-EDU','SE-EDU'],['RU-MOS-EDU','RU']];
+          for(windowSize of [5,10,20])for(let t=1968-windowSize;t<=1967;t++){
+            offsetYear=t%windowSize;
+            for(basis of ['auto','lang','eth'])for(const codes of sets){
+              const points=codes.map(k=>countryPoints.get(k));
+              const eligible=points.map(p=>p[5].filter(r=>r[0]>=t&&r[0]<t+windowSize&&matchMeasure(r)));
+              const dates=eligible.flat().map(r=>r[0]);
+              for(preferredYear of [null,...dates]){
+                const rows=points.map(p=>choose(p,t)).filter(Boolean);
+                if(!dates.length){if(rows.length)return false;continue}
+                const wider=eligible.slice(1).flat().map(r=>r[0]);
+                const best=preferredYear??(wider.length?Math.max(...wider):1967);
+                if(rows.length!==1||rows[0][0]!==best)return false;
+                if(basis!=='eth'&&choose(countryPoints.get('ES-MAD-EDU'),t)?.[0]!==1967)return false
+              }
+            }
+          }
+          return true
+        }finally{basis='auto';preferredYear=null;offsetYear=0;windowSize=20}
+    }""")
     # A Greek census before the transfer excludes the islands. A later
     # one must replace them. Check the eastern Estonian border as well.
     assert ev("""()=>{
@@ -1522,11 +1588,13 @@ def check(browser, base):
         if start in (1920, 1940):
             expected += [f'CRFR-{area}{1936 if start == 1920 else 1946}' for area in ('BR', 'HR', 'MOS')]
         if start == 1920:
-            expected.append('CRDK-AAB1925')
+            expected += ['CRDK-AAB1925', 'CRES-NAV1935']
         if start == 1880:
-            expected += ['CRFR-FIN1890', 'CRXK-PZR1887', 'CRLU-DON1880', 'CRAL-LIN1897']
+            expected += ['CRES-NAV1884', 'CRPT-MIR1890', 'CRNL-FRY1890', 'CRFR-FIN1890', 'CRXK-PZR1887', 'CRLU-DON1880', 'CRAL-LIN1897']
         if start == 1940:
-            expected.append('CRPT-POR-EDU1955')
+            expected += ['CRPT-POR-EDU1955', 'CRIE-BEL1956', 'CRIE-BAL1956', 'CRIE-CAS1956']
+        if start == 1960:
+            expected.append('CRES-NAV1975')
         if start == 2000:
             expected.append('CRMC2016')
         assert sorted(got) == sorted(expected)
@@ -1563,12 +1631,20 @@ def check(browser, base):
         openFeatured(hash);
         const r=choose(selected,year);
         const [n,kind,scope]=({
+          'ES-NAV':{1884:[1,'Historical estimate','Navarre · historical estimate'],
+                    1935:[1,'Historical reconstruction','Navarre · historical reconstruction'],
+                    1975:[1,'Published survey result','Navarre · regional survey result']}[year],
+          'PT-MIR':[3,'Historical estimate','Miranda · locally born residents'],
+          'NL-FRY':[3,'Language area estimate','Friesland · residence only'],
+          'IE-BEL':[3,'Household inquiry','Belmullet · Gaeltacht portion only'],
+          'IE-BAL':[3,'Household inquiry','Ballina · Gaeltacht portion only'],
+          'IE-CAS':[3,'Household inquiry','Castlebar · Gaeltacht portion only'],
           'MC':[1,'OIF questionnaire','Monaco · national estimate'],
           'AL-LIN':[1,'Village estimate','Lin · 1894–1897'],
           'LU-DON':[1,'Local language study','Luxembourg · two villages'],
           'XK-PZR':[1,'Household comparison','Prizren · two Orthodox house counts'],
           'DK-AAB':[1,'Family language count','Denmark · families in one town'],
-          'FR-FIN':[1,'Court records','Finistère · 300 court participants'],
+          'FR-FIN':[3,'Court records','Finistère · 300 court participants'],
           'PT-POR-EDU':[1,'School report','Porto · 181 pupils']
         })[selected.region]||[3,'Census percentage','France · departmental census'];
         return surveyView()&&!grouped&&hash===selected[6]+'-'+year&&censusRate(r[2])&&
@@ -1609,9 +1685,9 @@ def check(browser, base):
         page.click('#saveView')
     with open(save.value.path(), encoding='utf-8-sig') as file:
         interwar = list(csv.DictReader(file))
-    assert len(interwar) == 4 and all(r['interviews'] == '' for r in interwar)
+    assert len(interwar) == 5 and all(r['interviews'] == '' for r in interwar)
     assert {(r['series'], int(r['year'])) for r in interwar} == {
-        ('DK-AAB', 1925), ('FR-MOS', 1936), ('FR-BR', 1936), ('FR-HR', 1936)}
+        ('DK-AAB', 1925), ('ES-NAV', 1935), ('FR-MOS', 1936), ('FR-BR', 1936), ('FR-HR', 1936)}
     [aabenraa] = [r for r in interwar if r['series'] == 'DK-AAB']
     assert aabenraa['source_type'] == 'Family language count' and float(aabenraa['share_percent']) == 20
     page.goto(base + '#rate-FR-MOS-1946')
@@ -1645,7 +1721,10 @@ def check(browser, base):
         page.click('#saveView')
     with open(save.value.path(), encoding='utf-8-sig') as file:
         early = list(csv.DictReader(file))
-    assert {r['series'] for r in early} == {'FR-BR', 'FR-HR', 'FR-MOS', 'DK', 'NL', 'PT-POR-EDU'}
+    assert {r['series'] for r in early} == {
+        'FR-BR', 'FR-HR', 'FR-MOS', 'DK', 'NL', 'PT-POR-EDU', 'IE-BEL', 'IE-BAL', 'IE-CAS'}
+    assert {r['series']: float(r['share_percent']) for r in early if r['series'].startswith('IE-')} == {
+        'IE-BAL': 11, 'IE-BEL': 19, 'IE-CAS': 58}
     [porto] = [r for r in early if r['series'] == 'PT-POR-EDU']
     assert porto['source_type'] == 'School report' and float(porto['share_percent']) == 75
     assert all(r['interviews'] == ('1064' if r['series'] == 'NL' else '') for r in early)

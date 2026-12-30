@@ -47,10 +47,17 @@ const postwarAdriatic=new Set(['SI','HR','YU']);
 const territorialReturns={
   YU:[...kingdomUnits,'ME-KOT','MK-KP','XK-PRI','RS-ENUM'],
   'ES-CAT':['ES-BCN'],'ES-PV':['ES-BIL'],
-  'GB-WLS':['GB-CAE-EDU','GB-CGN-EDU'],
   // Populate from the country prefix. Shifted periods can include
   // both a 1930 census and earlier district or school registers.
   GB:[],DE:[],AL:[],BA:[],CZ:[],GR:[],MD:[],MK:[],RO:[],RS:[],XK:[],SE:[],VA:[]
+};
+// A school register yields to a wider return unless its date is selected.
+// Check each enclosing level, even when the intermediate year is absent.
+const schoolReturns={
+  'GB-WLS':['GB-CAE-EDU','GB-CGN-EDU'],
+  'ES-CAT':['ES-BCN-EDU'],'ES-BCN':['ES-BCN-EDU'],
+  'ES-PV':['ES-BIL-EDU','ES-SS-EDU'],'ES-BIL':['ES-BIL-EDU'],
+  'SE-EDU':['SE-STO-EDU'],RU:['RU-MOS-EDU']
 };
 // Earlier Hungarian and Austrian partitions have their own rules.
 const wartimeReturns={SK:['SK-WAR','SK-S'],UA:['UA-ZAK']};
@@ -136,7 +143,7 @@ function useCountryReturn(p,r,start,end){
       const preferParts=country!=='YU'||!preferYugoslavTotal;
       // These enrolment figures cover only students. Use them when
       // no census qualifies or the reader selects the academic year.
-      const replacesWhole=(code,row)=>country==='GB-WLS'||code==='RO-UNI'?
+      const replacesWhole=(code,row)=>territories===schoolReturns||code==='RO-UNI'?
         points.get(code)[5].some(other=>other[0]===preferredYear&&eligible(other)):
         outranks(code,preferParts,row);
       const whole=points.get(country)?.[5].some(row=>eligible(row)&&included(p.region,row[0])&&
@@ -199,7 +206,7 @@ function useCountryReturn(p,r,start,end){
     include1921=!territorialReturns.YU.some(code=>outranks(code,false,[1921]));
     if(include1921!==(r[0]===1921))return false
   }
-  if(!matchesTerritory(territorialReturns))return false;
+  if(!matchesTerritory(territorialReturns)||!matchesTerritory(schoolReturns))return false;
   // The Romanian 1920 return predates the Banat border exchange. Match
   // it against the kingdom or just the component that includes Banat.
   if(p.region==='RO-TM'&&r[0]===1920&&outranks('YU',false))return false;
@@ -284,7 +291,16 @@ function regionAt(x,y,points=currentRegions()){
   if(countryView())return;
   return points.find(p=>p.outline.paths.some(f=>x>=f.a&&x<=f.c&&y>=f.b&&y<=f.d&&queryPath.isPointInPath(f.p,x,y,'evenodd')))
 }
-function fitRegions(points=currentRegions()){
+function regionFrame(candidates,date){
+  // The same frame must survive a resize. Otherwise the three district
+  // rings in Mayo shrink to a single spot when switching to portrait.
+  if(surveyView()&&date!=null){
+    const rings=candidates.filter(p=>choose(p,date));
+    if(rings.some(p=>censusRate(p[5][0][2])))return rings
+  }
+  return candidates
+}
+function fitRegions(points=regionFrame(currentRegions(),year)){
   if(countryView()){
     const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
     const departments=points.every(p=>censusRate(p[5][0][2]));
@@ -319,10 +335,7 @@ function openRegions(layout=regionLayout,index=null,date=null,measure='auto'){
   const valid=p=>choose(p,nearestDate);
   selected=index!=null||target&&valid(target)?target:candidates.find(valid)||target||candidates[0];
   $('inspector').scrollTop=0;
-  // Nearby departments overlap at continental scale. For a dated link
-  // include every eligible ring in the period, even outside France.
-  const rings=surveyView()&&date!=null?candidates.filter(valid):[];
-  fitRegions(rings.some(p=>censusRate(p[5][0][2]))?rings:candidates);
+  fitRegions(regionFrame(candidates,date==null?null:nearestDate));
   changeYear(nearestDate,false,!countryView()||index!=null)
 }
 function leaveRegions(style){

@@ -617,7 +617,9 @@ function markerLayout(extraX=0,extraY=0,origin=null){
     const radius=area?0:surveyView()?clamp(z*.62,7,14):populationRadius(a.r[3],unit),pad=radius+8;
     if(x< -pad-extraX||y< -pad-extraY||x>W+pad+extraX||y>H+pad+extraY)continue;
     const special=a.p===mapSelection();
-    if(!area&&!key&&z<300){
+    // Keep distinct country records, including nearby schools and
+    // Gaeltacht districts, even when they fall in one screen cell.
+    if(!area&&!key&&!countryView()&&z<300){
       const id=Math.floor((y+oy)/cell)*1e6+Math.floor((x+ox)/cell);
       if(occupied.has(id)&&!special)continue;
       occupied.add(id)
@@ -934,14 +936,14 @@ function nearbyHits(items,x,y,areas){
 }
 function at(x,y){
   if(!historicTiles)for(const v of labelHits)if(inLabel(v,x,y))return v.item;
-  const rings=surveyView();
-  let best=null,dd=rings?Infinity:49;
+  const regionalPoints=countryView();
+  let best=null,dd=regionalPoints?Infinity:49;
   if(mapStyle==='pie')for(const a of nearbyHits(hit,x,y,false)){
     let d=(a.x-x)**2+(a.y-y)**2;
-    // Equal-sized survey rings can overlap. Use the nearest center in
-    // the overlap, keeping paint order for proportional population pies.
-    if(rings){
-      if(d>a.radius*a.radius)continue
+    // Resolve overlapping country markers by the nearest center. Small
+    // circles keep the same seven-pixel click target as settlement pies.
+    if(regionalPoints){
+      if(d>Math.max(49,a.radius*a.radius))continue
     }else if(d<=a.radius*a.radius)return a;
     if(d<dd){best=a;dd=d}
   }

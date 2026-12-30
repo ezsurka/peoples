@@ -10,9 +10,9 @@ def attach_rates(data, roster):
         place = roster[code]
         title = place['name'] + ' · ' + country if '-' in code else country
         group = group_id(answer, data['extraLabels'])
-        rows = []
-        assert code not in data['countrySurveys'] and code not in points
-        points[code] = [place['name'], float(place['longitude']), float(place['latitude']), rows]
+        assert code not in data['countrySurveys']
+        # A place can have different questions and sources over time.
+        rows = points.setdefault(code, [place['name'], float(place['longitude']), float(place['latitude']), []])[3]
         for year, value in values:
             source = f'CR{code}{year}'
             assert source not in data['ext'] and 0 < value <= 100
@@ -125,5 +125,75 @@ def attach_rates(data, roster):
         'It does not specify their first language or whether they spoke other languages. '
         'Later projections reuse the 2016 share and provide no new observation.')
 
+    navarre = 'Miguel José Izu Belloso · El régimen lingüístico de la Comunidad Foral de Navarra'
+    izu = 'https://www.researchgate.net/publication/304525418_El_regimen_linguistico_de_la_Comunidad_Foral_de_Navarra'
+    add('ES-NAV', 'Spain', 'Navarre · historical estimate', 'Historical estimate',
+        'Estimated share with Basque as a native language', 'Native Basque speakers', [(1884, 28)],
+        navarre, izu, 'P. 282, note 376, citing Arturo Campión (1884), p. 29.',
+        'Campión estimated 85,000 native Basque speakers in Navarre. Izu gives their share as '
+        'about 28%. This is a contemporary estimate, separate from the earlier figure of 60,000 '
+        'which Campión disputed. The marker is at Pamplona.')
+    add('ES-NAV', 'Spain', 'Navarre · historical reconstruction', 'Historical reconstruction',
+        'Estimated share speaking Basque', 'Basque speakers', [(1935, 17)],
+        'Fernando Mikelarena Peña · reconstruction from Xabier Erize',
+        'https://dialnet.unirioja.es/descarga/articulo/324143.pdf#page=10',
+        'La evolución demográfica de la población vascoparlante en Navarra, table 1, 1935 row.',
+        'An estimate of 60,724 Basque speakers among 357,751 residents of Navarre. The table '
+        'and Izu (p. 283) give 1935. The paragraph just before the table says 1936. '
+        'The two dates refer to the same estimate, included once.')
+    add('ES-NAV', 'Spain', 'Navarre · regional survey result', 'Published survey result',
+        'Reported share speaking Basque', 'Basque speakers', [(1975, 11)],
+        navarre, izu, 'P. 283, note 378, citing the 1975 Euskaltzaindia survey and the SIADECO report.',
+        'Izu reports 53,340 Basque speakers in Navarre, about 11% of its population. '
+        'This is a population estimate from a survey. The seven-territory total includes '
+        'Navarre and is excluded here. The question and method differ from the earlier estimates.')
+
+    # Retain only the Miranda part. The three Vimioso parishes are outside
+    # the reconstructed base, and the city deduction is itself approximate.
+    miranda = 8635
+    add('PT-MIR', 'Portugal', 'Miranda · locally born residents', 'Historical estimate',
+        'Estimated habitual use of Mirandese among locally born residents', 'Estimated Mirandese speakers',
+        [(1890, round(100 * miranda / (miranda + 385 + 800)))],
+        'José Leite de Vasconcellos · Estudos de philologia mirandesa, vol. I',
+        'https://www.iel.unicamp.br/wp-content/uploads/2025/12/Estudos-de-philologia-mirandesa-I-texto-completo.pdf#page=81',
+        'Pp. 60–61. Calculation from the 1890 population statistics, excluding the Vimioso parishes.',
+        'About 88% on the author’s assumptions. He inferred 8,635 speakers from residence, '
+        'excluding 385 people in Atenor and Teixeira and roughly 800 in the town. '
+        'The map restores these exclusions to the base. The census supplied population figures only. '
+        'The estimate omits 1,322 outside the municipality and is separate from the 1898 parish figures.')
+
+    # Schepers estimated residence relative to a language boundary. Do
+    # not turn the remainder into an estimate of individual speakers.
+    add('NL-FRY', 'Netherlands', 'Friesland · residence only', 'Language area estimate',
+        'Estimated share living outside the Frisian language area', 'Outside the language area',
+        [(1890, round(100 * 100000 / 336000))],
+        'J. B. Schepers · Tijdschrift van het Willems-Fonds',
+        'https://www.dbnl.org/tekst/_tij019189701_01/_tij019189701_01_0118.php',
+        'Het Nederlandsche Friesch (1897), p. 150, population at 1 January 1890.',
+        'Schepers placed about 100,000 of 336,000 residents of Friesland outside the Frisian '
+        'language area, including residents of the eleven towns. This rough geographical '
+        'estimate measures where people lived. It cannot tell us whether they spoke Frisian. '
+        'Leeuwarden marks the province.')
+
+    # The 1956 inquiry used a separate form completed with a household
+    # head. The follow-up inspection is a check, never a second sample to add.
+    for marker, district, share in [('IE-BAL', 'Ballina', 11), ('IE-BEL', 'Belmullet', 19),
+                                    ('IE-CAS', 'Castlebar', 58)]:
+        ability = marker == 'IE-CAS'
+        add(marker, 'Ireland', district + ' · Gaeltacht portion only', 'Household inquiry',
+            'Residents reported to speak Irish' if ability else 'Households using Irish alone or mainly at home',
+            'Reported Irish speakers' if ability else 'Irish alone or mainly', [(1956, share)],
+            'Irish Central Statistics Office · cited by University of Galway',
+            'https://gaeloideachas.ie/wp-content/uploads/2017/06/Staide%CC%81ar-Cuimsitheach-Teangeolai%CC%81och.pdf#page=30',
+            'Staidéar Cuimsitheach Teangeolaíoch (2007), pp. 15–16, citing the 1956 Irish Language Inquiry.',
+            f'Only the Gaeltacht part of {district} rural district in Mayo. Household heads answered '
+            'a separate inquiry during the 1956 census. '
+            + ('Includes bilingual residents. Ability differs from daily home use. ' if ability else
+               'The unit is a household, regardless of how many people lived there. ')
+            + 'Inspectors reported lower results on follow-up. The statistics office questioned '
+            'the reliability of small-area comparisons. No district totals are inferred.')
+
+    for point in points.values():
+        point[3].sort(key=lambda row: row[0])
     data['countryRates'] = points
     return catalogue
