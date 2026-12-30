@@ -1918,6 +1918,29 @@ def interwar_and_occupation():
 
 
 def german_states():
+    # Muka, section III A, official returns D. Districts 1–3 and their
+    # subtotal describe the same population. Row 4 covers the remainder.
+    saxony = [
+        (35944, 67318, 103262),   # Bautzen
+        (7597, 50043, 57640),     # Kamenz
+        (4817, 89172, 93989),     # Löbau
+        (3052, 2714862, 2717914),
+    ]
+    assert all(s + g == n for s, g, n in saxony)
+    assert tuple(map(sum, zip(*saxony[:3]))) == (48358, 206533, 254891)
+    sorbian, german, total = map(sum, zip(*saxony))
+    assert (sorbian, german, total) == (51410, 2921395, 2972805)
+    add('DE-SAX', 1880, 'L', 'Kingdom of Saxony · German Empire',
+        'Mother tongue · two published categories', total,
+        'Royal Saxon Statistical Bureau · reproduced by Arnošt Muka · Sorbian Institute',
+        'https://www1.sorabicon.de/statistik-der-sorben/statistiken/RoLoArMuStatistika_3_A_00',
+        'Die Statistik der Lausitzer Sorben, III A, Volkszählung des Jahres 1880, '
+        'D. Gesamtzahlen der Sorben, row 5. R. Langer, Lětopis 63 (2016), no. 1, p. 9, on the question.',
+        'The table puts everyone outside the Sorbian count in the German column. '
+        'This binary classification can obscure other languages and bilingualism. '
+        'Muka described underreporting. His separate 1884 calculations reuse earlier totals and are excluded.',
+        {'German': german, 'Sorbian': sorbian})
+
     publisher = 'Statistisches Landesamt Schleswig-Holstein'
     url = ('https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/'
            'SHMonografie_derivate_00000004/1226-20.pdf#page=47')

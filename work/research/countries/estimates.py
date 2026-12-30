@@ -50,6 +50,13 @@ class Estimate:
 # The reference date belongs to the table. Book publication years, citizenship
 # columns and totals for broader linguistic families never supply another date.
 SOURCES = {
+    1897: ('August Kral · reproduced by T. Tomoski (1969)',
+           'https://www.zirm.mk/wp-content/uploads/2021/10/IST-1969.1.06-Tomoski-T.-Naselenieto-vo-Bitolskiot-'
+           'sandzak-vo-1897-godina-spored-statistickiot-pregled-na-avstriskiot-vicekonzulat-A.-Kral.pdf#page=6',
+           'Bevölkerungs-Ausweis des Wilajetes Monastir, end of 1897'),
+    1900: ('Vasil Kanchov · Bulgarian Literary Society',
+           'https://macedonia.kroraina.com/vk/vk_2_36.htm',
+           'Македония. Етнография и статистика (1900)'),
     1959: ('S. I. Bruk, ed. · Soviet Academy of Sciences (1962)',
            'https://ru.djvu.online/file/RES00UgnsCZ1p', 'Численность и расселение народов мира'),
     1961: ('S. I. Bruk and V. S. Apenchenko, eds. · Soviet Academy of Sciences (1964)',
@@ -74,6 +81,22 @@ SOURCES[1955] = SOURCES[1959]
 # The 1955, 1959 and 1961 tabulations use thousands, as does the 1978
 # handbook. Later estimates give people and percentages.
 ESTIMATES = (
+    # Only the city row in each source. Do not mix the district returns,
+    # house counts or C. S. Blunt’s alternative 1897 estimate into it.
+    Estimate('MK', 1897, 'appendix 3, p. 50, Bitolja, columns 3–14', 34260, {
+        'Ottoman Turks': 7500, 'Gheg Albanians': 7990, 'Exarchist Slavs': 5500,
+        'Patriarchist Slavs': 2500, 'Vlachs': 6500, 'Jewish': 4270},
+        'Kral combined official and private sources for his end-of-1897 estimate. The city row '
+        'covers 34,260 people. The separate 5,389 counts houses. Church affiliation distinguishes '
+        'two Slavic categories. The author warned of competing estimates and possible bias.',
+        unit='people'),
+    Estimate('MK', 1900, 'part II, section 36, Bitola district, row 1, Bitola (Monastir)', 37000, {
+        'Christian Bulgarians': 10000, 'Turkish': 10500, 'Muslim Albanians': 1500,
+        'Vlachs': 7000, 'Jewish': 5500, 'Roma': 2000, 'Other': 500},
+        'The estimate for Bitola city covers 37,000 people. The date identifies Kanchov’s 1900 '
+        'tabulation. His categories combine religion and attributed nationality. They do not '
+        'measure self-identification. A change from Kral’s classification cannot establish '
+        'a population trend.', unit='people'),
     # Köznevelés figures as reprinted in the 1955 column of table 26.
     Estimate('HU', 1955, 'table 26, p. 117, 1955 column and note 4', 9749, {
         'Hungarian': 9329, 'Slovak': 60, 'Croatian and Serbian': 45, 'German': 220,
@@ -218,11 +241,17 @@ ESTIMATES = (
 def attach_estimates(data, roster, points, catalogue):
     for row in ESTIMATES:
         code = row.marker
-        place = roster[row.series]
+        # A local estimate has its own marker coordinates in the roster.
+        place = roster.get(code, roster[row.series])
         title = 'West Germany' if row.series == 'DE' else place['name']
         publisher, url, book = SOURCES[row.year]
         location = f'{book}, {row.source_location}.'
-        if row.series == 'BG':
+        if code in roster:
+            kind = 'Local demographic estimate'
+            question = 'Estimated groups · city only'
+            scope = f'{title} · {row.year} estimate'
+            note = row.note
+        elif row.series == 'BG':
             kind = 'Administrative estimate'
             question, scope = 'Share classified as Turkish', 'Bulgaria · 1 January 1989'
             note = row.note

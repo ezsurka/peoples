@@ -22,6 +22,15 @@ def attach_rates(data, roster):
             rows.append([year, basis, source, None, [group, value], None, question, scope])
             catalogue.append((code, year, title, question, answer, value, publisher, url, location, note))
 
+    add('SM-PRI', 'San Marino', 'Primary pupils · 2001–02', 'School report',
+        'Mother tongue other than Italian · approximate', 'Other than Italian', [(2002, 2)],
+        'European Commission against Racism and Intolerance · Council of Europe',
+        'https://rm.coe.int/second-report-on-san-marino/16808b5bcd#page=14',
+        'Second report on San Marino, CRI (2003) 42, paragraph 26, Access to education.',
+        'Around 2% of primary pupils had a mother tongue other than Italian in 2001–02. '
+        'The date marks the end of the school year. The report gives no breakdown by '
+        'language and no pupil total for this figure.', basis='L')
+
     add('PL-RUM', 'Poland', 'Rumia · 1987–88 study', 'Local survey',
         'Identified fully as Kashubian', 'Kashubian', [(1988, 54.9)],
         'Marek Latoszek · cited in Historia Rumi w latach 1945–1990',

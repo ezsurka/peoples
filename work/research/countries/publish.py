@@ -28,7 +28,7 @@ def write_window(writer, code, name, start, years, records, waves, rates):
 def publish(root, roster, catalogue, surveys, rates):
     for name in ('austrian-districts.csv', 'austria-1890.csv', 'ober-ost-districts.csv',
                  'balkan-districts-1916.csv', 'southern-serbia-1921.csv', 'hungary-1890.csv',
-                 'vojvodina-1880.csv', 'zeeland-1933-35.csv'):
+                 'vojvodina-1880.csv', 'zeeland-1933-35.csv', 'san-marino-pupils.csv'):
         copyfile(HERE / name, root / name)
     publish_estimates(root, ATLAS)
     cells, polls, percentages = defaultdict(list), defaultdict(list), defaultdict(list)
@@ -99,6 +99,8 @@ def publish(root, roster, catalogue, surveys, rates):
                     title = escape(f'{unit} · {year} · {question}')
                     if marker.endswith('-EST'):
                         place = '<br>Estimate'
+                        if marker in roster:
+                            place += ' · ' + escape(roster[marker]['name'])
                     else:
                         place = f'<br>{escape(roster[marker]["name"])}' if marker != code else ''
                     links.append(f'<a href="{link}" title="{title}" aria-label="{title}">{year} {basis}{place}</a>')
@@ -128,14 +130,16 @@ def publish(root, roster, catalogue, surveys, rates):
                     summary += '<br><small>Estimates only</small>'
                 elif all(r[-1] == 'NL-ZVL' for r in entries):
                     summary += '<br><small>Profiles only</small>'
+                elif all(r[-1] == 'SM-EAST' for r in entries):
+                    summary += '<br><small>Pupil writing</small>'
+                elif not records and code == 'SM' and t == 2000:
+                    summary += '<br><small>Pupils + speakers</small>'
                 elif any(r[-1] != code and not r[-1].endswith('-EST') for r in entries):
                     summary += '<br><small>Partial</small>'
                 elif not records and code == 'BY' and t == 2020:
                     summary += '<br><small>Urban only</small>'
                 elif not records and code == 'NO' and t == 2020:
                     summary += '<br><small>Grade 5 only</small>'
-                elif not records and code == 'SM' and t == 2000:
-                    summary += '<br><small>17 speakers</small>'
                 elif not records and code == 'SM' and t == 2020:
                     summary += '<br><small>Grades 2–4 only</small>'
                 elif not records and code == 'NL' and t in (1940, 1960):

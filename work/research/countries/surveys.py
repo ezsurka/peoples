@@ -317,8 +317,40 @@ def zeeland_profiles():
     return 'NL-ZVL', 1935, n, {label: 100 * count / n for label, count in totals.items()}
 
 
+def san_marino_writing():
+    # Anderson III. One row per pupil in each collection year. Classify
+    # the main text only, before the editor’s Italian translation. A pupil
+    # can have two published pieces, including one in each language.
+    seen, periods = set(), {1927: Counter(), 1929: Counter()}
+    with (HERE / 'san-marino-pupils.csv').open(encoding='utf8') as f:
+        for row in csv.DictReader(f):
+            year = int(row['year'])
+            italian, dialect = (row[k].split() for k in ('italian_entries', 'dialect_entries'))
+            assert italian or dialect
+            assert year == 1927 or row['school'] == 'Serravalle'
+            for item in map(int, italian + dialect):
+                assert item not in seen
+                seen.add(item)
+            label = 'Both across texts' if italian and dialect else 'Italian' if italian else 'Sammarinese dialect'
+            periods[year][label] += 1
+    # 111–113 lack school attributions. No household language is inferred.
+    assert seen == set(range(57, 119)) - {111, 112, 113}
+    assert [sum(counts.values()) for counts in periods.values()] == [37, 17]
+    for year, counts in periods.items():
+        n = sum(counts.values())
+        yield 'SM-EAST', year, n, {label: round(100 * k / n, 2) for label, k in counts.items()}
+
+
 def national_surveys():
+    yield from san_marino_writing()
     yield zeeland_profiles()
+    # Gushchin gives percentages of pupils separately from numbers of classes.
+    yield 'LV-RIG-EDU', 1905, None, {'Latvian': 68, 'German': 17, 'Russian': 15}
+    # Multiple choices in Switzerland. Norway rounds each share to an integer.
+    yield 'CH', 2015, None, {
+        'German or Swiss German': 63, 'French': 22.7, 'Italian and regional dialects': 8.1,
+        'Romansh': 0.5, 'Other languages': 21.5}
+    yield 'NO', 2015, 4329, {'Always': 69, 'Almost always': 16, 'Sometimes': 14, 'Never': 2}
     yield from early_surveys()
     yield from balkan_surveys()
     yield from eastern_surveys()
@@ -671,6 +703,17 @@ def attach_surveys(data, roster):
                 url, location = ANDORRA + '#page=12', 'Llengua inicial, printed p. 10. Sample sizes on pp. 44–45.'
                 sample_url = ANDORRA + ('#page=46' if year <= 2009 else '#page=47')
                 note = 'Residents aged 15 and over in all parishes. Answers can overlap.'
+            elif (code, year) == ('LV-RIG-EDU', 1905):
+                basis, ages, unit = 'N', 'School pupils', 'pupils'
+                title = 'Riga · School pupils'
+                publisher = 'Viktor Gushchin · Russian State Historical Archive'
+                question = 'Reported group shares among Riga pupils'
+                url, sample_url = 'https://www.russkije.lv/ru/pub/read/v-gushchin-school-politic/', ''
+                location = ('Liberalisation of language policy in the Riga school district, '
+                            '1905 paragraph and note 4. RGIA, fond 733, inventory 180, file 316, leaf 11.')
+                note = ('The author reports three groups of pupils in Riga. The source gives neither '
+                        'a pupil total nor a method for assigning groups. The separate counts of classes '
+                        'describe teaching languages. The shares do not describe the city population.')
             elif (code, year) == ('NL-ZVL', 1935):
                 basis, ages, unit = 'U', 'Children and adults', 'profiles'
                 title = 'Zeeuws-Vlaanderen · 1933–35 speaker profiles'
@@ -735,6 +778,19 @@ def attach_surveys(data, roster):
                 note = ('January–July 2023. One answer per adult. Of 1,012 interviews, 993 were coded Azerbaijani. '
                         'The other 19 include 13 coded “Assamese” in the file. The atlas groups the smaller '
                         'responses together because that label is uncertain.')
+            elif code == 'SM-EAST':
+                basis, ages, unit = 'U', 'Selected school texts', 'pupils'
+                where = 'Five eastern schools' if year == 1927 else 'Serravalle school'
+                title = f'San Marino · {where}'
+                publisher = 'Walter Anderson · University of Tartu'
+                question = 'Written language in published pupil submissions'
+                url = sample_url = 'https://www.etera.ee/api/oai2/download/9847.pdf#page=3'
+                location = ('Novelline popolari sammarinesi III (1933), pp. 3–4, 7–8 and 11–87. '
+                            'School entries 57–110 and 114–118, dated June 1927 or June 1929.')
+                note = (f'{where}. Each pupil counts once in the collection year. The atlas classifies '
+                        'the main language of the published stories and excludes translations. One pupil '
+                        'in 1929 contributed texts in both languages. These selected writings cannot tell us '
+                        'pupils’ home languages or how common either language was among residents.')
             elif (code, year) == ('SM', 2017):
                 ages, unit = '55–89', 'speakers'
                 title = 'San Marino · Dialect interviews'
@@ -756,6 +812,21 @@ def attach_surveys(data, roster):
                 note = ('The study recorded Italian as the mother tongue of 367 of the 384 pupils in its '
                         'final sample. It gives no language breakdown for the remaining 17. '
                         'The percentages apply only to this sample.')
+            elif (code, year) == ('NO', 2015):
+                basis, ages, unit = 'U', 'Grade 5', 'pupils'
+                title = 'Norway · Grade 5 · TIMSS'
+                publisher = 'IEA · TIMSS & PIRLS International Study Center, Boston College'
+                question = 'How often pupils speak the test language at home'
+                url = ('https://timssandpirls.bc.edu/timss2015/international-results/wp-content/uploads/'
+                       'filebase/science/4.-home-environment-support/'
+                       '4_3_science-students-speak-language-of-test-at-home-grade-4.pdf')
+                sample_url = ('https://timssandpirls.bc.edu/publications/timss/2015-methods/pdf/'
+                              'T15_MP_Exh5-14_Student_Sample_Sizes_G4.pdf#page=2')
+                location = ('TIMSS 2015 science, exhibit 4.3, Norway (5). Sample sizes, '
+                            'Methods and Procedures, exhibit 5.14, Norway (5).')
+                note = ('Norway used grade 5 for this international comparison. The 4,329 pupils assessed '
+                        'exclude the separate grade 4 sample. The four published percentages sum to 101% '
+                        'after rounding. The question concerns home use.')
             elif code == 'NO':
                 basis, ages, unit = 'U', 'Grade 5', 'pupils'
                 title = 'Norway · Grade 5 · PIRLS'
@@ -834,6 +905,17 @@ def attach_surveys(data, roster):
                 note = ('Adults in 87 municipalities, one answer per respondent. The main sample excludes '
                         '200 extra interviews used for comparisons between groups. The chart reports 3% '
                         'other or undeclared. The accompanying text says 5%, which would bring the total to 102%.')
+            elif (code, year) == ('CH', 2015):
+                ages = 'all'
+                title = 'Switzerland · Structural Survey'
+                publisher = 'Swiss Federal Statistical Office'
+                question = 'Main languages · multiple answers allowed'
+                url, sample_url = 'https://dam-api.bfs.admin.ch/hub/api/dam/assets/3902098/master#page=32', ''
+                location = 'Die Bevölkerung der Schweiz 2016, p. 32, table 11, 2015 column and notes.'
+                note = ('The table covers the permanent resident population. Its 8,131,033 people are the '
+                        'population base. No interview total is given. Multiple responses overlap. The rounded '
+                        'shares sum to 115.8% and the table prints 115.9%. German includes Swiss German. '
+                        'Italian includes dialects of Ticino and Graubünden.')
             elif code == 'CH':
                 basis = 'U'
                 title = 'Switzerland · Language, Religion and Culture Survey'
@@ -951,6 +1033,10 @@ def attach_surveys(data, roster):
             source = f'SV{code}{year}'
             assert source not in data['ext']
             kind = 'Ethnicity survey' if basis == 'N' else 'Language survey'
+            if code == 'SM-EAST':
+                kind = 'Published pupil writing'
+            elif code == 'LV-RIG-EDU':
+                kind = 'School report'
             data['ext'][source] = [publisher, title, kind, url, 'survey', note, location]
             p = points.setdefault(code, [name, float(roster[code]['longitude']), float(roster[code]['latitude']), []])
             # Store positive percentages, never infer counts from the interview base.

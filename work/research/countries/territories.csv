@@ -58,6 +58,7 @@ DE-MSH,Central Schleswig,9.43,54.78,
 DE-NSL,Lower Silesian border districts,17.35,51.53,
 DE-OP,Lauenburg and Bütow,17.75,54.54,
 DE-OS,Upper Silesia province,17.93,50.67,
+DE-SAX,Kingdom of Saxony,13.74,51.05,
 DE-SME,Districts south of the Memel,21.88,55.08,
 DE-WP,West Prussian plebiscite area,19.03,53.74,
 DE-KAR-EDU,European School in Karlsruhe,8.404,49.009,
@@ -90,6 +91,7 @@ LV,Latvia,24.11,56.95,428
 LV-REG,Latvian wartime register,24.11,56.95,
 LV-UNI,Latvia · higher education,24.11,56.95,
 LV-RIG,Riga,24.11,56.95,
+LV-RIG-EDU,Riga school pupils,24.11,56.95,
 LI,Liechtenstein,9.52,47.14,438
 LT,Lithuania,23.90,54.90,440
 LT-KLA,Klaipėda region,21.14,55.71,
@@ -120,6 +122,7 @@ NL-STY-EDU,Two schools in Steyl,6.119,51.332,
 NL-VLO-EDU,St Ludwig school in Vlodrop,6.076,51.133,
 NL-ZVL,Zeeuws-Vlaanderen,3.83,51.336,
 MK,North Macedonia,21.43,42.00,807
+MK-EST,Bitola,21.34,41.03,
 MK-BIT-EDU,Bitola girls’ school,21.34,41.03,
 MK-KP,Kočani and Kriva Palanka,22.41,41.92,
 NO,Norway,10.75,59.91,578
@@ -145,6 +148,8 @@ RU-UNI,Russia · higher education,37.62,55.75,
 RU-MOS-EDU,German embassy school in Moscow,37.618,55.752,
 RU-SPB,St Petersburg,30.32,59.94,
 SM,San Marino,12.45,43.94,674
+SM-EAST,Pupil writing in eastern San Marino,12.48,43.97,
+SM-PRI,Primary schools in San Marino,12.45,43.94,
 RS,Serbia,20.46,44.82,688
 RS-ENUM,Serbia (partial),20.46,44.82,
 RS-VOJ,Nine towns in Vojvodina,19.84,45.25,
