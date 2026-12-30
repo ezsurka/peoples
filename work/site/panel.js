@@ -1,5 +1,5 @@
 function coords(x,y){return `${Math.abs(y).toFixed(3)}°${y<0?'S':'N'}  ${Math.abs(x).toFixed(3)}°${x<0?'W':'E'}`}
-function bar(arr,src){return `<span class="line">${arr.map(([k,v])=>`<b style="background:${color(k)};flex:${v}" title="${esc(groupLabel(k))} · ${sharesOnly(src)?groupPct(v,0,src):fmt(v)}"></b>`).join('')}</span>`}
+function bar(arr,src,m){return `<span class="line">${arr.map(([k,v])=>`<b style="background:${color(k,m)};flex:${v}" title="${esc(groupLabel(k))} · ${sharesOnly(src)?groupPct(v,0,src):fmt(v)}"></b>`).join('')}</span>`}
 function measureActions(entries,other,history){
   const canExpand=entries.length>4;
   const more=canExpand?`<button class="more link" id="more" aria-expanded="${showMore}">${showMore?'Show fewer':nameLanguage==='en'?'Show all '+entries.length+' groups':`Show all groups (${entries.length})`} ${icon(showMore?'up':'arrow')}</button>`:'';
@@ -20,15 +20,15 @@ function distribution(entries,total,m,src,other=null,history=null,denominator=to
   const rowCount=history?.length?Math.min(4,Math.max(...history.map(r=>r[4].length/2))):0;
   const base=share?entries.reduce((a,d)=>a+d[1],0):denominator;
   let u=0,stops=entries.map(([k,v])=>{
-    let a=u;u+=360*v/base;return `${color(k)} ${a}deg ${u}deg`
+    let a=u;u+=360*v/base;return `${color(k,m)} ${a}deg ${u}deg`
   });
   let ring=multi||mapStyle==='area'?'':`<div class="donut" style="background:conic-gradient(${stops.join(',')})" aria-hidden="true"></div>`;
   let num=grid?`<span>Strongest map evidence</span><strong style="font-size:23px">${esc(groupLabel(entries[0][0]))}</strong>`:`<span>${selectedTile?.parts?'Population in mapped entries':share?'Resident population':m==='U'&&src==='at'?'Citizens enumerated':registerScope(selected)?.count||'Recorded population'}</span><strong>${fmt(total)}</strong>`;
   return `<div class="dist">${ring}<div class="num">${num}</div></div>
-  ${mapStyle==='area'&&!multi?'<div class="mixLine">'+bar(entries,src)+'</div>':''}
+  ${mapStyle==='area'&&!multi?'<div class="mixLine">'+bar(entries,src,m)+'</div>':''}
   ${share?'<p class="small">'+(declaration(src)?'Shares use valid declarations. Population includes all residents.':'The source gives rounded shares and total population only.')+'</p>':''}
   ${multi?'<p class="small">People could give multiple answers. The percentages may exceed 100% in total.</p>':''}
-  <div class="shares" ${rowCount?`style="--share-rows:${rowCount}"`:''}>${rows.map(([k,v])=>`<div class="share"><span class="key" translate="no">${dot(k)}${esc(groupLabel(k,m))}</span><span>${grid||share?'':fmt(v)}</span><strong>${groupPct(v,denominator,src)}</strong></div>`).join('')}</div>
+  <div class="shares" ${rowCount?`style="--share-rows:${rowCount}"`:''}>${rows.map(([k,v])=>`<div class="share"><span class="key" translate="no">${dot(k,m)}${esc(groupLabel(k,m))}</span><span>${grid||share?'':fmt(v)}</span><strong>${groupPct(v,denominator,src)}</strong></div>`).join('')}</div>
   ${measureActions(entries,other,history)}`
 }
 // Rank named groups by peak share across measures, with unallocated categories at the top.
@@ -172,7 +172,7 @@ function histChart(p){
     const total=responseTotal(v),height=prefer?100*n/max:100;
     let text=t+' · '+question(r)+' · '+fmt(n)+(multiple(m,s)?' people · '+fmt(total)+' responses':'');
     if(coverage[j])text+=' · '+coverage[j];
-    return `<button data-index="${j}" ${coverage[j]?'data-partial':''} class="${choose(p,year)===r?'this':''} ${m==='L'||m==='U'?'language':''}" aria-label="${esc(text)}" title="${esc(text)}">${stacks[j].reverse().map(([k,v])=>`<b data-group="${k}" style="height:${height*v/total}%;background:${color(k)}"></b>`).join('')}</button>`
+    return `<button data-index="${j}" ${coverage[j]?'data-partial':''} class="${choose(p,year)===r?'this':''} ${m==='L'||m==='U'?'language':''}" aria-label="${esc(text)}" title="${esc(text)}">${stacks[j].reverse().map(([k,v])=>`<b data-group="${k}" style="height:${height*v/total}%;background:${color(k,m)}"></b>`).join('')}</button>`
   }).join('')}</div><div id="axis">${axis.map(j=>`<span>${arr[j][0]}</span>`).join('')}</div>`:''}
   <div id="chartNote">${esc(msg.split(/(?<=\.) /).map(tr).join(' '))}</div>`
 }
@@ -210,9 +210,9 @@ function surveyDetail(p,names){
   out+=`<div class="subrow"><h3>${question(r)}</h3><span class="stamp">${r[0]}</span></div>
     <p class="minor">${rate?esc(r[7]):esc(surveySample(r))+' · '+esc(r[7])+' · survey percentages'}</p>
     <div class="surveyShares">${pairs(r[4]).map(([k,v])=>`
-      <div><span class="key" translate="no">${dot(k)}${esc(groupLabel(k,r[1]))}</span><strong>${groupPct(v,100,r[2])}</strong>
-      <span class="surveyBar"><i style="width:${v}%;background:${color(k)}"></i></span></div>`).join('')}</div>
-    <p class="info">${rate?'The ring highlights one percentage. Check the source note for who was counted.':'Only positive shares appear here. Rounding and multiple answers can affect the total.'}</p>`;
+      <div><span class="key" translate="no">${dot(k,r[1])}${esc(groupLabel(k,r[1]))}</span><strong>${groupPct(v,100,r[2])}</strong>
+      <span class="surveyBar"><i style="width:${v}%;background:${color(k,r[1])}"></i></span></div>`).join('')}</div>
+    <p class="info">${rate&&r[4].length>2?'The ring shows the largest estimated share. Rounding can affect the total.':rate?'The ring highlights one percentage. Check the source note for who was counted.':'Only positive shares appear here. Rounding and multiple answers can affect the total.'}</p>`;
   return out+regionalNotes(p,r)
 }
 function detail(){
@@ -338,7 +338,7 @@ function detail(){
      const describe=(k,v)=>{
        const number=sharesOnly(r[2])?'':fmt(v)+' · ';
        const multipleNote=multiple(r[1],r[2])?' of residents · '+pct(v,responseTotal(r[4]))+' of responses':'';
-       $('chartNote').innerHTML=`<strong>${r[0]} · ${fmt(r[3])}</strong> · ${question(r)}<br>${dot(k)} ${esc(groupLabel(k,r[1]))} · ${number}${groupPct(v,groupTotal(r),r[2])}${multipleNote}${coverage?'<br>'+esc(coverage):''}`
+       $('chartNote').innerHTML=`<strong>${r[0]} · ${fmt(r[3])}</strong> · ${question(r)}<br>${dot(k,r[1])} ${esc(groupLabel(k,r[1]))} · ${number}${groupPct(v,groupTotal(r),r[2])}${multipleNote}${coverage?'<br>'+esc(coverage):''}`
        localize($('chartNote'))
      };
      b.onmouseenter=b.onfocus=()=>describe(r[4][0],r[4][1]);

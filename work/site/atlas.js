@@ -120,12 +120,55 @@ const colors={iespeak:'#31835e',ieno:'#657d9c',ieblank:'#969d9a',
  gbwb:'#d7a752',gbwi:'#408a6c',gbgt:'#ce713d',gbwo:'#5987bb',gbwc:'#b981a0',gbwa:'#7d73ac',gbws:'#847f49',gbmo:'#cc8e84',
  gbin:'#c6494b',gbpk:'#238987',gbbd:'#904799',gbas:'#ca8769',gbca:'#447c9c',gbaf:'#334d79',gbbo:'#66804a',gbar:'#995635',
  iewt:'#cc7438',ieas:'#b04a7a',iebl:'#394e82',ieot:'#977a55',ieu:'#a0aba8',local21:'#497a72',rl31:'#669688',heb:'#994cad',cimb:'#2a8b7b',moch:'#ca7830',fi:'#287bad',sv:'#efb840',sami:'#c15454',fiBalance:'#a1aaa5',slav51:'#9670ad',pomak:'#608cad',jwlang:'#5d408c',k70:'#a8aba5',bss:'#589993',et:'#45837b',lv:'#b65c39',lt:'#7e9f3c',lad:'#9b5793',nonet:'#b3a5bd',nonlt:'#a28da9',md:'#c9803a',gag:'#747bb8',foreign:'#aeb2aa',unlang:'#b7bcb8',al:'#c84275',mk:'#bf8435',mu:'#8365ad',me:'#a04963',yu:'#637897',scr:'#aa8062',admin:'#c5c7c3',refuse:'#b4b6b5',noans:'#babfbc',eg:'#a1763e',ash:'#cb846b',rua:'#7565ad',cms:'#458c9b',cslo:'#348e95',south:'#aa9b65',southall:'#7e9761',stateless:'#b3aead',hu:'#db5734',ro:'#edbf38',de:'#3479ad',sk:'#2b9d91',rt:'#7962aa',hr:'#d5809d',sr:'#4c9560',bg:'#9d8c49',rm:'#a16a38',pl:'#a53964',it:'#86ad51',sl:'#9b7234',ot:'#a6aaa2',of:'#727e82',ns:'#b6b9b1',csm:'#68a5ba',sc:'#ac776e',itl:'#85aa53',jw:'#59387b',ua:'#6959a1',yi:'#775196',se:'#df7c47',sx:'#3f95b7',cz:'#66aaba',cm:'#588993',ud:'#b0b4ab',na:'#bcbdb8',ou:'#868d89',du:'#8c928e',ru:'#9e627a',bs:'#9284bd',su:'#939f9e',rest:'#b5b7b0',fr:'#bb5264',roh:'#da993c',nonch:'#959497',en:'#c47960',es:'#e5b55c',tr:'#d9786f',gr:'#408d98',mo:'#4f9b72',al:'#c84275',by:'#a59157',ar:'#daa74d'};
-Object.assign(colors,{depupils:colors.de,restpupils:colors.rest});
-function color(k){if(!colors[k]){let t=0;for(let ch of k)t=(t*29+ch.charCodeAt(0))%360;colors[k]=`hsl(${t} 40% 49%)`}return colors[k]}
+// Match swatches across sources without changing the groups stored in a return.
+Object.assign(colors,{
+  vl:'#ad761b',md:'#e0a167',ar:'#c77940',mr:'#96512d',roar:'#c19e55',extra129:'#d4a84b',
+  sx:'#69a9ca',sw:'#244e78',rl:'#763d5a',nl:'hsl(58 40% 49%)',fl:'hsl(350 40% 49%)',
+  jwlang:'#7055a7',extra138:'#8a6bb8',extra69:'#37598f',
+  kz:'#af4b64',fi_ky:'#4baf64',extra425:'#af4b75'
+});
+Object.assign(colors,{
+  depupils:colors.de,restpupils:colors.rest,extra21:colors.ar,extra39:colors.jwlang,
+  extra65:colors.rt,fi_kk:colors.kz,extra192:colors.kz,extra415:colors.extra425
+});
+const countrySwatches=new Map(Object.entries({
+  'Romanian and Aromanian':'roar','Moldovan and Romanian':'extra129','"Macedo-Romanians"':'mr',
+  'Dutch only':'nl',Flemish:'fl','Flemish only':'nl','German only':'de',Saxons:'sx',Swabians:'sw',
+  'Russians-Lipovans':'rl',Rusyns:'rt','Ruthenian or Ukrainian':'rua',
+  '"Jewish"':'jwlang','Jewish language (source category)':'extra138',
+  '(Judeo-)Spanish':'extra69','Judeo-Spanish':'extra69',Hebrew:'heb',
+  Ladin:'lad','Sámi':'sami',Romansh:'roh',Czechoslovak:'cslo','Slovene alone':'sl',
+  Kazakh:'kz','Kazakh (1926)':'kz','Kirghiz-Kaisak':'kz',Kyrgyz:'fi_ky','Kara-Kirghiz':'fi_ky'
+}));
+const flemishGroup='ct466c656d697368';
+const flemishMeasures=new Set();
+const languageMeasure=m=>m==='L'||m==='U';
+function color(k,m){
+  // This group ID is shared by Flemish language and ethnicity returns.
+  if(k===flemishGroup&&languageMeasure(m))return colors.nl;
+  if(!colors[k]){
+    const alias=k.startsWith('ct')&&countrySwatches.get(labels[k]);
+    if(alias)colors[k]=colors[alias];
+    else{
+      let t=0;
+      for(const ch of k)t=(t*29+ch.charCodeAt(0))%360;
+      colors[k]=`hsl(${t} 40% 49%)`
+    }
+  }
+  return colors[k]
+}
+function legendSwatches(k){
+  return k===flemishGroup&&flemishMeasures.size?[...flemishMeasures].map(m=>color(k,m)):[color(k)]
+}
 function label(k,m=''){
   return k==='mu'&&m==='N'?'Muslim (nationality)':m==='L'&&k==='rm'?'Romani':m==='L'&&k==='ir'?'Persian':m==='L'&&k==='rt'?'Ruthenian':(labels[k]||k).replace(/["“”„«»]/g,'')
 }
-const dot=k=>`<span class="dot" style="--color:${color(k)}"></span>`;
+const swatch=ink=>`<span class="dot" style="--color:${ink}"></span>`;
+const dot=(k,m)=>swatch(color(k,m));
+function legendDot(k){
+  const [ink,other]=legendSwatches(k);
+  return swatch(other?`linear-gradient(90deg,${ink} 50%,${other} 50%)`:ink)
+}
 const pairs=v=>{let a=[];for(let i=0;i<v.length;i+=2)a.push([v[i],v[i+1]]);return a};
 const noteBySrc=s=>s.startsWith('ksh')?(s==='ksh01'?'Capital city':'County'):db.ext[s]?.[2]||(s.startsWith('tksk')?'Locality / municipality':s==='bg'||s==='h41'?'City':s==='bk'?'Municipality':s==='at'?'District':s==='hr'||s==='hr00'?'Political commune':s==='RO2021'||s.startsWith('RC')?'Municipality / commune':/^(SK|CZ|HU)/.test(s)?'Municipality':'Settlement');
 const continents={RO:'Romania',SK:'Slovakia',HU:'Hungary',HR:'Croatia',RS:'Serbia',BA:'Bosnia and Herzegovina',CZ:'Czechia',RC:'Romania'};
@@ -531,6 +574,7 @@ function updateRecords(){
     leaveTable()
   }
   all=[];ranked={};let types=new Set();
+  flemishMeasures.clear();
   const regional=regionalView();
   if(mode==='c'){
     const dates=shownYears(),pool=regional?currentRegions():censusPool(dates);
@@ -556,6 +600,7 @@ function updateRecords(){
       let counts=r[4],lead=counts[0],value=0;
       for(let j=0;j<counts.length;j+=2){
         ranked[counts[j]]=(ranked[counts[j]]||0)+rankingWeight(counts[j+1],r);
+        if(counts[j]===flemishGroup&&counts[j+1]>0)flemishMeasures.add(languageMeasure(r[1])?'L':'N');
         if(counts[j]===key)value=counts[j+1]/shareBase(r);
       }
       if(p.swiss){
@@ -606,7 +651,7 @@ function styleControls(){
   $('countryNote').hidden=$('countryBasis').hidden=!countryView();
   if(countryView()){
     $('countryScope').textContent=surveyView()?
-      'Each ring shows a published rate or the most frequent survey answer. Select a ring to see the question and who it covers.':
+      'Each ring shows a rate, the leading survey answer or the largest estimated share. Select a ring to see its source and scope.':
       'Diamonds mark circles too small to see clearly. Select a symbol to see who was counted and where.';
     for(const button of $('countryBasis').querySelectorAll('[data-evidence]'))
       button.setAttribute('aria-pressed',button.dataset.evidence===regionLayout)
@@ -795,10 +840,10 @@ function blendControls(list){
   $('resetBlend').disabled=!excludedColors.size;
   // Keep the focused checkbox and scroll position when a repaint refreshes the legend.
   const box=$('blendKeys'),groups=[...new Set([...list,...excludedColors])];
-  const order=[nameLanguage,topYear,...groups].join('|');
+  const order=[nameLanguage,topYear,[...flemishMeasures].join(''),...groups].join('|');
   if(box.dataset.order!==order){
     box.dataset.order=order;
-    $('blendOptions').innerHTML=groups.map(k=>`<label>${dot(k)}${esc(groupLabel(k,topYear))}<input type="checkbox" value="${esc(k)}"></label>`).join('')
+    $('blendOptions').innerHTML=groups.map(k=>`<label>${legendDot(k)}${esc(groupLabel(k,topYear))}<input type="checkbox" value="${esc(k)}"></label>`).join('')
   }
   for(const input of box.querySelectorAll('input'))input.checked=!excludedColors.has(input.value);
   searchBlend()
@@ -818,7 +863,7 @@ function legend(){
   const list=Array.from(new Set([key,...priority,...links])).filter(k=>k&&ranked[k]);
   blendControls(list);
   legendOrder=filteredBlend()?list.filter(k=>!excludedColors.has(k)):list;
-  const item=k=>`<button class="key ${k===key?'activeKey':''}" data-key="${k}">${dot(k)}${esc(groupLabel(k,topYear))}${k===key?' ×':''}</button>`;
+  const item=k=>`<button class="key ${k===key?'activeKey':''}" data-key="${k}">${legendDot(k)}${esc(groupLabel(k,topYear))}${k===key?' ×':''}</button>`;
   const keys=$('keys');
   keys.innerHTML='';
   for(let k of legendOrder.slice(0,8)){

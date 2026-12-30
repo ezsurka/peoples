@@ -218,18 +218,19 @@ function prepareGrid(){
   }
   cellIndex=cell;gridData=grid;
   gridCanvas=document.createElement('canvas');gridCanvas.width=1121;gridCanvas.height=2160;
-  palette=gridGroups.map(rgb);
+  palette=gridGroups.map(k=>rgb(k));
 }
 // Share the atlas palette (including computed HSL colors) with the HEG grid.
 const rgbCache=new Map();
 let mixCache=new WeakMap();
 const well=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
-function rgb(k){
-  if(!rgbCache.has(k)){
-    well.fillStyle=color(k);well.fillRect(0,0,1,1);
-    rgbCache.set(k,well.getImageData(0,0,1,1).data)
+function rgb(k,m){
+  const ink=color(k,m);
+  if(!rgbCache.has(ink)){
+    well.fillStyle=ink;well.fillRect(0,0,1,1);
+    rgbCache.set(ink,well.getImageData(0,0,1,1).data)
   }
-  return rgbCache.get(k)
+  return rgbCache.get(ink)
 }
 // Only the paint weights change. The legend, inspector and share highlights
 // still have every observation, including multiple answers and rounded HEG shares.
@@ -252,12 +253,12 @@ function changeBlend(k,include){
   if(mode==='e')drawGrid();
   legend();requestMap(true)
 }
-function blendChannels(v,grid=false){
+function blendChannels(v,grid=false,m){
   let r=0,g=0,b=0,sum=0,removed=false;
   for(let i=0;i<v.length;i+=2){
     const id=v[i],name=grid?gridGroups[id]:id;
     if(excludedColors.has(name)){removed=true;continue}
-    const n=grid?v[i+1]/1000:v[i+1],channels=grid?palette[id]:rgb(name);
+    const n=grid?v[i+1]/1000:v[i+1],channels=grid?palette[id]:rgb(name,m);
     r+=n*channels[0];g+=n*channels[1];b+=n*channels[2];sum+=n
   }
   if(!sum)return removed?emptyBlend:rgb('na').slice(0,3);
@@ -267,9 +268,9 @@ function blendChannels(v,grid=false){
 }
 function mixColor(record){
   const v=record[4];
-  if(v.length===2&&!excludedColors.has(v[0]))return color(v[0]);
+  if(v.length===2&&!excludedColors.has(v[0]))return color(v[0],record[1]);
   if(mixCache.has(record))return mixCache.get(record);
-  const fill='rgb('+blendChannels(v).join(',')+')';
+  const fill='rgb('+blendChannels(v,false,record[1]).join(',')+')';
   mixCache.set(record,fill);return fill
 }
 const populationRadius=(n,unit)=>Math.sqrt(n)*unit;
@@ -441,7 +442,7 @@ function fillAreas(c){
         if(!intersects(f))continue;
         areaHits.push({f,a});
         if(mapStyle==='pie')continue;
-        c.fillStyle=key?color(key):mixColor(a.r);
+        c.fillStyle=key?color(key,a.r[1]):mixColor(a.r);
         if(key)c.globalAlpha=groupOpacity(a);
         c.fill(f.p,'evenodd');
         if(a.context)hatchGap(c,f);
@@ -545,7 +546,7 @@ function diskParts(a){
   return sectorOrders.get(r)
 }
 function drawDisk(c,record,x,y,r,highlight='',plate=false,dist=record[4]){
-  const single=highlight||(dist.length===2?color(dist[0]):null);
+  const m=record[1],single=highlight||(dist.length===2?color(dist[0],m):null);
   if(single){
     c.fillStyle=single;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()
   }else{
@@ -554,7 +555,7 @@ function drawDisk(c,record,x,y,r,highlight='',plate=false,dist=record[4]){
     for(let i=0;i<dist.length;i+=2){
       const end=start+Math.PI*2*dist[i+1]/total;
       if(end>start){
-        c.fillStyle=color(dist[i]);c.beginPath();c.moveTo(x,y);c.arc(x,y,r,start,end);c.closePath();c.fill()
+        c.fillStyle=color(dist[i],m);c.beginPath();c.moveTo(x,y);c.arc(x,y,r,start,end);c.closePath();c.fill()
       }
       start=end
     }
@@ -587,7 +588,7 @@ function drawMarker(c,a){
     c.beginPath();c.arc(x,y,r*.64,0,Math.PI*2);
     c.lineWidth=r*.48;c.strokeStyle='#e2e4df';c.stroke();
     c.beginPath();c.arc(x,y,r*.64,start,start+share*Math.PI*2);
-    c.strokeStyle=color(key||a.lead);c.stroke();
+    c.strokeStyle=color(key||a.lead,a.r[1]);c.stroke();
     c.restore();return
   }
   if(key)c.globalAlpha=groupOpacity(a);
@@ -599,7 +600,7 @@ function drawMarker(c,a){
     c.strokeStyle='#185153';c.lineWidth=1.4;c.stroke();
     c.restore()
   }
-  drawDisk(c,a.r,x,y,r,key?color(key):'',false,key?a.r[4]:diskParts(a));
+  drawDisk(c,a.r,x,y,r,key?color(key,a.r[1]):'',false,key?a.r[4]:diskParts(a));
   if(isDistrict(a.r)&&r>1.3){
     c.setLineDash([2.5,2.5]);c.beginPath();c.arc(x,y,r+1.6,0,Math.PI*2);c.lineWidth=.9;c.strokeStyle='#425655';c.stroke();c.setLineDash([])
   }
@@ -972,7 +973,7 @@ function tooltip(x,y){
   const subtitleFor=a=>reportedPercent(a.r[2])?surveySample(a.r):a.context?'Historic area mix · '+formatShare(100*a.landShare)+' land coverage':areaSubtitle(a)+' · '+fmt(a.r[3])+' '+(registerScope(a.p)?.unit||'people');
   const [title,subtitle,data,total,kind]=item?[areaName(item),subtitleFor(item),pairs(item.r[4]),item.r[3],item.r[1]]:[coords(lon,lat),'HEG · Regional estimate',lst,1000,'E'];
   let arr=key&&data.some(([k])=>k===key)?[data.find(([k])=>k===key),...data.filter(([k])=>k!==key)]:data;
-  h.innerHTML=`<strong translate="no">${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item?.context?'<small class="caution">No separate local return. Select to open Historic Tiles.</small>':''}${item&&!item.context&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&!item.context&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!reportedPercent(item.r[2])&&!multiple(kind,item.r[2])?bar(data,item?.r[2]):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k)}${esc(groupLabel(k,kind))} <b style="padding-left:12px">${groupPct(v,item?groupTotal(item.r):total,item?.r[2])}</b></div>`).join('')}`;
+  h.innerHTML=`<strong translate="no">${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item?.context?'<small class="caution">No separate local return. Select to open Historic Tiles.</small>':''}${item&&!item.context&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&!item.context&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!reportedPercent(item.r[2])&&!multiple(kind,item.r[2])?bar(data,item?.r[2],kind):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k,kind)}${esc(groupLabel(k,kind))} <b style="padding-left:12px">${groupPct(v,item?groupTotal(item.r):total,item?.r[2])}</b></div>`).join('')}`;
   }
   localize(h);
   h.hidden=false;h.style.left=clamp(x+18+h.offsetWidth<W?x+18:x-18-h.offsetWidth,4,W-4-h.offsetWidth)+'px';

@@ -295,7 +295,13 @@ function exportImage(){
  let x=16;
  for(let k of key?[key]:legendOrder){
    let n=groupLabel(k,topYear),w=c.measureText(n).width+29;if(x+w>W-7)break;
-   c.fillStyle=color(k);c.beginPath();c.arc(x+5,50,5,0,7);c.fill();c.fillStyle='#264448';c.fillText(n,x+16,55);x+=w
+   const [ink,other]=legendSwatches(k);
+   c.fillStyle=ink;
+   if(other){
+     const split=c.createLinearGradient(x,50,x+10,50);
+     split.addColorStop(.5,ink);split.addColorStop(.5,other);c.fillStyle=split
+   }
+   c.beginPath();c.arc(x+5,50,5,0,7);c.fill();c.fillStyle='#264448';c.fillText(n,x+16,55);x+=w
  }
  for(const line of lines){c.translate(0,20);c.fillText(line,16,55,W-32)}
  x=16;

@@ -43,7 +43,7 @@ function makeContext(base){
       c.lineWidth=.55/z;
       for(const a of areaPaintOrder){
         for(const f of a.outline.paths)if(intersects(f)){
-          c.fillStyle=key?color(key):mixColor(a.r);
+          c.fillStyle=key?color(key,a.r[1]):mixColor(a.r);
           c.globalAlpha=key?groupOpacity(a):1;
           c.fill(f.p,'evenodd');
           if(!key){c.strokeStyle=c.fillStyle;c.stroke(f.p)}
