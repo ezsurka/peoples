@@ -177,10 +177,21 @@ def transcriptions():
     # Statbel uses mutually exclusive language combinations. The printed
     # speaker totals below the early table overlap. Use them only as checks.
     for year, values, controls, note in [
+        # The corrected 1880 rows are for ages 2+. The summary gives
+        # German as 91,037, but the four detailed cells give 91,087.
+        (1880, [5520009 - 147917 - 135141, 2230316, 2485384, 39550, 423752, 35250, 2956, 13331, 6412],
+         [2702649, 2925423, 91087], 'The 1897 yearbook corrects returns from 15 municipalities. '
+         'It excludes 283,058 children under two and puts deaf-mute respondents in the last category. '
+         'The four cells including German sum to 91,087. The separate speaker summary prints 91,037.'),
         (1890, [6069321, 2485072, 2744271, 32206, 700997, 58590, 7028, 36185, 4972],
          [3280844, 3488481, 134009], 'Young children were assigned the language used most often in their household.'),
         (1900, [6693548, 2574805, 2822005, 28314, 801587, 66447, 7238, 42889, 350263],
          [3485728, 3673719, 144888], 'Children too young to speak are in the group reporting none of the three languages.'),
+        (1910, [7423784, 2833334, 3220662, 31415, 871288, 74993, 8652, 52547, 330893], None,
+         'Pre-war territory. The last category includes children under two.'),
+        (1920, [7465782, 2854886, 3185226, 61796, 967958, 53460, 2396, 34060, 306000], None,
+         'The revised table includes the eastern cantons and La Calamine. The earlier series '
+         'for the pre-war territory counted 7,405,569. These are alternative totals.'),
         (1930, [8092004, 3039315, 3473291, 69033, 1045601, 67140, 9332, 54086, 334206], None,
          'The last category includes children under two.'),
         (1947, [8512195, 2910523, 3554230, 58955, 1325911, 83315, 23318, 215985, 339958], None,
@@ -188,12 +199,24 @@ def transcriptions():
     ]:
         if controls:
             assert [sum(values[k] for k in cols) for cols in ((1, 4, 5, 7), (2, 4, 6, 7), (3, 5, 6, 7))] == controls
-        doc = '1905_036.pdf#page=164' if year < 1930 else '1957_078.pdf#page=83'
-        url = 'https://doc.statbel.fgov.be/publications/S000.A4/S000.A4F_Ann_stat_' + doc
+        publisher = 'Belgian statistical yearbook'
+        if year in (1910, 1920):
+            publisher = 'Belgian Central Statistical Office'
+            doc = 'S210.B1/S210.B1N_volkstelling_1930_Deel_II.pdf#page=14'
+            location = f'1930 census, vol. II, table II, p. 12, Le Royaume, {year} panel'
+        else:
+            if year == 1880:
+                edition, location = '1897_028.pdf#page=164', '1897 pp. 88–89, Le Royaume. Ages on pp. 68–69.'
+            elif year < 1930:
+                edition, location = '1905_036.pdf#page=164', 'Kingdom total, 1905 pp. 92–93'
+            else:
+                edition, location = '1957_078.pdf#page=83', 'Kingdom total, 1957 p. 49'
+            doc = 'S000.A4/S000.A4F_Ann_stat_' + edition
+        url = 'https://doc.statbel.fgov.be/publications/' + doc
         headers = ['French only', 'Flemish only', 'German only', 'French and Flemish', 'French and German',
                    'Flemish and German', 'All three national languages', 'None of the three']
-        add('BE', year, 'L', 'Belgium', 'National languages spoken', values[0], 'Belgian statistical yearbook',
-            url, 'Kingdom total, 1905 pp. 92–93' if year < 1930 else 'Kingdom total, 1957 p. 49',
+        question = 'National languages spoken' + (' · ages 2+' if year == 1880 else '')
+        add('BE', year, 'L', 'Belgium', question, values[0], publisher, url, location,
             'Speakers appear once in their reported language combination. ' + note,
             dict(zip(headers, values[1:], strict=True)))
 
@@ -2172,6 +2195,47 @@ def romania():
         {'Hungarian': hungarian, 'Remaining students': total - hungarian})
 
 
+def soviet_students():
+    # Table II lists the republic of study, the nationality named for that
+    # republic, Russians elsewhere and other nationalities. The Russian SFSR
+    # has just two groups. Use the four non-atlas republics as controls only.
+    rows = (
+        ('RU', 'Russian SFSR', 'Russian', 1496097, 1241587, 0, 254510),
+        ('UA', 'Ukrainian SSR', 'Ukrainian', 417748, 260945, 125464, 31339),
+        ('BY', 'Byelorussian SSR', 'Belarusian', 59296, 40003, 12718, 6575),
+        ('UZ', 'Uzbek SSR', 'Uzbek', 101271, 47758, 26280, 27233),
+        ('KZ', 'Kazakh SSR', 'Kazakh', 77135, 31351, 34039, 11745),
+        ('GE', 'Georgian SSR', 'Georgian', 56322, 43238, 5390, 7694),
+        ('AZ', 'Azerbaijan SSR', 'Azerbaijani', 36017, 25509, 5311, 5197),
+        ('LT', 'Lithuanian SSR', 'Lithuanian', 26713, 23758, 1572, 1383),
+        ('MD', 'Moldavian SSR', 'Moldavian', 19217, 9702, 4393, 5122),
+        ('LV', 'Latvian SSR', 'Latvian', 21568, 13940, 5251, 2377),
+        ('KG', 'Kirghiz SSR', 'Kyrgyz', 17379, 8182, 6345, 2852),
+        ('TJ', 'Tajik SSR', 'Tajik', 19959, 9473, 4680, 5806),
+        ('AM', 'Armenian SSR', 'Armenian', 20165, 19080, 645, 440),
+        ('TM', 'Turkmen SSR', 'Turkmen', 13151, 7285, 3915, 1951),
+        ('EE', 'Estonian SSR', 'Estonian', 13507, 11092, 1930, 485),
+    )
+    assert [sum(col) for col in list(zip(*rows))[3:]] == [2395545, 1792903, 237933, 364709]
+    for code, place, label, total, local, russian, other in rows:
+        assert total == local + russian + other
+        if code in ('UZ', 'KG', 'TJ', 'TM'):
+            continue
+        page = 246 if code in ('AM', 'EE') else 245
+        groups = {label: local}
+        if russian:
+            groups['Russian'] = russian
+        groups['Other nationalities'] = other
+        add(code + '-UNI', 1960, 'N', place + ' · higher education', 'Student nationality', total,
+            'Dmytro Solovey · Prolog (1963)',
+            f'https://diasporiana.org.ua/wp-content/uploads/books/21151/file.pdf#page={page}',
+            'Ukrainian Science in Colonial Fetters, appendix II, pp. 246–247, citing Высшее образование '
+            'в СССР, pp. 128–155. See also table 15б on p. 63.',
+            'Students enrolled in higher education at the start of 1960–61, by republic of study. '
+            'The table reports nationality. It gives no citizenship or teaching language breakdown. '
+            'Students could study outside their home republic. This register covers only students.', groups)
+
+
 def poland():
     add('PL', 1921, 'N', 'Poland · 1921 census area', 'Declared nationality', 25694700,
         'Polish census · reproduced by A. Jeziorkowska-Polakowska and S. J. Dąbrowski',
@@ -3066,6 +3130,7 @@ def main(cache):
     uk_censuses(cache)
     liechtenstein()
     romania()
+    soviet_students()
     poland()
     central(cache)
     tiflis(cache)

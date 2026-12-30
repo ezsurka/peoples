@@ -4,15 +4,18 @@ AL-LIN,Lin,20.64,41.07,
 AL-NC,Four Albanian districts,19.82,41.33,
 AD,Andorra,1.52,42.51,20
 AM,Armenia,44.51,40.18,51
+AM-UNI,Armenia · higher education,44.51,40.18,
 AM-EDU,Erivan province schools,44.51,40.18,
 AM-ERI,Erivan city,44.51,40.18,
 AT,Austria,16.37,48.21,40
 AT-BGL,Burgenland,16.52,47.85,
 AT-KTN,Carinthia,14.31,46.62,
 AZ,Azerbaijan,49.87,40.41,31
+AZ-UNI,Azerbaijan · higher education,49.87,40.41,
 AZ-BAK,Baku,49.87,40.41,
 AZ-RUR,Rural Baku governorate,49.87,40.41,
 BY,Belarus,27.56,53.90,112
+BY-UNI,Belarus · higher education,27.56,53.90,
 BY-GRO,Grodno districts,23.83,53.68,
 BE,Belgium,4.35,50.85,56
 BE-BRU-EDU,German school in Brussels,4.349,50.850,
@@ -32,6 +35,7 @@ DK-CPH-EDU,St Petri School in Copenhagen,12.566,55.676,
 DK-NS,Northern Schleswig,9.42,55.04,
 DK-TON,Tønder area,8.86,54.94,
 EE,Estonia,24.75,59.44,233
+EE-UNI,Estonia · higher education,24.75,59.44,
 EE-TAL,Tallinn,24.75,59.44,
 FI,Finland,24.94,60.17,246
 FR,France,2.35,48.86,250
@@ -41,6 +45,7 @@ FR-FIN,Finistère,-4.10,48.00,
 FR-HR,Haut-Rhin,7.36,48.08,
 FR-MOS,Moselle,6.18,49.12,
 GE,Georgia,44.79,41.72,268
+GE-UNI,Georgia · higher education,44.79,41.72,
 GE-AKH,Rural Akhalkalaki,43.49,41.41,
 GE-TIF,Rural Tiflis,44.79,41.72,
 DE,Germany,13.4,52.52,276
@@ -65,14 +70,17 @@ IT-BOL,South Tyrol,11.35,46.50,
 IT-TRS,Trieste,13.77,45.65,
 IT-VG,Venezia Giulia and Zara,13.77,45.65,
 KZ,Kazakhstan,51.37,51.23,398
+KZ-UNI,Kazakhstan · higher education,51.37,51.23,
 KZ-AKM,Akmolinsk districts,69.39,53.28,
 XK,Kosovo,21.16,42.66,
 XK-PRI,Prishtina region,21.16,42.66,
 XK-PZR,Prizren,20.74,42.21,
 LV,Latvia,24.11,56.95,428
+LV-UNI,Latvia · higher education,24.11,56.95,
 LV-RIG,Riga,24.11,56.95,
 LI,Liechtenstein,9.52,47.14,438
 LT,Lithuania,23.90,54.90,440
+LT-UNI,Lithuania · higher education,23.90,54.90,
 LT-VIL,Vilnius districts,25.28,54.69,
 LU,Luxembourg,6.13,49.61,442
 LU-DON,Doncols and Sonlez,5.84,49.97,
@@ -80,6 +88,7 @@ LU-DUD,Dudelange,6.08,49.48,
 LU-EUR-EDU,European School in Luxembourg,6.133,49.610,
 MT,Malta,14.51,35.90,470
 MD,Moldova,28.83,47.01,498
+MD-UNI,Moldova · higher education,28.83,47.01,
 MD-BD-EDU,Bender girls’ school,29.47,46.83,
 MD-CH-EDU,Chișinău girls’ school,28.83,47.01,
 MD-MAS,Moldavian ASSR,29.62,47.94,
@@ -117,6 +126,7 @@ RO-TM,Tisza–Maros,21.23,45.76,
 RO-TR,Transylvania,23.59,46.77,
 RO-UNI,Romanian university students,26.10,44.43,
 RU,Russia,37.62,55.75,643
+RU-UNI,Russia · higher education,37.62,55.75,
 RU-MOS-EDU,German embassy school in Moscow,37.618,55.752,
 RU-SPB,St Petersburg,30.32,59.94,
 SM,San Marino,12.45,43.94,674
@@ -149,11 +159,13 @@ SE,Sweden,18.07,59.33,752
 SE-SAM,Sámi census supplement,18.07,59.33,
 SE-EDU,Swedish compulsory schools,18.07,59.33,
 SE-STO-EDU,German school in Stockholm,18.069,59.329,
+SE-TOR,Tornedalen,23.654,66.388,
 CH,Switzerland,7.45,46.95,756
 TR,Türkiye,29.00,41.01,792
 TR-KAR,Kars oblast,43.10,40.60,
 TR-KAR-EDU,Kars primary schools,43.10,40.60,
 UA,Ukraine,30.52,50.45,804
+UA-UNI,Ukraine · higher education,30.52,50.45,
 UA-BUK,Bukovina · Chernivtsi,25.94,48.29,
 UA-GAL,Galicia · Lviv,24.03,49.84,
 UA-ZAK,Transcarpathia,22.30,48.62,

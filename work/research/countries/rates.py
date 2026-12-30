@@ -1,6 +1,7 @@
-"""Single percentages from published sources, separate from population counts."""
+"""Published and estimated percentages, separate from population counts."""
 
 from . import group_id
+from .estimates import attach_estimates
 
 
 def attach_rates(data, roster):
@@ -193,6 +194,7 @@ def attach_rates(data, roster):
             + 'Inspectors reported lower results on follow-up. The statistics office questioned '
             'the reliability of small-area comparisons. No district totals are inferred.')
 
+    attach_estimates(data, roster, points, catalogue)
     for point in points.values():
         point[3].sort(key=lambda row: row[0])
     data['countryRates'] = points

@@ -6,7 +6,11 @@ The local maps in the [main atlas](https://peoples-of-europe.vercel.app/) cover 
 
 ### Countries and historical constituents
 
-Open [Regional history → Countries](https://peoples-of-europe.vercel.app/#countries-1940) and the [20-year index](https://peoples-of-europe.vercel.app/country-coverage.html). The country layer has its own [catalogue](https://peoples-of-europe.vercel.app/country-returns.csv) of 711 records with counts in 120 distinct years. Forty-three of those dates are absent from the local inventory. The two catalogues together span 121 years. Neither includes annual values interpolated from the regional estimates.
+Open [Regional history → Countries](https://peoples-of-europe.vercel.app/#countries-1940) and the [20-year index](https://peoples-of-europe.vercel.app/country-coverage.html). The country layer has its own [catalogue](https://peoples-of-europe.vercel.app/country-returns.csv) of 725 records with counts in 120 distinct years. Forty-three of those dates are absent from the local inventory. The two catalogues together span 121 years. Neither includes annual values interpolated from the regional estimates.
+
+The [1960–61 student registers](https://peoples-of-europe.vercel.app/research-notes.md#higher-education-in-eleven-soviet-republics) cover 11 Soviet republics. The [Belgian language tables](https://peoples-of-europe.vercel.app/research-notes.md#belgian-language-combinations) include 1880, 1910 and 1920. A school survey in [northern Sweden](https://peoples-of-europe.vercel.app/#survey-SE-TOR-1956) gives percentages for first-year pupils in 1956.
+
+The [estimate inventory](https://peoples-of-europe.vercel.app/country-estimates.csv) preserves the printed amounts and units. [Surveys & rates](https://peoples-of-europe.vercel.app/#surveys-1960) uses these estimates when the selected period lacks a more direct observation. The [source notes](https://peoples-of-europe.vercel.app/research-notes.md#historical-demographic-estimates) distinguish the authors’ classifications from census answers.
 
 The [TIMSS school survey](https://isc.bc.edu/timss1999i/pdf/T99i_Sci_All.pdf#page=133) provides 1999 home-language responses for [Latvia](https://peoples-of-europe.vercel.app/#survey-LV-1999), [Lithuania](https://peoples-of-europe.vercel.app/#survey-LT-1999) and [Moldova](https://peoples-of-europe.vercel.app/#survey-MD-1999). The percentages describe pupils’ use of the test language. The two Baltic samples each covered only one school language.
 

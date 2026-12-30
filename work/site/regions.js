@@ -27,7 +27,7 @@ const countryPoint=p=>Object.hasOwn(countryPools,p?.layout);
 function registerScope(p){
   if(p?.layout!=='countries')return;
   if(p.region==='LU-DUD')return {title:'Wartime register',count:'Surviving cards',unit:'surviving cards'};
-  if(p.region==='RO-UNI')return {title:'Higher education',count:'Enrolled students',unit:'students'};
+  if(p.region.endsWith('-UNI'))return {title:'Higher education',count:'Enrolled students',unit:'students'};
   if(p.region.endsWith('-EDU'))return {title:'School register',count:'Enrolled children',dates:'register dates'};
   if(p.region==='VA-SG')return {title:'Swiss Guard ceremony',count:'Recruits sworn in',dates:'ceremonies'}
 }
@@ -57,13 +57,14 @@ const schoolReturns={
   'GB-WLS':['GB-CAE-EDU','GB-CGN-EDU'],
   'ES-CAT':['ES-BCN-EDU'],'ES-BCN':['ES-BCN-EDU'],
   'ES-PV':['ES-BIL-EDU','ES-SS-EDU'],'ES-BIL':['ES-BIL-EDU'],
-  'SE-EDU':['SE-STO-EDU'],RU:['RU-MOS-EDU']
+  'SE-EDU':['SE-STO-EDU'],RU:['RU-MOS-EDU'],'RU-UNI':['RU-MOS-EDU']
 };
 // Earlier Hungarian and Austrian partitions have their own rules.
 const wartimeReturns={SK:['SK-WAR','SK-S'],UA:['UA-ZAK']};
 // In shifted windows a national survey can overlap departmental rates.
 // Keep the two layouts' sets of parent and child markers independent.
 const percentageReturns={};
+const percentageEvidence=new Map();
 function hasYugoslavBreakdown(code,t){
   const units=t===1921?kingdomUnits:yugoslavUnits;
   if(code!=='YU'&&!units.has(code))return false;
@@ -143,7 +144,7 @@ function useCountryReturn(p,r,start,end){
       const preferParts=country!=='YU'||!preferYugoslavTotal;
       // These enrolment figures cover only students. Use them when
       // no census qualifies or the reader selects the academic year.
-      const replacesWhole=(code,row)=>territories===schoolReturns||code==='RO-UNI'?
+      const replacesWhole=(code,row)=>territories===schoolReturns?
         points.get(code)[5].some(other=>other[0]===preferredYear&&eligible(other)):
         outranks(code,preferParts,row);
       const whole=points.get(country)?.[5].some(row=>eligible(row)&&included(p.region,row[0])&&
@@ -152,7 +153,20 @@ function useCountryReturn(p,r,start,end){
     }
     return true
   }
-  if(p.layout==='surveys')return matchesTerritory(percentageReturns);
+  if(p.layout==='surveys'){
+    // A broad estimate is a fallback for the whole series. It cannot
+    // accompany a survey or even a local rate from the same territory.
+    const country=p.region.split('-')[0];
+    const model=points.get(country+'-EST');
+    if(model){
+      const reports=percentageEvidence.get(country)||[];
+      const useEstimate=model[5].some(row=>eligible(row)&&row[0]===preferredYear)||
+        !reports.some(point=>point[5].some(eligible));
+      if(model===p)return useEstimate;
+      if(useEstimate)return false
+    }
+    return matchesTerritory(percentageReturns)
+  }
   if(p.region==='SK-WAR'&&preferPoland||p.region==='PL'&&polishOverlap&&preferredYear===1940)return false;
   if(start<=1941&&end>=1940&&!matchesTerritory(wartimeReturns))return false;
   // The 1941 Estonian registration includes Petseri. Part of that
@@ -241,14 +255,20 @@ async function initRegions(){
         const country=code.split('-')[0];
         // The 1930 Bessarabian census west of the Dniester excludes the Moldavian ASSR.
         if(layout==='countries'){
-          if(code!=='MD-MAS')territorialReturns[country]?.push(code)
+          if(code.endsWith('-UNI'))(schoolReturns[country]??=[]).push(code)
+          else if(code!=='MD-MAS')territorialReturns[country]?.push(code)
         }
-        else (percentageReturns[country]??=[]).push(code)
+        else if(!code.endsWith('-EST'))(percentageReturns[country]??=[]).push(code)
       }
       const p=[name,'',noteBySrc(series[0][2]),x,y,series,prefix+code,''];
       const idx=[norm(name),...series.map(r=>norm(db.ext[r[2]][1]))];
       countryPools[layout].set(code,Object.assign(p,{x,y:merc(y),layout,region:code,idx,nearby:[],
         pop:Math.max(...series.map(r=>r[3]))}))
+      if(layout==='surveys'&&!code.endsWith('-EST')){
+        const country=code.split('-')[0];
+        if(!percentageEvidence.has(country))percentageEvidence.set(country,[]);
+        percentageEvidence.get(country).push(p)
+      }
     }
   }
   // Check row identity before enriching the abbreviated regional tables.

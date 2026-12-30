@@ -5,6 +5,7 @@ from html import escape
 from shutil import copyfile
 
 from . import HERE, WINDOWS
+from .estimates import publish_estimates
 
 ATLAS = 'https://peoples-of-europe.vercel.app'
 
@@ -29,6 +30,7 @@ def publish(root, roster, catalogue, surveys, rates):
                  'balkan-districts-1916.csv', 'southern-serbia-1921.csv', 'hungary-1890.csv',
                  'vojvodina-1880.csv'):
         copyfile(HERE / name, root / name)
+    publish_estimates(root, ATLAS)
     cells, polls, percentages = defaultdict(list), defaultdict(list), defaultdict(list)
     with (root / 'country-returns.csv').open('w', encoding='utf-8-sig', newline='') as f:
         writer = csv.writer(f, lineterminator='\n')
@@ -95,7 +97,10 @@ def publish(root, roster, catalogue, surveys, rates):
                 links = []
                 for year, basis, unit, question, link, marker in entries:
                     title = escape(f'{unit} · {year} · {question}')
-                    place = f'<br>{escape(roster[marker]["name"])}' if marker != code else ''
+                    if marker.endswith('-EST'):
+                        place = '<br>Estimate'
+                    else:
+                        place = f'<br>{escape(roster[marker]["name"])}' if marker != code else ''
                     links.append(f'<a href="{link}" title="{title}" aria-label="{title}">{year} {basis}{place}</a>')
                 year, basis = entries[-1][:2]
                 summary = f'{year} <small>{basis}</small>'
@@ -114,11 +119,14 @@ def publish(root, roster, catalogue, surveys, rates):
                 elif records and all(r[-1].startswith('GB-') for r in records):
                     scope = 'Nations + schools' if any(r[-1].endswith('-EDU') for r in records) else 'By nation'
                     summary += f'<br><small>{scope}</small>'
-                elif all(r[-1] == 'PL-MIE' for r in entries):
-                    summary += '<br><small>One class</small>'
+                elif any(r[-1] == 'PL-MIE' for r in entries):
+                    scope = 'Class + estimate' if reported else 'One class'
+                    summary += f'<br><small>{scope}</small>'
                 elif all(r[-1] == 'AL-LIN' for r in entries):
                     summary = '1894–97 <small>%</small><br><small>Lin only</small>'
-                elif any(r[-1] != code for r in entries):
+                elif all(r[-1].endswith('-EST') for r in entries):
+                    summary += '<br><small>Estimates only</small>'
+                elif any(r[-1] != code and not r[-1].endswith('-EST') for r in entries):
                     summary += '<br><small>Partial</small>'
                 elif not records and code == 'BY' and t == 2020:
                     summary += '<br><small>Urban only</small>'

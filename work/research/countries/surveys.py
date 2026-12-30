@@ -299,6 +299,12 @@ def national_surveys():
     for code, (n, values, *_) in TIMSS_PUPILS.items():
         assert sum(values) == 100
         yield code, 1999, n, dict(zip(('Always or almost always', 'Sometimes', 'Never'), values, strict=True))
+    # Riksdag 1957:4, §17, p. 51. The four counts add to 837 while
+    # the stated sample is 838. Keep the published percentages as printed.
+    yield 'SE-TOR', 1956, 838, {
+        'Swedish only': 7.3, 'Finnish and Swedish': 36.1,
+        'Finnish only': 28.2, 'Finnish with limited Swedish': 28.4,
+    }
     # Gallup reports the national shares, but gives no interview count.
     yield 'DK', 1950, None, {'Yes': 20, 'Partly': 12, 'No': 68}
     # Table 3, sample I. Table 1 covers only parents from the same sample.
@@ -558,6 +564,18 @@ def attach_surveys(data, roster):
                 note = ('Respondents judged whether they could make themselves understood when a visitor '
                         'asked for information. The published poll gives percentages without an interview '
                         'count. These answers describe self-assessed ability.')
+            elif (code, year) == ('SE-TOR', 1956):
+                basis, ages, unit = 'U', 'First grade', 'pupils'
+                title = 'Tornedalen · Sweden'
+                question = 'Language skills on entering school'
+                publisher = 'Swedish Riksdag · Second Chamber'
+                url = sample_url = ('https://www.riksdagen.se/sv/dokument-och-lagar/dokument/'
+                                    'protokoll/1957-andra-kammaren-nr-4_ei9o4/html/')
+                location = '13 February 1957, no. 4, §17, p. 51. Autumn 1956 entry cohort.'
+                note = ('First-year pupils in the eastern school inspection district of Norrbotten. '
+                        'The report states 838 pupils. Its four counts (61, 302, 236 and 238) sum to 837. '
+                        'These are the printed percentages. Limited Swedish meant too little to follow '
+                        'lessons in Swedish. Övertorneå marks the district.')
             elif (code, year) == ('DK-TON', 1971):
                 basis, ages, unit = 'U', '21+', 'respondents'
                 title = 'Tønder area · Denmark'

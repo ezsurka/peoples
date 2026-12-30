@@ -1,0 +1,229 @@
+"""Published demographic estimates. Keep the printed units apart from census headcounts."""
+import csv
+from dataclasses import dataclass
+from math import fsum
+
+from . import group_id
+
+
+@dataclass(frozen=True)
+class Estimate:
+    series: str
+    year: int
+    source_location: str
+    total: int
+    groups: dict[str, int | float]
+    note: str = ''
+
+    @property
+    def marker(self):
+        return self.series + '-EST'
+
+    @property
+    def shares(self):
+        # The Bulgarian table mixes religion and ethnicity. Reproduce its one
+        # published share without assigning anyone else to a residual group.
+        if self.series == 'BG':
+            assert self.year == 1989 and round(100 * self.groups['Turkish'] / self.total, 1) == 9.5
+            return {'Turkish': 9.5}
+        assert len(self.groups) > 1 and fsum(self.groups.values()) == self.total, (self.series, self.year)
+        assert all(n > 0 for n in self.groups.values())
+        items = sorted(self.groups.items(), key=lambda pair: -pair[1])
+        # A thousand people in the French or Polish table would round to
+        # zero at two decimals. Preserve those small positive categories.
+        return {k: round(100 * count / self.total, 3 if count * 10000 < self.total else 2)
+                for k, count in items}
+
+
+# The reference date belongs to the table. Book publication years, citizenship
+# columns and totals for broader linguistic families never supply another date.
+SOURCES = {
+    1959: ('S. I. Bruk, ed. · Soviet Academy of Sciences (1962)',
+           'https://ru.djvu.online/file/RES00UgnsCZ1p', 'Численность и расселение народов мира'),
+    1961: ('S. I. Bruk and V. S. Apenchenko, eds. · Soviet Academy of Sciences (1964)',
+           'https://djvu.online/file/a5e1vD6jVefm4', 'Атлас народов мира · Этнический состав населения стран мира'),
+    1978: ('S. I. Bruk · Nauka (1981)', 'https://books.google.com/books?id=CAAuAAAAMAAJ',
+           'Население мира · Этнодемографический справочник'),
+    1989: ('Bulgarian Ministry of the Interior and local authorities · reproduced in Геополитика',
+           'https://www.geopolitica.eu/spisanie-geopolitika/74-2004/broi1-2004/'
+           '1697-kursyt-kym-asimilaciq-krahut-na-demografskite-reformi-v-sicualisticheska-bylgariq',
+           'Geopolitika, issue 1 (2004)'),
+}
+
+SOURCES[1955] = SOURCES[1959]
+
+# The 1955, 1959 and 1961 tabulations use thousands, as does the 1978
+# handbook. The 1989 administrative estimate is in individual people.
+ESTIMATES = (
+    # Köznevelés figures as reprinted in the 1955 column of table 26.
+    Estimate('HU', 1955, 'table 26, p. 117, 1955 column and note 4', 9749, {
+        'Hungarian': 9329, 'Slovak': 60, 'Croatian and Serbian': 45, 'German': 220,
+        'Romanian': 15, 'Roma': 50, 'Other and unknown': 30},
+        'The editors cite the Hungarian Ministry of Education via J. S. Siegel (1958). '
+        'The two groups in the brace share one figure.'),
+    # 1959
+    Estimate('PL', 1959, 'table 24, p. 116', 29257, {
+        'Polish': 28830, 'Russian': 20, 'Ukrainian': 150, 'Belarusian': 100, 'Czech': 5, 'Slovak': 20,
+        'German': 50, 'Jewish': 40, 'Lithuanian': 5, 'Roma': 30, 'Tatar': 1, 'Other and unknown': 6},
+        'The authors included Masurians and Kashubians in the Polish figure.'),
+    Estimate('HU', 1959, 'table 26, p. 117, 1959 column and note 5', 9953, {
+        'Hungarian': 9470, 'Ukrainian': 3, 'Czech': 1, 'Slovak': 60, 'Slovene': 5, 'Croatian': 20,
+        'Serbian': 20, 'German': 200, 'Jewish': 100, 'Romanian': 15, 'Roma': 50, 'Other and unknown': 9},
+        'The authors estimated the Jewish category allowing for emigration. '
+        'The 1955 column grouped Croats and Serbs together and used different categories.'),
+    Estimate('MC', 1959, 'table 40, p. 127', 23, {
+        'Italian': 7, 'French': 12, 'Other and unknown': 4},
+        'The authors did not list a separate Monégasque figure.'),
+    Estimate('MT', 1959, 'table 41, p. 127', 325, {
+        'Maltese': 310, 'English': 8, 'Italian': 5, 'Other and unknown': 2},
+        'The source covers Malta and Gozo. The adjacent 1948 column concerns birthplace.'),
+    Estimate('FR', 1959, 'table 46, pp. 130–131', 45097, {
+        'French': 38950, 'Italian': 900, 'Italian Swiss': 5, 'Corsican': 260, 'French Swiss': 40,
+        'Walloon': 50, 'Spanish': 400, 'Catalan': 200, 'Portuguese': 30, 'Romanian': 10, 'Argentinian': 1,
+        'German': 200, 'German Swiss': 30, 'Austrian': 5, 'Luxembourgish': 10,
+        'Alsatian and Lorrainer': 1200, 'Dutch': 10, 'Flemish': 300, 'Jewish': 300, 'Swedish': 2,
+        'Norwegian': 1, 'Danish': 1, 'English': 15, 'American': 40, 'Irish': 5, 'Breton': 1100,
+        'Russian': 50, 'Ukrainian': 5, 'Polish': 350, 'Czech': 15, 'Slovak': 2, 'Croatian': 2,
+        'Serbian': 15, 'Bulgarian': 2, 'Lithuanian': 1, 'Latvian': 2, 'Albanian': 1, 'Greek': 15,
+        'Persian': 2, 'Roma': 1, 'Armenian': 30, 'Basque': 130, 'Saudi Arab': 1, 'Syrian Arab': 3,
+        'Lebanese Arab': 4, 'Egyptian Arab': 1, 'Algerian Arab': 300, 'Moroccan Arab': 15, 'Tunisian Arab': 3,
+        'Hungarian': 15, 'Finnish': 5, 'Turkish': 10, 'Chinese': 2, 'Vietnamese': 10, 'Maltese': 5,
+        'Other and unknown': 35},
+        'Metropolitan France. The authors drew on earlier language, migration and religious data.'),
+    Estimate('BE', 1959, 'table 47, p. 132', 9104, {
+        'Flemish': 4800, 'German': 85, 'German Swiss': 4, 'Austrian': 2, 'Luxembourgish': 9,
+        'Dutch': 55, 'Jewish': 40, 'Swedish': 1, 'English': 8, 'American': 2, 'Walloon': 3770,
+        'French': 60, 'French Swiss': 1, 'Italian': 180, 'Spanish': 5, 'Portuguese': 1, 'Romanian': 2,
+        'Russian': 2, 'Ukrainian': 4, 'Polish': 45, 'Czech': 3, 'Slovak': 1, 'Croatian': 2, 'Serbian': 2,
+        'Lithuanian': 2, 'Latvian': 2, 'Greek': 2, 'Hungarian': 5, 'Turkish': 1, 'Other and unknown': 8},
+        'The authors drew on earlier migration and religious data. The 1947 census asked about language.'),
+    Estimate('LU', 1959, 'table 49, p. 133', 324, {
+        'Luxembourgish': 295, 'German': 8, 'Flemish': 2, 'Italian': 8, 'French': 4, 'Walloon': 3,
+        'Polish': 1, 'Other and unknown': 3}),
+    Estimate('IS', 1959, 'table 52, p. 136', 172, {
+        'Icelandic': 167, 'Danish': 2, 'American': 1, 'Other and unknown': 2},
+        'The authors explicitly note the lack of national composition statistics. '
+        'These figures are their own approximation.'),
+    Estimate('CY', 1959, 'table 97, p. 206, 1959 column and note 6', 558, {
+        'Greek': 440, 'Armenian': 5, 'Turkish': 98, 'Arab': 1.4, 'English': 10,
+        'Jewish': 0.2, 'Other and unknown': 3.4},
+        'The authors inferred the English figure from the 1958 residual. The table covers the whole island.'),
+    # 1961
+    Estimate('AT', 1961, 'Austria, map 40', 7067, {
+        'Austrian': 6600, 'German': 250, 'Slovene': 80, 'Croatian': 50, 'Czech': 10, 'Italian': 15,
+        'Jewish': 10, 'Hungarian': 30, 'Other and unknown': 22}),
+    Estimate('IS', 1961, 'Iceland, maps 36–37', 180, {
+        'Icelandic': 175, 'Other and unknown': 5}),
+    Estimate('MT', 1961, 'Malta and Gozo, maps 36–37', 329, {
+        'Maltese': 315, 'English': 7, 'Italian': 5, 'Other and unknown': 2},
+        'The source covers Malta and Gozo. The groups describe origin, independent of language skills.'),
+    Estimate('MC', 1961, 'Monaco, maps 36–37', 24, {
+        'French': 12, 'Italian': 8, 'Other and unknown': 4},
+        'The authors did not list a separate Monégasque figure.'),
+    Estimate('NO', 1961, 'Norway, maps 36–37', 3611, {
+        'Norwegian': 3540, 'Swedish': 20, 'Sámi': 20, 'Finnish including Kvens': 10, 'Other and unknown': 21}),
+    Estimate('PL', 1961, 'Poland, maps 36–37', 29965, {
+        'Polish': 29540, 'Ukrainian': 150, 'Belarusian': 100, 'Russian': 20, 'Slovak': 20,
+        'German': 50, 'Roma': 30, 'Jewish': 30, 'Other and unknown': 25}),
+    # 1978
+    Estimate('CY', 1978, 'p. 456, Cyprus', 620, {
+        'Greek Cypriot': 492, 'Turkish Cypriot': 115, 'Armenian': 4,
+        'Syrian Maronite': 4, 'Italian': 3, 'Other and unknown': 2},
+        'The estimate covers the island as a whole after the displacements of 1974–1975.'),
+    Estimate('FR', 1978, 'p. 336, France', 53302, {
+        'French': 44000, 'Italian': 1200, 'Portuguese': 760, 'Spanish': 550, 'Corsican': 280,
+        'Catalan': 250, 'Martinican': 150, 'Guadeloupean': 100, 'Walloon': 60, 'French Swiss': 20,
+        'Romanian': 6, 'French Canadian': 6, 'Alsatian': 1400, 'Jewish': 540, 'Flemish': 250,
+        'German': 200, 'American': 70, 'English': 20, 'Dutch': 11, 'German Swiss': 11, 'Austrian': 10,
+        'Luxembourgish': 5, 'English Canadian': 5, 'Breton': 1100, 'Polish': 300, 'Yugoslav': 70,
+        'Russian': 40, 'Czech': 10, 'Armenian': 180, 'Greek': 15, 'Algerian': 872, 'Moroccan': 304,
+        'Tunisian': 140, 'Other Arabs': 10, 'Basque': 130, 'Turkish': 45, 'Soninke': 30, 'Roma': 20,
+        'Hungarian': 11, 'Toucouleur': 10, 'Vietnamese': 7, 'Bambara': 5, 'Other and unknown': 99},
+        'Metropolitan France. The author classified Alsatians and Bretons separately.'),
+    Estimate('DE', 1978, 'p. 330, Federal Republic of Germany', 59400, {
+        'German': 55600, 'Austrian': 170, 'Dutch': 140, 'Danish': 80, 'American': 71, 'English': 54,
+        'Jewish': 27, 'German Swiss': 27, 'Flemish': 15, 'Swedish': 9, 'English Canadian': 8,
+        'English Australian': 6, 'Frisian': 6, 'Norwegian': 5, 'Luxembourgish': 5, 'Italian': 565,
+        'Spanish': 200, 'Portuguese': 110, 'French': 59, 'Romanian': 10, 'Brazilian': 5, 'Chilean': 5,
+        'Yugoslav': 600, 'Polish': 45, 'Czech': 27, 'Moroccan': 25, 'Tunisian': 17, 'Jordanian': 14,
+        'Egyptian': 7, 'Syrian': 6, 'Algerian': 5, 'Turkish': 1000, 'Greek': 320, 'Persian': 19,
+        'Hungarian': 18, 'Korean': 15, 'Indian': 12, 'Japanese': 11, 'Finnish': 9, 'Indonesian': 9,
+        'Pakistani': 5, 'Filipino': 5, 'Other and unknown': 54},
+        'West Germany only. The book treats West Berlin and East Germany separately.'),
+    Estimate('GR', 1978, 'p. 290, Greece', 9360, {
+        'Greek': 8940, 'Sarakatsani': 10, 'Macedonian': 150, 'Bulgarian': 20, 'Turkish': 80,
+        'Aromanian': 60, 'Albanian': 60, 'Armenian': 10, 'Roma': 10, 'Jewish': 5,
+        'Other and unknown': 15},
+        'The author distinguished Sarakatsani from the other Greeks. Several classifications are contested.'),
+    Estimate('MT', 1978, 'pp. 311–312, Malta', 336, {
+        'Maltese': 325, 'English': 5, 'Italian': 3, 'Remaining population': 3},
+        'The last 3 thousand are the difference between the total and the three estimates in the text.'),
+    Estimate('NL', 1978, 'p. 315, Netherlands', 13936, {
+        'Dutch': 11350, 'Flemish': 1650, 'Frisian': 400, 'German': 150, 'Surinamese Creole': 50,
+        'Jewish': 15, 'English': 14, 'American': 9, 'Spanish': 32, 'Italian': 20, 'Portuguese': 7,
+        'French': 5, 'Surinamese Indian': 60, 'Turkish': 55, 'Moroccan': 30, 'South Moluccan': 25,
+        'Yugoslav': 12, 'Javanese': 10, 'Greek': 5, 'Other and unknown': 37},
+        'The author assigned much of North Brabant and Limburg to a separate Flemish category.'),
+    Estimate('PT', 1978, 'p. 323, Portugal', 9800, {
+        'Portuguese': 9775, 'Spanish': 15, 'Brazilian': 10},
+        'The country total includes the islands.'),
+    Estimate('TR', 1978, 'p. 526, Türkiye', 43210, {
+        'Turkish': 37500, 'Turkmen': 100, 'Karapapak': 50, 'Tatar': 10, 'Gagauz': 10,
+        'Kurdish': 4100, 'Arab': 680, 'Assyrian': 50, 'Circassian': 150, 'Abaza': 10,
+        'Georgian': 90, 'Laz': 30, 'Bulgarian': 35, 'Bosnian': 30, 'Serbian': 5, 'Greek': 120,
+        'Armenian': 100, 'Roma': 30, 'Jewish': 30, 'Albanian': 15, 'Spanish': 12, 'French': 6,
+        'Other and unknown': 47}, 'The national estimate includes both Europe and Asia.'),
+    Estimate('BG', 1989, 'Table 1, 1 January 1989 column, Turkish row', 8949618,
+             {'Turkish': 847584},
+             'The authorities classified 847,584 of 8,949,618 residents as Turkish before the 1989 exodus. '
+             'Only this published share is shown. The table mixes religious and ethnic categories. '
+             'The 1985 census did not ask about ethnicity.'),
+)
+
+
+def attach_estimates(data, roster, points, catalogue):
+    for row in ESTIMATES:
+        code = row.marker
+        place = roster[row.series]
+        title = 'West Germany' if row.series == 'DE' else place['name']
+        publisher, url, book = SOURCES[row.year]
+        location = f'{book}, {row.source_location}.'
+        if row.series == 'BG':
+            kind = 'Administrative estimate'
+            question, scope = 'Share classified as Turkish', 'Bulgaria · 1 January 1989'
+            note = row.note
+        else:
+            kind = 'Demographic estimate'
+            question = 'Estimated ethnic composition'
+            scope = f'{title} · {row.year} estimate'
+            note = (f'The estimate covers {row.total * 1000:,} people. The shares use the published '
+                    'figures in thousands, rounded before conversion. These categories reflect the authors’ '
+                    'judgment. They do not measure self-identification or language use. ' + row.note).strip()
+        source = f'CR{code}{row.year}'
+        assert code not in data['countrySurveys'] and source not in data['ext']
+        data['ext'][source] = [publisher, title, kind, url, 'census-rate', note, location]
+        point = points.setdefault(code, [title, float(place['longitude']), float(place['latitude']), []])
+        values = row.shares
+        groups = [(group_id(k, data['extraLabels']), v) for k, v in values.items()]
+        assert len(dict(groups)) == len(groups) and all(0 < share <= 100 for _, share in groups)
+        point[3].append([row.year, 'N', source, None, [n for pair in groups for n in pair], None, question, scope])
+        # Preserve one entry per rate marker in the public inventory. The
+        # separate breakdown and the map's own export include all the groups.
+        answer, share = next(iter(values.items()))
+        catalogue.append((code, row.year, title, question, answer, share, publisher, url, location, note))
+
+
+def publish_estimates(root, atlas):
+    with (root / 'country-estimates.csv').open('w', encoding='utf-8-sig', newline='') as f:
+        writer = csv.writer(f, lineterminator='\n')
+        writer.writerow(['series', 'year', 'group', 'estimated', 'total', 'unit', 'share_percent',
+                         'scope', 'source_url', 'source_location', 'limits', 'map'])
+        for row in ESTIMATES:
+            _, url, book = SOURCES[row.year]
+            partial = row.series == 'BG'
+            for label, share in row.shares.items():
+                writer.writerow([row.series, row.year, label, row.groups[label], row.total,
+                                 'people' if partial else 'thousands of people', share,
+                                 'one category' if partial else 'full estimate', url,
+                                 f'{book}, {row.source_location}.', row.note,
+                                 f'{atlas}/#rate-{row.marker}-{row.year}'])
