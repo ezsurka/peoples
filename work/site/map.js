@@ -295,10 +295,18 @@ function go(k){
   $('jump').value=k;$('locText').textContent=W<600?({basin:'Basin',empire:'Empire',trans:'Transylvania',cluj:'Cluj',bohemia:'Czech lands',ukr:'Transcarpathia',bih:'Bosnia & Herz.',southeast:'Balkans',macedonia:'N. Macedonia',croatia:'Croatia',balkan:'Balkans'}[k]||n):n;
   localize($('locText'))
 }
+// Keep the southern islands above the legend and the multi-line map
+// credits. On narrow screens the toolbar also wraps onto a second row.
+function europeFrame(){
+  const top=W<=900?105:68,bottom=W<=450?144:W<=900?130:116;
+  return {height:Math.max(H*.35,H-top-bottom),shift:(bottom-top)/2}
+}
 function fitBounds(l,u,r,b,limit=1500){
   const extra=regionalView()?Math.min(H*.4,W<=900?222:186):db.chapter?(H<570?Math.min(H*.37,180):174):H<510?106:144;
-  z=clamp(Math.min((W-45)/Math.max(.22,r-l),(H-extra)/Math.max(.18,b-u)),4,limit);
-  cx=(l+r)/2;cy=(u+b)/2+7/z;requestMap(true)
+  const overview=activeArea==='continent';
+  const {height,shift}=overview?europeFrame():{height:H-extra,shift:7};
+  z=clamp(Math.min((W-45)/Math.max(.22,r-l),height/Math.max(.18,b-u)),overview?1:4,limit);
+  cx=(l+r)/2;cy=(u+b)/2+shift/z;requestMap(true)
 }
 function free(){
   activeArea='free';$('locText').textContent='Go to region';localize($('locText'));$('jump').value='free'
@@ -311,7 +319,8 @@ function fit(){
   if(mapped.length){free();fitBounds(l-.18,u-.2,r+.18,b+.2);$('locText').textContent='All records';localize($('locText'))}
 }
 function zoom(f,x=W/2,y=H/2,direct=false){
-  const prev=z,next=clamp(z*f,Math.max(3,Math.min(W/103,H/90)),maxZoom);
+  // A fitted overview can be wider than the normal manual zoom range.
+  const prev=z,next=clamp(z*f,Math.min(prev,Math.max(3,Math.min(W/103,H/90))),maxZoom);
   if(next===prev)return;
   if(!dirty&&!sliding)beginMotion(direct);
   z=next;cx+=(x-W/2)*(1/prev-1/z);cy+=(y-H/2)*(1/prev-1/z);

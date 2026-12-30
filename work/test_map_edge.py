@@ -117,6 +117,24 @@ with sync_playwright() as pw:
             return ink.some((v,i)=>i%4===3&&v>0)&&!$('noData').hidden&&
               (b.top>y+10||b.bottom<y-10||b.left>x+45||b.right<x-45)
         }"""), size
+    # The 1977 Arad view carries long boundary credits above the legend.
+    p.goto(url + '#arad-1977-areas')
+    wait_for_map(p, "selectedTile?.r[0]===1977&&mapStyle==='area'&&!dirty&&!drawId")
+    for width, height in [(1460, 990), (1024, 742), (390, 844), (360, 780), (393, 700)]:
+        p.set_viewport_size({'width':width, 'height':height})
+        p.select_option('#jump', label='Europe')
+        sync()
+        blocked = ev("""islands=>{
+            const map=$('map').getBoundingClientRect();
+            const bottom=Math.min(...['legend','lauCredit','carto'].map($).filter(el=>!el.hidden)
+              .map(el=>el.getBoundingClientRect().top))-map.top;
+            return Object.keys(islands).filter(name=>{
+                const [x,y]=islands[name];
+                return screen(x,merc(y))[1]+3>=bottom
+            })
+        }""", islands)
+        assert not blocked, (width, height, blocked)
+    print('Arad 1977: Mediterranean islands clear of the legend at five sizes')
     assert not errors, errors
     print('All four views keep the census scope. No-data notice clears the Caspian on desktop and phone.')
     p.context.close()
