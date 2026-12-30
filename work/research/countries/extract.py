@@ -1117,8 +1117,13 @@ def salonica_school():
 
 def welsh_schools():
     publisher = 'D. G. Williams · The Open University (1984)'
-    url = 'https://oro.open.ac.uk/64729/1/350910.pdf#page='
     title = 'Bilingual education in Cardiganshire, 1904–1974'
+
+    def reference(page, table):
+        # Sixteen sheets precede printed page 1 in the repository copy.
+        return (f'https://oro.open.ac.uk/64729/1/350910.pdf#page={page + 16}',
+                f'{title}, p. {page}, table {table}.')
+
     # Tables 3.6 and 3.13, in district order. Compare with the separate
     # county totals. The 1928 comparison combines two kinds of non-speakers.
     districts = {
@@ -1126,14 +1131,14 @@ def welsh_schools():
         1945: [(899, 141), (1009, 955), (481, 252), (503, 108), (701, 86), (596, 47)],
         1949: [(792, 116), (826, 617), (406, 192), (297, 92), (784, 54), (559, 35)],
     }
-    for year, total, speakers, others, page, location, scope in [
-        (1928, 7611, 6693, (339, 579), 185, 'p. 156, table 3.5',
+    for year, total, speakers, others, page, table, scope in [
+        (1928, 7611, 6693, (339, 579), 157, '3.5',
          'Elementary school returns from six districts.'),
-        (1932, 6905, 5918, (370, 617), 185, 'p. 156, table 3.5',
+        (1932, 6905, 5918, (370, 617), 157, '3.5',
          'Elementary school headteachers reported to the inspectors.'),
-        (1945, 5778, 4189, (1589,), 189, 'p. 160, table 3.6',
+        (1945, 5778, 4189, (1589,), 161, '3.6',
          'April primary rolls include evacuees and Bryn Road Central School.'),
-        (1949, 4770, 3664, (1106,), 200, 'pp. 170–171, table 3.13',
+        (1949, 4770, 3664, (1106,), 172, '3.13',
          'September primary rolls after reorganisation. Bryn Road Central School had closed.'),
     ]:
         if year in districts:
@@ -1147,13 +1152,13 @@ def welsh_schools():
             groups['Cannot speak Welsh'] = others[0]
         question = 'Language classification' if year == 1949 else 'Ability to speak Welsh'
         add('GB-CGN-EDU', year, 'L', 'Cardiganshire · Wales · United Kingdom', question + ' · pupils only',
-            total, publisher, url + str(page), f'{title}, {location}.',
+            total, publisher, *reference(page, table),
             f'{scope} One county only. The marker is at Aberaeron.', groups)
 
     # Table 3.11 removes the County Schools for the comparison with
-    # Cardiganshire. The 1947 figures on p. 174 miss their total by 16.
+    # Cardiganshire. The 1947 figures on p. 176 miss their total by 16.
     add('GB-CAE-EDU', 1943, 'L', 'Caernarvonshire · Wales · United Kingdom', 'Main language · pupils only',
-        15613, publisher, url + '196', f'{title}, p. 167, table 3.11.',
+        15613, publisher, *reference(168, '3.11'),
         'May school returns for one county, including evacuees. The comparison includes infant, '
         'junior and central schools and excludes County Schools. The marker is at Caernarfon.',
         {'Welsh': 11718, 'English': 3895})

@@ -195,6 +195,11 @@ def check(browser, base):
     assert page.locator('summary:has-text("Nations + schools")').count() == 2
     assert links['country-GB-CAE-EDU-1943-L'][2] == 11718 + 3895
     assert [links[f'country-GB-CGN-EDU-{t}-L'][2] for t in (1928, 1932, 1945, 1949)] == [7611, 6905, 5778, 4770]
+    for row in tables:
+        if row['marker'].startswith('GB-') and row['marker'].endswith('-EDU'):
+            pdf_page = {1928: 173, 1932: 173, 1943: 184, 1945: 177, 1949: 188}[int(row['year'])]
+            assert row['source_url'].endswith(f'350910.pdf#page={pdf_page}')
+            assert f'p. {pdf_page - 16},' in row['source_location']
     assert [links[f'country-GB-{name}-{year}-N'][2] for name, year in
             [('ENG', 2021), ('WLS', 2021), ('NIR', 2021), ('SCT', 2022)]] == [56490048, 3107494, 1903179, 5439838]
     assert links['country-SI-1900-U'][2] == 504332
