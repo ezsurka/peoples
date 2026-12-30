@@ -51,7 +51,7 @@ async function assetSection(files,raw=false){
 }
 const regionalLink=hash=>/^(?:countries|surveys|regions|country|survey|rate)-/.test(hash)||featured[hash]?.[1]==='regional';
 const indexFields=new Set(['$shared','ext','dataIndex','countryRates','countrySurveys','countryReturns']);
-const overviewFields=new Set([...indexFields,'$modern','$relief','$estimates','heg','admin','hydro','historicLines',
+const overviewFields=new Set([...indexFields,'$modern','$estimates','heg','admin','hydro','historicLines',
   'countryPartitions','extraLabels','cities','regions','additions']);
 let indexJob;
 function readDataIndex(){
@@ -73,10 +73,9 @@ async function readSections(level){
   if(reuse)Object.assign(result,await reuse);
   if(level==='base')sections.push(['placeNames',assetIndex.towns]);
   await Promise.all(sections.map(async ([name,files])=>{
-    const value=await assetSection(files,['$modern','$relief','$estimates'].includes(name));
+    const value=await assetSection(files,['$modern','$estimates'].includes(name));
     if(name==='$shared')Object.assign(result,value);
     else if(name==='$modern')result.modern=new Uint8Array(value);
-    else if(name==='$relief')result.relief=value;
     else if(name==='$estimates')result.binary=new Uint32Array(value);
     else result[name]=value
   }));

@@ -20,7 +20,7 @@ def offline():
     data['$estimates'] = stream[offset:offset+estimates]
     offset += estimates
     data['$modern'] = stream[offset:offset+modern]
-    data['$relief'] = stream[offset+modern:]
+    assert len(stream) == offset + modern, 'Unexpected data after the modern borders'
     return data
 
 

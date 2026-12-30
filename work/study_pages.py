@@ -33,11 +33,10 @@ def publish(root,code,css,html,web):
                   municipal={},municipalGroups={},greekParents={},tableTitles={},regions=[],
                   licenses='\n'.join(f.read_text()for f in sorted(Path('fonts').glob('*.LICENSE'))))
     modern=(source/'modern.bin').read_bytes()
-    relief=(source/'relief.webp').read_bytes()
     for ch,values in json.loads((source/'chapters.json').read_text()).items():
         raw={**common,**values,'chapter':ch}
         js=json.dumps(raw,ensure_ascii=False,separators=(',',':')).encode('utf-8')
-        payload=struct.pack('<III',len(js),0,len(modern))+js+modern+relief
+        payload=struct.pack('<III',len(js),0,len(modern))+js+modern
         compressed=gzip.compress(payload,compresslevel=7,mtime=0)
         packed='' if web else base64.b64encode(compressed).decode()
         page=html.replace('</head>',(icons.browser_tags() if web else icons.offline_tag())+'\n</head>')

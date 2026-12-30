@@ -541,7 +541,6 @@
   "Müller-Crepon, Schvitz & Cederman": "Мюлер-Крэпон, Швіц і Цэдэрман",
   "N. Macedonia": "Паўночная Македонія",
   "NE Hungary": "Н.У. Угорская",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / Некаммерцыйнае выкарыстанне з прызначэннем",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "НСП 2021: табліца 5. Выдаюцца толькі катэгорыі, абвешчаныя не менш за 10 чалавек у муніцыпалітэце. Некалькі адказаў маглі быць. Атлас выключае камбінаваны непольскі падтоталь, які перасякае асобныя ўклады. Некаторыя менш частая катэгорыі захоўваюць свае польскія імёны.",
   "NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.": "NUTS 3, 2010. Грунты акругі з'яўляюцца спасылкай на ранейшыя паказчыкі KSH. Муніцыпаліты могуць змяніць акругі.",
   "Name match": "Супадзенне назваў",
@@ -808,7 +807,6 @@
   "Series of Ethnic Maps of the Carpatho-Pannonian Area": "Серыя этнічных карт Карпатска-Паннонскай вобласці",
   "Settlement": "Паселішча",
   "Settlement geography": "Геаграфія населеных пунктаў",
-  "Shaded relief": "Заценены рэльеф",
   "Share": "Доля",
   "Share of": "Доля",
   "Shared outlines for Pie charts and Tiles": "Падзеленыя мяжы для карт і раёнаў карты",
@@ -1180,7 +1178,6 @@
   "places two people in the": "месца двух чалавек у",
   "population register and settlement identifiers": "рэгістр насельніцтва і ідэнтыфікатары населеных пунктаў",
   "present-day municipalities. Group counts are available only for the whole commune.": "Группавыя графства даступныя толькі для ўсёй камуні.",
-  "provides 1:10 million rivers, lakes, internal divisions and city labels. Relief calculated from": "дае 1:10 мільёнаў рэк, азёр, унутраных падзеяў і гарадскіх лагераў",
   "published municipal totals": "апублікаваныя агульныя пасёлкі",
   "px,0) scale(": "px,0) маштаб(",
   "reference areas.": "рэферэнцкія зоны.",
@@ -1228,5 +1225,6 @@
   "Latest data": "Апошнія даныя",
   "Coverage by country": "Ахоп па краінах",
   "Includes partial records.": "Уключаны і няпоўныя даныя.",
-  "Select a cell to see the sources and open the map.": "Выберыце ячэйку, каб убачыць крыніцы і адкрыць карту."
+  "Select a cell to see the sources and open the map.": "Выберыце ячэйку, каб убачыць крыніцы і адкрыць карту.",
+  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "дае рэкі, азёры, унутраныя межы і назвы гарадоў у маштабе 1:10 000 000."
 }

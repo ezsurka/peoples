@@ -517,7 +517,6 @@
   "Muslim (nationality)": "Muslim (kansalaisuus)",
   "N. Macedonia": "Pohjois-Makedonia",
   "NE Hungary": "N. Unkari",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / Kaupan ulkopuolinen käyttö ja nimitys",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "NSP 2021, taulukko 5. Vain 10 henkilöä kuuluvan kunnan ilmoittamat luokat julkaistaan. Useat vastaukset olivat mahdollisia. Atlasissa ei ole yhdistetty puolalaiset osa-määrät, jotka soveltuvat yksittäisiin merkintöihin. Joillakin harvemmin yleistyneillä kategorioilla on edelleen puolalaiset nimet.",
   "NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.": "NUTS 3, 2010. Kreikan rajat ovat viittaus aiempaan KSH-tiedotteeseen.",
   "Name match": "Sama nimi",
@@ -780,7 +779,6 @@
   "Series of Ethnic Maps of the Carpatho-Pannonian Area": "Carpatho-Pannonian alueen etnisten karttojen sarja",
   "Settlement": "Asutuskeskus",
   "Settlement geography": "Asunnon maantieteellinen",
-  "Shaded relief": "Maaston varjostus",
   "Share": "Osuus",
   "Share of": "Sellainen osuus",
   "Shared outlines for Pie charts and Tiles": "Pienet kartat ja kartat",
@@ -1065,7 +1063,6 @@
   "and Budapest’s municipality. Only mother tongue is available for 1970. Two inconsistent language columns are grouped into the remainder. For earlier national totals, including 1941 and 1949, open Regional history and choose Hungary.": "Budapestin kunnan ja kaupungin. Vuonna 1970 on saatavilla vain äidinkielenä. Kaksi epäjohdonmukaista kielikolommaa on ryhmitelty jäljellä oleviin. Aiempien kansallisten kokonaisten tietojen, mukaan lukien vuosina 1941 ja 1949, osalta avaa aluehistoriasta ja valitse Unkari.",
   "archived scan": "arkistoitu skanninta",
   "are excluded. The atlas retains the original language columns. It uses the latest Swiss census in a window to avoid double counting units after mergers.": "Se käyttää viimeisimmän Sveitsin kansanluonnontaa ikkunassa välttääkseen kaksinkertaista laskuyksikköä fuusioiden jälkeen.",
-  "by Amante and Eakins (2009). Place names and coordinates adapted from": "Amanten ja Eakinin (2009) mukaan paikkojen nimet ja koordinaatit",
   "by Schvitz et al.,": "Schvitz et al",
   "capital city": "pääkaupunki",
   "census counted": "luettelo",
@@ -1197,5 +1194,6 @@
   "Latest data": "Uusimmat tiedot",
   "Coverage by country": "Kattavuus maittain",
   "Includes partial records.": "Mukana on myös osittaisia tietoja.",
-  "Select a cell to see the sources and open the map.": "Valitse solu nähdäksesi lähteet ja avataksesi kartan."
+  "Select a cell to see the sources and open the map.": "Valitse solu nähdäksesi lähteet ja avataksesi kartan.",
+  "Place names and coordinates adapted from": "Paikannimien ja koordinaattien lähde"
 }

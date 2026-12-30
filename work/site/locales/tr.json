@@ -516,7 +516,6 @@
   "Modern + historical": "Günümüz sınırları ve tarihî sınırlar",
   "Modern Hebrew / Jewish": "Modern İbranice / Yahudi",
   "Modern borders": "Modern sınırlar",
-  "Modern borders from the US Department of State, historical frontiers from CShapes 2.0. GeoNames, Natural Earth and NOAA ETOPO1 provide map context.": "ABD Dışişleri Bakanlığı'ndan modern sınırlar, CShapes 2.0'dan tarihsel sınırlar. GeoNames, Natural Earth ve NOAA ETOPO1 hariteler bağlamını sağlar.",
   "Modern cadastre": "Güncel kadastro",
   "Modern national borders come from": "Modern ulusal sınırlar",
   "Modern only": "Sadece modern sınırlar",
@@ -543,7 +542,6 @@
   "Muslim (nationality)": "Müslüman (milliyet)",
   "N. Macedonia": "Kuzey Makedonya",
   "NE Hungary": "Güney Macaristan",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / Atribut ile ticari olmayan kullanım",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "NSP 2021, 5. tablo. Belediye'de en az 10 kişi tarafından bildirilen kategoriler sadece yayınlanır. Birkaç cevap mümkün. Atlas, bireysel girişleri örtüşen kombinasyonel Polonya dışı alt toplamı atıyor. Daha az sık rastlanan bazı kategoriler Polonyalı isimlerini koruyor.",
   "NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.": "NUTS 3, 2010. İlçe sınırları daha önceki KSH rakamlarına bir referanstır.",
   "Name match": "Ad eşleşmesi",
@@ -811,7 +809,6 @@
   "Series of Ethnic Maps of the Carpatho-Pannonian Area": "Karpat-Pannon Bölgesi Etnik Haritaları Serisi",
   "Settlement": "Yerleşim",
   "Settlement geography": "Yerleşim coğrafi",
-  "Shaded relief": "Gölgeli arazi",
   "Share": "Pay",
   "Share of": "Payı",
   "Shared outlines for Pie charts and Tiles": "Pie grafiği ve Harita alanları için ortak sınırlar",
@@ -1097,7 +1094,6 @@
   "and the table notes for northern Kosovo and Albania. The small totals in some places can reflect nonparticipation.": "Bazı yerlerde küçük toplamlar katılımsızlığı yansıtabilir.",
   "archived scan": "arşivlendirilmiş tarama",
   "are excluded. The atlas retains the original language columns. It uses the latest Swiss census in a window to avoid double counting units after mergers.": "Atlas, birleşimlerden sonra iki kat sayım birimlerini önlemek için en son İsviçre nüfus sayısını bir pencerede kullanır.",
-  "by Amante and Eakins (2009). Place names and coordinates adapted from": "Amante ve Eakins (2009) tarafından yer isimleri ve koordinatları",
   "by Schvitz et al.,": "Schvitz et al. tarafından,",
   "capital city": "başkent",
   "census counted": "sayım sayıldı",
@@ -1181,7 +1177,6 @@
   "pointer-events:none;display:none;transform-origin:0 0": "gösterge olayları: hiç; görüntü: hiç; dönüşüm-orjin: 0 0",
   "population register and settlement identifiers": "Nüfusa kayıt ve yerleşim kimlikleri",
   "present-day municipalities. Group counts are available only for the whole commune.": "Günümüzde belediyeler. Grup sayıları sadece tüm komün için kullanılabilir.",
-  "provides 1:10 million rivers, lakes, internal divisions and city labels. Relief calculated from": "1:10 milyon nehir, göl, iç bölük ve şehir etiketleri sağlıyor",
   "published municipal totals": "Yayınlanan belediye toplamları",
   "px,0) scale(": "px,0) ölçeği(",
   "reference areas.": "referans alanları.",
@@ -1232,5 +1227,7 @@
   "Latest data": "Son veriler",
   "Coverage by country": "Ülkeye göre kapsam",
   "Includes partial records.": "Kısmi veriler de dahildir.",
-  "Select a cell to see the sources and open the map.": "Kaynakları görmek ve haritayı açmak için bir hücre seçin."
+  "Select a cell to see the sources and open the map.": "Kaynakları görmek ve haritayı açmak için bir hücre seçin.",
+  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "1:10.000.000 ölçeğinde nehirleri, gölleri, iç sınırları ve şehir adlarını sağlar.",
+  "Place names and coordinates adapted from": "Yer adları ve koordinatların kaynağı"
 }

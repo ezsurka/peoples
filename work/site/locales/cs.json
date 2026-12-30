@@ -530,7 +530,6 @@
   "Muslim (nationality)": "Muslim (lidstvo)",
   "N. Macedonia": "Česká republika",
   "NE Hungary": "N. Maďarsko",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / Nekomerční použití s přidělením",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "NSP 2021, tabulka 5. Objavněny jsou pouze kategorie, které uvádějí alespoň 10 lidí v obci. Bylo možné najít několik odpovědí. Atlas vynechá kombinovaný nepolský podtotál, který se překrývá jednotlivé údaje. Některé méně časté kategorie si zachovávají polské názvy.",
   "NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.": "NUTS 3, 2010. Hrabské hranice jsou referencí pro dřívější údaje KSH. Obce se mohou změnit.",
   "Name match": "Shoda názvu",
@@ -790,7 +789,6 @@
   "Series of Ethnic Maps of the Carpatho-Pannonian Area": "Řada etnických map karpatospanonské oblasti",
   "Settlement": "Sídlo",
   "Settlement geography": "Geografie osídlení",
-  "Shaded relief": "Stínovaný reliéf",
   "Share": "Podíl",
   "Share of": "Podíl",
   "Shared outlines for Pie charts and Tiles": "Společná hranice pro tabulky s koláčmi a oblasti mapy",
@@ -1072,7 +1070,6 @@
   "and the table notes for northern Kosovo and Albania. The small totals in some places can reflect nonparticipation.": "V některých zemích mohou být malé celkové údaje odráženy jako odraz neúčast.",
   "archived scan": "archivovaný sken",
   "are excluded. The atlas retains the original language columns. It uses the latest Swiss census in a window to avoid double counting units after mergers.": "Atlas si zachovává původní sloupce jazyka. Používá poslední švýcarský sčítání v okně, aby se zabránilo dvojitému počítání jednotek po fúzi.",
-  "by Amante and Eakins (2009). Place names and coordinates adapted from": "V roce 2009 se v rámci projektu \"Vyžité země\" (Amante a Eakins)",
   "by Schvitz et al.,": "Schvitz et al.,",
   "capital city": "hlavní město",
   "census counted": "popisu",
@@ -1207,5 +1204,6 @@
   "Latest data": "Nejnovější data",
   "Coverage by country": "Pokrytí podle zemí",
   "Includes partial records.": "Zahrnuty jsou i dílčí údaje.",
-  "Select a cell to see the sources and open the map.": "Vyberte buňku pro zobrazení zdrojů a otevření mapy."
+  "Select a cell to see the sources and open the map.": "Vyberte buňku pro zobrazení zdrojů a otevření mapy.",
+  "Place names and coordinates adapted from": "Názvy a souřadnice míst byly převzaty z"
 }

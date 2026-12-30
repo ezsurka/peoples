@@ -45,7 +45,7 @@ if __name__=='__main__':
     for table in ('MO_1880_etnika_vallas_NEM ÖSSZEVONT','MO_1910_TER_LAK_ETN_telepulesek','MAI_NEV_ES_ORSZAG','MO_NEP_1900'):
         with open(table+'.csv','wb') as out:run('mdb-export','hu.accdb',table,stdout=out)
     with open('hr.csv','wb') as out:run('mdb-export','gi13','HOR_ETN_VALL_1910_POL_POLITIKAI_KOZSEGEK',stdout=out)
-    for script in ['census','add_tk','regions','budapest','expand','augment','swiss','modern','geo','link_places','local_areas','boundary_detail','south_tyrol','spatial','romania_2021','official_areas','hungary_1900','hungary_interwar','compare_areas','hungary_counties','hungary_1941','romania_splits','romania_history','partition','oradea','tile_frontiers','regional_boundaries','regional_columns','regional','new_tables','fixed_areas','heg','terrain','audit']:
+    for script in ['census','add_tk','regions','budapest','expand','augment','swiss','modern','geo','link_places','local_areas','boundary_detail','south_tyrol','spatial','romania_2021','official_areas','hungary_1900','hungary_interwar','compare_areas','hungary_counties','hungary_1941','romania_splits','romania_history','partition','oradea','tile_frontiers','regional_boundaries','regional_columns','regional','new_tables','fixed_areas','heg','audit']:
         if script=='audit':
             import tempfile
             with tempfile.TemporaryDirectory() as tmp:

@@ -412,7 +412,7 @@ const regions={
  slovak:['Slovakia',16.72,47.7,22.68,49.64],bohemia:['Czech lands',12,48.44,18.9,51.2],prek:['Prekmurje',15.84,46.43,16.65,46.9],voiv:['Vojvodina',18.77,44.7,21.6,46.25],galicia:['Galicia',18.8,47.85,26.65,50.7],ukr:['Transcarpathia',22,47.84,24.7,49.08],slavonia:['Croatia & Slavonia',13.35,44.2,19.9,46.6],balkan:['Western Balkans',13.4,39.57,23.2,46.84],romania:['Romania',20.16,43.58,29.81,48.25]};
 let priorView=null,borderYear=1910,requestedStyle='pie',mapStyle='pie';
 let db,places,byID,byYear,years,ranked,all=[],topYear,stat,ready=false,focus=null,selected=null,mode='c',year=1910,basis='auto',key='',pin=null,showMore=false,chartType='people',activeArea='basin',links=[];
-let W=0,H=0,dpr=1,cx=20.8,cy=merc(47.28),z=78,viewWidth=12,mapArea,relief,drawId=0,dirty=true,hit=[],labelHits=[],highlight=null,pxMap,bg,fg,playTimer=null,coarse=false;
+let W=0,H=0,dpr=1,cx=20.8,cy=merc(47.28),z=78,viewWidth=12,mapArea,drawId=0,dirty=true,hit=[],labelHits=[],highlight=null,pxMap,bg,fg,playTimer=null,coarse=false;
 let grouped=true,windowSize=10,offsetYear=0,preferredYear=null,steps=[],detailDistricts=new Set(),austrianView='local';
 const firstYear=y=>Math.floor((y-offsetYear)/windowSize)*windowSize+offsetYear;
 const rangeLabel=y=>firstYear(y)+'–'+(firstYear(y)+windowSize);

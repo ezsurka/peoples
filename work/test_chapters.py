@@ -33,6 +33,7 @@ with sync_playwright() as pw:
             click=page.tap if w<500 else page.click
             page.wait_for_function(ready)
             assert not page.is_visible('#dialog')
+            assert ev("!$('relief') && $('rivers').checked && hydroPaths.length && modernPaths.length && cPaths.length")
             click('#guide')
             assert ev("""[...document.querySelectorAll('#atlasGuide .guideSample')]
                 .map(sample=>sample.parentElement.dataset.tool)""")==['pies','areas','historic']

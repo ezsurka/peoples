@@ -45,10 +45,13 @@ with sync_playwright() as pw:
                 window.assetCount=0;
                 const fetchAsset=window.fetch,waiting=new Promise(resolve=>window.releaseAssets=resolve);
                 window.fetch=async(...args)=>{window.assetCount++;await waiting;return fetchAsset(...args)}
-                const decode=HTMLImageElement.prototype.decode;
-                HTMLImageElement.prototype.decode=async function(){
-                    await new Promise(resolve=>window.releaseDrawing=resolve);
-                    return decode.call(this)
+                // Hold the map font until the data is ready to draw.
+                const load=FontFaceSet.prototype.load;
+                FontFaceSet.prototype.load=async function(font, text){
+                    if (font.startsWith('italic 600 14px')) {
+                        await new Promise(resolve=>window.releaseDrawing=resolve);
+                    }
+                    return load.call(this,font,text)
                 }
             }
         }""")

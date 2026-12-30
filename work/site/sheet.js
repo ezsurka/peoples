@@ -40,9 +40,6 @@ function transylvaniaSheet(){
   c.save();
   c.beginPath();c.rect(left,top,mw,mh);c.clip();
   rect(left,top,mw,mh,'#f2efe1');
-  c.globalAlpha=.44;c.globalCompositeOperation='multiply';
-  c.drawImage(relief,X(-28),Y(-120),zoomLevel*97,zoomLevel*90);
-  c.globalAlpha=1;c.globalCompositeOperation='source-over';
   c.save();c.translate(X(0),Y(0));c.scale(zoomLevel,zoomLevel);
   const near=a=>X(a.c)>left&&X(a.a)<pw-left&&Y(a.d)>top&&Y(a.b)<top+mh;
   function stroke(a,clr,w,dash=[]){
@@ -142,7 +139,7 @@ function transylvaniaSheet(){
   rect(42,1846,pw-84,1,rule);
   text(43,1885,'Circle area is proportional to population. Solid lines show modern borders. Oak dashes show 1992 differences. Each city chart has its own scale. Underlines mark language and frames mark 1992.',24,ink,490,sans,'left',pw-90);
   text(43,1923,'Census questions and boundaries change. Some localities could not be matched. The atlas lists the source and page for each observation. Small categories in the city charts are grouped under Other.',22,sub,465,sans,'left',pw-90);
-  text(43,1967,'Á. E. Varga · GISta Hungarorum (OTKA K 111766) · Population Statistics · CShapes 2.0 (1992) · U.S. Dept. of State LSIB & World Polygons 11.4 · GeoNames · Natural Earth · NOAA ETOPO1   /   Mercator   /   Noncommercial use with attribution',21,sub,510,sans,'left',pw-90);
+  text(43,1967,'Á. E. Varga · GISta Hungarorum (OTKA K 111766) · Population Statistics · CShapes 2.0 (1992) · U.S. Dept. of State LSIB & World Polygons 11.4 · GeoNames · Natural Earth   /   Mercator   /   Noncommercial use with attribution',21,sub,510,sans,'left',pw-90);
   return paper
 }
 function exportSheet(){

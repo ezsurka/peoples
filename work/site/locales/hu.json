@@ -641,7 +641,6 @@
   "Muslim–Montenegrin": "Muszlim–montenegrói",
   "N. Macedonia": "Észak-Macedónia",
   "NE Hungary": "ÉK-Magyarország",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator-vetület / Nem kereskedelmi célra, forrásmegjelöléssel",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "NSP 2021, 5. táblázat. Csak azokat a kategóriákat közlik, amelyeket a településen legalább 10 ember megjelölt. Több választ is lehetett adni. Az atlasz kihagyja a nem lengyelek összevont részösszegét, mert az átfed az egyes tételekkel. Néhány ritkább kategória neve lengyelül maradt.",
   "NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.": "NUTS 3, 2010. A megyehatárok a KSH korábbi adatainak ábrázolásához szolgálnak viszonyítási alapul. Egyes települések időközben más megyéhez kerülhettek.",
   "Name match": "Névegyezés",
@@ -939,7 +938,6 @@
   "Series of Ethnic Maps of the Carpatho-Pannonian Area": "A Kárpát–Pannon-térség etnikai térképsorozata",
   "Settlement": "Település",
   "Settlement geography": "Településhatárok",
-  "Shaded relief": "Árnyékolt domborzat",
   "Share": "Arány",
   "Share of": "A csoport aránya",
   "Shared outlines for Pie charts and Tiles": "Közös határvonalak a Kördiagramok és a Területek nézetben",
@@ -1263,7 +1261,6 @@
   "and the table notes for northern Kosovo and Albania. The small totals in some places can reflect nonparticipation.": "és az Észak-Koszovóra, valamint Albániára vonatkozó táblázatok megjegyzéseit. Az alacsony létszámot helyenként a távolmaradás is magyarázhatja.",
   "archived scan": "archivált másolat",
   "are excluded. The atlas retains the original language columns. It uses the latest Swiss census in a window to avoid double counting units after mergers.": "kimaradnak. Az atlasz az eredeti nyelvi oszlopokat őrzi meg. Az összevonások miatti kétszeres elszámolás elkerülésére az adott időszak legutóbbi svájci népszámlálását használja.",
-  "by Amante and Eakins (2009). Place names and coordinates adapted from": "Amante és Eakins (2009) munkája alapján. A helynevek és koordináták forrása",
   "by Schvitz et al.,": "Schvitz és társai,",
   "capital city": "főváros",
   "census counted": "népszámlálás során összeírtak",
@@ -1358,7 +1355,6 @@
   "pointer-events:none;display:none;transform-origin:0 0": "pointer-events:none;display:none;transform-origin:0 0",
   "population register and settlement identifiers": "népesség-nyilvántartás és településazonosítók",
   "present-day municipalities. Group counts are available only for the whole commune.": "mai település. A csoportok létszáma csak a teljes községre érhető el.",
-  "provides 1:10 million rivers, lakes, internal divisions and city labels. Relief calculated from": "szolgáltatja a folyókat, tavakat, belső határokat és városneveket 1:10 000 000 méretarányban. A domborzat számításának alapja",
   "provides 5,114 located settlements. Seven further returns for 95 people are included in the municipal totals in Historic Tiles. The": "5 114 azonosított települést tartalmaz. További hét bejegyzés 95 lakosa a Történelmi területek nézet önkormányzati összesítéseiben szerepel. A",
   "provides transcriptions of census tables. These extend the series outside Transylvania and into recent censuses. Where the returns coincide, the Hungarian project and Varga take precedence.": "népszámlálási táblázatok átiratait közli. Ezek Erdélyen kívüli és újabb adatokkal egészítik ki az idősorokat. Átfedés esetén a magyar projekt és Varga adatai élveznek elsőbbséget.",
   "published municipal totals": "közzétett települési összesítések",
@@ -1419,5 +1415,7 @@
   "Coverage by country": "Lefedettség országonként",
   "Includes partial records.": "A részleges adatok is szerepelnek.",
   "Select a cell to see the sources and open the map.": "Válasszon egy cellát a források megtekintéséhez és a térkép megnyitásához.",
-  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "A {n} új forrás {gaps} hiányt pótolt. Az „Új” jelzés az első országos bontást mutatja az adott időszakban."
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "A {n} új forrás {gaps} hiányt pótolt. Az „Új” jelzés az első országos bontást mutatja az adott időszakban.",
+  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "szolgáltatja a folyókat, tavakat, belső határokat és városneveket 1:10 000 000 méretarányban.",
+  "Place names and coordinates adapted from": "A helynevek és koordináták forrása"
 }

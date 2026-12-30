@@ -511,11 +511,6 @@ function ground(c=bg,px=0,py=0){
     c.globalAlpha=.94;c.imageSmoothingEnabled=z<36;
     c.drawImage(gridCanvas,-24.5000622,-120,1121*.0833333,90);c.globalAlpha=1
   }
-  if($('relief').checked&&relief.naturalWidth){
-    c.globalCompositeOperation='multiply';c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';
-    c.globalAlpha=mode==='e'?.44:.64;
-    c.drawImage(relief,-28,-120,97,90);
-  }
   c.restore();
   fillAreas(c);
   function stroke(a,col,width,dash=[]){
@@ -769,7 +764,7 @@ const recentFrames=[];
 function frameSettings(){
   return [areaPaintOrder,cx,cy,z,W,H,dpr,selected,selectedBoundary()?.paths,
     borderMode,borderYear,$('rivers').checked,$('local').checked,$('size').value,
-    $('relief').checked&&relief.naturalWidth,[...excludedColors].join('/')]
+    [...excludedColors].join('/')]
 }
 function setPanCanvas(canvas){
   if(panCanvas===canvas)return;

@@ -530,7 +530,6 @@
   "Muslim (nationality)": "Muslim (nacionaliteti)",
   "N. Macedonia": "Maqedonia e Veriut",
   "NE Hungary": "NE Hungaria",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / Përdorimi jo komercial me atribuim",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "NSP 2021, tabelë 5. Vetëm kategoritë e raportuara nga të paktën 10 njerëz në komunë publikohen. Disa përgjigje ishin të mundshme. Atlas i shkarkon nëntotalin e kombinuar jo-pollonez, i cili mbulon shënimet individuale. Disa kategori më pak të shpeshta mbajnë emrat e tyre të polonishtit.",
   "NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.": "NUTS 3, 2010.Fatyrat e rrethit janë një referencë për shifrat e mëparshme të KSH.",
   "Name match": "Përputhja e emrit",
@@ -795,7 +794,6 @@
   "Settlement": "Vendbanim",
   "Settlement geography": "gjeografia e vendbanimit",
   "Settlement limits, names and the census question can change. Matching records by place does not establish a constant area or explain a change in composition.": "Kufizimet e vendbanimeve, emrat dhe pyetja e regjistrimit të popullsisë mund të ndryshojnë.",
-  "Shaded relief": "Reliev me hije",
   "Share": "Pjesa",
   "Share of": "Pjesë e",
   "Shared outlines for Pie charts and Tiles": "Kufiq të përbashkët për grafinë e pikës dhe zonat e hartave",
@@ -1081,7 +1079,6 @@
   "and the table notes for northern Kosovo and Albania. The small totals in some places can reflect nonparticipation.": "Në disa vende, të gjitha numrat e vogla mund të pasqyrojnë mospërpjekjen.",
   "archived scan": "skanimi i arkivit",
   "bohemia 1910 part1of2": "Bohemia 1910 pjesa 1 e 2",
-  "by Amante and Eakins (2009). Place names and coordinates adapted from": "nga Amante dhe Eakins (2009). Emrat e vendeve dhe koordinatat e përshtatura nga",
   "by Schvitz et al.,": "nga Schvitz et al.,",
   "capital city": "kryeqyteti",
   "census counted": "regjistrimi i numrit",
@@ -1216,5 +1213,6 @@
   "Latest data": "Të dhënat e fundit",
   "Coverage by country": "Mbulimi sipas shtetit",
   "Includes partial records.": "Përfshihen edhe të dhënat e pjesshme.",
-  "Select a cell to see the sources and open the map.": "Zgjidhni një qelizë për të parë burimet dhe për të hapur hartën."
+  "Select a cell to see the sources and open the map.": "Zgjidhni një qelizë për të parë burimet dhe për të hapur hartën.",
+  "Place names and coordinates adapted from": "Emrat e vendeve dhe koordinatat e përshtatura nga"
 }

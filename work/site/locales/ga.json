@@ -522,7 +522,6 @@
   "Municipality / commune": "Baile / Comhionannas",
   "Muslim (nationality)": "Muslim (nacionacht)",
   "NE Hungary": "NE an Ungáir",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / Úsáid neamhthráchtúil le leithreacht",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "NSP 2021, tábla 5. Ní foilsítear ach catagóirí a thuairiscigh ar a laghad 10 duine sa choimhearsnacht. Bhí roinnt freagraí indéanta. Ní chuireann an atlas an fho-iomláin neamh-Polainn a chomhcheangal, a chlúdaíonn na iontrálacha aonair. Tá ainmneacha Polaingéacha ag cuid de na ceangail nach minic.",
   "NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.": "NUTS 3, 2010. Is éard atá i gceist leis na teorainneacha Contae ná na figiúirí KSH roimhe seo. Is féidir le muintir na cathrach a athrú ar choinníoll go bhfuil siad i gContae.",
   "Name match": "Ainmneacha comhionanna",
@@ -790,7 +789,6 @@
   "Settlement": "Lonnaíocht",
   "Settlement geography": "Geografaíocht na n-áit chónaithe",
   "Settlement limits, names and the census question can change. Matching records by place does not establish a constant area or explain a change in composition.": "Is féidir teorainneacha socraithe, ainmneacha agus ceist na ndaoine a athrú.",
-  "Shaded relief": "Faoiseamh scáthaithe",
   "Share": "Sciar",
   "Share of": "Cómhdach",
   "Shared outlines for Pie charts and Tiles": "Coimhlint teorainneacha do chártaí Pie agus limistéir Chart",
@@ -1074,7 +1072,6 @@
   "and Budapest’s municipality. Only mother tongue is available for 1970. Two inconsistent language columns are grouped into the remainder. For earlier national totals, including 1941 and 1949, open Regional history and choose Hungary.": "agus sa choiste Budapest. Ní bheidh ach teanga mháthair ar fáil don bhliain 1970. Tá dhá chlóir teanga neamhchoiteann ag an gcuid eile. Chun líon iomlán náisiúnta níos luaithe, lena n-áirítear 1941 agus 1949, oscail stair Réigiúin agus roghnaigh an Ungáir.",
   "archived scan": "scanadh archubaithe",
   "bohemia 1910 part1of2": "Bohemia 1910 cuid 1 de 2",
-  "by Amante and Eakins (2009). Place names and coordinates adapted from": "de chuid Amante agus Eakins (2009)",
   "by Schvitz et al.,": "ag Schvitz et al.,",
   "capital city": "príomhchathair",
   "census counted": "líon na ndaoine",
@@ -1160,7 +1157,6 @@
   "pointer-events:none;display:none;transform-origin:0 0": "comharthaí:ní; taispeáint:ní;athrú-fhoinse:0 0",
   "population register and settlement identifiers": "clár daonra agus aitheantais chónaithe",
   "present-day municipalities. Group counts are available only for the whole commune.": "Tá na comhaontais grúpaí ar fáil ach don choimine iomlán.",
-  "provides 1:10 million rivers, lakes, internal divisions and city labels. Relief calculated from": "Tugann an t-airgead seo le 1:10 milliún abhainn, loch, roinn inmheánach agus lipéid cathracha",
   "provides transcriptions of census tables. These extend the series outside Transylvania and into recent censuses. Where the returns coincide, the Hungarian project and Varga take precedence.": "Tá sé ina leith go bhfuil an t-airgead seo ag cur le chéile ar an suíomh seo, agus tá sé ina leith freisin go bhfuil an clár seo ag cur isteach ar na taifid ar an líon na ndaoine atá ag teacht le chéile, agus go bhfuil an tionscadal Hungara agus Varga ag dul chun cinn.",
   "published municipal totals": "líon iomlán cónaitheacha",
   "px,0) scale(": "px,0) scála(",
@@ -1212,5 +1208,7 @@
   "Latest data": "Sonraí is déanaí",
   "Coverage by country": "Clúdach de réir tíre",
   "Includes partial records.": "Tá sonraí páirteacha san áireamh.",
-  "Select a cell to see the sources and open the map.": "Roghnaigh cill chun na foinsí a fheiceáil agus an léarscáil a oscailt."
+  "Select a cell to see the sources and open the map.": "Roghnaigh cill chun na foinsí a fheiceáil agus an léarscáil a oscailt.",
+  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "a sholáthraíonn aibhneacha, lochanna, teorainneacha inmheánacha agus ainmneacha cathracha ar scála 1:10 milliún.",
+  "Place names and coordinates adapted from": "Logainmneacha agus comhordanáidí curtha in oiriúint ó"
 }

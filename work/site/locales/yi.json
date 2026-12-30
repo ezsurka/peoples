@@ -570,7 +570,6 @@
   "Müller-Crepon, Schvitz & Cederman": "מאַללער-קרעפּאָן, שוויץ & סעדערמאַן",
   "N. Macedonia": "נ. מקדוניע",
   "NE Hungary": "NE אונגארן",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / ניט-קאַמערשאַל נוצן מיט אַטריביוטיישאַן",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "נאַספּ 2021, טיש 5. בלויז קאַטעגאָריעס רעפּאָרטאַד דורך בייַ מינדסטער 10 מענטשן אין די מיוניסאַפּאַלאַטי זענען ארויס. עטלעכע ענטפֿערס זענען מעגלעך. די אַטלאַס אָממיטייץ די קאַמביינד ניט-פּויליש סובטאַטאַל, וואָס אָווערלאַפּס די יחיד אַרטיקלען. עטלעכע ווייניקער אָפטער קאַטעגאָריעס האַלטן זייער פּויליש נעמען.",
   "Name match": "גלײַכער נאָמען",
   "Name matches without accents": "נאָמען גלייַכן אָן אַקסענטן",
@@ -850,7 +849,6 @@
   "Series of Ethnic Maps of the Carpatho-Pannonian Area": "סעריע פון עטניק מאַפּס פון די קאַרפּאַטאָ-פּאַננאָניאַן געגנט",
   "Settlement": "ייִשובֿ",
   "Settlement geography": "געאגראַפיע פון באַשטעטיקונג",
-  "Shaded relief": "שאָטירטער רעליעף",
   "Share": "טייל",
   "Share of": "טייל פון",
   "Shared outlines for Pie charts and Tiles": "שערד בונדעריז פֿאַר פּי טשאַרץ און מאַפּע געביטן",
@@ -1160,7 +1158,6 @@
   "archived scan": "אַרכיוועד סקאַן",
   "are excluded. The atlas retains the original language columns. It uses the latest Swiss census in a window to avoid double counting units after mergers.": "די אַטלאַס ריזיסטירט די אָריגינעל שפּראַך זייַלן. עס ניצט די לעצטע שווייץ צענזעסס אין אַ פֿענצטער צו ויסמייַדן טאָפּל ציילונג יוניץ נאָך פערזיז.",
   "bohemia 1910 part1of2": "באָהעמיאַ 1910 טייל 1 פון 2",
-  "by Amante and Eakins (2009). Place names and coordinates adapted from": "דורך אַמאַנטע און עקינס (2009). אָרט נעמען און קאָואָרדאַנאַץ אַדאַפּטיד פֿון",
   "by Schvitz et al.,": "דורך שוויץ וכו',",
   "capital city": "הויפּטשטאָט",
   "census counted": "רעפֿעראַציע רעפֿעראַנאַל",
@@ -1247,7 +1244,6 @@
   "pointer-events:none;display:none;transform-origin:0 0": "פיינטער-עווענטן:נישט;וויזן:נישט;פירן-אריגין:0 0",
   "population register and settlement identifiers": "רעגיסטרי באַפעלקערונג און באַשטעטיקונג ידענטיfikatאָרס",
   "present-day municipalities. Group counts are available only for the whole commune.": "די גרופּע קאַונץ זענען בנימצא בלויז פֿאַר די גאנצע קאַומון.",
-  "provides 1:10 million rivers, lakes, internal divisions and city labels. Relief calculated from": "דער דערציונג פון די רעליווערס איז צושטעלן 1:10 מיליאָן ריווערס, לעקעס, ינערלעך דיוויזשאַנז און שטאָט לאַבעלס",
   "published municipal totals": "ארויסגעגעבן מוניציפּאַל טאָוטאַלס",
   "px,0) scale(": "פּקס,0) וואָג(",
   "reference areas.": "רעפֿערענץ געביטן.",
@@ -1298,5 +1294,7 @@
   "Latest data": "לעצטע דאַטן",
   "Coverage by country": "פֿאַרנעם לויטן לאַנד",
   "Includes partial records.": "טיילווײַזע דאַטן זײַנען אויך אַרײַנגערעכנט.",
-  "Select a cell to see the sources and open the map.": "קלײַבט אויס אַ קעסטל צו זען די מקורים און עפֿענען די מאַפּע."
+  "Select a cell to see the sources and open the map.": "קלײַבט אויס אַ קעסטל צו זען די מקורים און עפֿענען די מאַפּע.",
+  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "גיט טײַכן, אָזערעס, אינעווייניקסטע גרענעצן און שטאָטנעמען אין אַ מאָסשטאַב פֿון 1:10 מיליאָן.",
+  "Place names and coordinates adapted from": "אָרטנעמען און קאָאָרדינאַטן צוגעפּאַסט פֿון"
 }

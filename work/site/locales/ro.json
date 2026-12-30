@@ -510,7 +510,6 @@
   "Modern + historical": "Actuale și istorice",
   "Modern Hebrew / Jewish": "Evreiesc modern / evreu",
   "Modern borders": "Frontiere moderne",
-  "Modern borders from the US Department of State, historical frontiers from CShapes 2.0. GeoNames, Natural Earth and NOAA ETOPO1 provide map context.": "Frontierele moderne de la Departamentul de Stat al SUA, frontierele istorice de la CShapes 2.0. GeoNames, Natural Earth și NOAA ETOPO1 oferă contextul hartelor.",
   "Modern cadastre": "Cadastru actual",
   "Modern national borders come from": "Limile naţionale moderne provin din",
   "Modern only": "Actuale",
@@ -534,7 +533,6 @@
   "Muslim": "Musulman",
   "Muslim (nationality)": "Musulman (naționalitate)",
   "NE Hungary": "UE Ungaria",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / Utilizare noncomercială cu atribuire",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "NSP 2021, tabelul 5. Se publică numai categoriile raportate de cel puțin 10 persoane din municipalitate. Mai multe răspunsuri erau posibile. Atlasul omite subtotalul combinat non-polonez, care se suprapune de fiecare entitate. Unele categorii mai puțin frecvente își păstrează numele polonezi.",
   "NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.": "NUTS 3, 2010. Limile județului sunt o referință pentru cifrele anterioare ale KSH.",
   "Name match": "Potrivire de nume",
@@ -801,7 +799,6 @@
   "Series of Ethnic Maps of the Carpatho-Pannonian Area": "Seria de hărți etnice ale zonei Carpatho-Pannonian",
   "Settlement": "Localitate",
   "Settlement geography": "Geografia coloniilor",
-  "Shaded relief": "Relief umbrit",
   "Share": "Pondere",
   "Share of": "Cota de",
   "Shared outlines for Pie charts and Tiles": "Limite comune pentru zone de plăci și de hărți",
@@ -1219,5 +1216,7 @@
   "Coverage by country": "Acoperire pe țări",
   "Includes partial records.": "Sunt incluse și date parțiale.",
   "Select a cell to see the sources and open the map.": "Selectați o celulă pentru a vedea sursele și a deschide harta.",
-  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Cele {n} surse adăugate au acoperit {gaps} lacune. „Nou” indică prima defalcare la nivel național pentru perioada respectivă."
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Cele {n} surse adăugate au acoperit {gaps} lacune. „Nou” indică prima defalcare la nivel național pentru perioada respectivă.",
+  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "furnizează râurile, lacurile, limitele administrative și denumirile orașelor la scara 1:10 000 000.",
+  "Place names and coordinates adapted from": "Denumirile și coordonatele localităților sunt adaptate din"
 }

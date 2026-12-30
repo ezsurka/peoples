@@ -505,7 +505,6 @@
   "Modern + historical": "Crìochan an latha an-diugh agus crìochan eachdraidheil",
   "Modern Hebrew / Jewish": "Eabhraich / Iùdhach an latha an-diugh",
   "Modern borders": "Co-chrainnean ùr-nodha",
-  "Modern borders from the US Department of State, historical frontiers from CShapes 2.0. GeoNames, Natural Earth and NOAA ETOPO1 provide map context.": "Tha crìochan ùr-nodha bho Roinn an Dùthchannan na SA, crìochan eachdraidheil bho CShapes 2.0. GeoNames, Natural Earth agus NOAA ETOPO1 a 'toirt seachad co-theacsa mapa.",
   "Modern cadastre": "Clàr fearainn an latha an-diugh",
   "Modern national borders come from": "Tha crìochan nàiseanta ùr-nodha a 'tighinn bho",
   "Modern only": "An-diugh",
@@ -529,7 +528,6 @@
   "Municipality totals from the 2011 census. Each total includes all settlements. Suppressed cells remain grouped. Sarnitsa was then part of Velingrad.": "Tha na planaichean baile gu h-iomlan bho àireamh-sluaigh 2011. Tha gach iomlan a 'toirt a-steach a h-uile àiteachan-còmhnaidh. Tha ceallan fo-chluasad fhathast air an buidheann. Bha Sarnitsa an uairsin na phàirt de Velingrad.",
   "Muslim (nationality)": "Muslim (naiseantachd)",
   "NE Hungary": "SA Hungary",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / Cleachdadh neo-chomairteach le tairgse",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "NSP 2021, clàr 5. Chan eil ach ceadan air an aithris le co-dhiù 10 neach san bhaile air an fhoillseachadh. Bha grunn fhreagairtean comasach. Tha an atlas a' toirt a-mach an fho-chòmhla neo-Pòlainn a tha air a cho-cheangal leis na clàran fa leth. Tha cuid de na ceathran nas lugha a 'cumail an ainmean Poileanach aca.",
   "NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.": "NUTS 3, 2010. Tha crìochan na sgìre mar thaisbeanadh airson na h-uireagan KSH roimhe. Is dòcha gu bheil pobail air cunntasan atharrachadh.",
   "Name match": "Ainmean co-ionann",
@@ -798,7 +796,6 @@
   "Settlement": "Tuineachadh",
   "Settlement geography": "Uachdraidh-beatha",
   "Settlement limits, names and the census question can change. Matching records by place does not establish a constant area or explain a change in composition.": "Faodaidh crìochan còmhnaidh, ainmean agus ceist àireamhachaidh atharrachadh. Chan eil co-chòrdalachd clàran le àite a 'stèidheachadh sgìre seasmhach no a' mìneachadh atharrachadh ann an cumadh.",
-  "Shaded relief": "Cruth-tìre le faileas",
   "Share": "Cuibhreann",
   "Share of": "Cùmhnant de",
   "Shared outlines for Pie charts and Tiles": "Co-roinnteasan co-roinnte airson cairtean Pie agus raointean mapa",
@@ -1173,7 +1170,6 @@
   "pointer-events:none;display:none;transform-origin:0 0": "tachartasan-seallaidh:aon;taisbeanadh:aon;riochdachadh-seachad:0 0",
   "population register and settlement identifiers": "clàran-sluaigh agus aithneisean àiteachan-còmhnaidh",
   "present-day municipalities. Group counts are available only for the whole commune.": "Tha na buidhnean cunntasan a tha ri fhaighinn a-mhàin airson a' choimhearsnachd gu lèir.",
-  "provides 1:10 million rivers, lakes, internal divisions and city labels. Relief calculated from": "Tha an t-sùim a 'toirt seachad 1:10 millean abhainn, loch, roinn a-staigh agus leudaich baile",
   "published municipal totals": "Còmhlaichean baile foillseachadh",
   "px,0) scale(": "px,0) sgèile",
   "reference areas.": "raointean iomraidh.",
@@ -1224,5 +1220,6 @@
   "Latest data": "Dàta as ùire",
   "Coverage by country": "Còmhdach a rèir dùthcha",
   "Includes partial records.": "Tha dàta pàirteach ann cuideachd.",
-  "Select a cell to see the sources and open the map.": "Tagh cealla gus na tùsan fhaicinn agus am mapa fhosgladh."
+  "Select a cell to see the sources and open the map.": "Tagh cealla gus na tùsan fhaicinn agus am mapa fhosgladh.",
+  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "a’ toirt seachad aibhnichean, lochan, crìochan a-staigh agus ainmean bhailtean aig sgèile 1:10 millean."
 }

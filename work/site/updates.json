@@ -1,5 +1,10 @@
 [
   {
+    "at": "2026-12-30T21:46:39Z",
+    "title": "A lighter base map",
+    "note": "Maps now draw land, coastlines, rivers, lakes and borders without terrain shading. This saves about 1.2 MB on the first map download. The printable maps and regional editions use the same plain background."
+  },
+  {
     "at": "2026-12-30T20:26:08Z",
     "title": "Check local coverage before opening a map",
     "note": "In Data → Coverage, choose Pie charts, Tiles or Historic Tiles to see how many units appear in each 10- or 20-year window. Open individual years and separate census tables alongside their regional sources. A single mapped unit can cover just part of a country."

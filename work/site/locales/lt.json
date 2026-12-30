@@ -541,7 +541,6 @@
   "Muslim (nationality)": "Musulmanas (valstybė)",
   "N. Macedonia": "N. Makedonija",
   "NE Hungary": "N. Vengrija",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / Ne komercinis naudojimas su priskyrimu",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "NSP 2021 m., 5 lentelė. Publikuojamos tik kategorijos, kurias pranešė mažiausiai 10 žmonių savivaldybėje. Buvo galima atsakyti į keletą klausimų. Atlas neatskiria jungtinio ne lenkų subtotalo, kuris supakuoja atskirus įrašus. Kai kurios mažiau dažnės kategorijos išlieka lenkų pavardėmis.",
   "NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.": "NUTS 3, 2010. Apygardos ribos yra nuorodos į ankstesnius KSH duomenis.",
   "Name match": "Pavadinimų sutapimas",
@@ -811,7 +810,6 @@
   "Settlement": "Gyvenvietė",
   "Settlement geography": "Apgyvendinimo geografinė sritis",
   "Settlement limits, names and the census question can change. Matching records by place does not establish a constant area or explain a change in composition.": "Įgyvendinimo ribos, pavadinimai ir gyventojų skaičiavimo klausimas gali pasikeisti.",
-  "Shaded relief": "Šešėliuotas reljefas",
   "Share": "Dalis",
   "Share of": "Įskaitos",
   "Shared outlines for Pie charts and Tiles": "Bendrosios sienos, skirtos pietinėms žemėlapioms ir žemėlapyje esančioms teritorijoms",
@@ -1099,7 +1097,6 @@
   "and Budapest’s municipality. Only mother tongue is available for 1970. Two inconsistent language columns are grouped into the remainder. For earlier national totals, including 1941 and 1949, open Regional history and choose Hungary.": "ir Budapešto savivaldybės. 1970 m. tik motinos kalba yra prieinama. Dvi nesuderinami kalbos stulpai yra suskirstyti į likusius. Ankstesniems nacionaliniams skaičiams, įskaitant 1941 ir 1949 metus, atidaryti Regioninės istorijos ir pasirinkti Vengriją.",
   "and the table notes for northern Kosovo and Albania. The small totals in some places can reflect nonparticipation.": "Kai kuriose vietovėse mažos sumos gali atspindėti nesusijęs.",
   "archived scan": "archyvuotas skanas",
-  "by Amante and Eakins (2009). Place names and coordinates adapted from": "\"Amante ir Eakins\" (2009) vietos pavadinimai ir koordinatai, pritaikyti iš",
   "by Schvitz et al.,": "Schvitz ir kt",
   "capital city": "sostinė",
   "census counted": "suskaičiuotas",
@@ -1232,5 +1229,6 @@
   "Latest data": "Naujausi duomenys",
   "Coverage by country": "Aprėptis pagal šalį",
   "Includes partial records.": "Įtraukti ir daliniai duomenys.",
-  "Select a cell to see the sources and open the map.": "Pasirinkite langelį, kad pamatytumėte šaltinius ir atvertumėte žemėlapį."
+  "Select a cell to see the sources and open the map.": "Pasirinkite langelį, kad pamatytumėte šaltinius ir atvertumėte žemėlapį.",
+  "Place names and coordinates adapted from": "Vietovardžių ir koordinačių šaltinis"
 }

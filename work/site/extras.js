@@ -194,7 +194,7 @@ function sourceNotes(db,section){
   <p>South Tyrol uses the 2021 municipalities from ${anchor('https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units','Eurostat GISCO')}, linked by ISTAT code across all six language surveys. ${anchor('https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units','Noncommercial use')}. © EuroGeographics for the administrative boundaries.</p>
   <h3>Ground and gazetteer</h3>
   <p>Modern national borders come from ${anchor('https://catalog.data.gov/dataset/large-scale-international-boundaries','Large Scale International Boundaries 11.4')}, included in the U.S. Department of State’s ${anchor('https://data.geodata.state.gov/','World Polygons 11.4')} release of 24 February 2025. Zoom in to see every stored land-border vertex. The matching shoreline is simplified. Positional accuracy varies by region. Disputed lines and their relative weights follow the source’s conventions.</p>
-  <p>${anchor('https://www.naturalearthdata.com/','Natural Earth')} provides 1:10 million rivers, lakes, internal divisions and city labels. Relief calculated from ${anchor('https://doi.org/10.7289/V5C8276M','NOAA ETOPO1')} by Amante and Eakins (2009). Place names and coordinates adapted from ${anchor('https://www.geonames.org/about.html','GeoNames')}, CC BY 4.0. All maps use a spherical Mercator projection.</p>
+  <p>${anchor('https://www.naturalearthdata.com/','Natural Earth')} <span>provides rivers, lakes, internal divisions and city labels at 1:10 million scale.</span> <span>Place names and coordinates adapted from</span> ${anchor('https://www.geonames.org/about.html','GeoNames')}, CC BY 4.0. All maps use a spherical Mercator projection.</p>
   <p>Bulgarian settlement coordinates and codes · ${anchor('https://github.com/Kostadin/Places-in-Bulgaria','Places in Bulgaria')}.</p>
   <details><summary>Bulgarian gazetteer license</summary><p>/*BULGARIA_LICENSE*/</p></details>
   <h3>British and Irish boundaries</h3>
@@ -368,7 +368,7 @@ function exportImage(){
  ].filter(Boolean).join(' · ')+' · ':'';
  c.font=(short?'12':'14')+'px "Source Sans"';
  c.fillText(uiText(mode==='c'?census:'HEG · Müller-Crepon, Schvitz & Cederman · Regional map evidence'),16,112,W-32);
- c.fillText(borders+'U.S. Dept. of State LSIB & World Polygons 11.4 · GeoNames · Natural Earth · NOAA ETOPO1'+(short?'':'   /   Noncommercial · see atlas for licenses and data notes'),16,134,W-32);
+ c.fillText(borders+'U.S. Dept. of State LSIB & World Polygons 11.4 · GeoNames · Natural Earth'+(short?'':'   /   Noncommercial · see atlas for licenses and data notes'),16,134,W-32);
  if(short)c.fillText('Noncommercial · see atlas for licenses and data notes',16,152,W-32);
  if(!$('lauCredit').hidden)c.fillText($('lauCredit').textContent,16,short?171:154,W-32);
  result.toBlob(blob=>download(blob,'Peoples-of-Europe-'+periodTitle()+(mode==='c'&&mapStyle!=='pie'?'-'+mapStyle:'')+'.png'))

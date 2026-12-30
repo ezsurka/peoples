@@ -526,7 +526,6 @@
   "Muslim (nationality)": "Muslim (riik)",
   "N. Macedonia": "N. Makedoonia",
   "NE Hungary": "EN Ungari",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / Eitmisega mittekaubanduslik kasutamine",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "NSP 2021, tabel 5. Ainult vähemalt 10 elaniku poolt nimetatud kategooriad avaldatakse. Võimalik oli vastata mitmel küsimusele. Atlas jätab välja kombinatsiooniline mitte-polaase alammäär, mis katkeb üksikute sisendite üle. Mõned vähem sagedased kategooriad hoiavad oma Poola nimesid.",
   "NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.": "NUTS 3, 2010. maakonna piirid on viite varasematele KSH-i arvustele.",
   "Name match": "Nimede kattuvus",
@@ -788,7 +787,6 @@
   "Series of Ethnic Maps of the Carpatho-Pannonian Area": "Carpatho-Pannoni piirkonna etnilised kaardid",
   "Settlement": "Asula",
   "Settlement geography": "Asenduste geograafia",
-  "Shaded relief": "Varjutatud pinnamood",
   "Share": "Osakaal",
   "Share of": "Osa",
   "Shared outlines for Pie charts and Tiles": "Piitkaartide ja kaardipiirkonna ühise piirkonna",
@@ -1149,7 +1147,6 @@
   "pointer-events:none;display:none;transform-origin:0 0": "Näitajad-evad: mitte;näita: mitte;muudake-allikas: 0 0",
   "population register and settlement identifiers": "Rahvastiku registri ja asukohtide identifitseerimisriigid",
   "present-day municipalities. Group counts are available only for the whole commune.": "Rahvastik on üksikkoht, kus on võimalik kasutada omavalitsusi.",
-  "provides 1:10 million rivers, lakes, internal divisions and city labels. Relief calculated from": "See annab 1:10 miljonit jõe, järve, sisekogumiste ja linnade märgistuste",
   "published municipal totals": "avaldatud linna kogusumma",
   "px,0) scale(": "px,0) skaala(",
   "reference areas.": "võrdluspiirkonnad.",
@@ -1197,5 +1194,6 @@
   "Latest data": "Uusimad andmed",
   "Coverage by country": "Katvus riigiti",
   "Includes partial records.": "Kaasa on arvatud ka osalised andmed.",
-  "Select a cell to see the sources and open the map.": "Valige lahter allikate vaatamiseks ja kaardi avamiseks."
+  "Select a cell to see the sources and open the map.": "Valige lahter allikate vaatamiseks ja kaardi avamiseks.",
+  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "annab jõed, järved, halduspiirid ja linnade nimed mõõtkavas 1:10 000 000."
 }

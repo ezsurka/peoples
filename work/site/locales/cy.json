@@ -504,7 +504,6 @@
   "Modern + historical": "Ffiniau modern a hanesyddol",
   "Modern Hebrew / Jewish": "Hebraeg / Iddewig Modern",
   "Modern borders": "Ffiniau modern",
-  "Modern borders from the US Department of State, historical frontiers from CShapes 2.0. GeoNames, Natural Earth and NOAA ETOPO1 provide map context.": "Mae ffiniau modern gan y Departementi Dinas yr Unol Daleithiau, ffiniau hanesyddol gan CShapes 2.0. Mae GeoNames, Natural Earth a NOAA ETOPO1 yn darparu cyd-destun map.",
   "Modern cadastre": "Cofrestr tir gyfoes",
   "Modern national borders come from": "Mae ffiniau cenedlaethol modern yn dod o",
   "Modern only": "Dim ond ffiniau modern",
@@ -528,7 +527,6 @@
   "Muslim": "Mwslim",
   "Muslim (nationality)": "Mwslim (genedlaetholdeb)",
   "NE Hungary": "NE Hwngari",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / defnydd di-swyddiadol gyda chyfarwydded",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "NSP 2021, tabl 5. Dim ond categori a adroddwyd gan o leiaf 10 o bobl yn y dinas yn cael eu cyhoeddi. Roedd sawl ateb yn bosibl. Mae'r atlas yn esgeuluso'r cyfanswm cyfanswm nad yw'n Pwyl, sy'n croesawu'r gofnodion unigol. Mae rhai categori llai aml yn cadw eu henwau Polc.",
   "NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.": "NUTS 3, 2010. Mae terfynau'r siriau yn cyfeirio at ffigurau'r KSH cynharach. Efallai bod dinasyddion wedi newid siriau.",
   "Name match": "Enwau cyfatebol",
@@ -799,7 +797,6 @@
   "Series of Ethnic Maps of the Carpatho-Pannonian Area": "Seris Mapiau Ethnogol y Dref Carpatho-Pannonian",
   "Settlement": "Anheddiad",
   "Settlement geography": "Dyd-ddwyneb y dref",
-  "Shaded relief": "Tirwedd â chysgod",
   "Share": "Cyfran",
   "Share of": "Cyfanswm o",
   "Shared outlines for Pie charts and Tiles": "Ffiniau cyffredin ar gyfer sariau pie a'r ardaloedd map",
@@ -1080,7 +1077,6 @@
   "archived scan": "archwilio",
   "are excluded. The atlas retains the original language columns. It uses the latest Swiss census in a window to avoid double counting units after mergers.": "Mae'r atlas yn cadw'r kolwmnau iaith wreiddiol. Mae'n defnyddio'r cyfrifiad Swysiedig diweddaraf mewn ffenestr i osgoi unedau cyfrifiad ddwywaith ar ôl cyfuniadau.",
   "bohemia 1910 part1of2": "Bohemia 1910 rhan 1o2",
-  "by Amante and Eakins (2009). Place names and coordinates adapted from": "gan Amante a Eakins (2009). Enwau lle a chyfredolnau wedi'u haddasu o",
   "by Schvitz et al.,": "gan Schvitz et al.,",
   "capital city": "prifddinas",
   "census counted": "cyfrifiad",
@@ -1164,7 +1160,6 @@
   "places two people in the": "Mae'r safle yn rhoi dau berson yn y",
   "population register and settlement identifiers": "Rhestr poblogaeth a thynodyddion lleoliadau",
   "present-day municipalities. Group counts are available only for the whole commune.": "Mae'r cyfrifiad grŵp yn cael ei gael yn unig ar gyfer y gymuned gyfan.",
-  "provides 1:10 million rivers, lakes, internal divisions and city labels. Relief calculated from": "Mae'r cynllun hwn yn darparu 1:10 miliwn o afonydd, llwchiau, adrannau mewnol a labellau dinasoedd",
   "published municipal totals": "cyfanswm dinasyddion cyhoeddedig",
   "px,0) scale(": "px,0) raddfa(",
   "reference areas.": "ardaloedd cyfeirio.",
@@ -1215,5 +1210,7 @@
   "Latest data": "Data diweddaraf",
   "Coverage by country": "Cwmpas fesul gwlad",
   "Includes partial records.": "Mae data rhannol wedi’u cynnwys.",
-  "Select a cell to see the sources and open the map.": "Dewiswch gell i weld y ffynonellau ac agor y map."
+  "Select a cell to see the sources and open the map.": "Dewiswch gell i weld y ffynonellau ac agor y map.",
+  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "sy’n darparu afonydd, llynnoedd, ffiniau mewnol ac enwau dinasoedd ar raddfa 1:10 miliwn.",
+  "Place names and coordinates adapted from": "Enwau lleoedd a chyfesurynnau wedi’u haddasu o"
 }

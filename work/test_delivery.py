@@ -76,6 +76,8 @@ def check(url):
         page.goto('about:blank')
         assert page.goto(url+'#country-BG-1887-L').ok
         settled()
+        assert ev("""!('$relief' in assetIndex.fields) && !$('relief') &&
+                     $('rivers').checked && hydroPaths.length && modernPaths.length && cPaths.length""")
         assert ev("regionalView() && !db.census && selected[6]==='country-BG'")
         country = report('Country')[0]
         labels = city_labels()

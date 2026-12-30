@@ -547,7 +547,6 @@
   "Muslim (nationality)": "Μουσουλμάνος (εθνικότητα)",
   "N. Macedonia": "Β. Μακεδονία",
   "NE Hungary": "Β. Ουγγαρία",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / Μη εμπορική χρήση με χαρακτηριστικό",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "Εθνικό Πρόγραμμα Εξωτερικών Εξωτερικής Ενεργασίας (NSP) 2021 πίνακας 5. Μόνον οι κατηγορίες που αναφέρονται από τουλάχιστον 10 άτομα στον δήμο δημοσιεύονται. Υπήρχαν πολλές απαντήσεις. Ο άτλας παραλείπει τον συνδυασμένο μη πολωνικό υποσύνολο, ο οποίος επικαλύπτει τις μεμονωμένες καταχωρήσεις. Μερικές λιγότερο συχνές κατηγορίες διατηρούν τα πολωνικά τους ονόματα.",
   "Name match": "Ταύτιση ονόματος",
   "Name matches without accents": "Συγκρίσεις ονομάτων χωρίς προφορά",
@@ -812,7 +811,6 @@
   "Settlement": "Οικισμός",
   "Settlement geography": "Γεωγραφική άποψη",
   "Settlement limits, names and the census question can change. Matching records by place does not establish a constant area or explain a change in composition.": "Τα όρια των κατοικιών, τα ονόματα και το ερώτημα της απογραφής μπορούν να αλλάξουν.",
-  "Shaded relief": "Σκιασμένο ανάγλυφο",
   "Share": "Ποσοστό",
   "Share of": "Μέρος",
   "Shared outlines for Pie charts and Tiles": "Κοινά σύνορα για τα διαγράμματα των πικάνων και τις περιοχές των χάρτη",
@@ -1100,7 +1098,6 @@
   "and Budapest’s municipality. Only mother tongue is available for 1970. Two inconsistent language columns are grouped into the remainder. For earlier national totals, including 1941 and 1949, open Regional history and choose Hungary.": "και του Δήμου Βουδαπέστη. Μόνο η μητρική γλώσσα είναι διαθέσιμη για το 1970. Δύο ασυνεπείς στήλες γλώσσας ομαδοποιούνται στα υπόλοιπα. Για τα προηγούμενα εθνικά σύνολα, συμπεριλαμβανομένων των ετών 1941 και 1949, ανοίξτε την Περιφερειακή Ιστορία και επιλέξτε την Ουγγαρία.",
   "and the table notes for northern Kosovo and Albania. The small totals in some places can reflect nonparticipation.": "Οι μικρές συνολικές τιμές σε ορισμένα μέρη μπορούν να αντανακλούν την μη συμμετοχή.",
   "archived scan": "αρχειοθετημένη σκανάρισμα",
-  "by Amante and Eakins (2009). Place names and coordinates adapted from": "από την Αμαντέ και την Εάκινς (2009)",
   "by Schvitz et al.,": "από τον Schvitz κ.λπ.,",
   "capital city": "πρωτεύουσα",
   "census counted": "καταγραφή",
@@ -1236,5 +1233,6 @@
   "Latest data": "Νεότερα στοιχεία",
   "Coverage by country": "Κάλυψη ανά χώρα",
   "Includes partial records.": "Περιλαμβάνονται και μερικά στοιχεία.",
-  "Select a cell to see the sources and open the map.": "Επιλέξτε ένα κελί για να δείτε τις πηγές και να ανοίξετε τον χάρτη."
+  "Select a cell to see the sources and open the map.": "Επιλέξτε ένα κελί για να δείτε τις πηγές και να ανοίξετε τον χάρτη.",
+  "Place names and coordinates adapted from": "Τοπωνύμια και συντεταγμένες από"
 }

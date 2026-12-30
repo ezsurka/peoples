@@ -545,7 +545,6 @@
   "Müller-Crepon, Schvitz & Cederman": "Муллер-Крепон, Швиц и Седерман",
   "N. Macedonia": "Северно Македонија",
   "NE Hungary": "НЕ Унгарија",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / Некоммерска употреба со атрибуција",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "НСП 2021, табела 5. Само категориите пријавени од најмалку 10 лица во општината се објавуваат. Имаше неколку одговори. Атласот го исфрла комбинираниот неполски подтотар, кој се преврзува со индивидуалните записи. Некои помалку чести категории ги задржаа своите полски имиња.",
   "NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.": "NUTS 3, 2010. Графските граници се референција за претходните KSH податоци.",
   "Name match": "Совпаѓање на името",
@@ -812,7 +811,6 @@
   "Settlement": "Населба",
   "Settlement geography": "Географија на населбата",
   "Settlement limits, names and the census question can change. Matching records by place does not establish a constant area or explain a change in composition.": "Ограничувањата на населбите, имињата и прашањето за переписот можат да се променат.",
-  "Shaded relief": "Засенчен релјеф",
   "Share": "Удел",
   "Share of": "Дел од",
   "Shared outlines for Pie charts and Tiles": "Споделни граници за плоштади на плоштади и мапи",
@@ -1176,7 +1174,6 @@
   "places two people in the": "Место две луѓе во",
   "population register and settlement identifiers": "регистар на населението и идентификатори на населени места",
   "present-day municipalities. Group counts are available only for the whole commune.": "Групски броеви се достапни само за целата општина.",
-  "provides 1:10 million rivers, lakes, internal divisions and city labels. Relief calculated from": "обезбедува 1:10 милиони реки, езера, внатрешни делници и градски етикети",
   "published municipal totals": "објавени општински вкупни",
   "px,0) scale(": "px,0) скала(",
   "reference areas.": "референтните области.",
@@ -1226,5 +1223,6 @@
   "Coverage by country": "Покриеност по држави",
   "Includes partial records.": "Вклучени се и делумни податоци.",
   "Select a cell to see the sources and open the map.": "Изберете поле за да ги видите изворите и да ја отворите картата.",
-  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Додадени се {n} извори и пополнети се {gaps} празнини. „Ново“ ја означува првата распределба на национално ниво за периодот."
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Додадени се {n} извори и пополнети се {gaps} празнини. „Ново“ ја означува првата распределба на национално ниво за периодот.",
+  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "обезбедува реки, езера, внатрешни граници и имиња на градови во размер 1:10 000 000."
 }

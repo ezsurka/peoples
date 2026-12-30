@@ -530,7 +530,6 @@
   "Müller-Crepon, Schvitz & Cederman": "Муллер-Крепон, Швиц и Цедерман",
   "N. Macedonia": "Северна Македонија",
   "NE Hungary": "НЕ Унгарија",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / Некоммерчна употреба са приписивањем",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "НСП 2021, табела 5. Публикују се само категорије које су пријавили најмање 10 људи у општини. Било је неколико могућих одговора. Атлас не износи комбиновани непољски подтотал, који се преклапа са појединачним уписцима. Неке мање честите категорије задржавају своје пољске имена.",
   "NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.": "НУТС 3, 2010. Границе округа су референција за раније KSH подаци.",
   "Name match": "Подударање назива",
@@ -794,7 +793,6 @@
   "Series of Ethnic Maps of the Carpatho-Pannonian Area": "Серија етничких мапа Карпато-Паннонског подручја",
   "Settlement": "Насеље",
   "Settlement geography": "Географија насеља",
-  "Shaded relief": "Осенчени рељеф",
   "Share": "Удео",
   "Share of": "Доле од",
   "Shared outlines for Pie charts and Tiles": "Спољне границе за плоче пи и области мапе",
@@ -1075,7 +1073,6 @@
   "and the table notes for northern Kosovo and Albania. The small totals in some places can reflect nonparticipation.": "У овом случају, у области регионалног развоја, у области у којима се води услед нелегалног утакмичења, у области садржења и у области у којој се води у оквиру регионалног утакмилања, у области које се односе на регионалну утакмицу, у области који се односе на у",
   "archived scan": "архивиран сканирање",
   "bohemia 1910 part1of2": "Бохемија 1910 део 1о2",
-  "by Amante and Eakins (2009). Place names and coordinates adapted from": "Аманте и Екинс (2009). Имена места и координате прилагођене из",
   "by Schvitz et al.,": "од стране Швица и др.,",
   "capital city": "главни град",
   "census counted": "преброј",
@@ -1204,5 +1201,6 @@
   "Coverage by country": "Покривеност по државама",
   "Includes partial records.": "Укључени су и делимични подаци.",
   "Select a cell to see the sources and open the map.": "Изаберите поље да видите изворе и отворите карту.",
-  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Додато је {n} извора и попуњено {gaps} празнина. „Ново“ означава прву расподелу на нивоу целе државе за тај период."
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Додато је {n} извора и попуњено {gaps} празнина. „Ново“ означава прву расподелу на нивоу целе државе за тај период.",
+  "Place names and coordinates adapted from": "Имена места и координате прилагођене из"
 }

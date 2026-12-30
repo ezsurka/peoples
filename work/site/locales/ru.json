@@ -539,7 +539,6 @@
   "Müller-Crepon, Schvitz & Cederman": "Мюллер-Крепон, Швиц и Седерман",
   "N. Macedonia": "Северная Македония",
   "NE Hungary": "В Южной Венгрии",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / Некоммерческое использование с присвоением",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "NSP 2021 Таблица 5. Публикуются только категории, о которых сообщают не менее 10 человек в муниципалитете. Было несколько ответов. В атласе исключается комбинированный непольский подтотал, который перекрывает отдельные записи. Некоторые менее часто встречающиеся категории сохраняют свои польские названия.",
   "Name match": "Совпадение названий",
   "Name matches without accents": "Именные совпадения без акцентов",
@@ -801,7 +800,6 @@
   "Series of Ethnic Maps of the Carpatho-Pannonian Area": "Серия этнических карт Карпатско-Паннонского района",
   "Settlement": "Населённый пункт",
   "Settlement geography": "География поселения",
-  "Shaded relief": "Отмывка рельефа",
   "Share": "Доля",
   "Share of": "Доля",
   "Shared outlines for Pie charts and Tiles": "Общие границы для карт и областей карты",
@@ -1092,7 +1090,6 @@
   "and the table notes for northern Kosovo and Albania. The small totals in some places can reflect nonparticipation.": "В некоторых местах небольшие суммы могут отражать отсутствие участия.",
   "archived scan": "архивированный сканирование",
   "are excluded. The atlas retains the original language columns. It uses the latest Swiss census in a window to avoid double counting units after mergers.": "В каталоге сохранились первоначальные языковые колонки, используя в окне последнюю швейцарскую перепись населения, чтобы избежать двойного подсчета единиц после слияния.",
-  "by Amante and Eakins (2009). Place names and coordinates adapted from": "Аманте и Екинс (2009): названия мест и координаты, адаптированные из",
   "by Schvitz et al.,": "от Schvitz и др.,",
   "capital city": "столица",
   "census counted": "перепись",
@@ -1222,5 +1219,6 @@
   "Latest data": "Последние данные",
   "Coverage by country": "Охват по странам",
   "Includes partial records.": "Учтены и частичные данные.",
-  "Select a cell to see the sources and open the map.": "Выберите ячейку, чтобы увидеть источники и открыть карту."
+  "Select a cell to see the sources and open the map.": "Выберите ячейку, чтобы увидеть источники и открыть карту.",
+  "Place names and coordinates adapted from": "Названия мест и координаты взяты из"
 }

@@ -549,7 +549,6 @@
   "Muslim (nationality)": "Musulmán (nacionalidad)",
   "Müller-Crepon, Schvitz & Cederman": "Müller-Crepon, Schvitz y Cederman",
   "NE Hungary": "Norte de Hungría",
-  "NOAA ETOPO1 / Mercator / Noncommercial use with attribution": "NOAA ETOPO1 / Mercator / Uso no comercial con atribución",
   "NSP 2021, table 5. Only categories reported by at least 10 people in the municipality are published. Several answers were possible. The atlas omits the combined non-Polish subtotal, which overlaps the individual entries. Some less frequent categories retain their Polish names.": "NSP 2021, tabla 5. Sólo se publican las categorías reportadas por al menos 10 personas en el municipio. Se podían dar varias respuestas. El atlas omite el subtotal combinado no polaco, que se superpone a las entradas individuales. Algunas categorías menos frecuentes conservan sus nombres polacos.",
   "NUTS 3, 2010. The county outlines are a reference for the earlier KSH figures. Municipalities may have changed counties.": "NUTS 3, 2010. Los límites del condado son una referencia para las cifras anteriores de KSH.",
   "Name match": "Coincidencia de nombre",
@@ -823,7 +822,6 @@
   "Settlement": "Localidad",
   "Settlement geography": "Geografía de los asentamientos",
   "Settlement limits, names and the census question can change. Matching records by place does not establish a constant area or explain a change in composition.": "Los límites de asentamientos, los nombres y la pregunta del censo pueden cambiar.",
-  "Shaded relief": "Relieve sombreado",
   "Share": "Proporción",
   "Share of": "Parte de",
   "Shared outlines for Pie charts and Tiles": "Límites compartidos para las zonas de las tablas de pie y de los mapas",
@@ -1112,7 +1110,6 @@
   "archived scan": "escaneo archivado",
   "are excluded. The atlas retains the original language columns. It uses the latest Swiss census in a window to avoid double counting units after mergers.": "El atlas conserva las columnas de idioma original. Utiliza el último censo suizo en una ventana para evitar unidades de doble conteo después de las fusiones.",
   "bohemia 1910 part1of2": "Boemía 1910 parte 1 de 2",
-  "by Amante and Eakins (2009). Place names and coordinates adapted from": "por Amante y Eakins (2009). Nombres y coordenadas de lugares adaptados de",
   "by Schvitz et al.,": "por Schvitz et al.,",
   "capital city": "ciudad capital",
   "census counted": "censo contado",
@@ -1248,5 +1245,6 @@
   "Coverage by country": "Cobertura por país",
   "Includes partial records.": "Se incluyen datos parciales.",
   "Select a cell to see the sources and open the map.": "Seleccione una celda para ver las fuentes y abrir el mapa.",
-  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Las {n} incorporaciones cubren {gaps} lagunas. «Nuevo» indica el primer desglose nacional del período."
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Las {n} incorporaciones cubren {gaps} lagunas. «Nuevo» indica el primer desglose nacional del período.",
+  "Place names and coordinates adapted from": "Nombres y coordenadas de lugares adaptados de"
 }

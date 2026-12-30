@@ -37,7 +37,7 @@ class Assets:
         return blocks
 
 
-def manifest(root, html, data, binary, modern, relief):
+def manifest(root, html, data, binary, modern):
     files = Assets(root)
     origin = os.environ.get('ATLAS_ASSET_ORIGIN', '').rstrip('/')
     if origin and not re.fullmatch(r'https://[a-zA-Z0-9.-]+', origin):
@@ -54,7 +54,6 @@ def manifest(root, html, data, binary, modern, relief):
             small[key] = value
     fields['$shared'] = files.add(encode(small))
     fields['$modern'] = files.add(modern)
-    fields['$relief'] = files.add(relief)
     fields['$estimates'] = files.add(binary)
     towns = files.add(encode(context_names(data)))
     inventory = dict(fields=fields, packets=packets, details=details, series=series,

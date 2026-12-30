@@ -165,7 +165,7 @@ function attach(){
    updateStyle();timeUI();detail();requestMap(true)
  };
  $('nameLanguage').onchange=e=>setNameLanguage(e.target.value);
- for(let id of ['relief','rivers','local','labels'])$(id).onchange=()=>requestMap(true);
+ for(let id of ['rivers','local','labels'])$(id).onchange=()=>requestMap(true);
  document.addEventListener('click',e=>{
    let b=e.target.closest('[data-key]');
    if(b)filterKey(b.dataset.key);
@@ -221,7 +221,6 @@ async function embeddedData(){
  const obj=JSON.parse(new TextDecoder().decode(new Uint8Array(flat,12,n)));
  obj.binary=new Uint32Array(flat.slice(12+n,12+n+b));
  obj.modern=new Uint8Array(flat,12+n+b,m);
- obj.relief=new Uint8Array(flat,12+n+b+m);
  return obj
 }
 async function boot(tool){
@@ -229,9 +228,6 @@ async function boot(tool){
  const italicLabels=document.fonts.load('italic 600 14px "Source Sans"','AŐ');
  const overview=assetIndex&&(tool==='regional'||regionalLink(location.hash.slice(1))||tool==='est');
  const obj=await (assetIndex?readSections(overview?'base':'all'):embeddedData());
- relief=new Image();
- relief.src=URL.createObjectURL(new Blob([obj.relief],{type:'image/webp'}));
- delete obj.relief;
  loadData(obj);await initRegions();
  const hash=location.hash.slice(1);
  if(assetIndex&&db.census)await prepareSurveys(hash.endsWith('-historic')||tool==='historic'?'historic':
@@ -252,7 +248,7 @@ async function boot(tool){
  await finishSeries();
  if(assetFailure)throw assetFailure;
  loadProgress(tr('Drawing the map…'));
- await Promise.all([relief.decode(),italicLabels,document.fonts.ready]);legend();timeUI();dirty=true;paint();
+ await Promise.all([italicLabels,document.fonts.ready]);legend();timeUI();dirty=true;paint();
  if(loadingTiles)await loadingTiles;
  await finishGeometry();
  if(assetFailure)throw assetFailure;

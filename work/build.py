@@ -80,7 +80,6 @@ delta_encode(data['official']['tiles'])
 data['licenses']='\n'.join(f.read_text() for f in sorted(Path('fonts').glob('*.LICENSE')))
 binary=(built/'heg.bin').read_bytes()
 modern=(built/'modern.bin').read_bytes()
-relief=(built/'relief.webp').read_bytes()
 if '--web' in sys.argv:
  # Only this directory goes to the public host. Fingerprinted parts can be
  # cached across visits and retried individually on slow mobile connections.
@@ -100,7 +99,7 @@ if '--web' in sys.argv:
  api.mkdir(parents=True,exist_ok=True)
  (api/'digest.mjs').write_text(updates.function(log))
  import web_assets
- html=web_assets.manifest(root,html,data,binary,modern,relief)
+ html=web_assets.manifest(root,html,data,binary,modern)
  html=html.replace('<body>','<body data-home>')
  icons.publish(root)
  html=html.replace('</head>',icons.browser_tags()+'\n</head>')
@@ -112,7 +111,7 @@ if '--web' in sys.argv:
 else:
  html=html.replace('</head>',icons.offline_tag()+'\n</head>')
  string=json.dumps(data,ensure_ascii=False,separators=(',',':')).encode('utf-8')
- payload=struct.pack('<III',len(string),len(binary),len(modern))+string+binary+modern+relief
+ payload=struct.pack('<III',len(string),len(binary),len(modern))+string+binary+modern
  compressed=gzip.compress(payload,compresslevel=7,mtime=0)
  packed=base64.b64encode(compressed).decode()
  f=Path(sys.argv[1]) if len(sys.argv)>1 else Path('../index.html')
