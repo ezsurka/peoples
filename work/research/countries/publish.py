@@ -1,4 +1,4 @@
-"""Publish the twenty-year index directly from the map's country records."""
+"""Publish the coverage index and both inventories from the map's country records."""
 import csv
 from collections import defaultdict
 from html import escape
@@ -7,6 +7,21 @@ from shutil import copyfile
 from . import HERE, WINDOWS
 
 ATLAS = 'https://peoples-of-europe.vercel.app'
+
+
+def inventory(file):
+    writer = csv.writer(file, lineterminator='\n')
+    writer.writerow(['series', 'name', 'start', 'end_exclusive', 'dates', 'reporting_units', 'records',
+                     'survey_dates', 'survey_records', 'rate_dates', 'rate_records'])
+    return writer
+
+
+def write_window(writer, code, name, start, years, records, waves, rates):
+    def dates(entries):
+        return ' '.join(map(str, sorted({r[0] for r in entries})))
+    writer.writerow([code, name, start, start + years, dates(records),
+                     ' | '.join(sorted({r[2] for r in records})), len(records),
+                     dates(waves), len(waves), dates(rates), len(rates)])
 
 
 def publish(root, roster, catalogue, surveys, rates):
@@ -46,10 +61,12 @@ def publish(root, roster, catalogue, surveys, rates):
     headings = [f'<th scope="col"><a href="/#countries-{t}">{t}<span>–{t+19 if t<2020 else "today"}</span></a></th>'
                 for t in WINDOWS]
     html = []
-    with (root / 'country-windows.csv').open('w', encoding='utf-8-sig', newline='') as f:
-        writer = csv.writer(f, lineterminator='\n')
-        writer.writerow(['series', 'name', 'start', 'end_exclusive', 'dates', 'reporting_units', 'records',
-                         'survey_dates', 'survey_records', 'rate_dates', 'rate_records'])
+    last = max(r[1] for r in catalogue)
+    last_evidence = max(last, max(r[1] for r in surveys), max(r[1] for r in rates))
+    decade_count = filled_decades = 0
+    with ((root / 'country-windows.csv').open('w', encoding='utf-8-sig', newline='') as f,
+          (root / 'country-decades.csv').open('w', encoding='utf-8-sig', newline='') as g):
+        windows, decades = inventory(f), inventory(g)
         for code, country in sorted(roster.items(), key=lambda item: item[1]['name']):
             if '-' in code:
                 continue  # Constituent markers share one row in the coverage index.
@@ -60,11 +77,15 @@ def publish(root, roster, catalogue, surveys, rates):
                 records = cells.get((code, t), [])
                 waves = polls.get((code, t), [])
                 reported = percentages.get((code, t), [])
-                dates = sorted({r[0] for r in records})
-                writer.writerow([code, name, t, t+20, ' '.join(map(str, dates)),
-                                 ' | '.join(sorted({r[2] for r in records})), len(records),
-                                 ' '.join(str(y) for y in sorted({r[0] for r in waves})), len(waves),
-                                 ' '.join(str(y) for y in sorted({r[0] for r in reported})), len(reported)])
+                sources = records, waves, reported
+                write_window(windows, code, name, t, 20, *sources)
+                for start in (t, t + 10):
+                    if start > last_evidence:
+                        continue
+                    parts = [[r for r in group if start <= r[0] < start + 10] for group in sources]
+                    write_window(decades, code, name, start, 10, *parts)
+                    decade_count += 1
+                    filled_decades += any(parts)
                 entries = sorted(records + waves + reported)
                 if not entries:
                     row.append('<td class="empty" aria-label="No country record">·</td>')
@@ -115,11 +136,12 @@ def publish(root, roster, catalogue, surveys, rates):
                      for t in WINDOWS)
     page = (HERE / 'template.html').read_text()
     for key, value in {'ROWS': ''.join(html), 'HEADINGS': ''.join(headings), 'TOTALS': totals,
-                       'COUNT': len(catalogue), 'CELLS': len(cells), 'SCOPE': len({k for k, t in combined}),
+                       'COUNT': len(catalogue), 'CELLS': len(cells), 'SCOPE': len(html),
+                       'WINDOWS': len(html) * len(WINDOWS), 'DECADES': decade_count, 'FILLED_DECADES': filled_decades,
                        'POLL_LINKS': ' · '.join(f'<a href="/#surveys-{t}">{t}–{t+19 if t<2020 else "today"}</a>'
                                                for t in sorted({t for _, t in polls.keys() | percentages.keys()})),
                        'SURVEYS': len(surveys), 'POLL_ONLY': len(polls.keys()-cells.keys()),
                        'RATE_ONLY': len(percentages.keys()-cells.keys()-polls.keys()), 'ALL': len(combined),
-                       'LAST': max(r[1] for r in catalogue)}.items():
+                       'LAST': last}.items():
         page = page.replace('{' + key + '}', str(value))
     (root / 'country-coverage.html').write_text(page)

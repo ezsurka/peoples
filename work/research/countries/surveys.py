@@ -28,6 +28,15 @@ OPINION = 'https://access.gesis.org/dbk/9496'
 ECS70 = 'https://access.gesis.org/dbk/9484'
 ECS73 = 'https://www.randystevenson.com/wp-content/uploads/2010/06/ZA3521_cod_appendix.pdf'
 ECS73_PAGES = {'BE': 246, 'LU': 250, 'IE': 254}
+SEESSP = 'https://neuron.mefst.hr/docs/CMJ/issues/2008/49/1/CMJ_49%281%29_RINGDAL_18293460.pdf'
+ALBANIA_DHS = 'https://www.dhsprogram.com/pubs/pdf/FR230/FR230.pdf'
+KOSOVO_DHS = 'https://kosovo.unfpa.org/sites/default/files/pub-pdf/DHSreportEng-pdf.pdf'
+MACEDONIA_MICS = {
+    2011: ('https://mics.ipums.org/mics/resources/enum_materials_pdf/report_mk2011a_eng.pdf',
+           29, 'HH.3, p. 9', 'April–July 2011'),
+    2018: ('https://www.unicef.org/northmacedonia/media/9141/file/MK_MICS_Findings_Report_ENG.pdf',
+           47, 'SR.3.1, p. 33', 'November 2018–March 2019'),
+}
 NSCP = 'https://www.measurebih.com/uimages/2023-NSCP-BiH-Report-508.pdf'
 ELRC = 'https://dam-api.bfs.admin.ch/hub/api/dam/assets/34788129/master'
 PIRLS = ('https://www.udir.no/contentassets/8528b7f40b9f47b086e781cfc49ae011/'
@@ -189,9 +198,64 @@ def early_surveys():
         assert sum(counts.values()) == n
         yield code, 1973, n, {k: round(100*v/n, 1) for k, v in counts.items()}
 
+    # Berger-Schmitt, table 2, first column. The text and header disagree
+    # about the multilingual column. Only English has an unambiguous series.
+    # ZA3521 p. 33 tabulates the actual EB28 file by sample. Ireland,
+    # Great Britain and Northern Ireland have no English percentage here.
+    english = [
+        ('FR', 999, 20), ('BE', 1005, 30), ('NL', 965, 60), ('DE', 957, 35),
+        ('IT', 1032, 11), ('LU', 302, 40), ('DK', 1002, 52), ('GR', 1000, 25),
+        ('ES', 1016, 9), ('PT', 1000, 13),
+    ]
+    assert sum(n for _, n, _ in english) + 997 + 992 + 316 == 11583
+    for code, n, share in english:
+        yield code, 1987, n, {'English': share}
+
+
+def balkan_surveys():
+    # SEESSP, table 1. Use the respondents' ethnicity, not the municipality strata.
+    respondents = {'Bosniak': 1304, 'Croatian': 831, 'Serbian': 1022, 'Other': 156}
+    assert sum(respondents.values()) == 1515 + 1798 == 3313
+    shares = {k: round(n * 100 / 3313) for k, n in respondents.items()}
+    assert list(shares.values()) == [39, 25, 31, 5]
+    yield 'BA', 2003, 3313, shares
+
+    # Albania DHS table 3.1. The men's and women's samples have separate weights.
+    women = {'Albanian': (7432, 97.9), 'Greek': (15, 0.2), 'Roma': (105, 1.3),
+             'Macedonian': (11, 0.2), 'Montenegrin': (8, 0.2), 'Other': (13, 0.2)}
+    assert sum(n for n, _ in women.values()) == 7584
+    yield 'AL', 2008, 7584, {k: pct for k, (_, pct) in women.items()}
+
+    # KDHS table 2.1 gives the members of the 3,992 households interviewed.
+    # Check the sample by sex and use the precision of the printed total column.
+    residents = {
+        'Albanian': (10947, 10936, 92.4), 'Serbian': (488, 445, 3.9), 'Bosnian': (122, 144, 1.1),
+        'Turkish': (102, 80, 0.8), 'Roma': (35, 30, 0.3), 'Ashkali': (95, 106, 0.8),
+        'Egyptian': (16, 11, 0.1), 'Gorani': (68, 56, 0.5), 'Other': (3, 6, 0.04),
+        'Declined to answer': (3, 2, 0.02),
+    }
+    male_counts, female_counts, _ = zip(*residents.values())
+    assert sum(male_counts) == 11879 and sum(female_counts) == 11816
+    for male, female, pct in residents.values():
+        assert round((male + female) * 100 / 23695, 2 if pct < 0.1 else 1) == pct
+    yield 'XK', 2009, 3992, {k: pct for k, (_, _, pct) in residents.items()}
+
+    # National household tables only. Both reports also contain a separate
+    # survey of Roma settlements. Never add those interviews to the national sample.
+    for year, n, weighted, raw, shares in [
+        (2011, 4018, [2921, 784, 310, 3], [2606, 1071, 340, 1], [72.7, 19.5, 7.7, 0.1]),
+        (2018, 4082, [3014, 625, 443], [2923, 808, 351], [73.8, 15.3, 10.8]),
+    ]:
+        assert sum(weighted) == sum(raw) == n
+        labels = ['Macedonian', 'Albanian', 'Other']
+        if year == 2011:
+            labels.append('Missing or unknown')
+        yield 'MK', year, n, dict(zip(labels, shares, strict=True))
+
 
 def national_surveys():
     yield from early_surveys()
+    yield from balkan_surveys()
     # Gallup reports the national shares, but gives no interview count.
     yield 'DK', 1950, None, {'Yes': 20, 'Partly': 12, 'No': 68}
     # Table 3, sample I. Table 1 covers only parents from the same sample.
@@ -475,6 +539,22 @@ def attach_surveys(data, roster):
                 note = 'Unweighted shares of all interviews, including missing answers.'
                 if code == 'BE':
                     note += ' Both means Dutch and French, counted once.'
+            elif year == 1987:
+                basis = 'U'
+                place = 'West Germany' if code == 'DE' else name
+                title = f'{place} · Eurobarometer 28'
+                question = 'Could hold a conversation in English'
+                publisher = 'Regina Berger-Schmitt · Czech Sociological Review'
+                url = 'https://sreview.soc.cas.cz/pdfs/csr/2002/06/03.pdf#page=20'
+                sample_url = 'https://access.gesis.org/dbk/16275#page=33'
+                location = ('Table 2, p. 740, English in 1987. Eurobarometer 28, question 149. '
+                            'Interview counts from ZA3521, p. 33, EB28 column.')
+                note = ('Self-reported ability to speak English as a foreign language. The table gives a '
+                        'rounded percentage. Other languages could also be named. The interview count '
+                        'describes the full sample.')
+                if code == 'DE':
+                    question = 'West Germany · ' + question
+                    note = 'Federal Republic before reunification. ' + note
             elif code == 'AD':
                 title = 'Andorra · Coneixements i usos lingüístics'
                 question = 'First language · multiple answers allowed'
@@ -552,6 +632,45 @@ def attach_surveys(data, roster):
                 note = ('Fifth-grade pupils, May–June 2021. The digital sample excludes 1,673 pupils in the '
                         'paper comparison. The four shares measure frequency of use. No population counts '
                         'or mother tongues are inferred.')
+            elif code == 'BA' and year == 2003:
+                basis, ages = 'N', '18–90'
+                title = 'Bosnia and Herzegovina · South-East European Social Survey Project'
+                publisher = 'Ringdal et al. · Croatian Medical Journal'
+                question = 'Ethnicity · unweighted sample'
+                url, sample_url = SEESSP + '#page=3', SEESSP + '#page=4'
+                location = 'Table 1, p. 77, ethnicity rows. Sampling design on pp. 77–78.'
+                note = ('December 2003–January 2004. The study oversampled predominantly Croat municipalities. '
+                        'These shares describe the respondents only and cannot estimate national proportions.')
+            elif code == 'AL':
+                basis, ages = 'N', '15–49'
+                title = 'Albania · Demographic and Health Survey 2008–09'
+                publisher = 'INSTAT, Institute of Public Health and ICF Macro'
+                question = 'Ethnicity · women only'
+                url, sample_url = ALBANIA_DHS + '#page=71', ALBANIA_DHS + '#page=42'
+                location = 'Table 3.1, p. 38, weighted percentages for women. Question 119, p. 360.'
+                note = ('October 2008–April 2009. The percentages describe women aged 15–49. '
+                        'The smaller male sample has its own weights and remains separate.')
+            elif code == 'XK':
+                basis, unit, ages = 'N', 'households', '23,695 residents of all ages'
+                title = 'Kosovo · Demographic, Social and Reproductive Health Survey'
+                publisher = 'Statistical Office of Kosovo'
+                question = 'Ethnicity of household members'
+                url, sample_url = KOSOVO_DHS + '#page=29', KOSOVO_DHS + '#page=27'
+                location = 'Table 2.1, p. 7, total column. Sample description on p. 5.'
+                note = ('November 2009. The 3,992 household interviews covered 23,695 resident members. '
+                        'Percentages refer to those residents. The figures exclude emigrants and cannot '
+                        'establish population totals.')
+            elif code == 'MK':
+                doc, page, table, dates = MACEDONIA_MICS[year]
+                basis, unit, ages = 'N', 'households', 'national sample'
+                title = 'North Macedonia · Multiple Indicator Cluster Survey'
+                publisher = 'Government of Macedonia and UNICEF' if year == 2011 else 'State Statistical Office and UNICEF'
+                question = 'Ethnicity of the household head'
+                url = sample_url = doc + f'#page={page}'
+                location = f'Table {table}, weighted household percentages and unweighted interview count.'
+                note = (f'{dates}. Each household enters once according to the ethnicity of its head. '
+                        'The shares cannot describe all household members. The separate survey of Roma '
+                        'settlements is excluded.')
             elif code == 'BA':
                 basis, ages = 'N', '18+'
                 title = 'Bosnia and Herzegovina · National Survey of Citizens’ Perceptions'
@@ -652,7 +771,7 @@ def attach_surveys(data, roster):
             shares = [(group_id(k, data['extraLabels']), v) for k, v in values.items() if v]
             assert len(dict(shares)) == len(shares) and shares
             ordered = [v for pair in sorted(shares, key=lambda item: -item[1]) for v in pair]
-            scope = ages if unit == 'pupils' else 'ages ' + ages
+            scope = ages if unit in ('pupils', 'households') else 'ages ' + ages
             p[3].append([year, basis, source, n, ordered, None, question, scope, unit])
             catalogue.append([code, year, title, question, n, publisher, url, location, sample_url, note, values])
     assert not local and not standard
