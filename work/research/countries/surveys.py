@@ -20,6 +20,18 @@ ANDORRA = ('https://www.govern.ad/documents/d/guest/'
 ICELAND = 'https://fel.hi.is/sites/fel.hi.is/files/2020-08/islensk_menningarvog_skyrsla.pdf'
 ISSP_1995 = 'https://access.gesis.org/dbk/16319?download_purpose=-99'
 GALLUP_1950 = 'https://danmarkshistorien.lex.dk/Gallup_1950_Kan_De_g%C3%B8re_Dem_forst%C3%A5elig_p%C3%A5_engelsk%3F'
+TIMSS_1999 = 'https://isc.bc.edu/timss1999i/pdf/T99i_Sci_All.pdf'
+# International Science Report, exhibits 2, 4.2, A.5 and A.7. The
+# assessment samples are separate from the weighted item percentages.
+TIMSS_PUPILS = {
+    'LV': (2873, (92, 6, 2), 'grade 8', 'Latvian-speaking schools',
+           'Only Latvian-speaking pupils were in scope, covering 61% of the target population.'),
+    'LT': (2361, (99, 1, 0), 'start of grade 9', 'Lithuanian-speaking pupils',
+           'Only Lithuanian-speaking pupils were in scope, covering 87% of the target population. '
+           'They took the assessment at the start of the next school year. Never rounds to 0%.'),
+    'MD': (3711, (89, 10, 1), 'grade 8', 'school sample',
+           'The study combined pupils tested in Moldavian and Russian. It gives no split by language here.'),
+}
 TONDER = 'https://tidsskrift.dk/okonomi-og-politik/article/download/172768/213069/389442'
 MIECHUCINO = 'https://bibliotekacyfrowa.eu/Content/2612/image001.pdf#page=42'
 FRANEKER = 'https://www.mpaginae.nl/At/IMGdb/Enc/EvFF.pdf#page=14'
@@ -284,6 +296,9 @@ def national_surveys():
     yield from early_surveys()
     yield from balkan_surveys()
     yield from eastern_surveys()
+    for code, (n, values, *_) in TIMSS_PUPILS.items():
+        assert sum(values) == 100
+        yield code, 1999, n, dict(zip(('Always or almost always', 'Sometimes', 'Never'), values, strict=True))
     # Gallup reports the national shares, but gives no interview count.
     yield 'DK', 1950, None, {'Yes': 20, 'Partly': 12, 'No': 68}
     # Table 3, sample I. Table 1 covers only parents from the same sample.
@@ -769,6 +784,17 @@ def attach_surveys(data, roster):
                          'Urban residents in the 2024 study. The survey panel changed from 2023.')
                 note = (f'Online quota survey. {scope} Shares overlap. English has no published percentage for this '
                         'question. The 2020 survey counted bilingual responses separately.')
+            elif year == 1999 and code in TIMSS_PUPILS:
+                _, _, ages, group, scope = TIMSS_PUPILS[code]
+                basis, unit = 'U', 'pupils'
+                title = f'{name} · {group} · TIMSS'
+                question = 'How often pupils spoke the test language at home'
+                publisher = 'IEA · TIMSS International Study Center, Boston College'
+                url, sample_url = TIMSS_1999 + '#page=133', TIMSS_1999 + '#page=365'
+                location = ('TIMSS 1999 International Science Report, exhibit 4.2, p. 123. '
+                            'Grades on p. 19, coverage on p. 353 and pupils assessed on p. 355.')
+                note = (f'{scope} The sample size counts pupils assessed. The rounded percentages '
+                        'describe how often pupils used the test language, regardless of their first language.')
             elif code == 'UA' and year < 2000:
                 basis, ages = 'U', 'over 18'
                 title = 'Ukraine · national monitoring survey'

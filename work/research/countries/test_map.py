@@ -76,7 +76,13 @@ def check(browser, base):
         name = aliases.get(r['answer'], r['answer'])
         assert name not in shares
         shares[name] = float(r['share_percent']) if r['share_percent'] else None
-    assert len(survey_links) == 170 and len(survey_dates) == 102
+    assert len(survey_links) == 173 and len(survey_dates) == 105
+    for code, pupils, often, sometimes, never in [('LV', 2873, 92, 6, 2), ('LT', 2361, 99, 1, 0),
+                                                 ('MD', 3711, 89, 10, 1)]:
+        meta, shares = survey_links[f'survey-{code}-1999']
+        assert meta[2] == pupils and meta[3].endswith('T99i_Sci_All.pdf#page=133')
+        assert shares == {'Always or almost always': often, 'Sometimes': sometimes, 'Never': never}
+        assert survey_dates[code, 1980] == {1999} and (code, 1980) in counts
     assert survey_dates['UA', 1980] == {1992, 1994, 1996, 1998}
     for year, both in [(1992, 32), (1994, 29.4), (1996, 29.6), (1998, 28.4)]:
         meta, shares = survey_links[f'survey-UA-{year}']
@@ -478,8 +484,8 @@ def check(browser, base):
             assert int(row[field.replace('dates', 'records')]) == len(observations)
             assert list(map(int, row[field].split())) == sorted(set(observations.values()))
     assert sum(bool(row['dates']) for row in decades) == 477
-    assert sum(bool(row['dates'] or row['survey_dates'] or row['rate_dates']) for row in decades) == 570
-    assert '570 of 780' in page.inner_text('.intro') and '370 of 416' in page.inner_text('.intro')
+    assert sum(bool(row['dates'] or row['survey_dates'] or row['rate_dates']) for row in decades) == 573
+    assert '573 of 780' in page.inner_text('.intro') and '370 of 416' in page.inner_text('.intro')
     assert all(r['dates'] for r in decades if r['series'] in ('RS', 'RO'))
     assert {t for code, t in combined if code == 'MC'} == {2000}
     assert len(combined) == 370 and rate_dates.keys() - counts.keys() == {
@@ -1557,6 +1563,12 @@ def check(browser, base):
     page.click('.surveyDates [data-y="1967"]')
     assert ev("""year===1967&&mapped.length===1&&$('detail').textContent.includes('Friesland')&&
         $('detail').textContent.includes('800 respondents · ages 12+')&&responseTotal(choose(selected,year)[4])===100""")
+    for code, scope, limit in [('LV', '2,873 pupils · grade 8', '61%'), ('LT', '2,361 pupils · start of grade 9', '87%'),
+                               ('MD', '3,711 pupils · grade 8', 'Moldavian and Russian')]:
+        ev(f"openFeatured('survey-{code}-1999')")
+        assert scope in page.inner_text('#detail') and limit in page.inner_text('#source')
+        assert ev("mapped.map(a=>a.p.region).sort()") == ['AD', 'LT', 'LV', 'MD']
+        assert ev("choose(selected,year)[1]==='U'&&responseTotal(choose(selected,year)[4])===100")
     page.goto(base + '#survey-DE-1994')
     page.wait_for_function("!grouped&&surveyView()&&year===1994&&selected.region==='DE'&&!drawId&&!dirty")
     assert ev("""mapped.length===14&&['SVRU1994','SVUA1994'].every(id=>mapped.some(a=>a.r[2]===id))&&
