@@ -61,6 +61,8 @@ const question=r=>db.additions?.[r[2]]?.question??(r[2].startsWith('RG')||r[2].s
 function cautions(p,r){
   if(db.additions?.[r[2]])return tableNote(r[2]);
   const [t,,s]=r,cn=s.replace(/^\+/,'').slice(0,2);
+  if(s==='wPMR04')return 'The 2004 Transnistrian census follows its own reporting districts and city councils. The modern outlines approximate their extent.';
+  if(s==='wAT018'&&['AT01803','AT01804'].includes(p[6]))return 'Dornbirn and Feldkirch share the earlier Feldkirch district outline.';
   if(s.startsWith('wGB'))return t===2001?'White British is the 2001 response. Travellers, Arab and Roma had no separate category in this table.':
     'White British combines the English, Welsh, Scottish, Northern Irish or British response.'+(t===2021?' Roma has a separate category in 2021.':'');
   if(s.startsWith('wIE'))return 'Counts usual residents present in Ireland. These are broad census categories.';
@@ -70,7 +72,7 @@ function cautions(p,r){
     'The table reports declarations for one local language group. Other identities are unspecified.';
   if(s==='hr00'||(t===1900&&historicTiles&&selectedTile?.parts?.some(a=>a.r[2]==='hr00'))){
     const grouped='Croatia-Slavonia reported Serbian and Croatian together in 1900. ';
-    if(r[8]===null)return grouped+'The 1910 boundary differs substantially. This return is shown only in Pie charts.';
+    if(['C00H6805007','C00H6806008','C00H7207005'].includes(r[8]))return grouped+'The individual limits changed. Remaining returns in this part of the county share the corresponding unassigned 1910 communes as an approximate outline.';
     return grouped+(historicTiles?'The comparison assigns each whole return using the 1910 communes.':'The 1910 outlines approximate the area counted.')
   }
   if(t===1910&&p[6]==='M3705003'&&historicTiles&&selectedTile?.comparisonID==='RO56_M3705003'&&selectedTile.units===8)return 'Eight whole village tiles. Varga’s later commune total also includes 298 people in Tiszaradványpuszta, then part of the Geszt tile.';
@@ -256,6 +258,7 @@ const featured={
  'bulgaria-2021':['Bulgaria · 2021','bulgaria',2021,'c','BG730286'],
  'senj-1921':['Senj · 1921','senj',1921,'c','HR3191055'],
  'slovenia-1910':['Slovenia · 1910','slovenia',1910,'c','SI3196359',10],
+ 'serbia-1910':['Serbia · 1910','serbia',1910,'c','xRS1910_5',10],
  'croatia-2001':['Croatia · 2001','croatia',2001,'c','H7200001'],
  'croatia-2011':['Croatia · 2011','croatia',2011,'c','H7200001'],
  'croatia-2021':['Croatia · 2021','croatia',2021,'c','H7200001'],
@@ -377,7 +380,7 @@ function municipalReturn(r){
   return level==='municipal'||level==='localTotal'
 }
 function resolutionVisible(r,style=requestedStyle){
-  if(r[2]==='HR2011')return !useMunicipal(style);
+  if(r[2]==='HR2011'||r[2]==='BA2013')return !useMunicipal(style);
   if(r[2].startsWith('wAL2011')||r[2]==='wMK2021D'||r[2]==='wBG2011N')return style==='historic';
   if(r[2].startsWith('+AL2011')||r[2]==='+MK2021N'||r[2]==='+BG2011N')return style!=='historic';
   if(municipalReturn(r))return useMunicipal(style);

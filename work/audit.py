@@ -757,7 +757,12 @@ def check_boundaries():
     print('Checked names for',len(names['places']),'places and dated outlines for',sum(dates.values()),'historic area-years')
 check_boundaries()
 from research.integrate import attach
+catalog['localAreas']=local
 attach(catalog)
+pmr = [official['links'][p[6]]['wPMR04'][0] for p in ps if any(r[2]=='wPMR04' for r in p[5])]
+assert Counter(official['tiles'][uid][0] for uid in pmr)=={'Bender':3, 'Transnistria':113}
+assert not set(pmr).intersection(catalog['municipal'])
+assert all(r[8] for p in ps for r in p[5] if r[2]=='hr00')
 print('Published inventory',len(ps),'identifiers,',sum(len(p[5]) for p in ps),'observations,',sum(len({r[0] for r in p[5]}) for p in ps),'place-years,',len({r[0] for p in ps for r in p[5]}),'years')
 print('Municipal totals, component replacements, council membership and additional source labels checked')
 print('All checks passed')

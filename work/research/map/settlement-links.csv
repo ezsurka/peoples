@@ -1,0 +1,709 @@
+series,place_id,place,unit,reference,method
++BA1921L,BA3186818,Zalužje,UBA13_43093233B46435536509241,Bratunac,roster
++BA1921L,BA3187420,Voljevica,UBA13_43093233B46435536509241,Bratunac,roster
++BA1921L,BA3190320,Sopotnik,UBA13_43093233B30286487293436,Zvornik,roster
++BA1921L,BA3199701,Donja Gradina,UBA13_43093233B83849202769760,Kozarska Dubica,roster
++BA1921L,BA3202015,Divič,UBA13_43093233B30286487293436,Zvornik,roster
++BA1921L,BA3212386,Lohovo,UBA13_43093233B52287249452969,Bihać,roster
++BA1921L,BA3214470,Crnići,UBA13_43093233B24232067138496,Čapljina,roster
++BA1921L,BA3274098,Petrica,UBA13_43093233B25636025166186,Srebrenica,roster
++BA1921L,BA3291266,Orubica,UBA13_43093233B56705694783132,Gradiška,roster
++BA1948N,BA3197359,Krasanovići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1948N,BA3211528,Bosanska Rača,UBA13_43093233B83094725746766,Bijeljina,roster
++BA1948N,BA3211626,Bjelovac,UBA13_43093233B46435536509241,Bratunac,roster
++BA1948N,BA3212386,Lohovo,UBA13_43093233B52287249452969,Bihać,roster
++BA1948N,BA3214470,Crnići,UBA13_43093233B24232067138496,Čapljina,roster
++BA1953N,BA3214470,Crnići,UBA13_43093233B24232067138496,Čapljina,roster
++BA1961N,BA3186818,Zalužje,UBA13_43093233B46435536509241,Bratunac,roster
++BA1961N,BA3187420,Voljevica,UBA13_43093233B46435536509241,Bratunac,roster
++BA1961N,BA3190320,Sopotnik,UBA13_43093233B30286487293436,Zvornik,roster
++BA1961N,BA3197359,Krasanovići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1961N,BA3199701,Donja Gradina,UBA13_43093233B83849202769760,Kozarska Dubica,roster
++BA1961N,BA3202015,Divič,UBA13_43093233B30286487293436,Zvornik,roster
++BA1961N,BA3211623,Mihaljevići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1961N,BA3212386,Lohovo,UBA13_43093233B52287249452969,Bihać,roster
++BA1961N,BA3263134,Dobri Do,UBA13_43093233B83862591324759,Neum,roster
++BA1961N,BA3270168,Gornji Bušević,UBA13_43093233B79078535868776,Bosanska Krupa,roster
++BA1961N,BA3274098,Petrica,UBA13_43093233B25636025166186,Srebrenica,roster
++BA1961N,BA3274235,Boljevići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1961N,BA3274237,Abdulići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1961N,BA3291266,Orubica,UBA13_43093233B56705694783132,Gradiška,roster
++BA1961N,BA3298703,Slatina,UBA13_43093233B6446580262771,Čajniče,roster
++BA1971N,BA3186818,Zalužje,UBA13_43093233B46435536509241,Bratunac,roster
++BA1971N,BA3187420,Voljevica,UBA13_43093233B46435536509241,Bratunac,roster
++BA1971N,BA3190320,Sopotnik,UBA13_43093233B30286487293436,Zvornik,roster
++BA1971N,BA3197359,Krasanovići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1971N,BA3199701,Donja Gradina,UBA13_43093233B83849202769760,Kozarska Dubica,roster
++BA1971N,BA3202015,Divič,UBA13_43093233B30286487293436,Zvornik,roster
++BA1971N,BA3211623,Mihaljevići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1971N,BA3212386,Lohovo,UBA13_43093233B52287249452969,Bihać,roster
++BA1971N,BA3263134,Dobri Do,UBA13_43093233B83862591324759,Neum,roster
++BA1971N,BA3270168,Gornji Bušević,UBA13_43093233B79078535868776,Bosanska Krupa,roster
++BA1971N,BA3274098,Petrica,UBA13_43093233B25636025166186,Srebrenica,roster
++BA1971N,BA3274235,Boljevići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1971N,BA3274237,Abdulići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1971N,BA3291266,Orubica,UBA13_43093233B56705694783132,Gradiška,roster
++BA1971N,BA3298703,Slatina,UBA13_43093233B6446580262771,Čajniče,roster
++BA1971N,BA3298730,Gojava,UBA13_43093233B46745881019900,Rudo,roster
++BA1981N,BA3186818,Zalužje,UBA13_43093233B46435536509241,Bratunac,roster
++BA1981N,BA3187420,Voljevica,UBA13_43093233B46435536509241,Bratunac,roster
++BA1981N,BA3190320,Sopotnik,UBA13_43093233B30286487293436,Zvornik,roster
++BA1981N,BA3197359,Krasanovići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1981N,BA3199701,Donja Gradina,UBA13_43093233B83849202769760,Kozarska Dubica,roster
++BA1981N,BA3202015,Divič,UBA13_43093233B30286487293436,Zvornik,roster
++BA1981N,BA3211623,Mihaljevići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1981N,BA3212386,Lohovo,UBA13_43093233B52287249452969,Bihać,roster
++BA1981N,BA3263134,Dobri Do,UBA13_43093233B83862591324759,Neum,roster
++BA1981N,BA3274098,Petrica,UBA13_43093233B25636025166186,Srebrenica,roster
++BA1981N,BA3274235,Boljevići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1981N,BA3274237,Abdulići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1981N,BA3291266,Orubica,UBA13_43093233B56705694783132,Gradiška,roster
++BA1981N,BA3298703,Slatina,UBA13_43093233B6446580262771,Čajniče,roster
++BA1981N,BA3298730,Gojava,UBA13_43093233B46745881019900,Rudo,roster
++BA1991N,BA3186818,Zalužje,UBA13_43093233B46435536509241,Bratunac,roster
++BA1991N,BA3187420,Voljevica,UBA13_43093233B46435536509241,Bratunac,roster
++BA1991N,BA3190320,Sopotnik,UBA13_43093233B30286487293436,Zvornik,roster
++BA1991N,BA3197359,Krasanovići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1991N,BA3199701,Donja Gradina,UBA13_43093233B83849202769760,Kozarska Dubica,roster
++BA1991N,BA3202015,Divič,UBA13_43093233B30286487293436,Zvornik,roster
++BA1991N,BA3211623,Mihaljevići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1991N,BA3211626,Bjelovac,UBA13_43093233B46435536509241,Bratunac,roster
++BA1991N,BA3212386,Lohovo,UBA13_43093233B52287249452969,Bihać,roster
++BA1991N,BA3214470,Crnići,UBA13_43093233B24232067138496,Čapljina,roster
++BA1991N,BA3263134,Dobri Do,UBA13_43093233B83862591324759,Neum,roster
++BA1991N,BA3264537,Ivanica,UBA13_43093233B77994413721373,Ravno,roster
++BA1991N,BA3270168,Gornji Bušević,UBA13_43093233B79078535868776,Bosanska Krupa,roster
++BA1991N,BA3274098,Petrica,UBA13_43093233B25636025166186,Srebrenica,roster
++BA1991N,BA3274235,Boljevići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1991N,BA3274237,Abdulići,UBA13_43093233B46435536509241,Bratunac,roster
++BA1991N,BA3291266,Orubica,UBA13_43093233B56705694783132,Gradiška,roster
++BA1991N,BA3298703,Slatina,UBA13_43093233B6446580262771,Čajniče,roster
++BA1991N,BA3298730,Gojava,UBA13_43093233B46745881019900,Rudo,roster
++HR1948N,HR3187006,Zablaće,UHR21_04448,Šibenik,roster
++HR1948N,HR3191335,Sali,UHR21_03794,Sali,roster
++HR1948N,HR3192158,Račišće,UHR21_02046,Korčula,roster
++HR1948N,HR3197195,Krmčina,UHR21_04286,Sveti Filip I Jakov,roster
++HR1953N,HR3191335,Sali,UHR21_03794,Sali,roster
++HR1961N,HR12510586,Brezovica Žumberačka,UHR21_03158,Ozalj,roster
++HR1961N,HR12514181,Glavat,UHR21_02267,Lastovo,roster
++HR1961N,HR3187006,Zablaće,UHR21_04448,Šibenik,roster
++HR1961N,HR3191335,Sali,UHR21_03794,Sali,roster
++HR1961N,HR3192158,Račišće,UHR21_02046,Korčula,roster
++HR1961N,HR3194379,Novigrad,UHR21_02917,Novigrad - Cittanova,roster
++HR1961N,HR3195380,Materada-Maj,UHR21_03484,Poreč - Parenzo,roster
++HR1961N,HR3196169,Lovrečica,UHR21_04685,Umag - Umago,roster
++HR1961N,HR3197195,Krmčina,UHR21_04286,Sveti Filip I Jakov,roster
++HR1961N,HR3198071,Klimno,UHR21_00744,Dobrinj,roster
++HR1961N,HR3198212,Kaštel Stari,UHR21_01813,Kaštela,roster
++HR1961N,HR3200697,Gašparci,UHR21_00698,Delnice,roster
++HR1961N,HR3202004,Divulje,UHR21_04634,Trogir,roster
++HR1961N,HR3204810,Antenal,UHR21_02917,Novigrad - Cittanova,roster
++HR1961N,M1103030,Čestijanec,UHR21_04413,Sveti Martin Na Muri,roster
++HR1961N,M1103064,Lapšina,UHR21_04413,Sveti Martin Na Muri,roster
++HR1971N,HR12510586,Brezovica Žumberačka,UHR21_03158,Ozalj,roster
++HR1971N,HR12514181,Glavat,UHR21_02267,Lastovo,roster
++HR1971N,HR3187006,Zablaće,UHR21_04448,Šibenik,roster
++HR1971N,HR3191335,Sali,UHR21_03794,Sali,roster
++HR1971N,HR3192158,Račišće,UHR21_02046,Korčula,roster
++HR1971N,HR3194379,Novigrad,UHR21_02917,Novigrad - Cittanova,roster
++HR1971N,HR3195380,Materada-Maj,UHR21_03484,Poreč - Parenzo,roster
++HR1971N,HR3196169,Lovrečica,UHR21_04685,Umag - Umago,roster
++HR1971N,HR3197195,Krmčina,UHR21_04286,Sveti Filip I Jakov,roster
++HR1971N,HR3198071,Klimno,UHR21_00744,Dobrinj,roster
++HR1971N,HR3198212,Kaštel Stari,UHR21_01813,Kaštela,roster
++HR1971N,HR3200697,Gašparci,UHR21_00698,Delnice,roster
++HR1971N,HR3202004,Divulje,UHR21_04634,Trogir,roster
++HR1971N,HR3204810,Antenal,UHR21_02917,Novigrad - Cittanova,roster
++HR1971N,M1103030,Čestijanec,UHR21_04413,Sveti Martin Na Muri,roster
++HR1971N,M1103064,Lapšina,UHR21_04413,Sveti Martin Na Muri,roster
++HR1981N,HR12510586,Brezovica Žumberačka,UHR21_03158,Ozalj,roster
++HR1981N,HR12514181,Glavat,UHR21_02267,Lastovo,roster
++HR1981N,HR3186233,Vranjic,UHR21_04065,Solin,roster
++HR1981N,HR3191335,Sali,UHR21_03794,Sali,roster
++HR1981N,HR3192158,Račišće,UHR21_02046,Korčula,roster
++HR1981N,HR3194379,Novigrad,UHR21_02917,Novigrad - Cittanova,roster
++HR1981N,HR3195380,Materada-Maj,UHR21_03484,Poreč - Parenzo,roster
++HR1981N,HR3196169,Lovrečica,UHR21_04685,Umag - Umago,roster
++HR1981N,HR3197195,Krmčina,UHR21_04286,Sveti Filip I Jakov,roster
++HR1981N,HR3198071,Klimno,UHR21_00744,Dobrinj,roster
++HR1981N,HR3198212,Kaštel Stari,UHR21_01813,Kaštela,roster
++HR1981N,HR3200697,Gašparci,UHR21_00698,Delnice,roster
++HR1981N,HR3202004,Divulje,UHR21_04634,Trogir,roster
++HR1981N,HR3204810,Antenal,UHR21_02917,Novigrad - Cittanova,roster
++HR1981N,M1103030,Čestijanec,UHR21_04413,Sveti Martin Na Muri,roster
++HR1981N,M1103064,Lapšina,UHR21_04413,Sveti Martin Na Muri,roster
++HR1991L,HR12510586,Brezovica Žumberačka,UHR21_03158,Ozalj,roster
++HR1991L,HR12514181,Glavat,UHR21_02267,Lastovo,roster
++HR1991L,HR3186233,Vranjic,UHR21_04065,Solin,roster
++HR1991L,HR3191335,Sali,UHR21_03794,Sali,roster
++HR1991L,HR3192158,Račišće,UHR21_02046,Korčula,roster
++HR1991L,HR3194379,Novigrad,UHR21_02917,Novigrad - Cittanova,roster
++HR1991L,HR3195380,Materada-Maj,UHR21_03484,Poreč - Parenzo,roster
++HR1991L,HR3196169,Lovrečica,UHR21_04685,Umag - Umago,roster
++HR1991L,HR3197195,Krmčina,UHR21_04286,Sveti Filip I Jakov,roster
++HR1991L,HR3198071,Klimno,UHR21_00744,Dobrinj,roster
++HR1991L,HR3198212,Kaštel Stari,UHR21_01813,Kaštela,roster
++HR1991L,HR3200697,Gašparci,UHR21_00698,Delnice,roster
++HR1991L,HR3202004,Divulje,UHR21_04634,Trogir,roster
++HR1991L,HR3204810,Antenal,UHR21_02917,Novigrad - Cittanova,roster
++HR1991L,HR3282415,Stanića Polje,UHR21_01023,Dvor,roster
++HR1991L,M1103030,Čestijanec,UHR21_04413,Sveti Martin Na Muri,roster
++HR1991L,M1103064,Lapšina,UHR21_04413,Sveti Martin Na Muri,roster
++HR1991N,HR12510586,Brezovica Žumberačka,UHR21_03158,Ozalj,roster
++HR1991N,HR12514181,Glavat,UHR21_02267,Lastovo,roster
++HR1991N,HR3186233,Vranjic,UHR21_04065,Solin,roster
++HR1991N,HR3191335,Sali,UHR21_03794,Sali,roster
++HR1991N,HR3192158,Račišće,UHR21_02046,Korčula,roster
++HR1991N,HR3194379,Novigrad,UHR21_02917,Novigrad - Cittanova,roster
++HR1991N,HR3195380,Materada-Maj,UHR21_03484,Poreč - Parenzo,roster
++HR1991N,HR3196169,Lovrečica,UHR21_04685,Umag - Umago,roster
++HR1991N,HR3197195,Krmčina,UHR21_04286,Sveti Filip I Jakov,roster
++HR1991N,HR3198071,Klimno,UHR21_00744,Dobrinj,roster
++HR1991N,HR3198212,Kaštel Stari,UHR21_01813,Kaštela,roster
++HR1991N,HR3200697,Gašparci,UHR21_00698,Delnice,roster
++HR1991N,HR3202004,Divulje,UHR21_04634,Trogir,roster
++HR1991N,HR3204810,Antenal,UHR21_02917,Novigrad - Cittanova,roster
++HR1991N,HR3282415,Stanića Polje,UHR21_01023,Dvor,roster
++HR1991N,M1103030,Čestijanec,UHR21_04413,Sveti Martin Na Muri,roster
++HR1991N,M1103064,Lapšina,UHR21_04413,Sveti Martin Na Muri,roster
++SI1921L,SI3209356,Rigonce,USI21_009,Brežice,roster
++SI1921L,SI3216473,Sedlarjevo,USI21_092,Podčetrtek,roster
++SI1961N,SI3209356,Rigonce,USI21_009,Brežice,roster
++SI1961N,SI3216473,Sedlarjevo,USI21_092,Podčetrtek,roster
++SI1961N,SI8989707,Kamenica,USI21_073,Metlika,roster
++SI1971N,SI3209356,Rigonce,USI21_009,Brežice,roster
++SI1971N,SI3216473,Sedlarjevo,USI21_092,Podčetrtek,roster
++SI1971N,SI8989707,Kamenica,USI21_073,Metlika,roster
++SI1981N,SI3209356,Rigonce,USI21_009,Brežice,roster
++SI1981N,SI3216473,Sedlarjevo,USI21_092,Podčetrtek,roster
++SI1981N,SI8989707,Kamenica,USI21_073,Metlika,roster
+SK1991,M3306030,Lysá nad Dunajcom,USK21_523836,Spišská Stará Ves,roster
+tkuk,M3402030,Pallo,UUA21_10664576B46704394031213,Halotska,roster
+tkva,M4813006,Đala,URS21_80276,Novi Kneževac,roster
+wAT018,AT01804,Feldkirch,A108030,Feldkirch,district
+wBY09,BY611866,Skidel’,DBY2,Grodno,inside
+wBY09,BY618800,Horad Zhodzina,DBY101,Barysaw,inside
+wBY09,BY618806,Zhlobin,DBY0,Zhlobin,inside
+wBY09,BY618815,Žytkavičy,DBY24,Zhytkavichy,inside
+wBY09,BY618863,Zhaludok,DBY22,Shchuchyn,inside
+wBY09,BY618913,Zhabinka,DBY57,Zhabinka,inside
+wBY09,BY618932,Zel’va,DBY17,Zel'va,inside
+wBY09,BY618945,Zyalyony Bor,DBY101,Barysaw,inside
+wBY09,BY619066,Zaslawye,DBY109,Minsk,inside
+wBY09,BY619538,Yuratsishki,DBY11,Iwye,inside
+wBY09,BY619598,Yel’sk,DBY39,Yelʹsk,inside
+wBY09,BY619616,Yalizava,DBY74,Asipovichy,inside
+wBY09,BY619722,Yanovichi,DBY1,Vitebsk,inside
+wBY09,BY619867,Vyetryna,DBY89,Polotsk,inside
+wBY09,BY619972,Voropayevo,DBY88,Pastavy,inside
+wBY09,BY619979,Voronovo,DBY10,Voranava,inside
+wBY09,BY620127,Viciebsk,DBY1,Vitebsk,inside
+wBY09,BY620181,Vileyka,DBY98,Vileyka,inside
+wBY09,BY620191,Vidzy,DBY78,Braslaw,inside
+wBY09,BY620214,Vyetka,DBY27,Vietka,inside
+wBY09,BY620255,Verkhnedvinsk,DBY96,Verkhnyadzvinsk,inside
+wBY09,BY620391,Vaukavysk,DBY19,Vawkavysk,inside
+wBY09,BY620425,Vasilyevichy,DBY36,Rechytsa,inside
+wBY09,BY620445,Volozhin,DBY99,Valozhyn,inside
+wBY09,BY620483,Uzda,DBY116,Uzda,inside
+wBY09,BY620489,Uvaravichy,DBY33,Buda-Kashalyova,inside
+wBY09,BY620540,Ushachi,DBY95,Ushachy,inside
+wBY09,BY620676,Turaŭ,DBY24,Zhytkavichy,inside
+wBY09,BY620833,Tolochin,DBY94,Talachyn,inside
+wBY09,BY620945,Tsyelyakhany,DBY51,Ivatsevichy,inside
+wBY09,BY621048,Svislach,DBY18,Svislach,inside
+wBY09,BY621058,Svir,DBY97,Myadzyel,inside
+wBY09,BY621074,Svetlogorsk,DBY37,Svietlahorsk,inside
+wBY09,BY621128,Surazh,DBY1,Vitebsk,inside
+wBY09,BY621243,Streshyn,DBY0,Zhlobin,inside
+wBY09,BY621266,Stowbtsy,DBY115,Stowbtsy,inside
+wBY09,BY621277,Stolin,DBY43,Stolin,inside
+wBY09,BY621396,Staryye Dorogi,DBY114,Staryya Darohi,inside
+wBY09,BY621462,Starobin,DBY117,Salihorsk,inside
+wBY09,BY621605,Sasnovy Bor,DBY37,Svietlahorsk,inside
+wBY09,BY621634,Sopotskin,DBY2,Grodno,inside
+wBY09,BY621713,Smarhoń,DBY8,Smarhon,inside
+wBY09,BY621729,Smaliavičy,DBY113,Smalyavichy,inside
+wBY09,BY621741,Slutsk,DBY112,Slutsk,inside
+wBY09,BY621754,Slonim,DBY16,Slonim,inside
+wBY09,BY621838,Slawharad,DBY65,Slawharad,inside
+wBY09,BY621986,Shumilino,DBY92,Shumilina,inside
+wBY09,BY622034,Shklov,DBY67,Shklow,inside
+wBY09,BY622090,Sharashova,DBY56,Pruzhany,inside
+wBY09,BY622113,Shchuchyn,DBY22,Shchuchyn,inside
+wBY09,BY622179,Sharkovshchina,DBY91,Sharkawshchyna,inside
+wBY09,BY622258,Senno,DBY93,Syanno,inside
+wBY09,BY622428,Soligorsk,DBY117,Salihorsk,inside
+wBY09,BY622500,Ruzhany,DBY56,Pruzhany,inside
+wBY09,BY622614,Rudzyensk,DBY111,Puchavičy,inside
+wBY09,BY622651,Ruba,DBY1,Vitebsk,inside
+wBY09,BY622690,Rossony,DBY90,Rasony,inside
+wBY09,BY622700,Ross’,DBY19,Vawkavysk,inside
+wBY09,BY622739,Rahachow,DBY32,Rahachow,inside
+wBY09,BY622794,Rechytsa,DBY36,Rechytsa,inside
+wBY09,BY622869,Radun’,DBY10,Voranava,inside
+wBY09,BY622877,Radaškovičy,DBY100,Minsk district,inside
+wBY09,BY622997,Pruzhany,DBY56,Pruzhany,inside
+wBY09,BY623129,Prawdzinski,DBY111,Puchavičy,inside
+wBY09,BY623192,Porazava,DBY18,Svislach,inside
+wBY09,BY623317,Polotsk,DBY89,Polotsk,inside
+wBY09,BY623373,Padsvillye,DBY83,Hlybokaye,inside
+wBY09,BY623512,Plyeshchanitsy,DBY107,Lahoysk,inside
+wBY09,BY623549,Pinsk,DBY45,Pinsk,inside
+wBY09,BY623581,Petrikov,DBY26,Pyetrykaw,inside
+wBY09,BY623760,Pastavy,DBY88,Pastavy,inside
+wBY09,BY623788,Parychy,DBY37,Svietlahorsk,inside
+wBY09,BY623880,Azarychy,DBY40,Kalinkavichy,inside
+wBY09,BY623902,Asvieja,DBY96,Verkhnyadzvinsk,inside
+wBY09,BY623904,Ostryna,DBY22,Shchuchyn,inside
+wBY09,BY623941,Astraviec,DBY7,Astravyets,inside
+wBY09,BY624034,Osipovichi,DBY74,Asipovichy,inside
+wBY09,BY624079,Orsha,DBY87,Orsha,inside
+wBY09,BY624102,Orekhovsk,DBY87,Orsha,inside
+wBY09,BY624199,Aktsyabrski,DBY25,Akciabrski,inside
+wBY09,BY624401,Novoyel’nya,DBY15,Dzyatlava,inside
+wBY09,BY624494,Novolukoml’,DBY79,Chashniki,inside
+wBY09,BY624700,Nesvizh,DBY110,Nyasvizh,inside
+wBY09,BY624758,Nyehorelaye,DBY5,Dzyarzhynsk,inside
+wBY09,BY624784,Novopolotsk,DBY89,Polotsk,inside
+wBY09,BY624785,Novogrudok,DBY13,Novogrudok,inside
+wBY09,BY624799,Narovlya,DBY34,Naroulia,inside
+wBY09,BY624861,Myadzyel,DBY97,Myadzyel,inside
+wBY09,BY624889,Mscislau,DBY64,Mstsislaw,inside
+wBY09,BY625128,Mir,DBY12,Karelichy,inside
+wBY09,BY625130,Miory,DBY86,Miory,inside
+wBY09,BY625144,Minsk,DBY6,Minsk City,inside
+wBY09,BY625228,Mikashevichy,DBY44,Luninets,inside
+wBY09,BY625324,Mazyr,DBY35,Mazyr,inside
+wBY09,BY625367,Mosty,DBY21,Masty,inside
+wBY09,BY625409,Mar’ina Gorka,DBY111,Puchavičy,inside
+wBY09,BY625539,Malorita,DBY55,Malaryta,inside
+wBY09,BY625625,Maladziečna,DBY100,Minsk district,inside
+wBY09,BY625665,Mahilioŭ,DBY70,Mogilev,inside
+wBY09,BY625671,Machulishchy,DBY109,Minsk,inside
+wBY09,BY625712,Lyubcha,DBY13,Novogrudok,inside
+wBY09,BY625721,Lyuban’,DBY108,Lyuban,inside
+wBY09,BY625737,Lyntupy,DBY88,Pastavy,inside
+wBY09,BY625743,Lyepyel’,DBY84,Lyepyel,inside
+wBY09,BY625772,Lyakhovichi,DBY54,Lyakhavichy,inside
+wBY09,BY625818,Luninyets,DBY44,Luninets,inside
+wBY09,BY625907,Loyev,DBY42,Loyew,inside
+wBY09,BY625972,Logoysk,DBY107,Lahoysk,inside
+wBY09,BY626064,Liozno,DBY85,Liozna,inside
+wBY09,BY626081,Lida,DBY14,Lida,inside
+wBY09,BY626266,Lahishyn,DBY45,Pinsk,inside
+wBY09,BY626471,Krupki,DBY106,Krupki,inside
+wBY09,BY626621,Krasnosel’skiy,DBY19,Vawkavysk,inside
+wBY09,BY626806,Kastsyukowka,DBY29,Gomel,inside
+wBY09,BY626808,Kostyukovichi,DBY59,Kastsyukovichy,inside
+wBY09,BY626829,Kosava,DBY51,Ivatsevichy,inside
+wBY09,BY626939,Korelichi,DBY12,Karelichy,inside
+wBY09,BY626949,Kopys’,DBY87,Orsha,inside
+wBY09,BY626956,Kopyl’,DBY104,Kapyl,inside
+wBY09,BY626970,Kapatkyevichy,DBY26,Pyetrykaw,inside
+wBY09,BY627045,Komarin,DBY38,Brahin,inside
+wBY09,BY627123,Kokhanovo,DBY94,Talachyn,inside
+wBY09,BY627145,Kobryn,DBY53,Kobryn,inside
+wBY09,BY627202,Klimovichi,DBY61,Klimavichy,inside
+wBY09,BY627205,Kličaŭ,DBY76,Klichaw,inside
+wBY09,BY627214,Kletsk,DBY105,Kletsk,inside
+wBY09,BY627272,Kirovsk,DBY75,Kirawsk,inside
+wBY09,BY627362,Khoyniki,DBY41,Khoiniki,inside
+wBY09,BY627381,Khotimsk,DBY58,Khotsimsk,inside
+wBY09,BY627424,Kholopenichi,DBY106,Krupki,inside
+wBY09,BY627711,Kamenets,DBY52,Kamenets,inside
+wBY09,BY627751,Kalinkovichi,DBY40,Kalinkavichy,inside
+wBY09,BY627793,Iwye,DBY11,Iwye,inside
+wBY09,BY627798,Ivyanyets,DBY99,Valozhyn,inside
+wBY09,BY627800,Ivatsevichi,DBY51,Ivatsevichy,inside
+wBY09,BY627811,Ivanovo,DBY50,Ivanava,inside
+wBY09,BY627904,Hrodna,DBY2,Grodno,inside
+wBY09,BY627905,Horki,DBY66,Horki & Drybin,inside
+wBY09,BY627907,Homyel',DBY29,Gomel,inside
+wBY09,BY627908,Hlybokaye,DBY83,Hlybokaye,inside
+wBY09,BY627909,Hantsavichy,DBY46,Hantsavichy,inside
+wBY09,BY628155,Gorodok,DBY82,Haradok,inside
+wBY09,BY628387,Glusk,DBY72,Hlusk,inside
+wBY09,BY628634,Dzyarzhynsk,DBY5,Dzyarzhynsk,inside
+wBY09,BY628658,Dyatlovo,DBY15,Dzyatlava,inside
+wBY09,BY628758,Dubrowna,DBY81,Dubrowna,inside
+wBY09,BY628865,Drybin,DBY66,Horki & Drybin,inside
+wBY09,BY628884,Drogichin,DBY49,Drahichyn,inside
+wBY09,BY629002,Dokshytsy,DBY80,Dokshytsy,inside
+wBY09,BY629018,Dobrush,DBY28,Dobrush,inside
+wBY09,BY629055,Dzisna,DBY96,Verkhnyadzvinsk,inside
+wBY09,BY629159,Davyd-Haradok,DBY43,Stolin,inside
+wBY09,BY629273,Červień,DBY103,Chervyen,inside
+wBY09,BY629347,Cherikov,DBY63,Cherykaw,inside
+wBY09,BY629390,Chachersk,DBY30,Chachersk,inside
+wBY09,BY629395,Chausy,DBY69,Chavusy,inside
+wBY09,BY629400,Chashniki,DBY79,Chashniki,inside
+wBY09,BY629447,Bykhov,DBY4,Bykhaw,inside
+wBY09,BY629454,Byaroza,DBY48,Byaroza,inside
+wBY09,BY629564,Buda-Kashalyova,DBY33,Buda-Kashalyova,inside
+wBY09,BY629634,Brest,DBY3,Brest,inside
+wBY09,BY629640,Braslav,DBY78,Braslaw,inside
+wBY09,BY629646,Bragin,DBY38,Brahin,inside
+wBY09,BY629947,Bal’shavik,DBY29,Gomel,inside
+wBY09,BY629986,Vyalikaya Byerastavitsa,DBY20,Byerastavitsa,inside
+wBY09,BY630017,Bahushewsk,DBY93,Syanno,inside
+wBY09,BY630070,Bobr,DBY106,Krupki,inside
+wBY09,BY630136,Beshenkovichi,DBY77,Beshankovichy,inside
+wBY09,BY630197,Bierazino,DBY102,Byerazino,inside
+wBY09,BY630245,Belynichi,DBY71,Byalynichy,inside
+wBY09,BY630279,Byelaazyorsk,DBY48,Byaroza,inside
+wBY09,BY630295,Byelitsk,DBY32,Rahachow,inside
+wBY09,BY630343,Byahoml’,DBY80,Dokshytsy,inside
+wBY09,BY630376,Barysaw,DBY101,Barysaw,inside
+wBY09,BY630429,Baranovichi,DBY47,Baranovichy,inside
+wBY09,BY630431,Baran’,DBY87,Orsha,inside
+wBY09,BY630468,Bobruysk,DBY73,Babruysk,inside
+wBY09,BY630515,Oshmyany,DBY9,Ashmyany,inside
+wBY09,BY630543,Antopal’,DBY49,Drahichyn,inside
+wBY09,BY6846555,Fanipol,DBY5,Dzyarzhynsk,inside
+wBY09,BY8280821,Bolbasovo,DBY93,Syanno,inside
+wEE2021S,EE11049753,Idaotsa küla,UEE21_0890,Viimsi vald,roster
+wEE2021S,EE11050047,Vahtrepa küla,UEE21_0205,Hiiumaa vald,roster
+wEE2021S,EE11050348,Põgari-Sassi küla,UEE21_0184,Haapsalu linn,roster
+wPLbialostockie,BY618810,Zhitomlya,DBY2,Grodno,inside
+wPLbialostockie,BY620023,Volpa,DBY19,Vawkavysk,inside
+wPLbialostockie,BY620391,Vaukavysk,DBY19,Vawkavysk,inside
+wPLbialostockie,BY621153,Sukhopal’,DBY56,Pruzhany,inside
+wPLbialostockie,BY622700,Ross’,DBY19,Vawkavysk,inside
+wPLbialostockie,BY623192,Porazava,DBY18,Svislach,inside
+wPLbialostockie,BY623205,Parechcha,DBY2,Grodno,inside
+wPLbialostockie,BY623389,Padarosk,DBY19,Vawkavysk,inside
+wPLbialostockie,BY623606,Pyaski,DBY21,Masty,inside
+wPLbialostockie,BY623850,Azyory,DBY2,Grodno,inside
+wPLbialostockie,BY624892,Mstibovo,DBY19,Vawkavysk,inside
+wPLbialostockie,BY625236,Mizherychy,DBY17,Zel'va,inside
+wPLbialostockie,BY625367,Mosty,DBY21,Masty,inside
+wPLbialostockie,BY625613,Malaya Byerastavitsa,DBY20,Byerastavitsa,inside
+wPLbialostockie,BY625726,Lyskava,DBY56,Pruzhany,inside
+wPLbialostockie,BY625816,Lunno,DBY21,Masty,inside
+wPLbialostockie,BY626235,Lasha,DBY2,Grodno,inside
+wPLbialostockie,BY627792,Izabelin,DBY19,Vawkavysk,inside
+wPLbialostockie,BY627987,Gudevichi,DBY21,Masty,inside
+wPLbialostockie,BY628096,Grodno,DBY2,Grodno,inside
+wPLbialostockie,BY628107,Gozha,DBY2,Grodno,inside
+wPLbialostockie,BY628296,Golynka,DBY20,Byerastavitsa,inside
+wPLbialostockie,BY628826,Dubno,DBY21,Masty,inside
+wPLbialostockie,BY629986,Vyalikaya Byerastavitsa,DBY20,Byerastavitsa,inside
+wPLbialostockie,BY630143,Bershty,DBY22,Shchuchyn,inside
+wPLbialostockie,BY8029253,Zel’zin,DBY56,Pruzhany,inside
+wPLbialostockie,LT599757,Druskininkai,DLT15,Druskininkų,inside
+wPLeast,BY13192474,Rahozna,DBY57,Zhabinka,inside
+wPLeast,BY618758,Župrany,DBY9,Ashmyany,inside
+wPLeast,BY618810,Zhitomlya,DBY2,Grodno,inside
+wPLeast,BY618913,Zhabinka,DBY57,Zhabinka,inside
+wPLeast,BY618972,Zbirogi,DBY3,Brest,inside
+wPLeast,BY619069,Zaskavičy,DBY100,Minsk district,inside
+wPLeast,BY619645,Yazno,DBY86,Miory,inside
+wPLeast,BY620034,Volovel’,DBY49,Drahichyn,inside
+wPLeast,BY620255,Verkhnedvinsk,DBY96,Verkhnyadzvinsk,inside
+wPLeast,BY620343,Velikorita,DBY55,Malaryta,inside
+wPLeast,BY620466,Uzliany,DBY111,Puchavičy,inside
+wPLeast,BY620557,Urzecze,DBY98,Vileyka,inside
+wPLeast,BY621027,Svyataya Volya,DBY51,Ivatsevichy,inside
+wPLeast,BY621153,Sukhopal’,DBY56,Pruzhany,inside
+wPLeast,BY621274,Stolovichi,DBY47,Baranovichy,inside
+wPLeast,BY621310,Stefanpol’ye,DBY86,Miory,inside
+wPLeast,BY622062,Shilovichi,DBY16,Slonim,inside
+wPLeast,BY622179,Sharkovshchina,DBY91,Sharkawshchyna,inside
+wPLeast,BY622603,Rudniki,DBY56,Pruzhany,inside
+wPLeast,BY622614,Rudzyensk,DBY111,Puchavičy,inside
+wPLeast,BY622670,Revyatichi,DBY48,Byaroza,inside
+wPLeast,BY622830,Rataychytsy,DBY52,Kamenets,inside
+wPLeast,BY623006,Prusko,DBY57,Zhabinka,inside
+wPLeast,BY623291,Polonka,DBY47,Baranovichy,inside
+wPLeast,BY623389,Padarosk,DBY19,Vawkavysk,inside
+wPLeast,BY623462,Pochapovo,DBY47,Baranovichy,inside
+wPLeast,BY623550,Pinkavichy,DBY45,Pinsk,inside
+wPLeast,BY623845,Azyaty,DBY57,Zhabinka,inside
+wPLeast,BY623863,Ozernitsa,DBY16,Slonim,inside
+wPLeast,BY623941,Astraviec,DBY7,Astravyets,inside
+wPLeast,BY624135,Vomel’na,DBY111,Puchavičy,inside
+wPLeast,BY624473,Navasyolki,DBY53,Kobryn,inside
+wPLeast,BY625031,Molchad’,DBY47,Baranovichy,inside
+wPLeast,BY625045,Mokrany,DBY55,Malaryta,inside
+wPLeast,BY625216,Michališki,DBY7,Astravyets,inside
+wPLeast,BY625401,Markava,DBY100,Minsk district,inside
+wPLeast,BY625613,Malaya Byerastavitsa,DBY20,Byerastavitsa,inside
+wPLeast,BY625721,Lyuban’,DBY108,Lyuban,inside
+wPLeast,BY625821,Lunin,DBY44,Luninets,inside
+wPLeast,BY626184,Lyemyashevichy,DBY45,Pinsk,inside
+wPLeast,BY626257,Lan’,DBY110,Nyasvizh,inside
+wPLeast,BY626308,Kutsavichy,DBY9,Ashmyany,inside
+wPLeast,BY626336,Kurilovichi,DBY21,Masty,inside
+wPLeast,BY626512,Krivoshin,DBY54,Lyakhavichy,inside
+wPLeast,BY626793,Kotra,DBY56,Pruzhany,inside
+wPLeast,BY626849,Kashalyeva,DBY13,Novogrudok,inside
+wPLeast,BY626956,Kopyl’,DBY104,Kapyl,inside
+wPLeast,BY627249,Kiyevichi,DBY104,Kapyl,inside
+wPLeast,BY627359,Khoyno,DBY45,Pinsk,inside
+wPLeast,BY627787,Izha,DBY98,Vileyka,inside
+wPLeast,BY627829,Ivaniki,DBY45,Pinsk,inside
+wPLeast,BY627871,Imyanin,DBY49,Drahichyn,inside
+wPLeast,BY627880,Ilosk,DBY53,Kobryn,inside
+wPLeast,BY628050,Gritsevichi,DBY105,Kletsk,inside
+wPLeast,BY628096,Grodno,DBY2,Grodno,inside
+wPLeast,BY628107,Gozha,DBY2,Grodno,inside
+wPLeast,BY628166,Gorodnaya,DBY43,Stolin,inside
+wPLeast,BY628275,Gonchary,DBY14,Lida,inside
+wPLeast,BY628296,Golynka,DBY20,Byerastavitsa,inside
+wPLeast,BY628314,Golubichi,DBY83,Hlybokaye,inside
+wPLeast,BY628467,Hierviaty,DBY7,Astravyets,inside
+wPLeast,BY628474,Germanovichi,DBY91,Sharkawshchyna,inside
+wPLeast,BY628727,Dukora,DBY111,Puchavičy,inside
+wPLeast,BY628826,Dubno,DBY21,Masty,inside
+wPLeast,BY628845,Dubino,DBY78,Braslaw,inside
+wPLeast,BY629027,Dabraslawka,DBY45,Pinsk,inside
+wPLeast,BY629031,Dabromysl’,DBY51,Ivatsevichy,inside
+wPLeast,BY629051,Dzmitravichy,DBY52,Kamenets,inside
+wPLeast,BY629092,Dzyerawnaya,DBY16,Slonim,inside
+wPLeast,BY629338,Charnawchytsy,DBY3,Brest,inside
+wPLeast,BY629356,Charasy,DBY86,Miory,inside
+wPLeast,BY629434,Bystritsa,DBY7,Astravyets,inside
+wPLeast,BY629454,Byaroza,DBY48,Byaroza,inside
+wPLeast,BY629696,Boruny,DBY78,Braslaw,inside
+wPLeast,BY629880,Vyalikiya Zhukhavichy,DBY12,Karelichy,inside
+wPLeast,BY630143,Bershty,DBY22,Shchuchyn,inside
+wPLeast,BY630353,Bayki,DBY56,Pruzhany,inside
+wPLeast,BY630515,Oshmyany,DBY9,Ashmyany,inside
+wPLeast,BY630635,Albertyn,DBY16,Slonim,inside
+wPLeast,BY8021704,Karolin,DBY52,Kamenets,inside
+wPLeast,BY8029253,Zel’zin,DBY56,Pruzhany,inside
+wPLeast,BY8174199,Noski,DBY56,Pruzhany,inside
+wPLeast,LT593116,Vilnius,DLT13,Vilniaus miesto,inside
+wPLeast,LT593778,Turgeliai,DLT85,Šalčininkų rajono,inside
+wPLeast,LT593871,Trakai,DLT79,Trakų rajono,inside
+wPLeast,LT594005,Tabariškės,DLT85,Šalčininkų rajono,inside
+wPLeast,LT594424,Smalvos,DLT43,Zarasų rajono,inside
+wPLeast,LT594772,Šešuoliai,DLT81,Ukmergės rajono,inside
+wPLeast,LT595174,Rudamina,DLT41,Vilniaus rajono,inside
+wPLeast,LT598226,Kernavė,DLT89,Širvintų rajono,inside
+wPLeast,LT598887,Jašiūnai,DLT85,Šalčininkų rajono,inside
+wPLeast,LT598965,Inturkė,DLT62,Molėtų rajono,inside
+wPLeast,LT599725,Dūkštos,DLT41,Vilniaus rajono,inside
+wPLeast,LT599757,Druskininkai,DLT15,Druskininkų,inside
+wPLeast,LT600480,Bezdonys,DLT41,Vilniaus rajono,inside
+wPLeast,LV457136,Nīderkūni,ULV21_27541924B86608938053042,Daugavpils,inside
+wPLeast,UA687652,Zarichne,UUA21_10664576B76964928532652,Zarichnenska,inside
+wPLeast,UA700775,Morochne,UUA21_10664576B92467396566115,Morochnenska,inside
+wPLeast,UA702469,Liubeshiv,UUA21_10664576B83244280493997,Liubeshivska,inside
+wPLeast,UA703756,Kukhitska Volia,UUA21_10664576B97776018168948,Kukhitsko-Vilska,inside
+wPLnowogrodzkie,BY618818,Zhirovichi,DBY16,Slonim,inside
+wPLnowogrodzkie,BY618820,Zhyrmuny,DBY10,Voranava,inside
+wPLnowogrodzkie,BY618863,Zhaludok,DBY22,Shchuchyn,inside
+wPLnowogrodzkie,BY619047,Zasullye,DBY115,Stowbtsy,inside
+wPLnowogrodzkie,BY619419,Zabrezzye,DBY99,Valozhyn,inside
+wPLnowogrodzkie,BY619486,Zabolot’,DBY10,Voranava,inside
+wPLnowogrodzkie,BY619538,Yuratsishki,DBY11,Iwye,inside
+wPLnowogrodzkie,BY619592,Yaremichy,DBY12,Karelichy,inside
+wPLnowogrodzkie,BY619918,Vselyub,DBY13,Novogrudok,inside
+wPLnowogrodzkie,BY620065,Volma,DBY5,Dzyarzhynsk,inside
+wPLnowogrodzkie,BY620147,Vishnyovo,DBY99,Valozhyn,inside
+wPLnowogrodzkie,BY620730,Tsyryn,DBY12,Karelichy,inside
+wPLnowogrodzkie,BY620807,Traby,DBY11,Iwye,inside
+wPLnowogrodzkie,BY621183,Subotniki,DBY11,Iwye,inside
+wPLnowogrodzkie,BY621274,Stolovichi,DBY47,Baranovichy,inside
+wPLnowogrodzkie,BY621700,Snow,DBY110,Nyasvizh,inside
+wPLnowogrodzkie,BY621754,Slonim,DBY16,Slonim,inside
+wPLnowogrodzkie,BY621930,Sinyavka,DBY105,Kletsk,inside
+wPLnowogrodzkie,BY622062,Shilovichi,DBY16,Slonim,inside
+wPLnowogrodzkie,BY622113,Shchuchyn,DBY22,Shchuchyn,inside
+wPLnowogrodzkie,BY622640,Rubyazhevichy,DBY115,Stowbtsy,inside
+wPLnowogrodzkie,BY622667,Rozhanka,DBY22,Shchuchyn,inside
+wPLnowogrodzkie,BY622730,Rogotna,DBY15,Dzyatlava,inside
+wPLnowogrodzkie,BY622869,Radun’,DBY10,Voranava,inside
+wPLnowogrodzkie,BY623295,Palanechka,DBY47,Baranovichy,inside
+wPLnowogrodzkie,BY623462,Pochapovo,DBY47,Baranovichy,inside
+wPLnowogrodzkie,BY623634,Pyershamayskaya,DBY22,Shchuchyn,inside
+wPLnowogrodzkie,BY623904,Ostryna,DBY22,Shchuchyn,inside
+wPLnowogrodzkie,BY624082,Orlya,DBY22,Shchuchyn,inside
+wPLnowogrodzkie,BY624368,Novyy Dvor,DBY22,Shchuchyn,inside
+wPLnowogrodzkie,BY624700,Nesvizh,DBY110,Nyasvizh,inside
+wPLnowogrodzkie,BY624785,Novogrudok,DBY13,Novogrudok,inside
+wPLnowogrodzkie,BY624816,Nalibaki,DBY115,Stowbtsy,inside
+wPLnowogrodzkie,BY624836,Myto,DBY14,Lida,inside
+wPLnowogrodzkie,BY625031,Molchad’,DBY47,Baranovichy,inside
+wPLnowogrodzkie,BY625100,Mizhevichy,DBY16,Slonim,inside
+wPLnowogrodzkie,BY625312,Medvedichi,DBY54,Lyakhavichy,inside
+wPLnowogrodzkie,BY625712,Lyubcha,DBY13,Novogrudok,inside
+wPLnowogrodzkie,BY625772,Lyakhovichi,DBY54,Lyakhavichy,inside
+wPLnowogrodzkie,BY626257,Lan’,DBY110,Nyasvizh,inside
+wPLnowogrodzkie,BY626336,Kurilovichi,DBY21,Masty,inside
+wPLnowogrodzkie,BY626512,Krivoshin,DBY54,Lyakhavichy,inside
+wPLnowogrodzkie,BY626711,Kozlovshchina,DBY15,Dzyatlava,inside
+wPLnowogrodzkie,BY626849,Kashalyeva,DBY13,Novogrudok,inside
+wPLnowogrodzkie,BY626939,Korelichi,DBY12,Karelichy,inside
+wPLnowogrodzkie,BY628050,Gritsevichi,DBY105,Kletsk,inside
+wPLnowogrodzkie,BY628175,Gorodishche,DBY47,Baranovichy,inside
+wPLnowogrodzkie,BY628182,Gorodeya,DBY110,Nyasvizh,inside
+wPLnowogrodzkie,BY628275,Gonchary,DBY14,Lida,inside
+wPLnowogrodzkie,BY629031,Dabromysl’,DBY51,Ivatsevichy,inside
+wPLnowogrodzkie,BY629092,Dzyerawnaya,DBY16,Slonim,inside
+wPLnowogrodzkie,BY629430,Bytsyen’,DBY51,Ivatsevichy,inside
+wPLnowogrodzkie,BY629449,Byenyakoni,DBY10,Voranava,inside
+wPLnowogrodzkie,BY629880,Vyalikiya Zhukhavichy,DBY12,Karelichy,inside
+wPLnowogrodzkie,BY630299,Byelitsa,DBY14,Lida,inside
+wPLnowogrodzkie,BY630429,Baranovichi,DBY47,Baranovichy,inside
+wPLpoleskie,BY619966,Vorotsevichi,DBY50,Ivanava,inside
+wPLpoleskie,BY620105,Vowchyn,DBY52,Kamenets,inside
+wPLpoleskie,BY620238,Vyarkhovichy,DBY52,Kamenets,inside
+wPLpoleskie,BY620343,Velikorita,DBY55,Malaryta,inside
+wPLpoleskie,BY620681,Turna Vyalikaya,DBY52,Kamenets,inside
+wPLpoleskie,BY621018,Syalyets,DBY48,Byaroza,inside
+wPLpoleskie,BY621239,Stryhava,DBY53,Kobryn,inside
+wPLpoleskie,BY621337,Stavok,DBY45,Pinsk,inside
+wPLpoleskie,BY622603,Rudniki,DBY56,Pruzhany,inside
+wPLpoleskie,BY622670,Revyatichi,DBY48,Byaroza,inside
+wPLpoleskie,BY622830,Rataychytsy,DBY52,Kamenets,inside
+wPLpoleskie,BY622997,Pruzhany,DBY56,Pruzhany,inside
+wPLpoleskie,BY623005,Pruska,DBY52,Kamenets,inside
+wPLpoleskie,BY623329,Pahost-Zaharodsk,DBY45,Pinsk,inside
+wPLpoleskie,BY623478,Plotnitsa,DBY43,Stolin,inside
+wPLpoleskie,BY623549,Pinsk,DBY45,Pinsk,inside
+wPLpoleskie,BY623550,Pinkavichy,DBY45,Pinsk,inside
+wPLpoleskie,BY623845,Azyaty,DBY57,Zhabinka,inside
+wPLpoleskie,BY623974,Vosawtsy,DBY49,Drahichyn,inside
+wPLpoleskie,BY624255,Odrizhin,DBY50,Ivanava,inside
+wPLpoleskie,BY624473,Navasyolki,DBY53,Kobryn,inside
+wPLpoleskie,BY625045,Mokrany,DBY55,Malaryta,inside
+wPLpoleskie,BY625321,Myedna,DBY3,Brest,inside
+wPLpoleskie,BY625343,Matyasy,DBY57,Zhabinka,inside
+wPLpoleskie,BY625539,Malorita,DBY55,Malaryta,inside
+wPLpoleskie,BY625818,Luninyets,DBY44,Luninets,inside
+wPLpoleskie,BY625821,Lunin,DBY44,Luninets,inside
+wPLpoleskie,BY626066,Linova Pyershaye,DBY56,Pruzhany,inside
+wPLpoleskie,BY626179,Lenin,DBY24,Zhytkavichy,inside
+wPLpoleskie,BY626184,Lyemyashevichy,DBY45,Pinsk,inside
+wPLpoleskie,BY626793,Kotra,DBY56,Pruzhany,inside
+wPLpoleskie,BY627145,Kobryn,DBY53,Kobryn,inside
+wPLpoleskie,BY627359,Khoyno,DBY45,Pinsk,inside
+wPLpoleskie,BY627365,Khatynichy,DBY46,Hantsavichy,inside
+wPLpoleskie,BY627391,Khorsk,DBY43,Stolin,inside
+wPLpoleskie,BY627409,Khomsk,DBY49,Drahichyn,inside
+wPLpoleskie,BY627871,Imyanin,DBY49,Drahichyn,inside
+wPLpoleskie,BY627880,Ilosk,DBY53,Kobryn,inside
+wPLpoleskie,BY628166,Gorodnaya,DBY43,Stolin,inside
+wPLpoleskie,BY628199,Haradzyets,DBY53,Kobryn,inside
+wPLpoleskie,BY628868,Druzhylavichy,DBY50,Ivanava,inside
+wPLpoleskie,BY628884,Drogichin,DBY49,Drahichyn,inside
+wPLpoleskie,BY629027,Dabraslawka,DBY45,Pinsk,inside
+wPLpoleskie,BY629051,Dzmitravichy,DBY52,Kamenets,inside
+wPLpoleskie,BY629159,Davyd-Haradok,DBY43,Stolin,inside
+wPLpoleskie,BY629613,Brodnitsa,DBY50,Ivanava,inside
+wPLpoleskie,BY629634,Brest,DBY3,Brest,inside
+wPLpoleskie,BY629922,Vyalikiya Kruhovichy,DBY46,Hantsavichy,inside
+wPLpoleskie,BY630353,Bayki,DBY56,Pruzhany,inside
+wPLpoleskie,BY8174199,Noski,DBY56,Pruzhany,inside
+wPLpoleskie,UA689453,Vychivka,UUA21_10664576B83522130711408,Vychivska,inside
+wPLpoleskie,UA690264,Velyka Hlusha,UUA21_10664576B87878373025946,Velykohlushanska,inside
+wPLpoleskie,UA693108,Soshychne,UUA21_10664576B20702198326689,Soshychnenska,inside
+wPLpoleskie,UA694431,Sernyky,UUA21_10664576B56922999495870,Sernytska,inside
+wPLpoleskie,UA694792,Sarny,UUA21_10664576B96412748924105,Sarnenska,inside
+wPLpoleskie,UA700310,Nemovychi,UUA21_10664576B27679767757568,Nemovytska,inside
+wPLpoleskie,UA700775,Morochne,UUA21_10664576B92467396566115,Morochnenska,inside
+wPLpoleskie,UA702467,Lyubikovichi,UUA21_10664576B71921764267314,Liutynska,inside
+wPLpoleskie,UA702469,Liubeshiv,UUA21_10664576B83244280493997,Liubeshivska,inside
+wPLpoleskie,UA703756,Kukhitska Volia,UUA21_10664576B97776018168948,Kukhitsko-Vilska,inside
+wPLpoleskie,UA705749,Kysorychi,UUA21_10664576B55097702900847,Kysorytska,inside
+wPLpoleskie,UA706250,Khoteshiv,UUA21_10664576B48413029910761,Khoteshivska,inside
+wPLpoleskie,UA707025,Kamin-Kashyrskyi,UUA21_10664576B51839230850569,Kamin-Kashyrska,inside
+wPLpoleskie,UA708375,Horodets,UUA21_10664576B78737201749749,Horodetska,inside
+wPLpoleskie,UA711604,Borovne,UUA21_10664576B71496117950719,Borovnenska,inside
+wPLpoleskie,UA712497,Bilska Volya,UUA21_10664576B34109646982829,Bilskovilska,inside
+wPLwolynskie,UA687432,Zdolbuniv,UUA21_10664576B1111720999711,Zdolbunivska,inside
+wPLwolynskie,UA687433,Zdovbytsia,UUA21_10664576B89269269060793,Zdovbytska,inside
+wPLwolynskie,UA688722,Vyshhorodok,UUA21_10664576B59257852634057,Vyshhorodotska,inside
+wPLwolynskie,UA689378,Volodymyr-Volynskyi,UUA21_10664576B63714902599039,Volodymyr-Volynska,inside
+wPLwolynskie,UA689499,Vyshnivets,UUA21_10664576B57805525383534,Vyshnivetska,inside
+wPLwolynskie,UA689977,Verbovets,UUA21_10664576B43447178703008,Verbovetska,inside
+wPLwolynskie,UA690019,Verba,UUA21_10664576B26684655387470,Ovadnivska,inside
+wPLwolynskie,UA690020,Verba,UUA21_10664576B94561460631092,Verbska,inside
+wPLwolynskie,UA690051,Velytsk,UUA21_10664576B63794022587973,Velytska,inside
+wPLwolynskie,UA690180,Velyki Dederkaly,UUA21_10664576B52145473453733,Velykodederkalska,inside
+wPLwolynskie,UA690185,Velyki Berezhtsi,UUA21_10664576B31841974530897,Velykoberezhetska,inside
+wPLwolynskie,UA690477,Varkovychi,UUA21_10664576B6798150751013,Varkovytska,inside
+wPLwolynskie,UA690604,Ustyluh,UUA21_10664576B67784919519643,Ustyluzka,inside
+wPLwolynskie,UA690963,Turiisk,UUA21_10664576B24165573005047,Turiiska,inside
+wPLwolynskie,UA691254,Trostianets,UUA21_10664576B89858492743347,Trostianetska,inside
+wPLwolynskie,UA692762,Staryi Oleksynets,UUA21_10664576B61008446625668,Starooleksynetska,inside
+wPLwolynskie,UA693078,Sosnove,UUA21_10664576B67846287715090,Sosnivska,inside
+wPLwolynskie,UA693661,Skobelka,UUA21_10664576B30373850265969,Skobelkivska,inside
+wPLwolynskie,UA693815,Sylne,UUA21_10664576B5130705828487,Sylnenska,inside
+wPLwolynskie,UA694264,Shchuryn,UUA21_10664576B82166207540868,Shchurynska,inside
+wPLwolynskie,UA695789,Ratne,UUA21_10664576B15184739644786,Ratnivska,inside
+wPLwolynskie,UA696053,Pulmo,UUA21_10664576B88763738493404,Pulmivska,inside
+wPLwolynskie,UA696392,Povorsk,UUA21_10664576B27047809175927,Povorska,inside
+wPLwolynskie,UA696662,Polonka,UUA21_10664576B1332715982853,Hirkopolonkivska,inside
+wPLwolynskie,UA697006,Pochayiv,UUA21_10664576B78246373439240,Pochaivska,inside
+wPLwolynskie,UA698599,Olesk,UUA21_10664576B29898183399544,Oleska,inside
+wPLwolynskie,UA698878,Novyy Pochayev,UUA21_10664576B78246373439240,Pochaivska,inside
+wPLwolynskie,UA698946,Novyi Dvir,UUA21_10664576B3275165127814,Novodvirska,inside
+wPLwolynskie,UA700964,Mlyniv,UUA21_10664576B69460934513700,Mlynivska,inside
+wPLwolynskie,UA700974,Mizoch,UUA21_10664576B53127375785971,Mizotska,inside
+wPLwolynskie,UA701123,Mykulychi,UUA21_10664576B98152738993525,Khobultivska,inside
+wPLwolynskie,UA702117,Malyn,UUA21_10664576B3444487042866,Malynska,inside
+wPLwolynskie,UA702447,Liubytiv,UUA21_10664576B25488711708134,Liubytivska,inside
+wPLwolynskie,UA702569,Lutsk,UUA21_10664576B46399191264623,Lutska,inside
+wPLwolynskie,UA703539,Kustyn,UUA21_10664576B11050900532377,Kustynska,inside
+wPLwolynskie,UA703943,Krupets,UUA21_10664576B6346914686610,Krupetska,inside
+wPLwolynskie,UA704143,Kremenets,UUA21_10664576B32828448827219,Kremenetska,inside
+wPLwolynskie,UA704617,Kovel,UUA21_10664576B28450189514283,Kovelska,inside
+wPLwolynskie,UA705660,Klevan,UUA21_10664576B77612174626238,Klevanska,inside
+wPLwolynskie,UA708127,Hrybovytsia,UUA21_10664576B462969540228,Hrybovytska,inside
+wPLwolynskie,UA708257,Hoshcha,UUA21_10664576B45058803318854,Hoshchanska,inside
+wPLwolynskie,UA708311,Horodok,UUA21_10664576B29688516327033,Horodotska,inside
+wPLwolynskie,UA708407,Hirnyky,UUA21_10664576B48730708391980,Hirnykivska,inside
+wPLwolynskie,UA708613,Holoby,UUA21_10664576B55344538977793,Holobska,inside
+wPLwolynskie,UA709392,Dyadkovychi,UUA21_10664576B20755220973991,Diadkovytska,inside
+wPLwolynskie,UA710130,Derazhne,UUA21_10664576B87915821415930,Derazhnenska,inside
+wPLwolynskie,UA710252,Datyn,UUA21_10664576B48249820226055,Datynska,inside
+wPLwolynskie,UA711231,Buhryn,UUA21_10664576B81704788220152,Buhrynska,inside
+wPLwolynskie,UA711298,Buderazh,UUA21_10664576B5974463306723,Buderazka,inside
+wPLwolynskie,UA711477,Brany,UUA21_10664576B85370852076609,Branivska,inside
+wPLwolynskie,UA711654,Birki,UUA21_10664576B3317138809443,Shumska,inside
+wPLwolynskie,UA711725,Velykyi Stydyn,UUA21_10664576B90600253867833,Velykostydynska,inside
+wPLwolynskie,UA712657,Bilokrynnytsia,UUA21_10664576B67563748985977,Bilokrynytska,inside
+wPLwolynskie,UA712799,Borsuky,UUA21_10664576B45469761345138,Borsukivska,inside
+wPLwolynskie,UA712813,Boremel,UUA21_10664576B33300214034738,Boremelska,inside
+wPLwolynskie,UA8233068,Korytnytsia,UUA21_10664576B67784919519643,Ustyluzka,inside
+wPLziemiawilenska,BY619645,Yazno,DBY86,Miory,inside
+wPLziemiawilenska,BY619878,Vyazyn’,DBY98,Vileyka,inside
+wPLziemiawilenska,BY620191,Vidzy,DBY78,Braslaw,inside
+wPLziemiawilenska,BY621310,Stefanpol’ye,DBY86,Miory,inside
+wPLziemiawilenska,BY621404,Budsław,DBY97,Myadzyel,inside
+wPLziemiawilenska,BY621759,Slobodka,DBY78,Braslaw,inside
+wPLziemiawilenska,BY622179,Sharkovshchina,DBY91,Sharkawshchyna,inside
+wPLziemiawilenska,BY622796,Rečki,DBY98,Vileyka,inside
+wPLziemiawilenska,BY623042,Prozoroki,DBY83,Hlybokaye,inside
+wPLziemiawilenska,BY623489,Plisa,DBY83,Hlybokaye,inside
+wPLziemiawilenska,BY623698,Pierabodzie,DBY86,Miory,inside
+wPLziemiawilenska,BY624122,Opsa,DBY78,Braslaw,inside
+wPLziemiawilenska,BY624168,Al’kovichy,DBY98,Vileyka,inside
+wPLziemiawilenska,BY624308,Novyy Pogost,DBY86,Miory,inside
+wPLziemiawilenska,BY624861,Myadzyel,DBY97,Myadzyel,inside
+wPLziemiawilenska,BY625130,Miory,DBY86,Miory,inside
+wPLziemiawilenska,BY625625,Maladziečna,DBY100,Minsk district,inside
+wPLziemiawilenska,BY625794,Luzhki,DBY91,Sharkawshchyna,inside
+wPLziemiawilenska,BY626146,Leonpol’,DBY86,Miory,inside
+wPLziemiawilenska,BY626199,Liebiedzieva,DBY100,Minsk district,inside
+wPLziemiawilenska,BY626344,Kuraniec,DBY98,Vileyka,inside
+wPLziemiawilenska,BY626523,Kryvichy,DBY97,Myadzyel,inside
+wPLziemiawilenska,BY626610,Krasnaye,DBY100,Minsk district,inside
+wPLziemiawilenska,BY626827,Kastsyanyevichy,DBY98,Vileyka,inside
+wPLziemiawilenska,BY627386,Khatsyenchytsy,DBY98,Vileyka,inside
+wPLziemiawilenska,BY627787,Izha,DBY98,Vileyka,inside
+wPLziemiawilenska,BY627878,Iĺja,DBY98,Vileyka,inside
+wPLziemiawilenska,BY628156,Haradok,DBY100,Minsk district,inside
+wPLziemiawilenska,BY628474,Germanovichi,DBY91,Sharkawshchyna,inside
+wPLziemiawilenska,BY628891,Drisvyaty,DBY78,Braslaw,inside
+wPLziemiawilenska,BY628990,Dawhinava,DBY98,Vileyka,inside
+wPLziemiawilenska,BY629055,Dzisna,DBY96,Verkhnyadzvinsk,inside
+wPLziemiawilenska,BY629356,Charasy,DBY86,Miory,inside
+wPLziemiawilenska,BY629640,Braslav,DBY78,Braslaw,inside
+wPLziemiawilenska,LT594424,Smalvos,DLT43,Zarasų rajono,inside
+wPLziemiawilenska,LT595267,Rimšė,DLT45,Ignalinos rajono,inside
+wPLziemiawilenska,LT599727,Dūkštas,DLT45,Ignalinos rajono,inside

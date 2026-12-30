@@ -77,11 +77,20 @@ def supplements(data):
                     place[5].sort(key=lambda r:(r[0],r[1]=='L'))
                     amended.add(pid)
             assert not withdraw and amended==extra['amendments'].keys()
-            # Seven PMR locations lie in districts covered by a different
-            # 2004 enumeration. Retain the local observations only in Pies.
-            for record in main['links'].values():
-                if 'wPMR04' in record and record['wPMR04'][0] in data['municipal']:
-                    del record['wPMR04']
+            # The municipality beneath a marker can belong to a different
+            # enumeration. Use the reporting council for the separate 2004
+            # table. Keep the 35 Moldovan district totals intact.
+            areas = {v[0]:k for k,v in main['tiles'].items() if v[4]=='MD'}
+            for p in data['census']:
+                link = main['links'].get(p[6],{}).get('wPMR04')
+                if link and link[0] in data['municipal']:
+                    r, = [r for r in p[5] if r[2]=='wPMR04']
+                    council = r[6].split(' · ')[-1]
+                    assert council in ('Бендерский городской совет','Тираспольский городской совет',
+                                       'Слободзейский район','Дубоссарский район')
+                    target = areas['Bender' if council=='Бендерский городской совет' else 'Transnistria']
+                    assert target not in data['municipal']
+                    link[:] = [target, 'council']
             for p in data['census']:
                 if p[6] not in extra['moves']:continue
                 previous=p[6]

@@ -23,7 +23,8 @@ with sync_playwright() as pw:
         page.select_option('#censusTable', code)
         page.wait_for_function('s=>activeTable===s', arg=code)
         tiles = page.evaluate('db.additions[activeTable].tiles')
-        for button in (['pies', 'areas', 'historic'] if tiles else ['pies']):
+        assert tiles > 0, code
+        for button in ('pies', 'areas', 'historic'):
             page.evaluate('(button) => document.getElementById(button).click()', button)
             result = page.evaluate('''() => {
               const parts=mapped.flatMap(a=>a.parts||[a]);
@@ -33,11 +34,10 @@ with sync_playwright() as pw:
             }''')
             count = rows if button == 'pies' else tiles
             if button == 'historic':
-                count = {'xBG2021L': 264, 'xHR2001L': 506, 'xHR2021L': 506}.get(code, tiles)
+                count = {'xBG2021L': 264, 'xHR2001L': 506, 'xHR2021L': 506,
+                         'xRS1910L': 17}.get(code, tiles)
             print(code, button, result, flush=True)
             assert result == [count, count, rows, rows, True, control], (code, button, result, count, rows, control)
-        if not tiles:
-            assert page.is_disabled('#areas') and page.is_disabled('#historic')
     page.click('#clearTable')
     assert page.evaluate('!activeTable && all.every(a=>a.r[2]!=="xGB2011L")')
     # The normal map must replace the census grid when the question

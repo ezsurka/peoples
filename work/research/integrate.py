@@ -76,14 +76,111 @@ def pack(folder):
     (MAP / 'returns.json.gz').write_bytes(gzip.compress(payload, mtime=0))
 
 
+def settlement_links(data, by_id):
+    """Local source crosswalks are edition-specific. Never copy a nearby return."""
+    inventory = data['official']
+    spatial = data['spatial']
+    with (MAP/'settlement-links.csv').open() as stream:
+        for row in csv.DictReader(stream):
+            pid, src, unit = row['place_id'], row['series'], row['unit']
+            place = by_id[pid]
+            assert place[0] == row['place'] and any(r[2] == src for r in place[5])
+            if row['method'] == 'district':
+                # The former Feldkirch district also covers Dornbirn.
+                assert pid == 'AT01804' and unit == spatial['targets']['AT01803']
+                spatial['targets'][pid] = unit
+                continue
+            assert inventory['tiles'][unit][0] == row['reference']
+            links = inventory['links'].setdefault(pid,{})
+            assert src not in links
+            links[src] = [unit, row['method']]
+
+    gal = unpack('galicia')
+    local = data['localAreas']['galicia']
+    assert not local.keys() & gal['areas'].keys()
+    local.update(gal['areas'])
+    assert set(gal['targets'].values()) <= local.keys()
+    assert set(gal['owners'].values()) <= data['fixed']['units'].keys()
+    assert all(by_id[pid][5][0][2] == '+Gal00' for pid in gal['targets'])
+    spatial['targets'].update(gal['targets'])
+    spatial['anchors'].update(gal['anchors'])
+    data['fixed']['owners'].update(gal['owners'])
+
+    # A district may cover several present-day municipalities. Each
+    # candidate also has to pass both containment tests in the browser.
+    candidates = data['districtPlaces'] = {}
+    with (MAP/'district-settlements.csv').open() as stream:
+        for row in csv.DictReader(stream):
+            pid, src, unit = row['place_id'], row['series'], row['unit']
+            assert pid.startswith(inventory['tiles'][unit][4])
+            assert by_id[pid][0] == row['place'] and inventory['tiles'][unit][0] == row['reference']
+            assert any(r[2] == src for r in by_id[pid][5])
+            candidates.setdefault(pid,{})[src] = [row['district'],unit]
+
+    # Use one combined block where the census cannot resolve a later
+    # split. Only blocks with a single historic owner can be compared.
+    owners = data['fixed']['owners']
+    for uid,(points,keys,outline) in unpack('croatia').items():
+        assert uid not in inventory['tiles']
+        inventory['tiles'][uid] = outline
+        data['hrUnions'][uid] = keys
+        parents = {owners.get(k,k) for k in keys}
+        if len(parents)==1:
+            owners[uid], = parents
+        for pid in points:
+            r, = [r for r in by_id[pid][5] if r[2]=='hr00']
+            assert r[8] is None
+            r[8] = uid
+
+
+def map_note(key, original):
+    """Keep research instructions in the catalogue and show census scope on the map."""
+    if key=='xRS1910L':
+        return 'The preliminary census distinguishes Serbian from all other languages combined.'
+    if key=='xRS1900N':
+        return 'The census mixes origin and language. Belgrade city and district have separate totals.'
+    if key.startswith('xYU'):
+        return 'This federal table overlaps local returns for the same census. It opens separately.'
+    if key=='xSK1980N':
+        return 'The district figures overlap the settlement series and open separately.'
+    if key.startswith('xFI'):
+        note = 'These returns predate the register series, which starts in 1990.'
+        if 'absentee' in original:
+            note += ' The census lists absentees separately from language responses.'
+        return note
+    if key.startswith('xCY'):
+        return 'Island-wide censuses and recent censuses cover different territories.'
+    return original
+
+
 def attach(data):
     tables = unpack('returns')
     tiles = unpack('outlines')
+    # Census-specific boundaries are keyed to the published source row, not
+    # the approximate marker. Several rows can describe one mapped area.
+    attached, owners = {}, {}
+    data['tableMapSources'] = {}
+    for path in sorted(MAP.glob('*-areas.json.gz')):
+        bundle = unpack(path.name.removesuffix('.json.gz'))
+        assert not tiles.keys() & bundle['tiles'].keys()
+        tiles.update(bundle['tiles'])
+        owners.update(bundle['owners'])
+        data['tableMapSources'].update(bundle['sources'])
+        for key, mapping in bundle['links'].items():
+            assert key not in attached
+            assert mapping.keys() == {r[3] for r in tables[key]}
+            for row in tables[key]:
+                assert not row[2]
+                row[2] = mapping[row[3]]
+                assert row[2] in bundle['tiles'] or row[2] in data['official']['tiles']
+            attached[key] = bundle['notes'][key]
     official = data['official']
     by_id = {p[6]: p for p in data['census']}
     assert not (tiles.keys() & official['tiles'].keys())
     official['tiles'].update(tiles)
-    data['fixed']['units'].update({k: [k] for k in tiles})
+    assert owners.keys() <= tiles.keys() and set(owners.values()) <= tiles.keys()-owners.keys()
+    data['fixed']['units'].update({k: [k] for k in tiles if k not in owners})
+    data['fixed']['owners'].update(owners)
     categories = json.loads((MAP / 'categories.json').read_text())
     for k, label in categories.values():
         if label:
@@ -97,11 +194,14 @@ def attach(data):
         assert sum(r[4] for r in rows) == int(s['control']) == int(s['population'])
         refs = Counter(r[2] for r in rows)
         assert len(refs) == 1 or '' not in refs
-        if key[1:3] != 'BY' and '' not in refs:
+        if key[1:3] != 'BY' and key not in attached and '' not in refs:
             assert max(refs.values()) == 1
         data['ext'][key] = [s['publisher'], s['place'], s['unit'], s['url'], 'catalogue']
-        metadata[key] = dict(year=t, question=s['question'], note=s['note'],
+        metadata[key] = dict(year=t, question=s['question'], note=map_note(key,s['note']),
                              tiles=0 if '' in refs else len(refs), rows=len(rows))
+        if key in attached:
+            metadata[key].update(geography=attached[key],
+                                 historic=len({owners.get(uid,uid) for uid in refs}))
         for pid, marker, tile, address, total, counts in rows:
             if pid not in by_id:
                 assert marker
@@ -122,6 +222,8 @@ def attach(data):
             p[5].sort(key=lambda r: (r[0], r[1] in ('L', 'U'), r[1] == 'U'))
     assert not tables and len(metadata) == 44
     assert sum(m['rows'] for m in metadata.values()) == 20565
+    assert all(m['tiles'] for m in metadata.values())
+    settlement_links(data, by_id)
 
 
 if __name__ == '__main__':

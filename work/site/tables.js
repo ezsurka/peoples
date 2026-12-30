@@ -61,6 +61,7 @@ function tableLabel(id){
 function tableNote(id){
   const m=db.additions[id];
   let text=m.note;
+  if(m.geography)text+=' '+m.geography;
   if(!m.tiles)text+=' Points locate reporting areas approximately. Census boundaries are unavailable.';
   if(id.startsWith('xBY'))text+=' Tiles combine separate urban and district returns on a common 2005 outline. Minsk is one city tile. Drybin shares the Horki outline.';
   if(id==='xAL1989N'||id==='xSI1991N')text+=' The comparison outlines group later municipalities and approximate the reporting areas.';

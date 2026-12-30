@@ -41,7 +41,7 @@ with sync_playwright() as pw:
           const si=mapped.filter(a=>geometryID(a).startsWith('USI21_'));
           const a=selectedTile;
           return si.length===174&&si.filter(q=>q.laterLinks).length===153&&
-            si.reduce((n,q)=>n+(q.laterLinks?.size||0),0)===2155&&
+            si.reduce((n,q)=>n+(q.laterLinks?.size||0),0)===2254&&
             a.comparisonID==='USI21_061'&&a.r[3]===49484&&a.parts.length===9&&
             a.laterLinks.size===4&&a.fragment&&a.landShare>.29&&a.landShare<.30&&
             comparison.profile.areas.get(choose(comparison.profile,year)).r[3]===a.r[3]&&
@@ -89,14 +89,33 @@ with sync_playwright() as pw:
                 expected={row['Historic tile ID']:[int(row[k]) for k in
                     ('Current population','Current entries','Entries linked through a later census')]
                     for row in report if int(row['Census year'])==year}
-                actual=ev("""()=>Object.fromEntries(mapped.filter(a=>a.laterLinks).map(a=>{
+                if year==1910:
+                    # The extra reporting cells bring three more areas above
+                    # 20%. These are their previously excluded contributions.
+                    expected.update(UHR21_03689=[1648,2,2], UAT11_20802=[636,1,1],
+                                    UAT11_20909=[381,1,1])
+                # Check the earlier census links against the original report,
+                # independently of the additional containment-only matches.
+                actual,extra=ev("""()=>{
+                  const earlier={},extra=[];
+                  for(const a of mapped.filter(a=>a.laterLinks)){
                     if(!a.fragment||a.landShare<.2||a.r[0]!==year)throw Error(geometryID(a));
                     for(const [p,link] of a.laterLinks){
                         if(link.year<=year||!a.parts.some(q=>q.p===p&&!isDistrict(q.r)))throw Error(p[6]);
                     }
-                    return [geometryID(a),[a.r[3],a.parts.length,a.laterLinks.size]]
-                }))""")
+                    const added=a.parts.filter(q=>a.laterLinks.get(q.p)?.byLocation);
+                    for(const q of added){
+                      const [cell,unit]=db.districtPlaces[q.p[6]][q.r[2]];
+                      if(cell!==localSource(q.p,q.r,boundaryFor(q.p,q.r))||unit!==geometryID(a))throw Error(q.p[6]);
+                      extra.push(q.p[6])
+                    }
+                    if(a.laterLinks.size>added.length)earlier[geometryID(a)]=[
+                        a.r[3]-added.reduce((n,q)=>n+q.r[3],0),a.parts.length-added.length,a.laterLinks.size-added.length]
+                  }
+                  return [earlier,extra]
+                }""")
                 assert actual==expected,(year,len(actual),len(expected))
+                assert len(extra)==len(set(extra))=={1900:7,1910:1728}[year]
                 print(year,len(actual),'partial historic tiles match the report',flush=True)
             click('updates')
             p.click('[data-map="slovenia-1910-historic"]')

@@ -10,21 +10,26 @@ function laterMunicipality(p,r,cell){
   if(!districtID(cell)||isDistrict(r)||!['Settlement','Municipality'].includes(noteBySrc(r[2])))return null;
   const cached=laterMunicipalities.get(r);
   if(cached)return cached.unit;
-  const links=db.official.links[p[6]];
-  if(!links)return null;
+  const links=db.official.links[p[6]],candidate=db.districtPlaces?.[p[6]]?.[r[2]];
+  if(!links&&!candidate)return null;
   let unit,year;
   for(const other of p[5]){
     if(other[0]<=r[0])continue;
-    const id=links[other[2]]?.[0];
+    const id=links?.[other[2]]?.[0];
     if(!id)continue;
     if(unit&&unit!==id)return null;
     unit=id;year=Math.min(year??Infinity,other[0])
+  }
+  const byLocation=!unit&&candidate?.[0]===cell;
+  if(byLocation){
+    unit=candidate[1];year=officialOutlines.get(unit)?.year;
+    if(!(year>r[0]))return null
   }
   const g=officialOutlines.get(unit);
   if(!g||!p[6].startsWith(g.co)||!db.fixed.units[historicID(unit,r)])return null;
   const inside=shape=>shape?.paths.some(f=>queryPath.isPointInPath(f.p,p.x,p.y,'evenodd'));
   if(!inside(g)||!inside(surveyShape(cell,r)))return null;
-  laterMunicipalities.set(r,{unit,year});
+  laterMunicipalities.set(r,{unit,year,byLocation});
   return unit
 }
 function fixedSource(p,r,g=boundaryFor(p,r),cell=localSource(p,r,g)){

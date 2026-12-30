@@ -15,7 +15,7 @@ with sync_playwright() as pw:
       initFixed();planTiling();basis='auto';grouped=false;
       const list=[],bySource={},windows=[],seen=new Map(),sw=Array.from(swissYears);
       let baseDates=0,groups=new Set(),territories=new Set();
-      const gaps=[],jumps=[],labels=new Map(),unstable=[];
+      const gaps=[],jumps=[],labels=new Map(),unstable=[],unlinked=[];
       const below='below '+minimumLandShare*100+'%';
       for(const t of years){
         year=t;
@@ -25,10 +25,26 @@ with sync_playwright() as pw:
           const id=r[2]+'|'+t;
           const [name,url]=source(r);
           if(!bySource[id])bySource[id]={year:t,series:r[2],caption:name,source_url:url,
-            unit:noteBySrc(r[2]),observations:0,pie:0,area:0,historic:0};
+            unit:noteBySrc(r[2]),observations:0,pie:0,area:0,historic:0,
+            local_link:0,historic_link:0,alternate_grid:0,point_only:0};
           return bySource[id]
         };
-        for(const p of byYear[t])for(const r of p[5])if(r[0]===t){counts[r[1]]++;metadata(r).observations++}
+        // Check every question and every source row, including comparison
+        // inventories omitted from the Automatic view. A link does not imply
+        // that a historic area clears the reporting-land threshold.
+        for(const p of byYear[t])for(const r of p[5])if(r[0]===t){
+          const m=metadata(r),g=boundaryFor(p,r),id=localSource(p,r,g),ref=fixedSource(p,r,g,id);
+          counts[r[1]]++;m.observations++;
+          if(id)m.local_link++;
+          if(ref)m.historic_link++;
+          if(!id&&!ref){
+            if(!resolutionVisible(r,'area')||!resolutionVisible(r,'historic'))m.alternate_grid++;
+            else{
+              m.point_only++;
+              unlinked.push([t,r[2],p[6],p[0],r[3],r[5]])
+            }
+          }
+        }
         for(const style of ['pie','area','historic']){
           requestedStyle=style;historicTiles=style==='historic';mapStyle=style==='pie'?'pie':'area';
           const rows=[];
@@ -156,10 +172,12 @@ with sync_playwright() as pw:
           windows.push({width,start,dates,count:active.length})
         }
       }
-      return {gaps,unstable,list,filled,sources:Object.values(bySource),windows,baseDates,jumps,territories:[...territories]}
+      return {gaps,unstable,unlinked,list,filled,sources:Object.values(bySource),windows,baseDates,jumps,territories:[...territories]}
     }""")
     assert not errors,errors
     assert not stats["unstable"],stats["unstable"][:10]
+    assert not stats["unlinked"],stats["unlinked"][:10]
+    assert all(r["area"] and r["historic"] for r in stats["list"])
     b.close()
 out=Path(sys.argv[2])
 out.mkdir(parents=True,exist_ok=True)
@@ -185,4 +203,5 @@ from collections import Counter
 print('Historic coverage review',len(stats['gaps']),Counter(r[3] for r in stats['gaps']))
 print('Historic units reporting',stats['filled'])
 print('Jumps',len(stats['jumps']))
+print('Unlinked',len(stats['unlinked']),Counter(r[1] for r in stats['unlinked']))
 for item in sorted(stats['jumps'],key=lambda j:-max(j[3],j[7]))[:12]:print(*item)

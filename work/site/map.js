@@ -24,7 +24,8 @@ function indexOfficial(){
   for(const [unit,[name,x,y,year,co,code,seat,parts]] of Object.entries(db.official.tiles)){
     const p=[name,'',co,x,y,[],unit,''];
     Object.assign(p,{x,y:merc(y),nearby:[]});anchors.set(unit,p);
-    const source=unit.startsWith('DBY')?'CIESIN':unit.startsWith('DAL')?'GISCO':co==='GB'?'ONS':co==='IE'?'CSO':unit.startsWith('C00H')?'GISta':db.chapter==='districts'?'Atlas Fontium':co==='AL'?'INSTAT':co==='LV'?'VZD':['BA','ME','XK','UA','MD'].includes(co)?'geoBoundaries':'GISCO';
+    const source=db.tableMapSources?.[unit.slice(0,3)]||
+      (unit.startsWith('DBY')?'CIESIN':unit.startsWith('DAL')?'GISCO':co==='GB'?'ONS':co==='IE'?'CSO':unit.startsWith('C00H')?'GISta':db.chapter==='districts'?'Atlas Fontium':co==='AL'?'INSTAT':co==='LV'?'VZD':['BA','ME','XK','UA','MD'].includes(co)?'geoBoundaries':'GISCO');
     const dates=new Map();
     function add(year,code,parts){
       for(const poly of parts)for(const ring of poly){
@@ -76,6 +77,7 @@ function geometryNote(g,r){
 }
 function geometryDetails(g,r){
   if(!g)return '';
+  if(db.additions?.[r[2]]?.geography)return db.additions[r[2]].geography;
   if(g.joined)return 'The '+r[0]+' return for '+anchorFor(g.joined[0])[0]+' includes '+g.joined.slice(1).map(k=>anchorFor(k)[0]).join(', ')+'. These places share one total.';
   if(g.divided)return 'This part of the 1910 settlement lies across the dated border from its former seat. Each side has its own returns.';
   if(g.fineTiles)return refinedDescription(g);

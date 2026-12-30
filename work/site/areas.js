@@ -25,7 +25,8 @@ function indexLocations(){
       }
     }
     for(const r of p[5])if(r[2]==='hr00'&&db.hrUnions?.[r[8]]){
-      families.set(r[8],[p])
+      if(!families.has(r[8]))families.set(r[8],[]);
+      families.get(r[8]).push(p)
     }
     const id=p[6],fine=targets[id]||id,parent=parents[id]||fine;
     if(!outlines.has(fine))continue;
@@ -55,6 +56,15 @@ function areaQuestion(r){
   return r[1]+' '+question(r)+' '+(sharesOnly(r[2])?'shares':multiple(r[1],r[2])?'multiple':'counts')
 }
 function areaPriority(r){return ['N','X','L','U'].indexOf(r[1])}
+function settlementScope(r){
+  if(r[2]==='wBY09')return 'Only the listed urban settlements contribute. The district outline includes unreported rural areas.';
+  if(r[2].startsWith('wPL')&&[1919,1921].includes(r[0]))return 'Only the listed towns and communes contribute. The comparison outline may include other settlements.';
+  return ''
+}
+function markSettlementCoverage(a){
+  const note=settlementScope(a.r);
+  if(note){a.scopeNote=note;a.fragment=true}
+}
 function placement(p,r,outline,historic=historicTiles){
   const fine=resolvedID(p,r,outline,historic);
   if(!fine)return null;
@@ -115,10 +125,11 @@ function areaPlan(rows,historic=historicTiles){
     const r=mergeArea(parts);
     output.push({p,r,parts,large:g.large,lead:r[4][0],value:selectedValue(r),outline})
   }
+  for(const a of output)markSettlementCoverage(a);
   return output
 }
 const areaCount=a=>a.parts?.length||1;
-const areaSubtitle=a=>a.parts?fmt(areaCount(a))+' mapped '+(a.parts.length===1?'entry':'entries'):noteBySrc(a.r[2]);
+const areaSubtitle=a=>settlementScope(a.r)?'Partial coverage':a.parts?fmt(areaCount(a))+' mapped '+(a.parts.length===1?'entry':'entries'):noteBySrc(a.r[2]);
 const areaPlace=a=>a.outline?.fixedID?historicLabel(a.outline):a.p;
 const areaName=a=>countryPoint(a.p)?db.ext[a.r[2]][1]:formatPlace(areaPlace(a));
 function censusPool(dates){
@@ -241,11 +252,12 @@ function assignmentNote(p,tile,formatOverlap){
   }
   if(tile.wider)return 'Village or municipality on the larger commune footprint';
   if(tile.origins)return comparisonNote(p,tile,formatOverlap);
+  if(db.hrUnions?.[tile.outline.unit])return 'Grouped 1910 communes';
   if(tile.outline.divided)return 'Inside this side of the dated border';
   const k=p[6],name=db.spatial.named[k];
   if(tile.outline.unit){
     const why=Object.values(db.official.links[k]||{}).find(link=>link[0]===tile.outline.unit)?.[1];
-    const how={city:'Published city return',municipality:'Published local total',parent:'2011 village census · commune',inside:'Inside the boundary',exact:'Exact name',accent:'Name matches without accents'};
+    const how={city:'Published city return',municipality:'Published local total',parent:'2011 village census · commune',inside:'Inside the boundary',exact:'Exact name',accent:'Name matches without accents',roster:'Municipal membership',council:'Census reporting area','census crosswalk':'Census crosswalk'};
     return (how[why]||why+' code')+' · '+tile.outline.co+' '+tile.outline.code
   }
   if(tile.large)return 'Single return in the larger area';
@@ -265,7 +277,7 @@ function areaNotes(tile){
   const {r,parts,large}=tile;
   // Keep the messages separate so each has an exact catalogue entry.
   const notes=[];
-  if(tile.laterLinks||db.chapter||nativeCensus(tile.outline))notes.push(comparisonMethod(tile));
+  if(tile.laterLinks||db.chapter||nativeCensus(tile.outline)||db.additions?.[r[2]]?.geography)notes.push(comparisonMethod(tile));
   else if(tile.wider)notes.push('These entries belong to the larger commune in the 1956 table.');
   else if(tile.origins)notes.push(comparisonMethod(tile),'Percentages measure overlap with the reference boundary.');
   else notes.push(large?'This larger outline has one mapped entry.':parts.length===1?'One entry is assigned to this area.':'This total combines entries assigned to the same area.');

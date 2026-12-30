@@ -172,6 +172,7 @@ function poolHistoric(tiles,windowYear=null,rejected=null){
     if(measuredCoverage(best,rejected))eligible.push(best)
   }
   for(const tile of eligible){
+    markSettlementCoverage(tile);
     for(const {p,r} of tile.parts||[]){
       const link=laterMunicipalities.get(r);
       if(!link)continue;
@@ -361,6 +362,10 @@ function comparisonLabel(a){
   return 'Fixed '+ref+' outline'
 }
 function comparisonMethod(tile){
+  const geography=db.additions?.[tile.r[2]]?.geography;
+  if(geography)return geography;
+  if(tile.laterLinks&&[...tile.laterLinks.values()].some(link=>link.byLocation))
+    return 'Partial coverage. These settlements fall inside both the reporting district and the later municipal boundary. Only their original returns contribute.';
   if(tile.laterLinks)return nameLanguage==='en'?
     'Partial coverage. Local returns are linked by place and location to a municipality in a later census. Counts come from the original census.':
     tr('Linked boundary')+' · '+tr('Partial coverage. This return covers only part of the area.');
