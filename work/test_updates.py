@@ -13,8 +13,18 @@ def entries(data):
     doc=ET.fromstring(data)
     assert doc.findtext(NS+'id')==updates.FEED
     assert doc.find(f"{NS}link[@rel='self']").get('href')==updates.FEED
+    email='eduard.zsurka@gmail.com'
+    assert doc.findtext(NS+'author/'+NS+'email')==email
     rows=doc.findall(NS+'entry')
     assert doc.findtext(NS+'updated')==rows[0].findtext(NS+'published')
+    for row in rows:
+        content=row.findtext(NS+'content')
+        if '?digest=' in row.findtext(NS+'id'):
+            assert row.findtext(NS+'author/'+NS+'email')==email
+            assert content.count('mailto:')==1
+            assert f'<a href="mailto:{email}">{email}</a>' in content
+        else:
+            assert email not in content
     return {entry.findtext(NS+'id'):entry.findtext(NS+'title') for entry in rows}
 
 def check_feed():

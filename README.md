@@ -167,7 +167,9 @@ The [peoples-atlas project](https://vercel.com/ezsurkas-projects/peoples-atlas/s
 
 ## Publishing an atlas update
 
-The update log and daily Atom digest come from `work/site/updates.json`. The page shows each change as soon as the release is live. Each active calendar day in Europe/Budapest produces one feed entry containing all that day’s changes. The endpoint publishes it at the next local midnight, including after a daylight saving change, without another deployment. Days without entries are skipped. [Feedrabbit](https://feedrabbit.com/faq) polls this feed, delivers email and manages opt-ins and unsubscribes. Existing subscriptions keep their URL. Actual delivery time depends on Feedrabbit. The atlas stores no email addresses.
+The update log and daily Atom digest come from `work/site/updates.json`. The page shows each change as soon as the release is live. Each active calendar day in Europe/Budapest produces one feed entry containing all that day’s changes. The endpoint publishes it at the next local midnight, including after a daylight saving change, without another deployment. Days without entries are skipped. [Feedrabbit](https://feedrabbit.com/) polls this feed, delivers email and manages opt-ins and unsubscribes. Existing subscriptions keep their URL. Actual delivery time depends on Feedrabbit. The atlas stores no subscriber addresses.
+
+The public Atom feed and each daily digest include the atlas author’s email address. Each digest also includes a direct email link because Feedrabbit controls the message headers, including `Reply-To`. Set the contact address in `work/updates.py` and regenerate `api/digest.mjs` with the web build.
 
 To announce a user-visible change, run the following command from `work/` after editing the atlas. Replace the example title, note and optional map with the actual change.
 

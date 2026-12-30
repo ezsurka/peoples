@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent
 SITE = 'https://peoples-of-europe.vercel.app/'
 FEED = SITE + 'updates.xml'
 TITLE = 'Peoples of Europe'
+REPLY_EMAIL = 'eduard.zsurka@gmail.com'
 LOG = ROOT/'site/updates.json'
 # Keep the already published items and dates intact for existing subscribers.
 LAST_INDIVIDUAL = '2026-12-27T22:01:13Z'
@@ -72,6 +73,8 @@ def entries(items):
             '<h3><a href="'+url(entry['at'])+'">'+escape(entry['title'])+'</a></h3>'
             '<p>'+escape(entry['note'])+'</p>'
             for entry in reversed(changes))
+        # Feedrabbit sets the message headers. Keep a direct reply link in the digest.
+        body += f'<p>Reply to this digest at <a href="mailto:{REPLY_EMAIL}">{REPLY_EMAIL}</a>.</p>'
         yield stamp,link,title,body,'html'
     yield from archived
 
@@ -81,11 +84,15 @@ def feed_parts(items):
         node=ET.SubElement(parent,name,**attrs)
         node.text=text
         return node
+    def add_author(parent):
+        author=tag(parent,'author')
+        tag(author,'name',TITLE)
+        tag(author,'email',REPLY_EMAIL)
     root=ET.Element('feed',{'xmlns':'http://www.w3.org/2005/Atom','xml:lang':'en'})
     tag(root,'id',FEED)
     tag(root,'title',TITLE)
     tag(root,'subtitle','New census records, map features and corrections to the historical atlas')
-    tag(tag(root,'author'),'name',TITLE)
+    add_author(root)
     tag(root,'link',rel='self',type='application/atom+xml',href=FEED)
     tag(root,'link',rel='alternate',href=SITE+'#update-log')
     tag(root,'updated','STAMP')
@@ -97,6 +104,8 @@ def feed_parts(items):
         tag(entry,'title',title)
         tag(entry,'published',stamp)
         tag(entry,'updated',stamp)
+        if kind=='html':
+            add_author(entry)
         tag(entry,'content',content,type=kind)
         ET.indent(entry,space='  ',level=1)
         rows.append((stamp,'  '+ET.tostring(entry,encoding='unicode')+'\n'))
