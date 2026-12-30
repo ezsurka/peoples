@@ -231,6 +231,7 @@ function surveyDetail(p,names){
   return out+regionalNotes(p,r)
 }
 function detail(){
+ if(loadingSeries)return;
  syncTile();
  let p=areaProfile(selectedTile),names,out='';
  if(mode==='e')out=gridPanel();
@@ -333,7 +334,10 @@ function detail(){
  if($('more'))$('more').onclick=()=>{showMore=!showMore;detail()};
  if($('number'))for(const id of ['number','percent'])$(id).onclick=()=>{chartType=id==='number'?'people':'share';detail()};
  const broader=$('detail').querySelector('[data-commune]');
- if(broader)broader.onclick=()=>{requestedStyle='historic';basis='auto';selected=byID.get(broader.dataset.commune);comparison=null;selectDate(1956,true)};
+ if(broader)broader.onclick=()=>{
+   if(requireTileGeometry(()=>broader.click(),'historic'))return;
+   requestedStyle='historic';basis='auto';selected=byID.get(broader.dataset.commune);comparison=null;selectDate(1956,true)
+ };
  if($('playPlace'))$('playPlace').onclick=playPlace;
  if($('other'))$('other').onclick=()=>{let m=(selectedTile?.r||choose(p,year))[1];setBasis(m==='N'||m==='X'?'lang':'eth')};
  if($('notes'))$('notes').onclick=$('record').onclick=()=>recordNotes(selectedTile?.p||p,selectedTile?.r||choose(p,year),selectedTile?.outline);
@@ -380,6 +384,7 @@ function opensCurrentCensus(p){
   return choose(p,year)||mapStyle==='area'&&(tileByID.has(p[6])||historicTiles&&tileByPlace.has(p))
 }
 function select(p,pan,tile=null){
+ if(p&&needPlaceHistory(p,()=>select(p,pan,tile)))return;
  stop();showMore=false;hideSearch();closePops();
  if(tile?.context){
    requestedStyle='historic';selected=p;

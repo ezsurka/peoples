@@ -2,21 +2,20 @@
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 
 target=sys.argv[1] if len(sys.argv)>1 else '../index.html'
 url=target if target.startswith('http') else Path(target).resolve().as_uri()
 with sync_playwright() as pw:
-    b=pw.chromium.launch()
     for w,h,mobile in [(1400,920,False),(390,844,True)]:
-        p=b.new_page(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
+        p=atlas_page(pw, url, viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
         errors=[]
         p.on('pageerror',lambda e:errors.append(str(e)))
         if url.startswith('file:'):p.context.set_offline(True)
         p.goto(url+'#gurani-2011-areas',timeout=90000)
         p.wait_for_selector('#loading',state='hidden',timeout=90000)
-        p.context.set_offline(True)
         def sync():
-            p.wait_for_function('!drawId&&!dirty&&!sliding')
+            wait_for_map(p, '!drawId&&!dirty&&!sliding')
         def click(s):
             (p.tap if mobile else p.click)(s)
             sync()
@@ -93,5 +92,4 @@ with sync_playwright() as pw:
             assert ev("visibleYears.includes(1910)")
         assert not errors,errors
         print(w,'Map-only dates, polygons, empty viewport and zoom out passed',flush=True)
-        p.close()
-    b.close()
+        p.context.close()

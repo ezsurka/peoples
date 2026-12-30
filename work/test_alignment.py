@@ -2,27 +2,26 @@
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 
 target=sys.argv[1] if len(sys.argv)>1 else '../index.html'
 url=target if target.startswith('http') else Path(target).resolve().as_uri()
 with sync_playwright() as pw:
-    browser=pw.chromium.launch()
     for w,h in [(1460,950),(390,844)]:
         mobile=w<500
-        p=browser.new_page(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
+        p=atlas_page(pw, url, viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
         errors=[]
         p.on('pageerror',lambda e: errors.append(str(e)))
         if url.startswith('file:'):p.context.set_offline(True)
         p.goto(url+'#carasova-2011-historic',timeout=120000)
         p.wait_for_function("()=>$('loading').hidden||!$('loading').querySelector('.spinner')",timeout=120000)
         assert p.is_hidden('#loading'),(p.inner_text('#loading'),errors)
-        p.context.set_offline(True)
         ev=p.evaluate
         # Exercise the optional survey layer explicitly.
         ev("$('finer').click()")
 
         def sync():
-            p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding',timeout=30000)
+            wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding',timeout=30000)
             assert not errors,errors
 
         def click(s):
@@ -163,5 +162,4 @@ with sync_playwright() as pw:
             assert ev("selectedBoundary()===expected")
             print('Prhovo stays on its own return despite a competing label',flush=True)
         assert not errors,errors
-        p.close()
-    browser.close()
+        p.context.close()

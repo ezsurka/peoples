@@ -40,7 +40,7 @@ function preferredName(local,info,language){
 }
 function presentCountry(p){
   if(p.swiss)return 'CH';
-  const id=p[6],country=officialOutlines.get(fixedID(id))?.co;
+  const id=p[6],country=db.census?officialOutlines.get(fixedID(id))?.co:p.country;
   if(country)return country;
   for(const unit of familyOf.get(id)||[]){
     const co=officialOutlines.get(unit)?.co;
@@ -190,9 +190,17 @@ function initNames(){
   // Context cities have no census ID. Use the same name and 3 km check
   // as the gazetteer, and require a unique GeoNames ID before using it.
   const cities=new Map();
-  for(const city of db.cities)addCandidate(cities,city.idx[0],city);
+  for(const city of db.cities){
+    delete city.labelPlace;
+    addCandidate(cities,city.idx[0],city)
+  }
   for(const [k,[,local,main,extra,uid]] of Object.entries(data.places)){
-    const p=byID.get(k);if(!p)continue;
+    let p=byID.get(k);
+    if(data.candidates){
+      const [name,x,y,country]=data.candidates[k];
+      p=Object.assign([name,'','',x,y,[],k],{country,idx:[norm(name)]})
+    }
+    if(!p)continue;
     if(uid)for(const city of cities.get(p.idx[0])||[]){
       if(Math.hypot((city[1]-p[3])*Math.cos(p[4]*Math.PI/180),city[2]-p[4])*111.2>catalogue.nameMatchKm)continue;
       if(city.labelPlace===undefined)city.labelPlace=p;

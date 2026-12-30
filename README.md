@@ -156,7 +156,7 @@ For a private local web server, run `python3 -m http.server 8090 --bind 127.0.0.
 
 ## Hosted version
 
-Run the following from the repository root to verify the processed data and build the hosted version. The website loads compressed map data in cacheable parts. The downloadable single file contains the same records, cartography and controls.
+Run the following from the repository root to verify the processed data and build the hosted version. The guide, update log and subscription form can open before any map data are requested. Select **Load map** to start the download. **Open map** appears after the first drawing is ready. A shortcut or a direct map link opens the requested view. The downloadable single file contains the same records, cartography and controls.
 
 ```sh
 (cd work && python3 audit.py && python3 build.py --web ../public)
@@ -164,6 +164,16 @@ python3 -m http.server 8090 --bind 127.0.0.1 --directory public
 ```
 
 The local HTTP server serves the map in `public/`. The hosted release also uses `api/digest.mjs` and the `/updates.xml` rewrite in `vercel.json`. The web build generates the function beside `public/`.
+
+The main web map groups data by subject, survey, time span and geographic area. Each compressed part has its own SHA-256 filename. Keep the immutable cache header on `/assets/` and let the browser revalidate the main HTML. Country maps and regional estimates can open without local census files. The pie view loads histories for the active dates and the boundaries it needs. Tile comparisons also use records and polygons outside the visible map to check reporting coverage.
+
+Run broad browser checks against the local web build. From `work/`, run `python3 test_delivery.py` for transfer, repeat visits and backup hosting. After building both editions, `python3 test_web_assets.py` checks the decoded web map against the standalone data. It requires Node.js. For live checks, `atlas_browser.atlas_page` starts a fresh Chromium profile and shares only the public site's HTTP cache between tests. Close the page context when finished. Run `python3 test_delivery.py https://peoples-of-europe.vercel.app/` to check a delivery change on production.
+
+### Optional static data host
+
+The default build serves every file from the existing site. To use a separate Cloudflare Pages project for the main map data, build the same Git commit with `cd work && python3 build.py --web ../public && python3 publish_assets.py ../public ../mirror` and publish only `mirror/`. Start with an empty output directory. The script checks the hashes and copies only files referenced by the current map. Its `_headers` permits public, credential-free reads and browser caching.
+
+Verify the uploaded byte hashes and cross-origin headers before setting the main web build's `ATLAS_ASSET_ORIGIN` to the HTTPS origin of that project. Keep the assets in the main deployment as well. If a mirrored file is missing, damaged or late, the browser requests that file from the main site. Unset the variable and rebuild to use only the main site again. The domain, map links, downloads and subscription feed continue to use their existing URLs.
 
 The [peoples-atlas project](https://vercel.com/ezsurkas-projects/peoples-atlas/settings/git) should build and publish pushes to `ezsurka/peoples` on `main` automatically. Follow the [release checks](AGENTS.md) to verify the Git connection, production commit and live map. To check the 20% land rule on the deployed map, run `python3 work/test_gaps.py https://peoples-of-europe.vercel.app/` with the browser test dependencies installed.
 

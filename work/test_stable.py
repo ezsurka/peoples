@@ -3,13 +3,13 @@ import csv
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 
 target = sys.argv[1] if len(sys.argv) > 1 else '../index.html'
 url = target if target.startswith('http') else Path(target).resolve().as_uri()
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
-    page = browser.new_page(viewport={'width': 1512, 'height': 904}, reduced_motion='reduce')
+    page = atlas_page(pw, url, viewport={'width': 1512, 'height': 904}, reduced_motion='reduce')
     if url.startswith('file:'):
         page.context.set_offline(True)
     errors = []
@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     ev = page.evaluate
 
     def sync():
-        page.wait_for_function('!drawId&&!dirty&&!motion&&!sliding', timeout=40000)
+        wait_for_map(page, '!drawId&&!dirty&&!motion&&!sliding', timeout=40000)
         assert not errors, errors
 
     def click(selector):
@@ -104,4 +104,4 @@ with sync_playwright() as pw:
     })""")
     assert not errors, errors
     print('Warsaw and all accepted district comparisons verified', flush=True)
-    browser.close()
+    page.context.close()

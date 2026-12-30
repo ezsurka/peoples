@@ -2,13 +2,14 @@
 from pathlib import Path
 import math,sys,struct
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 target=sys.argv[1] if len(sys.argv)>1 else '../index.html'
 url=target if target.startswith('http') else Path(target).resolve().as_uri()
 with sync_playwright() as pw:
-    browser=pw.chromium.launch()
     for w,h,mobile in [(1440,940,False),(390,844,True)]:
-        page=browser.new_page(viewport={'width':w,'height':h},device_scale_factor=2 if mobile else 1,is_mobile=mobile,has_touch=mobile)
+        page=atlas_page(pw, url, viewport={'width':w,'height':h},device_scale_factor=2 if mobile else 1,is_mobile=mobile,has_touch=mobile)
         if url.startswith('file:'):page.context.set_offline(True)
+        else:page.add_init_script("localStorage.setItem('peoples.showGuide','off')")
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(url,timeout=90000)
@@ -17,7 +18,7 @@ with sync_playwright() as pw:
         # Exercise the optional survey layer explicitly.
         ev("$('finer').click()")
         def sync():
-            page.wait_for_function('!motion&&!drawId&&!dirty&&!sliding')
+            wait_for_map(page, '!motion&&!drawId&&!dirty&&!sliding')
         def click(s):
             (page.tap if mobile else page.click)(s)
             sync()
@@ -122,5 +123,4 @@ with sync_playwright() as pw:
             assert ev("areaHits.length>0&&hit.every(a=>a.area)")
             print('Zoom, Prague, Lviv, export',size,'and village drags in both views OK',flush=True)
         assert not errors,errors
-        page.close()
-    browser.close()
+        page.context.close()

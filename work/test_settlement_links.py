@@ -3,22 +3,23 @@ import csv
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 
 target=sys.argv[1] if len(sys.argv)>1 else '../index.html'
 url=target if target.startswith('http') else Path(target).resolve().as_uri()
 with sync_playwright() as pw:
-    browser=pw.chromium.launch()
     for w,h in [(1460,950),(390,844)]:
         mobile=w<500
-        p=browser.new_page(viewport=dict(width=w,height=h),is_mobile=mobile,has_touch=mobile,reduced_motion='reduce')
+        p=atlas_page(pw, url, viewport=dict(width=w,height=h),is_mobile=mobile,has_touch=mobile,reduced_motion='reduce')
         errors=[]
         p.on('pageerror',lambda e: errors.append(str(e)))
         if url.startswith('file:'):p.context.set_offline(True)
+        else:p.add_init_script("localStorage.setItem('peoples.showGuide','off')")
         p.goto(url,timeout=140000)
         p.wait_for_selector('#loading',state='hidden',timeout=160000)
         ev=p.evaluate
         def sync():
-            p.wait_for_function('!dirty&&!motion&&!sliding&&!drawId')
+            wait_for_map(p, '!dirty&&!motion&&!sliding&&!drawId')
             assert not errors,errors
         def click(id):
             (p.tap if mobile else p.click)('#'+id)
@@ -150,5 +151,4 @@ with sync_playwright() as pw:
             sync()
             assert ev("selectedTile.r[3]===49484&&selectedTile.fragment")
         print(w,'Slovenia, local and district sources, combined coverage and retained city totals passed',flush=True)
-        p.close()
-    browser.close()
+        p.context.close()

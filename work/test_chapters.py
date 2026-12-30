@@ -2,6 +2,7 @@
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page
 
 root=sys.argv[1] if len(sys.argv)>1 else '../'
 web=root.startswith(('http://','https://'))
@@ -16,11 +17,10 @@ expected={
 }
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch()
     for w,h in [(1350,920),(390,850)]:
         for name,rows in expected.items():
             pl=name.startswith('Poland')
-            page=browser.new_page(viewport={'width':w,'height':h},is_mobile=w<500,has_touch=w<500)
+            page=atlas_page(pw, root, viewport={'width':w,'height':h},is_mobile=w<500,has_touch=w<500)
             page.set_default_timeout(14500)
             errors=[]
             page.on('pageerror',lambda e: errors.append(e.stack))
@@ -106,5 +106,4 @@ with sync_playwright() as pw:
             click('#dismiss')
             assert not errors,errors[:1]
             print(w,name,'all dates, totals, three views, fixed outlines and sources verified')
-            page.close()
-    browser.close()
+            page.context.close()

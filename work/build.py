@@ -5,7 +5,7 @@ import updates, icons
 from place_names import MAP_LANGUAGES, NAME_MATCH_KM
 log=updates.load()
 src=Path('site');built=Path('built')
-code='\n'.join((src/f).read_text() for f in ('atlas.js','tables.js','i18n.js','polygon-clipping.umd.min.js','regions.js','names.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','territory.js','areas.js','comparisons.js','gaps.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','guide.js','updates.js','start.js'))
+code='\n'.join((src/f).read_text() for f in ('atlas.js','tables.js','i18n.js','polygon-clipping.umd.min.js','regions.js','names.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','territory.js','areas.js','comparisons.js','gaps.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','guide.js','updates.js','assets.js','start.js'))
 # Include the language catalogue in all editions, including the two smaller
 # maps that do not carry the full place-name gazetteer. Store each key once.
 languages=json.loads((built/'placeNames.json').read_text())['languages']
@@ -66,11 +66,9 @@ survey_catalogue = attach_surveys(data, country_roster)
 rate_catalogue = attach_rates(data, country_roster)
 delta_encode(data['official']['tiles'])
 data['licenses']='\n'.join(f.read_text() for f in sorted(Path('fonts').glob('*.LICENSE')))
-string=json.dumps(data,ensure_ascii=False,separators=(',',':')).encode('utf-8')
 binary=(built/'heg.bin').read_bytes()
 modern=(built/'modern.bin').read_bytes()
-payload=struct.pack('<III',len(string),len(binary),len(modern))+string+binary+modern+(built/'relief.webp').read_bytes()
-compressed=gzip.compress(payload,compresslevel=7,mtime=0)
+relief=(built/'relief.webp').read_bytes()
 if '--web' in sys.argv:
  # Only this directory goes to the public host. Fingerprinted parts can be
  # cached across visits and retried individually on slow mobile connections.
@@ -87,7 +85,8 @@ if '--web' in sys.argv:
  api=root.parent/'api'
  api.mkdir(parents=True,exist_ok=True)
  (api/'digest.mjs').write_text(updates.function(log))
- html=study_pages.manifest(root,html,compressed)
+ import web_assets
+ html=web_assets.manifest(root,html,data,binary,modern,relief)
  html=html.replace('<body>','<body data-home>')
  icons.publish(root)
  html=html.replace('</head>',icons.browser_tags()+'\n</head>')
@@ -98,6 +97,9 @@ if '--web' in sys.argv:
  f=root/'index.html'
 else:
  html=html.replace('</head>',icons.offline_tag()+'\n</head>')
+ string=json.dumps(data,ensure_ascii=False,separators=(',',':')).encode('utf-8')
+ payload=struct.pack('<III',len(string),len(binary),len(modern))+string+binary+modern+relief
+ compressed=gzip.compress(payload,compresslevel=7,mtime=0)
  packed=base64.b64encode(compressed).decode()
  f=Path(sys.argv[1]) if len(sys.argv)>1 else Path('../index.html')
 out=html.replace('/*DATA*/',packed).replace('/*STYLE*/',css).replace('/*CODE*/',code)

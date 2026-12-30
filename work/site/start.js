@@ -124,6 +124,8 @@ function attach(){
  $('borders').onchange=()=>{borderKey();requestMap(true)};
  $('size').oninput=()=>{populationKey();requestMap(!!panLayer)};
  for(const button of $('display').children)button.onclick=()=>{
+   if(button.dataset.view!=='regional'&&requireSettlements(()=>button.click(),button.dataset.view))return;
+   if(['area','historic'].includes(button.dataset.view)&&requireTileGeometry(()=>button.click(),button.dataset.view))return;
    if(button.dataset.view==='regional'){
      if(!regionalView())openRegions();
      return
@@ -158,6 +160,7 @@ function attach(){
    else{updateStyle();timeUI();legend();detail();requestMap(true)}
  };
  $('finer').onchange=()=>{
+   if($('finer').checked&&historicTiles&&requireTileGeometry(()=>$('finer').onchange()))return;
    finerBorders=$('finer').checked;
    updateStyle();timeUI();detail();requestMap(true)
  };
@@ -212,28 +215,67 @@ async function loadBundle(){
  if(done!==total)throw Error('Incomplete map download. Please reload the page.');
  return new Blob(parts).stream()
 }
-async function boot(){
- if(!('DecompressionStream' in window))throw Error('Open the atlas in a recent version of Chrome, Firefox, Edge or Safari.');
- // Canvas-only fonts need an explicit request for both Latin subsets.
- const italicLabels=document.fonts.load('italic 600 14px "Source Sans"','AŐ');
+async function embeddedData(){
  const flat=await new Response((await loadBundle()).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
- let v=new DataView(flat),n=v.getUint32(0,true),b=v.getUint32(4,true),m=v.getUint32(8,true);
- let obj=JSON.parse(new TextDecoder().decode(new Uint8Array(flat,12,n)));
+ const v=new DataView(flat),n=v.getUint32(0,true),b=v.getUint32(4,true),m=v.getUint32(8,true);
+ const obj=JSON.parse(new TextDecoder().decode(new Uint8Array(flat,12,n)));
  obj.binary=new Uint32Array(flat.slice(12+n,12+n+b));
  obj.modern=new Uint8Array(flat,12+n+b,m);
+ obj.relief=new Uint8Array(flat,12+n+b+m);
+ return obj
+}
+async function boot(tool){
+ if(!('DecompressionStream' in window))throw Error('Open the atlas in a recent version of Chrome, Firefox, Edge or Safari.');
+ const italicLabels=document.fonts.load('italic 600 14px "Source Sans"','AŐ');
+ const overview=assetIndex&&(tool==='regional'||regionalLink(location.hash.slice(1))||tool==='est');
+ const obj=await (assetIndex?readSections(overview?'base':'all'):embeddedData());
  relief=new Image();
- relief.src=URL.createObjectURL(new Blob([new Uint8Array(flat,12+n+b+m)],{type:'image/webp'}));
- loadData(obj);await initRegions();ready=true;attach();resize();updateRecords();
- openFeatured(location.hash.slice(1));
- await Promise.all([relief.decode(),italicLabels,document.fonts.ready]);legend();timeUI();dirty=true;paint();$('loading').hidden=true
+ relief.src=URL.createObjectURL(new Blob([obj.relief],{type:'image/webp'}));
+ delete obj.relief;
+ loadData(obj);await initRegions();
+ const hash=location.hash.slice(1);
+ if(assetIndex&&db.census)await prepareSurveys(hash.endsWith('-historic')||tool==='historic'?'historic':
+   hash.endsWith('-areas')||tool==='areas'?'area':'pie');
+ if(!db.census&&!regionalLink(hash)&&tool!=='regional'&&tool!=='est')await addSettlements();
+ ready=true;attach();resize();
+ if(!db.census){
+   if(tool==='est'&&!hash){
+     mode='e';requestedStyle='pie';pin=[cx,latAt(cy),''];go('europe');updateRecords()
+   }else{
+     if(hash)openFeatured(hash);
+     if(!selected)openRegions()
+   }
+ }else{
+   if(!hash||!featured[hash.replace(/-(areas|historic)$/,'')]&&!hash.startsWith('table-'))updateRecords();
+   openFeatured(hash)
+ }
+ await finishSeries();
+ if(assetFailure)throw assetFailure;
+ loadProgress(tr('Drawing the map…'));
+ await Promise.all([relief.decode(),italicLabels,document.fonts.ready]);legend();timeUI();dirty=true;paint();
+ if(loadingTiles)await loadingTiles;
+ await finishGeometry();
+ if(assetFailure)throw assetFailure;
+ initialPaint=true;
+ $('loading').hidden=true
+}
+let atlasLoaded,initialPaint=false;
+function startAtlas(tool){
+ if(!atlasLoaded){
+   if($('loadMap'))$('loadMap').remove();
+   if($('guideProgress'))$('guideProgress').hidden=false;
+   atlasLoaded=boot(tool).then(()=>{
+     $('guideProgress')?.remove();
+     if($('openMap'))$('openMap').hidden=false
+   }).catch(atlasError)
+ }
+ return atlasLoaded
+}
+// Public guide and mail links do not start a map download. Closing the
+// dialog, choosing a shortcut or navigating to a map link starts it once.
+if(assetIndex){
+ $('dialog').addEventListener('close',()=>{if(!$('dialog').open)startAtlas()});
+ window.addEventListener('hashchange',()=>{if(!$('dialog').open)startAtlas()})
 }
 if(document.body.hasAttribute('data-home')&&!location.hash&&!$('dialog').open&&guideOnStartup())showGuide();
-const atlasLoaded=boot().then(()=>{
-  $('guideProgress')?.remove();
-  const openMap=$('openMap');
-  if(openMap)openMap.hidden=false
-}).catch(err=>{
-  if($('atlasGuide'))$('dialog').close();
-  $('loading').firstElementChild.textContent=tr(err.message);console.error(err)
-});
-
+if(!assetIndex||!$('dialog').open)startAtlas();

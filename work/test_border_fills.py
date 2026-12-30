@@ -2,6 +2,7 @@
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 
 target = sys.argv[1] if len(sys.argv) > 1 else '../index.html'
 url = target if target.startswith('http') else Path(target).resolve().as_uri()
@@ -39,10 +40,9 @@ historic_owners = {
 }
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
     for width, height in [(1900, 967), (390, 844)]:
         mobile = width < 500
-        p = browser.new_page(viewport={'width': width, 'height': height},
+        p = atlas_page(pw, url, viewport={'width': width, 'height': height},
                              is_mobile=mobile, has_touch=mobile, reduced_motion='reduce')
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
@@ -53,7 +53,7 @@ with sync_playwright() as pw:
         ev = p.evaluate
 
         def sync():
-            p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding', timeout=30000)
+            wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding', timeout=30000)
             assert not errors, errors
 
         def click(selector):
@@ -141,5 +141,4 @@ with sync_playwright() as pw:
                 geometryID(north[0])===(historic?'UHU21_18102':'M4501001')
             }""",historic)
         print(width, 'both sides, tripoint, historic shading, selection and modern cuts in 1910 passed', flush=True)
-        p.close()
-    browser.close()
+        p.context.close()

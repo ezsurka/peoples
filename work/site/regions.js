@@ -399,7 +399,7 @@ function leaveRegions(style){
   requestedStyle=style;comparison=null;selected=priorSettlement;priorSettlement=null;
   key='';basis='auto';coverageKey='';
   if(activeArea==='regional')free();
-  if(mode==='c')year=nearest(year,years);
+  if(mode==='c'&&years.length)year=nearest(year,years);
   if(preferredYear!=null&&!years.includes(preferredYear))preferredYear=null
 }
 function syncRegion(){

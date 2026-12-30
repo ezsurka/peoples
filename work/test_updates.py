@@ -4,6 +4,7 @@ import sys
 import xml.etree.ElementTree as ET
 from urllib.parse import parse_qs,urlsplit
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page
 import updates
 from datetime import datetime
 import subprocess, tempfile
@@ -74,9 +75,8 @@ def check_page(url,screens=None):
     key=updates.url(releases[1]['at']).split('=')[-1]
     requests=[]
     with sync_playwright() as pw:
-        browser=pw.chromium.launch()
         for w,h in [(1440,940),(390,844)]:
-            p=browser.new_page(viewport={'width':w,'height':h},is_mobile=w<500,has_touch=w<500)
+            p=atlas_page(pw, url, viewport={'width':w,'height':h},is_mobile=w<500,has_touch=w<500)
             p.set_default_timeout(12000)
             errors=[]
             p.on('pageerror',lambda e: errors.append(str(e)))
@@ -86,7 +86,10 @@ def check_page(url,screens=None):
             p.goto(url+('?update='+key if w>500 else '#subscribe'),timeout=80000)
             ev=p.evaluate
             assert p.is_visible('#dialog'),errors
-            p.wait_for_selector('#loading',state='hidden',timeout=80000)
+            if offline:
+                p.wait_for_selector('#loading',state='hidden',timeout=80000)
+            else:
+                assert ev("!atlasLoaded&&bytesLoaded===0")
             def click(s):
                 (p.tap if w<500 else p.click)(s)
             def shot(stage):
@@ -114,6 +117,7 @@ def check_page(url,screens=None):
             shot('updates')
             target=next(item['map'] for item in releases if 'map' in item and not item['map'].startswith(('districts-', 'trentino-')))
             click('.releaseMap[data-map="'+target+'"]')
+            p.wait_for_selector('#loading',state='hidden',timeout=160000)
             p.wait_for_function("""target=>location.hash==='#'+target&&
                 activeArea===featured[target.replace(/-(areas|historic)$/,'')][1]&&
                 mapStyle===(target.startsWith('regions-')||/-(areas|historic)$/.test(target)?'area':'pie')&&!drawId&&!dirty&&!$('dialog').open""",arg=target)
@@ -156,12 +160,11 @@ def check_page(url,screens=None):
             click('#dismiss')
             assert not errors,errors
             print('Header, subscription, changelog, deep link and map link verified',w,flush=True)
-            p.close()
-        browser.close()
+            p.context.close()
         assert not requests,requests
 
 if __name__=='__main__':
     check_feed()
     dest=sys.argv[1] if len(sys.argv)>1 else '../index.html'
-    check_page(dest if dest.startswith('https://') else Path(dest).resolve().as_uri(),
+    check_page(dest if dest.startswith(('http://','https://')) else Path(dest).resolve().as_uri(),
                sys.argv[2] if len(sys.argv)>2 else None)

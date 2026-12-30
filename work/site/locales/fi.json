@@ -445,6 +445,8 @@
   "Linked identifiers and nearby names take priority over coordinates. The atlas checks full names within 10 km, first exactly and then without accents. Remaining points join the polygon containing them. Each entry contributes once. The chart follows the selected tile’s geometry. A larger municipality with the same name has a separate series.": "Linked-identifierit ja läheiset nimet ovat tärkeimpiä kuin koordinaatit. Atlas tarkistaa täysimet 10 km:n sisällä, ensin täsmälleen ja sitten ilman aksentteja. Jäljellä olevat pisteet liitetään niiden sisältävään monikylään. Jokainen kirjaus osallistuu kerran. Kaarti seuraa valittujen kaiteiden geometriaa. Isomman nimisen suuremmalla kunnassa on erillinen sarja.",
   "Linked local return shown at": "Linked paikallinen väestörekisteri näytetään",
   "Linked local returns": "Yhteen liittyneet paikalliset väestöluetteloita",
+  "Load map": "Lataa kartta",
+  "Retry": "Yritä uudelleen",
   "Loading the atlas": "Atlasin lataaminen",
   "Loading the atlas…": "Laskettaa atlasia",
   "Local (Tutejsi)": "Paikallinen (Tutejsi)",

@@ -2,15 +2,15 @@
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page
 
 target=sys.argv[1] if len(sys.argv)>1 else '../index.html'
 url=target if target.startswith('http') else Path(target).resolve().as_uri()
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch()
     for w,h in [(1400,950),(390,844)]:
         mobile=w<500
-        p=browser.new_page(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
+        p=atlas_page(pw, url, viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
         if url.startswith('file:'):p.context.set_offline(True)
         errors=[]
         p.on('pageerror',lambda e: errors.append(str(e)))
@@ -103,5 +103,4 @@ with sync_playwright() as pw:
             assert ev("selectedTile.r[3]===38330")
         assert not errors,errors
         print(w,'all Croatia checks passed',flush=True)
-        p.close()
-    browser.close()
+        p.context.close()

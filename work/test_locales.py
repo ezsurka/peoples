@@ -4,6 +4,7 @@ import re
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 
 root=Path(__file__).parent
 target=sys.argv[1] if len(sys.argv)>1 else str(root.parent/'index.html')
@@ -21,21 +22,19 @@ for key,expected in [('Historic area','Történelmi terület'),('Historic Tiles'
     assert hu[key]==expected,(key,hu[key])
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch()
     for w,h in [(1460,950),(390,844)]:
         mobile=w<500
-        p=browser.new_page(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
+        p=atlas_page(pw, url, viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
         errors=[]
         p.on('pageerror',lambda e: errors.append(str(e)))
         if url.startswith('file:'):p.context.set_offline(True)
         p.goto(url+'#santandrei-1910-historic',timeout=120000)
         p.wait_for_selector('#loading',state='hidden',timeout=120000)
-        p.context.set_offline(True)
-        p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding')
+        wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding')
         assert set(p.locator('#nameLanguage option').evaluate_all('opts=>opts.map(o=>o.value)'))==set(catalogues)|{'en'}
         for code in (['de','hu','en','hu'] if mobile else [*catalogues,'en','hu']):
             p.select_option('#nameLanguage',code)
-            p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding')
+            wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding')
             def tr(key):
                 return key if code=='en' else catalogues[code][key]
             assert p.text_content('#detail .meta .eyebrow').strip()==tr('Historic area'),code
@@ -58,5 +57,4 @@ with sync_playwright() as pw:
         assert 'Történelmi népszámlálási atlasz' in p.title()
         assert p.evaluate('document.body.scrollWidth<=innerWidth+1')
         print(w,'historic area and regional labels, source notes and census verified',flush=True)
-        p.close()
-    browser.close()
+        p.context.close()

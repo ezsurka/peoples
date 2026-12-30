@@ -2,14 +2,14 @@
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 
 target=sys.argv[1] if len(sys.argv)>1 else '../index.html'
 url=target if target.startswith('http') else Path(target).resolve().as_uri()
 with sync_playwright() as pw:
-    browser=pw.chromium.launch()
     for w,h in [(1460,950),(390,844)]:
         mobile=w<500
-        p=browser.new_page(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
+        p=atlas_page(pw, url, viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
         errors=[]
         p.on('pageerror',lambda e: errors.append(str(e)))
         # Record the actual canvas lettering and halo, including exported maps.
@@ -31,7 +31,7 @@ with sync_playwright() as pw:
         ready()
         ev=p.evaluate
         def sync():
-            p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding',timeout=30000)
+            wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding',timeout=30000)
             assert not errors,errors
 
         def drawn(title,italic):
@@ -203,5 +203,4 @@ with sync_playwright() as pw:
             assert p.get_attribute('#query','placeholder')=='Search regions'
             assert p.inner_text('#regionOptions button[data-layout=modern]')=='Present territories'
         assert not errors,errors
-        p.close()
-    browser.close()
+        p.context.close()

@@ -1,5 +1,10 @@
 [
   {
+    "at": "2026-12-30T19:05:56Z",
+    "title": "Smaller map downloads",
+    "note": "The welcome guide, subscription form and update log open without downloading map data. Country links load the regional map first. Opening a local view or changing dates brings in more data as needed. Your browser can reuse unchanged sections on later visits."
+  },
+  {
     "at": "2026-12-30T18:54:33Z",
     "title": "Nationwide coverage across five countries",
     "note": "Compare 20-year and 10-year windows for Austria, Slovenia, Ukraine, North Macedonia and Bulgaria under Regional history → Countries → Nationwide coverage. The 26 additions fill seven more 20-year windows and thirteen more decades. In 1900, switch between North Macedonia and Bitola to compare the country with the city."

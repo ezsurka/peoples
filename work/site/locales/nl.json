@@ -462,6 +462,8 @@
   "Linked identifiers and nearby names take priority over coordinates. The atlas checks full names within 10 km, first exactly and then without accents. Remaining points join the polygon containing them. Each entry contributes once. The chart follows the selected tile’s geometry. A larger municipality with the same name has a separate series.": "Verwant identificaties en nabijgelegen namen hebben voorrang boven coördinaten. De atlas controleert volledige namen binnen 10 km, eerst precies en dan zonder accenten. De overgebleven punten worden aangesloten bij het polygon waarin ze zijn. Elke bijdrage is eenmaal. De grafiek volgt de geselecteerde tegels geometrie. Een grotere gemeente met dezelfde naam heeft een aparte reeks.",
   "Linked local return shown at": "Gelijnd lokaal volkstelling record getoond op",
   "Linked local returns": "Gelijkaardige lokale volkstellingspapieren",
+  "Load map": "Kaart laden",
+  "Retry": "Opnieuw proberen",
   "Loading the atlas": "Het laden van de atlas",
   "Loading the atlas…": "Het laden van de atlas",
   "Local (Tutejsi)": "Lokaal (Tutejsi)",

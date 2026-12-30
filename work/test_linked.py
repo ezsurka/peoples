@@ -2,24 +2,23 @@
 from pathlib import Path
 import csv, sys
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 
 target=sys.argv[1] if len(sys.argv)>1 else '../index.html'
 url=target if target.startswith('http') else Path(target).resolve().as_uri()
 with sync_playwright() as pw:
-    browser=pw.chromium.launch()
     for w,h in [(1420,930),(390,844)]:
         mobile=w<500
-        p=browser.new_page(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
+        p=atlas_page(pw, url, viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
         errors=[]
         p.on('pageerror',lambda e: errors.append(str(e)))
         if url.startswith('file:'):p.context.set_offline(True)
         p.goto(url+'#valea-ierii-1920-historic',timeout=120000)
         p.wait_for_function("()=>$('loading').hidden||!$('loading').querySelector('.spinner')",timeout=120000)
         assert p.is_hidden('#loading'),(p.inner_text('#loading'),errors)
-        p.context.set_offline(True)
         ev=p.evaluate
         def sync():
-            p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding',timeout=30000)
+            wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding',timeout=30000)
             assert not errors,errors
         def click(s):
             (p.tap if mobile else p.click)(s,timeout=9000)
@@ -128,5 +127,4 @@ with sync_playwright() as pw:
           const a=tileByID.get(k);return [areaName(a),a.r[3],a.outline.fineTiles]
         })""")==[['Plavecký Mikuláš',1106,['M1903005']],['Plavecký Peter',631,['M1903006']]]
         print(w,'1920 historic totals, chart, 20-year focus, layers and local sources passed',flush=True)
-        p.close()
-    browser.close()
+        p.context.close()

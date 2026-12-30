@@ -344,6 +344,7 @@ const featured={
  'europe-1910':['Europe · 1910 estimates','europe',1910,'e','M5700001']
 };
 function jump(k){
+ if(featured[k]&&featured[k][1]!=='regional'&&requireSettlements(()=>jump(k)))return;
  if(activeTable)openTable('');
  if(k==='full-atlas'){location.href=atlasPage('');return}
  if(Object.hasOwn(chapterMaps,k)&&chapterMaps[k][1]!==db.chapter){
@@ -531,8 +532,9 @@ function dateOptions(){
  $('datesList').innerHTML=list.map(t=>`<button data-exact="${t}"><b>${t}</b><span>${surveyView()?'View percentages':'View this census'}</span>${icon('right')}</button>`).join('');
  for(const b of $('datesList').children)b.onclick=()=>selectDate(+b.dataset.exact);
 }
-function loadData(raw){
-  db=raw;places=db.census;Object.assign(labels,db.extraLabels||{});
+function indexSettlements(){
+  places=db.census;
+  indexSeries();
   byID=new Map();byYear={};stat={};
   for(let p of places){
     byID.set(p[6],p);
@@ -576,16 +578,30 @@ function loadData(raw){
   }
   places.sort((a,b)=>b.pop-a.pop);
   years=Object.keys(byYear).map(Number);
+  detailDistricts=new Set(db.detailDistricts);
+  initNames();buildSurveyPaths();indexDivisions();indexLocations();indexCommunes();indexComparisons();indexCoverage();
+  indexCommuneReturns()
+}
+function loadData(raw){
+  db=raw;Object.assign(labels,db.extraLabels||{});
+  places=[];byID=new Map();byYear={};stat={};years=[];
   for(let c of db.cities){c.idx=[norm(c[0])];c.x=c[1];c.y=merc(c[2]);c.town=true;c.pop=c[3]}
-  detailDistricts=new Set(db.detailDistricts);selected=byID.get(configureChapter()||'M5700001');
-  pin=[selected[3],selected[4],selected[0]];
+  buildPaths();
+  if(db.census){
+    indexSettlements();
+    selected=byID.get(configureChapter()||'M5700001');
+    pin=[selected[3],selected[4],selected[0]]
+  }else{
+    requestedStyle='regional';initNames()
+  }
   $('jump').innerHTML=chapterChoices()+'<optgroup label="Featured maps">'+Object.entries(featured).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><optgroup label="Regions · keep year">'+Object.entries(regions).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><option value="free" disabled>Custom view</option>';
   localize($('jump'));localize(document.querySelector('header'));localize($('mode'));
-  indexTables();initNames();buildPaths();indexDivisions();indexLocations();indexCommunes();indexComparisons();indexCoverage();if(!db.chapter)prepareGrid();
-  indexCommuneReturns();
+  indexTables();if(!db.chapter)prepareGrid();
   loadBlend()
 }
 function updateRecords(){
+  if(mode==='c'&&['area','historic'].includes(requestedStyle)&&requireTileGeometry(updateRecords,requestedStyle))return;
+  if(needsSeries())return;
   if(activeTable&&(mode!=='c'||regionalView()||grouped||year!==db.additions[activeTable].year)){
     leaveTable()
   }
@@ -708,6 +724,7 @@ function changeYear(t,auto=false,focusCensus=false){
 }
 const nearest=(n,arr)=>arr.reduce((a,b)=>Math.abs(a-n)<=Math.abs(b-n)?a:b);
 function setMode(m){
+  if(mode!==m&&m==='c'&&requireSettlements(()=>setMode(m)))return;
   if(db.chapter)return;
   if(mode===m)return;
   if(m==='e')leaveRegions('pie');
@@ -733,6 +750,7 @@ function stop(){
   localize($('play'));localize($('playPlace'));
 }
 function advance(s,auto=false){
+  if(loadingSeries)return;
   refreshCoverage();
   const j=adjacentStep(s),l=steps.length;
   if(j<0||j>=l){if(auto)stop();return}

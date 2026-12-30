@@ -6,7 +6,7 @@ function fixedID(id){return db.fixed.owners[id]||id}
 // Recover individually enumerated places only. The district remains the
 // reporting footprint for the land minimum and the ordinary Tiles view.
 const laterMunicipalities=new WeakMap();
-function laterMunicipality(p,r,cell){
+function laterMunicipality(p,r,cell,collect=false){
   const district=db.frontiers.divided?.[cell]?.[0]||cell;
   if(!districtID(district)||isDistrict(r)||!['Settlement','Municipality'].includes(noteBySrc(r[2])))return null;
   const cached=laterMunicipalities.get(r);
@@ -28,8 +28,13 @@ function laterMunicipality(p,r,cell){
   }
   const g=officialOutlines.get(unit);
   if(!g||!p[6].startsWith(g.co)||!db.fixed.units[historicID(unit,r)])return null;
+  const districtShape=surveyShape(cell,r);
+  if(collect){
+    for(const shape of [g,districtShape])for(const f of shape?.paths||[])deferShape(f);
+    return
+  }
   const inside=shape=>shape?.paths.some(f=>queryPath.isPointInPath(f.p,p.x,p.y,'evenodd'));
-  if(!inside(g)||!inside(surveyShape(cell,r)))return null;
+  if(!inside(g)||!inside(districtShape))return null;
   laterMunicipalities.set(r,{unit,year,byLocation});
   return unit
 }

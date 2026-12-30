@@ -40,7 +40,7 @@ function showGuide(){
         <select id="guideLanguage" aria-label="Language"></select>
       </label>
       ${home?'<label class="guideAuto"><input type="checkbox" id="guideAuto" checked>Show on startup</label>':''}
-      ${mapDrawn?'':'<small id="guideProgress" role="status">Loading the atlas</small>'}
+      ${mapDrawn?'':'<small id="guideProgress" hidden role="status">Loading the atlas</small><button id="loadMap">Load map '+icon('right')+'</button>'}
       <button id="openMap"${mapDrawn?'':' hidden'}>Open map ${icon('right')}</button>
     </div>
   </div>`,866);
@@ -57,6 +57,7 @@ function showGuide(){
       try{localStorage.setItem(guidePreference,e.target.checked?'on':'off')}catch{}
     }
   }
+  if($('loadMap'))$('loadMap').onclick=()=>startAtlas();
   $('openMap').onclick=()=>$('dialog').close();
   for(const button of $('atlasGuide').querySelectorAll('[data-tool]')){
     button.onclick=async event=>{
@@ -64,7 +65,7 @@ function showGuide(){
       $('dialog').close();
       if(!$('loading').hidden){
         const hash=location.hash;
-        await atlasLoaded;
+        await startAtlas(button.dataset.tool);
         if(!$('loading').hidden||$('dialog').open||hash!==location.hash)return
       }
       if(button.dataset.tool==='sources'){sources();return}

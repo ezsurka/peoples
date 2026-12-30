@@ -440,6 +440,8 @@
   "Linked identifiers and nearby names take priority over coordinates. The atlas checks full names within 10 km, first exactly and then without accents. Remaining points join the polygon containing them. Each entry contributes once. The chart follows the selected tile’s geometry. A larger municipality with the same name has a separate series.": "Povezani identifikacijski podaci i susjedni imena imaju prednost nad koordinatama. Atlas provjerava punim imenima u roku od 10 km, prvo točno, a zatim bez naglaska. Ostale točke se pridružuju poligonu koji ih sadrži. Svaki ulaz doprinosi jednom. Grafička je slijedi geometrije odabranih ploča. Veća općina s istim imenom ima posebnu seriju.",
   "Linked local return shown at": "Povezan lokalni popis podataka prikazan na",
   "Linked local returns": "Povezani lokalni popisi",
+  "Load map": "Učitaj kartu",
+  "Retry": "Pokušaj ponovno",
   "Loading the atlas": "Uputljanje atlasa",
   "Local (Tutejsi)": "Lokalni (Tutejsi)",
   "Local and municipal returns, 1930–2022": "Lokalni i opštinski popis, 1930–2022",

@@ -458,6 +458,8 @@
   "Linked identifiers and nearby names take priority over coordinates. The atlas checks full names within 10 km, first exactly and then without accents. Remaining points join the polygon containing them. Each entry contributes once. The chart follows the selected tile’s geometry. A larger municipality with the same name has a separate series.": "Identifikuesit e lidhura dhe emrat afër kanë përparësi mbi koordinatat. Atlasit kontrollojnë emrat e plotë brenda 10 km, së pari saktë dhe pastaj pa akcent. Pikat e mbetura bashkohen me poligonin që i përmban ato. Çdo hyrje kontribuon një herë. Grafi ndjek gjeometri të fletëve të zgjedhur. Një komunë më e madhe me të njëjtin emër ka një seri të veçantë.",
   "Linked local return shown at": "Rekord i regjistrimit të regjistrimit lokal i lidhur i shfaqet në",
   "Linked local returns": "Të lidhura të regjistrave të regjistrimit lokal",
+  "Load map": "Ngarko hartën",
+  "Retry": "Provo përsëri",
   "Loading the atlas": "Ngarkesa e atlasit",
   "Loading the atlas…": "Ngarkimi i atlasit",
   "Local (Tutejsi)": "Lokal (Tutejsi)",

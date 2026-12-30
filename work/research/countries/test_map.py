@@ -6,9 +6,13 @@ from collections import Counter, defaultdict
 import csv
 import io
 import sys
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from atlas_browser import atlas_page
 
 
 def rows(response):
@@ -16,9 +20,9 @@ def rows(response):
     return list(csv.DictReader(io.StringIO(response.body().decode('utf-8-sig'))))
 
 
-def check(browser, base):
-    context = browser.new_context(viewport={'width': 1440, 'height': 940}, reduced_motion='reduce')
-    page = context.new_page()
+def check(pw, base):
+    page = atlas_page(pw, base, viewport={'width': 1440, 'height': 940}, reduced_motion='reduce')
+    context = page.context
     errors = []
     page.on('pageerror', lambda e: (errors.append(str(e)), print(e, flush=True)))
     page.set_default_timeout(120000)
@@ -1934,6 +1938,7 @@ def check(browser, base):
         }finally{[grouped,windowSize,offsetYear,preferredYear,basis]=prior}
     }""")
     page.click('#pies')
+    page.wait_for_selector('#loading',state='hidden',timeout=150000)
     assert ev("!regionalView()&&mapped.length>0&&mapped.every(a=>!a.r[2].startsWith('CT'))")
     page.click('#regional')
     ev("openFeatured('country-AT-1880-U')")
@@ -2445,6 +2450,7 @@ def check(browser, base):
     assert ev("!surveyView()&&countryView()&&mapped.every(a=>a.r[2].startsWith('CT'))")
     page.click('[data-evidence=surveys]')
     page.click('#historic')
+    page.wait_for_selector('#loading',state='hidden',timeout=150000)
     assert ev("historicTiles&&!regionalView()&&mapped.every(a=>!reportedPercent(a.r[2]))")
     assert not errors, errors
     print(len(counts), 'count windows,', len(rate_links), 'rates and', len(survey_links), 'surveys in', len(combined), 'distinct windows')
@@ -2454,6 +2460,4 @@ def check(browser, base):
 
 if __name__ == '__main__':
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
-        check(browser, sys.argv[1].rstrip('/') + '/')
-        browser.close()
+        check(pw, sys.argv[1].rstrip('/') + '/')

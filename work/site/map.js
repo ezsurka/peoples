@@ -29,7 +29,7 @@ function indexOfficial(){
       (unit.startsWith('DBY')?'CIESIN':unit.startsWith('DAL')?'GISCO':co==='GB'?'ONS':co==='IE'?'CSO':unit.startsWith('C00H')?'GISta':db.chapter==='districts'?'Atlas Fontium':co==='AL'?'INSTAT':co==='LV'?'VZD':['BA','ME','XK','UA','MD'].includes(co)?'geoBoundaries':'GISCO');
     const dates=new Map();
     function add(year,code,parts){
-      for(const poly of parts)for(const ring of poly){
+      for(const poly of parts)if(typeof poly[0]!=='number')for(const ring of poly){
         for(let i=2;i<ring.length;i++)ring[i]+=ring[i-2];
         if(db.chapter)for(let i=0;i<ring.length;i++)ring[i]/=10
       }
@@ -156,6 +156,7 @@ function surveyRing(ring){
   return points
 }
 function polygon(rings,id){
+  if(typeof rings[0]==='number')return indexedPolygon(rings,id);
   const outer=path(surveyRing(rings[0]),true);
   for(let i=1;i<rings.length;i++)outer.p.addPath(path(surveyRing(rings[i]),true).p);
   const match=/^\d{6}$/.test(id)?'A'+id:id;
@@ -165,10 +166,14 @@ function polygon(rings,id){
 function buildPaths(){
   readModern(db.modern,db.modernInfo);
   cPaths=historicBlocks(db.historicLines);
-  indexSurveyEdges(db.surveyLines||[]);
-  delete db.surveyLines;
+
   hydroPaths=db.hydro.map(([lake,rank,arr])=>({...path(arr,lake),lake,rank}));
   adminPaths=db.admin.map(a=>path(a));
+  for(let key of ['modern','historicLines','hydro','admin'])delete db[key];
+}
+function buildSurveyPaths(){
+  indexSurveyEdges(db.surveyLines||[]);
+  delete db.surveyLines;
   localPaths=db.prov.flatMap(([id,polys])=>polys.map(a=>polygon(a,id)));
   townPaths=db.detail.map(([id,a])=>polygon(a,id));
   for(const f of [...localPaths,...townPaths]){
@@ -198,7 +203,7 @@ function buildPaths(){
     }
   }
   for(const unit of Object.values(db.swiss))unit.length=3;
-  for(let key of ['modern','historicLines','hydro','admin','prov','detail'])delete db[key];
+  for(let key of ['prov','detail'])delete db[key];
 }
 function prepareGrid(){
   const raw=db.heg[0],grid=db.heg[1];
@@ -489,7 +494,7 @@ function markBoundaries(c){
   c.strokeStyle=z>90?'#604669ae':'#60466986';
   c.lineWidth=clamp(.62+z/570,.72,1.3)/z;
   c.lineCap='round';c.setLineDash([.34/z,2.95/z]);
-  for(const {f} of areaHits)c.stroke(f.p);
+  for(const {f} of areaHits)if(!deferShape(f))c.stroke(f.p);
   c.restore()
 }
 function ground(c=bg,px=0,py=0){
@@ -530,7 +535,7 @@ function ground(c=bg,px=0,py=0){
   }
   makeBorders(borderCanvas,c,intersects,z,borderMode,borderYear,1,coast.ink);
   if(mode==='c'&&selected){
-    for(const f of selectedBoundary()?.paths||[])if(intersects(f)){
+    for(const f of selectedBoundary()?.paths||[])if(intersects(f)&&!deferShape(f)){
       stroke(f.p,'#fffdf4',4.4);stroke(f.p,'#123e3d',2.1)
     }
   }
@@ -750,6 +755,7 @@ function scene(c,px,py,mx,my,origin){
   c.setTransform(dpr,0,0,dpr,px,py);
   if(mapStyle==='pie')for(let i=marks.length-1;i>=0;i--)drawMarker(c,marks[i]);
   if(borderMode!=='off')overlayBorders(c,borderCanvas);
+  refreshGeometry();
   return marks
 }
 function bufferScale(){
@@ -866,6 +872,7 @@ function finishSlide(){
   requestMap();refreshLegend()
 }
 function paint(){
+  if(loadingSeries)return;
   const tween=bg.canvas===$('ground')?startTimeMotion():null;
   mapArea=viewport();
   if(dirty){

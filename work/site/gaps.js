@@ -130,7 +130,11 @@ function planGaps(){
       seen.add(id);
       const missing=cells.filter(k=>!occupied.has(k));
       if(!missing.length)continue;
-      const tile=contextReturn(id,t,grouped);
+      let tile;
+      try{tile=contextReturn(id,t,grouped)}catch(error){
+        if(!(error instanceof NeededPacket))throw error;
+        missingPackets.add(error.packet);repeatPlan=true;continue
+      }
       if(!tile||!cells.some(k=>sameReturn(occupied.get(k),tile)))continue;
       candidates.push({tile,missing})
     }
@@ -139,7 +143,11 @@ function planGaps(){
   const land=occupiedLand(tileByID.values()),result=[];
   for(const {tile,missing} of candidates){
     const g=surveyEdition(fixedOutlines.get(tile.comparisonID),tile.r[0]);
-    const paths=unoccupiedPaths(g,land.nearby(g));
+    const masks=land.nearby(g);
+    if([...g.paths,...masks].filter(deferShape).length){
+      repeatPlan=true;continue
+    }
+    const paths=unoccupiedPaths(g,masks);
     if(!paths.length)continue;
     const outline={...g,paths};
     result.push({...tile,outline,context:missing});

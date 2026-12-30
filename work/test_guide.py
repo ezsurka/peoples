@@ -1,6 +1,7 @@
 """Exercise the homepage guide and its shortcuts against a served build."""
 import sys
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 
 if len(sys.argv)>1:
     url=sys.argv[1]
@@ -19,10 +20,9 @@ else:
     url=f'http://127.0.0.1:{server.server_port}/'
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch()
     for width,height in [(1440,900),(360,670)]:
         mobile=width<500
-        p=browser.new_page(viewport=dict(width=width,height=height),is_mobile=mobile,has_touch=mobile,reduced_motion='reduce')
+        p=atlas_page(pw, url, viewport=dict(width=width,height=height),is_mobile=mobile,has_touch=mobile,reduced_motion='reduce')
         errors=[]
         p.on('pageerror',lambda e: errors.append(str(e)))
         ev=p.evaluate
@@ -31,7 +31,7 @@ with sync_playwright() as pw:
 
         def loaded():
             p.wait_for_selector('#loading',state='hidden',timeout=150000)
-            p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding')
+            wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding')
             assert not errors,errors
 
         def shortcut(control):
@@ -42,8 +42,9 @@ with sync_playwright() as pw:
         p.add_init_script("""{
             if(!sessionStorage.getItem('returnVisit')){
                 sessionStorage.setItem('returnVisit','yes');
+                window.assetCount=0;
                 const fetchAsset=window.fetch,waiting=new Promise(resolve=>window.releaseAssets=resolve);
-                window.fetch=async(...args)=>{await waiting;return fetchAsset(...args)}
+                window.fetch=async(...args)=>{window.assetCount++;await waiting;return fetchAsset(...args)}
                 const decode=HTMLImageElement.prototype.decode;
                 HTMLImageElement.prototype.decode=async function(){
                     await new Promise(resolve=>window.releaseDrawing=resolve);
@@ -53,8 +54,8 @@ with sync_playwright() as pw:
         }""")
         p.goto(url,wait_until='domcontentloaded',timeout=120000)
         p.wait_for_selector(guide)
-        assert p.is_checked('#guideAuto') and p.is_visible('#guideProgress')
-        assert not p.is_visible('#openMap')
+        assert p.is_checked('#guideAuto') and p.is_visible('#loadMap')
+        assert not p.is_visible('#openMap') and not p.is_visible('#guideProgress')
         assert ev("document.activeElement.id==='dismiss'&&!ready")
         # Switch languages before census data arrive, including the RTL
         # layout. The footer and close button must remain accessible.
@@ -71,7 +72,7 @@ with sync_playwright() as pw:
             }
             const bottom=dialog.getBoundingClientRect().bottom;
             body.scrollTop=body.scrollHeight;
-            const visible=$('guideProgress').getBoundingClientRect().bottom<=bottom&&
+            const visible=$('loadMap').getBoundingClientRect().bottom<=bottom&&
                   $('dismiss').getBoundingClientRect().top>=dialog.getBoundingClientRect().top;
             body.scrollTop=0;
             return visible&&body.scrollWidth===body.clientWidth
@@ -79,9 +80,14 @@ with sync_playwright() as pw:
         p.select_option('#guideLanguage','hu')
         assert 'atlasz' in p.inner_text('#modalTitle') and ev("nameLanguage==='hu'")
         p.uncheck('#guideAuto')
-        if not mobile:
+        assert ev("assetCount===0&&bytesLoaded===0&&!atlasLoaded")
+        if mobile:
+            click('#loadMap')
+            assert not p.is_visible('#loadMap') and p.is_visible('#guideProgress')
+        else:
             shortcut('historic')
             assert not p.is_visible(guide)
+        p.wait_for_function('assetCount>0')
         ev("releaseAssets()")
         p.wait_for_function("ready&&typeof releaseDrawing==='function'",timeout=150000)
         if mobile:
@@ -146,5 +152,4 @@ with sync_playwright() as pw:
         assert ev("selected[6]==='M3700001'&&historicTiles&&year===1977")
         assert not errors,errors
         print(width,'all five views, tools, deep links and returning to the map OK',flush=True)
-        p.close()
-    browser.close()
+        p.context.close()

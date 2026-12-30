@@ -87,6 +87,7 @@ function historicBorderCredits(){
   <p><b>Other borders.</b> ${anchor(csurl,'CShapes 2.0')} by Schvitz et al. supplies the 1886–2019 year-end reference and remaining lines under ${anchor('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0')}. Some wartime changes, including the 1941 frontier in Northern Transylvania, are absent. From 2020 onward the map shows modern borders only.</p>`
 }
 function sources(section='data'){
+ if(requireSettlements(()=>sources(section)))return;
  if(db.chapter)return chapterNotes();
  const total=places.reduce((s,p)=>s+p[5].length,0);
  const b=(id,n)=>`<button data-section="${id}" aria-pressed="${id===section}">${n}</button>`;
@@ -361,6 +362,9 @@ function exportImage(){
  result.toBlob(blob=>download(blob,'Peoples-of-Europe-'+periodTitle()+(mode==='c'&&mapStyle!=='pie'?'-'+mapStyle:'')+'.png'))
 }
 function exportsMenu(){
+ if(assetFailure)return;
+ if(loadingSeries){finishSeries().then(exportsMenu);return}
+ if(geometryJob||missingPackets.size){finishGeometry().then(exportsMenu);return}
  const action=(id,k,title,text)=>`<button class="choose" id="${id}">${icon(k)}<span>${title}<small>${esc(text)}</small></span></button>`;
  let data=mode==='c'?((selected&&areaProfile(selectedTile)[5].length?action('saveHistory','history',(surveyView()?'Percentage':regionalView()?'Region':selectedTile?'Area':'Place')+' history · CSV',formatPlace(areaProfile(selectedTile))+' · all years and measures'):'')+
      (selectedTile?.parts?action('saveEntries','table','Contributing entries · CSV',areaSubtitle(selectedTile)+' · '+selectedTile.r[0]+' · original counts and sources'):'')+

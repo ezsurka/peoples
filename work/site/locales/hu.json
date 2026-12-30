@@ -559,6 +559,8 @@
   "Linked identifiers and nearby names take priority over coordinates. The atlas checks full names within 10 km, first exactly and then without accents. Remaining points join the polygon containing them. Each entry contributes once. The chart follows the selected tile’s geometry. A larger municipality with the same name has a separate series.": "A kapcsolódó azonosítók és a közeli névegyezések elsőbbséget élveznek a koordinátákkal szemben. Az atlasz 10 km-en belül vizsgálja a teljes neveket, először pontosan, majd az ékezeteket figyelmen kívül hagyva. A fennmaradó pontokat az őket tartalmazó területhez rendeli. Minden bejegyzés egyszer számít. A diagram a kiválasztott terület határait követi. Az azonos nevű, nagyobb közigazgatási egységnek külön idősora van.",
   "Linked local returns": "Összekapcsolt helyi adatok",
   "Lithuania’s 2021 sample survey. Counts are estimates with confidentiality adjustments. The second group combines everyone outside the Lithuanian category. Municipality and county totals are omitted.": "Litvánia 2021-es mintavételes felmérése. A létszámok adatvédelmi célból kiigazított becslések. A második csoportba mindenki beletartozik, aki nem a litván kategóriában szerepel. A települési és megyei összesítéseket kihagytuk.",
+  "Load map": "Térkép betöltése",
+  "Retry": "Újra",
   "Loading the atlas": "Az atlasz betöltése",
   "Loading the atlas…": "Az atlasz betöltése…",
   "Local (Tutejsi)": "Helyi (Tutejsi)",

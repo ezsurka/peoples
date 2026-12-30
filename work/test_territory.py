@@ -3,15 +3,15 @@ from pathlib import Path
 import csv
 import sys
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 
 target=sys.argv[1] if len(sys.argv)>1 else '../index.html'
 url=target if target.startswith('http') else Path(target).resolve().as_uri()
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch()
     for w,h in [(1460,950),(390,844)]:
         mobile=w<500
-        p=browser.new_page(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
+        p=atlas_page(pw, url, viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
         errors=[]
         p.on('pageerror',lambda e: errors.append(str(e)))
         if url.startswith('file:'):p.context.set_offline(True)
@@ -19,7 +19,7 @@ with sync_playwright() as pw:
         p.wait_for_selector('#loading',state='hidden',timeout=120000)
         ev=p.evaluate
         def sync():
-            p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding',timeout=30000)
+            wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding',timeout=30000)
             assert not errors,errors
 
         def click(selector):
@@ -83,5 +83,4 @@ with sync_playwright() as pw:
             assert ev("[selectedTile.r[0],selectedTile.r[3],meetsLandMinimum(selectedTile.landShare),grouped,windowSize]")==[year,total,True,True,10]
             assert ev("comparison.id==='URS21_belgrade'&&selectedTile.outline===fixedOutlines.get(comparison.id)")
         print(w,'Belgrade coverage, original settlements and comparable years verified')
-        p.close()
-    browser.close()
+        p.context.close()

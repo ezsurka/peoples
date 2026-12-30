@@ -2,21 +2,21 @@
 from pathlib import Path
 import math,sys
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 target=sys.argv[1] if len(sys.argv)>1 else '../index.html'
 url=target if target.startswith('http') else Path(target).resolve().as_uri()
 with sync_playwright() as pw:
-    b=pw.chromium.launch()
     for w,h,mobile in [(1440,940,False),(390,844,True)]:
-        p=b.new_page(viewport={'width':w,'height':h},device_scale_factor=2 if mobile else 1,is_mobile=mobile,has_touch=mobile)
+        p=atlas_page(pw, url, viewport={'width':w,'height':h},device_scale_factor=2 if mobile else 1,is_mobile=mobile,has_touch=mobile)
         errors=[]
         p.on('pageerror',lambda e:errors.append(str(e)))
         if url.startswith('file:'):p.context.set_offline(True)
+        else:p.add_init_script("localStorage.setItem('peoples.showGuide','off')")
         p.goto(url,timeout=90000)
         p.wait_for_selector('#loading',state='hidden',timeout=90000)
-        p.context.set_offline(True)
         ev=p.evaluate
         def sync():
-            p.wait_for_function('!motion&&!drawId&&!dirty&&!sliding')
+            wait_for_map(p, '!motion&&!drawId&&!dirty&&!sliding')
         def choose(selector):
             (p.tap if mobile else p.click)(selector)
             sync()
@@ -81,5 +81,4 @@ with sync_playwright() as pw:
                 assert ev('timelineIndex')==i,(option,i,ev('timelineIndex'))
         print(w,'5-, 10- and 20-year bars selectable, single-year dots preserved',flush=True)
         assert not errors,errors
-        p.close()
-    b.close()
+        p.context.close()

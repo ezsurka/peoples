@@ -2,21 +2,22 @@
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 
 target=sys.argv[1] if len(sys.argv)>1 else '../index.html'
 url=target if target.startswith('http') else Path(target).resolve().as_uri()
 with sync_playwright() as pw:
-    browser=pw.chromium.launch()
-    p=browser.new_page(viewport={'width':1440,'height':940})
+    p=atlas_page(pw, url, viewport={'width':1440,'height':940})
     errors=[]
     p.on('pageerror',lambda e: errors.append(str(e)))
     if url.startswith('file:'):p.context.set_offline(True)
+    else:p.add_init_script("localStorage.setItem('peoples.showGuide','off')")
     p.goto(url,timeout=150000)
     p.wait_for_selector('#loading',state='hidden',timeout=200000)
     if p.locator('#openMap').is_visible():p.click('#openMap')
     ev=p.evaluate
     def sync():
-        p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding&&!timeTween')
+        wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding&&!timeTween')
         assert not errors,errors
     def click(name):
         p.click('#'+name)
@@ -118,4 +119,4 @@ with sync_playwright() as pw:
     assert len({s[0] for s in snapshots.values()})==2
     assert ev('recentLayouts.size<=4&&recentFrames.length<=3&&recentCoverage.size<=12')
     print('Same-year census questions kept separate and caches bounded')
-    browser.close()
+    p.context.close()

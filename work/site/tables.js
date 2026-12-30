@@ -26,7 +26,7 @@ function inventory(s){
   const m=/^[+w]?(FI|BY|LT|SI|HR|GB|MK|AL|BG|RS|GR)\d/.exec(s);
   return m?.[1]
 }
-function indexTables(){
+function indexTablePeriods(){
   if(!db.additions)return;
   const seen=new Set();
   for(const p of places)for(const r of p[5]){
@@ -38,6 +38,10 @@ function indexTables(){
     if(!tablePeriods.has(group))tablePeriods.set(group,[]);
     tablePeriods.get(group).push(r)
   }
+}
+function indexTables(){
+  if(!db.additions)return;
+  indexTablePeriods();
   for(const [id,m] of Object.entries(db.additions)){
     const label=tableLabel(id)+(m.tiles?'':' · Pies');
     $('censusTable').add(new Option(label,id))
@@ -84,6 +88,7 @@ function useReference(g){
   return !tableCountries.has(g.co)
 }
 function openTable(id){
+  if(id&&requireSettlements(()=>openTable(id)))return;
   if(id&&!db.additions?.[id])return;
   stop();closePops();hideSearch();comparison=null;key='';coverageKey='';
   if(!id){

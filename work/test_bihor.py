@@ -3,27 +3,26 @@ import csv
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 
 target = sys.argv[1] if len(sys.argv)>1 else '../index.html'
 url = target if target.startswith('http') else Path(target).resolve().as_uri()
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
     for width,height in [(1460,910),(390,844)]:
         mobile = width<500
-        p = browser.new_page(viewport={'width':width,'height':height},is_mobile=mobile,has_touch=mobile)
+        p = atlas_page(pw, url, viewport={'width':width,'height':height},is_mobile=mobile,has_touch=mobile)
         errors = []
         p.on('pageerror',lambda e: errors.append(str(e)))
         if url.startswith('file:'):
             p.context.set_offline(True)
         p.goto(url+'#santandrei-1910-historic',timeout=90000)
         p.wait_for_selector('#loading',state='hidden',timeout=90000)
-        p.context.set_offline(True)
         ev = p.evaluate
         # Exercise the optional survey layer explicitly.
         ev("$('finer').click()")
 
         def sync():
-            p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding')
+            wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding')
 
         def click(s):
             (p.tap if mobile else p.click)(s)
@@ -198,5 +197,4 @@ with sync_playwright() as pw:
         check(unit,2002,5870,6)
         assert not errors,errors
         print(width,'Sântandrei, Palota, Tămășeu and history column order verified',flush=True)
-        p.close()
-    browser.close()
+        p.context.close()

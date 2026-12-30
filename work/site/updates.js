@@ -57,6 +57,9 @@ function updateLog(id,day){
   if(entry) $('dialog').scrollTop=entry.offsetTop-$('modalHead').offsetHeight-5
 }
 function openFeatured(hash){
+  if(hash&&!regionalLink(hash)&&requireSettlements(()=>openFeatured(location.hash.slice(1))))return;
+  if(/-(areas|historic)$/.test(hash)&&requireTileGeometry(()=>openFeatured(location.hash.slice(1)),
+     hash.endsWith('-historic')?'historic':'area'))return;
   const windowLink=/^(countries|surveys)-(\d{4})$/.exec(hash);
   // Both layers use the same territory codes, including school markers.
   // Check the actual series so sharing a code never switches evidence.

@@ -134,7 +134,7 @@ function districtSurveys(){
     chooseGrid(key,b,b,['early','outer'])
   }
 }
-function planTiling(){
+function planTiling(prepareSurvey=false){
   if(planned)return;
   regionInventory();
   // Build once against the automatic inventory, including when the first
@@ -225,6 +225,18 @@ function planTiling(){
     tileChoices.set(r,unit)
   }
   indexHistoricAreas();
+  officialFirst=preference;
+  if(prepareSurvey){
+    for(const p of places)for(const r of p[5]){
+      const g=boundaryFor(p,r),id=localSource(p,r,g);
+      if(id)laterMunicipality(p,r,id,true)
+    }
+    return
+  }
+  indexContributors()
+}
+function indexContributors(){
+  const preference=officialFirst;officialFirst=true;
   for(const p of places)for(const r of p[5]){
     const g=boundaryFor(p,r),id=localSource(p,r,g);
     if(id)addCandidate(localContributors,id,p);

@@ -2,25 +2,24 @@
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 
 target = sys.argv[1] if len(sys.argv) > 1 else '../index.html'
 url = target if target.startswith('http') else Path(target).resolve().as_uri()
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
     for width, height in [(1420, 900), (390, 844)]:
         mobile = width < 500
-        p = browser.new_page(viewport={'width': width, 'height': height}, is_mobile=mobile, has_touch=mobile)
+        p = atlas_page(pw, url, viewport={'width': width, 'height': height}, is_mobile=mobile, has_touch=mobile)
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
         if url.startswith('file:'):
             p.context.set_offline(True)
         p.goto(url + '#hungary-1900-areas', timeout=90000)
         p.wait_for_selector('#loading', state='hidden', timeout=90000)
-        p.context.set_offline(True)
         ev = p.evaluate
 
         def sync():
-            p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding')
+            wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding')
 
         def click(s):
             (p.tap if mobile else p.click)(s)
@@ -77,5 +76,4 @@ with sync_playwright() as pw:
         verify_areas()
         assert not errors, errors
         print(width, '1890, 1900 and 1910, language, outlines, citations and map modes verified', flush=True)
-        p.close()
-    browser.close()
+        p.context.close()

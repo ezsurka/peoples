@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import shapely as geo
 from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
 from fixed_areas import read, geometry, unpack, source_shapes, verify
 
 
@@ -62,21 +63,19 @@ def check_exported_geometry():
 
 def check_browser(url):
     with sync_playwright() as pw:
-        browser=pw.chromium.launch()
         for w,h in [(1460,950),(390,844)]:
             mobile=w<500
-            p=browser.new_page(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
+            p=atlas_page(pw, url, viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
             errors=[]
             p.on('pageerror',lambda e: errors.append(str(e)))
             if url.startswith('file:'):
                 p.context.set_offline(True)
             p.goto(url+'#sinteu-1977-historic',timeout=90000)
             p.wait_for_selector('#loading',state='hidden',timeout=90000)
-            p.context.set_offline(True)
             ev=p.evaluate
 
             def sync():
-                p.wait_for_function('!drawId&&!dirty&&!motion&&!sliding',timeout=15000)
+                wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding',timeout=15000)
                 assert not errors,errors
 
             def click(selector):
@@ -174,8 +173,7 @@ def check_browser(url):
                 print('Years, fixed units with returns, area-years',seen,flush=True)
             assert not errors,errors
             print(w,'Șinteu and fixed history passed',flush=True)
-            p.close()
-        browser.close()
+            p.context.close()
 
 
 if __name__=='__main__':
