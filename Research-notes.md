@@ -208,9 +208,25 @@ Bessarabia included areas in present-day Ukraine and excluded the territory east
 
 [Poland in February 1946](https://peoples-of-europe.vercel.app/#country-PL-1946-N) follows the [summary census supplement, p. XVI](https://statlibr.stat.gov.pl/exlibris/aleph/a22_1/apache_media/473MVL6RCN1X85KD5XQ2KTRRQRC36L.pdf#page=16). Both the town and village split and the two territorial subtotals reproduce the four categories. These include 417,431 people awaiting verification or rehabilitation. Footnote b accounts for a further 304,322 people outside the breakdown, bringing the total to 23,929,757. Population transfers were still underway.
 
+### The kingdom censuses in 1921 and 1931
+
+The [1921 census](https://peoples-of-europe.vercel.app/#country-YU-1921-L) counted **11,984,911** people present on 31 January, including civilians and military personnel. The [first table of the official publication](https://publikacije.stat.gov.rs/G1921/Pdf/G19214001.pdf#page=1) gives 15 mother tongue columns for each of seven provinces. The importer checks them against the [district](https://pop-stat.mashke.org/yugoslavia-lang-1921.htm) and [commune](https://pop-stat.mashke.org/yugoslavia-lang-oldcomm1921.htm) editions after accounting for the different column order. Each column reproduces the kingdom total.
+
+| 1921 province | People present | Coverage |
+|---|---:|---|
+| [Serbia](https://peoples-of-europe.vercel.app/#country-RS-1921-L) | 4,133,478 | Northern and southern regions, including districts now in Kosovo and North Macedonia |
+| [Montenegro](https://peoples-of-europe.vercel.app/#country-ME-1921-L) | 199,227 | The census put Berane, Bijelo Polje and Plevlje in southern Serbia |
+| [Bosnia and Herzegovina](https://peoples-of-europe.vercel.app/#country-BA-1921-L) | 1,890,440 | All six districts |
+| [Dalmatia](https://peoples-of-europe.vercel.app/#country-YU-DAL-1921-L) | 620,432 | Within the kingdom, marked at [Split](https://www.geonames.org/3190261/split.html) |
+| [Croatia and Slavonia](https://peoples-of-europe.vercel.app/#country-HR-1921-L) | 2,739,888 | Includes Međimurje, Krk, Kastav, Srijem and Zemun |
+| [Slovenia with Prekmurje](https://peoples-of-europe.vercel.app/#country-SI-1921-L) | 1,054,919 | Within the kingdom |
+| [Banat, Bačka and Baranja](https://peoples-of-europe.vercel.app/#country-YU-BBB-1921-L) | 1,346,527 | Within the kingdom, marked at [Novi Sad](https://www.geonames.org/RS/largest-cities-in-serbia.html) |
+
+Dalmatia and Banat, Bačka and Baranja are filed under the kingdom in the index. The five other provinces add a 1920s date to their respective series. There is no separate 1921 return here for Kosovo or North Macedonia. The seven provincial figures stay together, so a period spanning the two censuses cannot combine their different divisions.
+
 For [Yugoslavia in 1931](https://peoples-of-europe.vercel.app/#country-YU-1931-L), [the kingdom table](https://pop-stat.mashke.org/yugoslavia-lang-1931kingdom.htm) groups the districts by banovina and lists Belgrade separately. The [second table](https://pop-stat.mashke.org/yugoslavia-lang-1931.htm) regroups the same 378 districts by later territory. The importer matches the full six language counts for each district across both tables, including districts whose names repeat. Every subtotal agrees. The map combines central Serbia with Vojvodina and shows Kosovo separately. The first language category combines Serbian, Croatian, Slovene and Macedonian in both tables.
 
-The [1920–1939 map](https://peoples-of-europe.vercel.app/#countries-1920) shows the seven territories. Open a [1931 territory](https://peoples-of-europe.vercel.app/#country-BA-1931-L) and select **Show the kingdom total** below its source to see a single point for all 13,934,038 people. **Show seven territories** reverses the switch. In 1921 the map shows only the kingdom. The coverage index counts available series, so it lists eight entries for the 1931 alternatives. Never add the kingdom total to its parts.
+The [1920–1939 map](https://peoples-of-europe.vercel.app/#countries-1920) shows the seven territories. Open a [1931 territory](https://peoples-of-europe.vercel.app/#country-BA-1931-L) and select **Show the kingdom total** below its source to see a single point for all 13,934,038 people. **Show seven territories** reverses the switch. The 1921 switch shows its own set of seven provinces. The coverage index counts available series, so it lists eight entries for the 1931 alternatives. Never add the kingdom total to its parts.
 
 The [federal total](https://peoples-of-europe.vercel.app/#country-YU-1981-N) and the [seven territories](https://peoples-of-europe.vercel.app/#country-RS-1981-N) are also alternatives in the five postwar censuses. The importer adds every district, city or municipality to exactly one territory. Serbia includes Vojvodina. Kosovo has its own marker. Every group across the seven territories must reproduce the published first row. The three newly filled windows on the Yugoslavia row make the federal figures available directly. They add no residents to the existing territorial returns.
 
@@ -413,9 +429,13 @@ The [Dudelange marker](https://peoples-of-europe.vercel.app/#country-LU-DUD-1941
 
 Question 8 asked about affiliation (*Volkszugehörigkeit*). Across all citizenships, 578 cards record Luxembourgish affiliation and 708 record German affiliation. The remaining 659 include other and missing answers. The three groups sum to 1,945. The marker excludes separate citizenship and mother tongue totals. The 523 cards with Luxembourgish answers to all three questions are already in the first group.
 
+### Finland in 1980–1989
+
+[Statistics Finland, Population structure 2011, appendix table 1, p. 5](https://otos.stat.fi/server/api/core/bitstreams/395432ca-7fa2-447b-bb4b-31d294bb9d0c/content#page=5) reports the registered language of the year-end population. The atlas uses the four published headcounts in every year from [1980](https://peoples-of-europe.vercel.app/#country-FI-1980-L) through [1989](https://peoples-of-europe.vercel.app/#country-FI-1989-L). Finnish, Swedish, Sámi and the remaining languages sum to each annual total. All 22 national totals for 1990–2011 agree with the sums from the municipal series. From [1990](https://peoples-of-europe.vercel.app/#country-FI-1990-L) the map uses that more detailed series alone.
+
 ### Country index totals
 
-In the December 2026 compilation, 157 tables assembled from existing atlas series cover 70 distinct series and period combinations. The 456 newly compiled tables cover 258, of which 15 overlap those 70. Together they fill 313 cells, including three with only Swiss Guard recruits. This measures the country index. It does not measure new land area or the number of people added to local maps.
+In the December 2026 compilation, 157 tables assembled from existing atlas series cover 70 distinct series and period combinations. The 473 newly compiled tables cover 259, of which 16 overlap those 70. Together they fill 313 cells, including three with only Swiss Guard recruits. This measures the country index. It does not measure new land area or the number of people added to local maps.
 
 The reviewed counts and source references are in `work/research/countries/returns.csv`. From `work`, run `python3 -m research.countries.extract /path/to/cache` with requests, lxml and openpyxl to combine the documented transcriptions and downloaded tables again. The build rechecks those rows and combines them with selected regional or municipal inventories. It generates the index and downloads from the same records as the map. Standard builds need no network access.
 

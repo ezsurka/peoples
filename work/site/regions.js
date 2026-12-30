@@ -36,12 +36,13 @@ const censusYears=()=>regionalView()?regionDates(currentRegions()):years;
 const regionalLabel=()=>surveyView()?'Surveys & rates':countryView()?'Countries':regionLayout==='modern'?'Present territories':'Historical territories';
 const regionURL=file=>file.startsWith('https://')?file:original+'ethnicMAP/tables/'+file;
 
-// In 1931 and 1948–1981 the union and its territories report the same people.
+// The 1921 provinces and the later territories are different partitions.
+const kingdomProvinces=new Set(['RS','ME','BA','YU-DAL','HR','SI','YU-BBB']);
 const yugoslavUnits=new Set(['BA','HR','ME','MK','RS','SI','XK']);
 // Shifted windows can span the 1910 Kotor or 1916 district reports
 // and the kingdom. Check the districts against both enclosing levels.
 const territorialReturns={
-  YU:[...yugoslavUnits,'ME-KOT','MK-KP','XK-PRI','RS-ENUM'],
+  YU:[...new Set([...kingdomProvinces,...yugoslavUnits]),'ME-KOT','MK-KP','XK-PRI','RS-ENUM'],
   'ES-CAT':['ES-BCN'],'ES-PV':['ES-BIL'],
   // Populate from the country prefix. Shifted periods can include
   // both a 1930 census and earlier district or school registers.
@@ -51,7 +52,8 @@ const territorialReturns={
 // Keep the two layouts' sets of parent and child markers independent.
 const percentageReturns={};
 function hasYugoslavBreakdown(code,t){
-  if(code!=='YU'&&!yugoslavUnits.has(code))return false;
+  const units=t===1921?kingdomProvinces:yugoslavUnits;
+  if(code!=='YU'&&!units.has(code))return false;
   const alternate=code==='YU'?'RS':'YU';
   return countryPoints.get(alternate)[5].some(row=>row[0]===t)
 }
@@ -131,6 +133,12 @@ function useCountryReturn(p,r,start,end){
     const provincial=preferredYear>=start&&preferredYear<=end&&[1890,1905,1910].includes(preferredYear);
     if(provincial)return r[0]===preferredYear||p.region==='FR-AL';
     return p.region===(preferAlsace?'FR-AL':'DE')
+  }
+  // Select all seven 1921 provinces together or none. In particular,
+  // Serbia already includes districts later shown in Kosovo and Macedonia.
+  if(start<=1921&&1921<=end&&basis!=='eth'&&(p.region==='YU'||territorialReturns.YU.includes(p.region))){
+    const show1921=!territorialReturns.YU.some(code=>outranks(code,false,[1921]));
+    if(show1921!==(r[0]===1921))return false
   }
   if(!matchesTerritory(territorialReturns))return false;
   // The 1926 Russian SFSR includes the Kazakh ASSR. The 1939 returns
@@ -287,7 +295,7 @@ function regionalNotes(p,r){
       r[0]===1900&&['DE','FR-AL'].includes(p.region)?
       `<button class="link" id="censusDetail" data-target="country-${p.region==='DE'?'FR-AL':'DE'}-1900-L">${p.region==='DE'?'Show Alsace-Lorraine':'Show the German Empire'} · 1900 ${icon('right')}</button>`:
       hasYugoslavBreakdown(p.region,r[0])?
-      `<button class="link" id="yugoslavDetail" data-target="country-${p.region==='YU'?'RS':'YU'}-${r[0]}-${r[1]}">${p.region==='YU'?'Show seven territories':r[0]===1931?'Show the kingdom total':'Show the federal total'} · ${r[0]} ${icon('right')}</button>`:'';
+      `<button class="link" id="yugoslavDetail" data-target="country-${p.region==='YU'?'RS':'YU'}-${r[0]}-${r[1]}">${p.region==='YU'?'Show seven territories':r[0]<1948?'Show the kingdom total':'Show the federal total'} · ${r[0]} ${icon('right')}</button>`:'';
     return `<div id="source"><div class="sourceLine">${icon('book')}${anchor(url,esc(name))}</div>
       <p class="small">${esc(location)}</p>${note?`<p class="small">${esc(note)}</p>`:''}${alternate}</div>`
   }

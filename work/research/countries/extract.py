@@ -2159,6 +2159,72 @@ def united_nations(cache):
                     f'Table {table}, both sexes, all areas. {rows[0][5]}.', note, counts)
 
 
+def yugoslav_provinces(cache, kingdom, languages):
+    # Page 1 of the 1921 census gives seven provinces, including two
+    # cross-border regions. Check the original column order independently
+    # against both transcriptions, which put German and Hungarian earlier.
+    url = 'https://publikacije.stat.gov.rs/G1921/Pdf/G19214001.pdf#page=1'
+    _, communes = population_table(cache, 'yugoslavia-lang-oldcomm1921')
+    assert kingdom[0] == communes[0] and kingdom[1] == communes[1]
+    original = ('Serbian and Croatian|Slovene|Czechoslovak|Ruthenian|Polish|Russian|Hungarian|'
+                'German|Albanian|Turkish|Romanian and Aromanian|Italian|French|English|Other and unknown').split('|')
+    assert set(languages) == set(original)
+    provinces = [
+        ('RS', 'Srbija', 'Serbia', 'Includes both northern and southern census regions, including '
+         'districts in today’s Kosovo and North Macedonia. Banat, Bačka and Baranja are separate.',
+         [4133478, 3339369, 3625, 2801, 35, 286, 4176, 2532, 5969, 420473, 149210, 159549, 503, 717, 231, 44002]),
+        ('ME', 'Crna Gora', 'Montenegro', 'The census places Berane, Bijelo Polje and Plevlje in southern Serbia.',
+         [199227, 181989, 55, 40, 3, 3, 54, 17, 33, 16838, 108, 6, 39, 3, 1, 38]),
+        ('BA', 'Bosna i Hercegovina', 'Bosnia and Herzegovina', 'The six district totals include Sarajevo.',
+         [1890440, 1826657, 4682, 6377, 8146, 10705, 2636, 2577, 16471, 626, 231, 1334, 1762, 39, 14, 8183]),
+        ('YU-DAL', 'Dalmacija', 'Dalmatia', 'Dalmatian territory in the kingdom. The marker is at Split.',
+         [620432, 611323, 1048, 363, 0, 71, 712, 68, 1068, 204, 43, 77, 4706, 15, 35, 699]),
+        ('HR', 'Hrvatska, Slavonija, Međumurje, ostrvo Krk sa opštinom Kastav', 'Croatia and Slavonia',
+         'Includes Međimurje, Krk, Kastav, Zemun and Srijem. Dalmatia is separate.',
+         [2739888, 2437858, 23260, 54344, 6349, 3077, 5923, 71928, 124156, 652, 300, 541, 4659, 200, 114, 6527]),
+        ('SI', 'Slovenija sa Prekmurjem', 'Slovenia with Prekmurje', 'Only the territory in the kingdom.',
+         [1054919, 11898, 980222, 2941, 35, 338, 1630, 14429, 41514, 103, 237, 31, 701, 125, 38, 677]),
+        ('YU-BBB', 'Banat, Bačka i Baranja', 'Banat, Bačka and Baranja',
+         'Parts of all three regions within the kingdom. The marker is at Novi Sad.',
+         [1346527, 502415, 7105, 48666, 11047, 284, 5437, 376107, 316579, 761, 193, 69530, 183, 64, 20, 8136]),
+    ]
+    combined = Counter()
+    for code, name, title, scope, (total, *values) in provinces:
+        counts = dict(zip(original, values, strict=True))
+        [row] = [r for r in kingdom if r[0] == name]
+        assert int(row[1]) == total and [v[1:] for v in communes].count(row[1:]) == 1
+        assert counts == dict(zip(languages, numbers(row, 1, range(2, 17)), strict=True))
+        combined.update(counts)
+        add(code, 1921, 'L', title + ' · Kingdom of Serbs, Croats and Slovenes', 'Mother tongue', total,
+            'General State Statistics · Statistical Office of the Republic of Serbia', url,
+            'Census of 31 January 1921, population present by mother tongue, province row, ' + name,
+            '1921 census boundaries. Includes civilians and military personnel present. ' + scope, counts)
+    assert combined == dict(zip(languages, numbers(kingdom[1], 1, range(2, 17)), strict=True))
+
+
+def finland_register():
+    # Statistics Finland, Population structure 2011, appendix table 1.
+    # The 1990 row is a control for the existing municipal series only.
+    for year, total, finnish, swedish, sami, other in [
+        (1980, 4787778, 4476807, 300482, 1343, 9146),
+        (1981, 4812150, 4500986, 300150, 1385, 9629),
+        (1982, 4841715, 4529896, 300087, 1398, 10334),
+        (1983, 4869858, 4557191, 299916, 1404, 11347),
+        (1984, 4893748, 4580218, 299661, 1678, 12191),
+        (1985, 4910664, 4596908, 299098, 1699, 12959),
+        (1986, 4925644, 4611856, 298295, 1726, 13767),
+        (1987, 4938602, 4624376, 297591, 1710, 14925),
+        (1988, 4954359, 4638941, 297155, 1726, 16537),
+        (1989, 4974383, 4656325, 296840, 1730, 19488),
+    ]:
+        add('FI', year, 'L', 'Finland', 'Registered language', total, 'Statistics Finland',
+            'https://otos.stat.fi/server/api/core/bitstreams/395432ca-7fa2-447b-bb4b-31d294bb9d0c/content#page=5',
+            f'Population structure 2011, p. 5, appendix table 1, {year} row.',
+            'Year-end population by registered language. The national table groups all other languages together. '
+            'The municipal series starts in 1990.',
+            {'Finnish': finnish, 'Swedish': swedish, 'Sámi': sami, 'Other languages': other})
+
+
 def yugoslav_districts(cache, kingdom, languages):
     # The same 378 districts are listed by banovina and by later territory.
     # Several names repeat or gain a qualifier in the second table. Compare
@@ -2366,6 +2432,8 @@ def historical(cache):
             add(code, year, 'L' if lang else 'N', title, 'Reported language' if lang else 'Ethnic affiliation',
                 int(row[start]), 'Population Statistics', url, 'Country row, ' + row[0], note,
                 dict(zip(groups, numbers(row, start, indices), strict=True)))
+            if code == 'YU' and year == 1921:
+                yugoslav_provinces(cache, rows, groups)
             if code == 'YU' and year == 1931:
                 yugoslav_districts(cache, rows, groups)
 
@@ -2417,6 +2485,7 @@ def main(cache):
     kazakhstan()
     balkans()
     ireland(cache)
+    finland_register()
     norway()
     sweden()
     swiss_guard()

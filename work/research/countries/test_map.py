@@ -278,6 +278,11 @@ def check(browser, base):
     assert {t for code, t in partial if code == 'ES'} == {1920, 1960, 1980, 2000, 2020}
     assert dates['ES', 1920] == {1920, 1928} and links['country-ES-BIL-1920-L'][2] == 103886
     assert dates['ES', 1980] == {1981, 1986, 1991, 1996} and dates['ES', 2000] == {2001}
+    assert dates['FI', 1980] == set(range(1980, 2000)) and counts['FI', 1980] == 20
+    assert [links[f'country-FI-{t}-L'][2] for t in (1980, 1985, 1989, 1990)] == [
+        4787778, 4910664, 4974383, 4998478]
+    for code in ('FI', 'HR'):
+        assert {year // 10 for (k, _), years in dates.items() if k == code for year in years} == set(range(188, 203))
     assert [links[f'country-ES-CAT-{t}-L'][2] for t in (1981, 1986, 1991, 1996, 2001)] == [
         5782455, 5856435, 5949177, 5984334, 6176751]
     assert [links[f'country-{k}-1913-N'][2] for k in ('AZ-BAK', 'EE-TAL', 'LV-RIG')] == [214679, 116132, 507635]
@@ -325,6 +330,12 @@ def check(browser, base):
     assert links['country-RO-1930-N'][:3] == ['Romania · present territory', 'Ethnic affiliation', 14280729]
     for basis, question in [('N', 'Ethnic affiliation'), ('L', 'Mother tongue')]:
         assert links[f'country-MD-1930-{basis}'][:3] == ['Bessarabia · Kingdom of Romania', question, 2864402]
+    provinces = {'RS': 4133478, 'ME': 199227, 'BA': 1890440, 'YU-DAL': 620432,
+                 'HR': 2739888, 'SI': 1054919, 'YU-BBB': 1346527}
+    assert sum(provinces.values()) == links['country-YU-1921-L'][2] == 11984911
+    for code, total in provinces.items():
+        assert links[f'country-{code}-1921-L'][1:3] == ['Mother tongue', total]
+    assert dates['XK', 1920] == dates['MK', 1920] == {1931}
     yugoslav = {'BA': 2323555, 'ME': 360044, 'HR': 3443144, 'MK': 949958,
                 'SI': 1144298, 'RS': 5160975, 'XK': 552064}
     assert sum(yugoslav.values()) == links['country-YU-1931-L'][2] == 13934038
@@ -409,6 +420,8 @@ def check(browser, base):
         return count('NO',1930,'Sámi and Kven')===3192&&count('AL',1960,'Yugoslav (1960 census grouping)')===4235&&
           count('NO-NOR',1950,'Sámi and Norwegian')===962&&count('NO-NOR',1950,'Remaining population')===336886&&
           count('NO-NOR',1970,'Sámi','N')===9175&&count('NO-NOR',1970,'Sámi','L')===10535&&
+          count('FI',1980,'Finnish')===4476807&&count('FI',1985,'Swedish')===299098&&
+          count('FI',1989,'Sámi')===1730&&count('FI',1989,'Other languages')===19488&&
           count('EE-TAL',1913,'Estonian')===83133&&count('LV-RIG',1913,'German')===68728&&
           count('AZ-BAK',1913,'Armenian')===41685&&count('LT-VIL',1916,'Polish')===127261&&
           count('GE-TIF',1917,'German')===6830&&count('GE-TIF',1917,'Ossetian')===89119&&
@@ -642,6 +655,8 @@ def check(browser, base):
             mapped_groups(['MT'], {'MT': 165037})
             mapped_groups(['GR', 'GR-TH-EDU'], {'GR-TH-EDU': 202})
         if start == 1920:
+            assert expected.pop('YU-DAL')[2] == 'CTYU-DAL1921L'
+            assert expected.pop('YU-BBB')[2] == 'CTYU-BBB1921L'
             assert mapped_groups(['ES-BIL', 'ES-PV'], {'ES-BIL': 103886}) == {
                 'Some Basque or learning': 21578, 'Remaining population': 82308}
             mapped_groups(['MT'], {'MT': 241621})
@@ -804,11 +819,25 @@ def check(browser, base):
     assert not page.locator('#yugoslavDetail').count()
     # Check the displayed groups, not just the population. Both directions
     # must replace the entire set, including the two points in Belgrade.
+    def yugoslav_groups(expected):
+        return mapped_groups([*yugoslav, 'RS-ENUM', 'YU', 'YU-DAL', 'YU-BBB'], expected)
+
+    page.goto(base + '#country-YU-DAL-1921-L')
+    page.wait_for_function("selected?.region==='YU-DAL'&&year===1921&&!grouped&&!dirty&&!drawId")
+    original = yugoslav_groups(provinces)
+    assert len(original) == 15 and original['German'] == 505790 and original['Polish'] == 14764
+    assert 'kingdom total' in page.locator('#yugoslavDetail').text_content()
+    page.click('#yugoslavDetail')
+    assert original == yugoslav_groups({'YU': 11984911})
+    page.click('#yugoslavDetail')
+    assert original == yugoslav_groups(provinces)
+    page.click('#period')
+    page.click('#ten')
+    assert ev('grouped&&windowSize===10&&firstYear(year)===1920')
+    assert original == yugoslav_groups(provinces)
+    page.click('#periodPopup [data-close]')
     page.goto(base + '#country-BA-1931-L')
     page.wait_for_function("selected?.region==='BA'&&year===1931&&!grouped&&!dirty&&!drawId")
-    def yugoslav_groups(expected):
-        return mapped_groups([*yugoslav, 'RS-ENUM', 'YU'], expected)
-
     parts = yugoslav_groups(yugoslav)
     assert len(parts) == 6 and sum(parts.values()) == 13934038
     page.click('#yugoslavDetail')
@@ -838,7 +867,7 @@ def check(browser, base):
     # 1980–1999, more recent national returns can displace the federation
     # even with the federal tie-break selected. Keep all other territories.
     assert ev("""()=>{
-        const families=[['DE','DE-NW','DE-SH'],['YU','BA','HR','ME','MK','RS','SI','XK','ME-KOT','MK-KP','XK-PRI','RS-ENUM'],
+        const families=[['DE','DE-NW','DE-SH'],['YU','BA','HR','ME','MK','RS','SI','XK','ME-KOT','MK-KP','XK-PRI','RS-ENUM','YU-BBB','YU-DAL'],
           ['ES-CAT','ES-BCN'],['GE','GE-TIF'],['AL','AL-NC'],['MD','MD-CH-EDU','MD-BD-EDU'],
           ['SE','SE-SAM','SE-EDU'],['BA','BA-JC'],['GR','GR-ATH-EDU','GR-TH-EDU']];
         const points=codes=>codes.map(k=>countryPoints.get(k));
@@ -878,6 +907,10 @@ def check(browser, base):
                     const row=choose(p,t),available=rows(p);
                     if(useTotal||!available.length){if(row)return false;continue}
                     const expected=available.find(r=>r[0]===preferredYear)||available.at(-1);
+                    if(parent==='YU'&&dates.has(1921)&&((best===1921)!==(expected[0]===1921))){
+                      if(row)return false;
+                      continue
+                    }
                     // The partial 1991 return replaces the wider Serbian
                     // marker only when it wins on date for this measure.
                     if(parent==='YU'&&['RS','RS-ENUM'].includes(p.region)){
@@ -996,8 +1029,10 @@ def check(browser, base):
             if(used.get('AT')&&used.get('AT-KTN'))return false;
             if(start===1905&&(!used.get('AT-BGL')||!(focus===1910?used.get('AT'):used.get('AT-KTN'))))return false;
             if(start===1905&&focus===1910&&(!used.get('ME-KOT')||used.get('YU')))return false;
-            if(start===1905&&focus===1921&&(!used.get('YU')||used.get('ME-KOT')))return false;
-            if(start===1920&&focus===1921&&used.get('YU')?.[0]!==1921)return false;
+            if((start===1905||start===1920)&&focus===1921){
+              if(used.get('YU')||used.get('ME-KOT')||used.get('XK')||used.get('MK'))return false;
+              if([...kingdomProvinces].some(k=>used.get(k)?.[0]!==1921))return false;
+            }
             if(start===1920&&focus===1931&&[...yugoslavUnits].some(k=>used.get(k)?.[0]!==1931))return false;
             if(used.get('RU')?.[0]===1926&&used.get('KZ'))return false;
             if(start===1920&&focus===1926&&used.get('RU')?.[0]!==1926)return false;
