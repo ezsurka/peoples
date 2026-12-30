@@ -1,6 +1,8 @@
 """Exercise the actual layer selector and view controls, offline or on the public atlas."""
 from pathlib import Path
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from atlas_browser import wait_for_map
 from playwright.sync_api import sync_playwright
 from integrate import catalogue, series
 
@@ -14,18 +16,26 @@ with sync_playwright() as pw:
     page = context.new_page()
     errors = []
     page.on('pageerror', lambda e: (errors.append(str(e)), print(e, flush=True)))
+    page.set_default_timeout(120000)
+
+    def settle():
+        wait_for_map(page, "ready && $('loading').hidden && !drawId && !dirty && !motion && !timeTween")
+
     page.goto(url + '#table-xBY2019L', timeout=120000)
     page.wait_for_function('window.document.querySelector("#loading").hidden', timeout=120000)
+    settle()
     assert page.evaluate('activeTable') == 'xBY2019L'
     assert page.locator('#censusTable option').count() == 45
     for code, (rows, control) in expected.items():
         page.evaluate('document.getElementById("layers").click()')
         page.select_option('#censusTable', code)
         page.wait_for_function('s=>activeTable===s', arg=code)
+        settle()
         tiles = page.evaluate('db.additions[activeTable].tiles')
         assert tiles > 0, code
         for button in ('pies', 'areas', 'historic'):
             page.evaluate('(button) => document.getElementById(button).click()', button)
+            settle()
             result = page.evaluate('''() => {
               const parts=mapped.flatMap(a=>a.parts||[a]);
               const ids=mapped.map(a=>mapStyle==='pie'?a.p[6]:geometryID(a));
@@ -41,6 +51,7 @@ with sync_playwright() as pw:
             print(code, button, result, flush=True)
             assert result == [count, count, rows, rows, True, control], (code, button, result, count, rows, control)
     page.click('#clearTable')
+    settle()
     assert page.evaluate('!activeTable && all.every(a=>a.r[2]!=="xGB2011L")')
     # The normal map must replace the census grid when the question
     # changes and keep the rest of the map available.

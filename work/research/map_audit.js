@@ -1,0 +1,113 @@
+// Run in the loaded atlas. Count each displayed unit once, but retain each
+// contributing return when reconciling published source inventories.
+() => {
+  const sources={},observed=new Set(),records=new Set(),local=[],tables=[];
+  function check(ok,why){
+    if(!ok)throw Error([why,activeTable,year,requestedStyle,basis,windowSize].join(' '))
+  }
+  function keyOf(r){return r[2]+(communeUnits.has(r)?'-commune':'')+'|'+r[0]}
+  function inventoryRow(r){
+    const id=keyOf(r);
+    const row=sources[id]??={observations:0,reachable:0};
+    records.add(r);row.observations++
+  }
+  for(const p of places)for(const r of p[5])inventoryRow(r);
+  for(const rows of Object.values(db.communeReturns||{}))for(const r of Object.values(rows))inventoryRow(r);
+  function scan(field){
+    const ids=new Set(),points=new Set(),addresses=new Set(),countries={};
+    let population=0;
+    for(const a of mapped){
+      const id=mapStyle==='pie'?a.p[6]:geometryID(a);
+      check(id&&!ids.has(id),'Duplicate or missing map unit '+id);ids.add(id);
+      const country=mapTerritory(a);
+      countries[country]=(countries[country]||0)+1;
+      let total=0;
+      for(const q of a.parts||[a]){
+        const {p,r}=q;
+        check(!points.has(p),'Repeated point '+p[6]);points.add(p);
+        if(activeTable){
+          check(r[2]===activeTable&&!addresses.has(r[5]),'Mixed or repeated table record '+r[5]);
+          addresses.add(r[5])
+        }
+        total+=r[3];
+        if(field){
+          const row=sources[keyOf(r)];
+          check(row&&records.has(r),'Unregistered return '+keyOf(r));
+          row[field]=(row[field]||0)+1;
+          if(!observed.has(r)){observed.add(r);row.reachable++}
+        }
+      }
+      check(a.r[3]===total,'Population mismatch '+id);
+      population+=total
+    }
+    return {countries,units:ids.size,rows:points.size,population}
+  }
+  function period(width,measure){
+    grouped=width!==1;windowSize=grouped?width:10;offsetYear=0;preferredYear=null;
+    const dates=new Map(years.map(t=>[grouped?firstYear(t):t,t]));
+    for(const [start,t] of dates){
+      const counts={};
+      for(const [i,style] of ['pie','area','historic'].entries()){
+        requestedStyle=style;historicTiles=style==='historic';basis=measure;
+        changeYear(t);
+        check(year===t&&!loadingTiles&&!loadingSeries,'Deferred date');
+        if(basis!==measure)continue; // This date has no such filter.
+        const stats=scan(grouped?null:measure+'_'+style);
+        if(measure==='auto')for(const [co,n] of Object.entries(stats.countries)){
+          (counts[co]??=[0,0,0])[i]=n
+        }
+      }
+      for(const co of Object.keys(counts).sort())local.push([width,start,co,...counts[co]])
+    }
+  }
+  function districts(){
+    // The local and district grids overlap. The second grid exposes the
+    // Austrian district returns hidden by finer 1910 observations.
+    grouped=false;basis='auto';austrianView='district';
+    for(const style of ['pie','area','historic']){
+      requestedStyle=style;changeYear(1910);scan('district_'+style)
+    }
+    austrianView='local'
+  }
+  function isolated(id){
+    openTable(id);
+    const views=[];
+    for(const style of ['pie','area','historic']){
+      requestedStyle=style;updateRecords();
+      check(activeTable===id&&requestedStyle===style,'Wrong isolated table');
+      views.push(scan('table_'+style))
+    }
+    tables.push({id,year,views})
+  }
+  function routes(){
+    const links=coverageRecords(db);
+    const catalogue=new Map();
+    for(const layer of [db.countryReturns,db.countrySurveys,db.countryRates]){
+      for(const [,,,rows] of Object.values(layer))for(const r of rows){
+        check(!catalogue.has(r[2]),'Duplicate country record '+r[2]);
+        catalogue.set(r[2],r)
+      }
+    }
+    check(links.length===catalogue.size,'Missing country links');
+    for(const {hash,year:t} of links){
+      openFeatured(hash);
+      const id=hash.replace(/-\d{4}(?:-[LUN])?$/,'');
+      const src=hash.replace(/-(\d{4})(?:-([LUN]))?$/,'$1$2')
+         .replace('country-','CT').replace('survey-','SV').replace('rate-','CR');
+      const item=mapped.find(a=>a.p[6]===id);
+      check(item?.r[2]===src&&selected===item.p&&year===t&&$('detail').innerText.includes(String(t)),'Wrong link '+hash);
+      const original=catalogue.get(src);
+      check(original&&item.r[3]===original[3]&&JSON.stringify(item.r[4])===JSON.stringify(original[4]),'Wrong data '+hash);
+      catalogue.delete(src)
+    }
+    return links.map(({hash,code,year,reviewed})=>[hash,code,year,!!reviewed])
+  }
+  function report(){
+    for(const r of records)if(!observed.has(r)){
+      check(r[2]==='tksi'&&r[0]===1991&&r[1]==='N'&&sources['xSI1991N|1991']?.auto_pie===192,
+        'Inaccessible observation '+keyOf(r))
+    }
+    return {local,tables,sources}
+  }
+  return {period,districts,isolated,routes,report}
+}

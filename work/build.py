@@ -2,6 +2,10 @@
 import sys,base64,gzip,struct,json,shutil
 from pathlib import Path
 import updates, icons
+from research import map_audit
+measuring = len(sys.argv)==3 and sys.argv[2]=='--audit-input' and sys.argv[1].endswith('.html')
+if not measuring and '--chapters' not in sys.argv:
+ map_audit.verify()
 from place_names import MAP_LANGUAGES, NAME_MATCH_KM
 log=updates.load()
 src=Path('site');built=Path('built')
@@ -71,6 +75,7 @@ attach_states(data)
 survey_catalogue = attach_surveys(data, country_roster)
 rate_catalogue = attach_rates(data, country_roster)
 data['dataIndex'] = data_index(country_roster, data)
+if not measuring:data['dataIndex'].update(map_audit.map_index())
 delta_encode(data['official']['tiles'])
 data['licenses']='\n'.join(f.read_text() for f in sorted(Path('fonts').glob('*.LICENSE')))
 binary=(built/'heg.bin').read_bytes()
@@ -85,6 +90,7 @@ if '--web' in sys.argv:
  publish_datasets(root)
  from research.countries.publish import publish as publish_countries
  publish_states(data, root)
+ for name in map_audit.REPORTS:shutil.copyfile(Path('research')/name,root/name)
  publish_countries(root, country_roster, country_catalogue, survey_catalogue, rate_catalogue)
  html=html.replace('<!--COUNTRY_INDEX-->', ' <a href="/country-coverage.html" target="_blank" rel="noopener">Browse all 20-year windows</a> · <a href="/national-coverage.html" target="_blank" rel="noopener">Nationwide coverage</a>')
  code=code.replace('<h3>Regional comparisons</h3>', '<p><a href="/country-coverage.html" target="_blank" rel="noopener">Country coverage since 1880</a></p><h3>Regional comparisons</h3>')
@@ -100,7 +106,7 @@ if '--web' in sys.argv:
  html=html.replace('</head>',icons.browser_tags()+'\n</head>')
  for origin,dest in [('../Research-notes.md','research-notes.md'),('../European-source-guide.md','european-source-guide.md'),('census-coverage.csv','census-coverage.csv'),('research/coverage-change.csv','coverage-change.csv'),('research/stable-areas.csv','stable-areas.csv'),('research/historic-stability.csv','historic-stability.csv'),('linked-returns.csv','linked-returns.csv'),('historic-border-sources.csv','historic-border-sources.csv'),('boundary-fit.csv','boundary-fit.csv'),('coverage-flags.csv','coverage-flags.csv'),('croatia-1900.csv','croatia-1900.csv'),('hungary-1900.csv','hungary-1900.csv'),('hungary-interwar.csv','hungary-interwar.csv'),('hungary-cities-1941.csv','hungary-cities-1941.csv'),('Transylvania-1910-1920.csv','transylvania-1910-1920.csv'),('licenses/hegdata-GPL-3.txt','hegdata-GPL-3.txt'),('licenses/hegdata-readme.md','hegdata-readme.md'),('heg.py','heg-conversion.py.txt')]:
   shutil.copyfile(origin,root/dest)
- code=code.replace('<h3>Reuse</h3>', '<p><a href="/research-notes.md" target="_blank" rel="noopener">Research notes and coverage</a> · <a href="/european-source-guide.md" target="_blank" rel="noopener">European source guide</a> · <a href="/census-coverage.csv" download>Sources by year and view (CSV)</a> · <a href="/historic-stability.csv" download>Historic areas by territory (CSV)</a> · <a href="/stable-areas.csv" download>District matches and review decisions (CSV)</a> · <a href="/linked-returns.csv" download>Historic coverage exclusions (CSV)</a> · <a href="/boundary-fit.csv" download>Historic boundary comparisons (CSV)</a> · <a href="/coverage-flags.csv" download>Population changes to review (CSV)</a> · <a href="/croatia-1900.csv" download>Croatia-Slavonia 1900 census rows (CSV)</a> · <a href="/hungary-1900.csv" download>Hungary 1900 census rows (CSV)</a> · <a href="/hungary-interwar.csv" download>Hungary 1920 and 1930 census rows (CSV)</a> · <a href="/hungary-cities-1941.csv" download>Hungary 1941 city returns (CSV)</a> · <a href="/transylvania-1910-1920.csv" download>Transylvania 1910–1920 matches (CSV)</a></p><h3>Reuse</h3><p>HEG adaptation · <a href="/hegdata-GPL-3.txt">License</a> · <a href="/hegdata-readme.md">Documentation</a> · <a href="/heg-conversion.py.txt" download>Conversion code</a></p>')
+ code=code.replace('<h3>Reuse</h3>', '<p><a href="/research-notes.md" target="_blank" rel="noopener">Research notes and coverage</a> · <a href="/european-source-guide.md" target="_blank" rel="noopener">European source guide</a> · <a href="/census-coverage.csv" download>Sources by year and view (CSV)</a> · <a href="/import-audit.csv" download>Source availability by filter (CSV)</a> · <a href="/map-coverage.csv" download>Mapped units by window (CSV)</a> · <a href="/table-coverage.csv" download>Separate census tables (CSV)</a> · <a href="/historic-stability.csv" download>Historic areas by territory (CSV)</a> · <a href="/stable-areas.csv" download>District matches and review decisions (CSV)</a> · <a href="/linked-returns.csv" download>Historic coverage exclusions (CSV)</a> · <a href="/boundary-fit.csv" download>Historic boundary comparisons (CSV)</a> · <a href="/coverage-flags.csv" download>Population changes to review (CSV)</a> · <a href="/croatia-1900.csv" download>Croatia-Slavonia 1900 census rows (CSV)</a> · <a href="/hungary-1900.csv" download>Hungary 1900 census rows (CSV)</a> · <a href="/hungary-interwar.csv" download>Hungary 1920 and 1930 census rows (CSV)</a> · <a href="/hungary-cities-1941.csv" download>Hungary 1941 city returns (CSV)</a> · <a href="/transylvania-1910-1920.csv" download>Transylvania 1910–1920 matches (CSV)</a></p><h3>Reuse</h3><p>HEG adaptation · <a href="/hegdata-GPL-3.txt">License</a> · <a href="/hegdata-readme.md">Documentation</a> · <a href="/heg-conversion.py.txt" download>Conversion code</a></p>')
  packed=''
  f=root/'index.html'
 else:

@@ -902,6 +902,12 @@ html:not([lang=en]) #display button{min-height:34px;height:auto}
 #modalContent #coverageDetail h3{font-size:25px;margin-bottom:15px;font-weight:500}
 #coverageDetail article+article{margin-top:16px;border-top:1px solid var(--rule);padding-top:16px}
 #coverageDetail article{max-width:88ch}
+#coverageDetail .coverageMaps{padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--rule)}
+#coverageDetail .coverageMaps p{margin:4px 0 10px}
+#coverageDetail .coverageMaps summary{color:var(--teal);font-weight:600;cursor:pointer}
+#coverageDetail .coverageMaps details{margin-bottom:10px}
+#coverageDetail .coverageMaps span{color:var(--muted)}
+#coverageDetail .coverageMaps a{display:inline-block}
 .evidenceMap{font-weight:650;font-size:17px}
 #coverageDetail i{vertical-align:middle}
 .newSource{font-size:13px;margin-inline-start:8px}

@@ -79,10 +79,41 @@ function coverageRecords(data){
   }
   return [...records.values()].sort((a,b)=>a.year-b.year||a.hash.localeCompare(b.hash))
 }
+const localViews=['Pie charts','Tiles','Historic Tiles'];
+function localPeriod(index,code,width,start){
+  return index?.local?.[code]?.find(([w,t])=>w===width&&t===start)
+}
+function coverageMaps(prefix,counts){
+  return counts.map((n,i)=>{
+    const label=esc(tr(localViews[i]));
+    if(!n)return '<span>'+label+' —</span>';
+    const hash=prefix+styleSuffix(['pie','area','historic'][i]);
+    return '<a data-map="'+hash+'" href="'+esc(mapLink(hash))+'">'+label+' '+fmt(n)+'</a>'
+  }).join(' · ')
+}
+function separateMaps(index,code,start,width,exclude){
+  const tables=index.editions?.[code]?.filter(([t,id])=>t>=start&&t<start+width&&id!==exclude)||[];
+  return tables.map(([t,id,name,question,...counts])=>
+    '<p><b>'+t+' · '+esc(name)+' · '+esc(question)+'</b><br>'+
+    coverageMaps('table-'+id+'-'+code,counts)+'</p>').join('')
+}
+function localBreakdown(index,code,start,width){
+  const groupedRow=localPeriod(index,code,width,start);
+  const links=([w,t,...counts])=>coverageMaps('local-'+code+'-'+t+'-'+w,counts);
+  const rows=(index.local[code]||[]).filter(([w,t])=>w===1&&t>=start&&t<start+width);
+  const maps=groupedRow?links(groupedRow):'No local units shown in this window.';
+  const separate=separateMaps(index,code,start,width);
+  return '<div class="coverageMaps"><strong>Default map · '+width+' years</strong><p>'+maps+'</p>'+
+    (rows.length?'<details><summary>Individual census years ('+rows.length+')</summary>'+
+      rows.map(row=>'<p><b>'+row[1]+'</b> · '+links(row)+'</p>').join('')+'</details>':'')+
+    (separate?'<strong>Separate census tables</strong>'+separate:'')+
+    '<div class="small">Counts are mapped units and may cover only part of a territory. Each separate table opens on its own.</div></div>'
+}
+
 function coveragePanel(data){
   const index=data.dataIndex,records=coverageRecords(data);
   const [first]=index.windows,last=index.windows.at(-1);
-  let width=20,national=true,code=index.national[0],date=1900;
+  let width=20,national=true,view=-1,code=index.national[0],date=1900;
   modal('Coverage',`<section id="coverageView">
     <div class="row coverageIntro">
       <div>
@@ -92,6 +123,9 @@ function coveragePanel(data){
       <select id="coverageScope" aria-label="Coverage">
         <option value="national">Nationwide</option>
         <option value="all">All countries</option>
+        <option value="pie">Pie charts</option>
+        <option value="area">Tiles</option>
+        <option value="historic">Historic Tiles</option>
       </select>
     </div>
     <p id="coverageSummary"></p>
@@ -118,10 +152,17 @@ function coveragePanel(data){
     const start=+button.dataset.start;
     date=rows[0]?.year??start;
     const heading=`<h3>${esc(tr(index.names[code]))} · ${range(start)}</h3>`;
+    const localNote=t=>{
+      const row=localPeriod(index,code,1,t);
+      if(!row)return '<div class="small">No default local map for '+t+'.</div>';
+      if(!row[4])return '<div class="small">No Historic Tiles for '+t+'.</div>';
+      return ''
+    };
     const evidence=rows.map(r=>`<article>
       <a class="evidenceMap" href="${esc(mapLink(r.hash))}" data-map="${esc(r.hash)}">${r.year} · ${esc(tr(national?r.label:r.type))} · <span translate="no">${esc(r.question)}</span> ${icon('right')}</a>
       ${national&&r.added?'<strong class="newSource">Added</strong>':''}
       ${national?'':`<div class="small" translate="no">${esc(r.unit)}</div>`}
+      ${localNote(r.year)}
       ${r.note?`<p translate="no">${esc(r.note)}</p>`:''}
       <div class="evidenceCitation" translate="no">${anchor(r.url,esc(r.publisher)+' '+icon('external'))}</div>
     </article>`).join('');
@@ -135,7 +176,8 @@ function coveragePanel(data){
       if(links.length)stateMaps='<p>State maps · '+links.join(' · ')+'</p>';
       else if(start===1940)stateMaps='<p>No state totals. The 1949 Carinthia register covers pupils only.</p>'
     }
-    detail.innerHTML=heading+stateMaps+(evidence||`<p>${gap}</p>`);
+    const regional='<strong>'+(national?'Nationwide sources':'Regional history')+'</strong>';
+    detail.innerHTML=heading+localBreakdown(index,code,start,width)+stateMaps+regional+(evidence||`<p>${gap}</p>`);
     localize(detail);bindMapLinks(detail);
     if(move){
       const offset=detail.getBoundingClientRect().top-$('dialog').getBoundingClientRect().bottom;
@@ -159,12 +201,13 @@ function coveragePanel(data){
     const body=codes.map(c=>{
       let old=0,current=0;
       const cells=starts.map(t=>{
-        const rows=groups.get(c+'-'+t)||[],n=rows.length;
+        const rows=groups.get(c+'-'+t)||[];
+        const n=view<0?rows.length:localPeriod(index,c,width,t)?.[view+2]||0;
         const fresh=national&&n&&rows.every(r=>r.added);
         if(n)current++;
         if(n&&!fresh)old++;
-        const status=!n?'Gap':fresh?'New':national?'Covered':'Recorded';
-        const number=!n?'—':nameLanguage==='en'?n+(n===1?' source':' sources'):tr('Sources')+' · '+n;
+        const status=!n?'Gap':view>=0?localViews[view]:fresh?'New':national?'Covered':'Recorded';
+        const number=!n?'—':view>=0?fmt(n):nameLanguage==='en'?n+(n===1?' source':' sources'):tr('Sources')+' · '+n;
         const label=[tr(index.names[c]),range(t),tr(status),number].join(', ');
         return `<td><button tabindex="-1" class="${!n?'gap':fresh?'fresh':'filled'}" aria-label="${esc(label)}" data-start="${t}" aria-controls="coverageDetail">
           ${tr(status)}<span>${number}</span></button></td>`
@@ -186,10 +229,11 @@ function coveragePanel(data){
     }else{
       summary=nameLanguage==='en'?'Recorded includes regional, historical and partial returns in the country series.':tr('Includes partial records.')
     }
+    if(view<0&&nameLanguage==='en')summary+=' These sources open in Regional history. Select a map view above to check local coverage.';
     $('coverageSummary').textContent=summary+' '+tr('Select a cell to see the sources and open the map.');
     $('coverageStats').textContent=count(before,after,total)+' · '+formatShare(100*after/total);
     $('coverageDownload').hidden=location.protocol==='file:';
-    $('coverageDownload').href=national?'/national-windows.csv':width===10?'/country-decades.csv':'/country-windows.csv';
+    $('coverageDownload').href=view>=0?'/map-coverage.csv':national?'/national-windows.csv':width===10?'/country-decades.csv':'/country-windows.csv';
     for(const button of $('coverageView').querySelectorAll('[data-width]'))button.setAttribute('aria-pressed',+button.dataset.width===width);
     scroll.innerHTML=`<table aria-labelledby="coverageHeading"><thead><tr><th scope="col">${tr('Country')}</th>${header}</tr></thead><tbody>${body}</tbody></table>`;
     function select(button,move){
@@ -219,7 +263,11 @@ function coveragePanel(data){
     const cell=selected.parentElement;
     scroll.scrollLeft=Math.max(0,cell.offsetLeft+cell.offsetWidth-scroll.clientWidth)
   }
-  $('coverageScope').onchange=event=>{national=event.target.value==='national';draw()};
+  $('coverageScope').onchange=event=>{
+    national=event.target.value==='national';
+    view=['pie','area','historic'].indexOf(event.target.value);
+    draw()
+  };
   for(const button of $('coverageView').querySelectorAll('[data-width]')){
     button.onclick=()=>{width=+button.dataset.width;draw()}
   }

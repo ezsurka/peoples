@@ -102,8 +102,8 @@ function useReference(g){
   if(g.fixedID.startsWith('D')||activeTable)return false;
   return !tableCountries.has(g.co)
 }
-function openTable(id){
-  if(id&&requireSettlements(()=>openTable(id)))return;
+function openTable(id,style='pie',territory=''){
+  if(id&&requireSettlements(()=>openTable(id,style,territory),style))return;
   if(id&&!db.additions?.[id])return;
   stop();closePops();hideSearch();comparison=null;key='';coverageKey='';
   if(!id){
@@ -115,28 +115,18 @@ function openTable(id){
   leaveRegions('pie');
   const meta=db.additions[id];
   mode='c';basis='auto';grouped=false;preferredYear=null;offsetYear=0;priorView=null;
-  requestedStyle='pie';officialFirst=true;$('reference').value='official';
+  requestedStyle=style;officialFirst=true;$('reference').value='official';
   year=meta.year;
+  // A direct link can be the first map opened from the coverage index.
+  // Wait for this census before choosing a district or framing the map.
+  if(territory&&waitForSeries(requestedSeries(),()=>openFeatured(location.hash.slice(1))))return;
   const rows=byYear[year].filter(p=>p[5].some(r=>r[2]===id));
   selected=rows.reduce((a,b)=>choose(a,year)[3]>=choose(b,year)[3]?a:b);
   pin=[selected[3],selected[4],selected[0]];$('inspector').scrollTop=0;
-  free();
-  // Include island and rural outlines beyond their markers. Reserve
-  // space for the display controls, the table name and the legend.
-  let left=180,right=-180,top=180,bottom=-180;
-  for(const p of rows){
-    left=Math.min(left,p.x);right=Math.max(right,p.x);
-    top=Math.min(top,p.y);bottom=Math.max(bottom,p.y);
-    for(const f of officialFor(p,choose(p,year))?.paths||[]){
-      left=Math.min(left,f.a);right=Math.max(right,f.c);
-      top=Math.min(top,f.b);bottom=Math.max(bottom,f.d)
-    }
-  }
-  const header=Math.min(H*.36,W<=840?166:116),footer=Math.min(H*.23,104);
-  z=clamp(Math.min((W-70)/Math.max(.22,right-left),(H-header-footer)/Math.max(.18,bottom-top)),4,1500);
-  cx=(left+right)/2;cy=(top+bottom)/2-(header-footer)/(2*z);
+  if(!territory)fitReportingUnits(rows.map(p=>({p,outline:officialFor(p,choose(p,year))})));
   updateRecords();
-  if(location.protocol!=='file:')history.replaceState(null,'','#table-'+id)
+  if(territory)focusTerritory(territory);
+  if(location.protocol!=='file:')history.replaceState(null,'','#table-'+id+(territory?'-'+territory:'')+styleSuffix(style))
 }
 function tableControls(){
   tableCountries.clear();
@@ -152,4 +142,59 @@ function tableControls(){
     $('areaExplain').textContent=tableNote(activeTable)
   }
   for(const id of ['areas','historic'])$(id).disabled=!!m&&!m.tiles
+}
+
+// Assign a displayed unit to one reporting territory. A country total,
+// a regional marker or a clipped gap fill never creates another local unit.
+function mapTerritory(a){
+  const q=a.parts?.[0]||a,s=q.r[2];
+  const co=censusTerritory(q.r)||q.outline?.co||presentCountry(q.p);
+  if(co)return co==='EL'?'GR':co;
+  if(/^ksh\d+$/.test(s))return 'HU';
+  // Keep uncoded imperial returns separate from modern country claims.
+  if(s==='+Gal00')return 'Galicia';
+  if(s==='at'||/^\+.*10C$/.test(s))return 'Cisleithania';
+  return ''
+}
+
+function styleSuffix(style){
+  return style==='pie'?'':style==='area'?'-areas':'-historic'
+}
+function fitReportingUnits(rows){
+  free();
+  // Include island and rural outlines beyond their markers. Reserve
+  // space for the display controls, the table name and the legend.
+  let left=180,right=-180,top=180,bottom=-180;
+  for(const {p,outline} of rows){
+    left=Math.min(left,p.x);right=Math.max(right,p.x);
+    top=Math.min(top,p.y);bottom=Math.max(bottom,p.y);
+    for(const f of outline?.paths||[]){
+      left=Math.min(left,f.a);right=Math.max(right,f.c);
+      top=Math.min(top,f.b);bottom=Math.max(bottom,f.d)
+    }
+  }
+  const header=Math.min(H*.36,W<=840?166:116),footer=Math.min(H*.23,104);
+  z=clamp(Math.min((W-70)/Math.max(.22,right-left),(H-header-footer)/Math.max(.18,bottom-top)),4,1500);
+  cx=(left+right)/2;cy=(top+bottom)/2-(header-footer)/(2*z);
+}
+function focusTerritory(code){
+  const rows=mapped.filter(a=>mapTerritory(a)===code);
+  if(!rows.length)return;
+  fitReportingUnits(rows);
+  select(rows[0].p,false,mapStyle==='pie'?null:rows[0]);
+  timeUI()
+}
+function openLocalMap(code,start,width,style){
+  if(!localPeriod(db.dataIndex,code,width,start))return;
+  stop();closePops();hideSearch();
+  if(activeTable)leaveTable();
+  leaveRegions('pie');
+  selected=comparison=priorView=preferredYear=null;key=coverageKey='';
+  mode='c';basis='auto';austrianView='local';greekView='auto';requestedStyle=style;
+  officialFirst=true;$('reference').value='official';finerBorders=$('finer').checked=false;
+  offsetYear=0;grouped=width>1;windowSize=grouped?width:10;
+  year=years.filter(t=>t>=start&&t<start+width).at(-1);
+  if(waitForSeries(requestedSeries(),()=>openFeatured(location.hash.slice(1))))return;
+  changeYear(year);
+  focusTerritory(code)
 }

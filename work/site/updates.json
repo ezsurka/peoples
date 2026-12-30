@@ -1,5 +1,10 @@
 [
   {
+    "at": "2026-12-30T20:26:08Z",
+    "title": "Check local coverage before opening a map",
+    "note": "In Data → Coverage, choose Pie charts, Tiles or Historic Tiles to see how many units appear in each 10- or 20-year window. Open individual years and separate census tables alongside their regional sources. A single mapped unit can cover just part of a country."
+  },
+  {
     "at": "2026-12-30T19:47:09Z",
     "title": "Austria by state, 1920–1991",
     "note": "Explore 40 state returns in Pie charts, Tiles and Historic Tiles. The 1971, 1981 and 1991 censuses cover Austrian citizens in all nine states. Earlier coverage varies from one to five states. The 1940s have no comparable state totals. Open Data → Coverage to see the available maps for each period.",

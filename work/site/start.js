@@ -246,7 +246,7 @@ async function boot(tool){
      if(!selected)openRegions()
    }
  }else{
-   if(!hash||!featured[hash.replace(/-(areas|historic)$/,'')]&&!hash.startsWith('table-'))updateRecords();
+   if(!hash||!featured[hash.replace(/-(areas|historic)$/,'')]&&!/^(table|local)-/.test(hash))updateRecords();
    openFeatured(hash)
  }
  await finishSeries();

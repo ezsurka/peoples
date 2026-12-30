@@ -239,6 +239,19 @@ function austrianMapLink(t,count){
 function stateCount(data,t){
   return Object.values(data.austriaStates||{}).filter(([,dates])=>dates.includes(t)).length
 }
+function relatedMaps(p,r){
+  if(!r||activeTable||!db.dataIndex?.local||mode!=='c'||regionalView()&&!countryView())return '';
+  const t=r[0],code=countryView()?p.region.split('-')[0]:mapTerritory(selectedTile||{p,r,outline:boundaryFor(p,r)});
+  const tables=separateMaps(db.dataIndex,code,t,1,r[2]);
+  let out='';
+  if(countryView()&&(code!=='AT'||!stateCount(db,t))){
+    const row=localPeriod(db.dataIndex,code,1,t);
+    out=row?'<p class="small">Default map · '+t+' · '+esc(db.dataIndex.names[code])+'<br>'+
+      coverageMaps('local-'+code+'-'+t+'-1',row.slice(2))+'</p>':
+      '<p class="small">No default local map for '+esc(db.dataIndex.names[code])+' in '+t+'.</p>'
+  }
+  return out+(tables?'<div class="small">Separate census tables'+tables+'</div>':'')
+}
 function austrianCoverage(p,r){
   if(mode!=='c'||!db.austriaStates||activeTable)return '';
   if(regionalView()){
@@ -267,7 +280,7 @@ function detail(){
  if(mode==='e')out=gridPanel();
  else if(surveyView()){
    names=p?orderedNames(p):null;
-   out=surveyDetail(p,names)+austrianCoverage(p,p&&choose(p,year))
+   out=surveyDetail(p,names)+austrianCoverage(p,p&&choose(p,year))+relatedMaps(p,p&&choose(p,year))
  }
  else if(regionalView()&&!p){
    out=`<h2>Regional history</h2><p class="info">Select a region to explore its census history. A blank outline has no return for this date and measure.</p>`
@@ -292,7 +305,7 @@ function detail(){
    }else if(selectedTile?.parts){
      out=head(title,names.title,names,areaSubtitle(selectedTile)+' · '+coords(p.x,p[4]))
    }else out=head(title,names.title,names,reg+' · '+coords(p.x,p[4]));
-   const coverage=austrianCoverage(p,r);
+   const coverage=austrianCoverage(p,r)+relatedMaps(p,r);
    out+=coverage;
    if(r){
     let [t,m,s,total,counts]=r;

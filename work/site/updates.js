@@ -103,8 +103,12 @@ function openFeatured(hash){
       openRegions(layout,null,dates.at(-1));return
     }
   }
-  if(hash.startsWith('table-')&&db.additions?.[hash.slice(6)]){openTable(hash.slice(6));return}
   const k=hash.replace(/-(areas|historic)$/,'');
+  const style=k===hash?'pie':hash.endsWith('-historic')?'historic':'area';
+  const table=/^table-(\w+)(?:-([A-Z]{2}))?$/.exec(k);
+  if(table&&db.additions?.[table[1]]){openTable(table[1],style,table[2]);return}
+  const local=/^local-([A-Z]{2})-(\d{4})-(1|10|20)$/.exec(k);
+  if(local){openLocalMap(local[1],+local[2],+local[3],style);return}
   if(Object.hasOwn(chapterMaps,k)&&chapterMaps[k][1]!==db.chapter){location.replace(mapLink(hash));return}
   if(Object.hasOwn(featured,k)){
     const interval=featured[k][5];
@@ -114,7 +118,7 @@ function openFeatured(hash){
     if(k.startsWith('austria-')&&featured[k][4].startsWith('DAT'))grouped=false;
     if(featured[k][1]==='regional'){jump(k);return}
     leaveRegions('pie');
-    requestedStyle=k===hash?'pie':hash.endsWith('-historic')?'historic':'area';jump(k)
+    requestedStyle=style;jump(k)
   }
 }
 function openAtlasLink(){

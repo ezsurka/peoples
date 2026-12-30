@@ -1699,6 +1699,41 @@ Open **Map layers → Census table** to inspect any of the [44 balanced tables](
 
 **Selection and counting.** Automatic selection prefers ethnicity when the same census also reports language. Selecting Language switches to the corresponding inventory, such as wards in place of larger statistical areas in England and Wales in 2011. For Belarus in 2019, ethnicity, [mother tongue](https://peoples-of-europe.vercel.app/#table-xBY2019L) and [home language](https://peoples-of-europe.vercel.app/#table-xBY2019U) each describe the same 9,413,446 people. The language filter uses mother tongue. The three answers are never added. The five Yugoslav comparisons and the Slovak district table open separately from settlement series. The 1991 Slovenian retabulation replaces 167 automatic local entries with 192 municipalities. For time windows with competing editions the preferred date, otherwise the latest eligible inventory, supplies the units. Regional history and Regional estimates keep their separate sources.
 
+### What appears on the map
+
+[Coverage](https://peoplesofeurope.vercel.app/#coverage) separates the **Regional history** sources from the units that appear in **Pie charts**, **Tiles** and **Historic Tiles**. Pick a view and a 10- or 20-year window. Select a cell to compare its default map with individual census years and separate tables. A single mapped unit can be a city, a district or a whole state. The number of units by itself says nothing about the share of the country's land or population covered.
+
+The December 2026 import check covered 52 country series from 1880. A window counts once per country if at least one source or map unit qualifies. The 2020 window is still in progress.
+
+| Window | Possible | Regional evidence | Pie charts | Tiles | Historic Tiles | Regional evidence with no default Tiles |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 years | 416 | 387 | 152 | 152 | 150 | 235 |
+| 10 years | 780 | 662 | 236 | 236 | 233 | 427 |
+
+The columns can overlap. One ten-year window has a local return without a country record. The national review covers only the five countries below. It includes qualifying estimates and surveys. The local counts include partial observations, which can have a different date, question, population or territory.
+
+| Country | Nationwide sources, 20 / 10 years | Tiles, 20 / 10 years | Historic Tiles, 20 / 10 years |
+| --- | ---: | ---: | ---: |
+| Austria | 7 / 10 | 7 / 12 | 7 / 12 |
+| Slovenia | 8 / 15 | 7 / 13 | 7 / 13 |
+| Ukraine | 6 / 11 | 5 / 8 | 5 / 8 |
+| North Macedonia | 7 / 12 | 6 / 9 | 6 / 9 |
+| Bulgaria | 8 / 14 | 4 / 4 | 3 / 3 |
+
+- **Austria** has state data from 1920 to 1991 with gaps. The 1949 Carinthia register counts pupils. Only the 1971, 1981 and 1991 state tables cover all nine states, and their totals refer to Austrian citizens.
+- **Slovenia and North Macedonia** illustrate why partial results need labels. Slovenia's 1931 local data cover Prekmurje. The 1931 return for North Macedonia is available at country level. For 1948, 1953, 1961, 1971 and 1981, open the Yugoslav tables for complete district or municipal rosters. The alternative tables stay separate from the settlement series.
+- **Ukraine** has a [1970 republic total](https://peoplesofeurope.vercel.app/#country-UA-1970-N). There are no local returns for that census. The [2001 map](https://peoplesofeurope.vercel.app/#local-UA-2001-1-areas) has 29,611 points, 10,269 tiles and 3,736 historic units. The number of settlement observations differs from the number of polygons.
+- **Bulgaria** has local data for 1926, 1956, 2011 and 2021. In 1926, the default local ethnicity map has 15 city returns. The [language table](https://peoplesofeurope.vercel.app/#table-xBG1926L-BG) has 91 reporting units. The 44 city returns from 1956 do not meet the 20% reporting-land threshold for any historic area.
+- **Montenegro** has [one local return](https://peoplesofeurope.vercel.app/#local-ME-1953-1-areas) for 16,324 people in 1953. The [district edition](https://peoplesofeurope.vercel.app/#table-xYU1953N-ME) covers 419,873 people in 11 returns. Those districts share [one comparison outline](https://peoplesofeurope.vercel.app/#table-xYU1953N-ME-historic). Adding the two editions would count some people twice.
+
+**How to read the audit files**
+
+- [Map coverage](https://peoplesofeurope.vercel.app/map-coverage.csv) counts units after the browser has chosen the records and grouped the map. A row covers the start year up to but excluding the end year. Width 1 checks an exact census year. A width of 10 or 20 checks the actual aligned window, with no preferred census. Each unit is assigned once by the reporting series or the first contributing unit's geography. Historical reporting territories may cross present borders. Unassigned imperial observations are listed separately under Galicia and Cisleithania. Gap shading adds no observations. The file includes empty windows and exact years with evidence in at least one layer.
+- [Import audit](https://peoplesofeurope.vercel.app/import-audit.csv) counts contributing observations by source and year. The 582,349 census observations and 143 published commune totals give 582,492 rows to check. Of these, 582,326 contributed to at least one tested selection. The remaining 166 are older 1991 Slovene ethnicity returns superseded by the complete 192-municipality table. The older 167 language records remain available. Of the 750 source-year combinations, 705 contribute under automatic selection, another 38 appear under Language, and seven require a separate table. The district columns test the alternate 1910 Austrian grid. Never sum columns across views or filters.
+- [Separate tables](https://peoplesofeurope.vercel.app/table-coverage.csv) gives the displayed units by reporting territory for each balanced table. Append the map fragment to the atlas URL. All 44 tables reproduce their own control total in all three views. The 15 tables still under review remain outside the selector.
+
+The checks compare the processed imports with the browser's selected records and source controls. They detect repeated marker and outline identifiers and repeated contributing points. They do not establish that every historical source is complete or that every pair of historical polygons is geometrically disjoint.
+
 ### Following a common area across censuses
 
 The [comparison crosswalk](https://github.com/ezsurka/peoples/blob/main/work/research/map/comparison-links.csv) groups whole reporting units on the coarsest comparable grid. The atlas first assigns each census tile to its dated area, including local name matches. The crosswalk then links those areas across editions. Earlier districts use the published membership where available. To approximate them on the later grid the atlas uses administrative codes or the greatest land overlap. The atlas never divides a population in proportion to land. The displayed outline stays fixed in these comparisons. A striped bar can indicate incomplete reporting, including coverage below 95% of the common outline. The existing 20% minimum still governs whether an area is eligible.
