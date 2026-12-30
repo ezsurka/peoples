@@ -107,6 +107,9 @@ def check_page(url,screens=None):
             assert p.locator('.releaseMeta span').count()==1
             assert p.locator('.releaseMeta a').first.get_attribute('href')==updates.url(releases[0]['at'])
             assert p.inner_text('#modalHead h2')=='Update log'
+            counter=p.locator('#emailLog + .releaseRunTime')
+            assert counter.is_visible()
+            assert counter.inner_text()=='Total run time: 16.3h (Astra 6.3 Max)'
             assert ev("$('dialog').scrollWidth<=$('dialog').clientWidth+1")
             shot('updates')
             target=next(item['map'] for item in releases if 'map' in item and not item['map'].startswith(('districts-', 'trentino-')))

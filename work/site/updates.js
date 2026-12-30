@@ -32,7 +32,11 @@ function updateLog(id,day){
        <h3>${esc(title)}</h3><p>${esc(note)}</p>${target}
     </li>`
   });
-  modal('Update log',`<div class="row followRow"><button id="emailLog" class="subscribeAction">${icon('mail')} Get updates by email</button>${atomLink()}</div><ol class="releases">${cards.join('')}</ol>`,640);
+  modal('Update log',`<div class="row followRow">
+    <button id="emailLog" class="subscribeAction">${icon('mail')} Get updates by email</button>
+    <small class="releaseRunTime" translate="no">Total run time: 16.3h (Astra 6.3 Max)</small>
+    ${atomLink()}
+  </div><ol class="releases">${cards.join('')}</ol>`,640);
   $('emailLog').onclick=subscription;
   for(const a of document.querySelectorAll('.releaseMap'))a.onclick=event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;

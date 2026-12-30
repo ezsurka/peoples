@@ -528,6 +528,7 @@ nav{gap:clamp(14px,1.42vw,24px)}
 #subscribe svg,.subscribeAction svg,.atomLink svg{width:17px;height:17px}
 #subscribe:focus-visible,.subscribeAction:focus-visible{outline-offset:3px}
 #modalContent .followRow{padding-bottom:18px;border-bottom:1px solid var(--rule)}
+.releaseRunTime{flex:1 1 10rem;font-size:14px;color:var(--muted)}
 .atomLink,.releaseMap,.releaseMeta a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600}
 .atomLink:hover,.releaseMap:hover,.releaseMeta a:hover{text-decoration:underline}
 .releases{list-style:none;padding:0;margin:0}
