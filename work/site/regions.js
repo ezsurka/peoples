@@ -120,25 +120,28 @@ function useCountryReturn(p,r,start,end){
   function matchesTerritory(territories){
     // Decide once for the entire set. A newer territory may displace a
     // national total without displacing any of the other territories.
-    for(const [country,members] of Object.entries(territories)){
-      // Ottoman Salonica lay outside the kingdom counted in 1907. The
-      // later school and census returns do cover the same territory.
-      const units=country==='GR'&&r[0]<1912?members.filter(k=>k!=='GR-TH-EDU'):
-        country==='RS'&&r[0]<1918?members.filter(k=>k!=='RS-VOJ'):members;
+    for(const [country,units] of Object.entries(territories)){
       if(country!==p.region&&!units.includes(p.region))continue;
+      // Check the national census date on both sides of the comparison.
+      // A 1928 Greek return and the Dodecanese in 1947 can coexist.
+      const included=(code,t)=>!(code==='GR-TH-EDU'&&t<1912||code==='GR-DOD'&&t<1947||
+        code==='RS-VOJ'&&country==='RS'&&t<1918);
       const preferParts=country!=='YU'||!preferYugoslavTotal;
       // These enrolment figures cover only students. Use them when
       // no census qualifies or the reader selects the academic year.
       const replacesWhole=(code,row)=>country==='GB-WLS'||code==='RO-UNI'?
         points.get(code)[5].some(other=>other[0]===preferredYear&&eligible(other)):
         outranks(code,preferParts,row);
-      const whole=points.get(country)?.[5].some(row=>eligible(row)&&
-        !units.some(code=>replacesWhole(code,row)));
+      const whole=points.get(country)?.[5].some(row=>eligible(row)&&included(p.region,row[0])&&
+        !units.some(code=>included(code,row[0])&&replacesWhole(code,row)));
       if(!!whole!==(p.region===country))return false
     }
     return true
   }
   if(p.layout==='surveys')return matchesTerritory(percentageReturns);
+  // The 1941 Estonian registration includes Petseri. Part of that
+  // district was in the Russian SFSR by the time of the 1959 census.
+  if(p.region==='RU'&&r[0]===1959&&start<=1941&&preferredYear===1941)return false;
   if(start<=1921&&end>=1921&&!matchesTerritory(polishDistricts))return false;
   const group=censusPart(p.region,r[0]);
   if(group?.whole&&p.region!==group.parent)return false;

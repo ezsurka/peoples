@@ -20,6 +20,20 @@ def attach_rates(data, roster):
             rows.append([year, 'U', source, None, [group, value], None, question, scope])
             catalogue.append((code, year, title, question, answer, value, publisher, url, location, note))
 
+    # Table 2 dates the estimates to 1894–97. Use its closing year,
+    # not the 1900 publication date. The text disputes three other village
+    # rows, but it agrees with the table on Lin's mixed population.
+    bulgarian, albanian = 300, 300
+    add('AL-LIN', 'Albania', 'Lin · 1894–1897', 'Village estimate',
+        'Share classified as Albanian in Lin, 1894–1897', 'Classified as Albanian',
+        [(1897, 100 * albanian / (bulgarian + albanian))],
+        'Vasil Kanchov · reproduced by Spas Tashev',
+        'https://voinaimir.info/wp-content/uploads/2020/06/Spas_Tashev_Bulgarski_obsthnosti_tom_1_Albania.pdf#page=219',
+        'Table 2, p. 218, Ohrid district, Lin. See pp. 43–44 on the classifications.',
+        'Kanchov classified 300 residents as Albanian and 300 as Bulgarian, relying mainly on language. '
+        'These are historical estimates for one Ottoman village on Lake Ohrid. The map uses the end of '
+        'the 1894–1897 period. The source gives no single observation year or self-reported identities.')
+
     # Atten uses separate categories for local bilinguals and Belgian
     # Walloons. Use only the hatched group on both charts. The first
     # classification is retrospective, never a census language answer.

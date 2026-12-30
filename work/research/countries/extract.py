@@ -276,6 +276,82 @@ def czechia(cache):
         'Each named group counts single declarations. People with two ethnicities form one separate group.', groups)
 
 
+def checked_districts(cache, stem, column, headings, districts, separate=0):
+    """Reconcile the highest-level rows without counting the towns below them."""
+    url, rows = population_table(cache, stem)
+    assert rows[1][column:] == ['Total', *headings]
+    fields = range(column + 1, len(rows[1]))
+    parts = []
+    for i, label in districts.items():
+        assert rows[i][column - 1] == label
+        parts.append(numbers(rows[i], column, fields))
+    totals = [sum(col) for col in zip(*parts, strict=True)]
+    assert totals == list(map(int, rows[2][column + 1:]))
+    if separate:
+        # Estonia prints the unclassified special registration twice,
+        # once as a heading and once as its only component.
+        assert rows[-2][:2] == ['Eriti arvestatud', str(separate)]
+        assert rows[-1][:2] == ['', str(separate)]
+        assert not any(rows[-2][2:] + rows[-1][2:])
+    n = int(rows[2][column])
+    assert sum(totals) + separate == n
+    return url, n, totals
+
+
+def baltic_censuses(cache):
+    url, n, values = checked_districts(cache, 'estonia-ethnic1881', 1,
+        'Estonians Germans Russians Swedes Jews Other Unknown'.split(),
+        {3: 'Harju', 7: 'Järva', 10: 'Lääne', 13: 'Pärnu', 16: 'Saare',
+         19: 'Tartu', 22: 'Viljandi', 25: 'Viru', 28: 'Võru'})
+    assert n == 881455
+    add('EE', 1881, 'U', 'Nine counties · Estonia', 'Historical classification by language',
+        n, 'Population Statistics · Tim Bespyatov', url,
+        'Eesti, 1881. The nine counties reproduce all seven columns.',
+        'The Baltic census excluded Narva and Petseri. Tallinn here has 27,173 in the Estonian '
+        'language group. The separate nationality figure of 29,231 is not added. The historical '
+        'categories differ from present-day ethnic identities.',
+        dict(zip('Estonian German Russian Swedish Jewish Other Unknown'.split(), values, strict=True)))
+
+    separate = 17927
+    url, n, values = checked_districts(cache, 'estonia-ethnic1941', 1,
+        'Estonians Russians Swedes Latvians Poles Finns Ingrians Lithuanians Other Unknown'.split(),
+        {3: 'Piirkond Tallinn-linn', 6: 'Piirkond Tallinn-maa', 16: 'Piirkond Tartu',
+         33: 'Piirkond Pärnu', 46: 'Piirkond Narva', 52: 'Piirkond Kuressaare',
+         60: 'Allpiirkond Petseri'}, separate)
+    assert n == 1017811 and sum(values) == 999884
+    labels = 'Estonian Russian Swedish Latvian Polish Finnish Ingrian Lithuanian Other Unknown'.split()
+    add('EE', 1941, 'N', 'Estonia · German occupation', 'Nationality in the wartime register',
+        n, 'Population Statistics · Tim Bespyatov', url,
+        '1 December 1941. Eesti, seven district totals and Eriti arvestatud. See Maiste and Puur, table 1.',
+        'The register classifies 999,884 people, including 1,313 unknowns. Another 17,927 were '
+        'counted separately without a nationality breakdown. The published columns omit separate '
+        'German and Jewish totals. Wartime borders included Petseri.',
+        {**dict(zip(labels, values, strict=True)), 'Separately registered': separate})
+
+    add('LV-RIG', 1881, 'U', 'Riga · Russian Empire', 'Historical classification by language in use',
+        169320, 'Toms Ķikuts · University of Latvia',
+        'https://dspace.lu.lv/bitstreams/5d28a1f4-6568-4307-aa20-08e94783c6e0/download#page=55',
+        'Table 4, Riga, 1881 row. Absolute counts only.',
+        'City only. The table classifies nationalities by language in use and reports growth '
+        'separately. The 1913 city table has a different scope and classification.',
+        {'German': 66775, 'Latvian': 49974, 'Russian': 31976, 'Jewish': 14222,
+         'Polish': 3197, 'Other': 3176})
+
+
+def dodecanese(cache):
+    labels = ['Greek', 'Turkish', 'Italian', 'French', '"Jewish"', 'Armenian', '(Judeo-)Spanish',
+              'English', 'Russian', 'Arabic', 'Albanian', 'Polish', 'German', 'Serbo-Croatian']
+    url, n, values = checked_districts(cache, 'greece-lang1947-dodecanese', 2, labels,
+        {3: 'Ródhu', 11: 'Kalímnu', 17: 'Karpáthu', 20: 'Kó'})
+    assert n == 115343
+    add('GR-DOD', 1947, 'L', 'Dodecanese · Greece', 'Reported language', n,
+        'Population Statistics · Tim Bespyatov', url,
+        'Δωδεκάνησος, 1947. The four province rows reproduce the total for all 14 languages.',
+        'Islands only. Rhodes marks the archipelago. The source lists “Jewish” and '
+        '“(Judeo-)Spanish” separately. The Greek census of 1951 includes the islands.',
+        dict(zip(labels, values, strict=True)))
+
+
 def baltic():
     # The published list covers citizens. Figure 5 identifies foreigners
     # separately. Appendix 14 combines these with the smaller groups.
@@ -2877,6 +2953,8 @@ def main(cache):
     transcriptions()
     czechia(cache)
     baltic()
+    baltic_censuses(cache)
+    dodecanese(cache)
     imperial_districts.add_returns(add)
     kazakhstan()
     balkans()

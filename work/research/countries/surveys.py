@@ -309,6 +309,27 @@ def national_surveys():
     # Table 6.1 includes multilingual respondents in the Frisian group.
     yield 'NL', 1967, 800, {'Frisian': 71, 'Dutch only': 13, 'Regional language': 16}
 
+    # MICS table HH.3. The 2010/11 heading combines ethnicity and
+    # language, but its footnote and question HC1b specify mother tongue.
+    for year, n, raw, weighted, shares in [
+        (2010, 15800, [8740, 5051, 2009], [8501, 5158, 2141], [53.8, 32.6, 13.5]),
+        (2015, 16500, [9241, 5141, 2117, 1], [9124, 4811, 2564, 1], [55.3, 29.2, 15.5, 0]),
+    ]:
+        assert sum(raw) == sum(weighted) == n
+        # Both published columns are rounded, independently, to whole
+        # weighted households and tenths of a percentage point.
+        for count, pct in zip(weighted, shares, strict=True):
+            assert abs(100 * count / n - pct) <= .05 + 50 / n
+        labels = ['Kazakh', 'Russian', 'Other']
+        if year == 2015:
+            labels.append('Missing or unknown')
+        yield 'KZ', year, n, dict(zip(labels, shares, strict=True))
+
+    # Montanari, §3. The two interviewers were among these speakers.
+    varieties = {'Northeastern Sammarinese': 7, 'Southwestern Sammarinese': 10}
+    assert sum(varieties.values()) == 17
+    yield 'SM', 2017, 17, {k: round(n * 100 / 17, 1) for k, n in varieties.items()}
+
     # Stefanelli et al., §3.1. The language result covers the final sample.
     # The 435 participants in the wider project include these pupils.
     pupils, italian = 384, 367
@@ -656,7 +677,18 @@ def attach_surveys(data, roster):
                 note = ('January–July 2023. One answer per adult. Of 1,012 interviews, 993 were coded Azerbaijani. '
                         'The other 19 include 13 coded “Assamese” in the file. The atlas groups the smaller '
                         'responses together because that label is uncertain.')
-            elif code == 'SM':
+            elif (code, year) == ('SM', 2017):
+                ages, unit = '55–89', 'speakers'
+                title = 'San Marino · Dialect interviews'
+                publisher = 'Simona Montanari · Dialectologia et Geolinguistica (2018)'
+                question = 'Self-identified variety among selected Sammarinese speakers'
+                url = sample_url = 'https://doi.org/10.1515/dialect-2018-0004'
+                location = 'Sammarinese, the Endangered Language of the Republic of San Marino, §3, p. 67.'
+                note = ('Winter 2017. The study selected 17 first-language speakers. Seven identified with '
+                        'the northeastern variety and ten with the southwestern variety. Two also conducted '
+                        'interviews. These shares describe this group only. They cannot measure how many '
+                        'residents speak Sammarinese.')
+            elif (code, year) == ('SM', 2023):
                 ages, unit = 'Grades 2–4', 'pupils'
                 title = 'San Marino · Primary school study'
                 publisher = 'Silvia Stefanelli et al. · Psicologia clinica dello sviluppo (2026)'
@@ -704,6 +736,25 @@ def attach_surveys(data, roster):
                 note = ('November 2009. The 3,992 household interviews covered 23,695 resident members. '
                         'Percentages refer to those residents. The figures exclude emigrants and cannot '
                         'establish population totals.')
+            elif code == 'KZ':
+                unit, ages = 'households', 'national sample'
+                title = 'Kazakhstan · Multiple Indicator Cluster Survey'
+                publisher = 'Kazakhstan national statistics office and UNICEF'
+                doc = f'https://mics.ipums.org/mics/resources/enum_materials_pdf/report_kz{year}a_eng.pdf'
+                if year == 2010:
+                    question = 'Mother tongue of the household head'
+                    url = sample_url = doc + '#page=43'
+                    location = 'Table HH.3, pp. 41–42, footnote 7 and question HC1b.'
+                    note = ('November 2010–January 2011. Despite the combined table heading, the question '
+                            'asked for the mother tongue of the household head. Rounded shares sum to 99.9%.')
+                else:
+                    basis = 'N'
+                    question = 'Ethnicity of the household head'
+                    url = sample_url = doc + '#page=52'
+                    location = 'Table HH.3, pp. 11–12, footnotes 11 and 12.'
+                    note = ('September–November 2015. The question asked for the ethnicity of the '
+                            'household head. One missing or unknown answer rounds to 0%.')
+                note += ' Weighted percentages describe households by their heads. Members are not counted individually.'
             elif code == 'MK':
                 doc, page, table, dates = MACEDONIA_MICS[year]
                 basis, unit, ages = 'N', 'households', 'national sample'

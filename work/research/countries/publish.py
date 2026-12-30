@@ -115,12 +115,16 @@ def publish(root, roster, catalogue, surveys, rates):
                     summary += f'<br><small>{scope}</small>'
                 elif all(r[-1] == 'PL-MIE' for r in entries):
                     summary += '<br><small>One class</small>'
+                elif all(r[-1] == 'AL-LIN' for r in entries):
+                    summary = '1894–97 <small>%</small><br><small>Lin only</small>'
                 elif any(r[-1] != code for r in entries):
                     summary += '<br><small>Partial</small>'
                 elif not records and code == 'BY' and t == 2020:
                     summary += '<br><small>Urban only</small>'
                 elif not records and code == 'NO' and t == 2020:
                     summary += '<br><small>Grade 5 only</small>'
+                elif not records and code == 'SM' and t == 2000:
+                    summary += '<br><small>17 speakers</small>'
                 elif not records and code == 'SM' and t == 2020:
                     summary += '<br><small>Grades 2–4 only</small>'
                 elif not records and code == 'NL' and t in (1940, 1960):
