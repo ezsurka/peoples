@@ -427,11 +427,11 @@ function ground(c=bg,px=0,py=0){
   const w=z*dpr;
   c.setTransform(w,0,0,w,dpr*(W/2-cx*z)+px,dpr*(H/2-cy*z)+py);
   const l=mapArea.l,t=mapArea.t;
-  c.fillStyle=db.modernInfo.scoped?'#e4e6df':'#cee1e2';c.fillRect(l-1,t-1,mapArea.r-l+2,mapArea.b-t+2);
+  c.fillStyle=seaInk;c.fillRect(l-1,t-1,mapArea.r-l+2,mapArea.b-t+2);
   c.lineJoin=c.lineCap='round';
   const coast=coastPaths(intersects,displayTolerance(z,c));
   if(c===bg)visibleLand=coast.mask;
-  c.fillStyle='#f6f3e7';c.fill(coast.mask,'evenodd');
+  drawBasemap(c,coast);
   c.save();
   if(db.modernInfo.scoped)c.clip(coast.mask,'evenodd');
   fillAreas(c);
@@ -453,6 +453,7 @@ function ground(c=bg,px=0,py=0){
   }
   c.restore();
   makeBorders(borderCanvas,c,intersects,z,borderMode,borderYear,1,coast.ink);
+  if(borderMode!=='off')fadeEdges(borderCanvas.getContext('2d'),true);
   if(mode==='c'&&selected){
     for(const f of selectedBoundary()?.paths||[])if(intersects(f)&&!deferShape(f)){
       stroke(f.p,'#fffdf4',4.4);stroke(f.p,'#123e3d',2.1)
@@ -586,11 +587,13 @@ function drawNames(){
     }
     boxes.push([l-3,u-3,w+6,h+6]);
     seen.add(text);
-    c.lineWidth=halo;c.lineJoin='round';c.strokeStyle='#fffdf2f5';
-    c.strokeText(text,x,y);c.fillStyle=clr;c.fillText(text,x,y);return true
+    if(halo){
+      c.lineWidth=halo;c.lineJoin='round';c.strokeStyle='#fffdf2f5';c.strokeText(text,x,y)
+    }
+    c.fillStyle=clr;c.fillText(text,x,y);return true
   }
   const frame=$('map').getBoundingClientRect();
-  for(const element of [$('mode'),$('display'),document.querySelector('.mapactions'),$('tools'),$('legend'),$('carto'),$('lauCredit'),$('limitedArea')]){
+  for(const element of [$('mode'),$('display'),document.querySelector('.mapactions'),$('tools'),$('legend'),$('carto'),$('lauCredit'),$('limitedArea'),$('noData')]){
     if(element.hidden)continue;
     const box=element.getBoundingClientRect();
     boxes.push([box.left-frame.left-3,box.top-frame.top-3,box.width+6,box.height+6])
@@ -630,6 +633,10 @@ function drawNames(){
       const [x,y]=screen(p.x,p.y),label=placeLabel(p);
       put(x,y,label.text,labelFont(label,'550 12px "Source Sans",sans-serif'),'#3d4c48',7,3,a)
     }
+  }
+  if(db.modernInfo.scoped&&z>=32){
+    const [x,y]=screen(50.85,merc(42.4));
+    put(x,y,tr('Caspian Sea'),'italic 600 15px "Source Serif",serif','#396c77',6,0)
   }
   if(countryView())return;
   if(regionalView()){

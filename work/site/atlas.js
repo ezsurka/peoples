@@ -604,7 +604,8 @@ function loadData(raw){
     }
     const keep=new Set(Object.values(featured).map(v=>v[1]));
     for(const k of Object.keys(regions))if(!keep.has(k)&&!db.mapAreas.includes(k))delete regions[k];
-    regions.europe=['Atlas extent',9.4,34.65,30.25,51.2]
+    regions.europe=['Atlas extent',9.4,34.65,30.25,51.2];
+    regions.continent=['Europe',-12,33.5,65,72]
   }
   $('jump').innerHTML=chapterChoices()+'<optgroup label="Featured maps">'+Object.entries(featured).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><optgroup label="Regions · keep year">'+Object.entries(regions).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'</optgroup><option value="free" disabled>Custom view</option>';
   // Register the remaining state dates as permalinks without crowding the menu.

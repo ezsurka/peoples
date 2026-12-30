@@ -55,6 +55,60 @@ def pack(name, value):
     (OUT/name).write_bytes(gzip.compress(body, compresslevel=7, mtime=0))
 
 
+def caspian_shores(folder):
+    """The Caspian is absent from both the base shoreline and the lakes file."""
+    window = box(45, 34, 57, 49)
+    land = []
+    with shapefile.Reader(str(folder/'earth/ne_10m_admin_0_countries')) as reader:
+        for record in reader.iterShapes(bbox=window.bounds):
+            geom = shape(record.__geo_interface__)
+            if geom.intersects(window):
+                land.append(geom.intersection(window))
+    water = window.difference(sh.union_all(land))
+    assert water.geom_type == 'Polygon' and water.contains(sh.Point(51, 42))
+    assert water.disjoint(window.boundary) and 42 < water.area < 44
+    for ring in [water.exterior, *water.interiors]:
+        yield rounded(project(sh.get_coordinates(ring)), scale)
+
+
+def backdrop(folder, bounds, write):
+    """Keep full detail around the census mask and lighter context elsewhere."""
+    records = list(paths((BUILT/'modern.bin').read_bytes()))
+    # Suez separates the African mainland ring. Remove just this landmass
+    # and its borders. Keep Spain and the nearby Mediterranean islands.
+    tunis = project(np.array([[10., 36.]]))[0]*scale
+    mainland, = [coords for rank, coords in records if not rank and len(coords)>1000
+                 and sh.contains_xy(Polygon(coords), *tunis)]
+    africa = Polygon(mainland).buffer(0.005*scale)
+    sh.prepare(africa)
+    west, north, east, south = np.array(bounds.bounds)*scale
+    atlantic_y = project(np.array([[0., 62.]]))[0,1]*scale
+    for rank, coords in records:
+        if coords is mainland:
+            continue
+        if coords[:,0].max() < -12*scale and coords[:,1].max() < atlantic_y:
+            continue  # Greenland and Iceland
+        if rank and sh.contains_xy(africa, *coords[len(coords)//2]):
+            continue
+        # Simplify continuous runs outside the frame only. Reuse the
+        # original endpoints so the lines join at every zoom level.
+        x, y = coords.T
+        outside = (x<west)|(x>east)|(y<north)|(y>south)
+        if len(coords)>4 and outside.any():
+            segments = []
+            start = 0
+            for end in [*(np.flatnonzero(np.diff(outside))+1), len(coords)]:
+                part = coords[start:end]
+                if outside[start] and len(part)>4:
+                    part = sh.get_coordinates(LineString(part).simplify(.008*scale)).astype(np.int32)
+                segments.append(part)
+                start = end
+            coords = np.concatenate(segments)
+        write(coords, rank or 4)
+    for ring in caspian_shores(folder):
+        write(ring, 5)
+
+
 def main(folder):
     OUT.mkdir(exist_ok=True)
     mask = source_mask(folder)
@@ -87,12 +141,12 @@ def main(folder):
             points = rounded(sh.get_coordinates(ring), scale)
             if len(points) >= 4:
                 write(points, 0)
-    for rank, coords in paths((BUILT/'modern.bin').read_bytes()):
-        for line in cut(LineString(coords/scale)):
-            write(rounded(sh.get_coordinates(line), scale), rank or 4)
+    # 0 is the census mask. 1–3 are LSIB borders, 4 is the shoreline
+    # and 5 contains the water and island rings of the Caspian.
+    backdrop(folder, bounds, write)
     (OUT/'modern.bin').write_bytes(modern)
-    l, t, r, b = frame.bounds
-    data['modernInfo'] = dict(frame=[l,b,r,t], labels=[], precision=scale, scoped=True)
+    outer = json.loads((BUILT/'modernInfo.json').read_bytes())['frame']
+    data['modernInfo'] = dict(frame=outer, labels=[], precision=scale, scoped=True)
     print('Scope', mask.bounds, 'Modern', len(modern), flush=True)
 
     def inputs(name):

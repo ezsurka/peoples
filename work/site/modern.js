@@ -2,7 +2,7 @@
 const modernBorderYear=2025;
 // Decode once, in blocks with independent bounds. Keep a single display
 // tolerance per visible block so a pan need not simplify unchanged lines.
-const coastRings=[],shoreLines=[],modernPaths=[],borderLabels=[];
+const coastRings=[],modernPaths=[],borderLabels=[];
 const maxZoom=10000;
 let coordinateScale,dataFrame;
 function readModern(bytes,info){
@@ -31,12 +31,11 @@ function readModern(bytes,info){
     let a=180,b=180,c=-180,d=-180;
     for(const block of boundaryBlocks(points)){
       block.rank=rank;
-      if(rank===4)shoreLines.push(block);
-      else if(rank)modernPaths.push(block);
+      if(rank>=1&&rank<=3)modernPaths.push(block);
       else blocks.push(block);
       a=Math.min(a,block.a);b=Math.min(b,block.b);c=Math.max(c,block.c);d=Math.max(d,block.d)
     }
-    if(!rank)coastRings.push({blocks,a,b,c,d});
+    if(!rank||rank>=4)coastRings.push({blocks,a,b,c,d,rank});
     if(name)borderLabels.push({name,points,a,b,c,d})
   }
 }
@@ -104,35 +103,35 @@ function appendBoundary(path,f,tolerance){
 // Endpoints of wholly offscreen blocks preserve winding inside the viewport.
 // Land clipping and the inked shore share exactly the same visible vertices.
 function coastPaths(visible,tolerance){
-  const mask=new Path2D(),ink=new Path2D();
+  // A scoped map has an independent census mask (rank 0), continental
+  // land (4) and Caspian water with islands (5). Never ink the census cut.
+  const mask=new Path2D(),ink=new Path2D(),water=new Path2D();
+  const land=db.modernInfo.scoped?new Path2D():mask;
   const [l,b,r,t]=dataFrame;
   for(const ring of coastRings){
     if(!visible(ring)||Math.max(ring.c-ring.a,ring.d-ring.b)*coordinateScale<tolerance*2)continue;
+    const outline=ring.rank===5?water:ring.rank===4?land:mask;
+    const shore=outline!==mask||land===mask;
     const start=ring.blocks[0].points;
-    mask.moveTo(start[0]/coordinateScale,start[1]/coordinateScale);
+    outline.moveTo(start[0]/coordinateScale,start[1]/coordinateScale);
     for(const f of ring.blocks){
       if(!visible(f)){
-        mask.lineTo(f.points[f.to]/coordinateScale,f.points[f.to+1]/coordinateScale);
+        outline.lineTo(f.points[f.to]/coordinateScale,f.points[f.to+1]/coordinateScale);
         continue
       }
       const p=visibleVertices(f,tolerance);
-      ink.moveTo(p[0]/coordinateScale,p[1]/coordinateScale);
+      if(shore)ink.moveTo(p[0]/coordinateScale,p[1]/coordinateScale);
       for(let i=2;i<p.length;i+=2){
         const x=p[i],y=p[i+1],u=x/coordinateScale,v=y/coordinateScale;
-        mask.lineTo(u,v);
+        outline.lineTo(u,v);
+        if(!shore)continue;
         if((x===p[i-2]&&(x===l||x===r))||(y===p[i-1]&&(y===t||y===b)))ink.moveTo(u,v);
         else ink.lineTo(u,v)
       }
     }
-    mask.closePath()
+    outline.closePath()
   }
-  if(db.modernInfo.scoped){
-    // The limit is a display mask, never an invented state border.
-    const shore=new Path2D();
-    for(const f of shoreLines)if(visible(f))appendBoundary(shore,f,tolerance);
-    return {mask,ink:shore}
-  }
-  return {mask,ink}
+  return {mask,ink,land,water}
 }
 function nameBoundaries(put){
   if(borderMode==='off'||z<450)return;
@@ -147,4 +146,78 @@ function nameBoundaries(put){
       }
     }
   }
+}
+
+// Only the background extends beyond the census mask. The same paths are
+// used at rest, in the pan and zoom preview and in the high-resolution PNG.
+const seaInk='#cee1e2';
+function drawBasemap(c,coast){
+  if(db.modernInfo.scoped){
+    c.fillStyle='#f0efe4';c.fill(coast.land,'evenodd');
+    c.fillStyle='#bad9de';c.fill(coast.water,'evenodd');
+    fadeEdges(c)
+  }
+  c.fillStyle='#f6f3e7';c.fill(coast.mask,'evenodd')
+}
+
+// Full colour reaches the Mediterranean islands, southern Türkiye, the
+// Caucasus and the full Caspian. Continue up the Ural river and mountains.
+// These points set a visual margin, never a statistical boundary.
+const atlasContour=[
+  [-22,32],[-6,32],[11,32],[25,32],[34,33.6],[36.4,35.6],[39,36.4],
+  [42.5,36.5],[44.5,37],[45.5,38.5],[47.6,38.4],[49,36.6],[51,36],
+  [54,36.2],[55,38],[55.2,42],[54.8,45],[54,46.6],[52.1,47.5],
+  [51.7,49],[52,50.9],[54.8,51.2],[58.7,51.1],[60.1,53.8],
+  [61.1,56],[60.5,59],[60.1,61.5],[62,63.4],[64,65.6],[63.2,67.1],
+  [58,68.9],[56,70.3],[54,73.6],[46,74],[16,73],[2,71],[-6,64],
+  [-8.7,61.5],[-13,58],[-22,44]
+].map(([x,lat])=>[x,merc(lat)]);
+const contour=new Path2D();
+for(let i=0;i<atlasContour.length;i++){
+  const [x,y]=atlasContour[i],[nx,ny]=atlasContour[(i+1)%atlasContour.length];
+  if(!i){
+    const [u,v]=atlasContour.at(-1);
+    contour.moveTo((x+u)/2,(y+v)/2)
+  }
+  contour.quadraticCurveTo(x,y,(x+nx)/2,(y+ny)/2)
+}
+contour.closePath();
+function insideAtlas(x,y){
+  return !northAtlantic(x,y)&&!containsPoint(africa,x,y)&&!containsPoint(caspian,x,y)&&
+    queryPath.isPointInPath(contour,x,y)
+}
+const marginBox={x:-29,y:-122,width:100,height:94,scale:12};
+let margin;
+function mapMargin(){
+  if(margin)return margin;
+  const canvas=document.createElement('canvas'),{scale,x,y,width,height}=marginBox;
+  canvas.width=width*scale;canvas.height=height*scale;
+  const c=canvas.getContext('2d');
+  c.fillRect(0,0,canvas.width,canvas.height);
+  c.scale(scale,scale);c.translate(-x,-y);
+  // Feather the outside only, with a smoothstep opacity ramp. Rasterize
+  // once at atlas scale, so zooming in cannot allocate a giant blur.
+  c.globalCompositeOperation='destination-out';c.lineJoin='round';
+  let last=1;
+  for(let i=63;i>0;i--){
+    const t=i/64,opacity=t*t*(3-2*t);
+    c.lineWidth=2*4.8*t;c.globalAlpha=1-opacity/last;
+    c.stroke(contour);last=opacity
+  }
+  c.globalAlpha=1;c.fill(contour);
+  // Colour the finished alpha mask once. Repeated blending of an RGB
+  // colour leaves a visible band even over uniform open sea.
+  c.resetTransform();c.globalCompositeOperation='source-in';
+  c.fillStyle=seaInk;c.fillRect(0,0,canvas.width,canvas.height);
+  margin=canvas;
+  return canvas
+}
+function fadeEdges(c,borders=false){
+  if(!db.modernInfo.scoped||mapArea.l>=-10&&mapArea.r<=43&&mapArea.t>=merc(69)&&mapArea.b<=merc(38))return;
+  c.save();
+  if(borders)c.globalCompositeOperation='destination-out';
+  const {x,y,width,height}=marginBox;
+  c.imageSmoothingEnabled=true;
+  c.drawImage(mapMargin(),x,y,width,height);
+  c.restore()
 }

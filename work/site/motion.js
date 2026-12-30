@@ -31,10 +31,10 @@ function makeContext(base){
     contextCanvas.style.width=3*w/ratio+'px';contextCanvas.style.height=3*h/ratio+'px';
     const c=contextCanvas.getContext('2d',{alpha:false});
     mapArea=viewport(w/ratio,h/ratio);
-    c.fillStyle=db.modernInfo.scoped?'#e4e6df':'#cee1e2';c.fillRect(0,0,3*w,3*h);
+    c.fillStyle=seaInk;c.fillRect(0,0,3*w,3*h);
     c.setTransform(z*ratio,0,0,z*ratio,w+ratio*(W/2-cx*z),h+ratio*(H/2-cy*z));
     const coast=coastPaths(intersects,displayTolerance(z,c));
-    c.fillStyle='#f6f3e7';c.fill(coast.mask,'evenodd');
+    drawBasemap(c,coast);
     c.save();
     if(db.modernInfo.scoped)c.clip(coast.mask,'evenodd');
     if(mapStyle==='area'){

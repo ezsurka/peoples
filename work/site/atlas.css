@@ -68,8 +68,10 @@ main{display:grid;grid-template-columns:1fr var(--side);grid-template-rows:minma
 #hint small{display:block;margin:3px 0}
 #hint .line{margin:9px 0 7px}
 #hint .key{font-size:13.5px}
-#noData{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:13px 15px;text-align:center;min-width:220px}
-#noData button{margin:6px auto 0;color:var(--teal);display:flex}
+#noData{position:absolute;bottom:94px;left:20px;display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;max-width:calc(100% - 90px);padding:8px 13px;font-size:14px}
+#noData button{color:var(--teal);display:flex;font-weight:650}
+@media(max-width:880px){#noData{left:12px;bottom:80px}}
+@media(max-width:680px){#noData{left:9px;font-size:13px;gap:3px 9px;padding:7px 10px}}
 #scale,.mapCredit{position:absolute;bottom:11px;font-size:12px;line-height:1.15;color:#3f534e;font-weight:550;text-shadow:0 0 3px #fff,0 0 5px white,0 0 7px white}
 #scale{left:22px;text-align:center;pointer-events:none;border-bottom:1.5px solid currentColor;padding-bottom:3px}
 #scale:after,#scale:before{content:'';position:absolute;width:0;height:5px;border-left:1.5px solid currentColor;bottom:0;left:0}
