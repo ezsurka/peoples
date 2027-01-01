@@ -48,9 +48,18 @@ GEOMETRY = """() => {
   check(result.inferred.every(n=>n.group==='ro'&&!n.edge),'hide internal inferred edges');
   wall[0].group=wall[1].group='hu';
   check(!classifySections(wave).inferred.length,'clear stale colors when no seed remains');
+  // A prior majority in the middle must count as a full vote on both sides.
+  corridor[4].prior={r:[1900,'L','test',100,['ro',70,'hu',30]]};
+  check(classifySections(wave).inferred.length===9&&corridor[4].fromHistory,'propagate a historic fill');
+  corridor[4].prior=null;
   wall[0].group='ro';
   check(classifySections(wave).inferred.length===9,'one-sided propagation up to one exception');
   check(joinSections(wall.reverse(),corridor.reverse()).inferred.length===9,'independent of input order');
+  const seed=part('prior',null,0,0);
+  seed.prior={r:[1900,'L','test',100,['hu',70,'ro',30]]};
+  window.testPrior=sectionEdges([part('n','ro',0,-1),part('w','ro',-1,0),
+    part('s','ro',0,1),part('e','ro',1,0)],[seed]);
+  check(classifySections(testPrior).inferred[0].group==='hu'&&seed.fromHistory,'previous census before neighbors');
   const tie=part('band',null,0,0);
   const border=part('border','hu',0,0,3,3);
   border.f=polygon([border.f.rings[0],part('hole',null,1,1).f.rings[0]],'border');
@@ -89,6 +98,8 @@ GEOMETRY = """() => {
   const hollow=part('outer','hu',0,0,3,3);
   hollow.f=polygon([hollow.f.rings[0],part('hole',null,1,1).f.rings[0]],'outer');
   check(joinSections([hollow],[part('gap',null,1,1)]).inferred.length===1,'hole winding');
+  check(!joinSections([hollow],[part('gap',null,1,1),part('duplicate',null,1,1)]).inferred.length,
+    'competing surveys must not infer the same gap twice');
   // Keep the very same edges for the subsequent checkbox changes.
   const left=part('left','ro',0,0),right=part('right','hu',1,0);
   left.a.r=[1910,'L','test',100,['ro',100]];
@@ -177,6 +188,7 @@ def check(pw, url):
     assert ev("document.querySelectorAll('#blendOptions input').length>sectionMap.groups.size-1")
     click('#blendOptions [value=hu]')
     assert ev("classifySections(testEdges).sections.length===1&&classifySections(testEdges).sections[0].group==='ro'")
+    assert ev("classifySections(testPrior).inferred[0].group==='ro'&&testPrior.enclosed[0].fromHistory")
     check_color()
     assert ev("""()=>{
       const count=(values)=>tileMajority([1910,'L','test',100,values]);
@@ -238,8 +250,42 @@ def check(pw, url):
             click('#period')
         click(f'#periodPopup [data-years="{width}"]')
         assert ev("grouped&&windowSize==="+str(width)+"&&!!sectionMap")
+        assert ev("sectionMap.inferred.every(n=>!n.fromHistory||n.prior.r[0]<firstYear(year))")
     if page.is_visible('#periodPopup'):
         click('#period')
+    # Actual 1920 gaps, including Gánt with four German and two Hungarian
+    # neighbors, and Albac where the raw and displayed survey edges differ.
+    ev("()=>{$('labels').checked=false;changeYear(1920)}")
+    settle()
+    assert ev("""()=>{
+        const expected={M0204029:'hu',M0204024:'hu',UHU21_15750:'de',M6204007:'ro',
+                        UHU21_33321:'hu',M2702014:'hu',M4813003:'sr',M4502009:'hu',M3712007:'ro'};
+        return Object.entries(expected).every(([id,g])=>sectionMap.inferred.some(n=>
+            n.id===id&&n.group===g&&!n.a&&n.fromHistory&&n.prior.r[0]===1910))
+    }""")
+    ev("""()=>{
+        free();cx=22.751;cy=-52.621;z=790;requestMap(true);
+        window.albacPixel=()=>{
+          const [x,y]=screen(22.96906,-52.6366);
+          return [...bg.getImageData(Math.floor(x*dpr),Math.floor(y*dpr),1,1).data]
+        }
+    }""")
+    settle()
+    assert ev("""()=>{
+        const [x,y]=screen(22.96906,-52.6366);
+        const c=document.createElement('canvas').getContext('2d');
+        c.fillStyle=color('ro');c.fillRect(0,0,1,1);
+        tooltip(x,y);
+        return at(x,y)?.id==='M6204007'&&$('hint').innerText.includes('1910')&&
+          $('hint').innerText.includes('No population was added')&&
+          albacPixel().join()===c.getImageData(0,0,1,1).data.join()
+    }""")
+    ev("window.joinedPixel=albacPixel().join()")
+    click('#joinTiles')
+    assert ev("!sectionMap&&!at(...screen(22.96906,-52.6366))?.inferred&&joinedPixel!==albacPixel().join()")
+    click('#joinTiles')
+    assert ev("joinedPixel===albacPixel().join()")
+    print('Earlier census, repeated votes, 1920 inferred colors, tooltip and plain Tiles passed',flush=True)
     page.set_viewport_size(dict(width=360,height=768))
     settle()
     assert page.is_visible('#joinOption')

@@ -1,5 +1,10 @@
 [
   {
+    "at": "2027-01-01T11:11:33Z",
+    "title": "Earlier censuses for gaps in Join tiles",
+    "note": "Join tiles now checks the previous census of a historic area that covers a gap. Hover over the inferred color to see the place and year. Where no earlier majority applies, all but at most one neighboring tile must share a majority. Every fill counts in the next round until no more qualify. The map also recognizes enclosed gaps along adjusted survey edges. Plain Tiles and recorded populations stay unchanged."
+  },
+  {
     "at": "2027-01-01T10:15:38Z",
     "title": "One boundary grid per dataset and time window",
     "note": "In the 1940–1950 window, Oradea and its neighbors now share the same village boundaries. Both tile views prefer the finest eligible grid with data on at least 75% of its tiles. The older survey wins a tie. Each population keeps its census date.",

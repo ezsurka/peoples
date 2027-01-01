@@ -2,7 +2,7 @@
 // different years or questions, or assign a census record to a missing tile.
 const noMajority='noMajority';
 const joinedTiles=()=>mode==='c'&&requestedStyle==='area'&&$('joinTiles').checked;
-const joinHelp='Tiles sharing an edge join when the same group has more than 50%. Gray means No Majority. Enclosed blanks take the same majority as all but at most one neighbor. Filling repeats until no more qualify. Select a place for its local figures.';
+const joinHelp='Tiles sharing an edge join when the same group has more than 50%. Gray means No Majority. Enclosed gaps first use the previous census of a covering historic area. Otherwise all but at most one neighbor must share a majority. Each fill counts in the next round until no more qualify. Select a place for its local figures.';
 let sectionFocus='',sectionMap=null;
 let sectionLayouts=new WeakMap(),sectionGraph=null;
 function tileMajority(r){
@@ -37,35 +37,54 @@ function planSections(){
   }
   // A Groups edit changes membership, never adjacency. Retain the compact
   // edge pairs only for the current layout, even when scrubbing the timeline.
-  if(sectionGraph){
+  if(!sectionGraph)sectionGraph=sectionInventory();
+  if(sectionGraph&&prepareSectionHistory(sectionGraph)){
     sectionMap=classifySections(sectionGraph);
-    sectionLayouts.set(areaPaintOrder,sectionMap);
-    return
+    sectionLayouts.set(areaPaintOrder,sectionMap)
   }
-  const reports=[],blanks=[],occupied=new Map(),grids=new Set(),seen=new Set();
+}
+function sectionInventory(){
+  const reports=[],blanks=[],occupied=new Map(),grids=new Map(),seen=new Set();
   const grid=g=>[g.source,g.year,g.co].join('/');
   let pending=false;
-  function collect(f,id,a,group){
+  function collect(f,id,a,group,owner){
     if(seen.has(f))return;
     seen.add(f);
     if(deferShape(f)){pending=true;return}
     if(group)reports.push({a,f});
-    else blanks.push({id,f})
+    else blanks.push({id,f,owner:owner||commonID(fixedID(id))})
   }
   for(const a of areaPaintOrder){
     if(a.context)continue;
     const g=a.outline,id=geometryID(a),group=tileMajority(a.r);
     occupied.set(id,g);
     for(const k of g.joined||[])occupied.set(k,g);
-    grids.add(grid(g));
+    for(const k of g.localCells||[])occupied.set(k,g);
+    if(g.paths.length){
+      const key=grid(g);
+      if(!grids.has(key))grids.set(key,new Set());
+      grids.get(key).add(a.edition??a.r[0])
+    }
     for(const f of g.paths)collect(f,id,a,group)
   }
   // Restrict missing returns to known cells from the active boundary editions.
   for(const a of gapTiles){
-    for(const f of a.outline.paths)collect(f,geometryID(a));
+    for(const f of a.outline.paths)collect(f,geometryID(a),null,null,a.comparisonID);
     // The clipped remainder already represents these missing survey cells.
     // A second copy would compete with it on the same side of each edge.
     for(const id of a.context)occupied.set(id,a.outline)
+  }
+  for(const [key,dates] of grids)grids.set(key,[...dates].sort((a,b)=>dateRank(b)-dateRank(a)));
+  function missingShape(id,g){
+    // A blank and its neighbors must use the same cleaned survey edges.
+    const base=borderShape(id,g);
+    if(db.refinements?.local?.[id]||db.borderFills?.local?.[id]){
+      for(const t of grids.get(grid(g))){
+        const shape=areaShape(id,[t]);
+        if(shape&&shape!==base&&grid(shape)===grid(g))return shape
+      }
+    }
+    return base
   }
   for(const [id,dates] of outlines){
     const drawn=occupied.get(id);
@@ -74,9 +93,14 @@ function planSections(){
       // Clipping can leave a disconnected survey piece without a return.
       // Check it independently, without borrowing the mainland's majority.
       if(drawn&&(g.paths.length<2||grid(drawn)!==grid(g)))continue;
-      for(const f of g.paths){
+      let owner;
+      for(const t of grids.get(grid(g))){
+        const k=tileOwners.get(t)?.get(id);
+        if(k){owner=commonID(k);break}
+      }
+      for(const f of (drawn?g:missingShape(id,g)).paths){
         if(drawn?.paths.some(o=>o.a<f.c&&o.c>f.a&&o.b<f.d&&o.d>f.b))continue;
-        collect(f,id)
+        collect(f,id,null,null,owner)
       }
     }
   }
@@ -87,14 +111,150 @@ function planSections(){
     if(!outlines.has(f.match)&&!occupied.has(f.match))collect(f,f.match)
   }
   if(pending)return;
-  sectionGraph=sectionEdges(reports,blanks);
-  sectionGraph.roster=areaPaintOrder;
-  sectionMap=classifySections(sectionGraph);
-  sectionLayouts.set(areaPaintOrder,sectionMap)
+  const graph=sectionEdges(reports,blanks);
+  graph.roster=areaPaintOrder;
+  return graph
 }
 
-const sectionScale=100;
+// Missing cells can extend all the way to the edge of a survey. Never
+// transplant a past census onto that unbounded part of the map.
+function enclosedSections(nodes){
+  const open=new Set(),inside=new Set();
+  for(const node of nodes){
+    if(node.neighbors.some(n=>!n.a&&!n.inferred))open.add(node);
+    if(node.neighbors.some(n=>n.a))inside.add(node)
+  }
+  for(const region of [open,inside])for(const node of region){
+    for(const n of node.neighbors)if(n.inferred)region.add(n)
+  }
+  for(const node of open)inside.delete(node);
+  return inside
+}
+function previousSectionRows(id,before){
+  let latest=-Infinity;
+  const rows=[];
+  for(const p of historicContributors.get(id)||[])for(const r of censusSeries(p,true)){
+    if(r[0]>=before||r[0]<latest||!eligible(p,r,'historic'))continue;
+    const outline=boundaryFor(p,r);
+    if(historicID(fixedSource(p,r,outline),r)!==id)continue;
+    if(r[0]>latest){latest=r[0];rows.length=0}
+    rows.push({p,r,outline})
+  }
+  return rows
+}
+// Test containment in the map projection. Splitting a straight survey edge
+// must not change its course by projecting two different sets of vertices.
+const sectionOverlap=(a,b)=>landIntersection(a,[b],y=>y);
+const coversSection=(outline,cell)=>sectionOverlap(cell,outline)>=1-1e-8;
+function prepareSectionHistory(graph){
+  if(graph.historyReady||!officialFirst)return true;
+  // Follow the same dated owners, questions and coverage rules as Historic
+  // Tiles. Fetch counts only for the earlier returns needed by this layout.
+  const before=grouped?firstYear(year):year,missing=new Set(),owners=new Map();
+  for(const node of graph.bounded){
+    const id=node.owner;
+    if(!fixedOutlines.has(id))continue;
+    if(!owners.has(id)){
+      const rows=previousSectionRows(id,before);
+      for(const {r} of rows)if(typeof r[4]==='number')missing.add(r[4]);
+      owners.set(id,{rows,nodes:[]})
+    }
+    owners.get(id).nodes.push(node)
+  }
+  if(waitForSeries([...missing],updateRecords))return false;
+  for(const [id,{rows,nodes}] of owners){
+    if(!rows.length)continue;
+    try{
+      const local=areaPlan(rows,true,false);
+      const previous=poolHistoric(local,null,{asWindow:false}).find(a=>a.comparisonID===id);
+      if(!previous)continue;
+      const {outline,p,r}=previous;
+      if(outline.paths.filter(deferShape).length)continue;
+      for(const node of nodes){
+        if(outline.paths.includes(node.f)||coversSection(outline,{paths:[node.f]})){
+          node.prior={p,r}
+        }
+      }
+    }catch(error){
+      if(!(error instanceof NeededPacket))throw error;
+      missingPackets.add(error.packet)
+    }
+  }
+  if(missingPackets.size||repeatPlan)return false;
+  graph.historyReady=true;
+  return true
+}
+
+const sectionScale=100,clipPrecision=1e-7;
 const sectionCoord=v=>Math.round(v*sectionScale);
+function sectionMask(size){
+  const hidden=new Uint8Array(size),partial=new Map();
+  function hide(j,start,end,lo,hi){
+    if(start>end)[lo,hi]=[hi,lo];
+    if(start===lo&&end===hi){hidden[j]=1;return}
+    if(!partial.has(j))partial.set(j,[]);
+    partial.get(j).push([(lo-start)/(end-start),(hi-start)/(end-start)])
+  }
+  return {hidden,partial,hide}
+}
+// Two surveys can disagree about where an edge is split. Trace the holes
+// in the reporting layer itself, independent of the missing survey cells.
+// Only an unambiguous closed inner ring can establish enclosure.
+function reportHoles(rings,reportSize,full,split){
+  const {hidden,partial,hide}=sectionMask(reportSize);
+  for(const j of full)hidden[j]=1;
+  for(const s of split){
+    hide(s.j,s.a,s.b,s.left,s.right);
+    hide(s.n,s.c,s.d,s.left,s.right)
+  }
+  const next=new Map(),holes=occupiedLand([]);
+  const key=(x,y)=>sectionCoord(x)*2e8+sectionCoord(y);
+  for(const ring of rings){
+    if(!ring.node.a)break;
+    const p=ring.points;
+    for(let i=0;i+2<p.length;i+=2){
+      const j=ring.start+i/2;
+      if(hidden[j])continue;
+      const x=p[i],y=p[i+1],dx=p[i+2]-x,dy=p[i+3]-y;
+      function segment(lo,hi){
+        if(ring.side<0)[lo,hi]=[hi,lo];
+        const u=x+lo*dx,v=y+lo*dy,from=key(u,v),to=key(x+hi*dx,y+hi*dy);
+        if(from===to)return;
+        next.set(from,next.has(from)?null:{from,to,x:u,y:v,node:ring.node})
+      }
+      let end=0;
+      const cuts=partial.get(j);
+      if(cuts)for(const [lo,hi] of cuts.sort((a,b)=>a[0]-b[0])){
+        if(lo>end)segment(end,lo);
+        end=Math.max(end,hi)
+      }
+      if(end<1)segment(end,1)
+    }
+  }
+  for(const start of next.values()){
+    const points=[],neighbors=new Set();
+    let area=0;
+    for(let e=start;e;){
+      points.push(e.x,e.y);
+      neighbors.add(e.node);
+      next.delete(e.from);
+      const v=e.to===start.from?start:next.get(e.to);
+      if(!v)break;
+      area+=(e.x-start.x)*(v.y-start.y)-(v.x-start.x)*(e.y-start.y);
+      if(v===start){
+        if(area<0){
+          points.push(start.x,start.y);
+          const f=polygon([points],'');
+          f.neighbors=neighbors;
+          holes.insert({paths:[f]})
+        }
+        break
+      }
+      e=v
+    }
+  }
+  return holes
+}
 // A disconnected piece is its own vertex in the adjacency graph. A shared
 // census ID alone cannot connect it to the mainland or to another island.
 function sectionEdges(reports,blanks){
@@ -104,7 +264,9 @@ function sectionEdges(reports,blanks){
     node.start=rings.length;
     for(const points of node.f.rings){
       let area=0;
-      for(let i=2;i<points.length;i+=2)area+=points[i-2]*points[i+1]-points[i-1]*points[i];
+      // Translate first so a very small clipped triangle retains its winding.
+      for(let i=2;i<points.length;i+=2)area+=(points[i-2]-points[0])*(points[i+1]-points[1])-
+        (points[i-1]-points[1])*(points[i]-points[0]);
       const side=(area<0?-1:1)*(node.start===rings.length?1:-1);
       rings.push({node,points,side,start:size});
       size+=points.length/2-1
@@ -164,16 +326,15 @@ function sectionEdges(reports,blanks){
     }
     return spans
   }
-  function roundedMatch(ring,i,blank,from){
-    // Only the blank-tile enclosure test permits one source grid unit.
-    const spans=overlappingSpans(ring,i,blank,1);
+  function coveredEdge(ring,i,blank,from,tolerance){
+    const spans=overlappingSpans(ring,i,blank,tolerance);
     if(!spans.length)return false;
     let covered=0;
     for(const span of spans.sort((a,b)=>a.left-b.left)){
-      if(span.left>covered+1)return false;
+      if(span.left>covered+tolerance)return false;
       covered=Math.max(covered,span.right)
     }
-    if(covered<spans[0].b-1)return false;
+    if(covered<spans[0].b-tolerance)return false;
     blank.links.length=from;
     blank.links.push(...spans);
     return true
@@ -199,6 +360,7 @@ function sectionEdges(reports,blanks){
     if(!blank&&(p[i]!==x/sectionScale||p[i+1]!==y/sectionScale||
                 p[i+2]!==u/sectionScale||p[i+3]!==v/sectionScale))cuts.push(j);
     const from=blank?.links.length;
+    let roundedConflict=false;
     for(let n=buckets[slot];n;n=next[n]){
       const other=rings[owner[n]],q=other.points,t=(n-other.start)*2;
       if(other.node===node)continue;
@@ -209,8 +371,14 @@ function sectionEdges(reports,blanks){
       const left=Math.max(lo,low),right=Math.min(hi,high);
       if(right<=left)continue;
       if((c<d?1:-1)*other.side===forward*ring.side){
-        // Competing outlines already occupy this candidate.
-        if(blank)return false;
+        // A very thin clipped triangle can round both its sides onto the
+        // same line. Reject a real overlap, but recheck that cut unrounded.
+        if(blank){
+          const vx=p[i+2]-p[i],vy=p[i+3]-p[i+1];
+          const offsetAt=t=>Math.abs(vx*(q[t+1]-p[i+1])-vy*(q[t]-p[i]));
+          if(Math.max(offsetAt(t),offsetAt(t+2))<=clipPrecision*Math.hypot(vx,vy))return false;
+          roundedConflict=true
+        }
         continue
       }
       if(blank)blank.links.push({j,n,left,right,a,b,c,d,other:other.node});
@@ -222,6 +390,7 @@ function sectionEdges(reports,blanks){
       next[j]=buckets[slot];buckets[slot]=j;owner[j]=k;
       return true
     }
+    if(roundedConflict)return coveredEdge(ring,i,blank,from,clipPrecision);
     const links=blank.links;
     if(links.length===from+1&&links[from].left===lo&&links[from].right===hi)return true;
     let covered=lo;
@@ -229,12 +398,14 @@ function sectionEdges(reports,blanks){
       if(link.left>covered)break;
       covered=Math.max(covered,link.right)
     }
-    return covered===hi||roundedMatch(ring,i,blank,from)
+    // A clipped edge can be shorter than the source grid. Match the exact
+    // cut first, then allow one grid unit only for rounded blank outlines.
+    return covered===hi||coveredEdge(ring,i,blank,from,clipPrecision)||coveredEdge(ring,i,blank,from,1)
   }
-  function scan(node,blank,insertOnly=false){
+  function scan(node,blank,insertOnly=false,partial=false){
     for(let k=node.start;k<node.end;k++){
       const p=rings[k].points;
-      for(let i=0;i+2<p.length;i+=2)if(!match(k,i,blank,insertOnly))return false
+      for(let i=0;i+2<p.length;i+=2)if(!match(k,i,blank,insertOnly)&&!partial)return false
     }
     return true
   }
@@ -262,16 +433,46 @@ function sectionEdges(reports,blanks){
       if(paired[j])continue;
       const ring=rings[owner[j]],node=ring.node;
       if(cache?.node!==node)cache={node};
-      for(const span of overlappingSpans(ring,2*(j-ring.start),cache,1e-7)){
+      for(const span of overlappingSpans(ring,2*(j-ring.start),cache,clipPrecision)){
         if(span.n<reportSize&&!paired[span.n])split.push({node,...span})
       }
       paired[j]=1
     }
   }
-  return {rings,reports,enclosed,size,full:full.subarray(0,used),owner,split,collapsed}
+  const paired=full.subarray(0,used),bounded=enclosedSections(enclosed);
+  if(blanks.length>bounded.size&&reports.length){
+    const holes=reportHoles(rings,reportSize,paired,split);
+    const land=occupiedLand([...reports,...blanks].map(n=>({outline:{paths:[n.f]}})));
+    for(const node of blanks){
+      if(bounded.has(node))continue;
+      const cell={paths:[node.f]};
+      for(const hole of holes.nearby(cell)){
+        const {a,b,c,d}=node.f;
+        if(a<hole.a-1e-6||b<hole.b-1e-6||c>hole.c+1e-6||d>hole.d+1e-6)continue;
+        const gap={paths:[hole]};
+        if(!coversSection(gap,cell))continue;
+        // Exclude islands of real reports and competing survey cells.
+        if(land.nearby(cell).some(f=>f!==node.f&&sectionOverlap(cell,{paths:[f]})>1e-8))continue;
+        if(!node.inferred){
+          const blank={links:[]};
+          scan(node,blank,false,true);
+          node.inferred=true;
+          node.links=blank.links;
+          // A larger hole may contain several separate missing tiles.
+          // Only the matching cell can use the hole's complete neighbor list.
+          node.historyOnly=!coversSection(cell,gap);
+          node.neighbors=node.historyOnly?[...new Set(node.links.map(l=>l.other))]:[...hole.neighbors];
+          enclosed.push(node)
+        }
+        bounded.add(node);
+        break
+      }
+    }
+  }
+  return {rings,reports,enclosed,bounded,size,full:paired,owner,split,collapsed}
 }
 function classifySections({rings,reports,enclosed,size,full,owner,split,collapsed}){
-  const hidden=new Uint8Array(size),partial=new Map();
+  const {hidden,partial,hide}=sectionMask(size);
   for(const j of collapsed)hidden[j]=1;
   for(const node of reports){
     node.parent=node;node.section=null;
@@ -284,12 +485,6 @@ function classifySections({rings,reports,enclosed,size,full,owner,split,collapse
   function connect(a,b){
     const x=root(a),y=root(b);
     if(x!==y)y.parent=x
-  }
-  function hide(j,start,end,lo,hi){
-    if(start>end)[lo,hi]=[hi,lo];
-    if(start===lo&&end===hi){hidden[j]=1;return}
-    if(!partial.has(j))partial.set(j,[]);
-    partial.get(j).push([(lo-start)/(end-start),(hi-start)/(end-start)])
   }
   for(let i=0;i<full.length;i+=2){
     const j=full[i],n=full[i+1],a=rings[owner[j]].node,b=rings[owner[n]].node;
@@ -305,11 +500,16 @@ function classifySections({rings,reports,enclosed,size,full,owner,split,collapse
   }
   for(const link of split)joinSpan(link.node,link);
   // A Groups change reuses the geometry but invalidates every inference.
-  for(const node of enclosed){
-    node.group=null;node.parent=node;node.section=null
-  }
   const inferred=[];
-  let candidates=enclosed;
+  let candidates=[];
+  for(const node of enclosed){
+    node.parent=node;node.section=null;
+    const prior=tileMajority(node.prior?.r);
+    node.fromHistory=!!prior&&prior!==noMajority;
+    node.group=node.fromHistory?prior:null;
+    if(node.group)inferred.push(node);
+    else if(!node.historyOnly)candidates.push(node)
+  }
   while(candidates.length){
     const round=[],remaining=[];
     for(const node of candidates){
@@ -416,7 +616,10 @@ function sectionCaption(section){
     (filled?' · '+fmt(filled)+' '+tr('inferred'):'')
 }
 function inferredNote(node){
-  return `<strong>${sectionCaption(node.section)}</strong><small>${tr('No local return. The color follows neighboring tiles. No population was added.')}</small>`
+  const note=node.fromHistory?
+    tr('Inferred from the previous census')+' · '+esc(formatPlace(node.prior.p))+' · '+node.prior.r[0]+'. '+tr('No population was added.'):
+    tr('No local return. The color follows neighboring tiles. No population was added.');
+  return `<strong>${sectionCaption(node.section)}</strong><small>${note}</small>`
 }
 function drawSections(c,covered,preview=false){
   c.lineWidth=1.1/z;
