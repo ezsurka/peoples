@@ -37,6 +37,22 @@ GEOMETRY = """() => {
   for(const sides of [['ro','ro',gray,gray],['ro','ro','hu',gray],['ro','ro','hu','hu'],['ro','ro','ro',null],[gray,gray,gray,gray]]){
     check(!around(sides).inferred.length,'must leave blank '+sides)
   }
+  // Only an international boundary can stand in for the missing east
+  // side. The one dissenting local neighbor is still allowed.
+  function borderGap(line,east){
+    const gap=part('gap',null,0,0);
+    gap.co='RO';
+    const sides=[part('n','ro',0,-1),part('w','ro',-1,0),part('s','hu',0,1)];
+    if(line)gap.borders=[{a:1,b:0,c:1,d:1,points:line.map(v=>v*coordinateScale),from:0,to:line.length-2}];
+    if(east)sides.push({...part('e','hu',1,0),co:east});
+    return joinSections(sides,[gap]).inferred[0]
+  }
+  const cut=[1,0,1,.6,1,1];
+  check(borderGap(cut)?.group==='ro','split frontier closes an open side');
+  check(borderGap(cut,'HU')?.neighbors.length===3,'exclude the opposite bank');
+  check(borderGap(null,'HU')?.group==='ro','modern country assignments across a rounded cut');
+  check(!borderGap(null,'RO'),'a local fourth neighbor still breaks the tie');
+  check(!borderGap([1,0,1,.6])&&!borderGap([1,1,2,1]),'partial borders and corner touches stay open');
   // Only the two ends of this corridor qualify initially. Five passes
   // are required, even when both ends are processed in the same round.
   const corridor=Array.from({length:9},(_,i)=>part('gap'+i,null,i,0));
@@ -286,6 +302,20 @@ def check(pw, url):
     click('#joinTiles')
     assert ev("joinedPixel===albacPixel().join()")
     print('Earlier census, repeated votes, 1920 inferred colors, tooltip and plain Tiles passed',flush=True)
+    for year, tile, group, prior in [(1930,'M0601026','hr',1910),(1941,'USK21_516279','hu',1930)]:
+        ev('y=>changeYear(y)',year)
+        settle()
+        assert ev("""([tile,group,prior])=>{
+            const node=sectionMap.inferred.find(n=>n.id===tile);
+            return node?.frontier&&node.group===group&&node.prior?.r[0]===prior&&
+              node.neighbors.length>=3&&node.neighbors.every(m=>!m.co||node.co===m.co)
+        }""",[tile,group,prior]),tile
+    # Beside Beba Veche the Serbian return across the frontier has no
+    # vote. The two Romanian neighbors supply the color without counts.
+    assert ev("""sectionMap.inferred.some(n=>n.id==='URO21_155724'&&n.frontier&&!n.fromHistory&&
+        n.group==='ro'&&n.neighbors.length===2&&n.neighbors.every(m=>m.group==='ro')&&
+        n.links.some(l=>l.across&&l.other.a?.p[0]==='Novi Kneževac'))""")
+    print('Modern borders at Tótújfalu, Opatovská Nová Ves and Beba Veche passed',flush=True)
     page.set_viewport_size(dict(width=360,height=768))
     settle()
     assert page.is_visible('#joinOption')

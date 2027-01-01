@@ -1,5 +1,10 @@
 [
   {
+    "at": "2027-01-01T11:33:20Z",
+    "title": "Border gaps in Join tiles",
+    "note": "When a blank tile meets a modern international border, Join tiles ignores the border and tiles across it. The previous census of a covering historic area still comes first. Otherwise, all but one of the neighbours on the same side must agree. Each inferred colour can help fill the next gap. Ordinary Tiles and population counts stay unchanged."
+  },
+  {
     "at": "2027-01-01T11:11:33Z",
     "title": "Earlier censuses for gaps in Join tiles",
     "note": "Join tiles now checks the previous census of a historic area that covers a gap. Hover over the inferred color to see the place and year. Where no earlier majority applies, all but at most one neighboring tile must share a majority. Every fill counts in the next round until no more qualify. The map also recognizes enclosed gaps along adjusted survey edges. Plain Tiles and recorded populations stay unchanged."

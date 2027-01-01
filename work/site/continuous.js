@@ -2,7 +2,7 @@
 // different years or questions, or assign a census record to a missing tile.
 const noMajority='noMajority';
 const joinedTiles=()=>mode==='c'&&requestedStyle==='area'&&$('joinTiles').checked;
-const joinHelp='Tiles sharing an edge join when the same group has more than 50%. Gray means No Majority. Enclosed gaps first use the previous census of a covering historic area. Otherwise all but at most one neighbor must share a majority. Each fill counts in the next round until no more qualify. Select a place for its local figures.';
+const joinHelp='Tiles sharing an edge join when the same group has more than 50%. Gray means No Majority. Gaps first use the previous census of a covering historic area. Otherwise all but at most one neighbor on the same side of the modern border must share a majority. Each fill counts in the next round until no more qualify. Select a place for its local figures.';
 let sectionFocus='',sectionMap=null;
 let sectionLayouts=new WeakMap(),sectionGraph=null;
 function tileMajority(r){
@@ -46,13 +46,17 @@ function planSections(){
 function sectionInventory(){
   const reports=[],blanks=[],occupied=new Map(),grids=new Map(),seen=new Set();
   const grid=g=>[g.source,g.year,g.co].join('/');
+  const country=id=>fixedOutlines.get(commonID(fixedID(id)))?.co;
   let pending=false;
   function collect(f,id,a,group,owner){
     if(seen.has(f))return;
     seen.add(f);
     if(deferShape(f)){pending=true;return}
-    if(group)reports.push({a,f});
-    else blanks.push({id,f,owner:owner||commonID(fixedID(id))})
+    if(group)reports.push({a,f,co:a.outline.co||country(id)});
+    else{
+      owner=owner||commonID(fixedID(id));
+      blanks.push({id,f,owner,co:fixedOutlines.get(owner)?.co||country(id)})
+    }
   }
   for(const a of areaPaintOrder){
     if(a.context)continue;
@@ -86,10 +90,18 @@ function sectionInventory(){
     }
     return base
   }
+  const clipped=[];
   for(const [id,dates] of outlines){
     const drawn=occupied.get(id);
     for(const g of dates.values()){
-      if(drawn===g||!grids.has(grid(g)))continue;
+      if(!grids.has(grid(g)))continue;
+      // The uncut survey can identify a missing edge where the neighbor
+      // across the frontier was trimmed back to its own country.
+      if(db.frontiers.edits[id]){
+        const co=country(id)||g.co;
+        if(co)for(const f of g.paths)clipped.push({a:f.a,b:f.b,c:f.c,d:f.d,co,raw:f})
+      }
+      if(drawn===g)continue;
       // Clipping can leave a disconnected survey piece without a return.
       // Check it independently, without borrowing the mainland's majority.
       if(drawn&&(g.paths.length<2||grid(drawn)!==grid(g)))continue;
@@ -111,7 +123,21 @@ function sectionInventory(){
     if(!outlines.has(f.match)&&!occupied.has(f.match))collect(f,f.match)
   }
   if(pending)return;
+  const borders=occupiedLand([{outline:{paths:modernPaths}},{outline:{paths:clipped}}]);
+  for(const node of blanks){
+    const {a,b,c,d}=node.f,co=node.co;
+    const nearby=borders.nearby({paths:[{a:a-.0001,b:b-.0001,c:c+.0001,d:d+.0001}]});
+    for(const block of nearby){
+      if(block.raw){
+        if(!co||co===block.co)continue;
+        if(deferShape(block.raw)){pending=true;continue}
+        for(const points of block.raw.rings)(node.borders??=[]).push({...block,points,from:0,to:points.length-2})
+      }else (node.borders??=[]).push(block)
+    }
+  }
+  if(pending)return;
   const graph=sectionEdges(reports,blanks);
+  for(const node of blanks)delete node.borders;
   graph.roster=areaPaintOrder;
   return graph
 }
@@ -187,6 +213,69 @@ function prepareSectionHistory(graph){
 
 const sectionScale=100,clipPrecision=1e-7;
 const sectionCoord=v=>Math.round(v*sectionScale);
+function sectionSpan(ux,uy,length,X,Y,U,V,tolerance,side){
+  const c=X*ux+Y*uy,d=U*ux+V*uy;
+  const left=Math.max(0,Math.min(c,d)),right=Math.min(length,Math.max(c,d));
+  if(right-left<=tolerance||(d>c?1:-1)===side)return;
+  const offset=Y*ux-X*uy,slope=((V-Y)*ux-(U-X)*uy)/(d-c);
+  if(Math.abs(slope)>.25||Math.abs(offset+(left-c)*slope)>tolerance||Math.abs(offset+(right-c)*slope)>tolerance)return;
+  return {c,d,left,right}
+}
+// Test the unsimplified national lines, independent of zoom and border
+// visibility. A border closes that stretch without supplying a vote.
+function sectionBorderEdge(blocks,p,i,blank,from,matched){
+  const x=p[i],y=p[i+1],dx=p[i+2]-x,dy=p[i+3]-y,length=Math.hypot(dx,dy);
+  if(!length)return matched;
+  const ux=dx/length,uy=dy/length,unit=1e4/coordinateScale;
+  const l=Math.min(x,p[i+2])-1,r=Math.max(x,p[i+2])+1;
+  const t=Math.min(y,p[i+3])-1,b=Math.max(y,p[i+3])+1;
+  const spans=[];
+  let precision=unit;
+  for(const block of blocks){
+    if(block.a*1e4>r||block.c*1e4<l||block.b*1e4>b||block.d*1e4<t)continue;
+    // An uncut foreign cell can explain an unpaired edge only. Never
+    // displace a shared local edge in the displayed survey.
+    if(block.raw&&matched)continue;
+    const q=block.points,scale=block.raw?1:unit;
+    // As in the neighbor test, a rounded survey cut can shift by one
+    // survey unit. Modern lines retain their own finer clipping grid.
+    const tolerance=block.raw?1:unit*Math.SQRT1_2+clipPrecision;
+    for(let k=block.from;k<block.to;k+=2){
+      const a=q[k]*scale,c=q[k+2]*scale;
+      if(Math.max(a,c)<l||Math.min(a,c)>r)continue;
+      const v=q[k+1]*scale,w=q[k+3]*scale;
+      if(Math.max(v,w)<t||Math.min(v,w)>b)continue;
+      const span=sectionSpan(ux,uy,length,a-x,v-y,c-x,w-y,tolerance,0);
+      if(span){
+        spans.push(span);
+        if(block.raw)precision=1
+      }
+    }
+  }
+  if(!spans.length)return matched;
+  function covered(lo,hi){
+    for(const {left,right} of spans){
+      if(left>lo+precision)return false;
+      lo=Math.max(lo,right);
+      if(lo>=hi-precision)return true
+    }
+    return false
+  }
+  blank.frontier=true;
+  spans.sort((a,b)=>a.left-b.left);
+  const local=[];
+  for(let k=from;k<blank.links.length;k++){
+    const link=blank.links[k],{left,right,a,b}=link;
+    const u=(left-a)/(b-a)*length,v=(right-a)/(b-a)*length;
+    const lo=Math.min(u,v),hi=Math.max(u,v);
+    if(covered(lo,hi))link.across=true;
+    else local.push({left:lo,right:hi})
+  }
+  if(matched)return true;
+  spans.push(...local);
+  spans.sort((a,b)=>a.left-b.left);
+  return covered(0,length)
+}
 function sectionMask(size){
   const hidden=new Uint8Array(size),partial=new Map();
   function hide(j,start,end,lo,hi){
@@ -316,12 +405,8 @@ function sectionEdges(reports,blanks){
       const q=other.points;
       for(let t=0;t+2<q.length;t+=2){
         const X=q[t]-x,Y=q[t+1]-y,U=q[t+2]-x,V=q[t+3]-y;
-        const c=X*ux+Y*uy,d=U*ux+V*uy;
-        const left=Math.max(0,Math.min(c,d)),right=Math.min(length,Math.max(c,d));
-        if(right-left<=tolerance||(d>c?1:-1)*other.side===ring.side)continue;
-        const offset=Y*ux-X*uy,slope=((V-Y)*ux-(U-X)*uy)/(d-c);
-        if(Math.abs(slope)>.25||Math.abs(offset+(left-c)*slope)>tolerance||Math.abs(offset+(right-c)*slope)>tolerance)continue;
-        spans.push({j:ring.start+i/2,n:other.start+t/2,a:0,b:length,c,d,left,right,other:other.node})
+        const span=sectionSpan(ux,uy,length,X,Y,U,V,tolerance,ring.side*other.side);
+        if(span)spans.push({j:ring.start+i/2,n:other.start+t/2,a:0,b:length,...span,other:other.node})
       }
     }
     return spans
@@ -400,26 +485,55 @@ function sectionEdges(reports,blanks){
     }
     // A clipped edge can be shorter than the source grid. Match the exact
     // cut first, then allow one grid unit only for rounded blank outlines.
-    return covered===hi||coveredEdge(ring,i,blank,from,clipPrecision)||coveredEdge(ring,i,blank,from,1)
+    if(covered===hi)return true;
+    // A long national border can contain thousands of unpaired segments.
+    // Check it before searching every nearby survey ring for a rounded edge.
+    if(node.borders&&sectionBorderEdge(node.borders,p,i,blank,from,false))return true;
+    return coveredEdge(ring,i,blank,from,clipPrecision)||coveredEdge(ring,i,blank,from,1)
   }
   function scan(node,blank,insertOnly=false,partial=false){
     for(let k=node.start;k<node.end;k++){
       const p=rings[k].points;
-      for(let i=0;i+2<p.length;i+=2)if(!match(k,i,blank,insertOnly)&&!partial)return false
+      for(let i=0;i+2<p.length;i+=2){
+        const from=blank?.links.length;
+        const matched=match(k,i,blank,insertOnly);
+        if(matched&&blank&&node.borders&&blank.links.length>from)sectionBorderEdge(node.borders,p,i,blank,from,true);
+        if(!matched&&!partial)return false
+      }
     }
     return true
   }
   for(const node of reports)scan(node,null);
   // Index blanks separately so their shared edges can support later rounds.
-  // An uncovered stretch (including coastline) still rules out a candidate.
+  // Only a verified national border can close an otherwise open edge.
   for(const node of blanks)scan(node,null,true);
+  function neighbors(node,blank,hole){
+    node.frontier=blank.frontier;
+    const foreign=other=>node.co&&other.co&&node.co!==other.co;
+    const local=new Set();
+    for(const link of blank.links){
+      // Tiny bends at a clipped junction can touch both sides. A known
+      // foreign survey unit never votes, even if it shares another span.
+      if(foreign(link.other))link.across=true;
+      if(link.across)node.frontier=true;
+      else local.add(link.other)
+    }
+    if(hole&&!node.historyOnly&&!node.frontier){
+      local.clear();
+      for(const other of hole.neighbors){
+        if(foreign(other))node.frontier=true;
+        else local.add(other)
+      }
+    }
+    return [...local]
+  }
   const enclosed=[];
   for(const node of blanks){
     const blank={links:[]};
     if(!scan(node,blank)||!blank.links.length)continue;
     node.inferred=true;
     node.links=blank.links;
-    node.neighbors=[...new Set(node.links.map(link=>link.other))];
+    node.neighbors=neighbors(node,blank);
     enclosed.push(node)
   }
   // Rounding a fractional cut can move it off the straight edge it split.
@@ -461,7 +575,7 @@ function sectionEdges(reports,blanks){
           // A larger hole may contain several separate missing tiles.
           // Only the matching cell can use the hole's complete neighbor list.
           node.historyOnly=!coversSection(cell,gap);
-          node.neighbors=node.historyOnly?[...new Set(node.links.map(l=>l.other))]:[...hole.neighbors];
+          node.neighbors=neighbors(node,blank,hole);
           enclosed.push(node)
         }
         bounded.add(node);
@@ -535,7 +649,7 @@ function classifySections({rings,reports,enclosed,size,full,owner,split,collapse
   }
   for(const node of inferred){
     for(const link of node.links)joinSpan(node,link);
-    if(node.neighbors.every(other=>other.group===node.group)){
+    if(!node.frontier&&node.neighbors.every(other=>other.group===node.group)){
       hidden.fill(1,rings[node.start].start,rings[node.end]?.start??size)
     }
   }
