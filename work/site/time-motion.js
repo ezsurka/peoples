@@ -45,15 +45,14 @@ function startTimeMotion(){
   if(pies)state.labels=timeCopy(fg.canvas);
   else{
     c.drawImage(previous||timeCopy(bg.canvas,fg.canvas),0,0,timeInk.width,timeInk.height);
-    // On rewind the fading bitmap must not carry a later railway into an
-    // earlier period. Reveal the new map immediately under those strokes.
-    if(prev.rail>view.rail){
-      const later=railwayPath(f=>f.built>view.rail&&intersects(f),prev.rail);
+    // Hide superseded alignments immediately, in either time direction.
+    if(prev.rail!==null&&prev.rail!==view.rail){
+      const removed=railwayPath(f=>!railwayShown(f,view.rail)&&intersects(f),prev.rail);
       c.save();
       c.scale(timeInk.width/W,timeInk.height/H);
       c.translate(W/2-cx*z,H/2-cy*z);c.scale(z,z);
       c.globalCompositeOperation='destination-out';c.lineCap=c.lineJoin='round';
-      c.lineWidth=8/z;c.stroke(later);c.restore()
+      c.lineWidth=8/z;c.stroke(removed);c.restore()
     }
   }
   return timeTween=state

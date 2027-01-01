@@ -22,17 +22,21 @@ BUILT = Path('built')
 COUNTRIES = set('ROU MDA SVN HRV BIH SRB KOS MNE ALB MKD BGR GRC'.split())
 
 
-def source_mask(folder):
+def empire_1909(folder):
     with zipfile.ZipFile(folder/'histogis.zip') as archive:
         name, = [n for n in archive.namelist() if n.endswith('osterreich-ungarn__1909-02-27_1918-10-31.geojson')]
         empire = json.loads(archive.read(name))
         assert empire['properties']['id'] == 9950
+    return shape(empire['geometry'])
+
+
+def source_mask(folder):
     with shapefile.Reader(str(folder/'earth/ne_10m_admin_0_countries')) as reader:
         countries = {r.record['ADM0_A3']: shape(r.shape.__geo_interface__)
                      for r in reader.iterShapeRecords() if r.record['ADM0_A3'] in COUNTRIES | {'TUR'}}
     # The straits separate East Thrace from Anatolia in the source dataset.
     thrace, = [g for g in countries['TUR'].geoms if g.contains(sh.Point(26.56, 41.68))]
-    return sh.union_all([shape(empire['geometry']), thrace, *(countries[k] for k in sorted(COUNTRIES))])
+    return sh.union_all([empire_1909(folder), thrace, *(countries[k] for k in sorted(COUNTRIES))])
 
 
 def pieces(geom, kind):

@@ -91,7 +91,7 @@ main{display:grid;grid-template-columns:1fr var(--side);grid-template-rows:minma
 #settings label{display:block;margin:12px 0 0;font-weight:600;font-size:14px}
 select:not(#jump){display:block;background:var(--paper);padding:6px 9px;border-radius:6px;border:1px solid #cbd4ce;margin-top:5px;width:100%;font-weight:465;font-size:15px;height:37px}
 #settings .check{display:flex;align-items:center;gap:8px;font-weight:460}
-#railRow .railSample{width:29px;height:7px;background:linear-gradient(#454543,#454543) center/100% 1.5px no-repeat,repeating-linear-gradient(90deg,transparent 0 3px,#454543 3px 4.5px,transparent 4.5px 7px)}
+#railRow .railSample{width:29px;height:7px;background:linear-gradient(#454543,#454543) center/100% 1.5px no-repeat,linear-gradient(#454543,#454543) center/1.5px 100% no-repeat}
 #railYear{margin-inline-start:auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--teal);font-weight:600}
 #railRow input:not(:checked)~*{opacity:.45}
 #settings #railNote{margin:2px 0 0;padding-inline-start:24px}

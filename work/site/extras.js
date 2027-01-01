@@ -91,7 +91,9 @@ function recordNotes(p,r,outline=displayBoundary(p,r)){
  $('toSources').onclick=()=>sources()
 }
 function railwayCredits(){
- return `<p><b>Railways</b> show approximate routes built by the end of the selected year or window. For example, 1910–1920 includes openings through 1919. A route stays on the map after closure. The lines show where railways had been built, without indicating frequency or continued service. Gaps can reflect missing dates.</p>
+ return `<p><b>Railways</b> show approximate routes built by the end of the selected year or window. For example, 1910–1920 includes tracks documented by 1919. Closures do not remove tracks. Coverage varies and gaps can occur where surveys meet.</p>
+ <p>From 1917 the historic Kingdom of Hungary and Croatia-Slavonia use Zsuzsa Frisnyák’s ${anchor(gist,'GISta Hungarorum')} railway map (OTKA K 111766, CC BY-NC). Her ${anchor('https://timelord.blog.hu/2018/01/17/elkeszult_magyarorszag_vasuttorteneti_alapterkepe','reconstruction from the 1917 timetable')} documents which lines existed then. Earlier years use the dated European map.</p>
+ <p>Italy uses ${anchor('https://data.mendeley.com/datasets/rjwccjgy7z/1','Italian railway development, 1839–1913')} by Carlo Ciccarelli and Peter Groote (CC BY 4.0). Both national surveys replace the earlier linework within their historic borders. The atlas projects and simplifies the routes and adds later dated lines.</p>
  <p>${anchor('https://icr.ethz.ch/data/rshapes/','RShapes 1.0')} by Carl Müller-Crepon and Luc Girardin supplies European lines dated 1834–1921, digitized from maps by Bernard and Raymond Cima. The atlas simplifies and projects these lines under ${anchor('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0')}. See Cederman, Girardin, Müller-Crepon and Pengl (2025), <i>Nationalism and the Transformation of the State</i>.</p>
  <p>Additional dated lines come from ${anchor('https://www.openhistoricalmap.org/copyright','OpenHistoricalMap contributors')} (public domain and CC0). Coverage is partial after 1921 and in England and Wales at earlier dates.</p>`
 }
@@ -308,6 +310,9 @@ function exportCSV(history,components=false){
  csv(rows,components?profile[0]+'-entries-'+selectedTile.r[0]:history?profile[0]+'-census-history':'Europe-census-'+periodTitle())
 }
 const railCredit='RShapes · Müller-Crepon & Girardin (adapted, CC BY-NC-SA 4.0) · OpenHistoricalMap contributors';
+function surveyRailCredit(cutoff){
+ return [cutoff>=1917?'GISta · Zs. Frisnyák (CC BY-NC)':'',cutoff>=1839?'Ciccarelli & Groote (CC BY 4.0)':''].filter(Boolean).join(' · ')
+}
 function exportImage(){
  const result=document.createElement('canvas'),factor=Math.max(2,Math.min(4,Math.floor(5600/W)));
  const c=result.getContext('2d'),lines=[];
@@ -323,7 +328,8 @@ function exportImage(){
    lines.push(line)
  }
  const cutoff=railwayCutoff(),short=W<710;
- const foot=(short?182:150)+($('lauCredit').hidden?0:20)+lines.length*20+
+ const surveyRail=surveyRailCredit(cutoff);
+ const foot=(short?182:150)+($('lauCredit').hidden?0:20)+lines.length*20+(surveyRail?19:0)+
    (short&&reusedKey?21:0)+(cutoff===null?0:short?40:21);
  const before=[dpr,bg,fg];dpr=factor;
  result.width=Math.round(W*dpr);result.height=Math.round((H+foot)*dpr);
@@ -386,11 +392,15 @@ function exportImage(){
    const caption=tr('Railways')+' ≤ '+cutoff+(cutoff>1921?' · '+tr('Partial coverage after 1921.'):'');
    c.strokeStyle='#343637';c.lineWidth=1.2;
    c.beginPath();c.moveTo(16,81);c.lineTo(47,81);c.stroke();
-   c.lineWidth=5;c.setLineDash([1,5]);c.stroke();c.setLineDash([]);
+   c.beginPath();c.moveTo(31.5,78.5);c.lineTo(31.5,83.5);c.stroke();
    c.fillText(caption+(short?'':'   /   '+railCredit),55,86,W-71);
    if(short){
      c.translate(0,19);c.font='12px "Source Sans"';
      c.fillText(railCredit,16,86,W-32)
+   }
+   if(surveyRail){
+     c.translate(0,19);
+     c.fillText(surveyRail,short?16:55,86,W-(short?32:71))
    }
  }
  const census=surveyView()?'Surveys and rates · questions and populations vary':countryView()?'Country returns · hollow diamonds locate very small circles':regionalView()?'Regional census tables · Kocsis et al. · KSH · GISta · Eurostat GISCO':db.chapter==='districts'?'Population Statistics · Atlas Fontium · Institute of History PAS and Warsaw University of Technology (CC BY 4.0, simplified and grouped)':db.chapter==='trentino'?'ISTAT / ISPAT · Eurostat GISCO © EuroGeographics for the administrative boundaries':'GISta · Á. E. Varga · TK · Population Statistics · E. Kalmár · K. Kocsis · europeanpeoplesatlas.org · GUS · Datatowel · ASTAT · ISTAT · Statistics Austria · Swiss FSO · ČÚZK · Ostafin et al.';

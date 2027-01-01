@@ -4,18 +4,32 @@ The web and offline builds read the compiled files under `research/map`. Rebuild
 
 ## Railway linework
 
-The map uses the compiled [railways.json](../../built/railways.json). From `work/`, use `python3 -B -m research.geometry.railways /path/to/railways` to rebuild from the two raw files below. The command reuses the atlas's existing mainland exclusion and 2021 England and Wales polygons, so it needs `built/modern.bin` and `built/west.json`.
+The map uses the compiled [railways.json](../../built/railways.json). From `work/`, use `python3 -B -m research.geometry.railways "$DATA/railways"` to rebuild from the files below. Use the same raw data directory as the map extent build, including `$DATA/earth/ne_10m_admin_0_countries` and `$DATA/histogis.zip`. The command also reads `built/modern.bin` and `built/west.json`. Web and offline releases contain the compiled linework and make no railway service requests.
 
 | Input | Snapshot | SHA-256 |
 |---|---|---|
 | [RShapes.geojson](https://icr.ethz.ch/data/rshapes/RShapes.geojson) | RShapes 1.0, 20,661 features | `c1e52458c7b325153ce079d0d4f3a129fd3549ed21cb8cfce67bb8bf031fde68` |
+| `gista/vasutvonal.shp` | [GISta, EPSG:3857](https://gistory.hu/docs/1_MO-HOR_Shp/1_MO-HOR_Shp_EPSG3857/), 846 railway features | `f435db4d973496b074505a415205c5688a4676680cda0111d3d8bd20a0a8b7a8` |
+| `gista/vasutvonal.dbf` | Section identifiers | `3e90a778738ea8d84411824aae6739dfaabfc29062200723a46430f99e3717ab` |
+| `gista/vasutallomas.shp` | Optional station check, 2,995 points | `154fb67bc76e5aeef12e8422e0dc39dcb154d1b05151eacd9095ced8b4f89215` |
+| `gista/MO_Megye.shp` | 63 historic counties | `8e291d065a084d08ac3ee49681d99258ce5ce5f94c2c9dba503f5972dbe04b3a` |
+| `gista/HR_Megye.shp` | 8 historic counties | `328b241f5f73a7a502b8b58268ba87b0baa5719c04c3add410618f28b624a330` |
+| [italy.json](https://services.arcgis.com/PHrUCWXcVq4HQRPl/arcgis/rest/services/Italian_railway_development/FeatureServer/0/query?where=1%3D1&outFields=OID%2CYearConstruction%2CCodeExcel%2CTRUNK%2CMAINLIGHT%2CSTANDNARROW&returnGeometry=true&outSR=3857&f=json) | Ciccarelli and Groote, ItalyRailways, 1,059 features | `ac9dabf4bb73eb50163d74023ad8f27e6255166e7f81a65330cd58d6491536bc` |
 | `ohm.json` | [OpenHistoricalMap Overpass](https://overpass-api.openhistoricalmap.org/api/interpreter), 2027-01-01 11:24:13 UTC, 36,781 ways | `1fe01a30368dc785aab629f10e37b5907e89d41cbfe382b6986994f3784d61f3` |
 
-For a new snapshot send the `OHM_QUERY` in [railways.py](railways.py) to the Overpass endpoint as the `data` parameter. The service changes over time. Retain the original response and record the time and checksum. Treat a partial response as an error. Recheck the date split when updating either input.
+Keep the matching SHX and DBF files for all three GISta layers. The [section catalogue](https://gistory.hu/docs/6_vasuti_alapterkep_hasznalata_honlapra/) lists 848 entries. Use the 846 actual line features, preserving the five multipart records and the identifiers in the DBF. Do not generate missing routes from names. Use the union of the county exteriors to retire the European drawing from 1917. Earlier periods keep the dated routes. The atlas never assigns the full timetable to an earlier year.
+
+The [Italian network](https://data.mendeley.com/datasets/rjwccjgy7z/1) replaces European routes dated through 1913 inside its footprint. Keep both main and light lines, including narrow gauge. Omit the 216 modelled access links without a construction year. The footprint uses Natural Earth Italy including enclaves, a 0.08° coastal margin for imprecise offshore lines, and excludes neighbouring countries and the HistoGIS 9950 empire. Neither national survey clips the other's linework. Later RShapes additions retain their dates. Keep cross-border paths split at the survey edge without drawing presumed connections.
+
+For a new snapshot send the `OHM_QUERY` in [railways.py](railways.py) to the Overpass endpoint as the `data` parameter. The service changes over time. Retain the original response and record the time and checksum. Treat a partial response as an error. Recheck the date split when updating any input.
 
 The import uses the RShapes year through 1921. Before 1922 an OpenHistoricalMap way qualifies only when its middle vertex lies in the England and Wales footprint missing from RShapes. Later ways can occur anywhere on the atlas. Only railways without a service tag qualify. The script checks calendar dates, omits open-ended or uncertain dates and uses the later bound of a documented range. It excludes future years, unresolved date corrections and incompatible licenses. An end date cannot supply a missing build date.
 
-Each path is an array of the year, the positive RShapes line ID or negative OpenHistoricalMap way ID, and alternating x and y deltas from zero in 1/10,000 of a projected degree. Simplification tolerance is 2.5 grid units. Each path starts a separate stroke. The source IDs allow checking short sections and multi-part lines against the raw data. See [credits and reuse terms](../../../Research-notes.md#railways).
+Each path starts with `[since, source, until]`. A cutoff includes the path when it reaches `since` and precedes `until`, or indefinitely from `since` if `until` is zero. These limits record source availability and replacement. Positive integers identify RShapes lines, negative integers identify OpenHistoricalMap ways, `G` prefixes GISta section IDs and `I` prefixes Italian OIDs. Alternating x and y deltas follow from zero in 1/10,000 of a projected degree. Each path starts a separate stroke.
+
+Only RShapes receives a nine-sample moving average along each path. The radius tapers from at most 140 grid units to zero at either endpoint. Those paths are simplified to eight grid units before splitting. The final encoding simplifies all paths at 2.5 grid units. Run `python3 -B test_railways.py ../index.html` on a fresh build to check dates, replacement, tie spacing and export credits. See [credits and reuse terms](../../../Research-notes.md#railways).
+
+Add `"$DATA/railways"` as the second test argument to rebuild in memory, check both survey interiors for residual European linework and compare station offsets with the original GISta lines. The 2,994 station features include 2,995 points. Of these, 2,987 lie within five grid units of both the published and compiled routes. The eight exceptions already present in GISta are Kőbánya felső, Szentmártonkáta, Pancsova, Bosnjaci, Zupanje Szávapart, Kalodva, Deményháza and Nyárádremete. No lines were added to reach them. Station agreement checks the transfer of the survey into the atlas. It cannot establish the historical accuracy of the survey itself.
 
 ## Rebuilding the boundary files
 
