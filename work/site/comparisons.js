@@ -162,7 +162,7 @@ function questionGroups(tiles){
   }
   return [...groups.values()].sort((a,b)=>areaPriority(a[0].r)-areaPriority(b[0].r))
 }
-function poolHistoric(tiles,rejected=null,{allowNamesake=true}={}){
+function poolHistoric(tiles,rejected=null,{allowNamesake=true,asWindow=grouped}={}){
   const groups=new Map(),eligible=[];
   for(const a of tiles){
     const id=historicID(geometryID(a),a.r),fixed=fixedOutlines.get(id);
@@ -199,7 +199,7 @@ function poolHistoric(tiles,rejected=null,{allowNamesake=true}={}){
       (tile.laterLinks??=new Map()).set(p,link);
       tile.fragment=true
     }
-    drawEdition(tile)
+    drawEdition(tile,asWindow)
   }
   return eligible
 }
@@ -386,6 +386,7 @@ function syncTile(){
 function comparisonLabel(a){
   const g=a.outline;
   if(g.pointOnly)return 'Location only · no separate survey boundary';
+  if(g.inferred)return 'Inferred boundary · '+g.year+' '+g.source;
   if(nativeCensus(g)){
     const n=g.fineTiles?.length||(g.annual?1:g.components.length);
     return (n>1?n+' local areas · ':'')+g.year+' '+g.source+' outline'

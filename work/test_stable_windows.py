@@ -14,6 +14,12 @@ with sync_playwright() as pw:
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto((root/name).as_uri(), timeout=120000)
         page.wait_for_selector('#loading', state='hidden', timeout=120000)
+        if name=='index.html':
+            # The Coverage tables publish 1, 10 and 20 years. Apply the
+            # same independent grid and parcel checks to the five-year UI.
+            audit = page.evaluate_handle((Path(__file__).parent/'research/map_audit.js').read_text())
+            audit.evaluate("a=>a.period(5,'auto')")
+            audit.dispose()
         page.evaluate("""()=>{
           initFixed();planTiling();basis='auto';mapStyle='area';requestedStyle='historic';
           historicTiles=true;preferredYear=null;offsetYear=0;
@@ -53,21 +59,32 @@ with sync_playwright() as pw:
                 rows.sort((a,b)=>b.r[3]-a.r[3]);
                 const plan=areaPlan(rows),used=new Set(),places=new Set(),rejected=new Map(),claimed=new Set();
                 const tiles=poolHistoric(grouped?latestTiles(plan):plan,rejected);
+                if(!db.chapter&&width===20&&start===1920){
+                  // Both dated lists use the same 1910 survey. The more
+                  // complete crosswalk retains two independent communes.
+                  for(const [id,cells] of [['URO21_65099','M5404018'],['URO21_60026','M6201009,M6201015']]){
+                    const area=tiles.find(a=>geometryID(a)===id);
+                    if(area?.outline.localCells?.join()!==cells)throw Error('Missing local parcels '+id)
+                  }
+                }
                 for(const tile of tiles){
                   const id=geometryID(tile),ref=fixedOutlines.get(id),r=tile.r;
+                  const stamp=tile.grid?.stamp??tile.annualStamp??r[0];
                   if(used.has(id)||rejected.has(id)||!interval.includes(r[0])||
                      (tile.outline.base||tile.outline)!==ref||tile.outline!==historicOutline(id,r[0],tile)||
                      (tile.outline.pointOnly?tile.outline.paths.length||tile.edition!=null:
-                       tile.outline!==(ref.display||ref)&&tile.edition!==r[0])||
+                       tile.outline!==(ref.display||ref)&&tile.edition!==stamp)||
                      !meetsLandMinimum(tile.landShare)&&!(tile.namesakeCoverage&&tile.landShare>0&&
                        reportingNamesake(id,tile.parts||[tile])))throw Error('Inconsistent comparison '+id+' '+start);
-                  const v=drawingVersion(ref,r[0],tile),fit=v?.source&&surveyFit(ref.territory,v.source,v.vintage,r[0]);
-                  if(v?.cells&&!v.cells.length&&!tile.outline.pointOnly)throw Error('Empty reporting area '+id+' '+r[0]);
-                  if(fit&&fit[2].includes(r[2])&&!tile.outline.pointOnly&&
-                     (tile.edition!==r[0]||tile.outline.year!==v.vintage||tile.outline.source!==v.source))
+                  const v=drawingVersion(ref,stamp,tile),fit=v?.source&&surveyFit(ref.territory,v.source,v.vintage,stamp);
+                  if(tile.grid?.name==='local'&&tile.outline!==(ref.display||ref))throw Error('Coarse grid '+id);
+                  if(tile.grid?.name==='early'&&tile.grid.matched<.75*tile.grid.total)throw Error('Sparse grid '+id);
+                  if((tile.grid?.name==='early'||!tile.grid&&fit&&fit[2].includes(r[2]))&&!tile.outline.pointOnly&&
+                     (tile.edition!==stamp||tile.outline.year!==(tile.grid?.year??v.vintage)||
+                       tile.outline.source!==(tile.grid?.source??v.source)))
                     throw Error('Mixed survey '+id+' '+r[0]);
                   if(v?.source)for(const cell of tile.outline.fineTiles||[]){
-                    const k=[r[0],v.source,v.vintage,cell].join('|');
+                    const k=[v.source,v.vintage,cell].join('|');
                     if(claimed.has(k))throw Error('Repeated survey cell '+k);
                     claimed.add(k)
                   }

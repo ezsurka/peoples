@@ -41,7 +41,7 @@ with sync_playwright() as pw:
         // inventories omitted from the Automatic view. A link does not imply
         // that a historic area clears the reporting-land threshold.
         for(const p of byYear[t])for(const r of p[5])if(r[0]===t){
-          const m=metadata(r),g=boundaryFor(p,r),id=localSource(p,r,g),ref=fixedSource(p,r,g,id);
+          const m=metadata(r),g=boundaryFor(p,r),id=localGridID(p,r,g,false),ref=fixedSource(p,r,g);
           counts[r[1]]++;m.observations++;
           if(id)m.local_link++;
           if(ref)m.historic_link++;

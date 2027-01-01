@@ -88,8 +88,9 @@ def check(pw, url, mobile):
     assert ev("""()=>{
       const sk=mapped.filter(a=>mapTerritory(a)==='SK');
       const older=sk.filter(a=>a.r[0]===1980);
-      return older.length===11&&older.every(a=>a.edition===1980)&&sk.some(a=>a.r[0]===1991)&&
-        mapped.every(a=>a.edition==null||a.edition===a.r[0])
+      const series=sk.filter(a=>a.r[2].startsWith('tksk'));
+      return older.length===11&&series.some(a=>a.r[0]===1991)&&series.every(a=>
+        a.outline.pointOnly||a.edition===1980&&a.outline.source==='GISta'&&a.outline.year===1910)
     }""")
     visit('local-SK-2000-10-historic')
     change('#layers')
@@ -140,9 +141,63 @@ def check(pw, url, mobile):
     assert ev("""selectedTile.outline.fineTiles.length===8&&
         tileByID.get('URO21_30149').outline.fineTiles.length===6""")
     visit('local-RO-1940-10-historic')
-    assert ev("""()=>tileByID.get('URO21_27560').edition===1941&&
-      mapped.some(a=>a.r[0]===1948&&mapTerritory(a)==='RO')&&
-      mapped.every(a=>a.r[0]!==1948||mapTerritory(a)!=='RO'||!a.edition)""")
+    assert ev("tileByID.get('URO21_27560').edition===1941")
+    # Reproduce the chart click that used to put 48 towns on a 2021 grid.
+    page.goto(url+'#oradea-1977-historic')
+    page.wait_for_function("comparison?.id==='URO21_26564'&&selectedTile?.r[0]===1977")
+    settle()
+    change('#plot [aria-label^="1948 "]')
+    assert ev("""()=>{
+      const ro=mapped.filter(a=>mapTerritory(a)==='RO'&&!a.outline.pointOnly);
+      const city=selectedTile,neighbors=ro.filter(a=>a!==city&&a.outline.paths.some(f=>
+        city.outline.paths.some(q=>q.a<f.c&&q.c>f.a&&q.b<f.d&&q.d>f.b)));
+      const cells=ro.flatMap(a=>a.outline.localCells);
+      return city.r[0]===1948&&city.r[3]===82282&&
+        city.outline.fineTiles.join()==='M3700001,M3709005,M3709043'&&
+        ro.filter(a=>a.r[0]===1948).length===48&&ro.filter(a=>a.r[0]===1941).length===1060&&
+        ro.every(a=>a.edition===1941&&a.outline.source==='GISta'&&a.outline.year===1910)&&
+        cells.length===new Set(cells).size&&neighbors.length>=7&&
+        neighbors.every(a=>landIntersection(city.outline,[a.outline],y=>y)<1e-10)
+    }""")
+    change('#areas')
+    assert ev("""()=>mapped.filter(a=>mapTerritory(a)==='RO').every(a=>
+      a.outline.source==='GISta'&&a.outline.year===1910)""")
+    change('#historic')
+    # The sparse town list on its own cannot support the village grid.
+    # Activating a single year must leave Oradea's statistics untouched.
+    change('#period')
+    change('#single')
+    assert ev("""()=>!grouped&&year===1948&&selectedTile.r[3]===82282&&
+      mapped.filter(a=>mapTerritory(a)==='RO').length===48&&
+      mapped.every(a=>mapTerritory(a)!=='RO'||a.outline.source==='GISCO'&&a.outline.year===2021)""")
+    for country, start, series in [('RO', 1940, 'v'), ('RS', 1920, 'tkva'), ('SK', 1980, 'tksk')]:
+        visit(f'local-{country}-{start}-20-historic')
+        for control in (None, '#areas'):
+            if control:
+                change(control)
+            assert ev("""([country,prefix])=>{
+              const rows=mapped.filter(a=>mapTerritory(a)===country&&a.r[2].startsWith(prefix));
+              return new Set(rows.map(a=>a.r[0])).size>=2&&rows.every(a=>
+                a.outline.pointOnly||a.outline.source==='GISta'&&a.outline.year===1910)
+            }""", [country, series]), (country, control)
+            if country=='RO':
+                assert ev("""()=>{
+                  const a=tileByID.get('URO21_40303');
+                  return a?.outline.pointOnly&&geometryDetails(a.outline,a.r).includes('marker')
+                }""")
+        change('#historic')
+    # A coarser choice can make additional, already imported returns
+    # drawable. Reconcile identities and totals against the full roster.
+    page.goto(url+'#local-HR-1953-1-areas')
+    page.wait_for_function("!grouped&&year===1953&&requestedStyle==='area'")
+    settle()
+    assert ev("""()=>{
+      const tiles=mapped.filter(a=>a.r[2]==='+HR1953N');
+      const rows=tiles.flatMap(a=>a.parts||[a]);
+      return tiles.length===444&&tiles.every(a=>a.outline.source==='GISCO')&&
+        rows.length===654&&new Set(rows.map(a=>a.p[6])).size===654&&
+        rows.reduce((n,a)=>n+a.r[3],0)===3616904
+    }""")
     visit('local-RO-2010-10-historic')
     assert ev("""()=>{
       const valea=tileByID.get('URO21_65099'),agas=tileByID.get('URO21_21007');

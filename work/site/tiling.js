@@ -5,17 +5,24 @@ const tileChoices=new WeakMap(),tilePlans=new WeakMap(),localContributors=new Ma
 const parallelReturns=new WeakSet();
 let planned=false,historicTiles=false;
 const minimumCoverage=.75;
+// The survey date and the ownership table date are different. On the very
+// same survey prefer a table assigning land to more of the reporting areas.
+const olderGrid=(a,b)=>(a.year??Infinity)-(b.year??Infinity)||
+  (a.source||a.name||'').localeCompare(b.source||b.name||'')||
+  (b.assigned||0)-(a.assigned||0)||(a.stamp??0)-(b.stamp??0);
+const finerGrid=(a,b)=>b.size-a.size||olderGrid(a,b);
 function chooseLayer(layers){
-  const ranked=layers.filter(a=>a.size).sort((a,b)=>b.size-a.size);
-  // A sparse final layer remains useful where there is no coarser alternative.
-  return ranked.find(a=>a.total&&a.matched/a.total>=minimumCoverage)||ranked.at(-1)
+  const ranked=layers.filter(a=>a.size).sort(finerGrid);
+  // At equal resolution the older survey also wins a sparse fallback.
+  return ranked.find(a=>a.total&&a.matched/a.total>=minimumCoverage)||
+    ranked.find(a=>a.size===ranked.at(-1).size)
 }
-// The denominator is the number of records, including unmatched points.
-// Multiple observations in one polygon all count. Grid size only ranks
-// resolution. A failed match on the selected grid stays a point.
+// Establish the dated crosswalk before combining inventories for a window.
+// Preserve these links for census membership and measured reporting land.
 function chooseGrid(key,batch,inventory,names){
   const layers=names.map(name=>({
-    name,size:inventory[name].size,total:batch.entries.length,
+    name,size:inventory[name].size,year:comparisonOutline(inventory[name].values().next().value)?.year,
+    total:batch.entries.length,
     matched:batch.entries.reduce((n,e)=>n+Number(!!e[name]),0)
   }));
   const choice=chooseLayer(layers);
@@ -24,8 +31,157 @@ function chooseGrid(key,batch,inventory,names){
   resolutionPlans.set(key,plan);
   for(const entry of batch.entries)for(const r of entry.rows){
     tilePlans.set(r,plan);
+    if(inventory.local&&entry.local)municipalLinks.set(r,entry.local);
+    if(inventory.local&&entry.early)surveyLinks.set(r,entry.early);
     tileChoices.set(r,entry[choice.name]||null)
   }
+}
+// A publication split into county volumes is one survey. Keep neighbouring
+// publications independent, even when both lie inside the same country.
+const municipalLinks=new WeakMap(),surveyLinks=new WeakMap(),surveyRegions=new Map(),surveyForRow=new WeakMap();
+const surveysByOwner=new Map();
+function surveyRegion(r,regional){
+  if(regional)return 'RO|Transylvania';
+  return censusTerritory(r)+'|'+r[2].replace(/^tksk\d+$/,'tksk')
+}
+function indexSurveyRow(r,id,owner){
+  const plan=tilePlans.get(r);
+  const regional=plan?.region.startsWith('v')||!plan&&censusTerritory(r)==='RO'&&inRegionalSurvey(owner);
+  if(!regional&&(!plan||!unitsByRegion.has(plan.region)))return;
+  const key=surveyRegion(r,regional);
+  if(!surveyRegions.has(key))surveyRegions.set(key,{dates:new Map(),periods:new Map()});
+  const group=surveyRegions.get(key),t=r[0];
+  surveyForRow.set(r,group);
+  if(!group.dates.has(t))group.dates.set(t,{reported:new Set(),owners:new Set(),local:new Set()});
+  const data=group.dates.get(t);
+  const local=municipalLinks.get(r)||(!plan&&id);
+  if(local)data.local.add(local);
+  if(owner){
+    data.owners.add(owner);
+    addCandidate(surveysByOwner,owner,group)
+  }
+  const cell=surveyLinks.get(r);
+  if(cell){
+    data.reported.add(cell);
+    for(const k of incorporatedCells(cell,t))data.reported.add(k)
+  }
+  if(plan?.choice.name==='early')data.available=true;
+}
+// Score distinct cells over the same reporting territory. Every parcel of
+// a participating owner counts, including those with no census observation.
+// A repeated question, repeated village or second date fills a cell once.
+function periodGrid(group,t,asWindow=grouped){
+  if(!group||!officialFirst||!fixedOutlines.size)return;
+  const start=asWindow?firstYear(t):t,end=start+(asWindow?windowSize:1);
+  const key=start+'|'+end;
+  if(group.periods.has(key))return group.periods.get(key);
+  const dates=[...group.dates].filter(([y])=>y>=start&&y<end);
+  const reported=new Set(),owners=new Set(),local=new Set();
+  for(const [,d] of dates){
+    for(const k of d.reported)reported.add(k);
+    for(const k of d.owners)owners.add(k);
+    for(const k of d.local)local.add(k)
+  }
+  const layers=[];
+  if(reported.size&&local.size){
+    const ref=comparisonOutline(local.values().next().value);
+    const size=Math.max(owners.size,local.size);
+    layers.push({name:'local',size,matched:local.size,total:size,year:ref?.year});
+    for(const [stamp,d] of dates){
+      if(!d.available)continue;
+      const surveys=new Map();
+      for(const id of owners){
+        const v=drawingVersion(fixedOutlines.get(id),stamp);
+        if(!v?.source||!v.cells.length)continue;
+        const key=v.source+'|'+v.vintage;
+        if(!surveys.has(key))surveys.set(key,{cells:new Set(),source:v.source,year:v.vintage,assigned:0});
+        const survey=surveys.get(key);
+        survey.assigned++;
+        for(const k of v.cells)survey.cells.add(k)
+      }
+      for(const {cells,source,year,assigned} of surveys.values()){
+        let matched=0;
+        for(const k of cells)if(reported.has(k))matched++;
+        if(matched)layers.push({name:'early',size:cells.size,total:cells.size,matched,year,source,stamp,assigned})
+      }
+    }
+  }
+  const choice=layers.length>1?chooseLayer(layers):null;
+  for(const layer of layers)if(layer.name==='early')layer.reported=reported;
+  if(choice?.name==='local')choice.survey=layers.filter(a=>a.name==='early').sort(finerGrid)[0];
+  group.periods.set(key,choice);
+  return choice
+}
+function gridForTile(tile,asWindow){
+  const row=tile.roster?.[0]||tile.parts?.[0]||tile;
+  return periodGrid(surveyForRow.get(row.r),row.r[0],asWindow)
+}
+function localGridID(p,r,g,asWindow=grouped){
+  const id=localSource(p,r,g);
+  if(!officialFirst||tilePlans.get(r)?.choice.name!=='early')return id;
+  const grid=periodGrid(surveyForRow.get(r),r[0],asWindow);
+  return grid?.name==='local'?municipalLinks.get(r)||null:id
+}
+// A later municipal return is indivisible. Draw its whole footprint on
+// the winning survey, reserving any independently reported local cells.
+function drawLocalGrid(tiles,asWindow=grouped){
+  if(!officialFirst)return tiles;
+  const pending=new Map(),used=new Set();
+  for(const a of tiles){
+    const grid=gridForTile(a,asWindow),id=geometryID(a);
+    if(nativeCensus(a.outline)){
+      const stamp=nativeStamp(fixedOutlines.get(fixedID(id)),a.r[0],asWindow);
+      if(stamp!==a.r[0]&&outlines.get(id)?.has(stamp)){
+        a.outline=areaShape(id,[stamp]);a.edition=stamp
+      }
+    }
+    if(grid?.name!=='early'||a.outline.source===grid.source&&a.outline.year===grid.year){
+      for(const k of a.outline.joined||[id])used.add(k);
+      continue
+    }
+    const {p,r}=a.parts?.[0]||a;
+    const owner=historicID(fixedSource(p,r,boundaryFor(p,r),id),r);
+    const ref=fixedOutlines.get(owner);
+    if(!pending.has(ref))pending.set(ref,[]);
+    pending.get(ref).push({a,id,grid})
+  }
+  for(const [ref,entries] of pending){
+    // A unit without an independent parcel cannot take a neighbour's land.
+    const drawing=ref&&gridOutline(ref,entries[0].grid);
+    const cells=drawing?.localCells||[];
+    const units=new Map(),claims=new Map();
+    for(const {a,id} of entries){
+      for(const unit of a.outline.group?.units||[id])addCandidate(units,unit,id)
+    }
+    if(entries.length>1)for(const k of cells){
+      for(const [unit] of Object.values(db.official.links[k]||{})){
+        for(const id of units.get(unit)||[])addCandidate(claims,k,id)
+      }
+    }
+    for(const {a,id,grid} of entries){
+      const local=cells.filter(k=>!used.has(k)&&(entries.length===1||
+        claims.get(k)?.size===1&&claims.get(k).has(id)));
+      for(const k of local)used.add(k);
+      // Pie selection and Tiles must point at the same outline. A filter
+      // can reserve different parcels, so key by the exact unclaimed set.
+      const whole=local.length===cells.length&&(cells.length||entries.length===1);
+      const variants=grid.localShapes??=new WeakMap();
+      const base=a.outline;
+      if(!variants.has(base))variants.set(base,new Map());
+      const cache=variants.get(base),key=[id,ref?.fixedID,!!whole,...local].join('|');
+      if(!cache.has(key)){
+        const shape=whole?drawing:local.length?surveyEdition(ref,grid.stamp,
+          {source:grid.source,vintage:grid.year,series:true,cells:local,tiles:local}):null;
+        const paths=shape?.paths||[];
+        a.outline={...base,unit:id,paths,pointOnly:!paths.length,inferred:shape?.inferred,
+          source:paths.length?grid.source:null,year:paths.length?grid.year:null,localCells:local};
+        if(!repeatPlan)cache.set(key,a.outline)
+      }else a.outline=cache.get(key);
+      a.grid=grid;
+      if(a.outline.paths.length)a.edition=grid.stamp
+    }
+  }
+  return tiles
 }
 function addCandidate(index,id,p){
   if(!index.has(id))index.set(id,new Set());
@@ -250,7 +406,10 @@ function indexContributors(){
   for(const p of places)for(const r of p[5]){
     const g=boundaryFor(p,r),id=localSource(p,r,g);
     if(id)addCandidate(localContributors,id,p);
+    const local=municipalLinks.get(r);
+    if(local&&local!==id)addCandidate(localContributors,local,p);
     const ref=fixedSource(p,r,g,id);
+    indexSurveyRow(r,id,ref&&historicID(ref,r));
     if(ref){
       const owner=historicID(ref,r);
       addCandidate(historicContributors,owner,p);
@@ -277,8 +436,8 @@ function indexContributors(){
   indexSurveyTransfers(transfers,reports);
   officialFirst=preference;planned=true
 }
-function resolvedID(p,r,outline=boundaryFor(p,r),historic=historicTiles){
-  return historic?fixedSource(p,r,outline):localSource(p,r,outline)
+function resolvedID(p,r,outline=boundaryFor(p,r),historic=historicTiles,asWindow=grouped){
+  return historic?fixedSource(p,r,outline):localGridID(p,r,outline,asWindow)
 }
 function localSource(p,r,outline){
   if(officialFirst&&tileChoices.has(r)){

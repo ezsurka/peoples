@@ -25,12 +25,12 @@ def check(pw, url, mobile, folder=None):
           a.p[6],a.r[0],a.r[3],a.r[2],historicTiles?'historic':mapStyle,a.outline?.year,
           (a.parts||[a]).length,a.outline?.paths.length])""")
         expected = census[year]
+        target = 1980 if year == 1991 and page.evaluate('grouped&&windowSize===20') else year
         assert len(result) == len(expected), (year, view, len(result))
         assert {k:n for k,_,n,*_ in result} == {unit_id(r['code']):r['population'] for r in expected}
         for key, t, n, series, actual, vintage, units, paths in result:
             assert (t, series, actual, units) == (year, f'wCZ{year}N', view, 1)
             if view != 'pie':
-                target = 1991 if view == 'historic' and year >= 1961 and not finer else year
                 assert paths and vintage == target, (key, year, view, vintage, paths)
         print(year, view, len(result), sum(v[2] for v in result), flush=True)
 

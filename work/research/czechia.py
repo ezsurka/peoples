@@ -67,7 +67,7 @@ def district_note(year):
     if year == 1950:
         return 'People present. The census groups Ukrainian and Russian together.'
     note = ('Resident population of each whole district, including land outside the visible frame. '
-            'Historic Tiles use 1991 districts for comparison.')
+            'Historic Tiles follow the same district identifiers across censuses.')
     if year == 1961:
         note += (' The district and regional tables agree. Their sum differs from the national summary '
                  'by one more German and one fewer Hungarian.')
@@ -137,7 +137,7 @@ def verify_districts(measured, scoped):
         latest = {t-t%width:t for t in sorted(years)}
         for start, year in latest.items():
             for style in ('pie','area','historic'):
-                vintage = 1991 if style == 'historic' and year >= 1961 else year
+                vintage = 1980 if width == 20 and year == 1991 else year
                 rows = expected[width, start, style] = []
                 for row in years[year]:
                     uid = unit_id(row['code'])

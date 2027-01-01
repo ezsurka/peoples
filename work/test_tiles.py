@@ -57,6 +57,31 @@ with sync_playwright() as pw:
             sync()
 
         check('M3707035',1900,2558,1)
+        assert ev("""()=>{
+          const local={size:10,year:2021,total:10,matched:10};
+          const old={size:10,year:1910,total:10,matched:8};
+          const fine={size:20,year:2022,total:20,matched:15};
+          const sparse={...fine,matched:14};
+          const covered={...old,stamp:1930,assigned:9},partial={...old,stamp:1920,assigned:7};
+          return chooseLayer([partial,covered])===covered&&
+            chooseLayer([local,old])===old&&chooseLayer([old,local])===old&&
+            chooseLayer([old,fine])===fine&&chooseLayer([sparse,local])===local
+        }""")
+        # A closed ring around one town supplies the entire missing tile.
+        # Unenclosed, shared and already owned locations stay unassigned.
+        assert ev("""()=>{
+          const rect=(x,y,w,h)=>polygon([[x,y,w,y,w,h,x,h].map(n=>n*1e4)],'demo');
+          const around=[rect(0,0,1,3),rect(1,0,2,1),rect(2,0,3,3),rect(1,2,2,3)];
+          const box={l:-1,r:4,t:-1,b:4},p={x:1.5,y:1.5};
+          const hole=(land,other=[])=>enclosedGap('town',p,box,land,other);
+          const f=hole(around);
+          const ring=polygon([rect(0,0,3,3).rings[0],rect(1,1,2,2).rings[0]],'ring');
+          const island=hole([ring]);
+          return f&&f.a===1&&f.b===1&&f.c===2&&f.d===2&&
+            island&&island.a===1&&island.b===1&&island.c===2&&island.d===2&&
+            !hole(around.slice(1))&&!hole(around,[{x:1.7,y:1.2}])&&
+            !hole([...around,rect(1,1,2,2)])
+        }""")
         assert not p.locator('#plot [aria-label^="1956 "]').count()
         assert ev("""()=>{
           const r=resolutionPlans.get('vbh|1900');

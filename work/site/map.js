@@ -73,6 +73,8 @@ function referenceFor(p,r){
 const hasArea=a=>!!a.outline;
 const borrowed=a=>hasArea(a)&&a.outline.year!==a.r[0];
 function geometryNote(g,r){
+  if(g?.inferred)return 'Inferred boundary · '+g.year+' '+g.source;
+  if(g?.pointOnly)return 'Location only · no separate survey boundary';
   if(g&&sovietRegion(r[2]))return 'Reconstructed reporting area · approximate boundary';
   if(g?.joined)return g.joined.length+' local cells · '+g.year+' '+g.source+' outline for '+r[0]+' data';
   if(!g||g.year===r[0])return '';
@@ -81,7 +83,9 @@ function geometryNote(g,r){
 }
 function geometryDetails(g,r){
   if(!g)return '';
+  if(g.inferred)return 'The surrounding survey tiles enclose a gap around this town. Their shared edges define its inferred boundary.';
   if(g.pointOnly)return 'The survey has no separate boundary for this area. The marker shows its location. Its census figures and history remain separate.';
+  if(g.localCells?.length&&!g.fixedID)return 'The outline uses '+g.localCells.length+' local survey '+(g.localCells.length===1?'tile.':'tiles.')+' The census total stays with the reporting unit.';
   if(db.additions?.[r[2]]?.geography)return db.additions[r[2]].geography;
   if(g.joined)return 'The '+r[0]+' return for '+anchorFor(g.joined[0])[0]+' includes '+g.joined.slice(1).map(k=>anchorFor(k)[0]).join(', ')+'. These places share one total.';
   if(g.divided)return 'The modern border divides the 1910 survey area. Each side has its own returns.';
@@ -950,7 +954,7 @@ function paint(){
   labelHits=[];
   $('noData').hidden=mode!=='c'||timelineIndex>=0;
   const a=mode==='c'?mapSelection():pin?[null,null,null,...pin]:null;
-  if(historicTiles)for(const m of hit){
+  if(mapStyle==='area')for(const m of hit){
     if(!m.outline?.pointOnly)continue;
     c.beginPath();c.arc(m.x,m.y,m.radius,0,Math.PI*2);
     c.fillStyle=key?color(key,m.r[1]):mixColor(m.r);
@@ -1000,7 +1004,7 @@ function nearbyHits(items,x,y,areas){
   return bins[row(y)*cols+col(x)]||[]
 }
 function at(x,y){
-  if(historicTiles)for(const m of nearbyHits(hit,x,y,false)){
+  if(mapStyle==='area')for(const m of nearbyHits(hit,x,y,false)){
     if(m.outline?.pointOnly&&(m.x-x)**2+(m.y-y)**2<=(m.radius+2)**2)return m
   }
   if(!historicTiles)for(const v of labelHits)if(inLabel(v,x,y))return v.item;

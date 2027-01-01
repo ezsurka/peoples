@@ -13,15 +13,14 @@
   }
   for(const p of places)for(const r of p[5])inventoryRow(r);
   for(const rows of Object.values(db.communeReturns||{}))for(const r of Object.values(rows))inventoryRow(r);
-  // Compare the actual drawings across dates, filters, windows and table
-  // views. A dataset's geographic scope comes from the input crosswalk,
-  // never from the outline being tested. Keep each side of a frontier.
-  const grids=new Map();
-  function checkGrid(a,id,country){
+  // Audit the entire displayed period, independent of the planner. Years
+  // and county volumes are not separate licences to change the grid.
+  function checkGrid(a,id,country,grids,cells){
     const g=a.outline;
     if(g.pointOnly){
-      check(historicTiles&&!g.paths.length&&g.base===fixedOutlines.get(id)&&
-        drawingVersion(g.base,a.r[0],a)?.cells.length===0,'Invalid location marker '+id);
+      check(!g.paths.length&&!g.source&&(!historicTiles||g.base===fixedOutlines.get(id))&&
+        (a.grid?.name==='early'||historicTiles&&!drawingVersion(g.base,a.r[0],a)?.cells.length),
+        'Invalid location marker '+id);
       return
     }
     check(g.paths.length>0&&g.source,'Missing tile geometry '+id);
@@ -29,14 +28,17 @@
     let contributors=rows;
     // At a junction one comparison can include returns from both
     // datasets. A statistical link alone supplies no second polygon.
-    if(historicTiles&&g.localCells&&rows.length>1&&rows.some(q=>q.r[2]!==rows[0].r[2])){
-      const owners=rows.filter(q=>reportingCells(q.p,q.r).some(k=>g.localCells.includes(k)));
-      if(owners.length)contributors=owners
+    if(rows.length>1&&rows.some(q=>q.r[2]!==rows[0].r[2])){
+      const primary=rows.filter(q=>q.r[2]===a.r[2]);
+      const owners=g.localCells?rows.filter(q=>reportingCells(q.p,q.r).some(k=>g.localCells.includes(k))):[];
+      contributors=owners.length?owners:primary.length?primary:rows
     }
     for(const {p,r} of contributors){
-      const scope=/^w?RO\d/.test(r[2])&&(historicTiles?inRegionalSurvey(id):
-        tilePlans.get(r)?.region.startsWith('v'))?'Transylvania':country;
-      const batch=[requestedStyle,country,scope,r[2],r[0]].join('|');
+      const regional=country==='RO'&&(/^v[a-z]{2}$/.test(r[2])||
+        /^(w?RO|RC)\d/.test(r[2])&&(historicTiles?inRegionalSurvey(id):
+          tilePlans.get(r)?.region.startsWith('v')||!tilePlans.has(r)&&inRegionalSurvey(id)));
+      const series=regional?'Transylvania':r[2].replace(/^tksk\d+$/,'tksk');
+      const batch=[requestedStyle,country,series].join('|');
       // Dated unions at the former Galicia border contain cells from
       // each of two adjoining cadastral inventories. Check both by cell.
       const sources=g.source.includes(' + ')&&g.localCells?
@@ -51,8 +53,14 @@
         if(!before)grids.set(batch,{grid,id})
       }
     }
+    for(const k of g.localCells||g.joined||[]){
+      const key=[country,g.source,g.year,k].join('|');
+      check(!cells.has(key),'Repeated survey parcel '+key+' '+cells.get(key)+' / '+id);
+      cells.set(key,id)
+    }
   }
   function scan(field){
+    const grids=new Map(),cells=new Map();
     const ids=new Set(),points=new Set(),addresses=new Set(),countries={};
     let population=0;
     for(const a of mapped){
@@ -63,7 +71,7 @@
               'No overlapping namesake below land minimum '+id)
       }else check(!a.namesakeCoverage,'Unexpected namesake exception '+id);
       const country=mapTerritory(a);
-      if(mapStyle==='area')checkGrid(a,id,country);
+      if(mapStyle==='area')checkGrid(a,id,country,grids,cells);
       countries[country]=(countries[country]||0)+1;
       let total=0;
       for(const q of a.parts||[a]){

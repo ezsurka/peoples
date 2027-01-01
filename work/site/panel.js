@@ -307,7 +307,7 @@ function detail(){
       else if(label)out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}"><span class="outlineCue">${esc(label)}</span></p>`;
       else out+=`<p class="outlineText" title="${esc(geometryDetails(outline,r))}">${t} outline · ${esc(outline.source)}</p>`
     }
-    if(outline?.joined)out+='<p class="small">'+esc(geometryDetails(outline,r))+'</p>';
+    if(outline?.joined||outline?.inferred)out+='<p class="small">'+esc(geometryDetails(outline,r))+'</p>';
     if(historicTiles&&selectedTile?.roster){
       out+='<p class="small">The published municipality total covers this area. Village subtotals are listed separately in Tiles.</p>'
     }else if(historicTiles&&selectedTile?.namesakeCoverage){
@@ -324,7 +324,10 @@ function detail(){
     if(historicTiles&&outline?.fineTiles){
       const ids=outline.fineTiles;
       const names=ids.map(k=>db.refinements.cellNames?.[k]||anchorFor(k)?.[0]||swissGeometries.get(k)?.seat?.[0]||(k.startsWith('X')?'Unnamed tile '+k:k));
-      out+=`<details class="edgeSource"><summary>How this outline was drawn</summary><p class="small">${esc(refinedDescription(outline,selectedTile.edition))}</p><p class="small" translate="no">${names.map(esc).join(' · ')}</p></details>`
+      const grid=selectedTile.grid;
+      const period=grid?.name==='early'&&nameLanguage==='en'?
+        `In ${periodTitle()}, ${fmt(grid.matched)} of ${fmt(grid.total)} survey tiles in the reporting area have data (${formatShare(100*grid.matched/grid.total)}). The minimum for this grid is ${minimumCoverage*100}%. `:'';
+      out+=`<details class="edgeSource"><summary>How this outline was drawn</summary><p class="small">${esc(period+refinedDescription(outline,selectedTile.edition))}</p><p class="small" translate="no">${names.map(esc).join(' · ')}</p></details>`
     }
     if(mapStyle==='area'&&!historicTiles&&outline?.trimmed)out+=`<p class="small">Follows the modern national border.</p>`;
     if(historicTiles&&selectedTile?.comparisonID==='URO21_31379'){

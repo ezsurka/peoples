@@ -65,20 +65,20 @@ function markSettlementCoverage(a){
   const note=settlementScope(a.r);
   if(note){a.scopeNote=note;a.fragment=true}
 }
-function placement(p,r,outline,historic=historicTiles){
-  const fine=resolvedID(p,r,outline,historic);
+function placement(p,r,outline,historic=historicTiles,asWindow=grouped){
+  const fine=resolvedID(p,r,outline,historic,asWindow);
   if(!fine)return null;
   const native=!!outline&&(outline.unit||outline.shape||outline.year===r[0]||r[0]===1910||
     r[2].startsWith('ksh')||r[2].startsWith('wIT')||['h80','h90','h00','hr00','h20','h30','h41'].includes(r[2]));
   const parent=native||officialFirst?null:db.spatial.parents[p[6]];
   return {fine,parent,visit:parent||fine,native:!!native}
 }
-function areaPlan(rows,historic=historicTiles){
+function areaPlan(rows,historic=historicTiles,asWindow=grouped){
   planTiling();
   const counts=new Map(),pending=[],units=new Map();
   for(const a of rows){
     if(officialFirst&&parallelReturns.has(a.r))continue;
-    const place=placement(a.p,a.r,a.outline,historic);
+    const place=placement(a.p,a.r,a.outline,historic,asWindow);
     if(!place)continue;
     const {fine,parent,visit,native}=place;
     counts.set(visit,(counts.get(visit)||0)+1);
@@ -192,7 +192,7 @@ function displayBoundary(p,r){
 // belong to the same edition as its accepted tiles and comparison targets.
 const recentLayouts=new Map();
 function planDisplay(){
-  if(historicTiles)initFixed();
+  if(historicTiles||officialFirst&&db.refinements&&!regionalView())initFixed();
   const signature=mode==='c'&&!regionalView()?[recordSignature(),year,key].join('/'):null;
   const cached=recentLayouts.get(signature);
   if(cached){
@@ -213,6 +213,7 @@ function planDisplay(){
   const plan=regionalView()?all:mode==='c'?areaPlan(tileRows()):[];
   const edition=grouped&&officialFirst&&!regionalView()?latestTiles(plan):plan;
   const tiles=historicTiles?poolHistoric(edition,rejectedAreas):edition;
+  if(!historicTiles&&officialFirst&&!regionalView())drawLocalGrid(tiles);
   tiles.sort((a,b)=>b.r[3]-a.r[3]);
   mapped=mapStyle==='pie'?all:tiles;
   for(const a of tiles){

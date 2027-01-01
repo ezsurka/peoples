@@ -261,6 +261,7 @@ const featured={
  'arad-1900':['Arad · 1900','arad',1900,'c','M4400001'],
  'turnu-1966':['Turnu · 1966','frontier',1966,'c','M4501007'],
  'arad-1977':['Arad · 1977','arad',1977,'c','M4400001'],
+ 'oradea-1948':['Oradea · 1948','oradea',1948,'c','M3700001'],
  'oradea-1977':['Oradea · 1977','oradea',1977,'c','M3700001'],
  'giris-1977':['Girișu de Criș · 1977','oradea',1977,'c','M3709021'],
  'giris-1910':['Girișu de Criș · 1910','oradea',1910,'c','M3709021'],
@@ -722,7 +723,7 @@ function styleControls(){
     tr(historicBorders!=='fixed'&&db.refinements?'Historic Tiles join local boundaries.':'Historic Tiles keep one reference outline.')+' '+historicCoverageRule():
     !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':
     mapStyle==='pie'?'Pie Charts show individual returns with the same outlines as Tiles.':
-    'Tiles keep published boundaries. Settlement grids aim to match at least 75% of places. Stripes show the historic area mix where a local return is missing.';
+    'The map uses the finest eligible grid with reports on at least 75% of its tiles. Older surveys win ties. Stripes show the historic area mix where a local return is missing.';
   if(joinedTiles())$('areaExplain').textContent=joinHelp;
   $('localRow').lastChild.textContent=tr(joinedTiles()?'Section boundaries':'Local boundaries');
   $('sizeRow').hidden=mode!=='c'||mapStyle==='area'||surveyView();

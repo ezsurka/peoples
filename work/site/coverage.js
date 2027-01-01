@@ -74,12 +74,12 @@ function censusCoverage(v){
     for(const p of members||[]){
       const r=choose(p,t,asWindow);
       if(!r)continue;
-      const outline=boundaryFor(p,r),local=resolvedID(p,r,outline);
+      const outline=boundaryFor(p,r),local=resolvedID(p,r,outline,historicTiles,asWindow);
       if(local&&historicID(local,historicTiles&&r)===id)rows.push({p,r,outline})
     }
-    const parts=areaPlan(rows);
+    const parts=areaPlan(rows,historicTiles,asWindow);
     const tiles=asWindow?latestTiles(parts):parts;
-    const result=historicTiles?poolHistoric(tiles):tiles;
+    const result=historicTiles?poolHistoric(tiles,null,{asWindow}):drawLocalGrid(tiles,asWindow);
     seenGroups.set(key,result);
     return result
   }
@@ -93,15 +93,17 @@ function censusCoverage(v){
     }
     const g=boundaryFor(p,r);
     if(officialFirst){
-      const k=resolvedID(p,r,g);
+      const k=resolvedID(p,r,g,historicTiles,asWindow);
       if(!k)return false;
       const id=historicID(k,historicTiles&&r);
       if(historicTiles){
-        // The winning return determines both the date and the local grid.
+        // The winning return and its period can select different dates.
         // A fixed-outline prefilter would miss land on a dated edge.
-        return visibleGroup(id,r[0],asWindow).some(a=>geometryID(a)===id&&touches(a.outline))
+        return visibleGroup(id,r[0],asWindow).some(a=>geometryID(a)===id&&
+          (a.outline.pointOnly?inFrame(a.p.x,a.p.y,v):touches(a.outline)))
       }
-      if(historicMembers.has(id)&&asWindow)return visibleGroup(id,r[0],true).some(a=>touches(a.outline));
+      if(historicMembers.has(id)&&asWindow||surveyForRow.has(r)&&municipalLinks.get(r)===k)
+        return visibleGroup(id,r[0],asWindow).some(a=>a.outline.pointOnly?inFrame(a.p.x,a.p.y,v):touches(a.outline));
       return touches(reportingOutline(k,r,areaShape(k,r)))
     }
     if(g?.unit||g?.shape)return touches(borderShape(g.unit||g.shape,g));

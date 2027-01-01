@@ -1,5 +1,11 @@
 [
   {
+    "at": "2027-01-01T10:15:38Z",
+    "title": "One boundary grid per dataset and time window",
+    "note": "In the 1940–1950 window, Oradea and its neighbors now share the same village boundaries. Both tile views prefer the finest eligible grid with data on at least 75% of its tiles. The older survey wins a tie. Each population keeps its census date.",
+    "map": "oradea-1948-historic"
+  },
+  {
     "at": "2027-01-01T10:10:55Z",
     "title": "Cleaner outlines and gap filling in Join tiles",
     "note": "Join tiles now fills the enclosed gap by Csögle and checks the remaining gaps after each pass. A gap takes a color only when all but at most one neighboring tile share a majority. Internal dots and lines near Kecskemét and Săcueni have been removed. Inferred colors leave the census figures unchanged."

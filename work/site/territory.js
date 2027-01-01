@@ -139,7 +139,9 @@ function reportingCells(p,r){
   // much smaller or detached local survey polygon.
   const commune=communeUnits.get(r);
   if(commune)return [commune];
-  const k=resolvedID(p,r,undefined,false);
+  // The reporting footprint is evidence from the original census. A
+  // coarser display grid cannot turn partial reporting into full land.
+  const k=localSource(p,r,boundaryFor(p,r));
   if(!k)return [];
   if(k===p[6]&&incorporations.has(k))return [k,...incorporatedCells(k,r[0])];
   // officialFor distinguishes the earlier settlement series from the

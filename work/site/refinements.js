@@ -2,6 +2,7 @@
 // whole vintage, including predecessors without a code after a split.
 const nativeCensus=g=>g?.co==='GB'||g?.co==='IE'||g?.unit?.startsWith('DCZ');
 const finerVintages=new Set();
+const annualGrids=new Map();
 function prepareVintages(){
   const grouped=new Map();
   if(!db.official.unions)return grouped;
@@ -24,9 +25,15 @@ function indexVintages(g,dates,include){
     const union=db.official.unions[g.fixedID]?.[t];
     const tiles=union?.[0]||[locals[0].unit];
     if(tiles.length!==locals.length)throw Error('Incomplete boundary inventory '+g.fixedID);
-    // Use the annual grid throughout the survey if even one reference
-    // area combines several units. One-to-one district series stay fixed.
+    // One-to-one district series can also win by survey age.
     if(tiles.length>1)finerVintages.add(g.source+'|'+t);
+    const key=g.co+'|'+g.source;
+    if(!annualGrids.has(key))annualGrids.set(key,new Map());
+    const editions=annualGrids.get(key);
+    if(!editions.has(t))editions.set(t,{year:t,size:0,owners:new Set()});
+    const layer=editions.get(t);
+    layer.size+=tiles.length;
+    layer.owners.add(g.fixedID);
     const paths=union?.[1]?union[1].map(rings=>polygon(rings,g.fixedID)):
       union?g.paths:locals[0].paths;
     const shape={...g,base:g,year:t,paths,code:locals.map(item=>item.code).join(' + '),
@@ -34,6 +41,16 @@ function indexVintages(g,dates,include){
     g.editions.set(t,{shape});
     for(const f of paths)cellsIn({l:f.a,r:f.c,t:f.b,b:f.d},include)
   }
+}
+// Annual boundary files are alternatives only where their reporting
+// rosters agree. Older, unrelated administrations remain independent.
+function nativeStamp(g,t,asWindow){
+  if(!asWindow||!g||!officialFirst)return t;
+  const layers=annualGrids.get(g.co+'|'+g.source),base=layers?.get(t);
+  if(!base)return t;
+  if(!base.peers)base.peers=[...layers.values()].filter(q=>q.owners.size===base.owners.size&&
+    [...base.owners].every(id=>q.owners.has(id))).sort((a,b)=>b.size-a.size||olderGrid(a,b));
+  return base.peers.find(q=>firstYear(q.year)===firstYear(t))?.year??t
 }
 
 // The drawing preference never changes statistical membership.
@@ -315,7 +332,7 @@ function drawingVersion(g,t,tile=null){
 }
 function finerInventory(g,t,version,tile){
   if(version.series||version.source==='Swiss FSO')return true;
-  if(version.shape?.annual)return finerVintages.has(g.source+'|'+t);
+  if(version.shape?.annual)return finerVintages.has(g.source+'|'+t)||t<g.year;
   const cells=version.cells||version.shape?.fineTiles;
   if(!cells)return false;
   // Compare the same places on both grids. Keep shared survey edges,
@@ -353,10 +370,17 @@ function finerInventory(g,t,version,tile){
 }
 function historicOutline(id,t,tile=null){
   const g=fixedOutlines.get(commonID(id)),reference=g?.display||g;
+  if(historicBorders==='fixed')return reference;
+  const grid=tile?.grid;
+  if(grid?.name==='local'&&historicBorders==='auto')return reference;
+  if(grid?.name==='early')return gridOutline(g,grid);
+  if(tile?.annualStamp)t=tile.annualStamp;
   const version=drawingVersion(g,t,tile);
-  if(!version||historicBorders==='fixed')return reference;
-  if(historicBorders==='auto'&&!finerInventory(g,t,version,tile))return reference;
-  const shape=surveyEdition(g,t,version);
+  if(!version||historicBorders==='auto'&&!finerInventory(g,t,version,tile))return reference;
+  return surveyOutline(g,t,version)
+}
+function surveyOutline(g,t,version){
+  const shape=surveyEdition(g,t,version),reference=g.display||g;
   const edge=surveyPerimeters.get(g.co+'|'+t);
   if(!edge||!version.source||!inRegionalSurvey(g.fixedID)||shape===reference||shape.pointOnly)return shape;
   if(edge.cache.has(shape))return edge.cache.get(shape);
@@ -371,8 +395,47 @@ function historicOutline(id,t,tile=null){
   edge.cache.set(shape,clipped);
   return clipped
 }
+function gridOutline(g,grid){
+  const v=drawingVersion(g,grid.stamp);
+  if(v?.source===grid.source&&v.vintage===grid.year&&v.cells.length)
+    return surveyOutline(g,grid.stamp,v);
+  const missing=grid.missing??=new Map();
+  if(missing.has(g))return missing.get(g);
+  // A municipal publication can hide an independent village layer in
+  // the dated crosswalk. Recover the exact cell before testing for a gap.
+  const candidates=new Set();
+  for(const [,old] of g.editions||[]){
+    if(old.source!==grid.source||old.vintage!==grid.year)continue;
+    for(const k of old.cells)if(grid.reported.has(k)&&!tileOwners.get(grid.stamp)?.has(k))candidates.add(k)
+  }
+  if(candidates.size&&!grid.reserved){
+    grid.reserved=new Set();
+    for(const ref of fixedOutlines.values()){
+      const current=drawingVersion(ref,grid.stamp);
+      if(current?.source===grid.source)for(const k of current.cells)grid.reserved.add(k)
+    }
+  }
+  const cells=[...candidates].filter(k=>!grid.reserved.has(k));
+  const shape=cells.length?surveyEdition(g,grid.stamp,{source:grid.source,vintage:grid.year,
+    cells,tiles:cells,series:true}):surveyGap(g,grid)||{...g,base:g,source:null,year:null,paths:[],pointOnly:true};
+  if(!repeatPlan)missing.set(g,shape);
+  return shape
+}
 function unreportedOutline(id){
   const g=fixedOutlines.get(id);
+  if(historicBorders!=='fixed'){
+    const groups=surveysByOwner.get(id);
+    const group=inRegionalSurvey(id)?surveyRegions.get('RO|Transylvania'):
+      groups?.size===1?groups.values().next().value:null;
+    const choice=periodGrid(group,year);
+    const grid=historicBorders==='survey'&&choice?.survey||choice;
+    if(grid?.name==='local'&&historicBorders==='auto')return g.display||g;
+    if(grid?.name==='early'){
+      const v=drawingVersion(g,grid.stamp);
+      if(v?.source===grid.source&&v.vintage===grid.year)return surveyOutline(g,grid.stamp,v);
+      return {...g,paths:[]}
+    }
+  }
   return historicOutline(id,grouped&&g.territory?windowEdition(g.territory,year):year)
 }
 // The Tiles background uses the actual local inventory, independently
@@ -415,12 +478,16 @@ function surveyEdition(g,stamp,version=g.editions.get(stamp)){
   }
   return version.shape
 }
-function drawEdition(tile){
-  // Even within a window adjacent areas can have different census dates.
+function drawEdition(tile,asWindow){
+  // The return keeps its census date. The grid belongs to the whole window.
+  tile.grid=gridForTile(tile,asWindow);
+  if(historicBorders==='survey'&&tile.grid?.survey)tile.grid=tile.grid.survey;
+  if(nativeCensus(tile.outline)&&historicBorders==='auto')
+    tile.annualStamp=nativeStamp(tile.outline,tile.r[0],asWindow);
   const t=tile.r[0],outline=historicOutline(tile.comparisonID,t,tile);
   tile.outline=outline;
   if(outline.common&&tile.landShare<.95)tile.partial=true;
-  if(outline.localCells||outline.annual)tile.edition=t;
+  if(outline.localCells||outline.annual||outline.inferred)tile.edition=tile.grid?.stamp??tile.annualStamp??t;
   return tile
 }
 function refinedLabel(g){
@@ -433,7 +500,7 @@ function namesakeRule(km=db.refinements.namesakeKm){
 }
 function refinedDescription(g,edition){
   const n=g.fineTiles.length;
-  if(nativeCensus(g))return 'The outline combines '+n+' local boundaries from this census. The area ID follows the same group through splits and mergers.';
+  if(nativeCensus(g))return 'The outline combines '+n+' local boundaries from '+edition+'. The area ID follows the same group through splits and mergers.';
   if(!g.base?.editions?.get(edition)?.source&&!g.base?.groupSurveys?.has(edition))
     return nameLanguage==='en'?'The outline joins the local units for '+edition+'. Only recorded returns count toward the population.':tr('Historic Tiles join local boundaries.');
   if(nameLanguage!=='en')return tr('Historic Tiles join local boundaries.')+' '+namesakeRule();
