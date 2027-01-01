@@ -161,14 +161,14 @@ function questionGroups(tiles){
   }
   return [...groups.values()].sort((a,b)=>areaPriority(a[0].r)-areaPriority(b[0].r))
 }
-function poolHistoric(tiles,rejected=null){
+function poolHistoric(tiles,rejected=null,{allowNamesake=true}={}){
   const groups=new Map(),eligible=[];
   for(const a of tiles){
     const id=historicID(geometryID(a),a.r),fixed=fixedOutlines.get(id);
     if(!fixed)continue;
     if(!fixed.common&&!historicMembers.has(id)&&!db.communeReturns?.[id]&&!fixed.editions?.get(a.r[0])?.tiles){
       const tile={...a,outline:fixed,comparisonID:id};
-      if(measuredCoverage(tile,rejected))eligible.push(tile);
+      if(measuredCoverage(tile,rejected,allowNamesake))eligible.push(tile);
       continue
     }
     const country=censusTerritory(a.r),base=comparisonOutline(id);
@@ -185,11 +185,10 @@ function poolHistoric(tiles,rejected=null){
     let best;
     for(const batch of questionGroups(items)){
       const tile=comparableTile(id,batch);
-      tile.landShare??=landShare(id,tile.parts||[tile]);
-      if(meetsLandMinimum(tile.landShare)){best=tile;break}
+      if(measuredCoverage(tile,null,allowNamesake)){best=tile;break}
       if(!best||tile.landShare>best.landShare)best=tile
     }
-    if(measuredCoverage(best,rejected))eligible.push(best)
+    if(measuredCoverage(best,rejected,allowNamesake))eligible.push(best)
   }
   for(const tile of eligible){
     markSettlementCoverage(tile);

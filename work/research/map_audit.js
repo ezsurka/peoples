@@ -19,6 +19,10 @@
     for(const a of mapped){
       const id=mapStyle==='pie'?a.p[6]:geometryID(a);
       check(id&&!ids.has(id),'Duplicate or missing map unit '+id);ids.add(id);
+      if(historicTiles&&!meetsLandMinimum(a.landShare)){
+        check(a.namesakeCoverage&&a.landShare>0&&reportingNamesake(id,a.parts||[a]),
+              'No overlapping namesake below land minimum '+id)
+      }else check(!a.namesakeCoverage,'Unexpected namesake exception '+id);
       const country=mapTerritory(a);
       countries[country]=(countries[country]||0)+1;
       let total=0;

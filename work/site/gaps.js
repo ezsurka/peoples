@@ -32,8 +32,8 @@ function reportingOutline(id,r,base,present){
   return variants.get(signature)
 }
 
-// Recover the Historic Tiles result for this census and question. A fragment
-// that fails the land test cannot make itself eligible by filling its gaps.
+// The striped background in ordinary Tiles still requires the measured
+// land minimum. Only Historic Tiles can assume whole-area namesake coverage.
 function contextReturn(id,t,asWindow){
   const rows=[];
   for(const p of historicContributors.get(id)||[]){
@@ -44,7 +44,7 @@ function contextReturn(id,t,asWindow){
   }
   if(!rows.length)return;
   rows.sort((a,b)=>b.r[3]-a.r[3]);
-  const [tile]=poolHistoric(areaPlan(rows,true));
+  const [tile]=poolHistoric(areaPlan(rows,true),null,{allowNamesake:false});
   if(tile?.r[0]===t)return tile
 }
 function sameReturn(a,tile){

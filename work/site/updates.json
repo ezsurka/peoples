@@ -1,5 +1,11 @@
 [
   {
+    "at": "2027-01-01T09:17:43Z",
+    "title": "Namesake returns in Historic Tiles",
+    "note": "Banská Bystrica now shows its 1980 census count of 66,412 across the historic area. When a reporting tile shares the full name and overlaps the area, Historic Tiles can use its return below the usual 20% minimum. The panel shows the measured coverage and explains the assumption.",
+    "map": "banska-bystrica-1980-historic"
+  },
+  {
     "at": "2027-01-01T08:41:22Z",
     "title": "Turkish provinces from 1945 to 1965",
     "note": "Five national censuses add 326 provincial language returns. Explore all 63 provinces in 1945 and 1950, 66 in 1955 and 67 in 1960 and 1965. The outlines group later districts to approximate the provinces at each census."

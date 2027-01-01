@@ -120,10 +120,13 @@ with sync_playwright() as pw:
    if(!historicContributors.has(id))continue;
    const ch=tileHistory(id,null,true),rows=[...ch.profile.areas.values()],years=new Set(rows.map(a=>a.r[0]));
    if(years.size<2)miss++;
+   if(id==='UPL21_1006181361204'){
+      // Koziarnia alone cannot stand for Krzeszów in 1900. Whole Polish
+      // editions include the namesake municipality in later years.
+      if(years.has(1900)||!years.has(1921)||!years.has(2021))issues.push([id,'wrong years',[...years]])
+   }
    if(!rows.length){
-      // The public extent retains only Koziarnia for this Polish area.
-      const expected=id==='UCZ21_545422'?[1910,.18046891]:
-        db.modernInfo.scoped&&id==='UPL21_1006181361204'?[1900,.11440053]:null;
+      const expected=id==='UCZ21_545422'?[1910,.18046891]:null;
       const parts=[];
       for(const p of historicContributors.get(id))for(const r of p[5]){
         if(historicID(resolvedID(p,r,boundaryFor(p,r),true),r)===id)parts.push({p,r})
@@ -157,7 +160,7 @@ with sync_playwright() as pw:
   }
   return {counts,excluded,series,dates,places,partials,different,miss,duplicates,mixed,problems:issues.length,issues:issues.slice(0,8)}
  }""")
-            assert checks['excluded']==(2 if ev('db.modernInfo.scoped') else 1),checks
+            assert checks['excluded']==1,checks
             assert checks['series']+checks['excluded']==ev('[...historicMembers.keys()].filter(k=>historicContributors.has(k)).length') and checks['different']>5000,checks
             assert not any(checks[x] for x in ('duplicates','mixed','problems')),checks
             print('Disjoint, single-question histories',checks['series'],checks['dates'],checks['places'],flush=True)

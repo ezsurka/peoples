@@ -1,4 +1,4 @@
-"""Verify the territorial minimum at the threshold and in Belgrade's original views."""
+"""Check the territorial minimum, exclusions and the historic namesake exception."""
 from pathlib import Path
 import csv
 import sys
@@ -48,7 +48,15 @@ with sync_playwright() as pw:
             tileByID.get('URS21_80292')?.parts.some(q=>q.p[6]==='M4802008')&&
             !r.parts.some(a=>a.p[6]==='M4802008')&&
             comparison.profile[5][0][0]===1900&&comparison.profile[5].every(r=>r[0]>=1900)&&
-            [...comparison.profile.areas.values(),...mapped].every(a=>meetsLandMinimum(a.landShare))
+            [...comparison.profile.areas.values()].every(a=>meetsLandMinimum(a.landShare))&&
+            mapped.every(a=>meetsLandMinimum(a.landShare)||a.namesakeCoverage&&a.landShare>0)
+        }""")
+        # Lietava's own survey cell lies outside the reference. Only
+        # Lietavská Závadka overlaps, so even the exact name cannot pass.
+        assert ev("""()=>{
+          const id='USK21_517739',excluded=rejectedAreas.get(id);
+          const town=excluded.parts.find(q=>q.p[0]==='Lietava');
+          return town&&landShare(id,[town])===0&&excluded.share>0&&!tileByID.has(id)
         }""")
         assert '5.4%' in p.inner_text('#detail') and '20%' in p.inner_text('#detail')
         assert not p.locator('#plot [aria-label^="1880 "]').count()
@@ -83,4 +91,52 @@ with sync_playwright() as pw:
             assert ev("[selectedTile.r[0],selectedTile.r[3],meetsLandMinimum(selectedTile.landShare),grouped,windowSize]")==[year,total,True,True,10]
             assert ev("comparison.id==='URS21_belgrade'&&selectedTile.outline===fixedOutlines.get(comparison.id)")
         print(w,'Belgrade coverage, original settlements and comparable years verified')
+        p.select_option('#jump','banska-bystrica-1980')
+        sync()
+        def bystrica():
+            assert ev("""()=>{
+              const a=selectedTile,id='USK21_508438';
+              const rows=[...comparison.profile.areas.values()].filter(q=>q.r[0]===1980);
+              return historicTiles&&comparison.id===id&&tileByID.get(id)===a&&!rejectedAreas.has(id)&&
+                a.namesakeCoverage&&Math.abs(a.landShare-.121768063)<1e-8&&
+                a.r[0]===1980&&a.r[3]===66412&&new Map(pairs(a.r[4])).get('sk')===64111&&
+                a.parts.length===1&&a.parts[0].p[6]==='M2205000'&&
+                rows.length===1&&rows[0].namesakeCoverage&&rows[0].r[3]===66412
+            }""")
+            text=p.inner_text('#detail')
+            assert '12.2%' in text and 'whole historic area' in text and 'No matching record' not in text,text
+        bystrica()
+        assert ev("""grouped&&windowSize===10&&selectedTile.outline.fineTiles.length===16&&
+          selectedTile.outline===unreportedOutline(comparison.id)""")
+        assert 'Name match' in p.get_attribute('#plot [aria-label^="1980 "]','title')
+        click('#plot [aria-label^="1970 "]')
+        click('#plot [aria-label^="1980 "]')
+        bystrica()
+        if not mobile:
+            click('#download')
+            with p.expect_download() as save:
+                click('#saveHistory')
+            with open(save.value.path(),encoding='utf-8-sig') as file:
+                rows=[r for r in csv.DictReader(file) if r['year']=='1980']
+            assert sum(int(r['count']) for r in rows)==66412
+            assert all(r['historic_coverage_percent']=='12.1768' and 'whole historic area' in r['notes'] for r in rows)
+            click('#period');click('#twenty');click('#period')
+            click('#plot [aria-label^="1980 "]')
+            assert ev("grouped&&windowSize===20&&preferredYear===1980")
+            bystrica()
+            click('#period');click('#single');click('#period')
+            click('#plot [aria-label^="1980 "]')
+            assert ev("!grouped&&year===1980")
+            bystrica()
+        click('#layers');p.select_option('#finer','fixed');click('#layers')
+        bystrica()
+        assert ev("selectedTile.outline===fixedOutlines.get(comparison.id)")
+        click('#areas')
+        assert ev("""geometryID(selectedTile)==='M2205000'&&selectedTile.r[3]===66412&&
+          !selectedTile.namesakeCoverage&&!gapTiles.some(a=>a.comparisonID==='USK21_508438')""")
+        click('#pies')
+        assert ev("choose(selected,year)[3]===66412&&!selectedTile")
+        click('#historic')
+        bystrica()
+        print(w,'Banská Bystrica namesake, recorded counts and local view separation verified')
         p.context.close()

@@ -69,7 +69,9 @@ with sync_playwright() as pw:
             const unit=style==='pie'?a.p[6]:geometryID(a);
             if(ids.has(unit))throw Error('Repeated area '+unit+' in '+t);ids.add(unit);
             if(historicTiles){
-              if(!meetsLandMinimum(a.landShare))throw Error('Insufficient coverage '+unit+' '+t);
+              if(!meetsLandMinimum(a.landShare)&&
+                 !(a.namesakeCoverage&&a.landShare>0&&reportingNamesake(unit,a.parts||[a])))
+                throw Error('Insufficient coverage '+unit+' '+t);
               const reference=fixedOutlines.get(unit);
               if((a.outline.base||a.outline)!==reference||a.outline!==historicOutline(unit,t,a)||
                  a.edition!=null&&a.edition!==t)
@@ -140,11 +142,13 @@ with sync_playwright() as pw:
                   throw Error('Missing local return '+part.p[6]+' in '+expected+' in '+t)
                 }
               }
-              if(excluded){
-                const {share,parts}=excluded;
-                if(meetsLandMinimum(share)||tileByID.has(id))throw Error('Invalid exclusion '+id);
+              if(excluded||area?.namesakeCoverage){
+                const share=excluded?excluded.share:area.landShare;
+                const parts=excluded?excluded.parts:area.parts||[area];
+                if(excluded&&(meetsLandMinimum(share)||share>0&&reportingNamesake(id,parts)||area))
+                  throw Error('Invalid exclusion '+id);
                 const cells=[...new Set(parts.flatMap(({p,r})=>reportingCells(p,r)))];
-                gaps.push([t,id,historicLabel(g)[0],below,ids?.length??'',cells.length,
+                gaps.push([t,id,historicLabel(g)[0],excluded?below:'namesake',ids?.length??'',cells.length,
                   cells.map(k=>anchorFor(k)?.[0]||locals.get(k)?.p[0]||k).join(' / '),
                   cells.join(' '),'','','',[...new Set(parts.map(a=>source(a.r)[1]))].join(' '),
                   (100*share).toFixed(6),'','']);

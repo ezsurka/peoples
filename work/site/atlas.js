@@ -295,6 +295,7 @@ const featured={
  'empire-1910':['Austria-Hungary · 1910','empire',1910,'c','A101023'],
  'budapest-1949':['Budapest · 1949','bud',1949,'c','M2700001'],
  'slovakia-1930':['Slovakia · 1930','slovak',1930,'c','M1900001'],
+ 'banska-bystrica-1980':['Banská Bystrica · 1980','bystrica',1980,'c','M2205000',10],
  'prekmurje-1941':['Prekmurje · 1941','prek',1941,'c','M0905068'],
  'transcarpathia-1941':['Transcarpathia · 1941','ukr',1941,'c','M2908000'],
  'vojvodina-1931':['Vojvodina · 1931','voiv',1931,'c','M2300002'],
@@ -375,6 +376,7 @@ const regions={
  senj:['Senj',14.48,44.68,15.39,45.21],
  esztergom:['Esztergom',18.47,47.646,18.99,47.92],
  levice:['Levice',18.35,48.065,18.83,48.345],
+ bystrica:['Banská Bystrica',18.91,48.60,19.41,48.87],
  campulung:['Câmpulung',24.81,45.125,25.28,45.398],
  osijek:['Osijek',18.31,45.345,19.01,45.751],
  hunedoara:['Hunedoara',22.64,45.606,23.13,45.89],
@@ -717,8 +719,7 @@ function styleControls(){
   $('finerRow').hidden=!historicTiles||!db.refinements;
   $('areaExplain').hidden=mode!=='c';
   $('areaExplain').textContent=surveyView()?'Each ring shows a reported percentage. Select it to check the source and population covered.':countryView()?'Each circle shows one return for a country or constituent territory. Use the date bar to compare periods.':regional?'Each region uses a published census total. Alternate territories have separate boundaries and histories. Blank outlines have no return for this date and measure.':historicTiles?
-    nameLanguage!=='en'?tr(historicBorders!=='fixed'&&db.refinements?'Historic Tiles join local boundaries.':'Historic Tiles keep one reference outline.')+' '+tr('Coverage')+' ≥ '+minimumLandShare*100+'%':
-    (historicBorders!=='fixed'&&db.refinements?`Historic Tiles join local boundaries. Reporting tiles must cover at least ${minimumLandShare*100}% of the full reference area.`:`Historic Tiles keep one reference outline. Reporting tiles must cover at least ${minimumLandShare*100}% of it.`):
+    tr(historicBorders!=='fixed'&&db.refinements?'Historic Tiles join local boundaries.':'Historic Tiles keep one reference outline.')+' '+historicCoverageRule():
     !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':
     mapStyle==='pie'?'Pie Charts show individual returns with the same outlines as Tiles.':
     'Tiles keep published boundaries. Settlement grids aim to match at least 75% of places. Stripes show the historic area mix where a local return is missing.';

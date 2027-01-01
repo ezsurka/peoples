@@ -145,6 +145,7 @@ with sync_playwright() as pw:
                 assert actual==expected,(year,len(actual),len(expected))
                 assert len(extra)==len(set(extra))=={1900:7,1910:1728}[year]
                 print(year,len(actual),'partial historic tiles match the report',flush=True)
+            click('data')
             click('updates')
             p.click('[data-map="slovenia-1910-historic"]')
             p.wait_for_function('historicTiles&&year===1910&&selectedTile?.comparisonID==="USI21_061"')

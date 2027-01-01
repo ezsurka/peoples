@@ -1,6 +1,13 @@
 // The comparison denominator is the complete, stable reference. The
 // dated outline can itself cover only the surveyed side of a frontier.
 const minimumLandShare=.2;
+const namesakeNote='Because the names match, we assume the reported figures cover the whole historic area.';
+function historicCoverageRule(){
+  const limit=minimumLandShare*100+'%';
+  return nameLanguage==='en'?
+    'Reporting tiles must cover at least '+limit+' of the reference area unless a tile with the same name overlaps it.':
+    tr('Coverage')+' ≥ '+limit+' / '+tr('Name match')+' + '+tr('Coverage')+' > 0%'
+}
 let rejectedAreas=new Map(),rejectedSeats=new Map();
 const landCache=new WeakMap(),surfaceKeys=new WeakMap();
 let nextSurface=0;
@@ -176,13 +183,29 @@ function landShare(id,members){
 function meetsLandMinimum(share){
   return share>=minimumLandShare-1e-12
 }
-function measuredCoverage(a,rejected){
+// Compare the actual contributors, never the label copied onto their
+// aggregate. A namesake outside the reference cannot borrow another
+// village's overlap. Use stable local names regardless of UI language.
+function reportingNamesake(id,parts){
+  const label=historicLabel(fixedOutlines.get(id));
+  const name=norm(label[0]);
+  if(!name||label[0].startsWith('GISta area '))return false;
+  return parts.some(q=>{
+    const local=db.refinements?.cellNames?.[q.p[6]]||q.p[0];
+    return norm(local)===name&&landShare(id,[q])>0
+  })
+}
+function measuredCoverage(a,rejected,allowNamesake){
   const id=a.comparisonID;
-  a.landShare??=landShare(id,a.parts||[a]);
+  const parts=a.parts||[a];
+  a.landShare??=landShare(id,parts);
   if(meetsLandMinimum(a.landShare))return true;
-  if(rejected)rejected.set(id,{share:a.landShare,year:a.r[0],parts:a.parts||[a]});
+  // Keep the measured fraction for display and export. Zero also means
+  // the web map is still waiting for a boundary packet.
+  if(allowNamesake&&a.landShare>0&&(a.namesakeCoverage??=reportingNamesake(id,parts)))return true;
+  if(rejected)rejected.set(id,{share:a.landShare,year:a.r[0],parts});
   if(rejected===rejectedAreas){
-    for(const entry of a.parts||[a])rejectedSeats.set(entry.p,id);
+    for(const entry of parts)rejectedSeats.set(entry.p,id);
     rejectedSeats.set(a.p,id)
   }
   return false
