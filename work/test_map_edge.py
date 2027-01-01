@@ -137,6 +137,13 @@ with sync_playwright() as pw:
             })
         }""", islands)
         assert not blocked, (width, height, blocked)
+        if width<=450:
+            assert ev("""()=>{
+                const bounds=id=>$(id).getBoundingClientRect();
+                const key=bounds('legend'), credit=bounds('lauCredit'), outline=bounds('carto');
+                return credit.bottom<=key.top && key.bottom<=outline.top &&
+                       bounds('scale').right<=outline.left
+            }"""), (width, height)
     print('Arad 1977: Mediterranean islands clear of the legend at five sizes')
     assert not errors, errors
     print('All four views keep the census scope. No-data notice clears the Caspian on desktop and phone.')

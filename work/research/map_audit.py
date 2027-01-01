@@ -31,8 +31,9 @@ def inputs():
     patterns = [
         'map_extent.py', 'extent/*', 'built/*.json', 'regional-groups.json', 'boundary-fit.csv', 'census-coverage.csv',
         'build.py', 'study_pages.py', 'collections_atlas.py', 'web_assets.py', 'research/map/*', 'research/additional-datasets.csv',
+        'research/whole_tables.py', 'research/check_rosters.py', 'research/rosters/*.csv*',
         'research/austria-a1.csv', 'research/countries/*.csv', 'research/map_audit.js',
-        'research/map_audit.py', 'research/austria.py', 'research/bulgaria.py', 'research/thrace.py', 'research/czechia.py', 'research/commune_returns.py',
+        'research/map_audit.py', 'research/austria.py', 'research/bulgaria.py', 'research/thrace.py', 'research/turkey.py', 'research/bessarabia.py', 'research/czechia.py', 'research/commune_returns.py',
         'research/integrate.py', 'research/stable.py', 'research/ukraine.py',
     ]
     patterns.extend('research/countries/' + name + '.py' for name in

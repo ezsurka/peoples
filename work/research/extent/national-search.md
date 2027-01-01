@@ -1,6 +1,6 @@
 # District census search across the atlas
 
-This log accompanies the Czech, Bulgarian and East Thracian district imports. The [browser inventory](map-coverage.csv) contains the live build inputs. The table below records a search baseline for the 20 present territories in the interactive edition. The four partial countries cover only the selected areas of Italy, Poland, Türkiye and Ukraine. Historical Yugoslavia overlaps its successors and has no separate slot. Regional links, isolated tables and the appearance of an individual historic polygon cannot establish national coverage.
+This review follows 20 present-day territories in the [browser inventory](map-coverage.csv). The focus determines which datasets to select. Once selected, the map keeps the entire reporting territory, including areas outside the focus. Historical Yugoslavia and the Russian Empire have their own reporting units, so a present-day country's row need not include a historical census that covers some of its land. An individual historic polygon or a regional link cannot establish national coverage.
 
 The first priority is a complete reporting grid for each 20-year window. Search the decades inside those windows next. A blank window is a clear gap. A window with a few cities also needs review. Count only the default **Tiles** here. Year labels indicate the start of non-overlapping calendar periods. The last periods start in 2020 and are still open.
 
@@ -14,35 +14,38 @@ The first priority is a complete reporting grid for each 20-year window. Search 
 | Greece | 3 | 1880, 1960, 1980, 2000, 2020 | 4 | 1880, 1890, 1910, 1930, 1960, 1970, 1980, 1990, 2000, 2010, 2020 |
 | Croatia | 8 | — | 14 | 1930 |
 | Hungary | 8 | — | 14 | 1950 |
-| Italy (selected area) | 5 | 1880, 1920, 1940 | 7 | 1880, 1890, 1900, 1920, 1930, 1940, 1950, 1960 |
-| Moldova | 3 | 1900, 1920, 1940, 1960, 1980 | 4 | 1880, 1900, 1910, 1920, 1930, 1940, 1950, 1960, 1970, 1980, 1990 |
+| Italy | 5 | 1880, 1920, 1940 | 7 | 1880, 1890, 1900, 1920, 1930, 1940, 1950, 1960 |
+| Moldova | 3 | 1880, 1900, 1940, 1960, 1980 | 4 | 1880, 1890, 1900, 1910, 1920, 1940, 1950, 1960, 1970, 1980, 1990 |
 | Montenegro | 7 | 1880 | 11 | 1880, 1890, 1900, 1930 |
 | North Macedonia | 6 | 1880, 1900 | 9 | 1880, 1890, 1900, 1910, 1930, 2010 |
-| Poland (selected area) | 5 | 1940, 1960, 1980 | 7 | 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2010 |
+| Poland | 5 | 1940, 1960, 1980 | 7 | 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2010 |
 | Romania | 8 | — | 14 | 1980 |
 | Serbia | 8 | — | 15 | — |
 | Slovenia | 7 | 2020 | 13 | 2010, 2020 |
 | Slovakia | 8 | — | 13 | 1950, 1960 |
-| Türkiye (selected area) | 1 | 1880, 1900, 1940, 1960, 1980, 2000, 2020 | 1 | 1880, 1890, 1900, 1910, 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020 |
-| Ukraine (selected area) | 5 | 1960, 1980, 2020 | 8 | 1950, 1960, 1970, 1980, 1990, 2010, 2020 |
+| Türkiye | 3 | 1880, 1900, 1980, 2000, 2020 | 4 | 1880, 1890, 1900, 1910, 1930, 1970, 1980, 1990, 2000, 2010, 2020 |
+| Ukraine | 5 | 1960, 1980, 2020 | 8 | 1950, 1960, 1970, 1980, 1990, 2010, 2020 |
 | Kosovo | 6 | 1880, 1900 | 8 | 1880, 1890, 1900, 1910, 1930, 1990, 2000 |
 
-**Windows with at least one unit.** East Thrace adds the 1920–1939 window and the 1920s to all three views. These totals count each territory once per window. They cannot establish how much of a territory a survey covers.
+**Windows with at least one unit.** The previous [whole-edition build](https://github.com/ezsurka/peoplesofeurope/commit/a8f574521a9af2b62fb2cdec3c0f44888a78e519) already included 1927. The nine counties of Bessarabia add 1920–1939 and the 1930s to the Moldova row. The five Turkish provincial editions add 1940–1959, 1960–1979 and three decades. No previously represented window disappeared. The figures below count a territory once per window regardless of the area covered.
 
-| View | Window | Before Czech and Bulgarian imports | After those imports | With East Thrace |
-|---|---|---:|---:|---:|
-| Tiles | 20 years | 110/160 | 114/160 | 115/160 |
-| Historic Tiles | 20 years | 108/160 | 113/160 | 114/160 |
-| Tiles | 10 years | 174/300 | 179/300 | 180/300 |
-| Historic Tiles | 10 years | 171/300 | 177/300 | 178/300 |
+| View | Window | Earlier | With Bessarabia and the five Turkish editions |
+|---|---|---:|---:|
+| Pie charts and Tiles, each | 20 years | 114/160 | 117/160 |
+| Historic Tiles | 20 years | 113/160 | 116/160 |
+| Pie charts and Tiles, each | 10 years | 179/300 | 183/300 |
+| Historic Tiles | 10 years | 177/300 | 181/300 |
 
 ## Source decisions
 
-- **Czech lands.** The [district review](../../../Research-notes.md#czech-district-censuses) accounts for 740 returns and 738 selected observations across five censuses. Four newly populated 20-year windows begin in 1920, 1940, 1960 and 1980. One person differs in the national German and Hungarian columns in 1961. The 1970 district and regional files fail the resident population test. The next 20-year gap is 1880.
+- **Albania.** The [1923 settlement register](https://www.instat.gov.al/media/14147/shqiperia-1923_ok.pdf#page=32) breaks population down by religion. Assigning ethnicities to the religious groups would be misleading. [INSTAT tables 254–255](https://www.instat.gov.al/media/6230/vjetari-statistikor-i-shqiperise-1991_.pdf#page=195) confirm the existing 1960 and 1979 national counts and all minority totals across the 26 mapped districts in 1989. [Transcription and checks](../rosters/README.md#albania). The publication gives national aggregates for those three dates. The search for complete local tables continues.
+
+- **Czech lands.** The [district review](../../../Research-notes.md#czech-district-censuses) accounts for 740 returns and 740 selected observations across five censuses. Four newly populated 20-year windows begin in 1920, 1940, 1960 and 1980. One person differs in the national German and Hungarian columns in 1961. The 1970 district and regional files fail the resident population test. The next 20-year gap is 1880.
 - **Czech and Austrian lands, 1880.** [Tomáš Cvrček, Population composition, Cisleithania 1880](https://www.czoernig.com/datasets-1/population-composition%3A-cisleithania-1880) has 359 balanced returns. Sum columns BL–BT against BK in the Aufenthalt_BH sheet. These are language-of-daily-use counts for the eligible population. The 91 Bohemian, 37 Moravian and 10 Silesian rows total 8,218,745. Some districts span present frontiers. The [HistoGIS census inventory](https://histogis.acdh.oeaw.ac.at/shapes/source/detail/210) needs a crosswalk. The atlas archive has two Hohenelbe boundaries active on census day and separate workbook totals for Reichenberg city and countryside. The city polygon is dated 1889. [The 1869 shape file](https://www.czoernig.com/items/civil-districts%3A-czech-lands-1869) predates boundary changes. Check each predecessor and city before assigning totals. For Austria, Hungary’s existing Burgenland returns already contribute to the 1880s.
 - **Bulgaria, 1910.** The [12 provisional district rows](candidates/bulgaria1910.csv) were transcribed from the [1912 statistical yearbook, table 21, printed page 45](https://www.nsi.bg/file/17355/God1912.pdf#page=75). Read the totals for both sexes in the four kingdom columns. The 102,812 inhabitants of Sofia city are already included in the district of 481,598. The 12 rows and [table 20](https://www.nsi.bg/file/17355/God1912.pdf#page=74) agree on 3,523,367 people reporting Bulgarian, 814,036 reporting other mother tongues and 110 unknown, or 4,337,513 in total. The [earlier provisional edition](https://www.nsi.bg/en/file/17352/God1911.pdf#page=79) used for regional history gives 56 fewer Bulgarian and 21 more unknown. Keep these editions apart. Only the combined other-language count is available by district. Wait for 1910 boundaries before mapping. The territory had a different southern frontier.
 - **Bulgaria.** [The 1956 district review](../../../Research-notes.md#bulgaria-in-1956) replaces 44 town returns in Tiles with all 13 districts. Historic Tiles had no districts that cleared the coverage threshold using towns alone. The country return now reconciles to 7,613,709 in both tile views. The 1951–1959 boundaries are approximate. The 44 town returns remain available as pies. In 1926 the alternative language inventory is broader than automatic ethnicity. The [1992 yearbook tables](https://www.nsi.bg/file/17644/God1994.pdf#page=111) separate towns and villages and lack a complete local roster.
-- **Ukraine and Moldova.** The Soviet census tables for [1970](https://pop-stat.mashke.org/ussr-ethnic1970.htm), [1979](https://pop-stat.mashke.org/ussr-ethnic1979.htm) and [1989](https://pop-stat.mashke.org/ussr-ethnic1989.htm) have balanced oblast rows for Zakarpattia, Ivano-Frankivsk, Lviv, Ternopil and Chernivtsi. All five sum to 6,732,493, 7,110,438 and 7,491,014 respectively. These are controls for those five entire oblasts. They cross the selected Galicia and Bukovina borders. Seek smaller reporting districts there. Some [1959](https://pop-stat.mashke.org/ussr-ethnic1959.htm) cells contain ellipses. The Moldavian SSR and its urban and rural subtotals lack a complete district roster in these same files.
-- **East Thrace.** The [1927 census review](../../../Research-notes.md#east-thrace-in-1927) checks the entire Turkish district table. All 21 mainland districts contribute once to each view. [Table IV](https://kentstratejileri.com/wp-content/uploads/2023/10/28-tesrinievvel-1927-umumi-nufus-tahriri.pdf#page=521) explains why the published European section has a different extent. The [1935](https://pop-stat.mashke.org/turkey-lang1935.htm), [1945](https://pop-stat.mashke.org/turkey-lang1945.htm), [1950](https://pop-stat.mashke.org/turkey-lang1950.htm), [1955](https://pop-stat.mashke.org/turkey-lang1955.htm), [1960](https://pop-stat.mashke.org/turkey-lang1960.htm) and [1965](https://pop-stat.mashke.org/turkey-lang1965.htm) provincial returns for the three Thracian provinces balance. İstanbul and Çanakkale still require separate European returns. The 1950 table has blank separator columns and a trailing list of towns. Exclude these from arithmetic.
+- **Moldova.** The [1930 county checks](../../../Research-notes.md#bessarabia-in-1930) reconcile every county and category with the Bessarabian total. Historical Bessarabia overlaps about 89.4% of the modern Moldovan reference area. All nine counties extend to their historical edges. The [full 1926 table for the Moldavian ASSR](candidates/moldavia1926.csv.gz) balances to 572,339 in all 12 administrative units combined. The local and country editions use different group counts. [The audit](../rosters/README.md#moldavian-assr-in-1926) keeps these editions separate until the historic geography and classification are verified.
+- **Ukraine and Moldova.** The [full Soviet tables](../rosters/README.md#soviet-republics-and-regions) retain all 15 republics, including areas outside the focus. Ukraine has 26 reporting areas including Kyiv. Their populations reconcile in 1959, 1970, 1979 and 1989. The 1959 table has missing cells. The three later editions reconcile every Ukrainian column. Resolve overlapping territories in the other republics and check their historical boundaries before mapping an edition. The Moldavian SSR has only republic and urban/rural totals here.
+- **Türkiye.** The [1927 census](../../../Research-notes.md#east-thrace-in-1927) supplies 391 districts across 63 provinces. Both tile views group these on 82 comparison areas. The 21 mainland districts of East Thrace serve as a separate check. This placement uses later boundaries and leaves Yalova empty. The [1945, 1950, 1955, 1960 and 1965 censuses](../../../Research-notes.md#turkish-provinces-from-1945-to-1965) supply all 326 province returns once. Their boundaries are reconstructed. The archive retains all 57 returns from 1935 pending a reliable treatment of Hatay and older provincial borders.
 
-Only the verified imports above affect the map. On every import, compare the whole source roster with the selected subset, then verify the exact years, both window lengths and any competing editions in the browser. Preserve a national check separately from the district returns.
+Only the verified imports above affect the map. On every import, compare the whole source roster with the mapped records, then verify the exact years, both window lengths and any competing editions in the browser. Preserve a national check separately from the district returns.

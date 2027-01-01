@@ -1253,6 +1253,7 @@ local,vtm,1930,626,626,location,db6bf1a2816f6423a439e5a536010118b946c4a0ba7fcf67
 local,wCH1930,1930,3121,0,outside focus,0b0bbb504b5691a0cd6ad3089a6cfbca220887f76a005aadccd74b0af10c23cd,https://statistik.admin.ch/en/asset/32067221
 local,wCZ1930N,1930,330,330,location,32f79e5ee54ca582799007b56f905e3f4b0b79f0b1bd40e4722e69e3d7f52412,https://services1.arcgis.com/LPm07959azIAvFRD/arcgis/rest/services/urrlab_historicky_gis_cesko/FeatureServer/4
 local,wLV1930N,1930,369,0,outside focus,192aa8d1bc4a8a7b6ccfbe2ae417a645589847b7f5a420c0b486686376702141,https://pop-stat.mashke.org/latvia-ethnic-comm1930.htm
+local,wMD1930N,1930,9,9,location,ca8b1ceb84e326ea30420495576c792d7df69954db77acc73bfa92f74aed1530,https://lambda.ios-regensburg.de/dataset/ethnodoc-md-1930-1
 local,xFI1930L,1930,576,0,outside focus,7fcab3f13e264dcca210061753f68a0e95d2e3252b8dd06fba7bbaea6525fe58,https://pop-stat.mashke.org/finland-lang1930.htm
 local,tksi,1931,168,168,location,87e05cfaa1a4adb1803d54445dd60b95056448c173a0e3db477a6785f138399b,https://kisebbsegkutato.tk.elte.hu/adatbazis/muravidek-szlovenia-etnikai-statisztikaja-1870-2002#record-825
 local,tkva,1931,272,272,location,f16117a3a9c8901f42d463445064938583026d7a5027a0dea3f021a0a3c168f9,https://kisebbsegkutato.tk.elte.hu/adatbazis/vajdasag-adatbazis#record-5376
@@ -1290,6 +1291,7 @@ local,vsj,1941,516,516,location,44d923af1dc5059c9728d4241147e19977bd9a1eef03b28c
 local,vsm,1941,352,352,location,5b520954099858272abfa8b67c239965df600df08747bc60b5752ec3797d1525,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/smetn02.pdf#page=64
 local,vtm,1941,316,316,location,4d5749fd035a24de8d0b36345daebf357b2ba29659864e12df60f658d304c55e,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/tmetn02.pdf#page=12
 local,wCH1941,1941,3107,0,outside focus,a658d6593de5d5d8666ea698f031c8dcec73ec556dace6aa3c9ae7dc7d6e7c27,https://statistik.admin.ch/en/asset/32067221
+local,wTR1945L,1945,63,63,location,7ed01cb21c39a155245c2bf05c239d6a32ab72bf8b3788d4baeaf7b43dc7e303,https://pop-stat.mashke.org/turkey-lang1945.htm
 local,xGR1947L,1947,14,14,location,e341f7b002b21e598353084851c51301eb5b588b5de146100bda13d771d2e985,https://pop-stat.mashke.org/greece-lang1947-dodecanese.htm
 local,+BA1948N,1948,480,480,location,bc827548ea9d22ffebd326a39060ea100ef278b7a5cac73db1f2d026e1111677,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm
 local,+HR1948N,1948,2078,2078,location,4a3b9c7d50249e7364d4c5a9a1135966fa748ad04cbfa13a094398b09a219fb1,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm
@@ -1320,6 +1322,7 @@ local,xYU1948N,1948,426,426,location,8e226c412f95cdee190727bfa091a7b8df402b692cd
 local,bk,1949,24,24,location,0035fab2100a0e120f29d56c0b3e1dc00dfb1e9bd29939080bb92fb0203ea4f7,https://real-j.mtak.hu/12916/1/EPA02120_TBM_30.pdf#page=315
 local,wCH1950,1950,3101,0,outside focus,363a94f04858f8a281a918e8cd9cb1752fb68bd1a1854e32c1f3ad43929381ba,https://statistik.admin.ch/en/asset/32067221
 local,wCZ1950N,1950,182,182,location,0b07fc98c40363a7a427e286c9eaac6ff41258c8b848a0537e886c258bd73035,https://services1.arcgis.com/LPm07959azIAvFRD/arcgis/rest/services/urrlab_historicky_gis_cesko/FeatureServer/6
+local,wTR1950L,1950,63,63,location,15f86c84dd703a4b5ef78073937d760ee3727f8912197f81454cbcb3ae5c1a6b,https://pop-stat.mashke.org/turkey-lang1950.htm
 local,xFI1950L,1950,549,0,outside focus,82fd6eec1cac2e238a737204272d9b4613399fc359ae9c1863147164f5f23f58,https://pop-stat.mashke.org/finland-lang1950.htm
 local,wAT1951B,1951,1,1,location,b8c21fe5deda4bef5ae145a04387e9cf1fad638d80eb7b4607bb807c7db30cbe,https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/tables/tbl_001_OST.html
 local,wAT1951K,1951,1,1,location,e10950aa1406fd5962897b2f834ddf88c95e95b6f849952b62c32dd5c4fc8211,https://www.nsks.at/images/downloads/408/2020_69a_bericht_de_web_%281%29.pdf#page=55
@@ -1334,6 +1337,7 @@ local,+XK1953N,1953,150,150,location,194ea50a9d4a8e4ff43222f917b64b117fb9ef470fa
 local,tkva,1953,400,400,location,1b941f3da50ec7e76084c6bd6683e4507f6c820b270b629786a5919ea9e79b80,https://kisebbsegkutato.tk.elte.hu/adatbazis/vajdasag-adatbazis#record-5382
 local,wYV53,1953,36,36,location,193afbfcf743c1ef77b79b3f9bfc56fdf5ac2af0d544e47d00a258ac52b50341,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-vojvodina.htm
 local,xYU1953N,1953,351,351,location,88d4b2d4138f63ebc2ac32ba127dc6e3851f0ceb4a8444ba819186e31c7b6e5d,https://pop-stat.mashke.org/yugoslavia-ethnic1953.htm
+local,wTR1955L,1955,66,66,location,b14399631425ed5a81159e6d2e57c5c7e3b5346a72a0c696a54f67a222bf84c3,https://pop-stat.mashke.org/turkey-lang1955.htm
 local,+BG1956N,1956,44,44,location,43862b4c8ba24a37df4457119b9606d1cc7d3b8395e07625c35c291b3deb7594,https://pop-stat.mashke.org/bulgaria-ethnic1956.htm
 local,RC1956,1956,2610,2610,location,ddb6df7d7547d44ace9d84efc3e16cbd4310f3437b96413bfb16449dd2043073,https://pop-stat.mashke.org/romania-ethnic-comm1956.htm
 local,vab,1956,13,13,location,10abe1be2d855fd8af40863b406ef1b0f3240dcfaaf0dd791115a66e52870178,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/abetn02.pdf#page=81
@@ -1375,6 +1379,7 @@ local,ksh18,1960,2,2,location,b8a42715375de38cdb7bd0ed8f35e31a7e7a456021d02e9326
 local,ksh19,1960,2,2,location,a15f29b0784b132fb034891fedc13afbca2da686d87a7dfd7029ecaa46678d2b,https://nepszamlalas2001.hu/hun/kotetek/06/19/data/tabhun/1/prnt01_9_0.html
 local,ksh20,1960,2,2,location,6220062ed4bb28fbd783c08d4e29c32d3a6a1883be12160927d0b677f6e0c825,https://nepszamlalas2001.hu/hun/kotetek/06/20/data/tabhun/1/prnt01_9_0.html
 local,wCH1960,1960,3095,0,outside focus,26619984c518ca275fc3fa65ba4f92b0bb125d8c761fe13faffe192f409ad5b0,https://statistik.admin.ch/en/asset/32067221
+local,wTR1960L,1960,67,67,location,640ee53f61d83a9551fd598bd8f703a8aba6be191450462bc1259265ec4312c6,https://pop-stat.mashke.org/turkey-lang1960.htm
 local,xFI1960L,1960,548,0,outside focus,2f3eb171be9eed48e7811d0e3299dc4e3cde88e2b46011cca92b1edfb6c900b1,https://pop-stat.mashke.org/finland-lang1960.htm
 local,+BA1961N,1961,3343,3343,location,d0996f814d30336d98e76da139da46af750a0cb24474802e198dcf5f3df4e6d9,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm
 local,+HR1961N,1961,5816,5816,location,37fb9cc454995cb501ac33faef65afcde84a4d36de2b55838e76281a4f5554eb,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm
@@ -1389,6 +1394,7 @@ local,wAT1961B,1961,1,1,location,0db13dd5e55230fa4f658f894616cd077e85e32185bcb2d
 local,wAT1961K,1961,1,1,location,076d532b07b217121e2ae482e5f90787adc387e30b8121fda567df1b80e67d9d,https://www.nsks.at/images/downloads/408/2020_69a_bericht_de_web_%281%29.pdf#page=55
 local,wCZ1961N,1961,76,76,location,b1f086307dfda6627958901d717fcd0f3ccb7a1b8de9278938179b5c15901af8,https://services1.arcgis.com/LPm07959azIAvFRD/arcgis/rest/services/urrlab_historicky_gis_cesko/FeatureServer/7
 local,xYU1961N,1961,774,774,location,6cfd478e26d6f6ceaf961db9082ebe5fe32c6e44043db2fb05cf825e6e5f25c3,https://pop-stat.mashke.org/yugoslavia-ethnic1961.htm
+local,wTR1965L,1965,67,67,location,2df2441d2458d791d1cc937764f1804c0b4633fe651745d445272317bcccd750,https://pop-stat.mashke.org/turkey-lang1965.htm
 local,RC1966,1966,1710,1710,location,867c705df04ef1d4dd9141a7788dfd26f1d5ad42f69a122bc29809b5c2ed9b05,https://pop-stat.mashke.org/romania-ethnic-comm1966.htm
 local,vab,1966,1416,1416,location,7d04bd9fef0eef7f56d06cb4c4d3ff696fbb28ee6aa182de763e99f62066068d,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/abetn02.pdf#page=58
 local,var,1966,568,568,location,3f151a44430b1679f4531830df4c9f31ab2eff72a45be043425ddec54d1d743e,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/aretn02.pdf#page=37

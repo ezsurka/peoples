@@ -1,8 +1,18 @@
 [
   {
+    "at": "2027-01-01T08:41:22Z",
+    "title": "Turkish provinces from 1945 to 1965",
+    "note": "Five national censuses add 326 provincial language returns. Explore all 63 provinces in 1945 and 1950, 66 in 1955 and 67 in 1960 and 1965. The outlines group later districts to approximate the provinces at each census."
+  },
+  {
     "at": "2027-01-01T08:36:00Z",
     "title": "Whole census editions and joined tile gaps",
     "note": "The atlas now keeps complete census editions that overlap its starting region. Explore Poland, Ukraine, all 391 Turkish districts in 1927 and 764 imperial districts in 1897. Only Join tiles fills enclosed gaps, repeating while all but at most one neighbour agree on a majority. Inferred colors add no population."
+  },
+  {
+    "at": "2027-01-01T08:14:44Z",
+    "title": "The nine counties of Bessarabia in 1930",
+    "note": "All nine county returns cover 2,864,402 people west of the Dniester. The map shows the entire counties, including land now in Ukraine. Open Sources for the full tables from Czechia, Poland and Ukraine."
   },
   {
     "at": "2027-01-01T08:05:19Z",

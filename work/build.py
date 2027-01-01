@@ -2,7 +2,7 @@
 import sys,base64,gzip,struct,json,shutil
 from pathlib import Path
 import updates, icons
-from research import map_audit
+from research import map_audit, whole_tables
 measuring = len(sys.argv)==3 and sys.argv[2] in ('--audit-input','--scope-input') and sys.argv[1].endswith('.html')
 scoped = '--audit-input' not in sys.argv
 import map_extent
@@ -48,6 +48,7 @@ import study_pages
 if '--chapters' in sys.argv or '--web' in sys.argv:
  study_pages.publish(Path(sys.argv[2]) if len(sys.argv)>2 else Path('../public'),code,css,html,'--web' in sys.argv)
  if '--chapters' in sys.argv:sys.exit(0)
+whole_tables.verify()
 data={f.stem:json.loads(f.read_text()) for f in sorted(built.glob('*.json')) if f.stem not in ('land','roCodes','chapters','borders','heg')}
 import csv
 with open('boundary-fit.csv',encoding='utf-8-sig') as file:
@@ -78,8 +79,14 @@ from research.bulgaria import attach_bulgaria
 attach_bulgaria(data)
 from research.thrace import attach_thrace
 attach_thrace(data)
+from research.turkey import attach_provinces
+attach_provinces(data)
+from research.bessarabia import attach_bessarabia
+attach_bessarabia(data)
 from research.ukraine import attach_ukraine
 attach_ukraine(data)
+from research.check_rosters import verify_observations
+verify_observations(data['census'])
 survey_catalogue = attach_surveys(data, country_roster)
 rate_catalogue = attach_rates(data, country_roster)
 data['regionGroups']=json.loads(Path('regional-groups.json').read_bytes())

@@ -21,6 +21,7 @@ function tableEligible(r,style=requestedStyle){
 }
 // Choose a single vintage for a complete inventory even when units split,
 // merge or move between census questions. Keep unrelated partial surveys.
+const turkishProvince=s=>/^wTR(?:1945|195[05]|196[05])L$/.test(s);
 function inventory(s){
   if(s[0]==='x')return s.slice(1,3);
   if(s==='tksi')return 'SI';
@@ -74,7 +75,7 @@ function useInventory(p,r,start,end,style){
     // share state IDs and can keep their latest date independently.
     // Czech districts and municipalities can overlap in a shifted
     // window. Choose a single grid whenever a district census competes.
-    if(db.additions[q[2]]||q[2].startsWith('wAT01')||czechDistrict(q[2]))competing=true;
+    if(db.additions[q[2]]||q[2].startsWith('wAT01')||czechDistrict(q[2])||turkishProvince(q[2]))competing=true;
     if(dateRank(q[0])>dateRank(latest))latest=q[0]
   }
   return !competing||r[0]===latest

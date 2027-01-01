@@ -85,6 +85,8 @@ function geometryDetails(g,r){
   if(g.divided)return 'The modern border divides the 1910 survey area. Each side has its own returns.';
   if(g.fineTiles)return refinedDescription(g,r[0]);
   if(g.unit?.startsWith('DGB'))return 'ONS · 2011 electoral ward '+g.code+'. Main language of residents aged three and over.';
+  if(turkishProvince(r[2]))return 'Whole '+r[0]+' province. These outlines approximate the historical provinces by grouping districts from 2021.';
+  if(r[2]==='wMD1930N')return 'Andrei Nacu · 1930 county boundaries. The population refers to the whole historical county. The outline includes any land now in Ukraine.';
   if(r[2]==='wTR1927L')return 'District seats grouped on 2010 Eurostat GISCO outlines. The two sides of the straits are separate. These comparison areas can differ from the provinces in 1927.';
   if(r[2]==='wBG1956N'||r[2]==='+BG1956N')return 'The 1951–1959 district map approximates the boundaries in 1956. The outer edge follows the atlas border.';
   if(czechDistrict(r[2]))return g.year+' district geography · Charles University, URRlab. National edges follow the atlas border. Each symbol represents one whole reporting district.';
@@ -423,6 +425,8 @@ function areaKey(){
     shown('ONS')?'ONS · Contains OS data © Crown copyright and database right 2026':'',
     shown('CSO')?'Ireland · CSO / Tailte Éireann · CC BY 4.0':'',
     shown('INSTAT')?'Albania · INSTAT via ASIG / My Geocode, CC BY 4.0':'',
+    shown('Türkiye districts')?'Türkiye · © OpenStreetMap contributors via geoBoundaries · ODbL 1.0':'',
+    shown('Andrei Nacu')?'Andrei Nacu · geo-spatial.org · CC BY-SA 3.0':'',
     shown('GISCO')?'© EuroGeographics for the administrative boundaries':'',
     shown('CIESIN')?'Belarus · CIESIN via geoBoundaries, CC BY 3.0':'',
     shown('geoBoundaries')?'geoBoundaries · © OpenStreetMap contributors, Wikimedia Commons, UNHCR/OCHA':'',

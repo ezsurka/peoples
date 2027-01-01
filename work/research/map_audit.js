@@ -69,6 +69,33 @@
           for(const [id,n] of Object.entries({DTR100:623186,DTR211:131446,DTR212:150840,DTR213:108989,DTR222:19489}))
             check(totals.get(id)===n,'East Thrace population '+id)
         }
+        if(start<=1930&&1930<start+width&&measure!=='lang'){
+          const rows=mapped.filter(a=>mapTerritory(a)==='MD');
+          check(rows.length===9&&rows.reduce((n,a)=>n+a.r[3],0)===2864402,'Bessarabia roster');
+          for(const a of rows){
+            const [q,...rest]=a.parts||[a],id=q.p[6];
+            check(!rest.length&&q.r[2]==='wMD1930N'&&q.r[0]===1930&&id==='D30MD'+q.r[5],
+                  'Unexpected Bessarabian contributor');
+            check(style==='pie'||geometryID(a)===id&&a.outline.year===1930,'Wrong county '+id)
+          }
+        }
+        // The province inventories change between the censuses. A
+        // missing province in a later edition cannot fall back to 1950.
+        const trYear=[1965,1960,1955,1950,1945].find(y=>start<=y&&y<start+width);
+        if(trYear&&measure!=='eth'){
+          const rows=mapped.filter(a=>mapTerritory(a)==='TR');
+          const [count,total]=({1945:[63,18790174],1950:[63,20947188],1955:[66,24064763],
+                                1960:[67,27754820],1965:[67,31391421]})[trYear];
+          check(rows.length===count&&rows.reduce((s,a)=>s+a.r[3],0)===total,'Turkish province total '+trYear);
+          const provinces=new Set();
+          for(const a of rows){
+            const [q,...rest]=a.parts||[a],id=q.p[6];
+            check(!rest.length&&q.r[2]==='wTR'+trYear+'L'&&q.r[0]===trYear,'Mixed provincial returns');
+            check(id.startsWith('DTP')&&!provinces.has(q.r[5]),'Duplicate province '+id);
+            check(style==='pie'||geometryID(a)===id&&a.outline.year===2021,'Wrong Turkish province '+id);
+            provinces.add(q.r[5])
+          }
+        }
         if(start<=1956&&1956<start+width&&measure!=='lang'){
           // The 44 town rows are a subset of the 13 districts. Check
           // identities as well as totals in case a stale tile survives.

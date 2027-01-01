@@ -36,13 +36,15 @@ def records(source, body):
     # Optional HTML closing tags. Keep the two languages of each header,
     # original line addresses, subtotals and suppressed values independently.
     for line,raw in enumerate(body.decode('utf-8-sig').splitlines(),1):
-        if not re.match(r'\s*<tr\b',raw,re.I):
-            continue
-        fields = re.split(r'<t[dh]\b[^>]*>',raw,flags=re.I)[1:]
-        cells = [' '.join(html.unescape(re.sub('<[^>]*>','',s)).split()) for s in fields]
-        if not cells:
-            raise ValueError(f'No columns for {source} line {line}')
-        yield [line,'data' if re.match(r'\s*<tr>\s*<td',raw,re.I) else 'heading or total',*cells]
+        # Some physical lines contain the end of one municipality
+        # and a second independent row. Preserve both source addresses.
+        for position,part in enumerate(re.split(r'<tr\b[^>]*>',raw,flags=re.I)[1:],1):
+            fields = re.split(r'<t[dh]\b[^>]*>',part,flags=re.I)[1:]
+            cells = [' '.join(html.unescape(re.sub('<[^>]*>','',s)).split()) for s in fields]
+            if not cells:
+                raise ValueError(f'No columns for {source} line {line}')
+            address = line if position==1 else f'{line}#{position}'
+            yield [address,'data' if re.match(r'\s*<td',part,re.I) else 'heading or total',*cells]
 
 
 def encode(rows):
@@ -85,6 +87,9 @@ def verify():
             records = list(csv.reader(io.StringIO(body.decode('utf-8-sig'))))
             assert len(records)==len({r[0] for r in records})==int(item['table_rows'])
             assert sum(r[1]=='data' for r in records)==int(item['data_lines'])
+            if item['series']=='wPLnowogrodzkie':
+                second, = [r for r in records if r[0]=='17#2']
+                assert 'Lachowicze' in second[2] and second[3]=='2819'
     print(len(index),'complete source tables,',sum(int(r['data_lines']) for r in index),'data lines')
 
 

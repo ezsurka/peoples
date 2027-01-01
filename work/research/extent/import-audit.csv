@@ -178,6 +178,7 @@
 1930,vhr,Settlement,334,334,auto,167,167,158,167,167,158,167,167,158,0,0,0,0,0,0,Árpád E. Varga · Harghita · p. 78,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/hretn02.pdf#page=78
 1930,vcv,Settlement,214,214,auto,107,107,107,107,107,107,107,107,107,0,0,0,0,0,0,Árpád E. Varga · Covasna · p. 44,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cvetn02.pdf#page=44
 1930,wCZ1930N,Judicial district,330,330,auto,330,330,330,0,0,0,330,330,330,0,0,0,0,0,0,Charles University · Czechia 1930,https://services1.arcgis.com/LPm07959azIAvFRD/arcgis/rest/services/urrlab_historicky_gis_cesko/FeatureServer/4
+1930,wMD1930N,County,9,9,auto,9,9,9,0,0,0,9,9,9,0,0,0,0,0,0,IOS · Ethnodoc · Bessarabia 1930,https://lambda.ios-regensburg.de/dataset/ethnodoc-md-1930-1
 1931,tksi,Settlement,168,168,auto,168,168,168,168,168,168,0,0,0,0,0,0,0,0,0,László Sebők · Prekmurje · row 825,https://kisebbsegkutato.tk.elte.hu/adatbazis/muravidek-szlovenia-etnikai-statisztikaja-1870-2002#record-825
 1931,tkva,Settlement,272,272,auto,272,272,272,272,272,272,0,0,0,0,0,0,0,0,0,László Sebők · Vojvodina · row 5376,https://kisebbsegkutato.tk.elte.hu/adatbazis/vajdasag-adatbazis#record-5376
 1934,wAT1934,Federal state,5,5,auto,5,5,5,5,5,5,0,0,0,0,0,0,0,0,0,Statistisches Jahrbuch für das Deutsche Reich · Austria 1934,https://sbc.org.pl/Content/675776/PDF/iii5024-1938-00-0001.pdf#page=79
@@ -212,6 +213,7 @@
 1941,vbv,Settlement,143,143,auto,140,136,139,3,3,3,140,136,139,0,0,0,0,0,0,Árpád E. Varga · Brașov · p. 11,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bvetn02.pdf#page=11
 1941,vhr,Settlement,324,324,auto,166,165,157,158,158,149,166,165,157,0,0,0,0,0,0,Árpád E. Varga · Harghita · p. 78,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/hretn02.pdf#page=78
 1941,vcv,Settlement,210,210,auto,114,113,114,96,96,95,114,113,114,0,0,0,0,0,0,Árpád E. Varga · Covasna · p. 44,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cvetn02.pdf#page=44
+1945,wTR1945L,Province,63,63,auto,63,63,63,63,63,63,0,0,0,0,0,0,0,0,0,Population Statistics · Türkiye 1945,https://pop-stat.mashke.org/turkey-lang1945.htm
 1947,xGR1947L,Island or island group,14,14,auto,14,14,14,14,14,14,0,0,0,0,0,0,14,14,14,"Population Statistics · Dodecanese, Greece 1947",https://pop-stat.mashke.org/greece-lang1947-dodecanese.htm
 1948,+HR1948N,Local committee,2078,2078,auto,2078,2078,2077,0,0,0,2078,2078,2077,0,0,0,0,0,0,Population Statistics · Croatia 1948,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm
 1948,tksi,Settlement,138,138,auto,138,138,138,0,0,0,138,138,138,0,0,0,0,0,0,László Sebők · Prekmurje · row 828,https://kisebbsegkutato.tk.elte.hu/adatbazis/muravidek-szlovenia-etnikai-statisztikaja-1870-2002#record-828
@@ -241,6 +243,7 @@
 1948,xYU1948N,District or city,426,426,table,0,0,0,0,0,0,0,0,0,0,0,0,426,426,426,Population Statistics · Yugoslavia 1948,https://pop-stat.mashke.org/yugoslavia-ethnic1948.htm
 1949,bk,Municipality,24,24,auto,24,24,24,24,24,24,0,0,0,0,0,0,0,0,0,Ella Kalmár · p. 313,https://real-j.mtak.hu/12916/1/EPA02120_TBM_30.pdf#page=315
 1950,wCZ1950N,District,182,182,auto,182,182,182,0,0,0,182,182,182,0,0,0,0,0,0,Charles University · Czechia 1950,https://services1.arcgis.com/LPm07959azIAvFRD/arcgis/rest/services/urrlab_historicky_gis_cesko/FeatureServer/6
+1950,wTR1950L,Province,63,63,auto,63,63,63,63,63,63,0,0,0,0,0,0,0,0,0,Population Statistics · Türkiye 1950,https://pop-stat.mashke.org/turkey-lang1950.htm
 1951,wGR1951,Prefecture group,35,35,auto,35,35,35,35,35,35,0,0,0,0,0,0,0,0,0,Population Statistics · Greece 1951,https://pop-stat.mashke.org/greece-lang1951mt.htm
 1951,wAT1951B,Federal state,1,1,auto,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,Kocsis et al. · Austria 1951,https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/tables/tbl_001_OST.html
 1951,wAT1951K,Federal state,1,1,auto,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,Carinthian provincial government · Austria 1951,https://www.nsks.at/images/downloads/408/2020_69a_bericht_de_web_%281%29.pdf#page=55
@@ -254,6 +257,7 @@
 1953,+MK1953N,Historic commune,196,196,auto,196,196,196,0,0,0,196,196,196,0,0,0,0,0,0,Population Statistics · North Macedonia 1953,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-macedonia.htm
 1953,+XK1953N,Historic commune,150,150,auto,150,150,150,0,0,0,150,150,150,0,0,0,0,0,0,Population Statistics · Kosovo 1953,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1953-kosovo.htm
 1953,xYU1953N,District or city,351,351,table,0,0,0,0,0,0,0,0,0,0,0,0,351,351,351,Population Statistics · Yugoslavia 1953,https://pop-stat.mashke.org/yugoslavia-ethnic1953.htm
+1955,wTR1955L,Province,66,66,auto,66,66,66,66,66,66,0,0,0,0,0,0,0,0,0,Population Statistics · Türkiye 1955,https://pop-stat.mashke.org/turkey-lang1955.htm
 1956,vbh,Settlement,16,16,auto,8,8,8,8,8,8,8,8,8,0,0,0,0,0,0,Árpád E. Varga · Bihor · p. 2,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bhetn02.pdf#page=2
 1956,RC1956,Municipality / commune,2610,2610,auto,2610,2610,2610,0,0,0,2610,2610,2610,0,0,0,0,0,0,Population Statistics · Romania 1956,https://pop-stat.mashke.org/romania-ethnic-comm1956.htm
 1956,vmm,Settlement,24,24,auto,20,20,20,4,4,4,20,20,20,0,0,0,0,0,0,Árpád E. Varga · Maramureș · p. 45,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/mmetn02.pdf#page=45
@@ -294,6 +298,7 @@
 1960,ksh18,County,2,2,auto,1,1,0,1,1,0,1,1,0,0,0,0,0,0,0,KSH · 1960 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/18/data/tabhun/1/prnt01_9_0.html
 1960,ksh19,County,2,2,auto,1,1,0,1,1,0,1,1,0,0,0,0,0,0,0,KSH · 1960 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/19/data/tabhun/1/prnt01_9_0.html
 1960,ksh20,County,2,2,auto,1,1,0,1,1,0,1,1,0,0,0,0,0,0,0,KSH · 1960 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/20/data/tabhun/1/prnt01_9_0.html
+1960,wTR1960L,Province,67,67,auto,67,67,67,67,67,67,0,0,0,0,0,0,0,0,0,Population Statistics · Türkiye 1960,https://pop-stat.mashke.org/turkey-lang1960.htm
 1961,+HR1961N,Settlement,5816,5816,auto,5816,5816,5814,0,0,0,5816,5816,5814,0,0,0,0,0,0,Population Statistics · Croatia 1961,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm
 1961,tksi,Settlement,169,169,auto,169,169,169,0,0,0,169,169,169,0,0,0,0,0,0,László Sebők · Prekmurje · row 829,https://kisebbsegkutato.tk.elte.hu/adatbazis/muravidek-szlovenia-etnikai-statisztikaja-1870-2002#record-829
 1961,+SI1961N,Settlement,5237,5237,auto,5237,5237,5237,0,0,0,5237,5237,5237,0,0,0,0,0,0,Population Statistics · Slovenia 1961,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1961.htm
@@ -307,6 +312,7 @@
 1961,wAT1961B,Federal state,1,1,auto,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,Kocsis et al. · Austria 1961,https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/tables/tbl_001_OST.html
 1961,wAT1961K,Federal state,1,1,auto,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,Carinthian provincial government · Austria 1961,https://www.nsks.at/images/downloads/408/2020_69a_bericht_de_web_%281%29.pdf#page=55
 1961,wCZ1961N,District,76,76,auto,76,76,76,0,0,0,76,76,76,0,0,0,0,0,0,Charles University · Czechia 1961,https://services1.arcgis.com/LPm07959azIAvFRD/arcgis/rest/services/urrlab_historicky_gis_cesko/FeatureServer/7
+1965,wTR1965L,Province,67,67,auto,67,67,67,67,67,67,0,0,0,0,0,0,0,0,0,Population Statistics · Türkiye 1965,https://pop-stat.mashke.org/turkey-lang1965.htm
 1966,vms-commune,Municipality,2,2,auto,0,0,1,0,0,1,0,0,1,0,0,0,0,0,0,Árpád E. Varga · Mureș · p. 45,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/msetn02.pdf#page=45
 1966,vbv-commune,Municipality,2,2,auto,0,0,1,0,0,1,0,0,1,0,0,0,0,0,0,Árpád E. Varga · Brașov · p. 6,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bvetn02.pdf#page=6
 1966,vhr-commune,Municipality,12,12,auto,0,0,6,0,0,6,0,0,6,0,0,0,0,0,0,Árpád E. Varga · Harghita · p. 61,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/hretn02.pdf#page=61

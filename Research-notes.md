@@ -340,6 +340,8 @@ For the [Czech lands in 1910](https://peoples-of-europe.vercel.app/#country-CZ-1
 
 [Germany in 1925](https://peoples-of-europe.vercel.app/#country-DE-1925-L) covers the Reich without the Saar. The [resident population table on p. 633](https://digi.bib.uni-mannheim.de/fileadmin/gv/364900261_19250401/pdf/364900261_0645.pdf) gives 61,131,222 residents with German as their only mother tongue, 648,408 who gave German and another language and 630,989 who gave another language alone. The [13 language rows on p. 635](https://digi.bib.uni-mannheim.de/fileadmin/gv/364900261_19250401/pdf/364900261_0647.pdf) distinguish citizens and foreign residents. Summing those two columns within each response type keeps each person in one category. The last columns describe knowledge of German among people already counted.
 
+<a id="bessarabian-control"></a>
+
 [Bessarabia in 1930](https://peoples-of-europe.vercel.app/#country-MD-1930-N) appears in the Moldova series under its historical name. [Enciu’s table 7, p. 622](https://ibn.idsi.md/sites/default/files/imag_file/Valentin-Tomulet-tipar_2022_compres-606-626.pdf#page=17) reproduces the Romanian census of 29 December 1930. Its 20 ethnicity categories and 17 [mother-tongue categories](https://peoples-of-europe.vercel.app/#country-MD-1930-L) each sum to 2,864,402. Gagauz has its own ethnicity row. The language table groups Turkish and Tatar and gives no separate Gagauz figure. Change **Map layers → Census measure** to switch between the two questions.
 
 Bessarabia included areas in present-day Ukraine and excluded the territory east of the Dniester. The [Romanian series for 1930](https://pop-stat.mashke.org/romania-ethnic1930.htm) covers the present territory of Romania, while the 1926 and 1939 Ukrainian SSR entries precede the [territorial changes of 1940](https://tile.loc.gov/storage-services/master/frd/frdcstdy/be/belarusmoldovaco00fedo_0/belarusmoldovaco00fedo_0.pdf#page=139). None of these entries includes the 1930 province. The Moldova series next records the Moldavian SSR in 1959, with different boundaries.
@@ -1498,6 +1500,35 @@ The [2011](https://www.cso.ie/en/census/census2011reports/census2011boundaryfile
 
 The atlas links each changed unit to the largest overlap in the adjacent edition and includes other overlaps covering at least 10% of either unit. It joins those links across the three dates to form disjoint comparisons. This step identifies the larger groups in these two series. A census unit contributes all its residents to one group. For display, the atlas simplifies shared edges together and dissolves all members of each group for each date. The names follow the largest reporting unit in the latest census. Compare the local and grouped views to inspect coverage near changed boundaries.
 
+
+### Bessarabia in 1930
+
+The [Ethnodoc workbook and CSV](https://lambda.ios-regensburg.de/dataset/ethnodoc-md-1930-1) from the Leibniz Institute for East and Southeast European Studies (CC0) give the nine counties of Bessarabia by ethnic affiliation. The two files agree in every numeric cell. The [county register](work/research/map/bessarabia1930.csv) preserves the worksheet row numbers, the original population denominator and all 20 categories. Each county balances separately. Their sums reproduce the published total of 2,864,402 and all 20 group counts in the independent regional cross-check from [Enciu, table 7](#bessarabian-control). The regional total stays separate.
+
+[Pie charts](https://peoples-of-europe.vercel.app/#local-MD-1930-1) place a marker inside each historical county. [Tiles](https://peoples-of-europe.vercel.app/#local-MD-1930-1-areas) and [Historic Tiles](https://peoples-of-europe.vercel.app/#local-MD-1930-1-historic) show the same nine whole counties. The historical table supplies one observation per county. The 1930 entry also supplies the 1930s and the 1920–1939 window. Select Moldova in Coverage to find it.
+
+The [1930 county boundaries by Andrei Nacu](https://geo-spatial.org/vechi/download/romania-limitele-administrative-ale-jude-elor-interbelice-1930) from geo-spatial.org are simplified with shared edges under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The atlas uses only the geometry and county identifiers from this file. Its population fields differ from the Ethnodoc edition in all nine counties. The [geometry notes](work/research/geometry/README.md#bessarabia-in-1930) give the checks and file hashes.
+
+**Historical extent.** About 89.4% of the modern Moldovan reference land lies on the Bessarabian side of the Dniester. The census includes territory in Ukraine. Only about 7% of Cetatea Albă, 10% of Ismail and 36% of Hotin fall inside modern Moldova. The map keeps their whole outlines and counts. No population is apportioned by area. East of the river, the [1926 Moldavian ASSR table](https://pop-stat.mashke.org/ussr-historic-partial/ussr1926-ethnic-loc-moldavskaja.htm) needs its own geography. The [review of the two editions](work/research/rosters/README.md#moldavian-assr-in-1926) explains why that table remains separate.
+
+### Turkish provinces from 1945 to 1965
+
+The [six full language tables](work/research/map/turkey.csv) contain 383 provincial returns. Each source row preserves the original language columns for that date. Published totals include both towns and rural residents. Verify the children against each parent before selecting the province level. The 1935 figures remain available for study while the pre-1939 southern frontier is under review.
+
+| Census table | Provincial rows | Residents | Language columns | Map |
+|---|---:|---:|---:|---|
+| [1935](https://pop-stat.mashke.org/turkey-lang1935.htm) | 57 | 16,157,450 | 33 | Source only |
+| [1945](https://pop-stat.mashke.org/turkey-lang1945.htm) | 63 | 18,790,174 | 33 | [1945](https://peoples-of-europe.vercel.app/#local-TR-1945-1-areas) |
+| [1950](https://pop-stat.mashke.org/turkey-lang1950.htm) | 63 | 20,947,188 | 33 | [1950](https://peoples-of-europe.vercel.app/#local-TR-1950-1-areas) |
+| [1955](https://pop-stat.mashke.org/turkey-lang1955.htm) | 66 | 24,064,763 | 27 | [1955](https://peoples-of-europe.vercel.app/#local-TR-1955-1-areas) |
+| [1960](https://pop-stat.mashke.org/turkey-lang1960.htm) | 67 | 27,754,820 | 27 | [1960](https://peoples-of-europe.vercel.app/#local-TR-1960-1-areas) |
+| [1965](https://pop-stat.mashke.org/turkey-lang1965.htm) | 67 | 31,391,421 | 32 | [1965](https://peoples-of-europe.vercel.app/#local-TR-1965-1-areas) |
+
+**Pie charts** place one marker inside each census province. **Tiles** and **Historic Tiles** show those same provincial returns. The reconstructed boundaries group [2021 districts](https://www.geoboundaries.org/api/current/gbOpen/TUR/ADM2/) by their historical province. Both views keep unchanged province outlines together. For boundary changes the census year determines which shape and count to use. The [crosswalk](work/research/geometry/turkish-districts.csv) records the assignments. Borders between older districts are approximate. The [geometry notes](work/research/geometry/README.md#turkish-provinces-from-1945-to-1965) explain the checks.
+
+**Overlapping dates.** In a window the most recent eligible census supplies one complete set of provinces. This prevents a second count when a province disappears or splits. In 1940–1959 the map uses the 66 returns from 1955. In 1960–1979 it uses all 67 from 1965. With ten-year windows, 1940–1949 uses 1945, 1950–1959 uses 1955 and 1960–1969 uses 1965. Choose a single year to see 1950 or 1960. The isolated national controls in Regional history stay separate.
+
+The 1950 and 1965 tables also group towns by population. The source archive retains the lists of towns, blank separators and town totals. The [1965 settlement register](https://pop-stat.mashke.org/turkey-census1965.htm) independently checks all 637 district totals and 67 provincial populations. The language figures apply to the provinces. The atlas never assigns each town the provincial proportions.
 
 ### East Thrace in 1927
 

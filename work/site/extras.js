@@ -25,6 +25,10 @@ function recordNotes(p,r,outline=displayBoundary(p,r)){
  let txt=publication?(s[0]==='v'?
  'The Összesen row for this municipality gives the full population. Varga labels mother tongue with a and nationality or origin with n. The 1850 table lists Székely and Saxon counts separately.':
  'The municipality heading on line '+r[5]+' of the Romanian census transcription gives the total. The following village rows are available separately in Tiles.'):
+ turkishProvince(s)?esc(extra[5])+' '+esc(r[6])+' · '+anchor(extra[3],'Language table, row '+r[5])+' · '+
+ anchor('https://www.geoboundaries.org/api/current/gbOpen/TUR/ADM2/','2021 districts')+' · '+anchor('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors, ODbL 1.0'):
+ s==='wMD1930N'?esc(extra[5])+' '+esc(r[6])+' · '+anchor(extra[3],'Ethnodoc, workbook row '+r[5])+' · '+
+ anchor('https://geo-spatial.org/vechi/download/romania-limitele-administrative-ale-jude-elor-interbelice-1930','1930 boundaries by Andrei Nacu')+' · '+anchor('https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 3.0'):
  s==='wTR1927L'?esc(extra[5])+' '+esc(r[6])+' · '+anchor(extra[3],'Transcription, line '+r[5])+' · '+
  anchor('https://kentstratejileri.com/wp-content/uploads/2023/10/28-tesrinievvel-1927-umumi-nufus-tahriri.pdf#page='+(r[5]<176?155:521),'1927 census, Table IV')+' · '+anchor('https://www.geonames.org/','Seat coordinates © GeoNames'):
  czechDistrict(s)?esc(extra[5]+' '+r[6]+' · NAKI '+r[5])+'. '+anchor('https://www.arcgis.com/home/item.html?id=c2f19cd1146747a9a8daf5b900e7747b','Field definitions'):
@@ -108,6 +112,7 @@ function sourceNotes(db,section){
  <p>${fmt(total)} census records across ${fmt(count)} mapped places and reporting units. Select a symbol, then open its source notes to check the original table.</p>
  <p>The map starts in former Austria-Hungary, Romania, Moldova and the Balkans, including Slovenia, the Greek islands and East Thrace. A census that overlaps this region is included across its full reporting area. Unlocated or conflicting records stay in the sources. Alternate tables can overlap and should be read separately.</p>
  ${location.protocol==='file:'?'':'<p><a href="/dataset-audit.csv" download>Dataset selection (CSV)</a> · <a href="/source-rows.csv" download>Source index (CSV)</a> · <a href="/source-rows.zip" download>Source rows for tables with mapping gaps (ZIP)</a></p>'}
+ <p>${anchor('https://github.com/ezsurka/peoplesofeurope/tree/main/work/research/rosters','Full census tables and checks')} include places outside the map and returns without a verified location.</p>
  <h3>Regional comparisons</h3><p>${anchor(atlasPage('districts','districts-1931-historic'),'Poland by district · 1921 and 1931')} and ${anchor(atlasPage('trentino','trentino-2021-historic'),'Trentino · 2001, 2011 and 2021')} have separate timelines. Both maps offer all three views.</p>
  <h3>Hungary and the Habsburg lands</h3>
  <p>${anchor(gist,'GISta Hungarorum · OTKA K 111766')} supplies the 1910 geography, the Hungarian settlement tables for 1880, 1890 and 1910, and the 1910 Croatian-Slavonian and Cisleithanian returns. Adapted under CC BY-NC. The project identifies the historical census publications and its administrative crosswalks.</p>
