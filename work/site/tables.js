@@ -24,7 +24,7 @@ function inventory(s){
   if(s[0]==='x')return s.slice(1,3);
   if(s==='tksi')return 'SI';
   if(s.startsWith('wAT'))return 'AT';
-  const m=/^[+w]?(FI|BY|LT|SI|HR|GB|MK|AL|BG|RS|GR)\d/.exec(s);
+  const m=/^[+w]?(FI|BY|LT|SI|HR|GB|MK|AL|BG|RS|GR|CZ)\d/.exec(s);
   return m?.[1]
 }
 function indexTablePeriods(){
@@ -71,7 +71,9 @@ function useInventory(p,r,start,end,style){
     // In a shifted window, use the 2001 local grid or the 1991
     // state grid across Austria, never both. Earlier partial editions
     // share state IDs and can keep their latest date independently.
-    if(db.additions[q[2]]||q[2].startsWith('wAT01'))competing=true;
+    // Czech districts and municipalities can overlap in a shifted
+    // window. Choose a single grid whenever a district census competes.
+    if(db.additions[q[2]]||q[2].startsWith('wAT01')||czechDistrict(q[2]))competing=true;
     if(dateRank(q[0])>dateRank(latest))latest=q[0]
   }
   return !competing||r[0]===latest

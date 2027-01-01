@@ -202,6 +202,32 @@ The six original national survey dates covered three 20-year windows and five de
 
 In [1988](https://peoplesofeurope.vercel.app/#survey-IT-HOME-1988) and [1995](https://peoplesofeurope.vercel.app/#survey-IT-HOME-1995), use the link under the bars to switch between two national questions. Each has its own source and map link. In a grouped window the map uses a matching survey or rate before a demographic estimate, unless a specific estimate year is chosen. Only the visible question appears in the current-view download.
 
+### Czech district censuses
+
+The [Charles University historical GIS](https://www.arcgis.com/home/item.html?id=0e43c6ff51f8493b9776a3f5b7a03b96) gives a district identifier, a census polygon and counts by nationality. The [field definitions](https://www.arcgis.com/home/item.html?id=c2f19cd1146747a9a8daf5b900e7747b) distinguish people present in 1930 and 1950 from residents in the later censuses. Each row has one answer per person including the published unknown groups. Administrative geography and the [meaning of nationality](https://csu.gov.cz/narodnosti_v_cr_od_r_1921) change across censuses.
+
+| Census | Districts in the source | People in the source | Districts on this map | People in mapped returns | Selected Czech land covered |
+|---|---:|---:|---:|---:|---:|
+| [1930](https://peoples-of-europe.vercel.app/#local-CZ-1930-1-areas) | 330 | 10,674,386 | 329 | 10,619,652 | 99.986% |
+| [1950](https://peoples-of-europe.vercel.app/#local-CZ-1950-1-areas) | 182 | 8,896,133 | 181 | 8,854,212 | 99.975% |
+| [1961](https://peoples-of-europe.vercel.app/#local-CZ-1961-1-areas) | 76 | 9,571,531 | 76 | 9,571,531 | >99.999% |
+| [1980](https://peoples-of-europe.vercel.app/#local-CZ-1980-1-areas) | 76 | 10,291,927 | 76 | 10,291,927 | >99.999% |
+| [1991](https://peoples-of-europe.vercel.app/#local-CZ-1991-1-areas) | 76 | 10,302,215 | 76 | 10,302,215 | >99.999% |
+
+**Reading the maps.** Pie charts give each selected district one symbol. Tiles follow the census boundaries. Historic Tiles keep the 1930 judicial and 1950 administrative districts separate. From 1961 through 1991, the 76 district codes correspond to the 1991 reference. The option to use local borders restores the dated outlines. In the 1980–1999 window the default picks 1991 across the map. Selecting 1980 brings back that census. A shifted window that reaches the 2001 municipal census uses just one of the two district and municipal inventories.
+
+**Geography.** The atlas retains whole returns with markers inside the selected territory. Hlučín falls outside the former Austrian boundary, so its independent returns for 54,734 people in 1930 and 41,921 in 1950 stay in the research collection. The later Opava district spans that boundary. Its figures describe the entire district, including the portion beyond the visible map. Land percentages measure the union of the selected Tiles intersected with the Czech land inside the atlas frame, using an equal-area projection. Differences along the perimeter reflect map resolution and historical borders. This measure is independent of the 20% minimum for showing an individual historic area.
+
+**Checks.** All five complete district rosters sum to the populations in [Czech Statistical Office table 1-16](https://csu.gov.cz/docs/107508/d5c196a4-fcfc-e5ca-7c65-3ded281e0026/130055240116.pdf?version=1.0). Each district also balances. For 1930, Czechoslovak corresponds to the sum of the later Czech and Slovak columns. In 27 detailed rows, the short table explicitly reports zero Polish residents where the detailed cell is blank. The atlas retains the combined Russian and Ukrainian heading for 1930, 1950 and 1961. For 1950 onward every column also reconciles with the published regional layers. The [1991 district workbook, table 84/1](https://csu.gov.cz/uzemni-prehledy1991) agrees on every shared category and every district total. Its remaining categories are grouped differently and provide a combined check only.
+
+**Unresolved differences.** In 1961 both university layers give 134,144 German and 15,151 Hungarian residents. The national summary gives 134,143 and 15,152. The district counts remain as published. In 1970 the nationality sums differ from the resident totals by +19,173 in Prague, −467 in Plzeň-sever and −2,101 in Česká Lípa. The district population column also falls 16,609 short of the published 9,807,697. This layer stays out of the local map. The 1921 district service lacks a nationality breakdown.
+
+**Source acknowledgement**
+
+Tento výstup vznikl v rámci řešení projektu číslo DF12P01OVV033 Zpřístupnění historických prostorových a statistických dat v prostředí GIS řešeného v rámci programu Aplikovaného výzkumu a vývoje národní a kulturní identity (NAKI), jehož poskytovatel je Ministerstvo kultury České republiky.
+
+JÍCHOVÁ, J., SOUKUP, M., NEMEŠKAL, J., OUŘEDNÍČEK, M., POSPÍŠILOVÁ, L., SVOBODA, P., ŠPAČKOVÁ, P. a kol. (2014): Geodatabáze historických statistických a prostorových dat Česka ze Sčítání lidu, domů a bytů 1921−2011. Urbánní a regionální laboratoř, Přírodovědecká fakulta Univerzity Karlovy v Praze, Praha.
+
 ### Austria by state, 1920–1991
 
 The country coverage grid counts qualifying nationwide sources, including estimates. Regional history displays those results at their published scale. A countrywide percentage says nothing about the distribution within a town. The three local views use [40 independently reported state totals](https://peoplesofeurope.vercel.app/austria-states.csv). In the download, a blank group cell means no separate count is included for that category. It does not establish that the group was absent.

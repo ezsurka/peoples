@@ -1,6 +1,6 @@
-// ONS and CSO supply complete boundaries for each census. Index the whole
-// vintage, including predecessors which retained no code after a split.
-const nativeCensus=g=>g?.co==='GB'||g?.co==='IE';
+// These sources supply complete boundaries for each census. Index the
+// whole vintage, including predecessors without a code after a split.
+const nativeCensus=g=>g?.co==='GB'||g?.co==='IE'||g?.unit?.startsWith('DCZ');
 function prepareVintages(){
   const grouped=new Map();
   if(!db.official.unions)return grouped;

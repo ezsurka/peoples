@@ -1,5 +1,10 @@
 [
   {
+    "at": "2027-01-01T07:19:22Z",
+    "title": "Five Czech district censuses",
+    "note": "Explore the Czech lands in 1930, 1950, 1961, 1980 and 1991. Tiles follow the districts at each census. Historic Tiles compare the last three censuses on 1991 boundaries. Coverage lists the individual years."
+  },
+  {
     "at": "2027-01-01T07:13:09Z",
     "title": "Smoother map movement",
     "note": "Dragging the map reuses the parts already on screen. Zooming and returning to a recent view require fewer redraws. The offline atlas also shows the available dates as soon as it opens."

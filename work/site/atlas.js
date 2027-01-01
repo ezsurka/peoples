@@ -58,6 +58,7 @@ function responseTotal(values){
 }
 const groupPct=(v,n,s)=>reportedPercent(s)?fmt(v)+'%':sharesOnly(s)?formatShare(v/100,declaration(s)?2:1):pct(v,n);
 const rankingWeight=(v,r)=>sharesOnly(r[2])?v/10000*r[3]:v;
+const czechDistrict=s=>db?.ext?.[s]?.[4]==='czechDistrict';
 const stateReturn=s=>db?.ext?.[s]?.[4]==='austrianState';
 const question=r=>stateReturn(r[2])?db.ext[r[2]][6]:db.additions?.[r[2]]?.question??(r[2].startsWith('RG')||r[2].startsWith('CT')||reportedPercent(r[2])?r[6]:r[2].startsWith('wGB')?'Ethnic group':r[2].startsWith('wIE')?'Ethnic or cultural background':r[2].startsWith('tn2')?'Language group membership':r[2]==='dp1921'?'Reported nationality':r[2]==='wFI11rm'?'Registered language':r[2].startsWith('wGR')&&r[0]!==1951?'Reported language':r[2].startsWith('wCH')&&r[0]>=1990?'Main language':declaration(r[2])?'Language group declaration':r[2]==='wLV2011L'?'Language mostly spoken at home':r[2]==='wAL2023U'?'Language usually spoken at home':r[2]==='wPL21L'?'Language used at home':r[2].startsWith('+GR')?'Reported language':measure[r[1]]);
 function cautions(p,r){
@@ -65,7 +66,7 @@ function cautions(p,r){
     return 'This district has no verified match on the later grid. Its return is shown separately.';
   if(db.additions?.[r[2]])return tableNote(r[2]);
   const [t,,s]=r,cn=s.replace(/^\+/,'').slice(0,2);
-  if(stateReturn(s))return db.ext[s][5];
+  if(stateReturn(s)||czechDistrict(s))return db.ext[s][5];
   if(s==='wPMR04')return 'The 2004 Transnistrian census follows its own reporting districts and city councils. The modern outlines approximate their extent.';
   if(s==='wAT018'&&['AT01803','AT01804'].includes(p[6]))return 'Dornbirn and Feldkirch share the earlier Feldkirch district outline.';
   if(s.startsWith('wGB'))return t===2001?'White British is the 2001 response. Travellers, Arab and Roma had no separate category in this table.':

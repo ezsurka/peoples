@@ -11,6 +11,7 @@ import sys
 import tempfile
 
 from .countries import WINDOWS
+from .czechia import verify_districts
 from .integrate import catalogue, series
 
 HERE = Path(__file__).resolve().parent
@@ -29,7 +30,7 @@ def inputs():
         'map_extent.py', 'extent/*', 'built/*.json', 'regional-groups.json', 'boundary-fit.csv', 'census-coverage.csv',
         'build.py', 'collections_atlas.py', 'web_assets.py', 'research/map/*', 'research/additional-datasets.csv',
         'research/austria-a1.csv', 'research/countries/*.csv', 'research/map_audit.js',
-        'research/map_audit.py', 'research/austria.py', 'research/commune_returns.py',
+        'research/map_audit.py', 'research/austria.py', 'research/czechia.py', 'research/commune_returns.py',
         'research/integrate.py', 'research/stable.py',
     ]
     patterns.extend('research/countries/' + name + '.py' for name in
@@ -190,6 +191,7 @@ def coverage_rows(result, scoped=False):
 
 
 def reports(result, scoped=False):
+    verify_districts(result['districtRows'], scoped)
     for name, rows in zip(REPORTS, (source_rows, coverage_rows, table_rows), strict=True):
         stream = io.StringIO()
         csv.writer(stream, lineterminator='\n').writerows(rows(result,scoped))

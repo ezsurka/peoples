@@ -1,7 +1,7 @@
 // Run in the loaded atlas. Count each displayed unit once, but retain each
 // contributing return when reconciling published source inventories.
 () => {
-  const sources={},observed=new Set(),records=new Set(),local=[],tables=[];
+  const sources={},observed=new Set(),records=new Set(),local=[],tables=[],districtRows=[];
   function check(ok,why){
     if(!ok)throw Error([why,activeTable,year,requestedStyle,basis,windowSize].join(' '))
   }
@@ -53,6 +53,17 @@
         check(year===t&&!loadingTiles&&!loadingSeries,'Deferred date');
         if(basis!==measure)continue; // This date has no such filter.
         const stats=scan(grouped?null:measure+'_'+style);
+        if(measure==='auto'&&start>=1920&&start<2000&&stats.countries.CZ){
+          // Count whole contributing rows in every actual display, including
+          // windows where a second district edition could silently survive.
+          const rows=mapped.filter(a=>mapTerritory(a)==='CZ').map(a=>{
+            const [q,...rest]=a.parts||[a];
+            check(!rest.length&&czechDistrict(q.r[2]),'Unexpected Czech district contributor');
+            const {r,p}=q;
+            return [r[0],r[5],r[3],p[6],style==='pie'?p[6]:geometryID(a),a.outline?.year]
+          });
+          districtRows.push([width,start,style,rows])
+        }
         if(measure==='auto')for(const [co,n] of Object.entries(stats.countries)){
           (counts[co]??=[0,0,0])[i]=n
         }
@@ -107,7 +118,7 @@
       check(r[2]==='tksi'&&r[0]===1991&&r[1]==='N'&&sources['xSI1991N|1991']?.auto_pie===192,
         'Inaccessible observation '+keyOf(r))
     }
-    return {local,tables,sources}
+    return {local,tables,sources,districtRows}
   }
   return {period,districts,isolated,routes,report}
 }

@@ -34,3 +34,11 @@ All map files are compiled on the atlas grid. Shared boundaries are traced once.
 ## Verification
 
 Run the normal release audit and build, then run `python3 research/test_map.py ../index.html`, `python3 research/test_serbia.py ../index.html`, `python3 test_settlement_links.py ../index.html` and `python3 view_audit.py ../index.html /tmp/atlas-audit` with Playwright Chromium installed. The first test checks every control total and source-row identity in all three views. The second uses the map controls and a mobile direct link. The last checks every census question as well as the automatic map and records which grids supply the observations.
+
+## Czech district censuses
+
+Run `python3 -m research.geometry.czechia "$DATA" "$CACHE"` with xlrd in addition to the GIS dependencies. Use an empty cache to download the public GeoJSON and 1991 control workbook. The program reports the SHA-256 of every input, checks district totals and region totals, aligns the national perimeter, checks overlap and writes the compact CSV and outlines to `research/map`. The builds and browser audit use these committed files without external requests. See [source acknowledgements and differences](../../../Research-notes.md#czech-district-censuses).
+
+The district layers are 4, 6, 7, 9 and 10 of the [URRlab feature service](https://services1.arcgis.com/LPm07959azIAvFRD/arcgis/rest/services/urrlab_historicky_gis_cesko/FeatureServer). Layers 13, 14, 16 and 17 supply the postwar regional checks. The code identifies records by the dated NAKI code. In the CSV, blank fields belong to a different edition. Only populated columns form the breakdown. The source definitions are in the [metadata workbook](https://www.arcgis.com/sharing/rest/content/items/c2f19cd1146747a9a8daf5b900e7747b/data).
+
+Run `python3 -m research.geometry.check_czechia "$DATA"` to reproduce the land percentages and verify all markers on their dated grids. Run `python3 test_czechia.py http://127.0.0.1:8090/` on a fresh build to check the Coverage route, census dates, shifted windows and both boundary modes.
