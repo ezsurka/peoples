@@ -30,7 +30,7 @@ def inputs():
         'map_extent.py', 'extent/*', 'built/*.json', 'regional-groups.json', 'boundary-fit.csv', 'census-coverage.csv',
         'build.py', 'collections_atlas.py', 'web_assets.py', 'research/map/*', 'research/additional-datasets.csv',
         'research/austria-a1.csv', 'research/countries/*.csv', 'research/map_audit.js',
-        'research/map_audit.py', 'research/austria.py', 'research/czechia.py', 'research/commune_returns.py',
+        'research/map_audit.py', 'research/austria.py', 'research/bulgaria.py', 'research/czechia.py', 'research/commune_returns.py',
         'research/integrate.py', 'research/stable.py',
     ]
     patterns.extend('research/countries/' + name + '.py' for name in

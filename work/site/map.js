@@ -85,6 +85,7 @@ function geometryDetails(g,r){
   if(g.divided)return 'The modern border divides the 1910 survey area. Each side has its own returns.';
   if(g.fineTiles)return refinedDescription(g);
   if(g.unit?.startsWith('DGB'))return 'ONS · 2011 electoral ward '+g.code+'. Main language of residents aged three and over.';
+  if(r[2]==='wBG1956N'||r[2]==='+BG1956N')return 'The 1951–1959 district map approximates the boundaries in 1956. The outer edge follows the atlas border.';
   if(czechDistrict(r[2]))return g.year+' district geography · Charles University, URRlab. National edges follow the atlas border. Each symbol represents one whole reporting district.';
   if(nativeCensus(g))return g.year+' '+g.source+' · '+(g.co==='GB'?'Middle layer Super Output Area':'electoral division')+' '+g.code+'. Each symbol represents the whole statistical unit.';
   if(stateReturn(r[2]))return 'State total on a 2010 Eurostat GISCO outline. State boundaries and language questions changed between censuses.';

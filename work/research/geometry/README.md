@@ -42,3 +42,9 @@ Run `python3 -m research.geometry.czechia "$DATA" "$CACHE"` with xlrd in additio
 The district layers are 4, 6, 7, 9 and 10 of the [URRlab feature service](https://services1.arcgis.com/LPm07959azIAvFRD/arcgis/rest/services/urrlab_historicky_gis_cesko/FeatureServer). Layers 13, 14, 16 and 17 supply the postwar regional checks. The code identifies records by the dated NAKI code. In the CSV, blank fields belong to a different edition. Only populated columns form the breakdown. The source definitions are in the [metadata workbook](https://www.arcgis.com/sharing/rest/content/items/c2f19cd1146747a9a8daf5b900e7747b/data).
 
 Run `python3 -m research.geometry.check_czechia "$DATA"` to reproduce the land percentages and verify all markers on their dated grids. Run `python3 test_czechia.py http://127.0.0.1:8090/` on a fresh build to check the Coverage route, census dates, shifted windows and both boundary modes.
+
+## Bulgarian district census of 1956
+
+Run `python3 -m research.geometry.bulgaria_1956 "$DATA" "$CACHE"` from the work directory. The script downloads the district and town tables and the period boundaries into the cache. It uses the atlas's existing Bulgarian register for the town coordinates. The [source review](../../../Research-notes.md#bulgaria-in-1956) explains the country and district controls, city links and geography limitations.
+
+The [district rows](../map/bulgaria1956.csv) count rows from the first header of the district table. The [town crosswalk](../map/bulgaria1956-cities.csv) counts original HTML lines in the detailed table, following the original town import. The code checks names, all categories and containment after simplifying the polygons. Refreshing from the same raw files must reproduce all three committed files, including the compressed boundaries.

@@ -53,6 +53,21 @@
         check(year===t&&!loadingTiles&&!loadingSeries,'Deferred date');
         if(basis!==measure)continue; // This date has no such filter.
         const stats=scan(grouped?null:measure+'_'+style);
+        if(start<=1956&&1956<start+width&&measure!=='lang'){
+          // The 44 town rows are a subset of the 13 districts. Check
+          // identities as well as totals in case a stale tile survives.
+          const pie=style==='pie',src=pie?'+BG1956N':'wBG1956N';
+          const rows=mapped.filter(a=>mapTerritory(a)==='BG');
+          check(rows.length===(pie?44:13)&&rows.reduce((sum,a)=>sum+a.r[3],0)===(pie?1108186:7613709),
+                'Wrong Bulgarian inventory or population');
+          for(const a of rows){
+            const [q,...rest]=a.parts||[a];
+            check(!rest.length&&q.r[2]===src&&q.r[0]===1956,'Mixed Bulgarian censuses');
+            const unit=db.official.links[q.p[6]][src][0];
+            check(unit.startsWith('D56BG')&&(pie||geometryID(a)===unit&&a.outline.year===1956),
+                  'Wrong Bulgarian district '+unit)
+          }
+        }
         if(measure==='auto'&&start>=1920&&start<2000&&stats.countries.CZ){
           // Count whole contributing rows in every actual display, including
           // windows where a second district edition could silently survive.

@@ -77,13 +77,22 @@ def check(pw, url, mobile):
           part.length===11 && part.some(a=>selected===a.p) && part.reduce((n,a)=>n+a.r[3],0)===419873
     }""")
     coverage()
-    page.select_option('#coverageScope', 'historic')
-    cell('BG', 1940)
-    assert not page.locator('#coverageDetail [data-map="local-BG-1940-20-historic"]').count()
-    follow('local-BG-1940-20-areas')
-    assert page.evaluate("""!activeTable && grouped && windowSize===20 && requestedStyle==='area' &&
-        mapped.filter(a=>mapTerritory(a)==='BG').length===44""")
-    coverage()
+    for width, start, view in [(20,1940,'historic'), (10,1950,'area'), (1,1956,'pie')]:
+        page.select_option('#coverageScope', view)
+        page.click(f'[data-width="{20 if width==20 else 10}"]')
+        cell('BG', 1940 if width==20 else 1950)
+        if width == 1:
+            page.click('#coverageDetail summary')
+        suffix = {'area':'-areas', 'historic':'-historic', 'pie':''}[view]
+        follow(f'local-BG-{start}-{width}{suffix}')
+        assert page.evaluate("""() => {
+            const rows=mapped.filter(a=>mapTerritory(a)==='BG');
+            const pie=requestedStyle==='pie';
+            return rows.length===(pie?44:13)&&rows.every(a=>a.r[2]===(pie?'+BG1956N':'wBG1956N'))&&
+              rows.reduce((n,a)=>n+a.r[3],0)===(pie?1108186:7613709)
+        }""")
+        coverage()
+    page.click('[data-width="20"]')
     page.select_option('#coverageScope', 'area')
     cell('ME', 1940)
     page.click('#coverageDetail summary')

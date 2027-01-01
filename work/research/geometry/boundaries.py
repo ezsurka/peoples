@@ -1,14 +1,80 @@
 """Compile census boundaries to the atlas coordinate grid. No GIS modules run on the site."""
+from collections import defaultdict
+from hashlib import sha256
 import gzip
 import json
 from pathlib import Path
 import sys
+from urllib.request import urlopen
 import numpy as np
 import shapely as geo
 from shapely.geometry import Polygon
 
 ROOT = Path(__file__).resolve().parent
 MAP = ROOT.parent / 'map'
+
+
+def read(folder, name, url):
+    path = folder / name
+    if not path.exists():
+        with urlopen(url, timeout=180) as source:
+            path.write_bytes(source.read())
+    print(name, sha256(path.read_bytes()).hexdigest())
+    return path
+
+
+def equal_area(g):
+    # Same ellipsoidal ordinate as the browser's territory.js. Constant
+    # scale cancels in the ratio. Coordinates start on the atlas grid.
+    def transform(points):
+        e = .08181919084262149
+        v = np.tanh(np.deg2rad(points[:, 1]))
+        y = v/(1-e*e*v*v) + np.arctanh(e*v)/e
+        return np.stack([np.deg2rad(points[:, 0]), y], 1)
+    return geo.transform(geo.set_precision(g, 0), transform).area
+
+
+def districts(shapes, land):
+    """Node once, simplify shared edges together and use the atlas national perimeter."""
+    keys = sorted(shapes)
+    polygons = [geo.set_precision(shapes[k].buffer(0), .0001) for k in keys]
+    edges = geo.union_all(geo.boundary(polygons), grid_size=.0001)
+    faces = geo.get_parts(geo.polygonize(geo.get_parts(edges)))
+    tree = geo.STRtree(polygons)
+    members = defaultdict(list)
+    for face in faces:
+        hits = tree.query(face.representative_point(), predicate='within')
+        if len(hits):
+            members[min(hits)].append(face)
+    grouped = [geo.coverage_union_all(members[i]) for i in range(len(keys))]
+    simple = geo.coverage_simplify(grouped, .001)
+    # Node the perimeter again after simplification. A nearest district
+    # supplies the edge of a border sliver, never a missing observation.
+    edges = geo.union_all([land.boundary, *geo.boundary(simple)], grid_size=.0001)
+    faces = geo.get_parts(geo.polygonize(geo.get_parts(edges)))
+    tree = geo.STRtree(simple)
+    members.clear()
+    geo.prepare(land)
+    for face in faces:
+        point = face.representative_point()
+        if not land.covers(point):
+            continue
+        hits = tree.query(point, predicate='within')
+        assert len(hits) <= 1
+        if len(hits):
+            owner = hits[0]
+        else:
+            neighbours = tree.query(face, predicate='intersects')
+            owner = max(sorted(neighbours), key=lambda i: simple[i].intersection(face).length,
+                        default=None)
+            if owner is None:
+                owner = tree.nearest(point)
+        members[owner].append(face)
+    final = [geo.coverage_union_all(members[i]) for i in range(len(keys))]
+    assert geo.coverage_is_valid(final)
+    assert all(a.intersection(b).area / max(a.area, b.area) > .85
+               for a, b in zip(polygons, final, strict=True))
+    return dict(zip(keys, final, strict=True))
 
 
 def modern_land(path, code):

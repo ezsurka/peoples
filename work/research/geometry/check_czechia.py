@@ -6,25 +6,13 @@ import gzip
 import json
 from pathlib import Path
 import sys
-import numpy as np
 import shapely as geo
 from shapely.geometry import Point, Polygon
 
 import map_extent
 from ..czechia import district_rows
 from ..integrate import unpack
-from .boundaries import decode, mercator, modern_land, project
-
-
-def equal_area(g):
-    # Same ellipsoidal ordinate as the browser's territory.js. Constant
-    # scale cancels in the ratio. Coordinates start on the atlas grid.
-    def transform(points):
-        e = .08181919084262149
-        v = np.tanh(np.deg2rad(points[:, 1]))
-        y = v/(1-e*e*v*v) + np.arctanh(e*v)/e
-        return np.stack([np.deg2rad(points[:, 0]), y], 1)
-    return geo.transform(geo.set_precision(g, 0), transform).area
+from .boundaries import decode, equal_area, mercator, modern_land, project
 
 
 def check(folder):

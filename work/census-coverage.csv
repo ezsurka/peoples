@@ -298,7 +298,8 @@
 1956,vms,Árpád E. Varga · Mureș · p. 8,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/msetn02.pdf#page=8,Settlement,10,5,5,5,10,10,0,0
 1956,vsb,Árpád E. Varga · Sibiu · p. 10,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/sbetn02.pdf#page=10,Settlement,19,14,14,14,19,19,0,0
 1956,vcj,Árpád E. Varga · Cluj · p. 2,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cjetn02.pdf#page=2,Settlement,12,7,7,7,12,12,0,0
-1956,+BG1956N,Population Statistics · Bulgaria 1956,https://pop-stat.mashke.org/bulgaria-ethnic1956.htm,City,44,44,44,0,44,44,0,0
+1956,+BG1956N,Population Statistics · Bulgaria 1956,https://pop-stat.mashke.org/bulgaria-ethnic1956.htm,City,44,44,0,0,44,44,0,0
+1956,wBG1956N,Population Statistics · Bulgaria 1956,https://pop-stat.mashke.org/bulgaria-ethnic1956reg.htm,District,13,0,13,13,13,13,0,0
 1956,wRO1956N,Population Statistics · Romania 1956,https://pop-stat.mashke.org/romania-ethnic-comm1956.htm,Municipality,1,0,1,1,1,1,0,0
 1960,ksh01,KSH · 1960 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/01/data/tabhun/1/prnt01_9_0.html,Capital city,2,1,1,1,2,2,0,0
 1960,wCH1960,Swiss Federal Statistical Office · Switzerland 1960,https://statistik.admin.ch/en/asset/32067221,Municipality,3095,3095,3095,3095,3095,3095,0,0

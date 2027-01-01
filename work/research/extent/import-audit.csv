@@ -263,7 +263,8 @@
 1956,vms,Settlement,10,10,auto,5,5,5,5,5,5,5,5,5,0,0,0,0,0,0,Árpád E. Varga · Mureș · p. 8,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/msetn02.pdf#page=8
 1956,vsb,Settlement,19,19,auto,14,14,14,5,5,5,14,14,14,0,0,0,0,0,0,Árpád E. Varga · Sibiu · p. 10,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/sbetn02.pdf#page=10
 1956,vcj,Settlement,12,12,auto,7,7,7,5,5,5,7,7,7,0,0,0,0,0,0,Árpád E. Varga · Cluj · p. 2,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cjetn02.pdf#page=2
-1956,+BG1956N,City,44,44,auto,44,44,0,0,0,0,44,44,0,0,0,0,0,0,0,Population Statistics · Bulgaria 1956,https://pop-stat.mashke.org/bulgaria-ethnic1956.htm
+1956,+BG1956N,City,44,44,auto,44,0,0,0,0,0,44,0,0,0,0,0,0,0,0,Population Statistics · Bulgaria 1956,https://pop-stat.mashke.org/bulgaria-ethnic1956.htm
+1956,wBG1956N,District,13,13,auto,0,13,13,0,0,0,0,13,13,0,0,0,0,0,0,Population Statistics · Bulgaria 1956,https://pop-stat.mashke.org/bulgaria-ethnic1956reg.htm
 1956,wRO1956N,Municipality,1,1,auto,0,1,1,0,0,0,0,1,1,0,0,0,0,0,0,Population Statistics · Romania 1956,https://pop-stat.mashke.org/romania-ethnic-comm1956.htm
 1960,ksh01,Capital city,2,2,auto,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,KSH · 1960 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/01/data/tabhun/1/prnt01_9_0.html
 1960,ksh02,County,2,2,auto,1,1,0,1,1,0,1,1,0,0,0,0,0,0,0,KSH · 1960 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/02/data/tabhun/1/prnt01_9_0.html

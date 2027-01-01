@@ -5,28 +5,17 @@ Only the build-time refresh needs the GIS libraries and xlrd.
 """
 import csv
 from collections import Counter, defaultdict
-from hashlib import sha256
 import gzip
 import json
 from pathlib import Path
 import sys
-from urllib.request import urlopen
 
 import shapely as geo
 from shapely.geometry import shape
 import xlrd
 
-from .boundaries import MAP, decode, mercator, modern_land, tile
+from .boundaries import MAP, decode, districts, mercator, modern_land, read, tile
 from ..czechia import LAYERS, SERVICE, TABLE_91, columns, validate
-
-
-def read(folder, name, url):
-    path = folder / name
-    if not path.exists():
-        with urlopen(url, timeout=180) as source:
-            path.write_bytes(source.read())
-    print(name, sha256(path.read_bytes()).hexdigest())
-    return path
 
 
 def layer(folder, index):
@@ -34,49 +23,6 @@ def layer(folder, index):
     obj = json.loads(read(folder, f'layer{index}.geojson', url).read_bytes())
     assert not obj.get('exceededTransferLimit')
     return obj['features']
-
-
-def districts(shapes, land):
-    """Node once, simplify shared edges together and use the atlas national perimeter."""
-    keys = sorted(shapes)
-    polygons = [geo.set_precision(shapes[k].buffer(0), .0001) for k in keys]
-    edges = geo.union_all(geo.boundary(polygons), grid_size=.0001)
-    faces = geo.get_parts(geo.polygonize(geo.get_parts(edges)))
-    tree = geo.STRtree(polygons)
-    members = defaultdict(list)
-    for face in faces:
-        hits = tree.query(face.representative_point(), predicate='within')
-        if len(hits):
-            members[min(hits)].append(face)
-    grouped = [geo.coverage_union_all(members[i]) for i in range(len(keys))]
-    simple = geo.coverage_simplify(grouped, .001)
-    # Node the perimeter again after simplification. A nearest district
-    # supplies the edge of a border sliver, never a missing observation.
-    edges = geo.union_all([land.boundary, *geo.boundary(simple)], grid_size=.0001)
-    faces = geo.get_parts(geo.polygonize(geo.get_parts(edges)))
-    tree = geo.STRtree(simple)
-    members.clear()
-    geo.prepare(land)
-    for face in faces:
-        point = face.representative_point()
-        if not land.covers(point):
-            continue
-        hits = tree.query(point, predicate='within')
-        assert len(hits) <= 1
-        if len(hits):
-            owner = hits[0]
-        else:
-            neighbours = tree.query(face, predicate='intersects')
-            owner = max(sorted(neighbours), key=lambda i: simple[i].intersection(face).length,
-                        default=None)
-            if owner is None:
-                owner = tree.nearest(point)
-        members[owner].append(face)
-    final = [geo.coverage_union_all(members[i]) for i in range(len(keys))]
-    assert geo.coverage_is_valid(final)
-    assert all(a.intersection(b).area / max(a.area, b.area) > .85
-               for a, b in zip(polygons, final, strict=True))
-    return dict(zip(keys, final, strict=True))
 
 
 def check_1991(folder, rows):
