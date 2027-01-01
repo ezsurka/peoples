@@ -1,5 +1,10 @@
 [
   {
+    "at": "2027-01-01T10:10:55Z",
+    "title": "Cleaner outlines and gap filling in Join tiles",
+    "note": "Join tiles now fills the enclosed gap by Csögle and checks the remaining gaps after each pass. A gap takes a color only when all but at most one neighboring tile share a majority. Internal dots and lines near Kecskemét and Săcueni have been removed. Inferred colors leave the census figures unchanged."
+  },
+  {
     "at": "2027-01-01T09:30:18Z",
     "title": "Four Soviet censuses, 1959–1989",
     "note": "Explore 26 reporting areas in Ukraine in each census, including Kyiv and Crimea. The maps include all 706 regional returns across the four editions. Where the source gives only a republic total, it stays in Regional history. Boundaries are approximate."

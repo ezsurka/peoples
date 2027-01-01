@@ -65,6 +65,19 @@ GEOMETRY = """() => {
   const ctx=document.createElement('canvas').getContext('2d');
   ctx.lineWidth=.01;
   check(!ctx.isPointInStroke(main.edge,1,.5)&&ctx.isPointInStroke(main.edge,1,1.5),'partly shared edge');
+  // The only common side is a straight line with a fractional cut on one side.
+  const first=part('first','hu',0,0),second=part('second','hu',1,0);
+  first.f=polygon([[0,10,100,10,110,40,0,40,0,10]],'first');
+  second.f=polygon([[100,10,200,10,200,40,110,40,103+1/3,20,100,10]],'second');
+  const clipped=sectionEdges([first,second],[]);
+  ctx.lineWidth=.00004;ctx.lineCap='round';
+  const seam=n=>ctx.isPointInStroke(n.edge,105/1e4,25/1e4);
+  check(classifySections(clipped).sections.length===1&&!seam(first)&&!seam(second),'fractional internal seam');
+  second.group='ro';
+  check(classifySections(clipped).sections.length===2&&seam(first)&&seam(second),'keep differing majority border');
+  const islandEdge=part('tiny','ro',0,0,.0001,.0001);
+  joinSections([islandEdge],[]);
+  check(ctx.isPointInStroke(islandEdge.edge,.0001,.00005),'preserve small genuine island');
   const split=joinSections([part('n','ro',0,-1,.5),part('ne','ro',.5,-1,.5),part('w','ro',-1,0),
     part('s','ro',0,1),part('e','ro',1,0)],[part('gap',null,0,0)]);
   check(split.inferred.length===1&&split.inferred[0].edge===null,'split edge around gap');
@@ -186,6 +199,25 @@ def check(pw, url):
     click('#blendOptions [value=de]')
     assert ev("""sectionMap.inferred.some(n=>n.group==='hu'&&!n.a&&!n.edge&&
         n.f.a<21.38&&n.f.c>21.38&&queryPath.isPointInPath(n.f.p,21.38,merc(46.965),'evenodd'))""")
+    # Between Egeralja and Csögle there is a survey polygon with no place
+    # record. Check both the fill and the highlighted Oradea section.
+    assert ev("""()=>{
+        const section=sectionMap.byTile.get('M3700001').section;
+        const gap=sectionMap.inferred.find(n=>n.id==='X75');
+        return gap?.group==='hu'&&gap.section===section&&!gap.edge&&!gap.a&&
+          queryPath.isPointInPath(gap.f.p,17.26,-53.732,'evenodd')&&
+          sectionMap.byTile.get('M3700001').a.r[3]===64169
+    }""")
+    # Check the actual paths used to highlight a selection at the reported
+    # dots and lines. The border by Voivozi should still be highlighted.
+    assert ev("""()=>{
+        const section=sectionMap.byTile.get('M3700001').section;
+        const ctx=document.createElement('canvas').getContext('2d');
+        ctx.lineWidth=4.4/1200;ctx.lineCap=ctx.lineJoin='round';
+        const ink=(x,y)=>section.paths.some(f=>ctx.isPointInStroke(f.p,x/1e4,y/1e4));
+        return ink(220882.5,-540359)&&!ink(194518.6022,-530836.528)&&
+          !ink(207352.994,-527065.36)&&!ink(220727,-539763)&&!ink(220257.216,-539545)
+    }""")
     click('#resetBlend')
     click('#legToggle')
     click('#keys [data-key=noMajority]')

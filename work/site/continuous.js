@@ -42,31 +42,49 @@ function planSections(){
     sectionLayouts.set(areaPaintOrder,sectionMap);
     return
   }
-  const reports=[],blanks=[],occupied=new Set(),grids=new Set(),seen=new Set();
+  const reports=[],blanks=[],occupied=new Map(),grids=new Set(),seen=new Set();
   const grid=g=>[g.source,g.year,g.co].join('/');
   let pending=false;
-  function collect(outline,id,a,group){
-    for(const f of outline.paths){
-      if(seen.has(f))continue;
-      seen.add(f);
-      if(deferShape(f)){pending=true;continue}
-      if(group)reports.push({a,f});
-      else blanks.push({id,f})
-    }
+  function collect(f,id,a,group){
+    if(seen.has(f))return;
+    seen.add(f);
+    if(deferShape(f)){pending=true;return}
+    if(group)reports.push({a,f});
+    else blanks.push({id,f})
   }
   for(const a of areaPaintOrder){
     if(a.context)continue;
-    const g=a.outline,id=geometryID(a);
-    occupied.add(id);
-    for(const k of g.joined||[])occupied.add(k);
+    const g=a.outline,id=geometryID(a),group=tileMajority(a.r);
+    occupied.set(id,g);
+    for(const k of g.joined||[])occupied.set(k,g);
     grids.add(grid(g));
-    collect(g,id,a,tileMajority(a.r))
+    for(const f of g.paths)collect(f,id,a,group)
   }
   // Restrict missing returns to known cells from the active boundary editions.
-  for(const a of gapTiles)collect(a.outline,geometryID(a));
+  for(const a of gapTiles){
+    for(const f of a.outline.paths)collect(f,geometryID(a));
+    // The clipped remainder already represents these missing survey cells.
+    // A second copy would compete with it on the same side of each edge.
+    for(const id of a.context)occupied.set(id,a.outline)
+  }
   for(const [id,dates] of outlines){
-    if(occupied.has(id))continue;
-    for(const g of dates.values())if(grids.has(grid(g)))collect(g,id)
+    const drawn=occupied.get(id);
+    for(const g of dates.values()){
+      if(drawn===g||!grids.has(grid(g)))continue;
+      // Clipping can leave a disconnected survey piece without a return.
+      // Check it independently, without borrowing the mainland's majority.
+      if(drawn&&(g.paths.length<2||grid(drawn)!==grid(g)))continue;
+      for(const f of g.paths){
+        if(drawn?.paths.some(o=>o.a<f.c&&o.c>f.a&&o.b<f.d&&o.d>f.b))continue;
+        collect(f,id)
+      }
+    }
+  }
+  // Some survey cells have no linked place at all, so the census lookup
+  // above never sees them. Use the same enclosure test for their outlines.
+  const survey={source:'GISta',year:1910};
+  if(grids.has(grid(survey)))for(const f of townPaths){
+    if(!outlines.has(f.match)&&!occupied.has(f.match))collect(f,f.match)
   }
   if(pending)return;
   sectionGraph=sectionEdges(reports,blanks);
@@ -75,6 +93,8 @@ function planSections(){
   sectionLayouts.set(areaPaintOrder,sectionMap)
 }
 
+const sectionScale=100;
+const sectionCoord=v=>Math.round(v*sectionScale);
 // A disconnected piece is its own vertex in the adjacency graph. A shared
 // census ID alone cannot connect it to the mainland or to another island.
 function sectionEdges(reports,blanks){
@@ -99,20 +119,19 @@ function sectionEdges(reports,blanks){
   // This includes split edges, and excludes corner contacts and duplicates.
   const buckets=new Uint32Array(2**Math.ceil(Math.log2(size)));
   const next=new Uint32Array(size),owner=new Uint32Array(size);
-  const full=new Uint32Array(reportSize),split=[];
+  const full=new Uint32Array(reportSize),split=[],collapsed=[],cuts=[];
   let used=0;
-  const coord=v=>Math.round(v*100);
-  // Clipping an outline can leave fractional vertices opposite an edge
-  // rounded to the source grid. Only retry incomplete blank edges. Require
-  // parallel, opposite-facing spans within one grid unit along their length.
+  // Compare opposite-facing spans at the original clipping precision.
+  // Cache nearby rings while walking the edges of a single polygon.
   let nearby;
   function cells({a,b,c,d},visit){
     cellsIn({l:(a-.0001)*10,t:(b-.0001)*10,r:(c+.0001)*10,b:(d+.0001)*10},visit)
   }
-  function roundedMatch(ring,i,blank,from){
+  function overlappingSpans(ring,i,cache,tolerance){
     const {points:p,node}=ring,x=p[i],y=p[i+1],dx=p[i+2]-x,dy=p[i+3]-y;
-    const length=Math.hypot(dx,dy),ux=dx/length,uy=dy/length;
-    if(length<=1)return false;
+    const length=Math.hypot(dx,dy);
+    if(length<=tolerance)return [];
+    const ux=dx/length,uy=dy/length;
     if(!nearby){
       nearby=new Map();
       for(const other of rings)cells(other.node.f,k=>{
@@ -120,43 +139,53 @@ function sectionEdges(reports,blanks){
         nearby.get(k).push(other)
       })
     }
-    if(!blank.near){
+    if(!cache.near){
       const {a,b,c,d}=node.f;
-      blank.near=new Set();
+      cache.near=new Set();
       cells(node.f,k=>{
         for(const other of nearby.get(k)||[]){
           const f=other.node.f;
-          if(other.node!==node&&f.a<=c+.0001&&f.b<=d+.0001&&f.c>=a-.0001&&f.d>=b-.0001)blank.near.add(other)
+          if(other.node!==node&&f.a<=c+.0001&&f.b<=d+.0001&&f.c>=a-.0001&&f.d>=b-.0001)cache.near.add(other)
         }
       })
     }
     const spans=[];
-    for(const other of blank.near){
+    for(const other of cache.near){
       const q=other.points;
       for(let t=0;t+2<q.length;t+=2){
         const X=q[t]-x,Y=q[t+1]-y,U=q[t+2]-x,V=q[t+3]-y;
         const c=X*ux+Y*uy,d=U*ux+V*uy;
         const left=Math.max(0,Math.min(c,d)),right=Math.min(length,Math.max(c,d));
-        if(right-left<=1||(d>c?1:-1)*other.side===ring.side)continue;
+        if(right-left<=tolerance||(d>c?1:-1)*other.side===ring.side)continue;
         const offset=Y*ux-X*uy,slope=((V-Y)*ux-(U-X)*uy)/(d-c);
-        if(Math.abs(slope)>.25||Math.abs(offset+(left-c)*slope)>1||Math.abs(offset+(right-c)*slope)>1)continue;
+        if(Math.abs(slope)>.25||Math.abs(offset+(left-c)*slope)>tolerance||Math.abs(offset+(right-c)*slope)>tolerance)continue;
         spans.push({j:ring.start+i/2,n:other.start+t/2,a:0,b:length,c,d,left,right,other:other.node})
       }
     }
+    return spans
+  }
+  function roundedMatch(ring,i,blank,from){
+    // Only the blank-tile enclosure test permits one source grid unit.
+    const spans=overlappingSpans(ring,i,blank,1);
+    if(!spans.length)return false;
     let covered=0;
     for(const span of spans.sort((a,b)=>a.left-b.left)){
       if(span.left>covered+1)return false;
       covered=Math.max(covered,span.right)
     }
-    if(covered<length-1||!spans.length)return false;
+    if(covered<spans[0].b-1)return false;
     blank.links.length=from;
     blank.links.push(...spans);
     return true
   }
   function match(k,i,blank,insertOnly){
     const ring=rings[k],{points:p,node}=ring,j=ring.start+i/2;
-    const x=coord(p[i]),y=coord(p[i+1]),u=coord(p[i+2]),v=coord(p[i+3]);
-    if(x===u&&y===v)return true;
+    const x=sectionCoord(p[i]),y=sectionCoord(p[i+1]),u=sectionCoord(p[i+2]),v=sectionCoord(p[i+3]);
+    if(x===u&&y===v){
+      // Round line caps turn a collapsed segment into a visible dot.
+      if(!blank)collapsed.push(j);
+      return true
+    }
     const a=x===u?y:x,b=x===u?v:u;
     const forward=a<b?1:-1,lo=Math.min(a,b),hi=Math.max(a,b);
     let g=Math.abs(u-x),h=Math.abs(v-y);
@@ -167,11 +196,13 @@ function sectionEdges(reports,blanks){
       next[j]=buckets[slot];buckets[slot]=j;owner[j]=k;
       return true
     }
+    if(!blank&&(p[i]!==x/sectionScale||p[i+1]!==y/sectionScale||
+                p[i+2]!==u/sectionScale||p[i+3]!==v/sectionScale))cuts.push(j);
     const from=blank?.links.length;
     for(let n=buckets[slot];n;n=next[n]){
       const other=rings[owner[n]],q=other.points,t=(n-other.start)*2;
       if(other.node===node)continue;
-      const X=coord(q[t]),Y=coord(q[t+1]),U=coord(q[t+2]),V=coord(q[t+3]);
+      const X=sectionCoord(q[t]),Y=sectionCoord(q[t+1]),U=sectionCoord(q[t+2]),V=sectionCoord(q[t+3]);
       if(dx*Y-dy*X!==offset||dx*V-dy*U!==offset)continue;
       const c=dx?X:Y,d=dx?U:V;
       const low=Math.min(c,d),high=Math.max(c,d);
@@ -220,10 +251,28 @@ function sectionEdges(reports,blanks){
     node.neighbors=[...new Set(node.links.map(link=>link.other))];
     enclosed.push(node)
   }
-  return {rings,reports,enclosed,size,full:full.subarray(0,used),owner,split}
+  // Rounding a fractional cut can move it off the straight edge it split.
+  // Retry just those unmatched spans, requiring coincident lines at
+  // clipping precision. As with exact edges, a corner alone never joins.
+  if(cuts.length){
+    const paired=new Uint8Array(reportSize);
+    for(let i=0;i<used;i++)paired[full[i]]=1;
+    let cache;
+    for(const j of cuts){
+      if(paired[j])continue;
+      const ring=rings[owner[j]],node=ring.node;
+      if(cache?.node!==node)cache={node};
+      for(const span of overlappingSpans(ring,2*(j-ring.start),cache,1e-7)){
+        if(span.n<reportSize&&!paired[span.n])split.push({node,...span})
+      }
+      paired[j]=1
+    }
+  }
+  return {rings,reports,enclosed,size,full:full.subarray(0,used),owner,split,collapsed}
 }
-function classifySections({rings,reports,enclosed,size,full,owner,split}){
+function classifySections({rings,reports,enclosed,size,full,owner,split,collapsed}){
   const hidden=new Uint8Array(size),partial=new Map();
+  for(const j of collapsed)hidden[j]=1;
   for(const node of reports){
     node.parent=node;node.section=null;
     if(node.a.r)node.group=tileMajority(node.a.r)
@@ -262,7 +311,7 @@ function classifySections({rings,reports,enclosed,size,full,owner,split}){
   const inferred=[];
   let candidates=enclosed;
   while(candidates.length){
-    const round=[];
+    const round=[],remaining=[];
     for(const node of candidates){
       // Count distinct neighbors, including one possible exception of any
       // kind. A tile sharing a long, subdivided edge still gets one vote.
@@ -274,20 +323,18 @@ function classifySections({rings,reports,enclosed,size,full,owner,split}){
         const g=other.group;
         if(g&&g!==noMajority)votes.set(g,(votes.get(g)||0)+1)
       }
-      for(const [g,n] of votes){
-        if(n>=seen.size-1&&(n>1||votes.size===1))round.push([node,g])
-      }
+      const winners=[...votes].filter(([,n])=>seen.size-n<=1);
+      if(winners.length===1)round.push([node,winners[0][0]]);
+      else remaining.push(node)
     }
-    // Commit simultaneous decisions, then revisit only their blank neighbors.
-    const next=new Set();
+    // Apply each round together. Recheck every unresolved gap, even if a
+    // rounded edge matched its newly filled neighbor in only one direction.
+    if(!round.length)break;
     for(const [node,g] of round){node.group=g;inferred.push(node)}
-    for(const [node] of round)for(const other of node.neighbors){
-      if(other.inferred&&!other.group)next.add(other)
-    }
-    candidates=[...next]
+    candidates=remaining
   }
   for(const node of inferred){
-    for(const link of node.links)if(link.other.a||node.start<link.other.start)joinSpan(node,link);
+    for(const link of node.links)joinSpan(node,link);
     if(node.neighbors.every(other=>other.group===node.group)){
       hidden.fill(1,rings[node.start].start,rings[node.end]?.start??size)
     }
@@ -304,6 +351,9 @@ function classifySections({rings,reports,enclosed,size,full,owner,split}){
       let points=[];
       function flush(){
         if(points.length<4)return;
+        // A projected partial overlap can also leave a zero-length tail.
+        if(points.length===4&&sectionCoord(points[0])===sectionCoord(points[2])&&
+           sectionCoord(points[1])===sectionCoord(points[3])){points=[];return}
         const line=surveyRing(points);
         path.moveTo(line[0]/1e4,line[1]/1e4);
         for(let i=2;i<line.length;i+=2)path.lineTo(line[i]/1e4,line[i+1]/1e4);
@@ -321,7 +371,7 @@ function classifySections({rings,reports,enclosed,size,full,owner,split}){
             if(lo>last){points=[x+last*dx,y+last*dy,x+lo*dx,y+lo*dy];flush()}
             last=Math.max(last,hi)
           }
-          if(last===1)continue;
+          if(last>=1)continue;
           points.push(x+last*dx,y+last*dy)
         }
         if(!points.length)points.push(p[i],p[i+1]);
