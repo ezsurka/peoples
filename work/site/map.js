@@ -285,7 +285,9 @@ function resize(){
   for(let el of [$('ground'),$('labelInk')]){el.width=Math.round(W*dpr);el.height=Math.round(H*dpr)}
   bg=$('ground').getContext('2d');fg=$('labelInk').getContext('2d');
   if(regionalView()&&activeArea==='regional')fitRegions();else if(regions[activeArea])go(activeArea);else requestMap(true);
-  legend();timeUI()
+  // On first offline load updateRecords still has to build the contributor
+  // index. Caching dates here would leave this view empty on every return.
+  if(planned||regionalView()){legend();timeUI()}
 }
 function go(k){
   if(!regions[k])return;
@@ -328,15 +330,34 @@ function zoom(f,x=W/2,y=H/2,direct=false){
   if(!motion)requestMap(true)
 }
 const intersects=t=>t.a<mapArea.r&&t.c>mapArea.l&&t.b<mapArea.b&&t.d>mapArea.t;
+// Rasterize the many small paths on a CPU-backed surface. Only the finished
+// image needs to reach the compositor, even on a GPU-accelerated browser.
+function clearLayer(layer,ctx){
+  if(layer.width!==ctx.canvas.width)layer.width=ctx.canvas.width;
+  if(layer.height!==ctx.canvas.height)layer.height=ctx.canvas.height;
+  const c=layer.getContext('2d',{willReadFrequently:true});
+  c.resetTransform();c.clearRect(0,0,layer.width,layer.height);
+  c.setTransform(ctx.getTransform());c.lineJoin='round';c.lineCap='round';
+  return c
+}
+// Clip the finished census image once. Clipping every fill, dashed outline
+// and river against the whole survey perimeter is particularly expensive.
+function drawSurvey(ctx,mask,layer,draw){
+  const c=db.modernInfo.scoped?clearLayer(layer,ctx):ctx;
+  c.save();
+  draw(c);
+  if(c!==ctx){
+    c.globalAlpha=1;c.globalCompositeOperation='destination-in';
+    c.fillStyle='#000';c.fill(mask,'evenodd')
+  }
+  c.restore();
+  if(c!==ctx)overlayBorders(ctx,layer)
+}
 // Stroke the two line sets once on their own transparent surface. A wider
 // modern stroke erases only nearby historical segments, never the base map.
 function makeBorders(layer,ctx,visible,zoomLevel,choice,date,weight=1,shore=null,blocks=modernPaths,history=cPaths){
-  if(layer.width!==ctx.canvas.width)layer.width=ctx.canvas.width;
-  if(layer.height!==ctx.canvas.height)layer.height=ctx.canvas.height;
-  const c=layer.getContext('2d');
-  c.resetTransform();c.clearRect(0,0,layer.width,layer.height);
+  const c=clearLayer(layer,ctx);
   if(choice==='off')return;
-  c.setTransform(ctx.getTransform());c.lineJoin='round';c.lineCap='round';
   const tolerance=displayTolerance(zoomLevel,ctx);
   const tiers=[shore||coastPaths(visible,tolerance).ink,new Path2D(),new Path2D(),new Path2D()];
   for(const f of blocks)if(visible(f))appendBoundary(tiers[f.rank],f,tolerance);
@@ -373,14 +394,14 @@ function hatchGap(c,f){
   for(let x=f.a-h;x<=f.c;x+=step){c.moveTo(x,f.d);c.lineTo(x+h,f.b)}
   c.stroke();c.restore()
 }
-function fillAreas(c){
+function fillAreas(c,covered){
   areaHits=[];
   if(mode==='c'&&(mapStyle==='area'||$('local').checked)){
     for(const a of areaPaintOrder){
       for(const f of a.outline.paths){
         if(!intersects(f)||deferShape(f))continue;
         areaHits.push({f,a});
-        if(mapStyle==='pie')continue;
+        if(mapStyle==='pie'||covered?.(f))continue;
         c.fillStyle=key?color(key,a.r[1]):mixColor(a.r);
         if(key)c.globalAlpha=groupOpacity(a);
         c.fill(f.p,'evenodd');
@@ -422,50 +443,53 @@ function selectedBoundary(){
   const r=choose(selected,year);
   return r?localTile(selected,r)?.outline:null
 }
-function markBoundaries(c){
+function markBoundaries(c,covered){
   if(!areaHits.length||!$('local').checked)return;
   c.save();
   c.strokeStyle=z>90?'#604669ae':'#60466986';
   c.lineWidth=clamp(.62+z/570,.72,1.3)/z;
   c.lineCap='round';c.setLineDash([.34/z,2.95/z]);
-  for(const {f} of areaHits)if(!deferShape(f))c.stroke(f.p);
+  for(const {f} of areaHits)if(!covered?.(f))c.stroke(f.p);
   c.restore()
 }
+function drawWater(c,visible){
+  if($('rivers').checked){
+    for(const h of hydroPaths)if(visible(h)){
+      if(h.rank>(z<13?5:z<27?8:z<50?10:20))continue;
+      if(h.lake){
+        c.fillStyle='#a9d2dc';c.fill(h.p);c.strokeStyle='#78abba';c.lineWidth=.5/z
+      }else{
+        let ww=clamp(1.7-h.rank*.11,.45,1.65)*clamp(Math.pow(z/76,.38),.53,2.4);
+        c.strokeStyle=h.rank<6?'#5eaac5de':'#7ebacdc9';c.lineWidth=ww/z
+      }
+      c.stroke(h.p)
+    }
+  }
+}
 let visibleLand;
-function ground(c=bg,px=0,py=0){
+function ground(c=bg,px=0,py=0,covered=null){
   const w=z*dpr;
   c.setTransform(w,0,0,w,dpr*(W/2-cx*z)+px,dpr*(H/2-cy*z)+py);
   const l=mapArea.l,t=mapArea.t;
   c.fillStyle=seaInk;c.fillRect(l-1,t-1,mapArea.r-l+2,mapArea.b-t+2);
   c.lineJoin=c.lineCap='round';
   const coast=coastPaths(intersects,displayTolerance(z,c));
-  if(c===bg)visibleLand=coast.mask;
+  const exposed=covered?f=>intersects(f)&&!covered(f):intersects;
+  visibleLand=coast.mask;
   drawBasemap(c,coast);
-  c.save();
-  if(db.modernInfo.scoped)c.clip(coast.mask,'evenodd');
-  fillAreas(c);
-  function stroke(a,col,width,dash=[]){
-    c.lineWidth=width/z;c.strokeStyle=col;c.setLineDash(dash.map(k=>k/z));c.stroke(a);if(dash.length)c.setLineDash([])
-  }
-  if(regionalView())drawRegionGaps(c);else drawUnreported(c);
-  markBoundaries(c);
-  if($('rivers').checked){
-    for(const h of hydroPaths)if(intersects(h)){
-      if(h.rank>(z<13?5:z<27?8:z<50?10:20))continue;
-      if(h.lake){
-        c.fillStyle='#a9d2dc';c.fill(h.p);stroke(h.p,'#78abba',.5)
-      }else{
-        let ww=clamp(1.7-h.rank*.11,.45,1.65)*clamp(Math.pow(z/76,.38),.53,2.4);
-        stroke(h.p,h.rank<6?'#5eaac5de':'#7ebacdc9',ww)
-      }
-    }
-  }
-  c.restore();
-  makeBorders(borderCanvas,c,intersects,z,borderMode,borderYear,1,coast.ink);
+  // The border surface is free until makeBorders clears it below.
+  drawSurvey(c,coast.mask,borderCanvas,layer=>{
+    fillAreas(layer,covered);
+    if(regionalView())drawRegionGaps(layer);else drawUnreported(layer);
+    markBoundaries(layer,covered);
+    drawWater(layer,exposed)
+  });
+  makeBorders(borderCanvas,c,exposed,z,borderMode,borderYear,1,coast.ink);
   if(borderMode!=='off')fadeEdges(borderCanvas.getContext('2d'),true);
   if(mode==='c'&&selected){
     for(const f of selectedBoundary()?.paths||[])if(intersects(f)&&!deferShape(f)){
-      stroke(f.p,'#fffdf4',4.4);stroke(f.p,'#123e3d',2.1)
+      c.lineWidth=4.4/z;c.strokeStyle='#fffdf4';c.stroke(f.p);
+      c.lineWidth=2.1/z;c.strokeStyle='#123e3d';c.stroke(f.p)
     }
   }
 }
@@ -542,22 +566,26 @@ function drawMarker(c,a){
 }
 function markerLayout(extraX=0,extraY=0,origin=null){
   const unit=circleUnit(),cell=clamp(4.4*Number($('size').value)/100,3.2,8);
-  const occupied=new Set();
-  const ox=origin?(cx-origin.x)*z:0,oy=origin?(cy-origin.y)*z:0;
+  const area=mapStyle==='area',focus=mapSelection();
+  const occupied=!area&&!key&&!countryView()&&z<300?new Set():null;
+  const grid=origin||{x:cx,y:cy};
   let choices=[],selectedMark;
   for(const a of mapped){
     const location=labelPoint(a);
     let x=(location.x-cx)*z+W/2,y=(location.y-cy)*z+H/2;
-    const area=mapStyle==='area';
     const radius=area?0:surveyView()?clamp(z*.62,7,14):populationRadius(a.r[3],unit),pad=radius+8;
-    if(x< -pad-extraX||y< -pad-extraY||x>W+pad+extraX||y>H+pad+extraY)continue;
-    const special=a.p===mapSelection();
-    // Keep distinct country records, including nearby schools and
-    // Gaeltacht districts, even when they fall in one screen cell.
-    if(!area&&!key&&!countryView()&&z<300){
-      const id=Math.floor((y+oy)/cell)*1e6+Math.floor((x+ox)/cell);
+    const edge=Math.max(-x-extraX,x-W-extraX,-y-extraY,y-H-extraY);
+    if(edge>pad+(occupied?cell:0))continue;
+    const special=a.p===focus;
+    // Include one extra cell in collision checks. A disk just off screen
+    // must keep its place when switching between the full and padded view.
+    if(occupied){
+      const col=Math.floor(((location.x-grid.x)*z+W/2)/cell);
+      const row=Math.floor(((location.y-grid.y)*z+H/2)/cell);
+      const id=row*1e6+col;
       if(occupied.has(id)&&!special)continue;
-      occupied.add(id)
+      occupied.add(id);
+      if(edge>pad)continue
     }
     const item={...a,x,y,radius,area,location};
     if(special)selectedMark=item;
@@ -682,26 +710,33 @@ let panLayer=null,sliding=false,panTimer=0,detailTimer=0;
 function viewport(mx=0,my=0){
   return {l:cx-(W/2+mx)/z,r:cx+(W/2+mx)/z,b:cy+(H/2+my)/z,t:cy-(H/2+my)/z}
 }
-function scene(c,px,py,mx,my,origin){
+function scene(c,px,py,mx,my,origin,overlap=null){
   mapArea=viewport(mx,my);
-  ground(c,px,py);
+  ground(c,px,py,overlap?.covers);
   if(timeTween?.pies&&c===bg&&c.canvas===$('ground'))timeTween.base=timeCopy(c.canvas);
   const marks=mode==='c'?markerLayout(mx,my,origin):[];
   c.setTransform(dpr,0,0,dpr,px,py);
-  if(mapStyle==='pie')for(let i=marks.length-1;i>=0;i--)drawMarker(c,marks[i]);
+  if(mapStyle==='pie')for(let i=marks.length-1;i>=0;i--){
+    const m=marks[i];
+    if(!overlap?.coversDisk(m))drawMarker(c,m)
+  }
   if(borderMode!=='off')overlayBorders(c,borderCanvas);
+  if(overlap?.canvas){
+    c.resetTransform();
+    c.drawImage(overlap.canvas,overlap.dx,overlap.dy,overlap.w,overlap.h)
+  }
   refreshGeometry();
   return marks
 }
 function bufferScale(){
   return Math.min(dpr,Math.sqrt(1600000/(W*H)),2660/Math.max(W,H))
 }
-// Reuse native pixels on a return to the exact same map. The paint order
+// Reuse pixels on a return to the exact same map. The paint order
 // identifies the census layout, including its date, table and measure.
 // Labels are always drawn separately in the current language.
 const recentFrames=[];
 function frameSettings(){
-  return [areaPaintOrder,cx,cy,z,W,H,dpr,selected,selectedBoundary()?.paths,
+  return [areaPaintOrder,mapStyle,z,W,H,dpr,selected,selectedBoundary()?.paths,
     borderMode,borderYear,$('rivers').checked,$('local').checked,$('size').value,
     [...excludedColors].join('/')]
 }
@@ -713,7 +748,12 @@ function setPanCanvas(canvas){
 }
 function restorePan(){
   const settings=frameSettings();
-  const i=recentFrames.findIndex(frame=>settings.every((value,j)=>frame.settings[j]===value));
+  const i=recentFrames.findIndex(({settings:s,layer:v})=>{
+    if(!settings.every((value,j)=>s[j]===value))return false;
+    if(panLayer&&panLayer.origin===v.origin)return containsView(v,viewNow(),v.px/v.ratio,v.py/v.ratio);
+    if(panLayer&&mapStyle==='pie')return false;
+    return Math.abs(v.x-cx)*z*v.ratio<.5001&&Math.abs(v.y-cy)*z*v.ratio<.5001
+  });
   if(i<0)return false;
   const [frame]=recentFrames.splice(i,1);
   recentFrames.push(frame);
@@ -721,47 +761,102 @@ function restorePan(){
   panLayer=frame.layer;
   return true
 }
-function preparePan(){
+// A pan keeps the scale, census, styles and marker grid fixed. Copy the
+// overlap only for whole-pixel translations so successive drags cannot blur
+// it. Keep a fringe for strokes and still index every tile for picking.
+function panOverlap(ratio,px,py,fromScreen){
+  const v=panLayer;
+  if(!fromScreen&&(!v||v.z!==z||v.ratio!==ratio||v.px!==px||v.py!==py))return null;
+  const canvas=fromScreen?bg.canvas:panCanvas;
+  const w=fromScreen?W*ratio:canvas.width,h=fromScreen?H*ratio:canvas.height;
+  const dx=fromScreen?px:Math.round((v.x-cx)*z*ratio);
+  const dy=fromScreen?py:Math.round((v.y-cy)*z*ratio);
+  if(Math.abs(dx)>=w||Math.abs(dy)>=h)return null;
+  return {canvas,dx,dy,w,h,...coveredPixels(dx,dy,w,h,ratio,px,py)}
+}
+function coveredPixels(dx,dy,w,h,ratio,px,py){
+  const x=(dx-px)/ratio,y=(dy-py)/ratio;
+  const r=x+w/ratio,b=y+h/ratio;
+  const pad=Math.max(4/ratio,.023*z+1);
+  const l0=cx+(x+pad-W/2)/z,r0=cx+(r-pad-W/2)/z;
+  const t0=cy+(y+pad-H/2)/z,b0=cy+(b-pad-H/2)/z;
+  return {
+    covers:f=>f.a>=l0&&f.c<=r0&&f.b>=t0&&f.d<=b0,
+    coversDisk:m=>Math.min(m.x-x,r-m.x,m.y-y,b-m.y)>m.radius+8}
+}
+function preparePan(fromScreen=false){
   clearTimeout(panTimer);
   const ratio=bufferScale(),width=Math.ceil(W*ratio),height=Math.ceil(H*ratio);
   // Spend up to 2.4 megapixels per layer, reserving native detail first.
   const margin=Math.min(.25,(Math.sqrt(2400000/(width*height))-1)/2);
   const px=Math.ceil(width*margin),py=Math.ceil(height*margin);
   const density=dpr,frame=mapArea,regions=areaHits,borders=borderCanvas;
-  const origin=panLayer?.origin??{x:cx,y:cy};
-  const cacheable=!panLayer&&density===ratio&&!regionalView();
+  const center={x:cx,y:cy},origin=panLayer?.origin??center;
+  const settings=regionalView()?null:frameSettings();
+  const overlap=panOverlap(ratio,px,py,fromScreen);
   // Never resize a saved canvas. Each layer is capped by bufferScale.
-  if(recentFrames.some(frame=>frame.canvas===panCanvas)){
+  if(overlap?.canvas===panCanvas||recentFrames.some(frame=>frame.canvas===panCanvas)){
     const spare=recentFrames.length>=3?recentFrames.shift().canvas:null;
     setPanCanvas(spare||panCanvas.cloneNode(false))
   }
   try{
+    // At fractional screen densities snap the raster alone to the old
+    // pixel grid. The geographic centre and the pointer never drift.
+    if(overlap&&!fromScreen){
+      cx=panLayer.x-overlap.dx/(ratio*z);
+      cy=panLayer.y-overlap.dy/(ratio*z)
+    }
     dpr=ratio;
     if(ratio<density)borderCanvas=previewBorders;
-    panCanvas.width=width+2*px;panCanvas.height=height+2*py;
+    if(panCanvas.width!==width+2*px)panCanvas.width=width+2*px;
+    if(panCanvas.height!==height+2*py)panCanvas.height=height+2*py;
     panCanvas.style.width=panCanvas.width/ratio+'px';
     panCanvas.style.height=panCanvas.height/ratio+'px';
-    const c=panCanvas.getContext('2d',{alpha:false});
-    const marks=scene(c,px,py,(px+1)/ratio,(py+1)/ratio,origin);
-    panLayer={...viewNow(),px,py,origin,ratio,marks,areas:areaHits,
-      labelX:panLayer?.labelX??cx,labelY:panLayer?.labelY??cy};
-    if(cacheable)recentFrames.push({settings:frameSettings(),canvas:panCanvas,layer:panLayer})
+    const c=panCanvas.getContext('2d',{alpha:false,willReadFrequently:true});
+    const marks=scene(c,px,py,(px+1)/ratio,(py+1)/ratio,origin,overlap);
+    panLayer={...viewNow(),px,py,origin,ratio,marks,areas:areaHits,land:visibleLand,
+      labelX:center.x,labelY:center.y};
+    if(settings)recentFrames.push({settings,canvas:panCanvas,layer:panLayer})
   }finally{
+    cx=center.x;cy=center.y;
     dpr=density;mapArea=frame;areaHits=regions;borderCanvas=borders
   }
 }
 function warmPan(){
   clearTimeout(panTimer);
-  // On large or high-DPI screens, prioritize the native view and defer
-  // drawing the extra margin until the user finishes zooming or scrubbing.
+  // The screen already has full detail. Only paint its missing margins.
   panTimer=setTimeout(()=>{
-    if(!motion&&!sliding&&!dirty&&mode==='c'&&!playTimer&&!panLayer&&!restorePan())preparePan()
+    if(!motion&&!sliding&&!dirty&&mode==='c'&&!playTimer&&!panLayer&&!restorePan())preparePan(true)
   },235)
+}
+// High-density displays have a smaller moving layer. Keep the last sharp
+// view on the idle border surface while that layer is being panned. Only
+// previewBorders is used for motion, so no extra full-size buffer is needed.
+let sharpView=null;
+function restoreDetail(v){
+  if(motion||dirty||sliding||panLayer!==v||playTimer)return;
+  const {width:w,height:h}=bg.canvas;
+  const x=sharpView?(sharpView.x-cx)*z*dpr:0,y=sharpView?(sharpView.y-cy)*z*dpr:0;
+  const dx=Math.round(x),dy=Math.round(y);
+  let reuse=null;
+  bg.save();
+  if(sharpView?.saved&&Math.abs(dx)<w&&Math.abs(dy)<h&&Math.abs(x-dx)<.001&&Math.abs(y-dy)<.001){
+    bg.resetTransform();
+    bg.drawImage(borderCanvas,dx,dy);
+    const edges=new Path2D();
+    edges.rect(0,0,w,h);edges.rect(dx,dy,w,h);
+    bg.clip(edges,'evenodd');
+    reuse=coveredPixels(dx,dy,w,h,dpr,0,0)
+  }
+  try{
+    if(!reuse||dx||dy)scene(bg,0,0,0,0,v.origin,reuse);
+    sharpView=viewNow()
+  }finally{bg.restore()}
 }
 function showPan(){
   let v=panLayer;
   const outside=!containsView(v,viewNow(),v.px/v.ratio,v.py/v.ratio);
-  if(outside&&!sliding){preparePan();v=panLayer}
+  if(outside&&!sliding){if(!restorePan())preparePan();v=panLayer}
   const dx=(v.x-cx)*z,dy=(v.y-cy)*z;
   const x0=Math.round(v.px-dx*v.ratio),y0=Math.round(v.py-dy*v.ratio);
   if(sliding){
@@ -775,11 +870,17 @@ function showPan(){
     fg.canvas.style.transform='translate3d('+x+'px,'+y+'px,0)';
     return
   }
-  panCanvas.style.display='none';contextCanvas.style.display='none';
+  panCanvas.style.display='none';contextScreen.style.display='none';
   bg.canvas.style.visibility='';
   const w=bg.canvas.width,h=bg.canvas.height;
+  if(v.ratio<dpr&&sharpView&&!sharpView.saved){
+    const spare=borderCanvas.getContext('2d');
+    spare.resetTransform();spare.drawImage(bg.canvas,0,0);
+    sharpView.saved=true
+  }
   bg.resetTransform();
   bg.drawImage(panCanvas,x0,y0,w*v.ratio/dpr,h*v.ratio/dpr,0,0,w,h);
+  visibleLand=v.land;
   areaHits=v.areas.filter(({f})=>intersects(f));
   hit=[];
   for(const a of v.marks){
@@ -791,9 +892,7 @@ function showPan(){
   if(v.ratio<dpr){
     // After a drag, restore native density without delaying selection or
     // blocking the start of the next gesture. The geographic index is live.
-    detailTimer=setTimeout(()=>{
-      if(!motion&&!dirty&&!sliding&&panLayer===v&&!playTimer)scene(bg,0,0,0,0,v.origin)
-    },220)
+    detailTimer=setTimeout(()=>restoreDetail(v),220)
   }
   v.labelX=cx;v.labelY=cy
 }
@@ -812,22 +911,25 @@ function paint(){
   mapArea=viewport();
   if(dirty){
     endMotion();clearTimeout(contextTimer);
-    bg.canvas.style.visibility='';contextCanvas.style.display='none';
-    sliding=false;panLayer=null;clearTimeout(panTimer);clearTimeout(detailTimer);
+    bg.canvas.style.visibility='';contextScreen.style.display='none';
+    sliding=false;panLayer=null;sharpView=null;clearTimeout(panTimer);clearTimeout(detailTimer);
     panCanvas.style.display='none';
     // Pie transitions need a fresh layer without the disks underneath.
     if(mode==='c'&&bg.canvas===$('ground')&&!tween?.pies){
       if(!restorePan()&&!tween){
-        if(!settling&&bufferScale()===dpr)preparePan();
+        if(bufferScale()===dpr)preparePan();
         else warmPan()
       }
     }
-    settling=false;dirty=false;refreshLegend()
+    dirty=false;refreshLegend()
   }
   if(panLayer){
     showPan();
     if(sliding)return
-  }else hit=scene(bg,0,0,0,0,null);
+  }else{
+    hit=scene(bg,0,0,0,0,null);
+    if(bufferScale()<dpr&&bg.canvas===$('ground'))sharpView=viewNow()
+  }
   if(bg.canvas===$('ground')){
     if(viewSignature()!==coverageKey)timeUI();
     if(!tween)scheduleContext()
@@ -961,7 +1063,7 @@ function events(){
    let [x,y]=pt(e);
    if(!drag.pan){
     if(motion){
-      endMotion();dirty=true;settling=true;paint()
+      endMotion();dirty=true;paint()
     }
     stop();
     let a=at(x,y);

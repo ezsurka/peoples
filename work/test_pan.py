@@ -26,7 +26,13 @@ with sync_playwright() as pw:
         click('#layers');click('#labels');click('#layers')
         assert ev("year===1910&&activeArea==='basin'&&areaHits.length>12000&&!!panLayer")
         ev("""()=>{window.panStats=[0,0];const render=ground,compose=showPan;
-            ground=(...args)=>{panStats[0]++;return render(...args)};
+            window.reused=0;
+            ground=(...args)=>{
+              panStats[0]++;
+              const result=render(...args);
+              if(args[3])reused+=areaHits.filter(({f})=>args[3](f)).length;
+              return result
+            };
             showPan=()=>{panStats[1]++;return compose()}
         }""")
         rect=page.locator('#symbols').bounding_box()
@@ -52,9 +58,14 @@ with sync_playwright() as pw:
         pan(.21,.41,18)
         first=ev('panStats')
         assert first[0]==0 and first[1]>=4,first
+        # A long drag before warm-up must never render the census overview
+        # synchronously or transform a map many times larger than the screen.
+        ev('clearTimeout(contextTimer);contextView=null')
         pan(.03,.89,26)
-        assert ev('panStats[0]>=1')
+        assert ev('panStats[0]===1&&reused>0&&contextView.backdropOnly')
+        assert ev('contextScreen.width<=831&&contextScreen.height<=831&&!contextScreen.style.transform')
         pan(.89,.03,26)
+        assert ev('panStats[0]===1&&recentFrames.length<=3')
         pan(.41,.21,18)
         # Compare the cache to an independently redrawn viewport. A one-pixel
         # edge can differ after snapping transforms. Interior pixels must agree.
@@ -122,5 +133,30 @@ with sync_playwright() as pw:
             click('#areas');cached_drag()
             assert ev("areaHits.length>0&&hit.every(a=>a.area)")
             print('Zoom, Prague, Lviv, export',size,'and village drags in both views OK',flush=True)
+        else:
+            # A larger 2x viewport has a reduced moving layer. Check the
+            # native pixels after an uncached drag, before returning home.
+            page.set_viewport_size({'width':1100,'height':860})
+            click('#pies')
+            ev("go('basin')")
+            wait_for_map(page, 'panLayer&&panLayer.ratio<dpr&&sharpView&&!dirty')
+            rect=page.locator('#symbols').bounding_box()
+            ev('reused=0')
+            pan(.20,.53,15)
+            wait_for_map(page, 'sharpView&&!sharpView.saved&&!drawId')
+            assert ev('reused>0&&recentFrames.length<=3')
+            difference=ev("""()=>{
+                const ref=document.createElement('canvas');
+                const w=ref.width=bg.canvas.width,h=ref.height=bg.canvas.height;
+                const c=ref.getContext('2d');
+                const marks=scene(c,0,0,0,0,panLayer.origin);
+                const a=bg.getImageData(0,0,w,h).data,b=c.getImageData(0,0,w,h).data;
+                let changed=0;
+                for(let i=0;i<a.length;i+=4)
+                    if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>95)changed++;
+                return [changed/(w*h),marks.length===hit.length&&marks.every((m,i)=>m.p===hit[i].p)]
+            }""")
+            assert difference[0]<.001 and difference[1],difference
+            print('High-density pan matched fresh pixels and pie targets',difference,flush=True)
         assert not errors,errors
         page.context.close()

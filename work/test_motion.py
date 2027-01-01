@@ -25,7 +25,7 @@ with sync_playwright() as pw:
            ground=(...args)=>{redraws++;return prev(...args)};
            showMotion=(...args)=>{framesSeen++;return render(...args)}
         }""")
-        for view in ('#pies','#areas'):
+        for view in ('#pies','#historic','#areas'):
             choose(view)
             p.wait_for_timeout(880)
             box=p.locator('#symbols').bounding_box()

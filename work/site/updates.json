@@ -1,5 +1,10 @@
 [
   {
+    "at": "2027-01-01T07:13:09Z",
+    "title": "Smoother map movement",
+    "note": "Dragging the map reuses the parts already on screen. Zooming and returning to a recent view require fewer redraws. The offline atlas also shows the available dates as soon as it opens."
+  },
+  {
     "at": "2026-12-30T22:54:39Z",
     "title": "A wider view of Europe",
     "note": "Go to region now includes Europe. The Mediterranean islands, Turkey and the Caspian Sea give context to the census area. The map fades beyond the Caucasus, western Kazakhstan and the Urals. It omits the African mainland, Iceland and Greenland."

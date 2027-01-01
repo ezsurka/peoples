@@ -49,7 +49,7 @@ with sync_playwright() as pw:
             }finally{nearbyHits=indexed}
         }
     }""")
-    assert ev("year===1910&&checkPicking()")
+    assert ev("year===1910&&checkPicking()&&timelineIndex>=0&&steps.length>5&&!$('next').disabled")
     click('areas')
     assert ev("checkPicking()&&areaHits.length>12000&&panCanvas.width*panCanvas.height<2.3*W*H")
     original=ev('snapshot()')
@@ -106,9 +106,9 @@ with sync_playwright() as pw:
     sync()
     assert ev('timelineIndex')==end-1
 
-    # Switch between two questions in the same year, then go back.
+    # Switch between two available tables in the same year, then go back.
     snapshots={}
-    for table in ('xBY2019L','xBY2019U','xBY2019L'):
+    for table in ('xHR2021L','xBG2021L','xHR2021L'):
         click('layers')
         p.select_option('#censusTable',table)
         sync()
@@ -118,5 +118,5 @@ with sync_playwright() as pw:
         assert snapshots.setdefault(table,frame)==frame
     assert len({s[0] for s in snapshots.values()})==2
     assert ev('recentLayouts.size<=4&&recentFrames.length<=3&&recentCoverage.size<=12')
-    print('Same-year census questions kept separate and caches bounded')
+    print('Same-year census tables kept separate and caches bounded')
     p.context.close()
