@@ -50,6 +50,13 @@ if '--chapters' in sys.argv or '--web' in sys.argv:
  if '--chapters' in sys.argv:sys.exit(0)
 whole_tables.verify()
 data={f.stem:json.loads(f.read_text()) for f in sorted(built.glob('*.json')) if f.stem not in ('land','roCodes','chapters','borders','heg')}
+# Reuse the normal lazy geometry packets. Undated patches are selected only
+# by the continuous survey lookup, never by a census-year lookup.
+for unit,patch in data['seamless'].items():
+ if isinstance(patch,list):
+  variants=data['refinements']['local'].setdefault(unit,[])
+  data['seamless'][unit]=len(variants)
+  variants.append([[],patch])
 import csv
 with open('boundary-fit.csv',encoding='utf-8-sig') as file:
  data['refinements']['fits']={

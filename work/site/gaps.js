@@ -22,12 +22,16 @@ function reportingOutline(id,r,base,present){
   const cells=incorporatedCells(id,r[0]).filter(k=>present?.get(k)?.first[0]!==r[0]);
   if(!cells.length)return base;
   const shapes=[base,...cells.map(k=>areaShape(k,r))];
+  return mergedOutline([id,...cells],shapes)
+}
+function mergedOutline(joined,shapes){
+  const [base]=shapes;
   const signature=shapes.map(g=>surfaceKey(g.paths)).join('/');
   let variants=mergedShapes.get(base);
   if(!variants)mergedShapes.set(base,variants=new Map());
   if(!variants.has(signature)){
-    const union=polygonClipping.union(...shapes.map(g=>g.paths.map(clippingPolygon)));
-    variants.set(signature,{...base,joined:[id,...cells],paths:mapPolygons(id,union)})
+    const union=unionLand(shapes);
+    variants.set(signature,{...base,joined,trimmed:shapes.some(g=>g.trimmed),paths:mapPolygons(joined[0],union)})
   }
   return variants.get(signature)
 }
@@ -83,19 +87,26 @@ function visibleBorderRemainder(f){
   }
   return Math.abs(twice)>=2*(1e4/coordinateScale)**2
 }
-function subtractCoveredLand(subject,masks){
-  try{
-    return polygonClipping.difference(subject,...masks)
-  }catch(error){
-    // At large projected coordinates the sweep can lose a near-coincident
-    // segment (e.g. the 1980–2000 window). Retry the same integer vertices
-    // relative to the first point, keeping the full grid and all masks.
-    if(!error.message.includes('Unable to find segment'))throw error;
-    const [x,y]=subject[0][0][0];
-    const local=poly=>poly.map(ring=>ring.map(([a,b])=>[a-x,b-y]));
-    const result=polygonClipping.difference(subject.map(local),...masks.map(local));
-    return result.map(poly=>poly.map(ring=>ring.map(([a,b])=>[a+x,b+y])))
+// Nearly coincident edges in different editions can defeat the sweep at
+// absolute Mercator coordinates. Change origin first, then (only on a
+// second failure) snap the local copy to 1/1000 of a survey unit.
+function overlayLand(operation,polygons){
+  const failed=e=>/Unable to (find segment|complete output ring)/.test(e.message);
+  try{return operation(...polygons)}catch(e){if(!failed(e))throw e}
+  const [x,y]=polygons[0][0][0][0];
+  function retry(step){
+    const shift=ring=>ring.map(([a,b])=>[Math.round((a-x)/step),Math.round((b-y)/step)]);
+    const result=operation(...polygons.map(shape=>shape.map(poly=>poly.map(shift))));
+    return result.map(poly=>poly.map(ring=>ring.map(([a,b])=>[a*step+x,b*step+y])))
   }
+  try{return retry(1)}catch(e){if(!failed(e))throw e}
+  return retry(clipScale/1000)
+}
+function unionLand(shapes){
+  return overlayLand(polygonClipping.union,shapes.map(g=>g.paths.map(clippingPolygon)))
+}
+function subtractCoveredLand(subject,masks){
+  return overlayLand(polygonClipping.difference,[subject,...masks.map(poly=>[poly])])
 }
 function unoccupiedPaths(g,covered){
   let cache=remainderPaths.get(g.paths);

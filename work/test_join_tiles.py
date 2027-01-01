@@ -53,6 +53,32 @@ GEOMETRY = """() => {
   check(borderGap(null,'HU')?.group==='ro','modern country assignments across a rounded cut');
   check(!borderGap(null,'RO'),'a local fourth neighbor still breaks the tie');
   check(!borderGap([1,0,1,.6])&&!borderGap([1,1,2,1]),'partial borders and corner touches stay open');
+  // There is no blank cell ID here. Only the exposed edges of the two
+  // surveys and the stored frontier delimit the strip.
+  function strip(sides,extra=[],mixed=true){
+    const reports=[part('n',sides[0],0,-1),part('w',sides[1],-1,0),
+                   part('s',sides[2],0,1),...extra];
+    for(const n of reports)n.co='RO';
+    const other=part('e','de',1,0);
+    other.co='HU';
+    reports.push(other);
+    const line={a:1,b:0,c:1,d:1,points:[1,0,1,.5,1,1].map(n=>n*coordinateScale),from:0,to:4};
+    const raw={a:0,b:0,c:2,d:1,co:'HU'};
+    return classifySections(sectionEdges(reports,[],mixed?[raw]:[],[line]))
+  }
+  const sliver=strip(['ro','ro','hu']);
+  check(sliver.inferred.length===1&&sliver.inferred[0].strip&&sliver.inferred[0].group==='ro'&&
+        sliver.inferred[0].neighbors.length===3&&sliver.inferred[0].section.tiles.size===2,'one dissent on this bank');
+  const pen=document.createElement('canvas').getContext('2d');
+  pen.lineWidth=.01;pen.lineCap=pen.lineJoin='round';
+  const stroke=(x,y)=>sliver.inferred[0].section.paths.some(f=>pen.isPointInStroke(f.p,x,y));
+  check(!stroke(.5,0)&&!stroke(0,.5)&&stroke(1,.5)&&stroke(.5,1),
+        'no interior strokes on a filled strip, keep the two real majority boundaries');
+  check(!strip(['ro','hu','de']).inferred.length,'mixed border without a clear winner');
+  check(!strip(['ro','ro','ro'],[],false).inferred.length,'no seam created in a single survey');
+  const withIsland=strip(['ro','ro','ro'],[part('island','hu',.4,.4,.2,.2)]);
+  check(withIsland.inferred.length===1&&!queryPath.isPointInPath(withIsland.inferred[0].f.p,.5,.5,'evenodd'),
+        'preserve an independently reported island in a gap');
   // Only the two ends of this corridor qualify initially. Five passes
   // are required, even when both ends are processed in the same round.
   const corridor=Array.from({length:9},(_,i)=>part('gap'+i,null,i,0));
@@ -185,6 +211,29 @@ def check(pw, url):
     }""")
     click('#joinTiles')
     assert ev("joinedTiles()&&requestedStyle==='area'&&sectionMap&&sectionMap.sections.length<mapped.length")
+    # These points in the Kazár screenshot used to fall outside every
+    # displayed tile. A continuous 1910 survey supplies real owners.
+    assert ev("""()=>{
+        const samples=[
+          [19.798831,-55.097327,'M1702037'],[20.007273,-55.096678,'M1702027'],
+          [19.291688,-54.992132,'M1701003'],[20.085195,-55.140833,'M3105030'],
+          [19.214416,-54.934340,'M1502029'],[19.517662,-55.001872,'M1701037'],
+          [19.514416,-55.086937,'M1706003'],[19.581948,-55.207067,'M1706010'],
+          [19.257273,-54.948626,'M1502023'],[19.576104,-55.180444,'M1704035'],
+          [19.939091,-55.057067,'M3105053'],[19.427403,-55.001223,'M1701016']
+        ];
+        const section=sectionMap.byTile.get('M1702017').section;
+        const c=document.createElement('canvas').getContext('2d');
+        c.lineWidth=4.4/1540;c.lineCap=c.lineJoin='round';
+        for(const [x,y,id] of samples){
+          const inside=f=>f.a<=x&&f.c>=x&&f.b<=y&&f.d>=y&&c.isPointInPath(f.p,x,y,'evenodd');
+          const hits=areaPaintOrder.filter(a=>a.outline.paths.some(inside));
+          if(hits.length!==1||geometryID(hits[0])!==id||hits[0].outline.trimmed||
+             hits[0].r[2]!=='h10'||sectionMap.inferred.some(n=>inside(n.f))||
+             section.paths.some(f=>c.isPointInStroke(f.p,x,y)))throw Error('Survey gap or internal ink at '+id)
+        }
+        return true
+    }""")
     assert ev("sectionMap.inferred.length>0&&plainPixels!==tilePixels()")
     click('#joinTiles')
     assert ev("!sectionMap&&!sectionGraph&&plainPixels===tilePixels()&&areaHits.every(h=>!h.a.inferred)")
@@ -273,6 +322,8 @@ def check(pw, url):
     # neighbors, and Albac where the raw and displayed survey edges differ.
     ev("()=>{$('labels').checked=false;changeYear(1920)}")
     settle()
+    assert ev("""sectionMap.inferred.some(n=>n.strip&&n.group==='hu'&&
+        n.neighbors.some(m=>m.a?.p[0]==='Ipolytarnóc')&&n.neighbors.length>=3&&!n.a)""")
     assert ev("""()=>{
         const expected={M0204029:'hu',M0204024:'hu',UHU21_15750:'de',M6204007:'ro',
                         UHU21_33321:'hu',M2702014:'hu',M4813003:'sr',M4502009:'hu',M3712007:'ro'};

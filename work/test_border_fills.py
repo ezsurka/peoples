@@ -137,8 +137,8 @@ with sync_playwright() as pw:
                 queryPath.isPointInPath(f.p,x,merc(y),'evenodd')));
               const south=inside(21.08792,46.24969),north=inside(21.08396,46.25716);
               return south.length===1&&north.length===1&&south[0].r[0]===1910&&north[0].r[0]===1910&&
-                geometryID(south[0])===(historic?'URO21_11584':'M4406007')&&
+                south[0]===north[0]&&!north[0].outline.trimmed&&
                 geometryID(north[0])===(historic?'UHU21_18102':'M4501001')
             }""",historic)
-        print(width, 'both sides, tripoint, historic shading, selection and modern cuts in 1910 passed', flush=True)
+        print(width, 'mixed surveys, tripoint, historic shading and intact 1910 Battonya passed', flush=True)
         p.context.close()

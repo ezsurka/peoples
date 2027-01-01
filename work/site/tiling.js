@@ -11,21 +11,25 @@ const olderGrid=(a,b)=>(a.year??Infinity)-(b.year??Infinity)||
   (a.source||a.name||'').localeCompare(b.source||b.name||'')||
   (b.assigned||0)-(a.assigned||0)||(a.stamp??0)-(b.stamp??0);
 const finerGrid=(a,b)=>b.size-a.size||olderGrid(a,b);
-function chooseLayer(layers){
+function chooseLayer(layers,census){
   const ranked=layers.filter(a=>a.size).sort(finerGrid);
-  // At equal resolution the older survey also wins a sparse fallback.
-  return ranked.find(a=>a.total&&a.matched/a.total>=minimumCoverage)||
+  // Only prefer a contemporary grid at the same reporting level and with
+  // enough actual links. A publication date alone does not date a survey.
+  const fits=a=>a.total&&a.matched/a.total>=minimumCoverage;
+  return ranked.find(a=>census!=null&&(a.contemporary??a.year===census)&&fits(a))||ranked.find(fits)||
     ranked.find(a=>a.size===ranked.at(-1).size)
 }
 // Establish the dated crosswalk before combining inventories for a window.
 // Preserve these links for census membership and measured reporting land.
 function chooseGrid(key,batch,inventory,names){
+  const census=batch.entries[0]?.rows[0][0];
   const layers=names.map(name=>({
     name,size:inventory[name].size,year:comparisonOutline(inventory[name].values().next().value)?.year,
     total:batch.entries.length,
+    contemporary:batch.entries.every(e=>!e[name]||outlines.get(e[name])?.has(census)),
     matched:batch.entries.reduce((n,e)=>n+Number(!!e[name]),0)
   }));
-  const choice=chooseLayer(layers);
+  const choice=chooseLayer(layers,names.includes('outer')?null:census);
   if(!choice)return;
   const plan={region:batch.region,layers,choice};
   resolutionPlans.set(key,plan);
@@ -86,7 +90,8 @@ function periodGrid(group,t,asWindow=grouped){
   if(reported.size&&local.size){
     const ref=comparisonOutline(local.values().next().value);
     const size=Math.max(owners.size,local.size);
-    layers.push({name:'local',size,matched:local.size,total:size,year:ref?.year});
+    layers.push({name:'local',size,matched:local.size,total:size,year:ref?.year,
+      contemporary:dates.length===1&&[...local].every(id=>outlines.get(id)?.has(t))});
     for(const [stamp,d] of dates){
       if(!d.available)continue;
       const surveys=new Map();
@@ -106,7 +111,7 @@ function periodGrid(group,t,asWindow=grouped){
       }
     }
   }
-  const choice=layers.length>1?chooseLayer(layers):null;
+  const choice=layers.length>1?chooseLayer(layers,dates.length===1?dates[0][0]:null):null;
   for(const layer of layers)if(layer.name==='early')layer.reported=reported;
   if(choice?.name==='local')choice.survey=layers.filter(a=>a.name==='early').sort(finerGrid)[0];
   group.periods.set(key,choice);
@@ -129,12 +134,6 @@ function drawLocalGrid(tiles,asWindow=grouped){
   const pending=new Map(),used=new Set();
   for(const a of tiles){
     const grid=gridForTile(a,asWindow),id=geometryID(a);
-    if(nativeCensus(a.outline)){
-      const stamp=nativeStamp(fixedOutlines.get(fixedID(id)),a.r[0],asWindow);
-      if(stamp!==a.r[0]&&outlines.get(id)?.has(stamp)){
-        a.outline=areaShape(id,[stamp]);a.edition=stamp
-      }
-    }
     if(grid?.name!=='early'||a.outline.source===grid.source&&a.outline.year===grid.year){
       for(const k of a.outline.joined||[id])used.add(k);
       continue
@@ -459,8 +458,7 @@ function sourceID(p,r,outline){
   }
   return borderOwner(id,fine)
 }
-// Local paths and their dissolved historic outlines were built from
-// the same local grids and modern border cuts.
+// A repair and its resulting outline share the source metadata.
 function adjustedShape(id,base,patch,trimmed){
   if(!patch)return base;
   // The same repaired rings can serve several census editions. Reuse
@@ -474,6 +472,11 @@ function adjustedShape(id,base,patch,trimmed){
   return patch.shapes.get(base)
 }
 function areaShape(id,r){
+  // An exact reporting vintage takes precedence over a later national cut.
+  // Wait for the full roster before reuniting a potentially divided cell.
+  const exact=outlines.get(id)?.get(r[0]);
+  if(exact&&r[2]&&!dividedParents.has(id)&&!exact.divided&&
+     (db.seamless?.[id]!=null||db.frontiers.edits[id]||db.borderFills?.local[id]))return wholeSurvey(id,exact);
   const fill=db.borderFills?.local[id]?.find(v=>v[0].includes(r[0]));
   return adjustedShape(id,surveyShape(id,r),fill,true)
 }
@@ -485,7 +488,8 @@ function surveyShape(id,r){
   const g=db.frontiers.divided?.[id]?comparisonOutline(id):
     swiss?swiss.dates.get(t)||swiss.outline:
     officialOutlines.get(id)||referenceFor(anchorFor(id),r);
-  const base=borderShape(id,nativeCensus(g)?outlines.get(id).get(t)||g:g);
+  const edition=outlines.get(id)?.get(t)||g;
+  const base=borderShape(id,edition);
   const patch=db.refinements?.local?.[id]?.find(entry=>entry[0].includes(t));
   return adjustedShape(id,base,patch,false)
 }

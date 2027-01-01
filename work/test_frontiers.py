@@ -84,6 +84,9 @@ with sync_playwright() as pw:
         check('M3700001',1977,170531)
         assert contains(21.89547,47.10355) and contains(21.95349,47.0393)
         click('#historic')
+        click('#layers')
+        p.select_option('#finer','fixed')
+        click('#layers')
         p.select_option('#jump','giris-1977')
         check(giris,1977,6453)
         assert ev('selectedTile.outline.trimmed&&selectedTile.outline.components.length===2')
@@ -121,7 +124,7 @@ with sync_playwright() as pw:
         assert not any(contains(*point) for point in outside)
         assert ev('selectedTile.outline===fixedOutlines.get(comparison.id)')
         click('#areas')
-        assert ev("""()=>!tileByID.get('M3705009').outline.paths.some(
+        assert ev("""()=>tileByID.get('M3705009').outline.paths.some(
             f=>queryPath.isPointInPath(f.p,21.643,merc(47.0327),'evenodd'))""")
         click('#historic')
         for t,n in [(1920,6720),(1956,6570),(1977,6453),(2021,5822)]:

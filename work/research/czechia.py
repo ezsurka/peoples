@@ -137,12 +137,11 @@ def verify_districts(measured, scoped):
         latest = {t-t%width:t for t in sorted(years)}
         for start, year in latest.items():
             for style in ('pie','area','historic'):
-                vintage = 1980 if width == 20 and year == 1991 else year
                 rows = expected[width, start, style] = []
                 for row in years[year]:
                     uid = unit_id(row['code'])
                     rows.append([year, int(row['code']), row['population'], uid, uid,
-                                 None if style == 'pie' else vintage])
+                                 None if style == 'pie' else year])
     for width, start, style, values in measured:
         key = width, start, style
         if style == 'pie':

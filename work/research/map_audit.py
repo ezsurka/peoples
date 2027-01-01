@@ -29,7 +29,7 @@ def inputs():
     # The host builds without a browser. Bind the measured output to the
     # actual imports and the code that chooses, loads and groups records.
     patterns = [
-        'map_extent.py', 'extent/*', 'built/*.json', 'regional-groups.json', 'boundary-fit.csv', 'census-coverage.csv',
+        'map_extent.py', 'survey_seams.py', 'tile_frontiers.py', 'pack_refinements.py', 'extent/*', 'built/*.json', 'regional-groups.json', 'boundary-fit.csv', 'census-coverage.csv',
         'build.py', 'study_pages.py', 'collections_atlas.py', 'web_assets.py', 'research/map/*', 'research/additional-datasets.csv',
         'research/whole_tables.py', 'research/check_rosters.py', 'research/rosters/*.csv*',
         'research/austria-a1.csv', 'research/countries/*.csv', 'research/map_audit.js',
@@ -41,7 +41,7 @@ def inputs():
                     ('__init__', 'rates', 'estimates', 'surveys', 'national', 'publish'))
     patterns.extend('site/' + name + '.js' for name in (
         'atlas', 'map', 'railways', 'motion', 'modern', 'tables', 'regions', 'names', 'fixed', 'refinements', 'linked', 'tiling',
-        'territory', 'areas', 'comparisons', 'gaps', 'communes', 'coverage', 'assets', 'start', 'updates', 'data'))
+        'territory', 'areas', 'comparisons', 'frontiers', 'gaps', 'communes', 'coverage', 'assets', 'start', 'updates', 'data'))
     digest = sha256()
     for path in sorted({p for pattern in patterns for p in WORK.glob(pattern) if p.is_file()}):
         digest.update(path.relative_to(WORK).as_posix().encode())
@@ -217,6 +217,9 @@ def main():
     action.add_argument('--refresh', action='store_true', help='Build and measure a fresh standalone atlas')
     action.add_argument('--check', metavar='URL_OR_HTML', help='Verify an existing build without updating files')
     args = parser.parse_args()
+    if args.refresh:
+        from survey_seams import refresh
+        refresh()
     digest = inputs()
     if args.refresh:
         files = {}

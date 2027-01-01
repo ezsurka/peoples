@@ -291,6 +291,9 @@ def reduce_map(data, audit=None):
     data['frontiers']['divided']={k:v for k,v in divided.items() if k in cells and
                                   (v[0] in spatial['anchors'] or v[0] in ids)}
     data['frontiers']['edits']=select(data['frontiers']['edits'],cells)
+    if 'seamless' in data:
+        data['seamless']=select(data['seamless'],cells)
+        data['surveyContacts']={k:[i for i in v if i in cells] for k,v in data['surveyContacts'].items() if k in cells}
     data['swiss']={}
     data['comparisons']=select(data['comparisons'],cells)
     for k in ('owners','extra','units','edits'):

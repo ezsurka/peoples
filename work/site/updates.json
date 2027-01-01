@@ -1,5 +1,11 @@
 [
   {
+    "at": "2027-01-01T13:45:07Z",
+    "title": "Census boundaries across borders",
+    "note": "The 1910 survey now extends across today’s Hungary–Slovakia border near Kazár. Where different surveys meet, Join tiles can color remaining gaps from neighbors on the same side. Czech districts now use the 1991 map for the 1991 census even in a 20-year window.",
+    "map": "basin-1910-areas"
+  },
+  {
     "at": "2027-01-01T13:05:03Z",
     "title": "Historical railway routes",
     "note": "The 1910–1920 map now uses the 1917 railway survey of the historic Kingdom of Hungary and Croatia-Slavonia, including Transylvania and Slovakia. Italy uses construction dates from a national survey through 1913. Cross ties are five times farther apart.",

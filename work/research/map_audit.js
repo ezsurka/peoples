@@ -25,6 +25,12 @@
       return
     }
     check(g.paths.length>0&&g.source,'Missing tile geometry '+id);
+    // Choosing an edition for a window must not move its return onto
+    // another census year's grid. Historic comparisons have their own
+    // fixed geography and are checked against the contributing cells.
+    if(!historicTiles&&outlines.get(id)?.has(a.r[0])){
+      check(g.year===a.r[0],'Wrong census outline '+id+' '+g.year+' for '+a.r[0])
+    }
     const rows=a.roster?.length?a.roster:a.parts||[a];
     let contributors=rows;
     // At a junction one comparison can include returns from both

@@ -154,9 +154,10 @@ function localLayout(){
   const plan=areaPlan(tileRows(),false);
   const tiles=grouped&&officialFirst?latestTiles(plan,false):plan;
   drawLocalGrid(tiles);
+  const mixed=resolveFrontiers(tiles);
   tiles.sort((a,b)=>b.r[3]-a.r[3]);
   const index=new Map(tiles.map(a=>[geometryID(a),a]));
-  return {tiles,index,gaps:planGaps(index)}
+  return {tiles,index,mixed,gaps:planGaps(index)}
 }
 // When a national return replaces village rows, the municipality link
 // may be on a different table for the same place. Require one displayed
@@ -220,7 +221,7 @@ function planDisplay(){
     gapTiles=[];areaPaintOrder=[];
     syncRegion();return
   }
-  let tiles=[];
+  let tiles=[],mixed;
   gapTiles=[];
   if(regionalView())tiles=all;
   else if(mode==='c'){
@@ -231,7 +232,7 @@ function planDisplay(){
       tiles.sort((a,b)=>b.r[3]-a.r[3])
     }else{
       const local=localLayout();
-      tiles=local.tiles;gapTiles=local.gaps;tileByID=local.index
+      tiles=local.tiles;gapTiles=local.gaps;tileByID=local.index;mixed=local.mixed
     }
   }
   mapped=mapStyle==='pie'?all:tiles;
@@ -243,6 +244,7 @@ function planDisplay(){
     if(a.outline.joined)for(const k of a.outline.joined)tileByPlace.set(anchorFor(k),a)
   }
   areaPaintOrder=[...(historicTiles?mapped:tiles),...gapTiles].sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6]));
+  areaPaintOrder.mixed=mixed;
   if(signature){
     recentLayouts.set(signature,{tiles,tileByPlace,tileByID,rejectedAreas,rejectedSeats,gapTiles,areaPaintOrder});
     let rows=0;

@@ -1,4 +1,4 @@
-"""Clip survey outlines once at modern land borders, for all census dates.
+"""Build alternate border shapes for comparisons and mixed survey margins.
 
 The input data and spatial crosswalk are never edited. Coordinates here use
 the same 1e-5 projected degrees as LSIB, ten times the source tile precision.
