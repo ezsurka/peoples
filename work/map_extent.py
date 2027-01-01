@@ -15,7 +15,7 @@ COUNTRIES = FULL | {'IT', 'PL', 'UA', 'TR'}
 # Keep the point test for modern Czech as well as Polish and Ukrainian returns.
 WHOLE = (FULL - {'CZ'}) | {'EL'}
 NATIONAL = re.compile(r'^[+wx]?('+'|'.join(sorted(WHOLE))+r')\d')
-HISTORICAL = ('+Boh10', '+tyrovora10', '+Gal00', 'wPMR', 'xYU', 'tkuk')
+HISTORICAL = ('+Boh10', '+tyrovora10', '+Gal00', 'wPMR', 'xYU', 'tkuk', 'wTR1927L')
 
 
 

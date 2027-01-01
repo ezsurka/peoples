@@ -24,7 +24,7 @@ function inventory(s){
   if(s[0]==='x')return s.slice(1,3);
   if(s==='tksi')return 'SI';
   if(s.startsWith('wAT'))return 'AT';
-  const m=/^[+w]?(FI|BY|LT|SI|HR|GB|MK|AL|BG|RS|GR|CZ)\d/.exec(s);
+  const m=/^[+w]?(FI|BY|LT|SI|HR|GB|MK|AL|BG|RS|GR|CZ|TR)\d/.exec(s);
   return m?.[1]
 }
 function indexTablePeriods(){

@@ -76,6 +76,8 @@ from research.czechia import attach_districts
 attach_districts(data)
 from research.bulgaria import attach_bulgaria
 attach_bulgaria(data)
+from research.thrace import attach_thrace
+attach_thrace(data)
 survey_catalogue = attach_surveys(data, country_roster)
 rate_catalogue = attach_rates(data, country_roster)
 data['regionGroups']=json.loads(Path('regional-groups.json').read_bytes())

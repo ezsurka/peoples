@@ -53,6 +53,21 @@
         check(year===t&&!loadingTiles&&!loadingSeries,'Deferred date');
         if(basis!==measure)continue; // This date has no such filter.
         const stats=scan(grouped?null:measure+'_'+style);
+        if(start<=1927&&1927<start+width&&measure!=='eth'){
+          const pie=style==='pie',totals=new Map(),lines=new Set();
+          const rows=mapped.filter(a=>mapTerritory(a)==='TR');
+          check(rows.length===(pie?21:5),'East Thrace coverage');
+          for(const a of rows)for(const {p,r} of a.parts||[a]){
+            check(r[0]===1927&&r[2]==='wTR1927L'&&!lines.has(r[5]),'Unexpected Turkish district');
+            lines.add(r[5]);
+            const id=db.official.links[p[6]][r[2]][0];
+            check(pie||geometryID(a)===id&&a.outline.year===2010,'Wrong Turkish outline '+id);
+            totals.set(id,(totals.get(id)||0)+r[3])
+          }
+          check(lines.size===21&&totals.size===5,'Incomplete East Thrace roster');
+          for(const [id,n] of Object.entries({DTR100:623186,DTR211:131446,DTR212:150840,DTR213:108989,DTR222:19489}))
+            check(totals.get(id)===n,'East Thrace population '+id)
+        }
         if(start<=1956&&1956<start+width&&measure!=='lang'){
           // The 44 town rows are a subset of the 13 districts. Check
           // identities as well as totals in case a stale tile survives.

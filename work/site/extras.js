@@ -25,6 +25,8 @@ function recordNotes(p,r,outline=displayBoundary(p,r)){
  let txt=publication?(s[0]==='v'?
  'The Összesen row for this municipality gives the full population. Varga labels mother tongue with a and nationality or origin with n. The 1850 table lists Székely and Saxon counts separately.':
  'The municipality heading on line '+r[5]+' of the Romanian census transcription gives the total. The following village rows are available separately in Tiles.'):
+ s==='wTR1927L'?esc(extra[5])+' '+esc(r[6])+' · '+anchor(extra[3],'Transcription, line '+r[5])+' · '+
+ anchor('https://kentstratejileri.com/wp-content/uploads/2023/10/28-tesrinievvel-1927-umumi-nufus-tahriri.pdf#page='+(r[5]<176?155:521),'1927 census, Table IV')+' · '+anchor('https://www.geonames.org/','Seat coordinates © GeoNames'):
  czechDistrict(s)?esc(extra[5]+' '+r[6]+' · NAKI '+r[5])+'. '+anchor('https://www.arcgis.com/home/item.html?id=c2f19cd1146747a9a8daf5b900e7747b','Field definitions'):
  stateReturn(s)?esc(extra[5]+' '+r[6]):
  extra?.length>5?

@@ -1494,6 +1494,22 @@ The [2011](https://www.cso.ie/en/census/census2011reports/census2011boundaryfile
 The atlas links each changed unit to the largest overlap in the adjacent edition and includes other overlaps covering at least 10% of either unit. It joins those links across the three dates to form disjoint comparisons. This step identifies the larger groups in these two series. A census unit contributes all its residents to one group. For display, the atlas simplifies shared edges together and dissolves all members of each group for each date. The names follow the largest reporting unit in the latest census. Compare the local and grouped views to inspect coverage near changed boundaries.
 
 
+### East Thrace in 1927
+
+The [1927 census](https://kentstratejileri.com/wp-content/uploads/2023/10/28-tesrinievvel-1927-umumi-nufus-tahriri.pdf#page=521) asked about mother tongue. The footnotes to Table IV explain that the European section includes the Asian districts of Üsküdar and Şile and omits the European districts of Eceabat and Gelibolu. The latter appear under [Çanakkale](https://kentstratejileri.com/wp-content/uploads/2023/10/28-tesrinievvel-1927-umumi-nufus-tahriri.pdf#page=155). The atlas also leaves out [Adalar](https://kentstratejileri.com/wp-content/uploads/2023/10/28-tesrinievvel-1927-umumi-nufus-tahriri.pdf#page=522), the island district. This gives a mainland roster of 21 districts with 1,033,950 residents.
+
+| Map area | Districts included | Population |
+|---|---|---:|
+| İstanbul, European mainland | İstanbul, Bakırköy, Beyoğlu and Çatalca | 623,186 |
+| Tekirdağ | All six | 131,446 |
+| Edirne | All four | 150,840 |
+| Kırklareli | All five | 108,989 |
+| Gallipoli Peninsula | Eceabat and Gelibolu | 19,489 |
+
+[Pie charts](https://peoples-of-europe.vercel.app/#local-TR-1927-1) place the **whole district** count at its seat. Kavaklı here belongs to Edirne, in the area that later became [Meriç](https://edirne.ktb.gov.tr/TR-76443/meric-ilcesi.html). [Tiles](https://peoples-of-europe.vercel.app/#local-TR-1927-1-areas) and [Historic Tiles](https://peoples-of-europe.vercel.app/#local-TR-1927-1-historic) sum those same district counts by province, keeping only the mainland part of each divided province. The five 2010 Eurostat GISCO outlines approximate the provincial borders. The [small-scale census map](https://kentstratejileri.com/wp-content/uploads/2023/10/28-tesrinievvel-1927-umumi-nufus-tahriri.pdf#page=615) does not establish exact district lines. Both tile views show the same five areas because this census has no finer verified boundary layer. Regional history retains the national control in the research edition only.
+
+The [complete transcription in the archive](work/research/map/turkey1927.csv) preserves all 591 numeric rows from [Population Statistics](https://pop-stat.mashke.org/turkey-lang1927.htm). Parent references point to original HTML lines. Each of the 16 columns adds up from 391 districts to 63 provinces and then to 13,648,270 residents. The 69 urban and 67 rural rows check their parent districts. İstanbul and Adalar have only an urban subdivision. The atlas never adds any of these subtotals to the district rows. The transcription calls the printed category *Yahudice* Judeo-Spanish. The census classified this as a language.
+
 ### Bulgaria in 1956
 
 [Tiles](https://peoples-of-europe.vercel.app/#local-BG-1956-1-areas) and [Historic Tiles](https://peoples-of-europe.vercel.app/#local-BG-1956-1-historic) use the 13 okrăg totals in the [district transcription](https://pop-stat.mashke.org/bulgaria-ethnic1956reg.htm). The national line serves as a check. The urban and rural lines below each district add up to its total for all 19 ethnic groups. Sofia City covers 725,838 people including 81,111 villagers. The surrounding Sofia District covers 681,719 people including 178,383 townspeople. Treating the two areas as the urban and rural parts of a single district would misplace both groups.
