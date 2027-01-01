@@ -190,8 +190,8 @@ function refreshGeometry(){
     if(repeatPlan){
       repeatPlan=false;
       recentLayouts.clear();comparison=null;
-      planDisplay();detail()
-    }
+      planDisplay();planSections();detail()
+    }else if(joinedTiles()){planSections();detail()}
     requestMap(true);
     refreshGeometry()
   }).catch(error=>{geometryJob=null;atlasError(error)})

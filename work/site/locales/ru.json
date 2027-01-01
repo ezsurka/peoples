@@ -1220,5 +1220,9 @@
   "Coverage by country": "Охват по странам",
   "Includes partial records.": "Учтены и частичные данные.",
   "Select a cell to see the sources and open the map.": "Выберите ячейку, чтобы увидеть источники и открыть карту.",
-  "Place names and coordinates adapted from": "Названия мест и координаты взяты из"
+  "Place names and coordinates adapted from": "Названия мест и координаты взяты из",
+  "No Majority": "Нет большинства",
+  "Join tiles": "Объединить территории",
+  "Groups": "Группы",
+  "Excluded groups": "Исключённые группы"
 }

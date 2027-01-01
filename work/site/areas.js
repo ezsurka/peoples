@@ -135,7 +135,7 @@ const areaName=a=>countryPoint(a.p)?db.ext[a.r[2]][1]:formatPlace(areaPlace(a));
 function censusPool(dates){
   return dates.length===1?byYear[dates[0]]:new Set(dates.flatMap(t=>byYear[t]))
 }
-// Pie charts retain individual observations even where Tiles displays a
+// Pie Charts retain individual observations even where Tiles displays a
 // complete municipal table. Build the map of outlines once per edition,
 // never while hovering, drawing, panning or inspecting a different point.
 function tileRows(){
@@ -287,5 +287,5 @@ function areaNotes(tile){
   const overlap=nameLanguage==='en'?undefined:value=>tr('{share} of tile inside reference area').replace('{share}',fmt(value)+'%');
   return `<details id="members"><summary>`+esc(areaSubtitle(tile))+` · View sources</summary>
     <p class="small">${notes.map(note=>`<span>${esc(note)}</span>`).join(' ')}</p>
-    <div class="componentList">`+parts.map(({p:q,r:v})=>`<div><button class="link" data-village="${esc(q[6])}" title="See this entry in Pie charts"><bdi>${esc(entryName(q,v,tile))}</bdi><small>${esc(assignmentNote(q,tile,overlap))}</small></button><span>${fmt(v[3])}</span><button class="componentSource" data-notes="${esc(q[6])}" title="View census source" aria-label="Source for ${esc(q[0])}">${icon('book')}</button></div>`).join('')+`</div></details>`
+    <div class="componentList">`+parts.map(({p:q,r:v})=>`<div><button class="link" data-village="${esc(q[6])}" title="See this entry in Pie Charts"><bdi>${esc(entryName(q,v,tile))}</bdi><small>${esc(assignmentNote(q,tile,overlap))}</small></button><span>${fmt(v[3])}</span><button class="componentSource" data-notes="${esc(q[6])}" title="View census source" aria-label="Source for ${esc(q[0])}">${icon('book')}</button></div>`).join('')+`</div></details>`
 }

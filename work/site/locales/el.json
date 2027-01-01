@@ -1234,5 +1234,9 @@
   "Coverage by country": "Κάλυψη ανά χώρα",
   "Includes partial records.": "Περιλαμβάνονται και μερικά στοιχεία.",
   "Select a cell to see the sources and open the map.": "Επιλέξτε ένα κελί για να δείτε τις πηγές και να ανοίξετε τον χάρτη.",
-  "Place names and coordinates adapted from": "Τοπωνύμια και συντεταγμένες από"
+  "Place names and coordinates adapted from": "Τοπωνύμια και συντεταγμένες από",
+  "No Majority": "Χωρίς πλειοψηφία",
+  "Join tiles": "Ένωση περιοχών",
+  "Groups": "Ομάδες",
+  "Excluded groups": "Εξαιρούμενες ομάδες"
 }

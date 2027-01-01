@@ -1226,5 +1226,9 @@
   "Coverage by country": "Ахоп па краінах",
   "Includes partial records.": "Уключаны і няпоўныя даныя.",
   "Select a cell to see the sources and open the map.": "Выберыце ячэйку, каб убачыць крыніцы і адкрыць карту.",
-  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "дае рэкі, азёры, унутраныя межы і назвы гарадоў у маштабе 1:10 000 000."
+  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "дае рэкі, азёры, унутраныя межы і назвы гарадоў у маштабе 1:10 000 000.",
+  "No Majority": "Няма большасці",
+  "Join tiles": "Аб’яднаць участкі",
+  "Groups": "Групы",
+  "Excluded groups": "Выключаныя групы"
 }

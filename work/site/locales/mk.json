@@ -1224,5 +1224,9 @@
   "Includes partial records.": "Вклучени се и делумни податоци.",
   "Select a cell to see the sources and open the map.": "Изберете поле за да ги видите изворите и да ја отворите картата.",
   "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Додадени се {n} извори и пополнети се {gaps} празнини. „Ново“ ја означува првата распределба на национално ниво за периодот.",
-  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "обезбедува реки, езера, внатрешни граници и имиња на градови во размер 1:10 000 000."
+  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "обезбедува реки, езера, внатрешни граници и имиња на градови во размер 1:10 000 000.",
+  "No Majority": "Без мнозинство",
+  "Join tiles": "Спој ги подрачјата",
+  "Groups": "Групи",
+  "Excluded groups": "Исклучени групи"
 }

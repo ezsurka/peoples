@@ -44,6 +44,7 @@ function makeContext(base,backdropOnly=false){
         for(let i=marks.length-1;i>=0;i--)drawMarker(c,marks[i]);
         return
       }
+      if(joinedTiles())return drawSections(c,null,true);
       c.lineWidth=.55/z;
       for(const a of areaPaintOrder){
         for(const f of a.outline.paths)if(intersects(f)&&(f.packet==null||packetData.has(f.packet))){
@@ -54,13 +55,13 @@ function makeContext(base,backdropOnly=false){
         }
       }
     });
-    contextView={...view,mx:w/ratio,my:h/ratio,ratio,backdropOnly,records:mapped,year,key,mode,mapStyle}
+    contextView={...view,mx:w/ratio,my:h/ratio,ratio,backdropOnly,records:mapped,year,key,mode,mapStyle,joined:joinedTiles(),sectionFocus}
   }finally{[cx,cy,z,dpr,mapArea]=old}
 }
 function validContext(frame){
   const v=contextView;
   return v&&v.records===mapped&&v.year===year&&v.key===key&&v.mode===mode&&v.mapStyle===mapStyle&&
-     containsView(v,frame,v.mx,v.my)&&frame.z/v.z<=24
+     v.joined===joinedTiles()&&v.sectionFocus===sectionFocus&&containsView(v,frame,v.mx,v.my)&&frame.z/v.z<=24
 }
 function scheduleContext(){
   clearTimeout(contextTimer);

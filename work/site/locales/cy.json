@@ -1212,5 +1212,9 @@
   "Includes partial records.": "Mae data rhannol wedi’u cynnwys.",
   "Select a cell to see the sources and open the map.": "Dewiswch gell i weld y ffynonellau ac agor y map.",
   "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "sy’n darparu afonydd, llynnoedd, ffiniau mewnol ac enwau dinasoedd ar raddfa 1:10 miliwn.",
-  "Place names and coordinates adapted from": "Enwau lleoedd a chyfesurynnau wedi’u haddasu o"
+  "Place names and coordinates adapted from": "Enwau lleoedd a chyfesurynnau wedi’u haddasu o",
+  "No Majority": "Dim mwyafrif",
+  "Join tiles": "Uno ardaloedd",
+  "Groups": "Grwpiau",
+  "Excluded groups": "Grwpiau wedi’u hepgor"
 }

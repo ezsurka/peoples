@@ -1184,5 +1184,9 @@
   "Coverage by country": "Pokritost po državah",
   "Includes partial records.": "Vključeni so tudi delni podatki.",
   "Select a cell to see the sources and open the map.": "Izberite celico za ogled virov in odpiranje zemljevida.",
-  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Dodanih je {n} virov in zapolnjenih {gaps} vrzeli. »Novo« označuje prvo razčlenitev za vso državo v tem obdobju."
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Dodanih je {n} virov in zapolnjenih {gaps} vrzeli. »Novo« označuje prvo razčlenitev za vso državo v tem obdobju.",
+  "No Majority": "Brez večine",
+  "Join tiles": "Združi območja",
+  "Groups": "Skupine",
+  "Excluded groups": "Izključene skupine"
 }

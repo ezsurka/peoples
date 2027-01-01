@@ -362,5 +362,9 @@
   "Latest data": "Neve date",
   "Coverage by country": "Date pal-o them",
   "Includes partial records.": "Si vi nesave kotora andar le date.",
-  "Select a cell to see the sources and open the map.": "Alosar jekh kotor te dikhes le surse thaj te putres e karta."
+  "Select a cell to see the sources and open the map.": "Alosar jekh kotor te dikhes le surse thaj te putres e karta.",
+  "No Majority": "Bi majoritatako",
+  "Join tiles": "Phand e thana",
+  "Groups": "Grupe",
+  "Excluded groups": "Avrial mukhle grupe"
 }

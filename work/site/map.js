@@ -237,6 +237,11 @@ function changeBlend(k,include){
   try{sessionStorage.setItem(blendStorage,JSON.stringify([...excludedColors]))}catch{}
   mixCache=new WeakMap();
   contextView=null;
+  sectionLayouts=new WeakMap();
+  if(joinedTiles()){
+    sectionFocus='';$('hint').hidden=true;
+    planSections();detail()
+  }
   legend();requestMap(true)
 }
 function blendChannels(v,m){
@@ -398,6 +403,7 @@ function hatchGap(c,f){
 }
 function fillAreas(c,covered){
   areaHits=[];
+  if(joinedTiles())return drawSections(c,covered);
   if(mode==='c'&&(mapStyle==='area'||$('local').checked)){
     for(const a of areaPaintOrder){
       for(const f of a.outline.paths){
@@ -440,6 +446,7 @@ function areaKey(){
 }
 function selectedBoundary(){
   if(!selected)return null;
+  if(joinedTiles())return tileSection(selectedTile);
   if(regionalView())return selected.outline;
   if(mapStyle==='area')return selectedTile?.outline||(historicTiles&&comparison?.outline);
   const r=choose(selected,year);
@@ -447,6 +454,7 @@ function selectedBoundary(){
 }
 function markBoundaries(c,covered){
   if(!areaHits.length||!$('local').checked)return;
+  if(joinedTiles())return drawSectionEdges(c,covered);
   c.save();
   c.strokeStyle=z>90?'#604669ae':'#60466986';
   c.lineWidth=clamp(.62+z/570,.72,1.3)/z;
@@ -738,7 +746,7 @@ function bufferScale(){
 // Labels are always drawn separately in the current language.
 const recentFrames=[];
 function frameSettings(){
-  return [areaPaintOrder,mapStyle,z,W,H,dpr,selected,selectedBoundary()?.paths,
+  return [areaPaintOrder,mapStyle,joinedTiles(),sectionMap,sectionFocus,z,W,H,dpr,selected,selectedBoundary()?.paths,
     borderMode,borderYear,$('rivers').checked,$('local').checked,$('size').value,
     [...excludedColors].join('/')]
 }
@@ -995,13 +1003,19 @@ function at(x,y){
     }else if(d<=a.radius*a.radius)return a;
     if(d<dd){best=a;dd=d}
   }
-  if(mapStyle==='area'&&areaHits.length){
+  if(mapStyle==='area'&&(areaHits.length||sectionMap?.inferred.length)){
     const lon=cx+(x-W/2)/z,my=cy+(y-H/2)/z;
     if(db.modernInfo.scoped&&visibleLand&&!queryPath.isPointInPath(visibleLand,lon,my,'evenodd'))return null;
     const candidates=nearbyHits(areaHits,x,y,true);
     for(let i=candidates.length-1;i>=0;i--){
       const {f,a}=candidates[i];
-      if(lon>=f.a&&lon<=f.c&&my>=f.b&&my<=f.d&&queryPath.isPointInPath(f.p,lon,my,'evenodd'))return a
+      if(lon>=f.a&&lon<=f.c&&my>=f.b&&my<=f.d&&queryPath.isPointInPath(f.p,lon,my,'evenodd')){
+        return joinedTiles()?{...a,pickedPart:f,originalTile:a}:a
+      }
+    }
+    for(const node of sectionMap?.inferred||[]){
+      const {f}=node;
+      if(lon>=f.a&&lon<=f.c&&my>=f.b&&my<=f.d&&queryPath.isPointInPath(f.p,lon,my,'evenodd'))return node
     }
   }
   if(regionalView()&&!best){
@@ -1015,6 +1029,7 @@ function tooltip(x,y){
   let h=$('hint'),item=at(x,y);
   if(!item){h.hidden=true;$('symbols').style.cursor='grab';return}
   if(item?.empty&&regionalView())h.innerHTML=`<strong translate="no">${esc(formatPlace(item.p))}</strong><small>No return · ${periodTitle()}</small><small>Select to see available years</small>`;
+  else if(item?.inferred)h.innerHTML=inferredNote(item);
   else if(item?.empty)h.innerHTML=`<strong translate="no">${esc(areaName(item))}</strong><small>${coverageExplanation(item.outline.fixedID)||`No comparable return · ${periodTitle()}`}</small><small>Select to see available years</small>`;
   else{
   const subtitleFor=a=>reportedPercent(a.r[2])?surveySample(a.r):a.context?'Historic area mix · '+formatShare(100*a.landShare)+' land coverage':areaSubtitle(a)+' · '+fmt(a.r[3])+' '+(registerScope(a.p)?.unit||'people');
@@ -1022,6 +1037,7 @@ function tooltip(x,y){
   let arr=key&&data.some(([k])=>k===key)?[data.find(([k])=>k===key),...data.filter(([k])=>k!==key)]:data;
   h.innerHTML=`<strong translate="no">${esc(title)}</strong><small>${item?item.r[0]:year} · ${esc(subtitle)}</small><small>${esc(item?question(item.r):'Map evidence')}</small>${item?.context?'<small class="caution">No separate local return. Select to open Historic Tiles.</small>':''}${item&&!item.context&&mapStyle==='area'&&borrowed(item)?`<small class="outlineCue">${esc(geometryNote(item.outline,item.r))}</small>`:''}${item&&!item.context&&cautions(item.p,item.r)?'<small class=caution>Coverage caveat · select for details</small>':''}${!item||!reportedPercent(item.r[2])&&!multiple(kind,item.r[2])?bar(data,item?.r[2],kind):''}${arr.slice(0,4).map(([k,v])=>`<div class="key">${dot(k,kind)}${esc(groupLabel(k,kind))} <b style="padding-left:12px">${groupPct(v,item?groupTotal(item.r):total,item?.r[2])}</b></div>`).join('')}`;
   }
+  if(joinedTiles()&&!item.inferred)h.firstElementChild.after(Object.assign(document.createElement('small'),{innerHTML:sectionCaption(tileSection(item))}));
   localize(h);
   h.hidden=false;h.style.left=clamp(x+18+h.offsetWidth<W?x+18:x-18-h.offsetWidth,4,W-4-h.offsetWidth)+'px';
   h.style.top=clamp(y-25,5,H-h.offsetHeight-6)+'px';$('symbols').style.cursor='pointer'

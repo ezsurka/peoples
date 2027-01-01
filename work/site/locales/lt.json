@@ -1230,5 +1230,9 @@
   "Coverage by country": "Aprėptis pagal šalį",
   "Includes partial records.": "Įtraukti ir daliniai duomenys.",
   "Select a cell to see the sources and open the map.": "Pasirinkite langelį, kad pamatytumėte šaltinius ir atvertumėte žemėlapį.",
-  "Place names and coordinates adapted from": "Vietovardžių ir koordinačių šaltinis"
+  "Place names and coordinates adapted from": "Vietovardžių ir koordinačių šaltinis",
+  "No Majority": "Nėra daugumos",
+  "Join tiles": "Sujungti teritorijas",
+  "Groups": "Grupės",
+  "Excluded groups": "Neįtrauktos grupės"
 }

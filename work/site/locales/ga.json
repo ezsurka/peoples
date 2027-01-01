@@ -1210,5 +1210,9 @@
   "Includes partial records.": "Tá sonraí páirteacha san áireamh.",
   "Select a cell to see the sources and open the map.": "Roghnaigh cill chun na foinsí a fheiceáil agus an léarscáil a oscailt.",
   "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "a sholáthraíonn aibhneacha, lochanna, teorainneacha inmheánacha agus ainmneacha cathracha ar scála 1:10 milliún.",
-  "Place names and coordinates adapted from": "Logainmneacha agus comhordanáidí curtha in oiriúint ó"
+  "Place names and coordinates adapted from": "Logainmneacha agus comhordanáidí curtha in oiriúint ó",
+  "No Majority": "Gan tromlach",
+  "Join tiles": "Ceangail limistéir",
+  "Groups": "Grúpaí",
+  "Excluded groups": "Grúpaí eisiata"
 }

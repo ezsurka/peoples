@@ -52,10 +52,11 @@
       <button id="cens" aria-pressed="true"><i data-i="table"></i>Censuses</button>
      </div>
      <div id="display" class="float" role="group" aria-label="Map display">
-      <button id="areas" data-view="area" aria-label="Tiles" title="Compare identical tile boundaries across years" aria-pressed="true"><i data-i="area"></i><span>Tiles</span><b>Tiles</b></button>
-      <button id="pies" data-view="pie" aria-label="Pie charts" title="Pie charts by population" aria-pressed="false"><i data-i="pie"></i><span>Pie charts</span><b>Pies</b></button>
+      <button id="pies" data-view="pie" aria-label="Pie Charts" title="Pie Charts by population" aria-pressed="false"><i data-i="pie"></i><span>Pie Charts</span><b>Pies</b></button>
+      <button id="areas" data-view="area" aria-label="Tiles" title="See the group mix in each census area" aria-pressed="true"><i data-i="area"></i><span>Tiles</span><b>Tiles</b></button>
+      <label id="joinOption" title="Join neighboring tiles with the same majority" hidden><input type="checkbox" role="switch" id="joinTiles" autocomplete="off">Join tiles</label>
       <button id="historic" data-view="historic" aria-label="Historic Tiles" title="Combine smaller tiles to follow a larger area through time" aria-pressed="false"><i data-i="history"></i><span>Historic Tiles</span><b>Historic Tiles</b></button>
-      <button id="regional" data-view="regional" aria-label="Regional history" title="Compare census totals for entire regions" aria-pressed="false"><i data-i="regions"></i><span>Regional history</span><b>Regions</b></button>
+      <button id="regional" data-view="regional" aria-label="Regional History" title="Compare census totals for entire regions" aria-pressed="false"><i data-i="regions"></i><span>Regional History</span><b>Regions</b></button>
      </div>
      <div class="mapactions">
       <div id="location" class="float"><i data-i="focus"></i><span id="locText">Carpathian Basin</span><i data-i="arrow"></i><select id="jump" aria-label="Go to region"></select></div>
@@ -96,7 +97,7 @@
       <div class="row"><h3>Map legend</h3><button data-close aria-label="Close legend"><i data-i="close"></i></button></div>
       <div id="legendMode" class="tabs" role="group" aria-label="Map legend" hidden>
         <button id="highlightMode" aria-pressed="true" aria-controls="allKeys">Highlight</button>
-        <button id="blendMode" aria-pressed="false" aria-controls="blendKeys">Color blend</button>
+        <button id="blendMode" aria-pressed="false" aria-controls="blendKeys">Groups</button>
       </div>
       <p id="keyInfo"></p><small>© EuroGeographics for the administrative boundaries. Latvia · State Land Service via geoBoundaries.</small><div id="samples" role="img"></div>
       <button class="reset" id="clearKey">Show all groups</button><div id="allKeys"></div>

@@ -1246,5 +1246,9 @@
   "Includes partial records.": "Se incluyen datos parciales.",
   "Select a cell to see the sources and open the map.": "Seleccione una celda para ver las fuentes y abrir el mapa.",
   "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Las {n} incorporaciones cubren {gaps} lagunas. «Nuevo» indica el primer desglose nacional del período.",
-  "Place names and coordinates adapted from": "Nombres y coordenadas de lugares adaptados de"
+  "Place names and coordinates adapted from": "Nombres y coordenadas de lugares adaptados de",
+  "No Majority": "Sin mayoría",
+  "Join tiles": "Unir áreas",
+  "Groups": "Grupos",
+  "Excluded groups": "Grupos excluidos"
 }

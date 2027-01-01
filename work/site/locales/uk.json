@@ -1229,5 +1229,9 @@
   "Coverage by country": "Охоплення за країнами",
   "Includes partial records.": "Враховано також часткові дані.",
   "Select a cell to see the sources and open the map.": "Виберіть комірку, щоб переглянути джерела й відкрити карту.",
-  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Додано {n} джерел і заповнено {gaps} прогалин. «Нові» позначає перший загальнонаціональний розподіл за цей період."
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Додано {n} джерел і заповнено {gaps} прогалин. «Нові» позначає перший загальнонаціональний розподіл за цей період.",
+  "No Majority": "Немає більшості",
+  "Join tiles": "Об’єднати території",
+  "Groups": "Групи",
+  "Excluded groups": "Виключені групи"
 }

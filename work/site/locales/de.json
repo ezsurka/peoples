@@ -1230,5 +1230,9 @@
   "Coverage by country": "Abdeckung nach Land",
   "Includes partial records.": "Auch Teilerhebungen sind enthalten.",
   "Select a cell to see the sources and open the map.": "Wählen Sie eine Zelle, um die Quellen einzusehen und die Karte zu öffnen.",
-  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "{n} Ergänzungen schließen {gaps} Lücken. „Neu“ kennzeichnet Zeiträume mit einer ersten landesweiten Aufschlüsselung."
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "{n} Ergänzungen schließen {gaps} Lücken. „Neu“ kennzeichnet Zeiträume mit einer ersten landesweiten Aufschlüsselung.",
+  "No Majority": "Keine Mehrheit",
+  "Join tiles": "Gebiete verbinden",
+  "Groups": "Gruppen",
+  "Excluded groups": "Ausgeschlossene Gruppen"
 }

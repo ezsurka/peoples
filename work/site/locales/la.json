@@ -362,5 +362,9 @@
   "Latest data": "Data recentissima",
   "Coverage by country": "Data per civitates",
   "Includes partial records.": "Etiam data ex parte collecta continentur.",
-  "Select a cell to see the sources and open the map.": "Elige cellulam ut fontes videas et tabulam aperias."
+  "Select a cell to see the sources and open the map.": "Elige cellulam ut fontes videas et tabulam aperias.",
+  "No Majority": "Nulla maior pars",
+  "Join tiles": "Coniunge regiones",
+  "Groups": "Greges",
+  "Excluded groups": "Greges exclusi"
 }

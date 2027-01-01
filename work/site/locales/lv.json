@@ -1185,5 +1185,9 @@
   "Latest data": "Jaunākie dati",
   "Coverage by country": "Aptvērums pēc valsts",
   "Includes partial records.": "Iekļauti arī daļēji dati.",
-  "Select a cell to see the sources and open the map.": "Atlasiet šūnu, lai skatītu avotus un atvērtu karti."
+  "Select a cell to see the sources and open the map.": "Atlasiet šūnu, lai skatītu avotus un atvērtu karti.",
+  "No Majority": "Nav vairākuma",
+  "Join tiles": "Apvienot teritorijas",
+  "Groups": "Grupas",
+  "Excluded groups": "Izslēgtās grupas"
 }

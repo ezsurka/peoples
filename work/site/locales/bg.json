@@ -1218,5 +1218,9 @@
   "Coverage by country": "Покритие по държави",
   "Includes partial records.": "Включени са и частични данни.",
   "Select a cell to see the sources and open the map.": "Изберете клетка, за да видите източниците и да отворите картата.",
-  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Добавени са {n} източника и са запълнени {gaps} празнини. „Ново“ означава първата национална разбивка за периода."
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Добавени са {n} източника и са запълнени {gaps} празнини. „Ново“ означава първата национална разбивка за периода.",
+  "No Majority": "Без мнозинство",
+  "Join tiles": "Обедини участъците",
+  "Groups": "Групи",
+  "Excluded groups": "Изключени групи"
 }

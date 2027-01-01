@@ -1214,5 +1214,9 @@
   "Coverage by country": "Mbulimi sipas shtetit",
   "Includes partial records.": "Përfshihen edhe të dhënat e pjesshme.",
   "Select a cell to see the sources and open the map.": "Zgjidhni një qelizë për të parë burimet dhe për të hapur hartën.",
-  "Place names and coordinates adapted from": "Emrat e vendeve dhe koordinatat e përshtatura nga"
+  "Place names and coordinates adapted from": "Emrat e vendeve dhe koordinatat e përshtatura nga",
+  "No Majority": "Pa shumicë",
+  "Join tiles": "Bashko zonat",
+  "Groups": "Grupet",
+  "Excluded groups": "Grupet e përjashtuara"
 }

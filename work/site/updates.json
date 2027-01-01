@@ -1,5 +1,10 @@
 [
   {
+    "at": "2027-01-01T07:49:36Z",
+    "title": "Join tiles by majority",
+    "note": "In Tiles, turn on Join tiles to connect neighbors where the same group exceeds 50%. Gray marks No Majority. Use Groups in the legend to change which groups count toward majorities and colors. The census figures stay unchanged."
+  },
+  {
     "at": "2027-01-01T07:32:23Z",
     "title": "Bulgaria’s 1956 census districts",
     "note": "Tiles and Historic Tiles now cover all 13 districts and 7,613,709 people. The boundaries approximate the 1951–1959 districts. Pie charts retain 44 towns, with Elhovo placed in Burgas district."

@@ -123,7 +123,12 @@ function attach(){
  $('clearKey').onclick=()=>filterKey('');
  $('borders').onchange=()=>{borderKey();requestMap(true)};
  $('size').oninput=()=>{populationKey();requestMap(!!panLayer)};
- for(const button of $('display').children)button.onclick=()=>{
+ $('joinTiles').onchange=()=>{
+   stop();closePops();$('hint').hidden=true;
+   if(key){key='';updateRecords();return}
+   planSections();styleControls();legend();detail();requestMap(true)
+ };
+ for(const button of $('display').querySelectorAll('[data-view]'))button.onclick=()=>{
    if(button.dataset.view!=='regional'&&requireSettlements(()=>button.click(),button.dataset.view))return;
    if(['area','historic'].includes(button.dataset.view)&&requireTileGeometry(()=>button.click(),button.dataset.view))return;
    if(button.dataset.view==='regional'){

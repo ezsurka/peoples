@@ -1209,5 +1209,9 @@
   "Coverage by country": "Zakres danych według kraju",
   "Includes partial records.": "Uwzględniono również dane częściowe.",
   "Select a cell to see the sources and open the map.": "Wybierz komórkę, aby zobaczyć źródła i otworzyć mapę.",
-  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Dodano {n} źródeł i uzupełniono {gaps} luk. „Nowe” oznacza pierwszy podział ogólnokrajowy dla danego okresu."
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Dodano {n} źródeł i uzupełniono {gaps} luk. „Nowe” oznacza pierwszy podział ogólnokrajowy dla danego okresu.",
+  "No Majority": "Brak większości",
+  "Join tiles": "Połącz obszary",
+  "Groups": "Grupy",
+  "Excluded groups": "Wykluczone grupy"
 }

@@ -270,18 +270,18 @@ function detail(){
    out=surveyDetail(p,names)+austrianCoverage(p,p&&choose(p,year))+relatedMaps(p,p&&choose(p,year))
  }
  else if(regionalView()&&!p){
-   out=`<h2>Regional history</h2><p class="info">Select a region to explore its census history. A blank outline has no return for this date and measure.</p>`
+   out=`<h2>Regional History</h2><p class="info">Select a region to explore its census history. A blank outline has no return for this date and measure.</p>`
  }
  else if(!p){
    out=`<div class="eyebrow">${icon('pie')} Census map</div><h2>${periodTitle()}</h2><p class="info">Select a place on the map or search for a historic name to see its population and census history.</p><div class="rule"></div><h3>${fmt(mapped.length)} mapped ${mapStyle==='area'?'areas':'places'}</h3><div class="quick">${mapped.slice(0,7).map(a=>`<button data-place="${esc(a.p[6])}"><span translate="no">${esc(areaName(a))}</span>${fmt(a.r[3])}</button>`).join('')}</div>
     <p class="info">${mapStyle==='area'?'Select a colored area to inspect its census entries.':'Circle area is proportional to the recorded population. Zoom in to separate nearby villages.'}</p>`;
  }else if(!p[5].length){
    names=orderedNames(p);
-   out=head(historicTiles?'Historic area':'Tile',names.title,names,coords(p.x,p[4]))+`<p class="info">${coverageExplanation(comparison?.id)||'No matching tile in this time window. Switch to Pie charts to inspect individual returns.'}</p>`
+   out=head(historicTiles?'Historic area':'Tile',names.title,names,coords(p.x,p[4]))+`<p class="info">${coverageExplanation(comparison?.id)||'No matching tile in this time window. Switch to Pie Charts to inspect individual returns.'}</p>`
    out+=austrianCoverage(p,null)
  }else{
    const r=mapStyle==='area'?selectedTile?.r:choose(p,year),other=p[5].find(x=>r&&x[0]===r[0]&&x[1]!==r[1]);
-   const title=regionalView()?'Regional history':historicTiles?'Historic area':mapStyle==='area'?'Tile':r?noteBySrc(r[2]):'Selected place';
+   const title=regionalView()?'Regional History':historicTiles?'Historic area':mapStyle==='area'?'Tile':r?noteBySrc(r[2]):'Selected place';
    names=orderedNames(p);
    const reg=r? db.ext[r[2]]?.[1]||(r[2][0]==='b'||r[2].startsWith('ksh')?'Hungary':r[2].startsWith('tk')?study(r[2])[0]:r[2][0]==='v'?county[r[2].slice(1)]+' County · Romania':['hr','hr00'].includes(r[2])?'Croatia-Slavonia':r[2]==='at'?p[2]+' · Cisleithania':r[2][0]==='h'?p[2]+' County · Hungary':continents[r[2].slice(0,2)]):(p[2]||'');
    if(regionalView()){
@@ -292,6 +292,7 @@ function detail(){
    }else if(selectedTile?.parts){
      out=head(title,names.title,names,areaSubtitle(selectedTile)+' · '+coords(p.x,p[4]))
    }else out=head(title,names.title,names,reg+' · '+coords(p.x,p[4]));
+   if(joinedTiles()&&tileSection(selectedTile))out+=`<p class="sectionCaption">${sectionCaption(tileSection(selectedTile))}</p>`;
    const coverage=austrianCoverage(p,r)+relatedMaps(p,r);
    out+=coverage;
    if(r){
@@ -334,7 +335,7 @@ function detail(){
     if(selectedTile?.scopeNote)out+='<p class="small">'+esc(selectedTile.scopeNote)+'</p>';
     else if(selectedTile?.fragment)out+='<p class="small">Partial coverage. This return covers only part of the area.</p>';
     else if(selectedTile?.partial)out+='<p class="small">The full historic outline is shown. Only some component tiles have separate returns for this date.</p>';
-    if(mapStyle==='area'&&!selectedTile)out+='<p class="small">This record has no area fill. Switch to Pie charts for its location.</p>';
+    if(mapStyle==='area'&&!selectedTile)out+='<p class="small">This record has no area fill. Switch to Pie Charts for its location.</p>';
     let warning=cautions(selectedTile?.outline.labelPlace?selectedTile.p:p,r);
     if(selectedTile?.outline.common&&r[2].startsWith('xRS'))warning=db.additions[r[2]].note+' '+comparisonMethod(selectedTile);
     if(warning)out+=`<p class="caution">${esc(warning)}</p>`;
@@ -420,7 +421,10 @@ function opensCurrentCensus(p){
   return choose(p,year)||mapStyle==='area'&&(tileByID.has(p[6])||historicTiles&&tileByPlace.has(p))
 }
 function select(p,pan,tile=null){
+ if(tile?.inferred)return modal(tr('Join tiles'),`<p class="sectionCaption">${inferredNote(tile)}</p>`,420);
  if(p&&needPlaceHistory(p,()=>select(p,pan,tile)))return;
+ pickedPart=tile?.pickedPart;
+ if(tile?.originalTile)tile=tile.originalTile;
  stop();showMore=false;hideSearch();closePops();
  if(tile?.context){
    requestedStyle='historic';selected=p;

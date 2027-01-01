@@ -1195,5 +1195,9 @@
   "Coverage by country": "Kattavuus maittain",
   "Includes partial records.": "Mukana on myös osittaisia tietoja.",
   "Select a cell to see the sources and open the map.": "Valitse solu nähdäksesi lähteet ja avataksesi kartan.",
-  "Place names and coordinates adapted from": "Paikannimien ja koordinaattien lähde"
+  "Place names and coordinates adapted from": "Paikannimien ja koordinaattien lähde",
+  "No Majority": "Ei enemmistöä",
+  "Join tiles": "Yhdistä alueet",
+  "Groups": "Ryhmät",
+  "Excluded groups": "Pois jätetyt ryhmät"
 }

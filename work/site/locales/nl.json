@@ -1220,5 +1220,9 @@
   "Latest data": "Nieuwste gegevens",
   "Coverage by country": "Dekking per land",
   "Includes partial records.": "Ook gedeeltelijke gegevens tellen mee.",
-  "Select a cell to see the sources and open the map.": "Selecteer een cel om de bronnen te bekijken en de kaart te openen."
+  "Select a cell to see the sources and open the map.": "Selecteer een cel om de bronnen te bekijken en de kaart te openen.",
+  "No Majority": "Geen meerderheid",
+  "Join tiles": "Gebieden samenvoegen",
+  "Groups": "Groepen",
+  "Excluded groups": "Uitgesloten groepen"
 }

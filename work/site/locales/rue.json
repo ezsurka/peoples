@@ -362,5 +362,9 @@
   "Latest data": "Найновшы даны",
   "Coverage by country": "Обсяг подля країн",
   "Includes partial records.": "Включены і часточны даны.",
-  "Select a cell to see the sources and open the map.": "Выберте поле про жерела і мапу."
+  "Select a cell to see the sources and open the map.": "Выберте поле про жерела і мапу.",
+  "No Majority": "Без більшости",
+  "Join tiles": "Объєднати теріторії",
+  "Groups": "Ґрупы",
+  "Excluded groups": "Вылучены ґрупы"
 }

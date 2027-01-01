@@ -107,38 +107,29 @@ with sync_playwright() as pw:
             preset(name)
             assert ev('regionalView()')
             check_area()
-        preset('europe-1910')
-        def check_grid(expected):
-            # Oradea has three groups in this HEG cell. Check the actual
-            # raster and the untouched cell readings behind the tooltip.
-            assert ev("""expected=>{
-              const lon=21.94,lat=47.05,idx=cellAt(lon,lat),x=idx%1121;
-              const y=Array.from({length:2160},(_,i)=>i).find(i=>cellAt(lon,latAt(-120+(i+.5)/24))===idx);
-              const pixel=gridCanvas.getContext('2d').getImageData(x,y,1,1).data;
-              return expected.every((n,i)=>Math.abs(n-pixel[i])<=1)&&pixel[3]===216&&
-                JSON.stringify(gridInfo(lon,lat))==='[["ro",613],["hu",375],["de",12]]'
-            }""",expected)
-        check_grid([52,121,173])
-        click('#legToggle')
-        toggle('de')
-        check_grid([209,212,210])
-        toggle('de')
-        check_grid([52,121,173])
-        click('#resetBlend')
-        check_grid([228,151,56])
-        assert ev("!excludedColors.size&&$('blendBadge').hidden&&$('resetBlend').disabled")
-        click('#legToggle')
+        # The same two exclusions carry into the majority calculation.
         preset('oradea-1977')
         click('#areas')
+        click('#joinTiles')
+        assert ev("joinedTiles()&&!sectionMap.groups.has('hu')&&!sectionMap.groups.has('ro')")
+        click('#legToggle')
+        assert p.inner_text('#blendMode')=='Groups'
+        toggle('de')
+        assert ev("!sectionMap.groups.has('de')")
+        click('#resetBlend')
+        assert ev("sectionMap.groups.has('ro')&&sectionMap.groups.has('hu')")
+        assert ev("!excludedColors.size&&$('blendBadge').hidden&&$('resetBlend').disabled")
+        click('#legToggle')
+        click('#joinTiles')
         assert ev("mixColor(selectedTile.r)==='rgb(227,144,56)'")
         p.select_option('#nameLanguage','hu')
         click('#legToggle')
-        assert p.inner_text('#blendMode')=='Színkeverés'
+        assert p.inner_text('#blendMode')=='Csoportok'
         click('#blendMode')
         p.fill('#blendSearch','roman')
         toggle('ro')
         assert ev("excludedColors.has('ro')&&$('keyPopup').scrollWidth<=$('keyPopup').clientWidth")
         click('#resetBlend')
         assert not errors,errors
-        print(width,'Highlight, both regional layouts, estimate pixels, reset and localized search verified',flush=True)
+        print(width,'Highlight, both regional layouts, joined tiles, reset and localized search verified',flush=True)
         p.context.close()

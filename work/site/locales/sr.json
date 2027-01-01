@@ -1202,5 +1202,9 @@
   "Includes partial records.": "Укључени су и делимични подаци.",
   "Select a cell to see the sources and open the map.": "Изаберите поље да видите изворе и отворите карту.",
   "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Додато је {n} извора и попуњено {gaps} празнина. „Ново“ означава прву расподелу на нивоу целе државе за тај период.",
-  "Place names and coordinates adapted from": "Имена места и координате прилагођене из"
+  "Place names and coordinates adapted from": "Имена места и координате прилагођене из",
+  "No Majority": "Без већине",
+  "Join tiles": "Споји области",
+  "Groups": "Групе",
+  "Excluded groups": "Искључене групе"
 }

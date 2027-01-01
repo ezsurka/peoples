@@ -95,6 +95,11 @@ function useLanguage(code){
   messages=new Map();
   if(code!=='en'){
     messages=new Map(Object.entries(catalogue.strings[code]));
+    // Keep existing translations of view names and sentences using them.
+    for(const [text,translation] of messages){
+      const title=text.replaceAll('Pie charts','Pie Charts').replaceAll('Regional history','Regional History');
+      if(title!==text&&!messages.has(title))messages.set(title,translation)
+    }
     const countries=new Intl.DisplayNames([locale,'en'],{type:'region',fallback:'none'});
     for(const [name,id] of Object.entries(regionCodes)){
       if(!messages.has(name)&&countries.of(id))messages.set(name,countries.of(id))

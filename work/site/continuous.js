@@ -1,0 +1,325 @@
+// A display layer over the ordinary Tiles roster. Never pool counts across
+// different years or questions, or assign a census record to a missing tile.
+const noMajority='noMajority';
+const joinedTiles=()=>mode==='c'&&requestedStyle==='area'&&$('joinTiles').checked;
+const joinHelp='Tiles sharing an edge join when the same group has more than 50%. Gray means No Majority. A blank tile takes the surrounding color only if all its edges are covered by that majority and at most one gray tile. Select a place for its local figures.';
+let sectionFocus='',sectionMap=null;
+let sectionLayouts=new WeakMap(),sectionGraph=null;
+function tileMajority(r){
+  if(!r||!r[4]?.length)return null;
+  let total=shareBase(r);
+  if(!(total>0))return null;
+  // Remove just the excluded responses from the published denominator.
+  // Preserve unclassified residents, percentage units and the source record.
+  if(excludedColors.size)for(let i=0;i<r[4].length;i+=2){
+    if(excludedColors.has(r[4][i]))total-=r[4][i+1]
+  }
+  if(total<=0)return noMajority;
+  let winner=null;
+  for(let i=0;i<r[4].length;i+=2){
+    if(r[4][i+1]*2<=total||excludedColors.has(r[4][i]))continue;
+    if(winner)return noMajority; // More than one majority in a multiple-response table.
+    winner=r[4][i]
+  }
+  return !winner||winner==='na'?noMajority:winner
+}
+function sectionGroups(order){
+  const present=sectionMap?.groups||new Set(mapped.map(a=>tileMajority(a.r)));
+  return [noMajority,...order.filter(k=>present.has(k))]
+}
+function planSections(){
+  sectionMap=null;
+  if(!joinedTiles()){sectionFocus='';sectionGraph=null;return}
+  if(sectionGraph?.roster!==areaPaintOrder)sectionGraph=null;
+  if(sectionLayouts.has(areaPaintOrder)){
+    sectionMap=sectionLayouts.get(areaPaintOrder);
+    return
+  }
+  // A Groups edit changes membership, never adjacency. Retain the compact
+  // edge pairs only for the current layout, even when scrubbing the timeline.
+  if(sectionGraph){
+    sectionMap=classifySections(sectionGraph);
+    sectionLayouts.set(areaPaintOrder,sectionMap);
+    return
+  }
+  const reports=[],blanks=[],occupied=new Set(),grids=new Set(),seen=new Set();
+  const grid=g=>[g.source,g.year,g.co].join('/');
+  let pending=false;
+  function collect(outline,id,a,group){
+    for(const f of outline.paths){
+      if(seen.has(f))continue;
+      seen.add(f);
+      if(deferShape(f)){pending=true;continue}
+      if(group)reports.push({a,f});
+      else blanks.push({id,f})
+    }
+  }
+  for(const a of areaPaintOrder){
+    if(a.context)continue;
+    const g=a.outline,id=geometryID(a);
+    occupied.add(id);
+    for(const k of g.joined||[])occupied.add(k);
+    grids.add(grid(g));
+    collect(g,id,a,tileMajority(a.r))
+  }
+  // Restrict missing returns to known cells from the active boundary editions.
+  for(const a of gapTiles)collect(a.outline,geometryID(a));
+  for(const [id,dates] of outlines){
+    if(occupied.has(id))continue;
+    for(const g of dates.values())if(grids.has(grid(g)))collect(g,id)
+  }
+  if(pending)return;
+  sectionGraph=sectionEdges(reports,blanks);
+  sectionGraph.roster=areaPaintOrder;
+  sectionMap=classifySections(sectionGraph);
+  sectionLayouts.set(areaPaintOrder,sectionMap)
+}
+
+// A disconnected piece is its own vertex in the adjacency graph. A shared
+// census ID alone cannot connect it to the mainland or to another island.
+function sectionEdges(reports,blanks){
+  const rings=[];
+  let size=1;
+  function index(node){
+    node.start=rings.length;
+    for(const points of node.f.rings){
+      let area=0;
+      for(let i=2;i<points.length;i+=2)area+=points[i-2]*points[i+1]-points[i-1]*points[i];
+      const side=(area<0?-1:1)*(node.start===rings.length?1:-1);
+      rings.push({node,points,side,start:size});
+      size+=points.length/2-1
+    }
+    node.end=rings.length
+  }
+  for(const node of reports)index(node);
+  // Keep the index temporary and compact even in the densest census. Hash
+  // integer supporting lines, then check actual overlap on opposite sides.
+  // This includes split edges, and excludes corner contacts and duplicates.
+  const buckets=new Uint32Array(2**Math.ceil(Math.log2(size)));
+  const next=new Uint32Array(size),owner=new Uint32Array(size);
+  const full=new Uint32Array(size),split=[];
+  let used=0;
+  const coord=v=>Math.round(v*100);
+  function match(k,i,blank){
+    const ring=rings[k],{points:p,node}=ring,j=ring.start+i/2;
+    const x=coord(p[i]),y=coord(p[i+1]),u=coord(p[i+2]),v=coord(p[i+3]);
+    if(x===u&&y===v)return true;
+    const a=x===u?y:x,b=x===u?v:u;
+    const forward=a<b?1:-1,lo=Math.min(a,b),hi=Math.max(a,b);
+    let g=Math.abs(u-x),h=Math.abs(v-y);
+    while(h){const r=g%h;g=h;h=r}
+    const dx=(u-x)*forward/g,dy=(v-y)*forward/g,offset=dx*y-dy*x;
+    const slot=(Math.imul(dx,73856093)^Math.imul(dy,19349663)^Math.imul(offset,83492791))&(buckets.length-1);
+    const from=blank?.links.length;
+    for(let n=buckets[slot];n;n=next[n]){
+      const other=rings[owner[n]],q=other.points,t=(n-other.start)*2;
+      if(other.node===node)continue;
+      const X=coord(q[t]),Y=coord(q[t+1]),U=coord(q[t+2]),V=coord(q[t+3]);
+      if(dx*Y-dy*X!==offset||dx*V-dy*U!==offset)continue;
+      const c=dx?X:Y,d=dx?U:V;
+      const low=Math.min(c,d),high=Math.max(c,d);
+      const left=Math.max(lo,low),right=Math.min(hi,high);
+      if(right<=left)continue;
+      if((c<d?1:-1)*other.side===forward*ring.side){
+        // A return on the same side already occupies this candidate.
+        if(blank)return false;
+        continue
+      }
+      if(blank)blank.links.push({j,n,left,right,a,b,c,d,other:other.node});
+      else if(low===lo&&high===hi&&used+2<=size){
+        full[used++]=j;full[used++]=n
+      }else split.push({j,n,left,right,a,b,c,d,node,other:other.node})
+    }
+    if(!blank){
+      next[j]=buckets[slot];buckets[slot]=j;owner[j]=k;
+      return true
+    }
+    const links=blank.links;
+    if(links.length===from)return false;
+    if(links.length===from+1)return links[from].left===lo&&links[from].right===hi;
+    let covered=lo;
+    for(const link of links.slice(from).sort((a,b)=>a.left-b.left)){
+      if(link.left>covered)return false;
+      covered=Math.max(covered,link.right)
+    }
+    return covered===hi
+  }
+  function scan(node,blank){
+    for(let k=node.start;k<node.end;k++){
+      const p=rings[k].points;
+      for(let i=0;i+2<p.length;i+=2)if(!match(k,i,blank))return false
+    }
+    return true
+  }
+  for(const node of reports)scan(node,null);
+  // Never insert inferred edges into the index. Missing returns therefore
+  // cannot fill one another, even in a long chain of gaps.
+  const enclosed=[];
+  for(const node of blanks){
+    const blank={links:[]},start=size;
+    index(node);
+    if(!scan(node,blank)||!blank.links.length){
+      size=start;rings.length=node.start;
+      continue
+    }
+    node.inferred=true;
+    node.links=blank.links;
+    enclosed.push(node)
+  }
+  return {rings,reports,enclosed,size,full:full.subarray(0,used),owner,split}
+}
+function classifySections({rings,reports,enclosed,size,full,owner,split}){
+  const hidden=new Uint8Array(size),partial=new Map();
+  for(const node of reports){
+    node.parent=node;node.section=null;
+    if(node.a.r)node.group=tileMajority(node.a.r)
+  }
+  function root(a){
+    while(a.parent!==a){a.parent=a.parent.parent;a=a.parent}
+    return a
+  }
+  function connect(a,b){
+    const x=root(a),y=root(b);
+    if(x!==y)y.parent=x
+  }
+  function hide(j,start,end,lo,hi){
+    if(start>end)[lo,hi]=[hi,lo];
+    if(start===lo&&end===hi){hidden[j]=1;return}
+    if(!partial.has(j))partial.set(j,[]);
+    partial.get(j).push([(lo-start)/(end-start),(hi-start)/(end-start)])
+  }
+  for(let i=0;i<full.length;i+=2){
+    const j=full[i],n=full[i+1],a=rings[owner[j]].node,b=rings[owner[n]].node;
+    if(a.group!==b.group)continue;
+    hidden[j]=hidden[n]=1;
+    connect(a,b)
+  }
+  function joinSpan(node,{other,j,n,left,right,a,b,c,d}){
+    if(node.group!==other.group)return;
+    connect(node,other);
+    hide(j,a,b,left,right);
+    hide(n,c,d,left,right)
+  }
+  for(const link of split)joinSpan(link.node,link);
+  const inferred=[],claimed=new Set();
+  for(const node of enclosed){
+    const groups=new Set(),gray=new Set();
+    for(const {other} of node.links){
+      if(other.group===noMajority)gray.add(other.a);
+      else groups.add(other.group)
+    }
+    if(groups.size!==1||gray.size>1||node.links.some(link=>claimed.has(link.n)))continue;
+    node.parent=node;node.section=null;node.group=groups.values().next().value;
+    inferred.push(node);
+    for(const link of node.links){
+      claimed.add(link.n);
+      joinSpan(node,link)
+    }
+  }
+  // Render only the uncovered spans of each section's perimeter. Preserve
+  // the extra survey bends used by the fill and by the ordinary Tiles view.
+  function perimeter(node){
+    const start=rings[node.start].start,end=rings[node.end]?.start??size;
+    if(!hidden.subarray(start,end).includes(0))return null;
+    const path=new Path2D();
+    let exposed=false,joined=false;
+    for(let k=node.start;k<node.end;k++){
+      const {points:p,start}=rings[k];
+      let points=[];
+      function flush(){
+        if(points.length<4)return;
+        const line=surveyRing(points);
+        path.moveTo(line[0]/1e4,line[1]/1e4);
+        for(let i=2;i<line.length;i+=2)path.lineTo(line[i]/1e4,line[i+1]/1e4);
+        exposed=true;points=[]
+      }
+      for(let i=0;i+2<p.length;i+=2){
+        const j=start+i/2;
+        if(hidden[j]){joined=true;flush();continue}
+        const spans=partial.get(j);
+        if(spans){
+          joined=true;flush();
+          const x=p[i],y=p[i+1],dx=p[i+2]-x,dy=p[i+3]-y;
+          let last=0;
+          for(const [lo,hi] of spans.sort((a,b)=>a[0]-b[0])){
+            if(lo>last){points=[x+last*dx,y+last*dy,x+lo*dx,y+lo*dy];flush()}
+            last=Math.max(last,hi)
+          }
+          if(last===1)continue;
+          points.push(x+last*dx,y+last*dy)
+        }
+        if(!points.length)points.push(p[i],p[i+1]);
+        points.push(p[i+2],p[i+3])
+      }
+      flush()
+    }
+    return !joined?node.f.p:exposed?path:null
+  }
+  const byFeature=new Map(),byTile=new Map(),sections=[];
+  for(const node of [...reports,...inferred]){
+    const parent=root(node);
+    if(!parent.section){
+      parent.section={group:node.group,paths:[],tiles:new Set(),filled:new Set()};
+      sections.push(parent.section)
+    }
+    const section=node.section=parent.section;
+    const {a,f}=node;
+    if(a){
+      section.tiles.add(a);
+      const id=geometryID(a);
+      if(!byTile.has(id)||queryPath.isPointInPath(f.p,a.p.x,a.p.y,'evenodd'))byTile.set(id,node)
+    }else section.filled.add(node.id);
+    byFeature.set(f,node);
+    node.edge=perimeter(node);
+    if(node.edge)section.paths.push({a:f.a,b:f.b,c:f.c,d:f.d,p:node.edge})
+  }
+  return {byFeature,byTile,sections,inferred,groups:new Set(sections.map(s=>s.group))}
+}
+
+let pickedPart=null;
+function tileSection(a){
+  if(!a||!sectionMap)return null;
+  const clicked=sectionMap.byFeature.get(a.pickedPart||pickedPart);
+  if(clicked&&(clicked.a===a||clicked.a===a.originalTile))return clicked.section;
+  return sectionMap.byTile.get(geometryID(a))?.section
+}
+function sectionCaption(section){
+  if(!section)return '';
+  const count=section.tiles.size,filled=section.filled.size;
+  return `${legendDot(section.group)} ${esc(groupLabel(section.group,topYear))} · ${fmt(count)} ${tr(count===1?'tile':'tiles')}`+
+    (filled?' · '+fmt(filled)+' '+tr('inferred'):'')
+}
+function inferredNote(node){
+  return `<strong>${sectionCaption(node.section)}</strong><small>${tr('No local return. The color follows neighboring tiles. No population was added.')}</small>`
+}
+function drawSections(c,covered,preview=false){
+  c.lineWidth=1.1/z;
+  function fill(f,group,measure){
+    if(covered?.(f))return;
+    c.fillStyle=c.strokeStyle=sectionFocus&&sectionFocus!==group?'#e4e1d7':color(group,measure);
+    c.fill(f.p,'evenodd');
+    c.stroke(f.p)
+  }
+  for(const node of sectionMap?.inferred||[])if(intersects(node.f))fill(node.f,node.group);
+  for(const a of areaPaintOrder){
+    if(a.context)continue;
+    for(const f of a.outline.paths){
+      if(!intersects(f)||deferShape(f))continue;
+      const group=sectionMap?.byFeature.get(f)?.group||tileMajority(a.r);
+      if(!group)continue;
+      if(!preview)areaHits.push({f,a});
+      fill(f,group,a.r[1])
+    }
+  }
+}
+function drawSectionEdges(c,covered){
+  if(!sectionMap)return;
+  c.save();
+  c.strokeStyle='#483f4080';c.lineWidth=.72/z;c.lineCap='round';
+  for(const {f} of areaHits){
+    const edge=sectionMap.byFeature.get(f)?.edge;
+    if(edge&&!covered?.(f))c.stroke(edge)
+  }
+  for(const {edge,f} of sectionMap.inferred)if(edge&&intersects(f)&&!covered?.(f))c.stroke(edge);
+  c.restore()
+}

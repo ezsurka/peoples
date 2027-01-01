@@ -1417,5 +1417,19 @@
   "Select a cell to see the sources and open the map.": "Válasszon egy cellát a források megtekintéséhez és a térkép megnyitásához.",
   "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "A {n} új forrás {gaps} hiányt pótolt. Az „Új” jelzés az első országos bontást mutatja az adott időszakban.",
   "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "szolgáltatja a folyókat, tavakat, belső határokat és városneveket 1:10 000 000 méretarányban.",
-  "Place names and coordinates adapted from": "A helynevek és koordináták forrása"
+  "Place names and coordinates adapted from": "A helynevek és koordináták forrása",
+  "Join neighboring tiles with the same majority": "Azonos többségű szomszédos területek egyesítése",
+  "No Majority": "Nincs többség",
+  "No local return. The color follows neighboring tiles. No population was added.": "Nincs helyi adat. A szín a szomszédos területek színét követi. A népességszám nem változott.",
+  "Section boundaries": "Összefüggő területek határai",
+  "Tiles sharing an edge join when the same group has more than 50%. Gray means No Majority. A blank tile takes the surrounding color only if all its edges are covered by that majority and at most one gray tile. Select a place for its local figures.": "A közös határszakasszal rendelkező területek összeolvadnak, ha ugyanaz a csoport mindkét helyen 50% feletti. A szürke jelzi, ha nincs többség. Egy üres terület csak akkor kapja a környezete színét, ha minden oldalán azonos többségű területek és legfeljebb egy szürke terület határolják. A helyi adatokat a települést kiválasztva láthatja.",
+  "inferred": "becsült",
+  "tile": "terület",
+  "tiles": "terület",
+  "Join tiles": "Területek összevonása",
+  "Turn on Join tiles to connect areas with the same majority.": "A Területek összevonása kapcsoló egyesíti az azonos többségű szomszédos területeket.",
+  "Groups": "Csoportok",
+  "Excluded groups": "Kihagyott csoportok",
+  "Only checked groups count toward the majority. Joining and colors update together. Census counts stay the same.": "Csak a kijelölt csoportok számítanak a többség meghatározásánál. A területek összevonása és színe együtt változik. A népszámlálási adatok változatlanok.",
+  "Use Groups to choose which groups count toward colors and majorities.": "A Csoportok lapon kiválaszthatja, mely csoportok határozzák meg a színeket és a többséget."
 }

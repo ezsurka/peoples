@@ -1205,5 +1205,9 @@
   "Latest data": "Senaste data",
   "Coverage by country": "Täckning per land",
   "Includes partial records.": "Även ofullständiga uppgifter ingår.",
-  "Select a cell to see the sources and open the map.": "Välj en cell för att visa källorna och öppna kartan."
+  "Select a cell to see the sources and open the map.": "Välj en cell för att visa källorna och öppna kartan.",
+  "No Majority": "Ingen majoritet",
+  "Join tiles": "Slå ihop områden",
+  "Groups": "Grupper",
+  "Excluded groups": "Uteslutna grupper"
 }

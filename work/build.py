@@ -11,13 +11,13 @@ if not measuring and '--chapters' not in sys.argv:
 from place_names import MAP_LANGUAGES, NAME_MATCH_KM
 log=updates.load()
 src=Path('site');built=Path('built')
-code='\n'.join((src/f).read_text() for f in ('atlas.js','tables.js','i18n.js','polygon-clipping.umd.min.js','regions.js','names.js','modern.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','territory.js','areas.js','comparisons.js','gaps.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','guide.js','data.js','updates.js','assets.js','start.js'))
+code='\n'.join((src/f).read_text() for f in ('atlas.js','tables.js','i18n.js','polygon-clipping.umd.min.js','regions.js','names.js','modern.js','continuous.js','map.js','motion.js','time-motion.js','frontiers.js','fixed.js','refinements.js','linked.js','tiling.js','territory.js','areas.js','comparisons.js','gaps.js','communes.js','coverage.js','panel.js','extras.js','sheet.js','chapters.js','guide.js','data.js','updates.js','assets.js','start.js'))
 # Offline maps embed every translation. Hosted maps share immutable language files.
 languages=json.loads((built/'placeNames.json').read_text())['languages']
 translations={lang:json.loads((src/'locales'/f'{lang}.json').read_text())
               for lang in languages if lang!='en'}
 required={'Language','Peoples of Europe','Search places','Data','Sources','Update log','Contact','Export','Subscribe',
-          'Map layers','Legend','Highlight','Color blend','Include all','Census dates','Through time',
+          'Map layers','Legend','Highlight','Groups','Join tiles','No Majority','Include all','Census dates','Through time',
           'Mother tongue','Ethnicity / nationality','Pie charts','Tiles','Historic Tiles','Regional history',
           'How to use the atlas','Show on startup','Map views'}
 for lang,values in translations.items():

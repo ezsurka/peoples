@@ -362,5 +362,9 @@
   "Latest data": "Ultimi dac",
   "Coverage by country": "Coertura per paesc",
   "Includes partial records.": "L é ence dac parzièi.",
-  "Select a cell to see the sources and open the map.": "Chërn na casela per vedei la fontanes y derver la mapa."
+  "Select a cell to see the sources and open the map.": "Chërn na casela per vedei la fontanes y derver la mapa.",
+  "No Majority": "Deguna maioranza",
+  "Join tiles": "Unì i areesc",
+  "Groups": "Grups",
+  "Excluded groups": "Grups escludus"
 }

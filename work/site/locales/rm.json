@@ -362,5 +362,9 @@
   "Latest data": "Ultimas datas",
   "Coverage by country": "Cuverta per pajais",
   "Includes partial records.": "Er datas parzialas èn inclusas.",
-  "Select a cell to see the sources and open the map.": "Tscherna ina cella per vesair las funtaunas ed avrir la charta."
+  "Select a cell to see the sources and open the map.": "Tscherna ina cella per vesair las funtaunas ed avrir la charta.",
+  "No Majority": "Nagina maioritad",
+  "Join tiles": "Unir territoris",
+  "Groups": "Gruppas",
+  "Excluded groups": "Gruppas exclusas"
 }

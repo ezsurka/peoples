@@ -1229,5 +1229,9 @@
   "Includes partial records.": "Kısmi veriler de dahildir.",
   "Select a cell to see the sources and open the map.": "Kaynakları görmek ve haritayı açmak için bir hücre seçin.",
   "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "1:10.000.000 ölçeğinde nehirleri, gölleri, iç sınırları ve şehir adlarını sağlar.",
-  "Place names and coordinates adapted from": "Yer adları ve koordinatların kaynağı"
+  "Place names and coordinates adapted from": "Yer adları ve koordinatların kaynağı",
+  "No Majority": "Çoğunluk yok",
+  "Join tiles": "Bölgeleri birleştir",
+  "Groups": "Gruplar",
+  "Excluded groups": "Hariç tutulan gruplar"
 }

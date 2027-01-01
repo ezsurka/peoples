@@ -1218,5 +1218,19 @@
   "Select a cell to see the sources and open the map.": "Selectați o celulă pentru a vedea sursele și a deschide harta.",
   "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Cele {n} surse adăugate au acoperit {gaps} lacune. „Nou” indică prima defalcare la nivel național pentru perioada respectivă.",
   "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "furnizează râurile, lacurile, limitele administrative și denumirile orașelor la scara 1:10 000 000.",
-  "Place names and coordinates adapted from": "Denumirile și coordonatele localităților sunt adaptate din"
+  "Place names and coordinates adapted from": "Denumirile și coordonatele localităților sunt adaptate din",
+  "Join neighboring tiles with the same majority": "Unește zonele vecine cu aceeași majoritate",
+  "No Majority": "Fără majoritate",
+  "No local return. The color follows neighboring tiles. No population was added.": "Lipsesc datele locale. Culoarea provine de la zonele învecinate. Nu s-au adăugat locuitori.",
+  "Section boundaries": "Limitele zonelor continue",
+  "Tiles sharing an edge join when the same group has more than 50%. Gray means No Majority. A blank tile takes the surrounding color only if all its edges are covered by that majority and at most one gray tile. Select a place for its local figures.": "Zonele cu latură comună se unesc dacă același grup depășește 50%. Griul indică lipsa unei majorități. O zonă fără date preia culoarea vecinilor doar dacă este complet înconjurată de zone cu aceeași majoritate și cel mult o zonă gri. Selectați o localitate pentru datele locale.",
+  "inferred": "deduse",
+  "tile": "zonă",
+  "tiles": "zone",
+  "Join tiles": "Unește zonele",
+  "Turn on Join tiles to connect areas with the same majority.": "Activați „Unește zonele” pentru a conecta zonele cu aceeași majoritate.",
+  "Groups": "Grupuri",
+  "Excluded groups": "Grupuri excluse",
+  "Only checked groups count toward the majority. Joining and colors update together. Census counts stay the same.": "La stabilirea majorității contează doar grupurile bifate. Zonele unite și culorile se actualizează împreună. Datele recensământului rămân neschimbate.",
+  "Use Groups to choose which groups count toward colors and majorities.": "În Grupuri, alegeți grupurile care determină culorile și majoritatea."
 }

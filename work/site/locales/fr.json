@@ -1237,5 +1237,9 @@
   "Coverage by country": "Couverture par pays",
   "Includes partial records.": "Les données partielles sont incluses.",
   "Select a cell to see the sources and open the map.": "Sélectionnez une case pour voir les sources et ouvrir la carte.",
-  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Les {n} ajouts comblent {gaps} lacunes. « Nouveau » indique une première ventilation nationale pour la période."
+  "{n} additions filled {gaps} gaps. New marks periods with their first nationwide breakdown.": "Les {n} ajouts comblent {gaps} lacunes. « Nouveau » indique une première ventilation nationale pour la période.",
+  "No Majority": "Sans majorité",
+  "Join tiles": "Fusionner les zones",
+  "Groups": "Groupes",
+  "Excluded groups": "Groupes exclus"
 }

@@ -1205,5 +1205,9 @@
   "Coverage by country": "Pokrytí podle zemí",
   "Includes partial records.": "Zahrnuty jsou i dílčí údaje.",
   "Select a cell to see the sources and open the map.": "Vyberte buňku pro zobrazení zdrojů a otevření mapy.",
-  "Place names and coordinates adapted from": "Názvy a souřadnice míst byly převzaty z"
+  "Place names and coordinates adapted from": "Názvy a souřadnice míst byly převzaty z",
+  "No Majority": "Bez většiny",
+  "Join tiles": "Spojit území",
+  "Groups": "Skupiny",
+  "Excluded groups": "Vyloučené skupiny"
 }

@@ -1154,5 +1154,9 @@
   "Latest data": "Najnoviji podaci",
   "Coverage by country": "Pokrivenost po državama",
   "Includes partial records.": "Uključeni su i djelomični podaci.",
-  "Select a cell to see the sources and open the map.": "Odaberite polje za prikaz izvora i otvaranje karte."
+  "Select a cell to see the sources and open the map.": "Odaberite polje za prikaz izvora i otvaranje karte.",
+  "No Majority": "Bez većine",
+  "Join tiles": "Spoji područja",
+  "Groups": "Skupine",
+  "Excluded groups": "Isključene skupine"
 }

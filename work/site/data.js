@@ -79,7 +79,7 @@ function coverageRecords(data){
   }
   return [...records.values()].sort((a,b)=>a.year-b.year||a.hash.localeCompare(b.hash))
 }
-const localViews=['Pie charts','Tiles','Historic Tiles'];
+const localViews=['Pie Charts','Tiles','Historic Tiles'];
 function localPeriod(index,code,width,start){
   return index?.local?.[code]?.find(([w,t])=>w===width&&t===start)
 }
@@ -123,7 +123,7 @@ function coveragePanel(data){
       <select id="coverageScope" aria-label="Coverage">
         <option value="national">Nationwide</option>
         <option value="all">All countries</option>
-        <option value="pie">Pie charts</option>
+        <option value="pie">Pie Charts</option>
         <option value="area">Tiles</option>
         <option value="historic">Historic Tiles</option>
       </select>
@@ -176,7 +176,7 @@ function coveragePanel(data){
       if(links.length)stateMaps='<p>State maps · '+links.join(' · ')+'</p>';
       else if(start===1940)stateMaps='<p>No state totals. The 1949 Carinthia register covers pupils only.</p>'
     }
-    const regional='<strong>'+(national?'Nationwide sources':'Regional history')+'</strong>';
+    const regional='<strong>'+(national?'Nationwide sources':'Regional History')+'</strong>';
     detail.innerHTML=heading+localBreakdown(index,code,start,width)+stateMaps+regional+(evidence||`<p>${gap}</p>`);
     localize(detail);bindMapLinks(detail);
     if(move){
@@ -229,7 +229,7 @@ function coveragePanel(data){
     }else{
       summary=nameLanguage==='en'?'Recorded includes regional, historical and partial returns in the country series.':tr('Includes partial records.')
     }
-    if(view<0&&nameLanguage==='en')summary+=' These sources open in Regional history. Select a map view above to check local coverage.';
+    if(view<0&&nameLanguage==='en')summary+=' These sources open in Regional History. Select a map view above to check local coverage.';
     $('coverageSummary').textContent=summary+' '+tr('Select a cell to see the sources and open the map.');
     $('coverageStats').textContent=count(before,after,total)+' · '+formatShare(100*after/total);
     $('coverageDownload').hidden=location.protocol==='file:';

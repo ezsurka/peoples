@@ -1195,5 +1195,9 @@
   "Coverage by country": "Katvus riigiti",
   "Includes partial records.": "Kaasa on arvatud ka osalised andmed.",
   "Select a cell to see the sources and open the map.": "Valige lahter allikate vaatamiseks ja kaardi avamiseks.",
-  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "annab jõed, järved, halduspiirid ja linnade nimed mõõtkavas 1:10 000 000."
+  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "annab jõed, järved, halduspiirid ja linnade nimed mõõtkavas 1:10 000 000.",
+  "No Majority": "Enamus puudub",
+  "Join tiles": "Ühenda alad",
+  "Groups": "Rühmad",
+  "Excluded groups": "Välja jäetud rühmad"
 }

@@ -1221,5 +1221,9 @@
   "Coverage by country": "Còmhdach a rèir dùthcha",
   "Includes partial records.": "Tha dàta pàirteach ann cuideachd.",
   "Select a cell to see the sources and open the map.": "Tagh cealla gus na tùsan fhaicinn agus am mapa fhosgladh.",
-  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "a’ toirt seachad aibhnichean, lochan, crìochan a-staigh agus ainmean bhailtean aig sgèile 1:10 millean."
+  "provides rivers, lakes, internal divisions and city labels at 1:10 million scale.": "a’ toirt seachad aibhnichean, lochan, crìochan a-staigh agus ainmean bhailtean aig sgèile 1:10 millean.",
+  "No Majority": "Gun mhòr-chuid",
+  "Join tiles": "Ceangail sgìrean",
+  "Groups": "Buidhnean",
+  "Excluded groups": "Buidhnean air am fàgail às"
 }

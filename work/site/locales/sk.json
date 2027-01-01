@@ -1199,5 +1199,9 @@
   "Latest data": "Najnovšie údaje",
   "Coverage by country": "Pokrytie podľa krajín",
   "Includes partial records.": "Zahrnuté sú aj čiastkové údaje.",
-  "Select a cell to see the sources and open the map.": "Vyberte bunku na zobrazenie zdrojov a otvorenie mapy."
+  "Select a cell to see the sources and open the map.": "Vyberte bunku na zobrazenie zdrojov a otvorenie mapy.",
+  "No Majority": "Bez väčšiny",
+  "Join tiles": "Spojiť územia",
+  "Groups": "Skupiny",
+  "Excluded groups": "Vylúčené skupiny"
 }

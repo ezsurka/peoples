@@ -19,7 +19,7 @@ function showGuide(){
         ${tool('query','search',regionalView()?'Search regions':chapter?esc($('query').placeholder):'Search places',
           regionalView()?'Compare census totals for entire regions.':chapter?'Select a place':'Select a place on the map or search by a current or historical name to see its census records.')}
         ${tool('period','play','Timeline','Choose a year or a range. Press play to see the map change.')}
-        ${tool('legToggle','legend','Legend','Highlight a group or adjust the color blend on area maps.')}
+        ${tool('legToggle','legend','Legend','Use Groups to choose which groups count toward colors and majorities.')}
         ${tool('layers','layers','Map layers','Change the census measure, borders or place labels.')}
         <div class="guideLinks">
           <button data-tool="sources">${icon('book')}Sources and methods</button>
@@ -28,10 +28,10 @@ function showGuide(){
       </section>
       <section>
         <h3 class="eyebrow">Map views</h3>
-        ${view('areas','Tiles','Colors show the mix of ethnic or language groups in each census area.')}
-        ${view('pies','Pie charts','Circle size shows population. Slices show each group’s share.')}
+        ${view('pies','Pie Charts','Circle size shows population. Slices show each group’s share.')}
+        ${view('areas','Tiles','Colors show the mix of ethnic or language groups in each census area. '+tr('Turn on Join tiles to connect areas with the same majority.'))}
         ${view('historic','Historic Tiles','Combine smaller tiles to follow a larger area through time.')}
-        ${chapter?'':view('regional','Regional history','Compare census totals for entire regions.')}
+        ${chapter?'':view('regional','Regional History','Compare census totals for entire regions.')}
       </section>
     </div>
     <div class="guideFooter">

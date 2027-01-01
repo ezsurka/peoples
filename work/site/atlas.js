@@ -96,7 +96,7 @@ function cautions(p,r){
   if(s.startsWith('wAL2023'))return 'County total. The census gives no local breakdown here. The language question changed from mother tongue to language usually spoken at home.';
   if(s==='wBG2011N')return 'The municipal total covers every settlement. The 2011 village map can omit places without a confirmed location.';
   if(s==='+BG2011N'&&p[6].startsWith('BGE'))return 'Location from the Bulgarian settlement register. Several villages can share a 2011 outline.';
-  if(t===2011&&s.startsWith('wHR'))return 'Municipal total. Pie charts show the available settlements separately.';
+  if(t===2011&&s.startsWith('wHR'))return 'Municipal total. Pie Charts show the available settlements separately.';
   if(s==='wFI11rm')return 'The municipal division of January 2026 applies throughout. Unpublished language counts stay in the balance.';
   if(s==='wXK2024N'||s==='wXK2024L')return 'Only enumerated residents are included. The separate estimate for missed residents in northern Kosovo is excluded.';
   if(s==='wXK2011N'||s==='wXK2011L')return 'Participation in the north was incomplete. No municipal total is inferred for missing areas.';
@@ -155,6 +155,7 @@ const flemishGroup='ct466c656d697368';
 const flemishMeasures=new Set();
 const languageMeasure=m=>m==='L'||m==='U';
 function color(k,m){
+  if(k===noMajority)return '#959b9c';
   // This group ID is shared by Flemish language and ethnicity returns.
   if(k===flemishGroup&&languageMeasure(m))return colors.nl;
   if(!colors[k]){
@@ -172,6 +173,7 @@ function legendSwatches(k){
   return k===flemishGroup&&flemishMeasures.size?[...flemishMeasures].map(m=>color(k,m)):[color(k)]
 }
 function label(k,m=''){
+  if(k===noMajority)return 'No Majority';
   return k==='mu'&&m==='N'?'Muslim (nationality)':m==='L'&&k==='rm'?'Romani':m==='L'&&k==='ir'?'Persian':m==='L'&&k==='rt'?'Ruthenian':(labels[k]||k).replace(/["“”„«»]/g,'')
 }
 const swatch=ink=>`<span class="dot" style="--color:${ink}"></span>`;
@@ -345,8 +347,8 @@ const featured={
  'tyrol-2024':['South Tyrol · 2024','tyrol',2024,'c','IT3181913'],
  'baltic-2021':['Baltic states · 2021','baltic',2021,'c','EE588409'],
  'latvia-1935':['Latvia · 1935','latvia',1935,'c','LV456172'],
- 'regions-1910':['Regional history · Present territories','regional',1910,'c',1],
- 'regions-1910-historical':['Regional history · Historical territories','regional',1910,'c',0],
+ 'regions-1910':['Regional History · Present territories','regional',1910,'c',1],
+ 'regions-1910-historical':['Regional History · Historical territories','regional',1910,'c',0],
 };
 function jump(k){
  if(featured[k]?.[1]==='regional'&&requireRegions(()=>jump(k)))return;
@@ -686,11 +688,13 @@ function updateStyle(){
     for(const a of all)a.outline=boundaryFor(a.p,a.r)
   }
   planDisplay();
+  planSections();
   styleControls()
 }
 function styleControls(){
   $('display').hidden=mode!=='c';
-  for(const button of $('display').children)button.setAttribute('aria-pressed',button.dataset.view===requestedStyle);
+  for(const button of $('display').querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',button.dataset.view===requestedStyle);
+  $('joinOption').hidden=mode!=='c'||requestedStyle!=='area';
   const regional=regionalView();
   $('referenceRow').hidden=!!db.chapter||mode!=='c'||historicTiles||regional;
   $('regionRow').hidden=$('regionOptions').hidden=!regional;
@@ -715,8 +719,10 @@ function styleControls(){
     nameLanguage!=='en'?tr(finerBorders&&db.refinements?'Historic Tiles join local boundaries.':'Historic Tiles keep one reference outline.')+' '+tr('Coverage')+' ≥ '+minimumLandShare*100+'%':
     (finerBorders&&db.refinements?`Historic Tiles join local boundaries. Reporting tiles must cover at least ${minimumLandShare*100}% of the full reference area.`:`Historic Tiles keep one reference outline. Reporting tiles must cover at least ${minimumLandShare*100}% of it.`):
     !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':
-    mapStyle==='pie'?'Pie charts show individual returns with the same outlines as Tiles.':
+    mapStyle==='pie'?'Pie Charts show individual returns with the same outlines as Tiles.':
     'Tiles keep published boundaries. Settlement grids aim to match at least 75% of places. Stripes show the historic area mix where a local return is missing.';
+  if(joinedTiles())$('areaExplain').textContent=joinHelp;
+  $('localRow').lastChild.textContent=tr(joinedTiles()?'Section boundaries':'Local boundaries');
   $('sizeRow').hidden=mode!=='c'||mapStyle==='area'||surveyView();
   $('noData').querySelector('span').textContent=surveyView()?'No published percentages in this view.':historicTiles?'No comparable returns here. Try Tiles for larger reporting units.':mapStyle==='area'?'No mapped areas in this view.':'No census records in this view.';
   $('showArea').hidden=mapped.length===0;
@@ -842,7 +848,7 @@ function timeUI(){
 let legendTimer=null,legendOrder=[],editingBlend=false;
 const canBlend=()=>mapStyle==='area';
 const filteredBlend=()=>canBlend()&&!key&&excludedColors.size>0;
-const blendNote=()=>tr('Excluded from blend')+' · '+[...excludedColors].map(k=>groupLabel(k,topYear)).join(', ');
+const blendNote=()=>tr('Excluded groups')+' · '+[...excludedColors].map(k=>groupLabel(k,topYear)).join(', ');
 function legendMode(edit){
   editingBlend=edit;
   $('blendSearch').value='';
@@ -866,8 +872,11 @@ function blendControls(list){
   $('blendBadge').textContent='−'+excludedColors.size;
   $('legToggle').title=filteredBlend()?blendNote():tr('Legend');
   $('legToggle').setAttribute('aria-label',tr('Legend')+(filteredBlend()?' · '+blendNote():''));
-  $('clearKey').textContent=tr(canBlend()&&excludedColors.size?'Color blend':'Show all groups');
+  $('clearKey').textContent=tr('Show all groups');
   if(!editingBlend)return;
+  $('blendInfo').textContent=tr(joinedTiles()?
+    'Only checked groups count toward the majority. Joining and colors update together. Census counts stay the same.':
+    'Uncheck groups to mix the remaining colors. Gray means none remain. Counts stay the same.');
   $('resetBlend').disabled=!excludedColors.size;
   // Keep the focused checkbox and scroll position when a repaint refreshes the legend.
   const box=$('blendKeys'),groups=[...new Set([...list,...excludedColors])];
@@ -890,11 +899,14 @@ function localOrder(){
   return Object.keys(priority).sort((a,b)=>priority[b]-priority[a])
 }
 function legend(){
-  const priority=localOrder();
-  const list=Array.from(new Set([key,...priority,...links])).filter(k=>k&&ranked[k]);
-  blendControls(list);
+  const groups=Array.from(new Set([key,...localOrder(),...links])).filter(k=>k&&ranked[k]);
+  // The checklist includes minorities too. No Majority is a result, never a response.
+  blendControls(groups);
+  const list=joinedTiles()?sectionGroups(groups):groups;
+  if(sectionFocus&&!list.includes(sectionFocus)){sectionFocus='';dirty=true}
+  const active=joinedTiles()?sectionFocus:key;
   legendOrder=filteredBlend()?list.filter(k=>!excludedColors.has(k)):list;
-  const item=k=>`<button class="key ${k===key?'activeKey':''}" data-key="${k}">${legendDot(k)}${esc(groupLabel(k,topYear))}${k===key?' ×':''}</button>`;
+  const item=k=>`<button class="key ${k===active?'activeKey':''}" data-key="${k}">${legendDot(k)}${esc(groupLabel(k,topYear))}${k===active?' ×':''}</button>`;
   const keys=$('keys');
   keys.innerHTML='';
   for(let k of legendOrder.slice(0,8)){
@@ -911,11 +923,18 @@ function legend(){
   if(surveyView())$('keyInfo').textContent='Each ring shows a reported percentage. Questions vary between language and ethnicity. Grey rings have no positive percentage for that answer.';
   else if(countryView())$('keyInfo').textContent='Circle area shows the count. Hollow diamonds locate small circles. Select a group to focus on its share.';
   else if(regionalView())$('keyInfo').textContent='Each color combines the group shares reported for that region. Select a group to focus on its share. Blank regions have no return for the chosen date.';
+  if(joinedTiles())$('keyInfo').textContent=joinHelp;
   localize($('keyInfo'));
   populationKey();
-  $('clearKey').disabled=!key
+  $('clearKey').disabled=!active
 }
-function filterKey(k){key=key===k?'':k;closePops();updateRecords()}
+function filterKey(k){
+  if(joinedTiles()){
+    sectionFocus=sectionFocus===k?'':k;
+    closePops();legend();requestMap(true);return
+  }
+  key=key===k?'':k;closePops();updateRecords()
+}
 function closePops(){
  if($('contactPanel').contains(document.activeElement))$('contact').focus({preventScroll:true});
  $('contactPanel').hidden=true;$('contact').setAttribute('aria-expanded',false);
