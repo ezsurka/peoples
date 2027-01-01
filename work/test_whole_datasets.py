@@ -71,6 +71,20 @@ def check_release():
     for key, count in [('xRU1897L',764), ('wTR1927L',391), ('wCZ1930N',330),
                        ('wCZ1950N',182), ('wUA01',29781), ('wPL21L',2477), ('wPL21X',2477)]:
         assert sum(n for (layer,source,_),n in records.items() if layer=='local' and source==key)==count
+    # All republics in early editions must survive selection as well. In
+    # 1926 Kazakhstan and the Moldavian ASSR are nested in larger totals.
+    for year,count in [(1926,10),(1939,11)]:
+        edition = [r for r in rows if r['layer']=='countryReturns' and
+                   r['source_url'].endswith(f'/ussr-ethnic{year}.htm')]
+        assert len(edition)==count and all(r['selected']=='1' for r in edition)
+    for year,expected in [(1959,166),(1970,184),(1979,181),(1989,175)]:
+        link = f'/ussr-ethnic{year}.htm'
+        edition = [r for r in rows if r['year']==str(year) and link in r['source_url']]
+        local = [int(r['selected']) for r in edition if r['layer']=='local']
+        republics = [int(r['selected']) for r in edition if r['layer']=='countryReturns']
+        assert len(local)==(15 if year<=1970 else 10) and sum(local)==expected
+        assert republics==[1]*15 and records['local',f'wUA{year}N',year]==26
+        assert records.get(('local',f'wMD{year}N',year))==(2 if year<=1970 else None)
     assert records['local','wPLwarszawskie',1921] and not records['local','wPLeast',1919]
     assert sorted(n for (layer,_,_),n in records.items() if layer=='districts') == [260,264]
     print(len(records), 'source-years checked across all seven layers')

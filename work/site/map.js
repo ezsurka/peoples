@@ -73,6 +73,7 @@ function referenceFor(p,r){
 const hasArea=a=>!!a.outline;
 const borrowed=a=>hasArea(a)&&a.outline.year!==a.r[0];
 function geometryNote(g,r){
+  if(g&&sovietRegion(r[2]))return 'Reconstructed reporting area · approximate boundary';
   if(g?.joined)return g.joined.length+' local cells · '+g.year+' '+g.source+' outline for '+r[0]+' data';
   if(!g||g.year===r[0])return '';
   if(g.year===null)return 'Modern cadastre · 1910 units';
@@ -86,6 +87,7 @@ function geometryDetails(g,r){
   if(g.divided)return 'The modern border divides the 1910 survey area. Each side has its own returns.';
   if(g.fineTiles)return refinedDescription(g,r[0]);
   if(g.unit?.startsWith('DGB'))return 'ONS · 2011 electoral ward '+g.code+'. Main language of residents aged three and over.';
+  if(sovietRegion(r[2]))return db.ext[r[2]][5];
   if(turkishProvince(r[2]))return 'Whole '+r[0]+' province. These outlines approximate the historical provinces by grouping districts from 2021.';
   if(r[2]==='wMD1930N')return 'Andrei Nacu · 1930 county boundaries. The population refers to the whole historical county. The outline includes any land now in Ukraine.';
   if(r[2]==='wTR1927L')return 'District seats grouped on 2010 Eurostat GISCO outlines. The two sides of the straits are separate. These comparison areas can differ from the provinces in 1927.';
@@ -431,6 +433,7 @@ function areaKey(){
     shown('Andrei Nacu')?'Andrei Nacu · geo-spatial.org · CC BY-SA 3.0':'',
     shown('GISCO')?'© EuroGeographics for the administrative boundaries':'',
     shown('CIESIN')?'Belarus · CIESIN via geoBoundaries, CC BY 3.0':'',
+    shown('Soviet regions')?'geoBoundaries · © OpenStreetMap contributors (ODbL) · boundary sources in About':
     shown('geoBoundaries')?'geoBoundaries · © OpenStreetMap contributors, Wikimedia Commons, UNHCR/OCHA':'',
     shown('VZD')?'Latvia · VZD via geoBoundaries, CC BY 4.0':''].filter(Boolean).join(' · ');
   $('lauCredit').hidden=!credit;
@@ -438,7 +441,7 @@ function areaKey(){
   if($('lauCredit').textContent!==creditLabel)$('lauCredit').textContent=creditLabel;
   // The key describes only the boundaries actually visible in this viewport.
   const refs=new Set();
-  for(const {a} of areaHits)if(borrowed(a))refs.add(a.outline.year);
+  for(const {a} of areaHits)if(borrowed(a)&&!sovietRegion(a.r[2]))refs.add(a.outline.year);
   const current=refs.delete(null);
   const years=Array.from(refs).sort().join(', ');
   const gaps=mapStyle==='area'&&areaHits.some(({a})=>a.context);

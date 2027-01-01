@@ -34,7 +34,8 @@ def inputs():
         'research/whole_tables.py', 'research/check_rosters.py', 'research/rosters/*.csv*',
         'research/austria-a1.csv', 'research/countries/*.csv', 'research/map_audit.js',
         'research/map_audit.py', 'research/austria.py', 'research/bulgaria.py', 'research/thrace.py', 'research/turkey.py', 'research/bessarabia.py', 'research/czechia.py', 'research/commune_returns.py',
-        'research/integrate.py', 'research/stable.py', 'research/ukraine.py',
+        'research/soviet.py', 'research/soviet_tables.py', 'research/geometry/soviet-regions.csv',
+        'research/extent/candidates/ussr*.csv.gz', 'research/integrate.py', 'research/stable.py', 'research/ukraine.py',
     ]
     patterns.extend('research/countries/' + name + '.py' for name in
                     ('__init__', 'rates', 'estimates', 'surveys', 'national', 'publish'))

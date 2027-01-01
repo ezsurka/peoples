@@ -1,0 +1,707 @@
+year,republic,row,source,unit,label
+1959,RU,8,г. Москва,MOS,Moscow
+1959,RU,10,г. Ленинград,SPE,Leningrad
+1959,RU,12,Алтайский край,ALT,Altai Krai
+1959,RU,21,Краснодарский край,KDA,Krasnodar
+1959,RU,30,Красноярский край,KYA,Krasnoyarsk
+1959,RU,45,Приморский край,PRI,Primorye
+1959,RU,48,Ставропольский край,STA,Stavropol
+1959,RU,57,Хабаровский край,KHA,Khabarovsk
+1959,RU,67,Амурская,AMU,Amur
+1959,RU,70,Архангельская,ARK,Arkhangelsk
+1959,RU,79,Астраханская,AST,Astrakhan
+1959,RU,82,Белгородская,BEL,Belgorod
+1959,RU,85,Брянская,BRY,Bryansk
+1959,RU,88,Владимирская,VLA,Vladimir
+1959,RU,91,Волгоградская,VGG,Volgograd
+1959,RU,94,Вологодская,VLG,Vologda
+1959,RU,97,Воронежская,VOR,Voronezh
+1959,RU,100,Горьковская,NIZ,Gorky
+1959,RU,103,Ивановская,IVA,Ivanovo
+1959,RU,106,Иркутская,IRK,Irkutsk
+1959,RU,115,Калининградская,KGD,Kaliningrad
+1959,RU,118,Калининская,TVE,Kalinin
+1959,RU,121,Калужская,KLU,Kaluga
+1959,RU,124,Камчатская,KAM,Kamchatka
+1959,RU,133,Кемеровская,KEM,Kemerovo
+1959,RU,136,Кировская,KIR,Kirov
+1959,RU,139,Костромская,KOS,Kostroma
+1959,RU,142,Куйбышевская,SAM,Kuibyshev
+1959,RU,145,Курганская,KGN,Kurgan
+1959,RU,148,Курская,KRS,Kursk
+1959,RU,151,Ленинградская,LEN,Leningrad Oblast
+1959,RU,154,Липецкая,LIP,Lipetsk
+1959,RU,157,Магаданская,MAG,Magadan
+1959,RU,166,Московская,MOW,Moscow Oblast
+1959,RU,169,Мурманская,MUR,Murmansk
+1959,RU,172,Новгородская,NGR,Novgorod
+1959,RU,175,Новосибирская,NVS,Novosibirsk
+1959,RU,178,Омская,OMS,Omsk
+1959,RU,181,Оренбургская,ORE,Orenburg
+1959,RU,184,Орловская,ORL,Oryol
+1959,RU,187,Пензенская,PNZ,Penza
+1959,RU,190,Пермская,PER,Perm
+1959,RU,199,Псковская,PSK,Pskov
+1959,RU,202,Ростовская,ROS,Rostov
+1959,RU,205,Рязанская,RYA,Ryazan
+1959,RU,208,Саратовская,SAR,Saratov
+1959,RU,211,Сахалинская,SAK,Sakhalin
+1959,RU,214,Свердловская,SVE,Sverdlovsk
+1959,RU,217,Смоленская,SMO,Smolensk
+1959,RU,220,Тамбовская,TAM,Tambov
+1959,RU,223,Томская,TOM,Tomsk
+1959,RU,226,Тульская,TUL,Tula
+1959,RU,229,Тюменская,TYU,Tyumen
+1959,RU,241,Ульяновская,ULY,Ulyanovsk
+1959,RU,244,Челябинская,CHE,Chelyabinsk
+1959,RU,247,Читинская,ZAB,Chita
+1959,RU,255,Ярославская,YAR,Yaroslavl
+1959,RU,259,Башкирская АССР,BA,Bashkir ASSR
+1959,RU,262,Бурятская АССР,BU,Buryat ASSR
+1959,RU,265,Дагестанский АССР,DA,Dagestan
+1959,RU,268,Кабардино-Балкарская АССР,KB,Kabardino-Balkaria
+1959,RU,271,Калмыцкая АССР,KL,Kalmykia
+1959,RU,274,Карельская АССР,KR,Karelia
+1959,RU,277,Коми АССР,KO,Komi ASSR
+1959,RU,280,Марийская АССР,ME,Mari ASSR
+1959,RU,283,Мордовская АССР,MO,Mordovia
+1959,RU,286,Северо-Осетинская АССР,SE,North Ossetia
+1959,RU,289,Татарская АССР,TA,Tatar ASSR
+1959,RU,292,Тувинская АО,TY,Tuva
+1959,RU,295,Удмуртская АССР,UD,Udmurtia
+1959,RU,298,Чечено-Ингушская АССР,CE,Chechen-Ingush ASSR
+1959,RU,301,Чувашская АССР,CU,Chuvashia
+1959,RU,304,Якутская АССР,SA,Yakut ASSR
+1959,UA,311,г. Киев,25,Kyiv
+1959,UA,313,Винницкая,19,Vinnytsia
+1959,UA,316,Волынская,1,Volyn
+1959,UA,319,Днепропетровская,23,Dnipropetrovsk
+1959,UA,322,Житомирская,3,Zhytomyr
+1959,UA,325,Закарпатская,13,Zakarpattia
+1959,UA,328,Запорожская,10,Zaporizhzhia
+1959,UA,331,Киевская,4,Kyiv Oblast
+1959,UA,334,Кировоградская,24,Kirovohrad
+1959,UA,337,Крымская,18,Crimea
+1959,UA,340,Луганская,8,Voroshilovgrad
+1959,UA,343,Львовская,11,Lviv
+1959,UA,346,Николаевская,17,Mykolaiv
+1959,UA,349,Одесская,16,Odesa
+1959,UA,352,Полтавская,22,Poltava
+1959,UA,355,Ровенская,2,Rivne
+1959,UA,358,Сталинская,9,Donetsk
+1959,UA,361,Станиславская,12,Ivano-Frankivsk
+1959,UA,364,Сумская,6,Sumy
+1959,UA,367,Тернопольская,14,Ternopil
+1959,UA,370,Харьковская,7,Kharkiv
+1959,UA,373,Херсонская,0,Kherson
+1959,UA,376,Хмельницкая,20,Khmelnytskyi
+1959,UA,379,Черкасская,21,Cherkasy
+1959,UA,382,Черниговская,5,Chernihiv
+1959,UA,385,Черновицкая,15,Chernivtsi
+1959,BY,392,г. Минск,HM,Minsk
+1959,BY,394,Брестская,BR,Brest
+1959,BY,397,Витебская,VI,Vitebsk
+1959,BY,400,Гомельская,HO,Gomel
+1959,BY,403,Гродненская,HR,Grodno
+1959,BY,406,Минская,MI,Minsk Oblast
+1959,BY,409,Могилевская,MA,Mogilev
+1959,BY,412,Молодечненская,MOL,Molodechno
+1959,KZ,419,г. Алма-Ата,CITY,Alma-Ata
+1959,KZ,421,Акмолинская,AKM,Tselinograd
+1959,KZ,424,Актюбинская,AKT,Aktobe
+1959,KZ,427,Алма-Атинская,ALA,Alma-Ata Oblast
+1959,KZ,430,Восточно-Казахстанская,VOS,East Kazakhstan
+1959,KZ,433,Гурьевская,ATY,Guryev
+1959,KZ,436,Джамбульская,ZHA,Dzhambul
+1959,KZ,439,Западно-Казахстанская,ZAP,Uralsk
+1959,KZ,442,Карагандинская,KAR,Karaganda
+1959,KZ,445,Кзыл-Ординская,KZY,Kyzylorda
+1959,KZ,448,Кокчетавская,KOK,Kokchetav
+1959,KZ,451,Кустанайская,KUS,Kustanay
+1959,KZ,454,Павлодарская,PAV,Pavlodar
+1959,KZ,457,Северо-Казахстанская,SEV,North Kazakhstan
+1959,KZ,460,Семипалатинская,SEM,Semipalatinsk
+1959,KZ,463,Южно-Казахстанская,YUZ,Chimkent
+1959,KG,470,г. Фрунзе,GB,Frunze
+1959,KG,472,Ошская,O,Osh
+1959,KG,475,Тянь-Шанская,N,Naryn
+1959,KG,478,ГРРП,REST,Kyrgyz SSR remainder
+1959,TJ,485,г. Сталинабад,DU,Dushanbe
+1959,TJ,487,Ленинабадская,SU,Leninabad
+1959,TJ,490,Горно-Бадахшанская АО,GB,Gorno-Badakhshan
+1959,TJ,493,ГРРП,REST,Tajik SSR remainder
+1959,TM,500,г. Ашхабад,CITY,Ashgabat
+1959,TM,502,Марыйская,M,Mary
+1959,TM,505,Ташаузская,D,Tashauz
+1959,TM,508,Чарджоуская,L,Chardzhou
+1959,TM,511,ГРРП,REST,Turkmen SSR remainder
+1959,UZ,518,г. Ташкент,TK,Tashkent
+1959,UZ,520,Андижанская,AN,Andijan
+1959,UZ,523,Бухарская,BU,Bukhara
+1959,UZ,526,Кашка-Дарьинская,QA,Kashkadarya
+1959,UZ,529,Наманганская,NG,Namangan
+1959,UZ,532,Самаркандская,SA,Samarkand
+1959,UZ,535,Сурхан-Дарьинская,SU,Surkhandarya
+1959,UZ,538,Ташкентская,TO,Tashkent Oblast
+1959,UZ,541,Ферганская,FA,Fergana
+1959,UZ,544,Хорезмская,XO,Khorezm
+1959,UZ,547,Каракалпакская АССР,QR,Karakalpak ASSR
+1959,AZ,554,Баку (горсовет),BA,Baku
+1959,AZ,556,Нахичеванская АССР,NX,Nakhichevan
+1959,AZ,559,Нагорно-Карабахвская АО,NK,Nagorno-Karabakh
+1959,AZ,562,ГРРП,REST,Azerbaijan SSR remainder
+1959,GE,569,г. Тбилиси,TB,Tbilisi
+1959,GE,571,Абхазская АССР,AB,Abkhazia
+1959,GE,574,Аджарская АССР,AJ,Adjara
+1959,GE,577,Юго-Осетинская АО,SO,South Ossetia
+1959,GE,580,ГРРП,REST,Georgian SSR remainder
+1959,AM,587,г. Ереван,CITY,Yerevan
+1959,AM,589,ГРРП,REST,Armenian SSR remainder
+1959,LV,595,г. Рига,CITY,Riga
+1959,LV,597,ГРРП,REST,Latvian SSR remainder
+1959,LT,603,г. Вильнюс,CITY,Vilnius
+1959,LT,605,ГРРП,REST,Lithuanian SSR remainder
+1959,MD,611,г. Кишинев,CITY,Chișinău
+1959,MD,613,ГРРП,REST,Moldavian SSR remainder
+1959,EE,619,г. Таллин,CITY,Tallinn
+1959,EE,621,ГРРП,REST,Estonian SSR remainder
+1970,RU,8,Московский горсовет,MOS,Moscow
+1970,RU,10,Ленинградский горсовет,SPE,Leningrad
+1970,RU,12,Алтайский край (без АО),ALT,Altai Krai
+1970,RU,15,Горно-Алтайская АО,AL,Gorno-Altai
+1970,RU,18,Краснодарский край (без АО),KDA,Krasnodar
+1970,RU,21,Адыгейская АО,AD,Adygea
+1970,RU,24,Красноярский край (без АО и НО),KYA,Krasnoyarsk
+1970,RU,27,Хакасская АО,KK,Khakassia
+1970,RU,30,Таймырский (Долгано-Ненецкий) НО,TAI,Taymyr
+1970,RU,33,Эвенкийский НО,EVK,Evenkia
+1970,RU,36,Приморский край,PRI,Primorye
+1970,RU,39,Ставропольский край (без АО),STA,Stavropol
+1970,RU,42,Карачаево-Черкесская АО,KC,Karachay-Cherkessia
+1970,RU,45,Хабаровский край (без АО),KHA,Khabarovsk
+1970,RU,48,Еврейская АО,YEV,Jewish Autonomous Oblast
+1970,RU,52,Амурская,AMU,Amur
+1970,RU,55,Архангельская (без НО),ARK,Arkhangelsk
+1970,RU,58,Ненецкий НО,NEN,Nenets
+1970,RU,61,Астраханская,AST,Astrakhan
+1970,RU,64,Белгородская,BEL,Belgorod
+1970,RU,67,Брянская,BRY,Bryansk
+1970,RU,70,Владимирская,VLA,Vladimir
+1970,RU,73,Волгоградская,VGG,Volgograd
+1970,RU,76,Вологодская,VLG,Vologda
+1970,RU,79,Воронежская,VOR,Voronezh
+1970,RU,82,Горьковская,NIZ,Gorky
+1970,RU,85,Ивановская,IVA,Ivanovo
+1970,RU,88,Иркутская (без НО),IRK,Irkutsk
+1970,RU,91,Усть-Ордынский Бурятский НО,UOB,Ust-Orda Buryat
+1970,RU,94,Калининградская,KGD,Kaliningrad
+1970,RU,97,Калининская,TVE,Kalinin
+1970,RU,100,Калужская,KLU,Kaluga
+1970,RU,103,Камчатская (без НО),KAM,Kamchatka
+1970,RU,106,Корякский НО,KOR,Koryak
+1970,RU,109,Кемеровская,KEM,Kemerovo
+1970,RU,112,Кировская,KIR,Kirov
+1970,RU,115,Костромская,KOS,Kostroma
+1970,RU,118,Куйбышевская,SAM,Kuibyshev
+1970,RU,121,Курганская,KGN,Kurgan
+1970,RU,124,Курская,KRS,Kursk
+1970,RU,127,Ленинградская,LEN,Leningrad Oblast
+1970,RU,130,Липецкая,LIP,Lipetsk
+1970,RU,133,Магаданская (без НО),MAG,Magadan
+1970,RU,136,Чукотский НО,CHU,Chukotka
+1970,RU,139,Московская,MOW,Moscow Oblast
+1970,RU,142,Мурманская,MUR,Murmansk
+1970,RU,145,Новгородская,NGR,Novgorod
+1970,RU,148,Новосибирская,NVS,Novosibirsk
+1970,RU,151,Омская,OMS,Omsk
+1970,RU,154,Оренбургская,ORE,Orenburg
+1970,RU,157,Орловская,ORL,Oryol
+1970,RU,160,Пензенская,PNZ,Penza
+1970,RU,163,Пермская (без НО),PER,Perm
+1970,RU,166,Коми-Пермяцкий НО,KPM,Komi-Permyak
+1970,RU,169,Псковская,PSK,Pskov
+1970,RU,172,Ростовская,ROS,Rostov
+1970,RU,175,Рязанская,RYA,Ryazan
+1970,RU,178,Саратовская,SAR,Saratov
+1970,RU,181,Сахалинская,SAK,Sakhalin
+1970,RU,184,Свердловская,SVE,Sverdlovsk
+1970,RU,187,Смоленская,SMO,Smolensk
+1970,RU,190,Тамбовская,TAM,Tambov
+1970,RU,193,Томская,TOM,Tomsk
+1970,RU,196,Тульская,TUL,Tula
+1970,RU,199,Тюменская (без НО),TYU,Tyumen
+1970,RU,202,Ханты-Мансийский НО,KHM,Khanty-Mansi
+1970,RU,205,Ямало-Ненецкий НО,YAN,Yamal-Nenets
+1970,RU,208,Ульяновская,ULY,Ulyanovsk
+1970,RU,211,Челябинская,CHE,Chelyabinsk
+1970,RU,214,Читинская (без НО),ZAB,Chita
+1970,RU,217,Агинский Бурятский НО,ABU,Agin-Buryat
+1970,RU,220,Ярославская,YAR,Yaroslavl
+1970,RU,224,Башкирская АССР,BA,Bashkir ASSR
+1970,RU,227,Бурятская АССР,BU,Buryat ASSR
+1970,RU,230,Дагестанская АССР,DA,Dagestan
+1970,RU,233,Кабардино-Балкарская АССР,KB,Kabardino-Balkaria
+1970,RU,236,Калмыцкая АССР,KL,Kalmykia
+1970,RU,239,Карельская АССР,KR,Karelia
+1970,RU,242,Коми АССР,KO,Komi ASSR
+1970,RU,245,Марийская АССР,ME,Mari ASSR
+1970,RU,248,Мордовская АССР,MO,Mordovia
+1970,RU,251,Северо-Осетинская АССР,SE,North Ossetia
+1970,RU,254,Татарская АССР,TA,Tatar ASSR
+1970,RU,257,Тувинская АССР,TY,Tuva
+1970,RU,260,Удмуртская АССР,UD,Udmurtia
+1970,RU,263,Чечено-Ингушская АССР,CE,Chechen-Ingush ASSR
+1970,RU,266,Чувашская АССР,CU,Chuvashia
+1970,RU,269,Якутская АССР,SA,Yakut ASSR
+1970,UA,276,г. Киев,25,Kyiv
+1970,UA,278,Винницкая,19,Vinnytsia
+1970,UA,281,Волынская,1,Volyn
+1970,UA,284,Ворошиловградская,8,Voroshilovgrad
+1970,UA,287,Днепропетровская,23,Dnipropetrovsk
+1970,UA,290,Донецкая,9,Donetsk
+1970,UA,293,Житомирская,3,Zhytomyr
+1970,UA,296,Закарпатская,13,Zakarpattia
+1970,UA,299,Запорожская,10,Zaporizhzhia
+1970,UA,302,Ивано-Франковская,12,Ivano-Frankivsk
+1970,UA,305,Киевская,4,Kyiv Oblast
+1970,UA,308,Кировоградская,24,Kirovohrad
+1970,UA,311,Крымская,18,Crimea
+1970,UA,314,Львовская,11,Lviv
+1970,UA,317,Николаевская,17,Mykolaiv
+1970,UA,320,Одесская,16,Odesa
+1970,UA,323,Полтавская,22,Poltava
+1970,UA,326,Ровенская,2,Rivne
+1970,UA,329,Сумская,6,Sumy
+1970,UA,332,Тернопольская,14,Ternopil
+1970,UA,335,Харьковская,7,Kharkiv
+1970,UA,338,Херсонская,0,Kherson
+1970,UA,341,Хмельницкая,20,Khmelnytskyi
+1970,UA,344,Черкасская,21,Cherkasy
+1970,UA,347,Черниговская,5,Chernihiv
+1970,UA,350,Черновицкая,15,Chernivtsi
+1970,BY,357,Минский горсовет,HM,Minsk
+1970,BY,359,Брестская,BR,Brest
+1970,BY,362,Витебская,VI,Vitebsk
+1970,BY,365,Гомельская,HO,Gomel
+1970,BY,368,Гродненская,HR,Grodno
+1970,BY,371,Минская,MI,Minsk Oblast
+1970,BY,374,Могилевская,MA,Mogilev
+1970,KZ,381,г. Алма-Ата,CITY,Alma-Ata
+1970,KZ,383,Актюбинская,AKT,Aktobe
+1970,KZ,386,Алма-Атинская,ALA,Alma-Ata Oblast
+1970,KZ,389,Восточно-Казахстанская,VOS,East Kazakhstan
+1970,KZ,392,Гурьевская,ATY,Guryev
+1970,KZ,395,Джамбульская,ZHA,Dzhambul
+1970,KZ,398,Карагандинская,KAR,Karaganda
+1970,KZ,401,Кзыл-Ординская,KZY,Kyzylorda
+1970,KZ,404,Кокчетавская,KOK,Kokchetav
+1970,KZ,407,Кустанайская,KUS,Kustanay
+1970,KZ,410,Павлодарская,PAV,Pavlodar
+1970,KZ,413,Северо-Казахстанская,SEV,North Kazakhstan
+1970,KZ,416,Семипалатинская,SEM,Semipalatinsk
+1970,KZ,419,Талды-Курганская,TAL,Taldy-Kurgan
+1970,KZ,422,Тургайская,TOR,Turgay
+1970,KZ,425,Уральская,ZAP,Uralsk
+1970,KZ,428,Целиноградская,AKM,Tselinograd
+1970,KZ,431,Чимкентская,YUZ,Chimkent
+1970,KG,438,г. Фрунзе,GB,Frunze
+1970,KG,440,ГРРП,REST,Kyrgyz SSR remainder
+1970,KG,443,Иссык-Кульская,Y,Issyk-Kul
+1970,KG,446,Нарынская,N,Naryn
+1970,KG,449,Ошская,O,Osh
+1970,TJ,456,Душанбинский горсовет,DU,Dushanbe
+1970,TJ,458,ГРРП,REST,Tajik SSR remainder
+1970,TJ,461,Ленинабадская,SU,Leninabad
+1970,TJ,464,Горно-Бадахшанская АО,GB,Gorno-Badakhshan
+1970,TM,471,Ашхабадский горсовет,CITY,Ashgabat
+1970,TM,473,ГРРП,REST,Turkmen SSR remainder
+1970,TM,476,Марыйская,M,Mary
+1970,TM,479,Ташаузская,D,Tashauz
+1970,TM,482,Чарджоуская,L,Chardzhou
+1970,UZ,489,г. Ташкент,TK,Tashkent
+1970,UZ,491,Андижанская,AN,Andijan
+1970,UZ,494,Бухарская,BU,Bukhara
+1970,UZ,497,Кашкадарьинская,QA,Kashkadarya
+1970,UZ,500,Наманганская,NG,Namangan
+1970,UZ,503,Самаркандская,SA,Samarkand
+1970,UZ,506,Сурхандарьинская,SU,Surkhandarya
+1970,UZ,509,Сырдарьинская,SI,Syrdarya
+1970,UZ,512,Ташкентская,TO,Tashkent Oblast
+1970,UZ,515,Ферганская,FA,Fergana
+1970,UZ,518,Хорезмская,XO,Khorezm
+1970,UZ,521,Каракалпакская АССР,QR,Karakalpak ASSR
+1970,AZ,528,Бакинский горсовет,BA,Baku
+1970,AZ,530,ГРРП,REST,Azerbaijan SSR remainder
+1970,AZ,533,Нахичеванская АССР,NX,Nakhichevan
+1970,AZ,536,Нагорно-Карабахская АО,NK,Nagorno-Karabakh
+1970,GE,543,Тбилисский горсовет,TB,Tbilisi
+1970,GE,545,ГРРП,REST,Georgian SSR remainder
+1970,GE,548,Абхазская АССР,AB,Abkhazia
+1970,GE,551,Аджарская АССР,AJ,Adjara
+1970,GE,554,Юго-Осетинская АО,SO,South Ossetia
+1970,AM,561,Ереванский горсовет,CITY,Yerevan
+1970,AM,564,ГРРП,REST,Armenian SSR remainder
+1970,LV,570,г. Рига,CITY,Riga
+1970,LV,572,ГРРП,REST,Latvian SSR remainder
+1970,LT,578,г. Вильнюс,CITY,Vilnius
+1970,LT,580,ГРРП,REST,Lithuanian SSR remainder
+1970,MD,586,Кишиневский горсовет,CITY,Chișinău
+1970,MD,589,ГРРП,REST,Moldavian SSR remainder
+1970,EE,595,г. Таллин,CITY,Tallinn
+1970,EE,597,ГРРП,REST,Estonian SSR remainder
+1979,RU,8,г. Москва,MOS,Moscow
+1979,RU,10,г. Ленинград,SPE,Leningrad
+1979,RU,12,Алтайский край (без АО),ALT,Altai Krai
+1979,RU,15,Горно-Алтайская АО,AL,Gorno-Altai
+1979,RU,18,Краснодарский край (без АО),KDA,Krasnodar
+1979,RU,21,Адыгейская АО,AD,Adygea
+1979,RU,24,Красноярский край (без АО),KYA,Krasnoyarsk
+1979,RU,27,Хакасская АО,KK,Khakassia
+1979,RU,30,Таймырский АО,TAI,Taymyr
+1979,RU,33,Эвенкийский АО,EVK,Evenkia
+1979,RU,36,Приморский край,PRI,Primorye
+1979,RU,39,Ставропольский край (без АО),STA,Stavropol
+1979,RU,42,Карачаево-Черкесская АО,KC,Karachay-Cherkessia
+1979,RU,45,Хабаровский край (без АО),KHA,Khabarovsk
+1979,RU,48,Еврейская АО,YEV,Jewish Autonomous Oblast
+1979,RU,52,Амурская,AMU,Amur
+1979,RU,55,Архангельская (без АО),ARK,Arkhangelsk
+1979,RU,58,Ненецкий АО,NEN,Nenets
+1979,RU,61,Астраханская,AST,Astrakhan
+1979,RU,64,Белгородская,BEL,Belgorod
+1979,RU,67,Брянская,BRY,Bryansk
+1979,RU,70,Владимирская,VLA,Vladimir
+1979,RU,73,Волгоградская,VGG,Volgograd
+1979,RU,76,Вологодская,VLG,Vologda
+1979,RU,79,Воронежская,VOR,Voronezh
+1979,RU,82,Горьковская,NIZ,Gorky
+1979,RU,85,Ивановская,IVA,Ivanovo
+1979,RU,88,Иркутская (без АО),IRK,Irkutsk
+1979,RU,91,Усть-Ордынский Бурятский АО,UOB,Ust-Orda Buryat
+1979,RU,94,Калининградская,KGD,Kaliningrad
+1979,RU,97,Калининская,TVE,Kalinin
+1979,RU,100,Калужская,KLU,Kaluga
+1979,RU,103,Камчатская (без АО),KAM,Kamchatka
+1979,RU,106,Корякский АО,KOR,Koryak
+1979,RU,109,Кемеровская,KEM,Kemerovo
+1979,RU,112,Кировская,KIR,Kirov
+1979,RU,115,Костромская,KOS,Kostroma
+1979,RU,118,Куйбышевская,SAM,Kuibyshev
+1979,RU,121,Курганская,KGN,Kurgan
+1979,RU,124,Курская,KRS,Kursk
+1979,RU,127,Ленинградская,LEN,Leningrad Oblast
+1979,RU,130,Липецкая,LIP,Lipetsk
+1979,RU,133,Магаданская (без АО),MAG,Magadan
+1979,RU,136,Чукотский АО,CHU,Chukotka
+1979,RU,139,Московская,MOW,Moscow Oblast
+1979,RU,142,Мурманская,MUR,Murmansk
+1979,RU,145,Новгородская,NGR,Novgorod
+1979,RU,148,Новосибирская,NVS,Novosibirsk
+1979,RU,151,Омская,OMS,Omsk
+1979,RU,154,Оренбургская,ORE,Orenburg
+1979,RU,157,Орловская,ORL,Oryol
+1979,RU,160,Пензенская,PNZ,Penza
+1979,RU,163,Пермская (без АО),PER,Perm
+1979,RU,166,Коми-Пермяцкий АО,KPM,Komi-Permyak
+1979,RU,169,Псковская,PSK,Pskov
+1979,RU,172,Ростовская,ROS,Rostov
+1979,RU,175,Рязанская,RYA,Ryazan
+1979,RU,178,Саратовская,SAR,Saratov
+1979,RU,181,Сахалинская,SAK,Sakhalin
+1979,RU,184,Свердловская,SVE,Sverdlovsk
+1979,RU,187,Смоленская,SMO,Smolensk
+1979,RU,190,Тамбовская,TAM,Tambov
+1979,RU,193,Томская,TOM,Tomsk
+1979,RU,196,Тульская,TUL,Tula
+1979,RU,199,Тюменская (без АО),TYU,Tyumen
+1979,RU,202,Ханты-Мансийский АО,KHM,Khanty-Mansi
+1979,RU,205,Ямало-Ненецкий АО,YAN,Yamal-Nenets
+1979,RU,208,Ульяновская,ULY,Ulyanovsk
+1979,RU,211,Челябинская,CHE,Chelyabinsk
+1979,RU,214,Читинская (без АО),ZAB,Chita
+1979,RU,217,Агинский Бурятский АО,ABU,Agin-Buryat
+1979,RU,220,Ярославская,YAR,Yaroslavl
+1979,RU,224,Башкирская АССР,BA,Bashkir ASSR
+1979,RU,227,Бурятская АССР,BU,Buryat ASSR
+1979,RU,230,Дагестанская АССР,DA,Dagestan
+1979,RU,233,Кабардино-Балкарская АССР,KB,Kabardino-Balkaria
+1979,RU,236,Калмыцкая АССР,KL,Kalmykia
+1979,RU,239,Карельская АССР,KR,Karelia
+1979,RU,242,Коми АССР,KO,Komi ASSR
+1979,RU,245,Марийская АССР,ME,Mari ASSR
+1979,RU,248,Мордовская АССР,MO,Mordovia
+1979,RU,251,Северо-Осетинская АССР,SE,North Ossetia
+1979,RU,254,Татарская АССР,TA,Tatar ASSR
+1979,RU,257,Тувинская АССР,TY,Tuva
+1979,RU,260,Удмуртская АССР,UD,Udmurtia
+1979,RU,263,Чечено-Ингушская АССР,CE,Chechen-Ingush ASSR
+1979,RU,266,Чувашская АССР,CU,Chuvashia
+1979,RU,269,Якутская АССР,SA,Yakut ASSR
+1979,UA,276,г. Киев,25,Kyiv
+1979,UA,278,Винницкая,19,Vinnytsia
+1979,UA,281,Волынская,1,Volyn
+1979,UA,284,Ворошиловградская,8,Voroshilovgrad
+1979,UA,287,Днепропетровская,23,Dnipropetrovsk
+1979,UA,290,Донецкая,9,Donetsk
+1979,UA,293,Житомирская,3,Zhytomyr
+1979,UA,296,Закарпатская,13,Zakarpattia
+1979,UA,299,Запорожская,10,Zaporizhzhia
+1979,UA,302,Ивано-Франковская,12,Ivano-Frankivsk
+1979,UA,305,Киевская,4,Kyiv Oblast
+1979,UA,308,Кировоградская,24,Kirovohrad
+1979,UA,311,Крымская,18,Crimea
+1979,UA,314,Львовская,11,Lviv
+1979,UA,317,Николаевская,17,Mykolaiv
+1979,UA,320,Одесская,16,Odesa
+1979,UA,323,Полтавская,22,Poltava
+1979,UA,326,Ровенская,2,Rivne
+1979,UA,329,Сумская,6,Sumy
+1979,UA,332,Тернопольская,14,Ternopil
+1979,UA,335,Харьковская,7,Kharkiv
+1979,UA,338,Херсонская,0,Kherson
+1979,UA,341,Хмельницкая,20,Khmelnytskyi
+1979,UA,344,Черкасская,21,Cherkasy
+1979,UA,347,Черниговская,5,Chernihiv
+1979,UA,350,Черновицкая,15,Chernivtsi
+1979,BY,357,Минск (горсовет),HM,Minsk
+1979,BY,359,Брестская,BR,Brest
+1979,BY,362,Витебская,VI,Vitebsk
+1979,BY,365,Гомельская,HO,Gomel
+1979,BY,368,Гродненская,HR,Grodno
+1979,BY,371,Минская,MI,Minsk Oblast
+1979,BY,374,Могилевская,MA,Mogilev
+1979,KZ,381,г. Алма-Ата,CITY,Alma-Ata
+1979,KZ,383,Актюбинская,AKT,Aktobe
+1979,KZ,386,Алма-Атинская,ALA,Alma-Ata Oblast
+1979,KZ,389,Восточно-Казахстанская,VOS,East Kazakhstan
+1979,KZ,392,Гурьевская,ATY,Guryev
+1979,KZ,395,Джамбульская,ZHA,Dzhambul
+1979,KZ,398,Джезказганская,JEZ,Dzhezkazgan
+1979,KZ,401,Карагандинская,KAR,Karaganda
+1979,KZ,404,Кзыл-Ординская,KZY,Kyzylorda
+1979,KZ,407,Кокчетавская,KOK,Kokchetav
+1979,KZ,410,Кустанайская,KUS,Kustanay
+1979,KZ,413,Мангышлакская,MAN,Mangyshlak
+1979,KZ,416,Павлодарская,PAV,Pavlodar
+1979,KZ,419,Северо-Казахстанская,SEV,North Kazakhstan
+1979,KZ,422,Семипалатинская,SEM,Semipalatinsk
+1979,KZ,425,Талды-Курганская,TAL,Taldy-Kurgan
+1979,KZ,428,Тургайская,TOR,Turgay
+1979,KZ,431,Уральская,ZAP,Uralsk
+1979,KZ,434,Целиноградская,AKM,Tselinograd
+1979,KZ,437,Чимкентская,YUZ,Chimkent
+1979,KG,444,г. Фрунзе,GB,Frunze
+1979,KG,446,РРП,REST,Kyrgyz SSR remainder
+1979,KG,449,Ошская,O,Osh
+1979,KG,452,Нарынская,N,Naryn
+1979,KG,455,Иссык-Кульская,Y,Issyk-Kul
+1979,TJ,462,Душанбе (горсовет),DU,Dushanbe
+1979,TJ,465,РРП,REST,Tajik SSR remainder
+1979,TJ,468,Кулябская,KUL,Kulob
+1979,TJ,471,Курган-Тюбинская,KT,Kurgan-Tyube
+1979,TJ,474,Ленинабадская,SU,Leninabad
+1979,TJ,477,Горно-Бадахшанская АО,GB,Gorno-Badakhshan
+1979,TM,484,Ашхабад (горсовет),CITY,Ashgabat
+1979,TM,486,Ашхабадская,A,Ashgabat Oblast
+1979,TM,489,Красноводская,B,Krasnovodsk
+1979,TM,492,Марыйская,M,Mary
+1979,TM,495,Ташаузская,D,Tashauz
+1979,TM,498,Чарджоуская,L,Chardzhou
+1979,UZ,505,г. Ташкент,TK,Tashkent
+1979,UZ,507,Андижанская,AN,Andijan
+1979,UZ,510,Бухарская,BU,Bukhara
+1979,UZ,513,Джизакская,JI,Jizzakh
+1979,UZ,516,Кашкадарьинская,QA,Kashkadarya
+1979,UZ,519,Навоийская,NW,Navoi
+1979,UZ,522,Наманганская,NG,Namangan
+1979,UZ,525,Самаркандская,SA,Samarkand
+1979,UZ,528,Сурхандарьинская,SU,Surkhandarya
+1979,UZ,531,Сырдарьинская,SI,Syrdarya
+1979,UZ,534,Ташкентская,TO,Tashkent Oblast
+1979,UZ,537,Ферганская,FA,Fergana
+1979,UZ,540,Хорезмская,XO,Khorezm
+1979,UZ,543,Каракалпакская АССР,QR,Karakalpak ASSR
+1979,AZ,550,Баку (горсовет),BA,Baku
+1979,AZ,552,РРП,REST,Azerbaijan SSR remainder
+1979,AZ,555,Нахичеванская АССР,NX,Nakhichevan
+1979,AZ,558,Нагорно-Карабахская АО,NK,Nagorno-Karabakh
+1979,GE,565,Тбилиси (горсовет),TB,Tbilisi
+1979,GE,567,РРП,REST,Georgian SSR remainder
+1979,GE,570,Абхазская АССР,AB,Abkhazia
+1979,GE,573,Аджарская АССР,AJ,Adjara
+1979,GE,576,Юго-Осетинская АО,SO,South Ossetia
+1989,RU,8,Москва (горсовет),MOS,Moscow
+1989,RU,11,Ленинград (горсовет),SPE,Leningrad
+1989,RU,13,Алтайский край (без АО),ALT,Altai Krai
+1989,RU,16,Горно-Алтайская АО,AL,Gorno-Altai
+1989,RU,19,Краснодарский край (без АО),KDA,Krasnodar
+1989,RU,22,Адыгейская АО,AD,Adygea
+1989,RU,25,Красноярский край (без АО),KYA,Krasnoyarsk
+1989,RU,28,Таймырский АО,TAI,Taymyr
+1989,RU,31,Эвенкийский АО,EVK,Evenkia
+1989,RU,34,Хакасская АО,KK,Khakassia
+1989,RU,37,Приморский край,PRI,Primorye
+1989,RU,40,Ставропольский край (без АО),STA,Stavropol
+1989,RU,43,Карачаево-Черкесская АО,KC,Karachay-Cherkessia
+1989,RU,46,Хабаровский край,KHA,Khabarovsk
+1989,RU,49,Еврейская АО,YEV,Jewish Autonomous Oblast
+1989,RU,53,Амурская,AMU,Amur
+1989,RU,56,Архангельская (без АО),ARK,Arkhangelsk
+1989,RU,59,Ненецкий АО,NEN,Nenets
+1989,RU,62,Астраханская,AST,Astrakhan
+1989,RU,65,Белгородская,BEL,Belgorod
+1989,RU,68,Брянская,BRY,Bryansk
+1989,RU,71,Владимирская,VLA,Vladimir
+1989,RU,74,Волгоградская,VGG,Volgograd
+1989,RU,77,Вологодская,VLG,Vologda
+1989,RU,80,Воронежская,VOR,Voronezh
+1989,RU,83,Горьковская,NIZ,Gorky
+1989,RU,86,Ивановская,IVA,Ivanovo
+1989,RU,89,Иркутская (без АО),IRK,Irkutsk
+1989,RU,92,Усть-Ордынский Бурятский АО,UOB,Ust-Orda Buryat
+1989,RU,95,Калининградская,KGD,Kaliningrad
+1989,RU,98,Калининская,TVE,Kalinin
+1989,RU,101,Калужская,KLU,Kaluga
+1989,RU,104,Камчатская (без АО),KAM,Kamchatka
+1989,RU,107,Корякский АО,KOR,Koryak
+1989,RU,110,Кемеровская,KEM,Kemerovo
+1989,RU,113,Кировская,KIR,Kirov
+1989,RU,116,Костромская,KOS,Kostroma
+1989,RU,119,Куйбышевская,SAM,Kuibyshev
+1989,RU,122,Курганская,KGN,Kurgan
+1989,RU,125,Курская,KRS,Kursk
+1989,RU,128,Ленинградская,LEN,Leningrad Oblast
+1989,RU,131,Липецкая,LIP,Lipetsk
+1989,RU,134,Магаданская (без АО),MAG,Magadan
+1989,RU,137,Чукотский АО,CHU,Chukotka
+1989,RU,140,Московская,MOW,Moscow Oblast
+1989,RU,143,Мурманская,MUR,Murmansk
+1989,RU,146,Новгородская,NGR,Novgorod
+1989,RU,149,Новосибирская,NVS,Novosibirsk
+1989,RU,152,Омская,OMS,Omsk
+1989,RU,155,Оренбургская,ORE,Orenburg
+1989,RU,158,Орловская,ORL,Oryol
+1989,RU,161,Пензенская,PNZ,Penza
+1989,RU,164,Пермская (без АО),PER,Perm
+1989,RU,167,Коми-Пермяцкий АО,KPM,Komi-Permyak
+1989,RU,170,Псковская,PSK,Pskov
+1989,RU,173,Ростовская,ROS,Rostov
+1989,RU,176,Рязанская,RYA,Ryazan
+1989,RU,179,Саратовская,SAR,Saratov
+1989,RU,182,Сахалинская,SAK,Sakhalin
+1989,RU,185,Свердловская,SVE,Sverdlovsk
+1989,RU,188,Смоленская,SMO,Smolensk
+1989,RU,191,Тамбовская,TAM,Tambov
+1989,RU,194,Томская,TOM,Tomsk
+1989,RU,197,Тульская,TUL,Tula
+1989,RU,200,Тюменская (без АО),TYU,Tyumen
+1989,RU,203,Ханты-Мансийский АО,KHM,Khanty-Mansi
+1989,RU,206,Ямало-Ненецкий АО,YAN,Yamal-Nenets
+1989,RU,209,Ульяновская,ULY,Ulyanovsk
+1989,RU,212,Челябинская,CHE,Chelyabinsk
+1989,RU,215,Читинская (без АО),ZAB,Chita
+1989,RU,218,Агинский Бурятский АО,ABU,Agin-Buryat
+1989,RU,221,Ярославская,YAR,Yaroslavl
+1989,RU,225,Башкирская АССР,BA,Bashkir ASSR
+1989,RU,228,Бурятская АССР,BU,Buryat ASSR
+1989,RU,231,Дагестанская АССР,DA,Dagestan
+1989,RU,234,Кабардино-Балкарская АССР,KB,Kabardino-Balkaria
+1989,RU,237,Калмыцкая АССР,KL,Kalmykia
+1989,RU,240,Карельская АССР,KR,Karelia
+1989,RU,243,Коми АССР,KO,Komi ASSR
+1989,RU,246,Марийская АССР,ME,Mari ASSR
+1989,RU,249,Мордовская АССР,MO,Mordovia
+1989,RU,252,Северо-Осетинская АССР,SE,North Ossetia
+1989,RU,255,Татарская АССР,TA,Tatar ASSR
+1989,RU,258,Тувинская АССР,TY,Tuva
+1989,RU,261,Удмуртская АССР,UD,Udmurtia
+1989,RU,264,Чечено-Ингушская АССР,CE,Chechen-Ingush ASSR
+1989,RU,267,Чувашская АССР,CU,Chuvashia
+1989,RU,270,Якутская АССР,SA,Yakut ASSR
+1989,UA,277,Киев (горсовет),25,Kyiv
+1989,UA,279,Винницкая,19,Vinnytsia
+1989,UA,282,Волынская,1,Volyn
+1989,UA,285,Ворошиловградская,8,Voroshilovgrad
+1989,UA,288,Днепропетровская,23,Dnipropetrovsk
+1989,UA,291,Донецкая,9,Donetsk
+1989,UA,294,Житомирская,3,Zhytomyr
+1989,UA,297,Закарпатская,13,Zakarpattia
+1989,UA,300,Запорожская,10,Zaporizhzhia
+1989,UA,303,Ивано-Франковская,12,Ivano-Frankivsk
+1989,UA,306,Киевская,4,Kyiv Oblast
+1989,UA,309,Кировоградская,24,Kirovohrad
+1989,UA,312,Крымская,18,Crimea
+1989,UA,315,Львовская,11,Lviv
+1989,UA,318,Николаевская,17,Mykolaiv
+1989,UA,321,Одесская,16,Odesa
+1989,UA,324,Полтавская,22,Poltava
+1989,UA,327,Ровенская,2,Rivne
+1989,UA,330,Сумская,6,Sumy
+1989,UA,333,Тернопольская,14,Ternopil
+1989,UA,336,Харьковская,7,Kharkiv
+1989,UA,339,Херсонская,0,Kherson
+1989,UA,342,Хмельницкая,20,Khmelnytskyi
+1989,UA,345,Черкасская,21,Cherkasy
+1989,UA,348,Черниговская,5,Chernihiv
+1989,UA,351,Черновицкая,15,Chernivtsi
+1989,BY,358,Минск (горсовет),HM,Minsk
+1989,BY,361,Брестская,BR,Brest
+1989,BY,364,Витебская,VI,Vitebsk
+1989,BY,367,Гомельская,HO,Gomel
+1989,BY,370,Гродненская,HR,Grodno
+1989,BY,373,Минская,MI,Minsk Oblast
+1989,BY,376,Могилевская,MA,Mogilev
+1989,KZ,383,г. Алма-Ата,CITY,Alma-Ata
+1989,KZ,385,Актюбинская,AKT,Aktobe
+1989,KZ,388,Алма-Атинская,ALA,Alma-Ata Oblast
+1989,KZ,391,Восточно-Казахстанская,VOS,East Kazakhstan
+1989,KZ,394,Гурьевская,ATY,Guryev
+1989,KZ,397,Джамбульская,ZHA,Dzhambul
+1989,KZ,400,Джезказганская,JEZ,Dzhezkazgan
+1989,KZ,403,Карагандинская,KAR,Karaganda
+1989,KZ,406,Кзыл-Ординская,KZY,Kyzylorda
+1989,KZ,409,Кокчетавская,KOK,Kokchetav
+1989,KZ,412,Кустанайская,KUS,Kustanay
+1989,KZ,415,Павлодарская,PAV,Pavlodar
+1989,KZ,418,Северо-Казахстанская,SEV,North Kazakhstan
+1989,KZ,421,Семипалатинская,SEM,Semipalatinsk
+1989,KZ,424,Талды-Курганская,TAL,Taldy-Kurgan
+1989,KZ,427,Уральская,ZAP,Uralsk
+1989,KZ,430,Целиноградская,AKM,Tselinograd
+1989,KZ,433,Чимкентская,YUZ,Chimkent
+1989,KG,440,Фрунзе (горсовет),GB,Frunze
+1989,KG,443,РРП,REST,Kyrgyz SSR remainder
+1989,KG,446,Иссык-Кульская,Y,Issyk-Kul
+1989,KG,449,Ошская,O,Osh
+1989,TJ,456,Душанбе (горсовет),DU,Dushanbe
+1989,TJ,459,РРП,REST,Tajik SSR remainder
+1989,TJ,462,Кулябская,KUL,Kulob
+1989,TJ,465,Курган-Тюбинская,KT,Kurgan-Tyube
+1989,TJ,468,Ленинабадская,SU,Leninabad
+1989,TJ,471,Горно-Бадашханская АО,GB,Gorno-Badakhshan
+1989,TM,478,Ашхабад (горсовет),CITY,Ashgabat
+1989,TM,481,РРП,REST,Turkmen SSR remainder
+1989,TM,484,Марыйская,M,Mary
+1989,TM,487,Ташаузская,D,Tashauz
+1989,TM,490,Чарджоуская,L,Chardzhou
+1989,UZ,497,Ташкент (горсовет),TK,Tashkent
+1989,UZ,499,Андижанская,AN,Andijan
+1989,UZ,502,Бухарская,BU,Bukhara
+1989,UZ,505,Кашкадарьинская,QA,Kashkadarya
+1989,UZ,508,Наманганская,NG,Namangan
+1989,UZ,511,Самаркандская,SA,Samarkand
+1989,UZ,514,Сурхандарьинская,SU,Surkhandarya
+1989,UZ,517,Сырдарьинская,SI,Syrdarya
+1989,UZ,520,Ташкентская,TO,Tashkent Oblast
+1989,UZ,523,Ферганская,FA,Fergana
+1989,UZ,526,Хорезмская,XO,Khorezm
+1989,UZ,529,Каракалпакская АССР,QR,Karakalpak ASSR
+1989,AZ,536,Баку (горсовет),BA,Baku
+1989,AZ,538,РРП,REST,Azerbaijan SSR remainder
+1989,AZ,541,Нахичеванская АССР,NX,Nakhichevan
+1989,AZ,544,Нагорно-Карабахская АО,NK,Nagorno-Karabakh
+1989,GE,551,Тбилиси (горсовет),TB,Tbilisi
+1989,GE,554,РРП,REST,Georgian SSR remainder
+1989,GE,557,Абхазская АССР,AB,Abkhazia
+1989,GE,560,Аджарская АССР,AJ,Adjara
+1989,GE,563,Юго-Осетинская АО,SO,South Ossetia

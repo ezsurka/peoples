@@ -84,6 +84,7 @@ IT-USE,Italy,12.50,41.90,
 IT-BOL,South Tyrol,11.35,46.50,
 IT-TRS,Trieste,13.77,45.65,
 IT-VG,Venezia Giulia and Zara,13.77,45.65,
+KG,Kyrgyzstan,74.60,42.87,417
 KZ,Kazakhstan,51.37,51.23,398
 KZ-UNI,Kazakhstan · higher education,51.37,51.23,
 KZ-AKM,Akmolinsk districts,69.39,53.28,
@@ -185,6 +186,8 @@ SE-EDU,Swedish compulsory schools,18.07,59.33,
 SE-STO-EDU,German school in Stockholm,18.069,59.329,
 SE-TOR,Tornedalen,23.654,66.388,
 CH,Switzerland,7.45,46.95,756
+TJ,Tajikistan,68.78,38.56,762
+TM,Turkmenistan,58.38,37.96,795
 TR,Türkiye,29.00,41.01,792
 TR-KAR,Kars oblast,43.10,40.60,
 TR-KAR-EDU,Kars primary schools,43.10,40.60,
@@ -201,6 +204,7 @@ GB-ENG,England,-0.13,51.51,
 GB-NIR,Northern Ireland,-5.93,54.60,
 GB-SCT,Scotland,-3.19,55.95,
 GB-WLS,Wales,-3.18,51.48,
+UZ,Uzbekistan,69.28,41.31,860
 VA,Vatican City,12.45,41.90,336
 VA-SG,Swiss Guard recruits,12.45,41.90,
 YU,Yugoslavia,20.46,44.82,

@@ -43,9 +43,17 @@ Run `python3 -m research.moldavia1926` to verify the retained table or pass the 
 
 The [complete two tables](../extent/candidates/albania1991.csv) on nationalities in the [INSTAT 1991 yearbook, p. 370](https://www.instat.gov.al/media/6230/vjetari-statistikor-i-shqiperise-1991_.pdf#page=195) use thousands and percentages in table 254 and individual people in table 255. In 1960 the Macedonian line includes the other Yugoslav nationalities as well. The dash in the adjacent column reflects this grouping. The national figures in the atlas agree in 1960 and 1979. In 1989 the 26 existing district returns total 3,182,417 people including 64,816 people in the four minority categories. Their counts agree individually as well. The export checks those totals again. These national tables supply no new districts.
 
+## Poland in February 1946
+
+The [complete nationality supplement](../extent/candidates/poland1946.csv) includes all 37 numeric lines of [GUS, p. XVI](https://statlibr.stat.gov.pl/exlibris/aleph/a22_1/apache_media/473MVL6RCN1X85KD5XQ2KTRRQRC36L.pdf#page=16). The [territorial table on p. 1](https://statlibr.stat.gov.pl/exlibris/aleph/a22_1/apache_media/473MVL6RCN1X85KD5XQ2KTRRQRC36L.pdf#page=17) uses 28 June 1946 boundaries. Source PDF SHA-256 `29c9a32693f0d38a0745db48ee2122bc0fe1f23e06e5dfdf16c87e230d9b77ae`.
+
+Rows marked city or province supply 16 mutually exclusive areas. The former Free City of Gdańsk is a subset, reported twice. A star identifies a province entirely in the recovered lands in the terminology of the source. Warsaw and Łódź cities are separate from their surrounding provinces. The 16 units account for 23,625,435 people and reproduce every nationality column. Note b leaves 304,322 people outside all geographic and nationality subdivisions. Keep them only in the national denominator of 23,929,757. Population transfers were underway. The regional layer already has that observation. The province geography still requires verification before local mapping.
+
 ## Soviet republics and regions
 
-The four files retain every row of each published table, including repeated headings, all 15 republics, regions and urban/rural breakdowns. The first two columns record the HTML row and its class. The repeated headings preserve publication order even where spellings vary. The national, republic, regional and urban/rural figures overlap. Use a single reporting level at a time.
+The [1926](https://pop-stat.mashke.org/ussr-ethnic1926.htm) and [1939](https://pop-stat.mashke.org/ussr-ethnic1939.htm) archives preserve [740 rows](../extent/candidates/ussr1926.csv.gz) and [490 rows](../extent/candidates/ussr1939.csv.gz). Eight and eleven top-level returns respectively reconcile to 147,027,915 and 170,557,093 people. The Kazakh and Moldavian autonomous republics in 1926 are included in the Russian and Ukrainian totals respectively. Their separate markers share those totals. These early editions contribute regional evidence. Their smaller territories still need historical crosswalks.
+
+The four later files retain every row of each published table, including repeated headings, all 15 republics, regions and urban/rural breakdowns. The first two columns record the HTML row and its class. The repeated headings preserve publication order even where spellings vary. The national, republic, regional and urban/rural figures overlap. Use a single reporting level at a time.
 
 | Original table | Archive | USSR population | Ukrainian SSR | Moldavian SSR |
 |---|---|---:|---:|---:|
@@ -54,9 +62,11 @@ The four files retain every row of each published table, including repeated head
 | [1979](https://pop-stat.mashke.org/ussr-ethnic1979.htm) | [594 rows](../extent/candidates/ussr1979.csv.gz) | 262,084,654 | 49,609,333 | 3,949,756 |
 | [1989](https://pop-stat.mashke.org/ussr-ethnic1989.htm) | [581 rows](../extent/candidates/ussr1989.csv.gz) | 285,742,511 | 51,452,034 | 4,335,360 |
 
-The 15 republic populations sum to the union total. The 25 oblasts and Kyiv sum to the Ukrainian SSR. Every category adds up at these two levels in the three later editions. The 1959 edition has 55,342 ellipses across the full table and overlapping categories. Only the population controls apply to that edition. The separate 1970 rural row 271 falls short by nine people. The 1989 urban/rural rows 41, 42, 44 and 45 differ by one person each. These discrepancies remain in the archive. The tables have no district breakdown for the Moldavian SSR. Nested regions elsewhere require verification before these data can supply non-overlapping tiles.
+Every national control equals the sum of the 15 republics across all additive columns. The local layer contains the full set of regional headings (166, 184, 181 and 175 rows). See the [row register](../geometry/soviet-regions.csv), [column register](../map/soviet-columns.csv) and [boundary sources](../geometry/soviet-sources.csv). Every plotted vector exhausts its denominator. All 26 Ukrainian reporting areas reconcile each time. In 1959 and 1970 Chișinău and the remainder of the Moldavian SSR are separate rows. Five republics, including Moldova, lack a local breakdown in 1979 and 1989.
 
-Run `python3 -m research.soviet_tables` to verify all four files, or pass the directory of original HTML tables to rebuild them.
+The 1959 edition has 55,342 ellipses across the full table and 39 nested columns. Its 88 additive categories give the full population of each region. Named groups are less detailed locally than at republic level. Regional surpluses occur only under Other. The 27 component rows inside regional returns stay separate. One component, the Jewish Autonomous Oblast, names 33 Komi where its parent reports an ellipsis. The separate 1970 rural row 271 falls short by nine people. The 1989 urban/rural rows 41, 42, 44 and 45 differ by one person each. The archive retains all of these rows.
+
+Run `python3 -m research.soviet_tables` to verify all six files, or pass the directory of original HTML tables to rebuild them. To rebuild the polygons, save the inputs under the names in the boundary register, then run `python3 -m research.geometry.soviet /path/to/inputs /path/to/modern.gpkg` from work with NumPy, PyShp and Shapely 2.1. The input checksums pin all feature indices. The compiler tests every republic and each combined edition for overlaps.
 
 ## Reading and reproducing the files
 

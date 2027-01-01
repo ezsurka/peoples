@@ -15,7 +15,7 @@ The first priority is a complete reporting grid for each 20-year window. Search 
 | Croatia | 8 | — | 14 | 1930 |
 | Hungary | 8 | — | 14 | 1950 |
 | Italy | 5 | 1880, 1920, 1940 | 7 | 1880, 1890, 1900, 1920, 1930, 1940, 1950, 1960 |
-| Moldova | 3 | 1880, 1900, 1940, 1960, 1980 | 4 | 1880, 1890, 1900, 1910, 1920, 1940, 1950, 1960, 1970, 1980, 1990 |
+| Moldova | 5 | 1880, 1900, 1980 | 6 | 1880, 1890, 1900, 1910, 1920, 1940, 1960, 1980, 1990 |
 | Montenegro | 7 | 1880 | 11 | 1880, 1890, 1900, 1930 |
 | North Macedonia | 6 | 1880, 1900 | 9 | 1880, 1890, 1900, 1910, 1930, 2010 |
 | Poland | 5 | 1940, 1960, 1980 | 7 | 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2010 |
@@ -24,17 +24,17 @@ The first priority is a complete reporting grid for each 20-year window. Search 
 | Slovenia | 7 | 2020 | 13 | 2010, 2020 |
 | Slovakia | 8 | — | 13 | 1950, 1960 |
 | Türkiye | 3 | 1880, 1900, 1980, 2000, 2020 | 4 | 1880, 1890, 1900, 1910, 1930, 1970, 1980, 1990, 2000, 2010, 2020 |
-| Ukraine | 5 | 1960, 1980, 2020 | 8 | 1950, 1960, 1970, 1980, 1990, 2010, 2020 |
+| Ukraine | 7 | 2020 | 11 | 1960, 1990, 2010, 2020 |
 | Kosovo | 6 | 1880, 1900 | 8 | 1880, 1890, 1900, 1910, 1930, 1990, 2000 |
 
-**Windows with at least one unit.** The previous [whole-edition build](https://github.com/ezsurka/peoplesofeurope/commit/a8f574521a9af2b62fb2cdec3c0f44888a78e519) already included 1927. The nine counties of Bessarabia add 1920–1939 and the 1930s to the Moldova row. The five Turkish provincial editions add 1940–1959, 1960–1979 and three decades. No previously represented window disappeared. The figures below count a territory once per window regardless of the area covered.
+**Windows with at least one unit.** Compared with the [pre-import version](https://github.com/ezsurka/peoplesofeurope/commit/b375830c9614843f232bd17e6ecfa1f048cec016), the Soviet regional series first populates the 1960–79 and 1980–99 windows for Ukraine, and 1940–59 and 1960–79 for Moldova. Ukraine in 1940–59 already had a local map. It now covers the entire 1959 republic instead of part of Transcarpathia. Each country counts once per window regardless of the area covered. The new decade entries start in 1950, 1970 and 1980 for Ukraine, and in 1950 and 1970 for Moldova.
 
-| View | Window | Earlier | With Bessarabia and the five Turkish editions |
+| View | Window | Earlier | With the Soviet regions |
 |---|---|---:|---:|
-| Pie charts and Tiles, each | 20 years | 114/160 | 117/160 |
-| Historic Tiles | 20 years | 113/160 | 116/160 |
-| Pie charts and Tiles, each | 10 years | 179/300 | 183/300 |
-| Historic Tiles | 10 years | 177/300 | 181/300 |
+| Pie charts and Tiles, each | 20 years | 117/160 | 121/160 |
+| Historic Tiles | 20 years | 116/160 | 120/160 |
+| Pie charts and Tiles, each | 10 years | 183/300 | 188/300 |
+| Historic Tiles | 10 years | 181/300 | 186/300 |
 
 ## Source decisions
 
@@ -45,7 +45,8 @@ The first priority is a complete reporting grid for each 20-year window. Search 
 - **Bulgaria, 1910.** The [12 provisional district rows](candidates/bulgaria1910.csv) were transcribed from the [1912 statistical yearbook, table 21, printed page 45](https://www.nsi.bg/file/17355/God1912.pdf#page=75). Read the totals for both sexes in the four kingdom columns. The 102,812 inhabitants of Sofia city are already included in the district of 481,598. The 12 rows and [table 20](https://www.nsi.bg/file/17355/God1912.pdf#page=74) agree on 3,523,367 people reporting Bulgarian, 814,036 reporting other mother tongues and 110 unknown, or 4,337,513 in total. The [earlier provisional edition](https://www.nsi.bg/en/file/17352/God1911.pdf#page=79) used for regional history gives 56 fewer Bulgarian and 21 more unknown. Keep these editions apart. Only the combined other-language count is available by district. Wait for 1910 boundaries before mapping. The territory had a different southern frontier.
 - **Bulgaria.** [The 1956 district review](../../../Research-notes.md#bulgaria-in-1956) replaces 44 town returns in Tiles with all 13 districts. Historic Tiles had no districts that cleared the coverage threshold using towns alone. The country return now reconciles to 7,613,709 in both tile views. The 1951–1959 boundaries are approximate. The 44 town returns remain available as pies. In 1926 the alternative language inventory is broader than automatic ethnicity. The [1992 yearbook tables](https://www.nsi.bg/file/17644/God1994.pdf#page=111) separate towns and villages and lack a complete local roster.
 - **Moldova.** The [1930 county checks](../../../Research-notes.md#bessarabia-in-1930) reconcile every county and category with the Bessarabian total. Historical Bessarabia overlaps about 89.4% of the modern Moldovan reference area. All nine counties extend to their historical edges. The [full 1926 table for the Moldavian ASSR](candidates/moldavia1926.csv.gz) balances to 572,339 in all 12 administrative units combined. The local and country editions use different group counts. [The audit](../rosters/README.md#moldavian-assr-in-1926) keeps these editions separate until the historic geography and classification are verified.
-- **Ukraine and Moldova.** The [full Soviet tables](../rosters/README.md#soviet-republics-and-regions) retain all 15 republics, including areas outside the focus. Ukraine has 26 reporting areas including Kyiv. Their populations reconcile in 1959, 1970, 1979 and 1989. The 1959 table has missing cells. The three later editions reconcile every Ukrainian column. Resolve overlapping territories in the other republics and check their historical boundaries before mapping an edition. The Moldavian SSR has only republic and urban/rural totals here.
+- **Poland.** The [1946 supplement](../rosters/README.md#poland-in-february-1946) reconciles 14 provinces and two cities to the geographically assigned population. The [1946 overview](https://commons.wikimedia.org/wiki/File:Administrative_division_of_Poland_(1946).svg) identifies cities by markers. Warsaw and Łódź must have separate polygons outside their surrounding provinces’ totals. Check the [June 1946 administrative map](https://commons.wikimedia.org/wiki/File:POLSKA_28-06-1946.png) and the [Łódź city atlas](https://nowa.mapa.lodz.pl/wp-content/uploads/pdf/atlas_miasta_Lodzi/Plansza_58R.pdf) before mapping this edition. The national row stays available.
+- **Ukraine and Moldova.** The [six complete Soviet tables](../rosters/README.md#soviet-republics-and-regions) include all republics. The four later censuses supply [706 regional returns](../geometry/soviet-regions.csv) across 50 republic-year grids. Each Ukrainian SSR grid has 26 areas. The Moldavian SSR has two in 1959 and 1970, Chișinău and the remainder. In 1979 and 1989 the republic totals have urban/rural splits only. See [geographic reconstruction and limits](../../../Research-notes.md#soviet-reporting-areas-from-1959-to-1989). The 1926 and 1939 tables retain every source row while local boundaries are under review.
 - **Türkiye.** The [1927 census](../../../Research-notes.md#east-thrace-in-1927) supplies 391 districts across 63 provinces. Both tile views group these on 82 comparison areas. The 21 mainland districts of East Thrace serve as a separate check. This placement uses later boundaries and leaves Yalova empty. The [1945, 1950, 1955, 1960 and 1965 censuses](../../../Research-notes.md#turkish-provinces-from-1945-to-1965) supply all 326 province returns once. Their boundaries are reconstructed. The archive retains all 57 returns from 1935 pending a reliable treatment of Hatay and older provincial borders.
 
 Only the verified imports above affect the map. On every import, compare the whole source roster with the mapped records, then verify the exact years, both window lengths and any competing editions in the browser. Preserve a national check separately from the district returns.

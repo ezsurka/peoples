@@ -64,7 +64,8 @@ def check(pw, url, mobile):
         page.wait_for_selector('#coverageDetail')
 
     page.select_option('#coverageScope', 'area')
-    assert 'No local units' in cell('MD', 1970)
+    assert 'No local units' in cell('MD', 1980)
+    assert 'Tiles 2' in cell('MD', 1970)
     assert page.locator('#coverageDetail [data-map="country-MD-1970-N"]').count() == 1
     assert 'No local units' in cell('AT', 1940)
     assert 'pupils only' in page.inner_text('#coverageDetail')
@@ -111,7 +112,7 @@ def check(pw, url, mobile):
     page.select_option('#coverageScope', 'all')
     cell('MD', 1960)
     follow('country-MD-1970-N')
-    assert 'No default local map' in page.inner_text('#detail')
+    assert page.locator('#detail [data-map="local-MD-1970-1-areas"]').count()==1
     assert page.evaluate("countryView() && year===1970 && !activeTable")
     assert not errors, errors
     page.context.close()

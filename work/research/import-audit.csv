@@ -306,6 +306,21 @@
 1956,+BG1956N,City,44,44,auto,44,0,0,0,0,0,44,0,0,0,0,0,0,0,0,Population Statistics · Bulgaria 1956,https://pop-stat.mashke.org/bulgaria-ethnic1956.htm
 1956,wBG1956N,District,13,13,auto,0,13,13,0,0,0,0,13,13,0,0,0,0,0,0,Population Statistics · Bulgaria 1956,https://pop-stat.mashke.org/bulgaria-ethnic1956reg.htm
 1956,wRO1956N,Municipality,1,1,auto,0,1,1,0,0,0,0,1,1,0,0,0,0,0,0,Population Statistics · Romania 1956,https://pop-stat.mashke.org/romania-ethnic-comm1956.htm
+1959,wAM1959N,Region,2,2,auto,2,2,2,0,0,0,2,2,2,0,0,0,0,0,0,Population Statistics · Armenian SSR 1959,https://pop-stat.mashke.org/ussr-ethnic1959.htm
+1959,wAZ1959N,Region,4,4,auto,4,4,4,0,0,0,4,4,4,0,0,0,0,0,0,Population Statistics · Azerbaijan SSR 1959,https://pop-stat.mashke.org/ussr-ethnic1959.htm
+1959,wBY1959N,Region,8,8,auto,8,8,8,0,0,0,8,8,8,0,0,0,0,0,0,Population Statistics · Byelorussian SSR 1959,https://pop-stat.mashke.org/ussr-ethnic1959.htm
+1959,wEE1959N,Region,2,2,auto,2,2,2,0,0,0,2,2,2,0,0,0,0,0,0,Population Statistics · Estonian SSR 1959,https://pop-stat.mashke.org/ussr-ethnic1959.htm
+1959,wGE1959N,Region,5,5,auto,5,5,5,0,0,0,5,5,5,0,0,0,0,0,0,Population Statistics · Georgian SSR 1959,https://pop-stat.mashke.org/ussr-ethnic1959.htm
+1959,wKG1959N,Region,4,4,auto,4,4,4,0,0,0,4,4,4,0,0,0,0,0,0,Population Statistics · Kirghiz SSR 1959,https://pop-stat.mashke.org/ussr-ethnic1959.htm
+1959,wKZ1959N,Region,16,16,auto,16,16,16,0,0,0,16,16,16,0,0,0,0,0,0,Population Statistics · Kazakh SSR 1959,https://pop-stat.mashke.org/ussr-ethnic1959.htm
+1959,wLT1959N,Region,2,2,auto,2,2,2,0,0,0,2,2,2,0,0,0,0,0,0,Population Statistics · Lithuanian SSR 1959,https://pop-stat.mashke.org/ussr-ethnic1959.htm
+1959,wLV1959N,Region,2,2,auto,2,2,2,0,0,0,2,2,2,0,0,0,0,0,0,Population Statistics · Latvian SSR 1959,https://pop-stat.mashke.org/ussr-ethnic1959.htm
+1959,wMD1959N,Region,2,2,auto,2,2,2,0,0,0,2,2,2,0,0,0,0,0,0,Population Statistics · Moldavian SSR 1959,https://pop-stat.mashke.org/ussr-ethnic1959.htm
+1959,wRU1959N,Region,73,73,auto,73,73,73,0,0,0,73,73,73,0,0,0,0,0,0,Population Statistics · Russian SFSR 1959,https://pop-stat.mashke.org/ussr-ethnic1959.htm
+1959,wTJ1959N,Region,4,4,auto,4,4,4,0,0,0,4,4,4,0,0,0,0,0,0,Population Statistics · Tajik SSR 1959,https://pop-stat.mashke.org/ussr-ethnic1959.htm
+1959,wTM1959N,Region,5,5,auto,5,5,5,0,0,0,5,5,5,0,0,0,0,0,0,Population Statistics · Turkmen SSR 1959,https://pop-stat.mashke.org/ussr-ethnic1959.htm
+1959,wUA1959N,Region,26,26,auto,26,26,26,0,0,0,26,26,26,0,0,0,0,0,0,Population Statistics · Ukrainian SSR 1959,https://pop-stat.mashke.org/ussr-ethnic1959.htm
+1959,wUZ1959N,Region,11,11,auto,11,11,11,0,0,0,11,11,11,0,0,0,0,0,0,Population Statistics · Uzbek SSR 1959,https://pop-stat.mashke.org/ussr-ethnic1959.htm
 1960,ksh01,Capital city,2,2,auto,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,KSH · 1960 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/01/data/tabhun/1/prnt01_9_0.html
 1960,wCH1960,Municipality,3095,3095,auto,3095,3095,3095,3095,3095,3095,0,0,0,0,0,0,0,0,0,Swiss Federal Statistical Office · Switzerland 1960,https://statistik.admin.ch/en/asset/32067221
 1960,ksh02,County,2,2,auto,1,1,0,1,1,0,1,1,0,0,0,0,0,0,0,KSH · 1960 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/02/data/tabhun/1/prnt01_9_0.html
@@ -393,6 +408,21 @@
 1970,ksh19,County,1,1,auto,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,KSH · 1970 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/19/data/tabhun/1/prnt01_9_0.html
 1970,ksh20,County,1,1,auto,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,KSH · 1970 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/20/data/tabhun/1/prnt01_9_0.html
 1970,xFI1970L,Historical municipality,515,515,auto,515,515,515,515,515,515,0,0,0,0,0,0,515,515,515,Population Statistics · Finland 1970,https://pop-stat.mashke.org/finland-lang1970.htm
+1970,wAM1970N,Region,2,2,auto,2,2,2,0,0,0,2,2,2,0,0,0,0,0,0,Population Statistics · Armenian SSR 1970,https://pop-stat.mashke.org/ussr-ethnic1970.htm
+1970,wAZ1970N,Region,4,4,auto,4,4,4,0,0,0,4,4,4,0,0,0,0,0,0,Population Statistics · Azerbaijan SSR 1970,https://pop-stat.mashke.org/ussr-ethnic1970.htm
+1970,wBY1970N,Region,7,7,auto,7,7,7,0,0,0,7,7,7,0,0,0,0,0,0,Population Statistics · Byelorussian SSR 1970,https://pop-stat.mashke.org/ussr-ethnic1970.htm
+1970,wEE1970N,Region,2,2,auto,2,2,2,0,0,0,2,2,2,0,0,0,0,0,0,Population Statistics · Estonian SSR 1970,https://pop-stat.mashke.org/ussr-ethnic1970.htm
+1970,wGE1970N,Region,5,5,auto,5,5,5,0,0,0,5,5,5,0,0,0,0,0,0,Population Statistics · Georgian SSR 1970,https://pop-stat.mashke.org/ussr-ethnic1970.htm
+1970,wKG1970N,Region,5,5,auto,5,5,5,0,0,0,5,5,5,0,0,0,0,0,0,Population Statistics · Kirghiz SSR 1970,https://pop-stat.mashke.org/ussr-ethnic1970.htm
+1970,wKZ1970N,Region,18,18,auto,18,18,18,0,0,0,18,18,18,0,0,0,0,0,0,Population Statistics · Kazakh SSR 1970,https://pop-stat.mashke.org/ussr-ethnic1970.htm
+1970,wLT1970N,Region,2,2,auto,2,2,2,0,0,0,2,2,2,0,0,0,0,0,0,Population Statistics · Lithuanian SSR 1970,https://pop-stat.mashke.org/ussr-ethnic1970.htm
+1970,wLV1970N,Region,2,2,auto,2,2,2,0,0,0,2,2,2,0,0,0,0,0,0,Population Statistics · Latvian SSR 1970,https://pop-stat.mashke.org/ussr-ethnic1970.htm
+1970,wMD1970N,Region,2,2,auto,2,2,2,0,0,0,2,2,2,0,0,0,0,0,0,Population Statistics · Moldavian SSR 1970,https://pop-stat.mashke.org/ussr-ethnic1970.htm
+1970,wRU1970N,Region,88,88,auto,88,88,88,0,0,0,88,88,88,0,0,0,0,0,0,Population Statistics · Russian SFSR 1970,https://pop-stat.mashke.org/ussr-ethnic1970.htm
+1970,wTJ1970N,Region,4,4,auto,4,4,4,0,0,0,4,4,4,0,0,0,0,0,0,Population Statistics · Tajik SSR 1970,https://pop-stat.mashke.org/ussr-ethnic1970.htm
+1970,wTM1970N,Region,5,5,auto,5,5,5,0,0,0,5,5,5,0,0,0,0,0,0,Population Statistics · Turkmen SSR 1970,https://pop-stat.mashke.org/ussr-ethnic1970.htm
+1970,wUA1970N,Region,26,26,auto,26,26,26,0,0,0,26,26,26,0,0,0,0,0,0,Population Statistics · Ukrainian SSR 1970,https://pop-stat.mashke.org/ussr-ethnic1970.htm
+1970,wUZ1970N,Region,12,12,auto,12,12,12,0,0,0,12,12,12,0,0,0,0,0,0,Population Statistics · Uzbek SSR 1970,https://pop-stat.mashke.org/ussr-ethnic1970.htm
 1971,+HR1971N,Settlement,5782,5782,auto,5782,5782,5780,0,0,0,5782,5782,5780,0,0,0,0,0,0,Population Statistics · Croatia 1971,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1971.htm
 1971,tksi,Settlement,169,169,auto,169,169,169,0,0,0,169,169,169,0,0,0,0,0,0,László Sebők · Prekmurje · row 830,https://kisebbsegkutato.tk.elte.hu/adatbazis/muravidek-szlovenia-etnikai-statisztikaja-1870-2002#record-830
 1971,+SI1971N,Settlement,5239,5239,auto,5239,5239,5239,0,0,0,5239,5239,5239,0,0,0,0,0,0,Population Statistics · Slovenia 1971,https://pop-stat.mashke.org/yugoslavia-ethnic-loc1971.htm
@@ -427,6 +457,16 @@
 1977,vhr,Settlement,256,256,auto,256,252,229,0,0,0,256,252,229,0,0,0,0,0,0,Árpád E. Varga · Harghita · p. 78,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/hretn02.pdf#page=78
 1977,RO1977,Settlement,12,12,auto,12,12,12,0,0,0,12,12,12,0,0,0,0,0,0,Population Statistics · Romania 1977,https://pop-stat.mashke.org/romania-transylvania-ethnic-loc1977.htm
 1977,vcv,Settlement,128,128,auto,128,127,128,0,0,0,128,127,128,0,0,0,0,0,0,Árpád E. Varga · Covasna · p. 25,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cvetn02.pdf#page=25
+1979,wAZ1979N,Region,4,4,auto,4,4,4,0,0,0,4,4,4,0,0,0,0,0,0,Population Statistics · Azerbaijan SSR 1979,https://pop-stat.mashke.org/ussr-ethnic1979.htm
+1979,wBY1979N,Region,7,7,auto,7,7,7,0,0,0,7,7,7,0,0,0,0,0,0,Population Statistics · Byelorussian SSR 1979,https://pop-stat.mashke.org/ussr-ethnic1979.htm
+1979,wGE1979N,Region,5,5,auto,5,5,5,0,0,0,5,5,5,0,0,0,0,0,0,Population Statistics · Georgian SSR 1979,https://pop-stat.mashke.org/ussr-ethnic1979.htm
+1979,wKG1979N,Region,5,5,auto,5,5,5,0,0,0,5,5,5,0,0,0,0,0,0,Population Statistics · Kirghiz SSR 1979,https://pop-stat.mashke.org/ussr-ethnic1979.htm
+1979,wKZ1979N,Region,20,20,auto,20,20,20,0,0,0,20,20,20,0,0,0,0,0,0,Population Statistics · Kazakh SSR 1979,https://pop-stat.mashke.org/ussr-ethnic1979.htm
+1979,wRU1979N,Region,88,88,auto,88,88,88,0,0,0,88,88,88,0,0,0,0,0,0,Population Statistics · Russian SFSR 1979,https://pop-stat.mashke.org/ussr-ethnic1979.htm
+1979,wTJ1979N,Region,6,6,auto,6,6,6,0,0,0,6,6,6,0,0,0,0,0,0,Population Statistics · Tajik SSR 1979,https://pop-stat.mashke.org/ussr-ethnic1979.htm
+1979,wTM1979N,Region,6,6,auto,6,6,6,0,0,0,6,6,6,0,0,0,0,0,0,Population Statistics · Turkmen SSR 1979,https://pop-stat.mashke.org/ussr-ethnic1979.htm
+1979,wUA1979N,Region,26,26,auto,26,26,26,0,0,0,26,26,26,0,0,0,0,0,0,Population Statistics · Ukrainian SSR 1979,https://pop-stat.mashke.org/ussr-ethnic1979.htm
+1979,wUZ1979N,Region,14,14,auto,14,14,14,0,0,0,14,14,14,0,0,0,0,0,0,Population Statistics · Uzbek SSR 1979,https://pop-stat.mashke.org/ussr-ethnic1979.htm
 1980,tksk4,Locality / municipality,208,208,auto,208,208,207,0,0,0,208,208,207,0,0,0,0,0,0,Gyurgyík & Sebők · Slovakia · row 47,https://kisebbsegkutato.tk.elte.hu/adatbazis/nagyszombati-kerulet-1870-2021#record-47
 1980,tksk6,Locality / municipality,297,297,auto,297,297,296,0,0,0,297,297,296,0,0,0,0,0,0,Gyurgyík & Sebők · Slovakia · row 47,https://kisebbsegkutato.tk.elte.hu/adatbazis/nyitrai-kerulet-1870-2021#record-47
 1980,tksk7,Locality / municipality,293,293,auto,293,293,289,0,0,0,293,293,289,0,0,0,0,0,0,Gyurgyík & Sebők · Slovakia · row 665,https://kisebbsegkutato.tk.elte.hu/adatbazis/zsolnai-kerulet-1870-2021#record-665
@@ -472,6 +512,16 @@
 1981,wAT1981,Federal state,9,9,auto,9,9,9,9,9,9,0,0,0,0,0,0,0,0,0,Statistics Austria · Austria 1981,https://www.statistik.at/fileadmin/pages/402/Umgangssprache.ods
 1989,wLV1989N,Town / parish,500,500,auto,500,500,500,0,0,0,500,500,500,0,0,0,0,0,0,Population Statistics · Latvia 1989,https://pop-stat.mashke.org/latvia-ethnic-comm1989.htm
 1989,xAL1989N,District,26,26,auto,26,26,26,0,0,0,26,26,26,0,0,0,26,26,26,Population Statistics · Albania 1989,https://pop-stat.mashke.org/albania-ethnic1989.htm
+1989,wAZ1989N,Region,4,4,auto,4,4,4,0,0,0,4,4,4,0,0,0,0,0,0,Population Statistics · Azerbaijan SSR 1989,https://pop-stat.mashke.org/ussr-ethnic1989.htm
+1989,wBY1989N,Region,7,7,auto,7,7,7,0,0,0,7,7,7,0,0,0,0,0,0,Population Statistics · Byelorussian SSR 1989,https://pop-stat.mashke.org/ussr-ethnic1989.htm
+1989,wGE1989N,Region,5,5,auto,5,5,5,0,0,0,5,5,5,0,0,0,0,0,0,Population Statistics · Georgian SSR 1989,https://pop-stat.mashke.org/ussr-ethnic1989.htm
+1989,wKG1989N,Region,4,4,auto,4,4,4,0,0,0,4,4,4,0,0,0,0,0,0,Population Statistics · Kirghiz SSR 1989,https://pop-stat.mashke.org/ussr-ethnic1989.htm
+1989,wKZ1989N,Region,18,18,auto,18,18,18,0,0,0,18,18,18,0,0,0,0,0,0,Population Statistics · Kazakh SSR 1989,https://pop-stat.mashke.org/ussr-ethnic1989.htm
+1989,wRU1989N,Region,88,88,auto,88,88,88,0,0,0,88,88,88,0,0,0,0,0,0,Population Statistics · Russian SFSR 1989,https://pop-stat.mashke.org/ussr-ethnic1989.htm
+1989,wTJ1989N,Region,6,6,auto,6,6,6,0,0,0,6,6,6,0,0,0,0,0,0,Population Statistics · Tajik SSR 1989,https://pop-stat.mashke.org/ussr-ethnic1989.htm
+1989,wTM1989N,Region,5,5,auto,5,5,5,0,0,0,5,5,5,0,0,0,0,0,0,Population Statistics · Turkmen SSR 1989,https://pop-stat.mashke.org/ussr-ethnic1989.htm
+1989,wUA1989N,Region,26,26,auto,26,26,26,0,0,0,26,26,26,0,0,0,0,0,0,Population Statistics · Ukrainian SSR 1989,https://pop-stat.mashke.org/ussr-ethnic1989.htm
+1989,wUZ1989N,Region,12,12,auto,12,12,12,0,0,0,12,12,12,0,0,0,0,0,0,Population Statistics · Uzbek SSR 1989,https://pop-stat.mashke.org/ussr-ethnic1989.htm
 1990,ksh01,Capital city,2,2,auto,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,KSH · 1990 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/01/data/tabhun/1/prnt01_9_0.html
 1990,wCH1990,Municipality,3021,3021,auto,3021,3021,3021,3021,3021,3021,0,0,0,0,0,0,0,0,0,Swiss Federal Statistical Office · Switzerland 1990,https://statistik.admin.ch/en/asset/32067221
 1990,ksh02,County,2,2,auto,1,1,0,1,1,0,1,1,0,0,0,0,0,0,0,KSH · 1990 · Table 1.1.9,https://nepszamlalas2001.hu/hun/kotetek/06/02/data/tabhun/1/prnt01_9_0.html

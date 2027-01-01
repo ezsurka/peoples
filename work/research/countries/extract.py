@@ -2691,8 +2691,8 @@ REPUBLICS = {
 REPUBLIC = {'Российск': ('RU', 'Russian SFSR'), 'Белорусск': ('BY', 'Byelorussian SSR'),
             'Украинск': ('UA', 'Ukrainian SSR'), 'Азербайджанск': ('AZ', 'Azerbaijan SSR'),
             'Армянск': ('AM', 'Armenian SSR'), 'Грузинск': ('GE', 'Georgian SSR'),
-            'Казахск': ('KZ', 'Kazakh SSR'), 'Киргизск': ('KG', ''), 'Таджикск': ('TJ', ''),
-            'Туркменск': ('TM', ''), 'Узбекск': ('UZ', ''), 'Латвийск': ('LV', 'Latvian SSR'),
+            'Казахск': ('KZ', 'Kazakh SSR'), 'Киргизск': ('KG', 'Kirghiz SSR'), 'Таджикск': ('TJ', 'Tajik SSR'),
+            'Туркменск': ('TM', 'Turkmen SSR'), 'Узбекск': ('UZ', 'Uzbek SSR'), 'Латвийск': ('LV', 'Latvian SSR'),
             'Литовск': ('LT', 'Lithuanian SSR'), 'Молдавск': ('MD', 'Moldavian SSR'),
             'Эстонск': ('EE', 'Estonian SSR'), 'ССР Армении': ('AM', 'Armenian SSR'),
             'ССР Грузии': ('GE', 'Georgian SSR')}
@@ -2761,8 +2761,8 @@ def autonomous_republics(rows, url, indices, names):
             url, 'Population by region, ' + label, note, groups)
 
 
-def eastern(cache):
-    for year in [*REPUBLICS, 2002, 2010, 2021]:
+def eastern(cache, years=(*REPUBLICS, 2002, 2010, 2021)):
+    for year in years:
         soviet = year in REPUBLICS
         url, rows = population_table(cache, ('ussr' if soviet else 'russia') + '-ethnic' + str(year))
         start = 1 if soviet else 2
@@ -2782,8 +2782,6 @@ def eastern(cache):
             components.append(values)
             if soviet:
                 [(code, territory)] = [v for k, v in REPUBLIC.items() if row[0].startswith(k)]
-                if not territory:
-                    continue  # The four Central Asian republics remain in the cross-check only.
                 territory += ' · USSR'
                 note = 'The republic as enumerated, including its non-European territory. The union total is a control only.'
                 if code == 'RU' and year == 1926:

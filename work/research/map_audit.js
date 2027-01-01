@@ -86,6 +86,33 @@
     }
     return {countries,units:ids.size,rows:points.size,population}
   }
+  // The regional and republic totals are independent rows of each source.
+  // Never sum nested autonomies twice, keep only the chosen census per republic.
+  function checkRepublics(start,width,style,measure,countries){
+    const dates=[1989,1979,1970,1959].filter(y=>y>=start&&y<start+width);
+    if(!dates.length)return;
+    const codes='RU UA BY KZ KG TJ TM UZ AZ GE AM LV LT MD EE'.split(' ');
+    const rows=mapped.filter(a=>sovietRegion(a.r[2]));
+    if(measure==='lang')return check(!rows.length,'Nationality on language map');
+    for(const [i,co] of codes.entries()){
+      const y=dates.find(t=>t<=1970||i<10);
+      const group=rows.filter(a=>mapTerritory(a)===co);
+      if(!y||co==='BY'&&db.additions.xBY1999N&&start+width>1999){
+        check(!group.length,'Superseded or republic-only '+co);
+        continue
+      }
+      const series='w'+co+y+'N',ids=new Set();
+      const total=db.countryReturns[co][3].find(r=>r[0]===y&&r[1]==='N')[3];
+      for(const a of group){
+        const [q,...rest]=a.parts||[a],id=q.p[6];
+        check(!rest.length&&q.r[2]===series&&q.r[0]===y&&!ids.has(q.r[5]),'Mixed regions '+series);
+        check(id.startsWith('DSV'+co)&&(style==='pie'||geometryID(a)===id),'Wrong region '+id);
+        ids.add(q.r[5])
+      }
+      check(group.reduce((sum,a)=>sum+a.r[3],0)===total,'Republic total '+series+' '+group.length);
+      if(co==='UA')check(ids.size===26&&countries.UA===26,'Overlapping Ukrainian local inventories');
+    }
+  }
   function period(width,measure){
     grouped=width!==1;windowSize=grouped?width:10;offsetYear=0;preferredYear=null;
     const dates=new Map(years.map(t=>[grouped?firstYear(t):t,t]));
@@ -97,6 +124,7 @@
         check(year===t&&!loadingTiles&&!loadingSeries,'Deferred date');
         if(basis!==measure)continue; // This date has no such filter.
         const stats=scan(grouped?null:measure+'_'+style);
+        checkRepublics(start,width,style,measure,stats.countries);
         if(start<=1927&&1927<start+width&&measure!=='eth'){
           const pie=style==='pie',totals=new Map(),lines=new Set();
           const rows=mapped.filter(a=>mapTerritory(a)==='TR');

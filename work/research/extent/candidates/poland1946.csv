@@ -1,0 +1,38 @@
+row,section,territory,part,total,Polish,Pending verification or rehabilitation,German,Other
+1,national,Polska,Ogółem,23929757,20520178,417431,2288300,399526
+2,national,Polska,Miasta,7424589,6395670,189911,785450,53558
+3,national,Polska,Wieś,16200846,14124508,227520,1502850,345968
+4,previous,Ziemie dawne,Razem,18803360,17948553,229429,251861,373517
+5,subset,byłe Wolne M. Gdańsk,Razem,200057,153088,6458,39518,993
+6,previous,Ziemie dawne,Miasta,5618793,5384900,109214,83753,40926
+7,subset,byłe Wolne M. Gdańsk,Miasta,150582,127098,4416,18179,889
+8,previous,Ziemie dawne,Wieś,13184567,12563653,120215,168108,332591
+9,subset,byłe Wolne M. Gdańsk,Wieś,49475,25990,2042,21339,104
+10,recovered,Ziemie odzyskane,Razem,4822075,2571625,188002,2036439,26009
+11,recovered,Ziemie odzyskane,Miasta,1805796,1010770,80697,701697,12632
+12,recovered,Ziemie odzyskane,Wieś,3016279,1560855,107305,1334742,13377
+13,city,M. st. Warszawa,,478755,477644,24,14,1073
+14,province,Warszawskie,,2114415,2083403,14721,14812,1479
+15,city,M. Łódź,,496929,458371,2723,24321,11514
+16,province,Łódzkie,,1772420,1705076,5691,58878,2775
+17,province,Kieleckie,,1717303,1714012,1066,571,1654
+18,province,Lubelskie,,1889650,1796836,614,233,91967
+19,province,Białostockie,,917563,796625,1971,2452,116515
+20,subtotal,Białostockie,ziemie dawne,881094,763566,1140,316,116072
+21,subtotal,Białostockie,ziemie odzyskane,36469,33059,831,2136,443
+22,province,Olsztyńskie,*,351828,247616,4612,98466,1134
+23,province,Gdańskie,,732150,574522,53962,100517,3149
+24,subtotal,Gdańskie,ziemie dawne,604975,503160,51293,48232,2290
+25,subset,Gdańskie,byłe Wolne M. Gdańsk,200057,153088,6458,39518,993
+26,subtotal,Gdańskie,ziemie odzyskane,127175,71362,2669,52285,859
+27,province,Pomorskie,,1406453,1341351,17684,44816,2602
+28,province,Szczecińskie,*,892567,405411,5933,473954,7269
+29,province,Poznańskie,,2422113,2318968,33577,65725,3843
+30,subtotal,Poznańskie,ziemie dawne,2149099,2076946,28165,41167,2821
+31,subtotal,Poznańskie,ziemie odzyskane,273014,242022,5412,24558,1022
+32,province,Wrocławskie,*,1941149,681671,9215,1239309,10954
+33,province,Śląskie,,2823351,2396808,257475,161604,7464
+34,subtotal,Śląskie,ziemie dawne,1623478,1506324,98145,15873,3136
+35,subtotal,Śląskie,ziemie odzyskane,1199873,890484,159330,145731,4328
+36,province,Krakowskie,,2133389,2106981,6274,2466,17668
+37,province,Rzeszowskie,,1535400,1414883,1889,162,118466

@@ -66,7 +66,7 @@ function cautions(p,r){
     return 'This district has no verified match on the later grid. Its return is shown separately.';
   if(db.additions?.[r[2]])return tableNote(r[2]);
   const [t,,s]=r,cn=s.replace(/^\+/,'').slice(0,2);
-  if(stateReturn(s)||czechDistrict(s)||turkishProvince(s)||['wBG1956N','wTR1927L','wMD1930N'].includes(s))return db.ext[s][5];
+  if(stateReturn(s)||czechDistrict(s)||turkishProvince(s)||sovietRegion(s)||['wBG1956N','wTR1927L','wMD1930N'].includes(s))return db.ext[s][5];
   if(s==='+BG1956N')return 'Pie charts show 44 towns. Switch to Tiles or Historic Tiles for all 13 districts, including the rural population.';
   if(s==='wPMR04')return 'The 2004 Transnistrian census follows its own reporting districts and city councils. The modern outlines approximate their extent.';
   if(s==='wAT018'&&['AT01803','AT01804'].includes(p[6]))return 'Dornbirn and Feldkirch share the earlier Feldkirch district outline.';

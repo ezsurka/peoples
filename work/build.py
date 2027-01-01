@@ -83,6 +83,8 @@ from research.turkey import attach_provinces
 attach_provinces(data)
 from research.bessarabia import attach_bessarabia
 attach_bessarabia(data)
+from research.soviet import attach_soviet
+attach_soviet(data)
 from research.ukraine import attach_ukraine
 attach_ukraine(data)
 from research.check_rosters import verify_observations

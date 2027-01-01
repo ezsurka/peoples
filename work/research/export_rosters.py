@@ -79,10 +79,44 @@ def comparison():
     return result.getvalue().encode('utf-8-sig')
 
 
+POLAND = HERE/'extent/candidates/poland1946.csv'
+
+
+def check_poland():
+    # GUS, 14 February 1946, supplement XVI. The next table (p. 1)
+    # confirms the June 28 administrative geography. Notes a/b qualify the counts.
+    with POLAND.open() as source:
+        reader = csv.reader(source)
+        header = next(reader)
+        rows = list(reader)
+    assert [int(r[0]) for r in rows]==list(range(1,38))
+    vectors = {int(i):list(map(int,counts)) for i,_,_,_,*counts in rows}
+    local = [int(i) for i,level,*_ in rows if level in ('city','province')]
+    assert local==[13,14,15,16,17,18,19,22,23,27,28,29,32,33,36,37]
+    unassigned = 304322
+    for i,counts in vectors.items():
+        assert counts[0]-sum(counts[1:])==(unassigned if i==1 else 0)
+    # The former Free City occurs twice, within the previous lands and Gdańsk.
+    assert vectors[5]==vectors[25]
+    for parent,children in [(1,[2,3]),(1,[4,10]),(1,local),(2,[6,11]),(3,[8,12]),
+                            (4,[6,8]),(5,[7,9]),(10,[11,12]),(10,[21,22,26,28,31,32,35]),
+                            (19,[20,21]),(23,[24,26]),(29,[30,31]),(33,[34,35])]:
+        total = list(map(sum,zip(*(vectors[k] for k in children),strict=True)))
+        if parent==1:
+            total[0] += unassigned
+        assert total==vectors[parent],parent
+    nation, = [r for r in read_csv(HERE/'countries/returns.csv')
+               if r['code']=='PL' and r['year']=='1946' and r['basis']=='N']
+    assert int(nation['total'])==vectors[1][0]
+    assert json.loads(nation['groups'])=={**dict(zip(header[5:],vectors[1][1:],strict=True)),
+                                           'Outside the nationality breakdown':unassigned}
+
+
 def export(path):
     verify_map()
     verify()
     check_albania()
+    check_poland()
     check_moldavia()
     soviet_tables.verify()
     census()
@@ -91,12 +125,13 @@ def export(path):
     list(bulgarian_districts())
     for year in index():
         read_provinces(year)
-    files = [ALBANIA, MAP/'turkey.csv', *sorted(MAP.glob('turkey*.csv.gz')), HERE/'geometry/turkish-districts.csv',
+    files = [ALBANIA, POLAND, MAP/'turkey.csv', *sorted(MAP.glob('turkey*.csv.gz')), HERE/'geometry/turkish-districts.csv',
              HERE/'extent/dataset-audit.csv', HERE/'source-rows.csv', HERE/'source-rows.zip',
              *sorted(FOLDER.glob('*.csv.gz')), FOLDER/'README.md', FOLDER/'index.csv', FOLDER/'controls.csv',
              HERE/'additional-datasets.csv', HERE.parent/'census-coverage.csv', HERE/'extent/import-audit.csv',
              HERE/'extent/map-coverage.csv', OUTPUT,
-             *(soviet_tables.filename(year) for year in soviet_tables.CONTROLS),
+             *(soviet_tables.filename(year) for year in soviet_tables.SOURCES),
+             MAP/'soviet-columns.csv', HERE/'geometry/soviet-regions.csv', HERE/'geometry/soviet-sources.csv',
              *(MAP/name for name in ('czechia.csv','bulgaria1956.csv','bulgaria1956-cities.csv',
                                      'turkey1927.csv','bessarabia1930.csv'))]
     checks = {}

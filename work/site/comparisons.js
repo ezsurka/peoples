@@ -54,6 +54,7 @@ function groupCandidates(ids){
 // A later census in the neighbouring country cannot supply a missing city.
 function censusTerritory(r){
   const s=r[2];
+  if(sovietRegion(s))return s.slice(1,3);
   if(s[0]==='v')return 'RO';
   if(s.startsWith('tksk'))return 'SK';
   if(s.startsWith('tksi'))return 'SI';
@@ -423,7 +424,7 @@ function comparisonMethod(tile){
     tr('Linked boundary')+' · '+tr('Partial coverage. This return covers only part of the area.');
   if(tile.origins&&[...tile.origins.values()].some(k=>tileOwner(k,tile.r)===tile.comparisonID))
     return nameLanguage==='en'?'Published village links take priority. Other returns follow nearby namesakes and then land overlap.':tr('Historic Tiles join local boundaries.');
-  if(turkishProvince(tile.r[2])||['wTR1927L','wMD1930N'].includes(tile.r[2]))return geometryDetails(tile.outline,tile.r);
+  if(sovietRegion(tile.r[2])||turkishProvince(tile.r[2])||['wTR1927L','wMD1930N'].includes(tile.r[2]))return geometryDetails(tile.outline,tile.r);
   if(tile.r[2]==='wBG1956N')return 'The 1956 district total includes every town and village. Its outline comes from the 1951–1959 district map.';
   if(czechDistrict(tile.r[2]))return tile.r[0]<1961?'The district uses its own census boundary.':'The district follows the 1991 identifier. Its reported population refers to the boundary at the census date.';
   if(nativeCensus(tile.outline))return 'The area joins whole census units across boundary changes. Earlier and later returns use the same comparison ID.';

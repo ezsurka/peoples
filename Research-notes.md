@@ -1313,6 +1313,8 @@ The Slovak historical series can repeat a current municipality under a former se
 
 #### Ukraine and Moldova
 
+For the republics in 1959–1989, see [Soviet reporting areas](#soviet-reporting-areas-from-1959-to-1989).
+
 [Ukraine in 2001](https://peoples-of-europe.vercel.app/#ukraine-2001-areas) uses 10,375 [geoBoundaries council polygons](https://www.geoboundaries.org/api/current/gbOpen/UKR/ADM3/) from its 2021 inventory. The atlas matches nearby names, including accent variants, then tests point containment. The default map shows **29,186** [Datatowel settlement returns](https://datatowel.in.ua/langlomerator) covering 46,988,482 people, alongside the more detailed Transcarpathian series. The [separate edition](https://peoples-of-europe.vercel.app/#table-wUA01) restores 595 settlements to that source alone. All three views count the same 29,781 valid rows and 48,225,017 residents. They form 10,299 local and 3,766 historic areas. Government divisions changed after the census. The council inventory serves as a geographic reference. In Historic Tiles the same settlement keeps its council across editions, including at Mukachevo, where the 1910 polygon overlaps more of the neighboring council than its own.
 
 [Moldova](https://peoples-of-europe.vercel.app/#moldova-2024-historic) uses the **35 district and municipal headings** of its [2004](https://pop-stat.mashke.org/moldova-ethnic-loc2004.htm), [2014](https://pop-stat.mashke.org/moldova-ethnic-comm2014.htm) and [2024](https://pop-stat.mashke.org/moldova-ethnic-comm2024.htm) tables in the two area views. Their totals are 3,383,332, 2,804,801 and 2,409,207. The eight residents without language detail in Nisporeni in 2014 remain unallocated. Separate 2004 Transnistrian returns can fill Bender and Transnistria. Seven places falling in districts already covered by the Moldovan enumeration remain available in Pie charts.
@@ -1508,6 +1510,27 @@ The [2011](https://www.cso.ie/en/census/census2011reports/census2011boundaryfile
 
 The atlas links each changed unit to the largest overlap in the adjacent edition and includes other overlaps covering at least 10% of either unit. It joins those links across the three dates to form disjoint comparisons. This step identifies the larger groups in these two series. A census unit contributes all its residents to one group. For display, the atlas simplifies shared edges together and dissolves all members of each group for each date. The names follow the largest reporting unit in the latest census. Compare the local and grouped views to inspect coverage near changed boundaries.
 
+
+### Soviet reporting areas from 1959 to 1989
+
+Start in **Coverage**, select **Tiles**, then choose Ukraine or Moldova. Expand **Individual census years** to see a single edition. The four [Population Statistics tables](work/research/rosters/README.md#soviet-republics-and-regions) publish census nationality. The atlas imports complete editions, including the Caucasus, Central Asia, Siberia and the Pacific coast. Open the corresponding territory in Coverage to frame the full reporting area.
+
+| Census table | Republics with local areas | Areas | People in the local rows | Ukrainian SSR | Moldavian SSR local breakdown |
+|---|---:|---:|---:|---:|---|
+| [1959](https://pop-stat.mashke.org/ussr-ethnic1959.htm) | 15 | 166 | 208,826,650 | 41,869,046 | Chișinău 216,005 and the rest 2,668,472 |
+| [1970](https://pop-stat.mashke.org/ussr-ethnic1970.htm) | 15 | 184 | 241,720,134 | 47,126,517 | Chișinău council 363,940 and the rest 3,204,933 |
+| [1979](https://pop-stat.mashke.org/ussr-ethnic1979.htm) | 10 | 181 | 247,738,857 | 49,609,333 | Republic and urban/rural totals only |
+| [1989](https://pop-stat.mashke.org/ussr-ethnic1989.htm) | 10 | 175 | 270,195,344 | 51,452,034 | Republic and urban/rural totals only |
+
+**Pie charts** place one marker inside the largest polygon of each reporting area. Each pie shows the published population split. The marker may be far from the administrative seat. **Tiles** and **Historic Tiles** share the same 706 region returns. Each reported region is already a whole comparison unit. A change of footprint gets its own identifier. Unchanged regions reuse the same drawing. **Regional history** keeps all 15 republic observations separately each year. In 1979 and 1989 the Armenian, Estonian, Latvian, Lithuanian and Moldavian SSRs have no regional division in these tables. Their national figures do not produce local tiles.
+
+**Choosing a year.** The Ukrainian SSR has Kyiv and 25 regions in each census, with Sevastopol included in Crimea. In 1940–59 the 1959 grid replaces the smaller 1941 Transcarpathian inventory. Select 1941 to see those settlements. For 1960–79, Ukraine uses 1979. Moldova uses 1970, the latest eligible local edition. For 1980–99, Ukraine uses 1989. Choosing just the 1960s gives neither country a local census from this series. A 1970 count first appears in the 1970s.
+
+**Checks.** The [row register](work/research/geometry/soviet-regions.csv) records the source name and row, republic, area code and display label. The [column key](work/research/map/soviet-columns.csv) identifies the additive categories in each heading. All regional populations reconcile exactly with the corresponding republic figures. For 1970, 1979 and 1989 every regional category sum also agrees. The 1959 table groups some minorities under Other at the regional scale. Keep the published counts at their own level. A person already present in a parent area, urban subtotal or “including” column cannot be added a second time.
+
+**Boundary quality.** These are reconstructed reporting areas. The 2025 World Polygons perimeter supplies shared land edges. The [input register](work/research/geometry/soviet-sources.csv) records versions, credits, licences, download locations and checksums. The [compiler](work/research/geometry/soviet.py) groups Natural Earth units and geoBoundaries districts to match each table, including the reorganisation of [Molodechno in 1960](https://pravo.levonevsky.org/bazaby09/sbor93/text93871.htm) and [changes in Central Asia](https://geo.1sept.ru/article.php?ID=200102809). The [1989 administrative map](https://maps.lib.utexas.edu/maps/commonwealth/soviet_union_admin_1989.pdf) supplies a visual reference. The former Nagorno-Karabakh autonomous area combines features 6–12 from the [International Crisis Group file](https://github.com/CrisisGroup/nk-data-repo). The sources have been projected, grouped and fitted to the common perimeter.
+
+The reconstruction follows the headings as published. Some use a different administrative date from census day. Later city limits, district transfers and coastlines can differ from historical lines, especially for Moscow, Chișinău and the former Central Asian oblasts. Rebuilding the borders together keeps the two sides of each frontier on identical vertices. The build rejects overlapping areas, missing or repeated rows and a difference above 0.01% between a republic’s mapped area and its reference land. These tests establish coverage of the reference grid. The historical accuracy of individual borders still depends on the source maps.
 
 ### Bessarabia in 1930
 
@@ -1803,26 +1826,26 @@ The [research catalogue](https://peoples-of-europe.vercel.app/additional-dataset
 
 [Coverage](https://peoplesofeurope.vercel.app/#coverage) separates the **Regional history** sources from the units that appear in **Pie charts**, **Tiles** and **Historic Tiles**. Pick a view and a 10- or 20-year window. Select a cell to compare its default map with individual census years and separate tables. A single mapped unit can be a city, a district or a whole state. The number of units by itself says nothing about the share of the country's land or population covered.
 
-The December 2026 import check covered 52 country series from 1880. A window counts once per country if at least one source or map unit qualifies. The 2020 window is still in progress.
+The [January 2027 comparison](work/research/extent/national-search.md) tracks the same 20 focus territories from 1880, regardless of how many other territories enter through whole datasets. Each window counts once per territory if at least one source or map unit qualifies. The 2020 window is still in progress.
 
 | Window | Possible | Regional evidence | Pie charts | Tiles | Historic Tiles | Regional evidence with no default Tiles |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 20 years | 416 | 387 | 152 | 152 | 150 | 235 |
-| 10 years | 780 | 662 | 236 | 236 | 233 | 427 |
+| 20 years | 160 | 159 | 121 | 121 | 120 | 38 |
+| 10 years | 300 | 283 | 188 | 188 | 186 | 96 |
 
-The columns can overlap. One ten-year window has a local return without a country record. The national review covers only the five countries below. It includes qualifying estimates and surveys. The local counts include partial observations, which can have a different date, question, population or territory.
+The columns can overlap. The national review covers the five countries below and includes qualifying estimates and surveys. The local counts include partial observations, which can have a different date, question, population or territory.
 
 | Country | Nationwide sources, 20 / 10 years | Tiles, 20 / 10 years | Historic Tiles, 20 / 10 years |
 | --- | ---: | ---: | ---: |
 | Austria | 7 / 10 | 7 / 12 | 7 / 12 |
 | Slovenia | 8 / 15 | 7 / 13 | 7 / 13 |
-| Ukraine | 6 / 11 | 5 / 8 | 5 / 8 |
+| Ukraine | 6 / 11 | 7 / 11 | 7 / 11 |
 | North Macedonia | 7 / 12 | 6 / 9 | 6 / 9 |
-| Bulgaria | 8 / 14 | 4 / 4 | 3 / 3 |
+| Bulgaria | 8 / 14 | 4 / 4 | 4 / 4 |
 
 - **Austria** has state data from 1920 to 1991 with gaps. The 1949 Carinthia register counts pupils. Only the 1971, 1981 and 1991 state tables cover all nine states, and their totals refer to Austrian citizens.
 - **Slovenia and North Macedonia** illustrate why partial results need labels. Slovenia's 1931 local data cover Prekmurje. The 1931 return for North Macedonia is available at country level. For 1948, 1953, 1961, 1971 and 1981, open the Yugoslav tables for complete district or municipal rosters. The alternative tables stay separate from the settlement series.
-- **Ukraine** has a [1970 republic total](https://peoplesofeurope.vercel.app/#country-UA-1970-N). There are no local returns for that census. The [2001 map](https://peoplesofeurope.vercel.app/#local-UA-2001-1-areas) has 29,611 points, 10,269 tiles and 3,736 historic units. The number of settlement observations differs from the number of polygons.
+- **Ukraine** has a [1970 republic total](https://peoples-of-europe.vercel.app/#country-UA-1970-N) and [26 local regions](https://peoples-of-europe.vercel.app/#local-UA-1970-1-areas) with the same population. The [default 2001 map](https://peoples-of-europe.vercel.app/#local-UA-2001-1-areas) shows 29,611 points, 10,269 tiles and 3,736 historic units. The [separate 2001 table](https://peoples-of-europe.vercel.app/#table-wUA01-UA) has 29,781 points, 10,299 tiles and 3,766 historic units. The number of settlement observations differs from the number of polygons.
 - **Bulgaria** has local data for 1926, 1956, 2011 and 2021. In 1926, the default local ethnicity map has 15 city returns. The [language table](https://peoplesofeurope.vercel.app/#table-xBG1926L-BG) has 91 reporting units. In [1956](#bulgaria-in-1956) the two tile views use all 13 census districts. The 44 town returns appear in Pie charts.
 - **Montenegro** has [one local return](https://peoplesofeurope.vercel.app/#local-ME-1953-1-areas) for 16,324 people in 1953. The [district edition](https://peoplesofeurope.vercel.app/#table-xYU1953N-ME) covers 419,873 people in 11 returns. Those districts share [one comparison outline](https://peoplesofeurope.vercel.app/#table-xYU1953N-ME-historic). Adding the two editions would count some people twice.
 
