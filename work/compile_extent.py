@@ -71,9 +71,7 @@ def caspian_shores(folder):
         yield rounded(project(sh.get_coordinates(ring)), scale)
 
 
-def backdrop(folder, bounds, write):
-    """Keep full detail around the census mask and lighter context elsewhere."""
-    records = list(paths((BUILT/'modern.bin').read_bytes()))
+def african_mainland(records):
     # Suez separates the African mainland ring. Remove just this landmass
     # and its borders. Keep Spain and the nearby Mediterranean islands.
     tunis = project(np.array([[10., 36.]]))[0]*scale
@@ -81,6 +79,13 @@ def backdrop(folder, bounds, write):
                  and sh.contains_xy(Polygon(coords), *tunis)]
     africa = Polygon(mainland).buffer(0.005*scale)
     sh.prepare(africa)
+    return mainland, africa
+
+
+def backdrop(folder, bounds, write):
+    """Keep full detail around the census mask and lighter context elsewhere."""
+    records = list(paths((BUILT/'modern.bin').read_bytes()))
+    mainland, africa = african_mainland(records)
     west, north, east, south = np.array(bounds.bounds)*scale
     atlantic_y = project(np.array([[0., 62.]]))[0,1]*scale
     for rank, coords in records:

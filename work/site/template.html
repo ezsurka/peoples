@@ -73,6 +73,8 @@
       <label id="referenceRow">Area boundaries<select id="reference"><option value="official">Automatic · finest coverage</option><option value="historic">Historical reference</option></select></label>
       <label>National borders<select id="borders"><option value="auto">Modern + historical</option><option value="modern">Modern only</option><option value="off">Hide borders</option></select></label>
       <small id="borderExplain"></small>
+      <label class="check" id="railRow"><input type="checkbox" checked id="railways" aria-describedby="railNote">Railways<span aria-hidden="true" class="railSample"></span><span id="railYear" dir="ltr"></span></label>
+      <small id="railNote" hidden>Partial coverage after 1921.</small>
       <label id="sizeRow">Circle scale <output id="sizeValue" for="size">100%</output><input id="size" type="range" min="25" max="200" value="100" step="5"></label>
       <label class="check"><input type="checkbox" checked id="labels">Place names</label>
       <label class="check"><input type="checkbox" checked id="rivers">Rivers and lakes</label>

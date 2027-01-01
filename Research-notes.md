@@ -7,6 +7,16 @@ The geographic selection combines [HistoGIS 9950](https://histogis.acdh.oeaw.ac.
 
 The 116 South Tyrolean municipal outlines come from the [2021 Eurostat GISCO local administrative units](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units), [1:1 million scale](https://gisco-services.ec.europa.eu/distribution/v2/lau/shp/LAU_RG_01M_2021_3035.shp.zip). Each ISTAT municipality code links one outline to all six language surveys. The dotted line marks this modern reference geography. It cannot establish the exact historical boundary. [Noncommercial use](https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units). © EuroGeographics for the administrative boundaries.
 
+## Railways
+
+The linework records construction over time. A single year includes openings by 31 December. A window ends just before the year printed at its right edge. For example, 1910–1920 includes 24,198 dated sections through 1919. Shift it one year forward and 285 more sections qualify, including the short section south of Cefa recorded in 1920. Choosing a preferred census within a window leaves the railway cutoff unchanged. Map layers shows the inclusive cutoff beside Railways.
+
+The atlas keeps built routes visible after closure. Locations are approximate, especially at town scale. A gap can mean that the date or route is unknown. A mapped section can represent part of a line, a historical alignment or one of several parallel tracks. Counts of sections measure the geometry in the atlas. They cannot be used to compare rail mileage or service levels.
+
+The early layer uses 20,386 paths dated 1834–1921 from [RShapes 1.0](https://icr.ethz.ch/data/rshapes/) by Carl Müller-Crepon and Luc Girardin. ETH Zürich describes a series through 1922. The latest year field in this download is 1921. The source digitizes maps by Bernard and Raymond Cima. The atlas selects, projects, simplifies and encodes the linework under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The requested citation is Lars-Erik Cederman, Luc Girardin, Carl Müller-Crepon and Yannick Pengl (2025), *Nationalism and the Transformation of the State. Border Change and Political Violence in the Modern World*, Cambridge University Press.
+
+[OpenHistoricalMap contributors](https://www.openhistoricalmap.org/copyright) supply 4,381 earlier sections for the England and Wales gap and 24,481 later sections across the map, including records through 2026. Both supplements are partial. Only public-domain or CC0 ways with usable dates enter the atlas. See the [source snapshots and date checks](work/research/geometry/README.md#railway-linework).
+
 ## Country census returns
 
 Choose **Regional history → Countries** or open the [country index](https://peoples-of-europe.vercel.app/country-coverage.html). Column headings open the map for a 20-year window. For example, [1940–1960](https://peoples-of-europe.vercel.app/#countries-1940) includes 1940 through 1959. Open a cell and choose a year and question for an exact census. The [source list](https://peoples-of-europe.vercel.app/country-returns.csv) includes its reporting unit, population base, locator, qualifications and map link. The [window inventory](https://peoples-of-europe.vercel.app/country-windows.csv) includes empty cells.

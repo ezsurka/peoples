@@ -183,8 +183,9 @@ function buildPaths(){
   cPaths=historicBlocks(db.historicLines);
 
   hydroPaths=db.hydro.map(([lake,rank,arr])=>({...path(arr,lake),lake,rank}));
+  indexRailways(db.railways);
   adminPaths=db.admin.map(a=>path(a));
-  for(let key of ['modern','historicLines','hydro','admin'])delete db[key];
+  for(let key of ['modern','historicLines','hydro','railways','admin'])delete db[key];
 }
 function buildSurveyPaths(){
   indexSurveyEdges(db.surveyLines||[]);
@@ -499,7 +500,15 @@ function ground(c=bg,px=0,py=0,covered=null){
     fillAreas(layer,covered);
     if(regionalView())drawRegionGaps(layer);else drawUnreported(layer);
     markBoundaries(layer,covered);
-    drawWater(layer,exposed)
+    drawWater(layer,exposed);
+    const cutoff=railwayCutoff();
+    if(cutoff!==null&&nearMapEdge()){
+      // Reuse the border surface before painting borders. Only the rail
+      // ink fades into the margin, never the underlying census areas.
+      const tracks=clearLayer(borderCanvas,layer);
+      drawRailways(tracks,exposed,z,cutoff);
+      fadeEdges(tracks,true);overlayBorders(layer,borderCanvas)
+    }else drawRailways(layer,exposed,z,cutoff)
   });
   makeBorders(borderCanvas,c,exposed,z,borderMode,borderYear,1,coast.ink);
   if(borderMode!=='off')fadeEdges(borderCanvas.getContext('2d'),true);
@@ -754,7 +763,7 @@ function bufferScale(){
 const recentFrames=[];
 function frameSettings(){
   return [areaPaintOrder,mapStyle,joinedTiles(),sectionMap,sectionFocus,z,W,H,dpr,selected,selectedBoundary()?.paths,
-    borderMode,borderYear,$('rivers').checked,$('local').checked,$('size').value,
+    borderMode,borderYear,railwayCutoff(),$('rivers').checked,$('local').checked,$('size').value,
     [...excludedColors].join('/')]
 }
 function setPanCanvas(canvas){

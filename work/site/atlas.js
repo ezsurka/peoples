@@ -423,7 +423,10 @@ let db,places,byID,byYear,years,ranked,all=[],topYear,stat,ready=false,focus=nul
 let W=0,H=0,dpr=1,cx=20.8,cy=merc(47.28),z=78,viewWidth=12,mapArea,drawId=0,dirty=true,hit=[],labelHits=[],highlight=null,pxMap,bg,fg,playTimer=null,coarse=false;
 let grouped=true,windowSize=10,offsetYear=0,preferredYear=null,steps=[],detailDistricts=new Set(),austrianView='local';
 const firstYear=y=>Math.floor((y-offsetYear)/windowSize)*windowSize+offsetYear;
-const rangeLabel=y=>firstYear(y)+'–'+(firstYear(y)+windowSize);
+// The right label is the start of the next window, not a year in this one.
+const lastYearOfWindow=start=>start+windowSize-1;
+const rangeLabel=y=>firstYear(y)+'–'+(lastYearOfWindow(firstYear(y))+1);
+const periodEnd=()=>mode==='c'&&grouped?lastYearOfWindow(firstYear(year)):year;
 const periodTitle=()=>mode==='c'&&grouped?rangeLabel(year):String(year);
 // A chart or named map can focus one census inside a window. Elsewhere
 // in the window, retain the latest eligible return. Slider steps reset it.
@@ -478,7 +481,7 @@ function matchGreekSelection(dates){
 }
 const eligible=(p,r,style=requestedStyle)=>tableEligible(r,style)&&resolutionVisible(r,style)&&matchMeasure(r)&&!(austrianView==='district'?localReturn(r):actualDistrict(p,r));
 function choose(p,y,asWindow=grouped,style=requestedStyle){
-  let t=asWindow?firstYear(y):y,last=asWindow?t+windowSize-1:t,found;
+  let t=asWindow?firstYear(y):y,last=asWindow?lastYearOfWindow(t):t,found;
   for(let r of censusSeries(p,style==='historic')){
     if(r[0]<t)continue;
     if(r[0]>last)break;
@@ -538,7 +541,7 @@ function dateOptions(){
  $('rangeSpan').textContent=rangeLabel(year);
  $('earlier').disabled=!inRange(lo-1);$('later').disabled=!inRange(lo+1);
  $('align').hidden=!offsetYear;
- const range=nameLanguage==='en'?`Includes ${lo} through ${lo+windowSize-1}. `:`${lo}–${lo+windowSize-1}. `;
+ const range=nameLanguage==='en'?`Includes ${lo} through ${lastYearOfWindow(lo)}. `:`${lo}–${lastYearOfWindow(lo)}. `;
  const preferred=preferredYear==null?'':nameLanguage==='en'?'Showing '+preferredYear+' where available, then the latest matching return.':tr('Year selected')+' '+preferredYear+'.';
  $('windowNote').textContent=grouped?range+(preferred||tr('Each place shows its latest matching return.'))+' '+tr('Select a date below for a single year.'):'The timeline follows this view. Choose a window to combine dates.';
  $('datesList').innerHTML=list.map(t=>`<button data-exact="${t}"><b>${t}</b><span>${surveyView()?'View percentages':'View this census'}</span>${icon('right')}</button>`).join('');
@@ -733,6 +736,7 @@ function styleControls(){
   for(const id of ['query','regionCount','noData','settings'])localize($(id))
 }
 function borderKey(){
+  railwayKey();
   const value=$('borders').value,old=value==='auto'&&cPaths.some(item=>item.lo<=borderYear&&item.hi>=borderYear);
   borderMode=value==='off'?'off':old?'both':'modern';
   const why=old?'Oak dashes show differing borders on 31 December '+borderYear+'. Shared sections appear in the modern color.':value==='auto'?'No historical border layer is available for '+borderYear+'. Only modern borders are shown.':'Only modern borders are shown.'

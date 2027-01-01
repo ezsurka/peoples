@@ -40,7 +40,7 @@ def inputs():
     patterns.extend('research/countries/' + name + '.py' for name in
                     ('__init__', 'rates', 'estimates', 'surveys', 'national', 'publish'))
     patterns.extend('site/' + name + '.js' for name in (
-        'atlas', 'map', 'motion', 'modern', 'tables', 'regions', 'names', 'fixed', 'refinements', 'linked', 'tiling',
+        'atlas', 'map', 'railways', 'motion', 'modern', 'tables', 'regions', 'names', 'fixed', 'refinements', 'linked', 'tiling',
         'territory', 'areas', 'comparisons', 'gaps', 'communes', 'coverage', 'assets', 'start', 'updates', 'data'))
     digest = sha256()
     for path in sorted({p for pattern in patterns for p in WORK.glob(pattern) if p.is_file()}):

@@ -212,8 +212,11 @@ function mapMargin(){
   margin=canvas;
   return canvas
 }
+function nearMapEdge(){
+  return db.modernInfo.scoped&&(mapArea.l< -10||mapArea.r>43||mapArea.t<merc(69)||mapArea.b>merc(38))
+}
 function fadeEdges(c,borders=false){
-  if(!db.modernInfo.scoped||mapArea.l>=-10&&mapArea.r<=43&&mapArea.t>=merc(69)&&mapArea.b<=merc(38))return;
+  if(!nearMapEdge())return;
   c.save();
   if(borders)c.globalCompositeOperation='destination-out';
   const {x,y,width,height}=marginBox;

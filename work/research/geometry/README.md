@@ -2,6 +2,21 @@
 
 The web and offline builds read the compiled files under `research/map`. Rebuilding a release needs no map downloads. For the census returns see [the catalogue](../README.md). [The published notes](../../../Research-notes.md#census-boundaries-added-across-the-atlas) explain which areas are approximations.
 
+## Railway linework
+
+The map uses the compiled [railways.json](../../built/railways.json). From `work/`, use `python3 -B -m research.geometry.railways /path/to/railways` to rebuild from the two raw files below. The command reuses the atlas's existing mainland exclusion and 2021 England and Wales polygons, so it needs `built/modern.bin` and `built/west.json`.
+
+| Input | Snapshot | SHA-256 |
+|---|---|---|
+| [RShapes.geojson](https://icr.ethz.ch/data/rshapes/RShapes.geojson) | RShapes 1.0, 20,661 features | `c1e52458c7b325153ce079d0d4f3a129fd3549ed21cb8cfce67bb8bf031fde68` |
+| `ohm.json` | [OpenHistoricalMap Overpass](https://overpass-api.openhistoricalmap.org/api/interpreter), 2027-01-01 11:24:13 UTC, 36,781 ways | `1fe01a30368dc785aab629f10e37b5907e89d41cbfe382b6986994f3784d61f3` |
+
+For a new snapshot send the `OHM_QUERY` in [railways.py](railways.py) to the Overpass endpoint as the `data` parameter. The service changes over time. Retain the original response and record the time and checksum. Treat a partial response as an error. Recheck the date split when updating either input.
+
+The import uses the RShapes year through 1921. Before 1922 an OpenHistoricalMap way qualifies only when its middle vertex lies in the England and Wales footprint missing from RShapes. Later ways can occur anywhere on the atlas. Only railways without a service tag qualify. The script checks calendar dates, omits open-ended or uncertain dates and uses the later bound of a documented range. It excludes future years, unresolved date corrections and incompatible licenses. An end date cannot supply a missing build date.
+
+Each path is an array of the year, the positive RShapes line ID or negative OpenHistoricalMap way ID, and alternating x and y deltas from zero in 1/10,000 of a projected degree. Simplification tolerance is 2.5 grid units. Each path starts a separate stroke. The source IDs allow checking short sections and multi-part lines against the raw data. See [credits and reuse terms](../../../Research-notes.md#railways).
+
 ## Rebuilding the boundary files
 
 Run these commands from `work` with NumPy, Shapely 2.1 or later, SciPy, pyproj and pyshp. Set DATA to the atlas source-data directory, DISTRICTS to the RIstat GeoPackage and SORVI to the sorvi source archive.

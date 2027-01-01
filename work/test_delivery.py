@@ -79,6 +79,7 @@ def check(url):
         assert ev("""!('$relief' in assetIndex.fields) && !$('relief') &&
                      $('rivers').checked && hydroPaths.length && modernPaths.length && cPaths.length""")
         assert ev("regionalView() && !db.census && selected[6]==='country-BG'")
+        assert ev("railwayBlocks.length && railwayCutoff()===1887")
         country = report('Country')[0]
         labels = city_labels()
         assert ev("!$('est') && !('$estimates' in assetIndex.fields) && !('heg' in assetIndex.fields)")

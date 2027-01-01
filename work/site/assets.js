@@ -66,7 +66,7 @@ const regionalLink=hash=>/^(?:countries|surveys|regions|country|survey|rate)-/.t
 const countryFields=new Set(['countryRates','countrySurveys','countryReturns','countryPartitions']);
 const regionFields=new Set(['regions','regionGroups','regionShapes']);
 const indexFields=new Set(['$shared','ext','dataIndex']);
-const overviewFields=new Set([...indexFields,'$modern','admin','hydro','historicLines',
+const overviewFields=new Set([...indexFields,'$modern','admin','hydro','railways','historicLines',
   'extraLabels','cities','additions','mapMenu','mapAreas']);
 const sectionJobs=new Map();
 // Each section is fetched once, including if Coverage is opened during boot.

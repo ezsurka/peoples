@@ -170,6 +170,7 @@ function attach(){
  };
  $('nameLanguage').onchange=e=>setNameLanguage(e.target.value);
  for(let id of ['rivers','local','labels'])$(id).onchange=()=>requestMap(true);
+ $('railways').onchange=()=>{railwayKey();requestMap(true)};
  document.addEventListener('click',e=>{
    let b=e.target.closest('[data-key]');
    if(b)filterKey(b.dataset.key);

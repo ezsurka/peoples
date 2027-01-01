@@ -12,6 +12,8 @@ The 116 South Tyrolean municipal outlines come from the [2021 Eurostat GISCO loc
 
 ## Explore
 
+**Map layers → Railways** shows the tracks built by the end of the selected year or window. A 1910–1920 window includes lines through 1919. Zoom in to see the cross ties, or turn the layer off to hide it in the map and PNG exports. Routes are approximate and remain visible after closure. [Railway coverage](Research-notes.md#railways) is partial after 1921 and in England and Wales.
+
 The atlas opens on former Austria-Hungary, modern Romania and Moldova, and the Balkans including Slovenia, Greece and its islands, and East Thrace. This area determines which census editions to include. If any reporting territory overlaps it, the atlas keeps the **whole edition**, including other provinces, questions and outlying units. A different census at the same place is evaluated separately.
 
 **Go to region → Europe** shows the wider geographic background. **Atlas extent** returns to the focus area. The background shade and coastline give geographic context. Selected reporting areas and their click targets can extend beyond that background, particularly in the 1897 census.

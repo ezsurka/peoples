@@ -90,6 +90,11 @@ function recordNotes(p,r,outline=displayBoundary(p,r)){
  <button class="switch" id="toSources">All sources and methods ${icon('right')}</button>`,580);
  $('toSources').onclick=()=>sources()
 }
+function railwayCredits(){
+ return `<p><b>Railways</b> show approximate routes built by the end of the selected year or window. For example, 1910–1920 includes openings through 1919. A route stays on the map after closure. The lines show where railways had been built, without indicating frequency or continued service. Gaps can reflect missing dates.</p>
+ <p>${anchor('https://icr.ethz.ch/data/rshapes/','RShapes 1.0')} by Carl Müller-Crepon and Luc Girardin supplies European lines dated 1834–1921, digitized from maps by Bernard and Raymond Cima. The atlas simplifies and projects these lines under ${anchor('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0')}. See Cederman, Girardin, Müller-Crepon and Pengl (2025), <i>Nationalism and the Transformation of the State</i>.</p>
+ <p>Additional dated lines come from ${anchor('https://www.openhistoricalmap.org/copyright','OpenHistoricalMap contributors')} (public domain and CC0). Coverage is partial after 1921 and in England and Wales at earlier dates.</p>`
+}
 function historicBorderCredits(){
  const cc=anchor('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0');
  return `<p>${anchor('https://peoples-of-europe.vercel.app/historic-border-sources.csv','Border sources by country and year (CSV)')} lists the lines used and the alternatives they replaced. See the ${anchor('https://github.com/ezsurka/peoplesofeurope/blob/main/work/Historic-borders.md','source review')} for dates and limitations.</p>
@@ -185,6 +190,7 @@ function sourceNotes(db,section){
  }else if(section==='map'){
   html+=`<h3>Historical geography</h3>
   <p>Solid green-gray lines show modern borders at every date. Oak dashes show historical land borders on 31 December of the last census year in the window, or of the selected year. Modern lines take priority where the two paths coincide. Small differences can reflect survey and generalization methods, especially along rivers. The coastline is always modern.</p>
+  ${railwayCredits()}
   ${historicBorderCredits()}
   <p>Historical county, district and settlement outlines use ${anchor(gist,'GISta Hungarorum · OTKA K 111766')}, CC BY-NC. A location can be assigned to a 1910 outline even when its name differs from that of the historical unit. Swiss municipality boundaries come from the federal G0 series for each census year. Galicia uses the 1910 cadastre by Ostafin et al. In Bohemia and Moravia, modern ČÚZK cadastral areas grouped by 1910 municipality supply approximate outlines. Dotted lines mark all local tile edges. The key and panel identify reuse across years. National borders remain independent. Later background divisions come from Natural Earth. The GISta maps have positional uncertainty of roughly 0.5–1 km.</p>
   <p><b>Western Balkans.</b> Both tile maps use municipal ethnicity and language tables for ${anchor('https://pop-stat.mashke.org/bosnia-ethnic2013.htm','Bosnia and Herzegovina (2013)')}, ${anchor('https://pop-stat.mashke.org/montenegro-ethnic2023.htm','Montenegro (2003, 2011, 2023)')} and ${anchor('https://pop-stat.mashke.org/kosovo-ethnic2024.htm','Kosovo (2011, 2024)')}. Pie Charts retain the settlement lists. Only enumerated residents enter the 2024 Kosovo totals. Historic Tiles combine five Sarajevo municipalities and reunite Petnjica and Gusinje with Berane and Plav respectively.</p>
@@ -301,6 +307,7 @@ function exportCSV(history,components=false){
  if(survey)return csv(rows,(history?profile[0]:'Europe-'+periodTitle())+'-percentages');
  csv(rows,components?profile[0]+'-entries-'+selectedTile.r[0]:history?profile[0]+'-census-history':'Europe-census-'+periodTitle())
 }
+const railCredit='RShapes · Müller-Crepon & Girardin (adapted, CC BY-NC-SA 4.0) · OpenHistoricalMap contributors';
 function exportImage(){
  const result=document.createElement('canvas'),factor=Math.max(2,Math.min(4,Math.floor(5600/W)));
  const c=result.getContext('2d'),lines=[];
@@ -315,7 +322,9 @@ function exportImage(){
    }
    lines.push(line)
  }
- const short=W<710,foot=(short?182:150)+($('lauCredit').hidden?0:20)+lines.length*20;
+ const cutoff=railwayCutoff(),short=W<710;
+ const foot=(short?182:150)+($('lauCredit').hidden?0:20)+lines.length*20+
+   (short&&reusedKey?21:0)+(cutoff===null?0:short?40:21);
  const before=[dpr,bg,fg];dpr=factor;
  result.width=Math.round(W*dpr);result.height=Math.round((H+foot)*dpr);
  function blank(){let canvas=document.createElement('canvas');canvas.width=result.width;canvas.height=Math.round(H*dpr);return canvas.getContext('2d')}
@@ -370,6 +379,18 @@ function exportImage(){
      c.beginPath();c.arc(x+r,81,r,0,2*Math.PI);
      c.fillStyle='#32636438';c.fill();c.strokeStyle='#326364';c.lineWidth=.85;c.stroke();
      c.fillStyle='#264448';c.fillText(fmt(n),x+2*r+7,86);x+=2*r+23+c.measureText(fmt(n)).width
+   }
+ }
+ if(cutoff!==null){
+   c.translate(0,21);
+   const caption=tr('Railways')+' ≤ '+cutoff+(cutoff>1921?' · '+tr('Partial coverage after 1921.'):'');
+   c.strokeStyle='#343637';c.lineWidth=1.2;
+   c.beginPath();c.moveTo(16,81);c.lineTo(47,81);c.stroke();
+   c.lineWidth=5;c.setLineDash([1,5]);c.stroke();c.setLineDash([]);
+   c.fillText(caption+(short?'':'   /   '+railCredit),55,86,W-71);
+   if(short){
+     c.translate(0,19);c.font='12px "Source Sans"';
+     c.fillText(railCredit,16,86,W-32)
    }
  }
  const census=surveyView()?'Surveys and rates · questions and populations vary':countryView()?'Country returns · hollow diamonds locate very small circles':regionalView()?'Regional census tables · Kocsis et al. · KSH · GISta · Eurostat GISCO':db.chapter==='districts'?'Population Statistics · Atlas Fontium · Institute of History PAS and Warsaw University of Technology (CC BY 4.0, simplified and grouped)':db.chapter==='trentino'?'ISTAT / ISPAT · Eurostat GISCO © EuroGeographics for the administrative boundaries':'GISta · Á. E. Varga · TK · Population Statistics · E. Kalmár · K. Kocsis · europeanpeoplesatlas.org · GUS · Datatowel · ASTAT · ISTAT · Statistics Austria · Swiss FSO · ČÚZK · Ostafin et al.';

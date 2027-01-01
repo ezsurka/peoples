@@ -20,7 +20,7 @@ function timeCopy(...layers){
   return copy
 }
 function startTimeMotion(){
-  const view={cx,cy,z,W,H,year,survey:surveyView(),period:periodTitle(),basis,mode,mapStyle,key,selected};
+  const view={cx,cy,z,W,H,year,survey:surveyView(),period:periodTitle(),rail:railwayCutoff(),basis,mode,mapStyle,key,selected};
   const prev=timeView;
   timeView=view;
   const same=prev&&cx===prev.cx&&cy===prev.cy&&z===prev.z&&W===prev.W&&H===prev.H;
@@ -43,7 +43,19 @@ function startTimeMotion(){
   const c=timeInk.getContext('2d');
   const state={pies,before,scale,c,oldSelection:prev.selected};
   if(pies)state.labels=timeCopy(fg.canvas);
-  else c.drawImage(previous||timeCopy(bg.canvas,fg.canvas),0,0,timeInk.width,timeInk.height);
+  else{
+    c.drawImage(previous||timeCopy(bg.canvas,fg.canvas),0,0,timeInk.width,timeInk.height);
+    // On rewind the fading bitmap must not carry a later railway into an
+    // earlier period. Reveal the new map immediately under those strokes.
+    if(prev.rail>view.rail){
+      const later=railwayPath(f=>f.built>view.rail&&intersects(f),prev.rail);
+      c.save();
+      c.scale(timeInk.width/W,timeInk.height/H);
+      c.translate(W/2-cx*z,H/2-cy*z);c.scale(z,z);
+      c.globalCompositeOperation='destination-out';c.lineCap=c.lineJoin='round';
+      c.lineWidth=8/z;c.stroke(later);c.restore()
+    }
+  }
   return timeTween=state
 }
 function diskTween(a,b){

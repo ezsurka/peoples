@@ -50,6 +50,8 @@ function transylvaniaSheet(){
     if(a.lake){c.fillStyle='#9acddd';c.fill(a.p)}
     stroke(a,'#6eb6ce',a.lake?.95:Math.max(.8,2.4-.17*a.rank))
   }
+  const rail=$('railways').checked;
+  if(rail)drawRailways(c,near,zoomLevel,1992);
   const plateBorders=document.createElement('canvas');
   makeBorders(plateBorders,c,near,zoomLevel,'both',1992,1.6);
   c.restore();
@@ -139,7 +141,8 @@ function transylvaniaSheet(){
   rect(42,1846,pw-84,1,rule);
   text(43,1885,'Circle area is proportional to population. Solid lines show modern borders. Oak dashes show 1992 differences. Each city chart has its own scale. Underlines mark language and frames mark 1992.',24,ink,490,sans,'left',pw-90);
   text(43,1923,'Census questions and boundaries change. Some localities could not be matched. The atlas lists the source and page for each observation. Small categories in the city charts are grouped under Other.',22,sub,465,sans,'left',pw-90);
-  text(43,1967,'Á. E. Varga · GISta Hungarorum (OTKA K 111766) · Population Statistics · CShapes 2.0 (1992) · U.S. Dept. of State LSIB & World Polygons 11.4 · GeoNames · Natural Earth   /   Mercator   /   Noncommercial use with attribution',21,sub,510,sans,'left',pw-90);
+  text(43,rail?1955:1967,'Á. E. Varga · GISta Hungarorum (OTKA K 111766) · Population Statistics · CShapes 2.0 (1992) · U.S. Dept. of State LSIB & World Polygons 11.4 · GeoNames · Natural Earth   /   Mercator   /   Noncommercial use with attribution',21,sub,510,sans,'left',pw-90);
+  if(rail)text(43,1983,'Railways ≤ 1992 · Partial coverage after 1921.   /   '+railCredit,21,sub,510,sans,'left',pw-90);
   return paper
 }
 function exportSheet(){

@@ -34,6 +34,7 @@ with sync_playwright() as pw:
             page.wait_for_function(ready)
             assert not page.is_visible('#dialog')
             assert ev("!$('relief') && $('rivers').checked && hydroPaths.length && modernPaths.length && cPaths.length")
+            assert ev("$('railways').checked && railwayBlocks.length && grouped && windowSize===10")
             click('#guide')
             assert ev("""[...document.querySelectorAll('#atlasGuide .guideSample')]
                 .map(sample=>sample.parentElement.dataset.tool)""")==['pies','areas','historic']
@@ -53,6 +54,8 @@ with sync_playwright() as pw:
             for t in reversed(rows):
                 if ev('year')!=t:click('#prev')
                 page.wait_for_function(ready)
+                end = t // 10 * 10 + 9
+                assert ev("[railwayCutoff(),$('railYear').textContent]") == [end,'≤ '+str(end)]
                 assert ev('[year,selectedTile?.r[3],pinned===selectedTile?.comparisonID]')==[t,rows[t][2],True]
                 if not pl and t<2021:
                     assert ev('selectedTile.parts.length')==2
