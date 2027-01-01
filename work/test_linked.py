@@ -38,6 +38,11 @@ with sync_playwright() as pw:
             }"""),ev("[comparison?.id,selectedTile?.r[0],selectedTile?.r[3]]")
         verify()
         assert ev("windowSize===10&&grouped")
+        # Both villages were reported with Săvădisla. The empty former
+        # owner must draw no duplicate dotted edges on that survey.
+        assert ev("""selectedTile.outline.fineTiles.length===8&&
+           ['M6201009','M6201015'].every(k=>selectedTile.outline.fineTiles.includes(k))&&
+           !unreportedOutline('URO21_60026').paths.length""")
         spot=ev("""()=>{
           const b=$('symbols').getBoundingClientRect();
           const a=byID.get('M6201009'),[u,v]=screen(a.x,a.y);
@@ -119,7 +124,10 @@ with sync_playwright() as pw:
             assert ids=={(k,'URO21_58393') for k in ('M5701030','M5701011','M5701018','M5701003','M5701007','M5701008')},ids
         ev("""()=>{const a=tileByID.get('USK21_504637');select(a.p,true,a)}""")
         sync()
-        assert ev("selectedTile===tileByID.get('USK21_504637')&&selectedTile.r[3]===1106")
+        # Loading additional survey polygons must preserve the clicked
+        # area even when its label point contributes to its neighbour.
+        assert ev("""comparison.id==='USK21_504637'&&selectedTile===tileByID.get(comparison.id)&&
+          selectedTile.r[3]===1106&&selectedTile.outline.fineTiles.join()==='M1903005'""")
         click('#layers');p.select_option('#finer','survey');click('#layers')
         # Compare with the names in the TK records, not the transposed
         # modern-name column of the historical geometry index.

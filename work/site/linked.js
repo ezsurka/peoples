@@ -26,14 +26,13 @@ function tileOwner(cell,r){
 function commonID(id){return db.common?.parents[id]||id}
 // A publication may have an extra question at commune level only.
 // Keep it out of the point and local tile series, even on the same seat.
-const communeUnits=new WeakMap(),communeMeasures=new Map(),referenceOnly=new Set();
+const communeUnits=new WeakMap(),communeMeasures=new Map();
 function censusSeries(p,historic){
   return historic&&p.historicSeries||p[5]
 }
 function indexCommuneReturns(){
   for(const [id,rows] of Object.entries(db.communeReturns||{})){
     const p=byID.get(officialOutlines.get(id).seat);
-    referenceOnly.add(id);
     for(const r of Object.values(rows)){
       communeUnits.set(r,id);
       if(p[5].some(q=>q[0]===r[0]&&areaQuestion(q)===areaQuestion(r)))continue;

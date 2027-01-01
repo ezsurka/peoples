@@ -54,7 +54,7 @@ import csv
 with open('boundary-fit.csv',encoding='utf-8-sig') as file:
  data['refinements']['fits']={
    '|'.join(row[k] for k in ('territory','inventory','vintage','census')):
-   [int(row['fine_cells']),int(row['reference_areas'])]
+   [int(row['fine_cells']),int(row['reference_areas']),row['source_series'].split()]
    for row in csv.DictReader(file) if row['use_fine']=='True'}
 from collections_atlas import supplements,delta_encode
 supplements(data)

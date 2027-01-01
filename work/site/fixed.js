@@ -102,6 +102,7 @@ function initFixed(){
   if(db.refinements){
     indexGroupSurveys();
     indexHistoricLabels();
+    applySurveyTransfers();
     delete db.refinements.areas
   }
 }

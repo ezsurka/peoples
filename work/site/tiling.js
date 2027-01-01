@@ -1,7 +1,7 @@
 // Compare complete inventories of the same coverage region. These decisions
 // depend on the census, never on a selection or the current viewport.
 const resolutionPlans=new Map(),regionsByUnit=new Map(),unitsByRegion=new Map();
-const tileChoices=new WeakMap(),localContributors=new Map(),historicContributors=new Map();
+const tileChoices=new WeakMap(),tilePlans=new WeakMap(),localContributors=new Map(),historicContributors=new Map();
 const parallelReturns=new WeakSet();
 let planned=false,historicTiles=false;
 const minimumCoverage=.75;
@@ -20,12 +20,20 @@ function chooseGrid(key,batch,inventory,names){
   }));
   const choice=chooseLayer(layers);
   if(!choice)return;
-  resolutionPlans.set(key,{region:batch.region,layers,choice});
-  for(const entry of batch.entries)for(const r of entry.rows)tileChoices.set(r,entry[choice.name]||null)
+  const plan={region:batch.region,layers,choice};
+  resolutionPlans.set(key,plan);
+  for(const entry of batch.entries)for(const r of entry.rows){
+    tilePlans.set(r,plan);
+    tileChoices.set(r,entry[choice.name]||null)
+  }
 }
 function addCandidate(index,id,p){
   if(!index.has(id))index.set(id,new Set());
   index.get(id).add(p)
+}
+function inRegionalSurvey(id){
+  const regional=k=>regionsByUnit.get(k)?.startsWith('v');
+  return regional(id)||db.fixed.units[id]?.some(regional)
 }
 function regionInventory(){
   // Country subdivisions with overlapping inventories. A county is the
@@ -237,6 +245,8 @@ function planTiling(prepareSurvey=false){
 }
 function indexContributors(){
   const preference=officialFirst;officialFirst=true;
+  const transfers=new Map(),reports=new Map();
+  const assigned=new Map([...tileOwners].map(([t,cells])=>[t,new Set(cells.values())]));
   for(const p of places)for(const r of p[5]){
     const g=boundaryFor(p,r),id=localSource(p,r,g);
     if(id)addCandidate(localContributors,id,p);
@@ -244,14 +254,27 @@ function indexContributors(){
     if(ref){
       const owner=historicID(ref,r);
       addCandidate(historicContributors,owner,p);
-      // Never reintroduce a disputed parcel, even when the user asks for
-      // the original finer outlines. Protect both sides for every year.
-      const surveyed=tileOwner(id,r);
-      if(surveyed&&commonID(surveyed)!==owner&&verifiedMember(p,r)){
-        referenceOnly.add(owner);referenceOnly.add(commonID(surveyed))
+      // Remember which areas need a drawing in this census, including
+      // independent area returns from outside the regional inventory.
+      if(!reports.has(r[0]))reports.set(r[0],new Map());
+      const units=reports.get(r[0]);
+      if(!units.has(owner)||id===owner)
+        units.set(owner,id===owner&&!inRegionalSurvey(owner)?'separate':'local');
+      if(!db.chapter&&owner!==id&&(!assigned.get(r[0])?.has(owner)||isDistrict(r)))
+        recordSurveyCell(owner,id,r);
+      // Only a direct link for the surveyed unit can move its whole
+      // polygon. A village borrowing that polygon moves its count alone.
+      if(id===p[6]&&verifiedMember(p,r)){
+        const from=tileOwner(id,r);
+        if(!from||commonID(from)===owner)continue;
+        if(!transfers.has(r[0]))transfers.set(r[0],new Map());
+        const cells=transfers.get(r[0]);
+        const prior=cells.get(id);
+        cells.set(id,prior===undefined||prior?.owner===owner?{from,owner}:null)
       }
     }
   }
+  indexSurveyTransfers(transfers,reports);
   officialFirst=preference;planned=true
 }
 function resolvedID(p,r,outline=boundaryFor(p,r),historic=historicTiles){
@@ -279,14 +302,21 @@ function sourceID(p,r,outline){
 }
 // Local paths and their dissolved historic outlines were built from
 // the same local grids and modern border cuts.
+function adjustedShape(id,base,patch,trimmed){
+  if(!patch)return base;
+  // The same repaired rings can serve several census editions. Reuse
+  // the coordinates, keeping each edition's original date and metadata.
+  if(!patch.shapes){
+    patch.shapes=new WeakMap();
+    patch.paths=patch[1].map(rings=>polygon(rings,id));
+    patch[1]=null
+  }
+  if(!patch.shapes.has(base))patch.shapes.set(base,{...base,trimmed:trimmed||base.trimmed,paths:patch.paths});
+  return patch.shapes.get(base)
+}
 function areaShape(id,r){
   const fill=db.borderFills?.local[id]?.find(v=>v[0].includes(r[0]));
-  if(!fill)return surveyShape(id,r);
-  if(!fill.shape){
-    fill.shape={...surveyShape(id,r),trimmed:true,paths:fill[1].map(rings=>polygon(rings,id))};
-    fill[1]=null
-  }
-  return fill.shape
+  return adjustedShape(id,surveyShape(id,r),fill,true)
 }
 // A frontier repair changes the drawing, never the land for which
 // a census actually reported. Keep that footprint for the 20% test.
@@ -294,16 +324,11 @@ function surveyShape(id,r){
   const t=r[0];
   const swiss=swissGeometries.get(id);
   const g=db.frontiers.divided?.[id]?comparisonOutline(id):
-    swiss?(swiss.places.size===1?referenceFor(swiss.seat,r):swiss.outline):
+    swiss?swiss.dates.get(t)||swiss.outline:
     officialOutlines.get(id)||referenceFor(anchorFor(id),r);
   const base=borderShape(id,nativeCensus(g)?outlines.get(id).get(t)||g:g);
   const patch=db.refinements?.local?.[id]?.find(entry=>entry[0].includes(t));
-  if(!patch)return base;
-  if(!patch.shape){
-    patch.shape={...base,paths:patch[1].map(rings=>polygon(rings,id))};
-    patch[1]=null
-  }
-  return patch.shape
+  return adjustedShape(id,base,patch,false)
 }
 function localSeat(id,g,parts){
   if(g.divided)return parts.find(a=>a.p[6]===g.seat)?.p||parts[0].p;

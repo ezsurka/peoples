@@ -93,10 +93,12 @@ with sync_playwright() as pw:
             click('#layers');p.select_option('#finer','fixed' if count==0 else 'auto');click('#layers')
             check(borod,1941,7008,count)
         p.select_option('#jump','dobresti-1941')
-        check('URO21_29154',1941,5894,0)
-        # A conflicting village link holds Dobrești on its reference grid.
-        assert ev("""!byID.has('X18')&&referenceOnly.has(comparison.id)&&
-          surveyEdition(selectedTile.outline,1941).fineTiles.includes('X18')&&
+        check('URO21_29154',1941,5894,8)
+        # A directly linked cell moves once. An unreported parcel remains
+        # in the survey union without creating a population return.
+        assert ev("""!byID.has('X18')&&comparison.outline.fineTiles.includes('X18')&&
+          comparison.outline.fineTiles.includes('M3710028')&&
+          !tileByID.get('URO21_30470').outline.fineTiles.includes('M3710028')&&
           !selectedTile.parts.some(part=>db.spatial.targets[part.p[6]]==='X18')""")
         # Hit a point strictly within the unreported polygon and check its owner.
         if not mobile:
@@ -114,7 +116,7 @@ with sync_playwright() as pw:
             }""")
             assert spot,spot
             p.mouse.click(*spot)
-            check('URO21_29154',1941,5894,0)
+            check('URO21_29154',1941,5894,8)
             assert ev("""()=>{
               const byTile=new Map();
               for(const [id,g] of fixedOutlines){

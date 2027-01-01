@@ -1,5 +1,11 @@
 [
   {
+    "at": "2027-01-01T09:23:13Z",
+    "title": "Shared borders in Tiles and Historic Tiles",
+    "note": "Each census dataset uses one boundary grid per year. In 1910, Nojorid and Girișu de Criș now share village borders with Cefa. At Agăș and Delnița, the two datasets retain their separate territories.",
+    "map": "gepiu-1910-historic"
+  },
+  {
     "at": "2027-01-01T09:17:43Z",
     "title": "Namesake returns in Historic Tiles",
     "note": "Banská Bystrica now shows its 1980 census count of 66,412 across the historic area. When a reporting tile shares the full name and overlaps the area, Historic Tiles can use its return below the usual 20% minimum. The panel shows the measured coverage and explains the assumption.",

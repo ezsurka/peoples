@@ -189,7 +189,11 @@ function refreshGeometry(){
     recentCoverage.clear();coverageKey='';
     if(repeatPlan){
       repeatPlan=false;
-      recentLayouts.clear();comparison=null;
+      recentLayouts.clear();
+      // Rebuild the selected area's history with the newly loaded edges.
+      // Its label point may be a contributor to the neighbouring tile.
+      comparison=historicTiles&&officialFirst&&comparison?.historic&&comparison.selected===selected
+        ?tileHistory(comparison.id,null,true):null;
       planDisplay();planSections();detail();finishTerritoryFocus()
     }else if(joinedTiles()){planSections();detail()}
     requestMap(true);

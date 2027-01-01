@@ -80,6 +80,7 @@ function geometryNote(g,r){
 }
 function geometryDetails(g,r){
   if(!g)return '';
+  if(g.pointOnly)return 'The survey has no separate boundary for this area. The marker shows its location. Its census figures and history remain separate.';
   if(db.additions?.[r[2]]?.geography)return db.additions[r[2]].geography;
   if(g.joined)return 'The '+r[0]+' return for '+anchorFor(g.joined[0])[0]+' includes '+g.joined.slice(1).map(k=>anchorFor(k)[0]).join(', ')+'. These places share one total.';
   if(g.divided)return 'The modern border divides the 1910 survey area. Each side has its own returns.';
@@ -202,8 +203,9 @@ function buildSurveyPaths(){
       attachBoundary(p[6],r[0],'Swiss FSO',dated.get(index));
       const outline=outlines.get(p[6]).get(r[0]),id='F'+index;
       outline.shape=id;
-      if(!swissGeometries.has(id))swissGeometries.set(id,{places:new Set()});
+      if(!swissGeometries.has(id))swissGeometries.set(id,{places:new Set(),dates:new Map()});
       const g=swissGeometries.get(id);
+      g.dates.set(r[0],outline);
       g.places.add(p);
       if(!g.outline||r[0]>g.outline.year){g.outline=outline;g.seat=p}
     }
@@ -579,7 +581,7 @@ function markerLayout(extraX=0,extraY=0,origin=null){
   for(const a of mapped){
     const location=labelPoint(a);
     let x=(location.x-cx)*z+W/2,y=(location.y-cy)*z+H/2;
-    const radius=area?0:surveyView()?clamp(z*.62,7,14):populationRadius(a.r[3],unit),pad=radius+8;
+    const radius=area?(a.outline.pointOnly?5:0):surveyView()?clamp(z*.62,7,14):populationRadius(a.r[3],unit),pad=radius+8;
     const edge=Math.max(-x-extraX,x-W-extraX,-y-extraY,y-H-extraY);
     if(edge>pad+(occupied?cell:0))continue;
     const special=a.p===focus;
@@ -945,7 +947,16 @@ function paint(){
   labelHits=[];
   $('noData').hidden=mode!=='c'||timelineIndex>=0;
   const a=mode==='c'?mapSelection():pin?[null,null,null,...pin]:null;
-  if(a&&mapStyle!=='area'){
+  if(historicTiles)for(const m of hit){
+    if(!m.outline?.pointOnly)continue;
+    c.beginPath();c.arc(m.x,m.y,m.radius,0,Math.PI*2);
+    c.fillStyle=key?color(key,m.r[1]):mixColor(m.r);
+    if(key)c.globalAlpha=groupOpacity(m);
+    c.fill();c.globalAlpha=1;
+    c.lineWidth=2;c.strokeStyle='#fffdf4';c.stroke();
+    c.lineWidth=.8;c.strokeStyle='#143b3c';c.stroke()
+  }
+  if(a&&(mapStyle!=='area'||selectedTile?.outline.pointOnly)){
     let [x,y]=screen(a[3],merc(a[4])),h=hit[0]?.p===a?hit[0]:null;
     let r=h?Math.max(h.radius+4,6):7;
     c.beginPath();c.arc(x,y,r,0,7);c.strokeStyle='#fffdf4';c.lineWidth=5;c.stroke();c.strokeStyle='#143b3c';c.lineWidth=2.3;c.stroke();
@@ -986,6 +997,9 @@ function nearbyHits(items,x,y,areas){
   return bins[row(y)*cols+col(x)]||[]
 }
 function at(x,y){
+  if(historicTiles)for(const m of nearbyHits(hit,x,y,false)){
+    if(m.outline?.pointOnly&&(m.x-x)**2+(m.y-y)**2<=(m.radius+2)**2)return m
+  }
   if(!historicTiles)for(const v of labelHits)if(inLabel(v,x,y))return v.item;
   const regionalPoints=countryView();
   let best=null,dd=regionalPoints?Infinity:49;

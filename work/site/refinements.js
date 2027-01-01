@@ -1,6 +1,7 @@
 // These sources supply complete boundaries for each census. Index the
 // whole vintage, including predecessors without a code after a split.
 const nativeCensus=g=>g?.co==='GB'||g?.co==='IE'||g?.unit?.startsWith('DCZ');
+const finerVintages=new Set();
 function prepareVintages(){
   const grouped=new Map();
   if(!db.official.unions)return grouped;
@@ -23,6 +24,9 @@ function indexVintages(g,dates,include){
     const union=db.official.unions[g.fixedID]?.[t];
     const tiles=union?.[0]||[locals[0].unit];
     if(tiles.length!==locals.length)throw Error('Incomplete boundary inventory '+g.fixedID);
+    // Use the annual grid throughout the survey if even one reference
+    // area combines several units. One-to-one district series stay fixed.
+    if(tiles.length>1)finerVintages.add(g.source+'|'+t);
     const paths=union?.[1]?union[1].map(rings=>polygon(rings,g.fixedID)):
       union?g.paths:locals[0].paths;
     const shape={...g,base:g,year:t,paths,code:locals.map(item=>item.code).join(' + '),
@@ -142,7 +146,176 @@ function windowEdition(country,t){
 function surveyFit(territory,source,vintage,t){
   return db.refinements.fits[[territory,source,vintage,t].join('|')]
 }
+// A matched comparison can have no precomputed union, for example when
+// the original polygon lacks a later code. Collect all claims before
+// choosing a drawing. The order of the rows must never decide ownership.
+const unmatchedSurveys=new Map(),surveyBySeries=new Map();
+function plannedSurvey(region,t,src){
+  if(!surveyBySeries.size)for(const [key,[,,series]] of Object.entries(db.refinements.fits)){
+    const [country,source,vintage,date]=key.split('|');
+    for(const s of series){
+      const id=[country,date,s].join('|');
+      surveyBySeries.set(id,surveyBySeries.has(id)?null:{source,year:+vintage})
+    }
+  }
+  return surveyBySeries.get([region,t,src].join('|'))
+}
+function recordSurveyCell(owner,cell,r){
+  const [t,,src]=r,plan=tilePlans.get(r);
+  const level=areaLevel(db.frontiers.divided?.[cell]?.[0]||cell);
+  const district=db.common?.districts[owner]?.[0]===cell||isDistrict(r)&&level;
+  if(!district&&officialOutlines.has(cell))return;
+  if(plan?.region.startsWith('v')&&!inRegionalSurvey(owner))return;
+  const region=comparisonOutline(owner)?.co;
+  const local=cell?comparisonOutline(cell):
+    plan?.choice.name==='early'&&plannedSurvey(region,t,src);
+  if(!local)return;
+  const fit=surveyFit(region,local.source,local.year,t);
+  // An unmatched district may supply a footprint only when districts
+  // won the complete inventory. A village fit cannot promote a district.
+  const outer=plan?.choice.name==='outer';
+  if(level&&!outer&&!district)return;
+  if(!district&&!outer&&!fit?.[2].includes(src))return;
+  if(!unmatchedSurveys.has(t))unmatchedSurveys.set(t,{areas:new Map(),claims:new Map()});
+  const {areas,claims}=unmatchedSurveys.get(t);
+  if(!areas.has(owner))areas.set(owner,{source:local.source,vintage:local.year,series:new Set(),ids:new Set()});
+  const entry=areas.get(owner);
+  if(entry.source!==local.source||entry.vintage!==local.year)return;
+  if(district)entry.district=true;
+  entry.series.add(src);
+  if(!cell)return;
+  entry.ids.add(cell);
+  addCandidate(claims,cell,owner)
+}
+function indexDrawing(g,t,drawing,added){
+  (g.drawings??=new Map()).set(t,drawing);
+  for(const k of added){
+    for(const f of areaShape(k,[t]).paths)cellsIn({l:f.a,r:f.c,t:f.b,b:f.d},key=>{
+      const refs=fixedCells.get(key)||[];
+      if(!refs.includes(g))refs.push(g);
+      fixedCells.set(key,refs)
+    })
+  }
+}
+function completeSurveyDrawings(){
+  for(const [t,{areas,claims}] of unmatchedSurveys){
+    // A table reporting a city just once can still have an established
+    // whole-city union on this same survey. Keep its non-reporting cells.
+    for(const [owner,entry] of areas){
+      const {source,vintage,ids}=entry;
+      const g=fixedOutlines.get(owner);
+      if(!g?.editions||!ids.size)continue;
+      const same=[...g.editions].filter(([date,v])=>v.source===source&&v.vintage===vintage);
+      const cells=same[0]?.[1].cells;
+      if(!cells||![...ids].every(k=>cells.includes(k))||same.some(([,v])=>v.cells.join()!==cells.join()))continue;
+      if(cells.some(k=>tileOwners.get(t)?.has(k)||claims.has(k)&&
+          (claims.get(k).size!==1||!claims.get(k).has(owner))))continue;
+      entry.union=same[0][0];
+      for(const k of cells){
+        ids.add(k);addCandidate(claims,k,owner)
+      }
+    }
+    for(const [owner,{source,vintage,series,ids,union,district}] of areas){
+      const g=fixedOutlines.get(owner);
+      if(!g||!district&&drawingVersion(g,t)?.source||nativeCensus(g))continue;
+      const cells=[...ids].filter(k=>!tileOwners.get(t)?.has(k)&&claims.get(k).size===1).sort();
+      const drawing={source,vintage,series,cells,tiles:cells};
+      if(union&&cells.length===ids.size)drawing.union=union;
+      // The reference still owns its complete return and its history.
+      // Shared land cannot become a second independently filled polygon.
+      if(!cells.length)drawing.shape={...g,base:g,source:null,year:null,pointOnly:true,paths:[]};
+      indexDrawing(g,t,drawing,drawing.union?[]:cells)
+    }
+  }
+  unmatchedSurveys.clear()
+}
+// Keep the geographic correction separate from tileOwners, which is also
+// used to resolve the census roster, labels and reporting-land denominator.
+// Each dated local cell leaves and enters a drawing in the same operation.
+const surveyTransfers=new Map(),surveyPerimeters=new Map();
+function indexSurveyTransfers(transfers,reports){
+  for(const [t,units] of reports){
+    const changes=new Map();
+    for(const [cell,move] of transfers.get(t)||[]){
+      if(!move)continue;
+      const {from,owner}=move;
+      if(!changes.has(from))changes.set(from,new Map());
+      changes.get(from).set(cell,owner)
+    }
+    surveyTransfers.set(t,{changes,units})
+  }
+  if(fixedOutlines.size)applySurveyTransfers()
+}
+function applySurveyTransfers(){
+  for(const [t,{changes,units}] of surveyTransfers){
+    const revised=new Map(),edges=new Set();
+    function cellsOf(g){
+      if(!revised.has(g))revised.set(g,new Set(g.editions.get(t).cells));
+      return revised.get(g)
+    }
+    for(const [from,moves] of changes){
+      const g=fixedOutlines.get(from),v=g?.editions?.get(t);
+      if(!v?.source||g.common)continue;
+      // A reporting unit needs land. An unreported predecessor can
+      // transfer all its cells. At a survey edge an independent return
+      // can use its own geography once its last borrowed cell leaves.
+      if(moves.size===v.cells.length&&units.has(from)&&
+          (units.get(from)!=='separate'||!v.cells.every(inRegionalSurvey)))continue;
+      for(const [cell,id] of moves){
+        const dest=fixedOutlines.get(id),next=dest?.editions?.get(t);
+        if(!next||dest.common||dest.territory!==g.territory||
+            v.source!==next.source||v.vintage!==next.vintage)continue;
+        if(!cellsOf(g).delete(cell))continue;
+        cellsOf(dest).add(cell);
+        // A link across the edge of two inventories cannot move that
+        // edge. Reserve the other dataset's complete reference territory.
+        if(!inRegionalSurvey(from)&&inRegionalSurvey(cell))edges.add(g)
+      }
+    }
+    for(const [g,set] of revised){
+      const v=g.editions.get(t),cells=[...set].sort();
+      const added=cells.filter(k=>!v.cells.includes(k)),removed=v.cells.filter(k=>!set.has(k));
+      let drawing={source:v.source,vintage:v.vintage,cut:v.cut,cells,tiles:cells,added,removed};
+      if(cells.length)edges.delete(g);
+      if(!cells.length){
+        if(units.has(g.fixedID))drawing=null;
+        else drawing.shape={...g,base:g,paths:[]}
+      }
+      indexDrawing(g,t,drawing,added)
+    }
+    // Protect the full perimeter, including neighbours which never
+    // exchanged a census member. Only compare coexisting inventories
+    // in the same country. Never use a political line to divide a count.
+    const countries=new Set();
+    for(const id of units.keys())if(inRegionalSurvey(id)){
+      const g=fixedOutlines.get(id);
+      if(g?.editions?.get(t)?.source)countries.add(g.co)
+    }
+    if(!countries.size)continue;
+    for(const [id,kind] of units){
+      if(kind!=='separate'||inRegionalSurvey(id))continue;
+      const ref=fixedOutlines.get(id);
+      if(ref&&countries.has(ref.co)&&!ref.common&&!drawingVersion(ref,t)?.source)edges.add(ref)
+    }
+    for(const co of countries){
+      const refs=[...edges].filter(g=>g.co===co).map(outline=>({outline}));
+      if(refs.length)surveyPerimeters.set(co+'|'+t,{...occupiedLand(refs),cache:new WeakMap()})
+    }
+  }
+  surveyTransfers.clear()
+  completeSurveyDrawings()
+}
+function drawingVersion(g,t,tile=null){
+  if(g?.drawings?.has(t)){
+    const v=g.drawings.get(t);
+    if(!tile||!v?.series||v.series.has(tile.r[2])||
+        (tile.roster||tile.parts)?.some(q=>v.series.has(q.r[2])))return v
+  }
+  return (g?.groupSurveys||g?.editions)?.get(t)
+}
 function finerInventory(g,t,version,tile){
+  if(version.series||version.source==='Swiss FSO')return true;
+  if(version.shape?.annual)return finerVintages.has(g.source+'|'+t);
   const cells=version.cells||version.shape?.fineTiles;
   if(!cells)return false;
   // Compare the same places on both grids. Keep shared survey edges,
@@ -150,6 +323,11 @@ function finerInventory(g,t,version,tile){
   const fit=version.source&&surveyFit(g.territory,version.source,version.vintage,t);
   const finer=fit&&fit[0]>fit[1];
   if(!tile)return finer;
+  // The fit is measured for a complete census dataset. Apply the result
+  // to all its members, including a commune reported as a single total.
+  // Another series meeting this one at the border has its own inventory.
+  if(finer&&(fit[2].includes(tile.r[2])||
+    (tile.roster||tile.parts)?.some(q=>fit[2].includes(q.r[2]))))return true;
   if(!finer&&cells.length<2)return false;
   // A new inventory or a union of official units may lack a regional
   // score. Two distinct reporting cells prove the gain locally. Several
@@ -175,11 +353,23 @@ function finerInventory(g,t,version,tile){
 }
 function historicOutline(id,t,tile=null){
   const g=fixedOutlines.get(commonID(id)),reference=g?.display||g;
-  const version=(g?.groupSurveys||g?.editions)?.get(t);
-  if(!version||historicBorders==='fixed'||referenceOnly.has(g.fixedID))return reference;
-  if(version.members?.some(ref=>referenceOnly.has(ref.fixedID)))return reference;
+  const version=drawingVersion(g,t,tile);
+  if(!version||historicBorders==='fixed')return reference;
   if(historicBorders==='auto'&&!finerInventory(g,t,version,tile))return reference;
-  return surveyEdition(g,t,version)
+  const shape=surveyEdition(g,t,version);
+  const edge=surveyPerimeters.get(g.co+'|'+t);
+  if(!edge||!version.source||!inRegionalSurvey(g.fixedID)||shape===reference||shape.pointOnly)return shape;
+  if(edge.cache.has(shape))return edge.cache.get(shape);
+  const masks=edge.nearby(shape);
+  if(!masks.length)return shape;
+  if([...shape.paths,...masks].filter(deferShape).length){
+    repeatPlan=true;
+    return shape
+  }
+  const paths=unoccupiedPaths(shape,masks);
+  const clipped={...shape,paths};
+  edge.cache.set(shape,clipped);
+  return clipped
 }
 function unreportedOutline(id){
   const g=fixedOutlines.get(id);
@@ -193,13 +383,31 @@ function surveyEdition(g,stamp,version=g.editions.get(stamp)){
   if(!version.shape){
     const {parts,source,vintage,tiles,cells,cut,members}=version;
     let paths;
-    if(members){
-      const shapes=members.map(ref=>surveyEdition(ref,stamp));
-      if(shapes.flatMap(s=>s.paths).filter(deferShape).length){
+    if(version.union){
+      paths=surveyEdition(g,version.union).paths
+    }else if(version.series){
+      const shapes=cells.map(k=>areaShape(k,[stamp]));
+      if(shapes.length===1)paths=shapes[0].paths;
+      else{
+        if(shapes.flatMap(s=>s.paths).filter(deferShape).length){
+          repeatPlan=true;
+          return g.display||g
+        }
+        paths=mapPolygons(id,polygonClipping.union(...shapes.map(g=>g.paths.map(clippingPolygon))))
+      }
+    }else if(members||version.added){
+      // Start with the complete survey union so unreported parcels without
+      // a census point and repaired edges survive the transfer.
+      const shapes=members?members.map(ref=>surveyEdition(ref,stamp)):
+        [surveyEdition(g,stamp),...version.added.map(k=>areaShape(k,[stamp]))];
+      const cuts=(version.removed||[]).map(k=>areaShape(k,[stamp]));
+      if([...shapes,...cuts].flatMap(s=>s.paths).filter(deferShape).length){
         repeatPlan=true;
         return g.display||g
       }
-      paths=mapPolygons(id,polygonClipping.union(...shapes.map(s=>s.paths.map(clippingPolygon))))
+      const coordinates=s=>s.paths.map(clippingPolygon);
+      const union=shapes.length>1?polygonClipping.union(...shapes.map(coordinates)):coordinates(shapes[0]);
+      paths=mapPolygons(id,cuts.length?subtractCoveredLand(union,cuts.flatMap(coordinates)):union)
     }else paths=parts?parts.map(rings=>polygon(rings,id)):areaShape(cells[0],[stamp]).paths;
     version.shape={...g,base:g,source:source||g.source,year:source?vintage:g.year,
       fineTiles:tiles||(cells.length>1?cells:null),localCells:cells,paths,trimmed:cut};

@@ -384,6 +384,7 @@ function syncTile(){
 }
 function comparisonLabel(a){
   const g=a.outline;
+  if(g.pointOnly)return 'Location only · no separate survey boundary';
   if(nativeCensus(g)){
     const n=g.fineTiles?.length||(g.annual?1:g.components.length);
     return (n>1?n+' local areas · ':'')+g.year+' '+g.source+' outline'

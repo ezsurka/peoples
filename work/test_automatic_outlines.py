@@ -55,8 +55,8 @@ def check(pw, url, mobile):
     assert ev("""()=>{
       const sk=mapped.filter(a=>mapTerritory(a)==='SK'),a=selectedTile;
       return historicBorders==='auto'&&$('finer').value==='auto'&&
-        sk.length===2772&&sk.filter(t=>t.edition===1910).length===2771&&
-        sk.filter(t=>t.outline.fineTiles?.length>1).length===452&&
+        sk.length===2780&&sk.every(t=>t.edition===1910&&t.outline.source==='GISta')&&
+        sk.filter(t=>t.outline.fineTiles?.length>1).length===453&&
         a.r[3]===104896&&a.edition===1910&&a.outline.fineTiles.length===16&&
         a.outline.fineTiles.every(k=>a.parts.some(q=>q.p[6]===k))&&
         a.outline===comparison.outline&&areaHits.some(h=>h.a===a)
@@ -72,14 +72,15 @@ def check(pw, url, mobile):
         assert {r['fixed_area_id'] for r in rows} == {'USK21_bratislava'}
         assert {r['boundary_edition'] for r in rows if r['year']=='1910'} == {'1910'}
         assert {len(r['boundary_tiles'].split()) for r in rows if r['year']=='1910'} == {16}
-        assert {r['boundary_edition'] for r in rows if r['year']=='1970'} == {''}
+        assert {r['boundary_edition'] for r in rows if r['year']=='1970'} == {'1970'}
+        assert {len(r['boundary_tiles'].split()) for r in rows if r['year']=='1970'} == {16}
     borders('fixed')
     assert ev("selectedTile.outline===fixedOutlines.get(comparison.id)&&selectedTile.r[3]===104896")
     borders('auto')
     assert ev("selectedTile.edition===1910&&comparison.outline.fineTiles.length===16")
     change('#plot [aria-label^="1970 "]')
     assert ev("""comparison.id==='USK21_bratislava'&&selectedTile.r[3]===305932&&
-        selectedTile.outline===fixedOutlines.get(comparison.id)&&
+        selectedTile.edition===1970&&selectedTile.outline.fineTiles.length===16&&
         tileByID.get('USK21_508438').outline.fineTiles.length===16""")
     change('#plot [aria-label^="1910 "]')
     assert ev("selectedTile.edition===1910&&comparison.outline.fineTiles.length===16")
@@ -90,10 +91,65 @@ def check(pw, url, mobile):
       return older.length===11&&older.every(a=>a.edition===1980)&&sk.some(a=>a.r[0]===1991)&&
         mapped.every(a=>a.edition==null||a.edition===a.r[0])
     }""")
+    visit('local-SK-2000-10-historic')
+    change('#layers')
+    page.select_option('#basis', 'lang')
+    settle()
+    change('#layers')
+    assert ev("""()=>{
+      const sk=mapped.filter(a=>a.r[0]===2001&&a.r[2].startsWith('tksk'));
+      return sk.length>2700&&sk.every(a=>a.outline.pointOnly||
+        a.outline.source==='GISta'&&a.outline.year===1910)&&
+        tileByID.get('USK21_bratislava').outline.fineTiles.length===16
+    }""")
+    change('#layers')
+    page.select_option('#basis', 'auto')
+    settle()
+    change('#layers')
+    page.goto(url+'#gepiu-1910-historic')
+    page.wait_for_function("comparison?.id==='RO56_M3705003'&&selectedTile?.r[0]===1910")
+    settle()
+    # A village using a borrowed polygon in a later census used to put
+    # Nojorid and Girișu de Criș on the modern grid even in 1910.
+    assert ev("""()=>{
+      const ro=mapped.filter(a=>mapTerritory(a)==='RO'&&a.r[0]===1910);
+      const c=selectedTile,n=tileByID.get('URO21_30149'),g=tileByID.get('RO56_M3709021');
+      function edges(shape){
+        const keys=new Set();
+        for(const p of shape.paths)for(const r of p.rings){
+          let a=r.at(-2)+','+r.at(-1);
+          for(let i=0;i<r.length;i+=2){
+            const b=r[i]+','+r[i+1];
+            if(a!==b)keys.add(a<b?a+'|'+b:b+'|'+a);
+            a=b
+          }
+        }
+        return keys
+      }
+      const next=edges(n.outline);
+      return ro.length===1119&&ro.every(a=>a.edition===1910&&
+        a.outline.source==='GISta'&&a.outline.year===1910)&&
+        c.r[3]===9952&&n.r[3]===5042&&g.r[3]===6728&&
+        [c,n,g].map(a=>a.outline.fineTiles.length).join()==='8,6,4'&&
+        landIntersection(c.outline,[n.outline,g.outline])<1e-10&&
+        [...edges(c.outline)].filter(edge=>next.has(edge)).length>=5
+    }""")
+    borders('fixed')
+    assert ev("selectedTile.outline===fixedOutlines.get(comparison.id)&&selectedTile.r[3]===9952")
+    borders('auto')
+    assert ev("""selectedTile.outline.fineTiles.length===8&&
+        tileByID.get('URO21_30149').outline.fineTiles.length===6""")
     visit('local-RO-1940-10-historic')
     assert ev("""()=>tileByID.get('URO21_27560').edition===1941&&
       mapped.some(a=>a.r[0]===1948&&mapTerritory(a)==='RO')&&
       mapped.every(a=>a.r[0]!==1948||mapTerritory(a)!=='RO'||!a.edition)""")
+    visit('local-RO-2010-10-historic')
+    assert ev("""()=>{
+      const valea=tileByID.get('URO21_65099'),agas=tileByID.get('URO21_21007');
+      return valea.r[0]===2011&&valea.outline.fineTiles.join()==='M5404018'&&
+        agas.r[0]===2011&&agas.outline===fixedOutlines.get('URO21_21007')&&
+        tileByID.get('URO21_83375').outline.fineTiles.includes('M5201002')
+    }""")
     visit('local-BG-2010-10-historic')
     assert ev("""()=>{
       const districts=mapped.filter(a=>mapTerritory(a)==='BG');
@@ -102,7 +158,7 @@ def check(pw, url, mobile):
         ids.length===4619&&new Set(ids).size===ids.length
     }""")
     assert not errors, errors
-    print('Mobile' if mobile else 'Desktop', 'Coverage, Slovakia, mixed windows, Romania and Bulgaria passed')
+    print('Mobile' if mobile else 'Desktop', 'Coverage, Slovakia, Cefa, survey edges, mixed windows and Bulgaria passed')
     page.context.close()
 
 

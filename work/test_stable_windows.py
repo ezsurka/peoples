@@ -17,7 +17,25 @@ with sync_playwright() as pw:
         page.evaluate("""()=>{
           initFixed();planTiling();basis='auto';mapStyle='area';requestedStyle='historic';
           historicTiles=true;preferredYear=null;offsetYear=0;
-          if(historicBorders!=='auto')throw Error('Automatic outlines should be the default')
+          if(historicBorders!=='auto')throw Error('Automatic outlines should be the default');
+          // Include land with no return. A survey correction may only
+          // transfer a parcel between owners in that survey and year.
+          const before=new Set(),after=new Set();
+          for(const [id,g] of fixedOutlines)for(const [t,v] of g.drawings||[]){
+            if(v?.series){
+              if(v.cells.some(k=>tileOwners.get(t)?.has(k)))throw Error('Reused owned cell '+id+' '+t);
+              continue
+            }
+            const old=g.editions.get(t),prefix=[t,g.territory,old.source,old.vintage].join('|')+'|';
+            if(!v&&inRegionalSurvey(id))throw Error('Emptied a surveyed area '+id+' '+t);
+            for(const k of old.cells)before.add(prefix+k);
+            for(const k of v?.cells||[]){
+              if(after.has(prefix+k))throw Error('Duplicate transferred cell '+k+' '+t);
+              after.add(prefix+k)
+            }
+          }
+          if(before.size!==after.size||[...before].some(k=>!after.has(k)))
+            throw Error('A transfer changed the survey inventory')
         }""")
         for width in (0, 5, 10, 20):
             result = page.evaluate("""width=>{
@@ -33,19 +51,47 @@ with sync_playwright() as pw:
                   if(r)rows.push({p,r,outline:boundaryFor(p,r)})
                 }
                 rows.sort((a,b)=>b.r[3]-a.r[3]);
-                const plan=areaPlan(rows),used=new Set(),places=new Set(),rejected=new Map();
+                const plan=areaPlan(rows),used=new Set(),places=new Set(),rejected=new Map(),claimed=new Set();
                 const tiles=poolHistoric(grouped?latestTiles(plan):plan,rejected);
                 for(const tile of tiles){
                   const id=geometryID(tile),ref=fixedOutlines.get(id),r=tile.r;
                   if(used.has(id)||rejected.has(id)||!interval.includes(r[0])||
                      (tile.outline.base||tile.outline)!==ref||tile.outline!==historicOutline(id,r[0],tile)||
-                     (tile.outline!==(ref.display||ref)&&(tile.edition!==r[0]||referenceOnly.has(id)))||
-                     !meetsLandMinimum(tile.landShare))throw Error('Inconsistent comparison '+id+' '+start);
+                     (tile.outline.pointOnly?tile.outline.paths.length||tile.edition!=null:
+                       tile.outline!==(ref.display||ref)&&tile.edition!==r[0])||
+                     !meetsLandMinimum(tile.landShare)&&!(tile.namesakeCoverage&&tile.landShare>0&&
+                       reportingNamesake(id,tile.parts||[tile])))throw Error('Inconsistent comparison '+id+' '+start);
+                  const v=drawingVersion(ref,r[0],tile),fit=v?.source&&surveyFit(ref.territory,v.source,v.vintage,r[0]);
+                  if(v?.cells&&!v.cells.length&&!tile.outline.pointOnly)throw Error('Empty reporting area '+id+' '+r[0]);
+                  if(fit&&fit[2].includes(r[2])&&!tile.outline.pointOnly&&
+                     (tile.edition!==r[0]||tile.outline.year!==v.vintage||tile.outline.source!==v.source))
+                    throw Error('Mixed survey '+id+' '+r[0]);
+                  if(v?.source)for(const cell of tile.outline.fineTiles||[]){
+                    const k=[r[0],v.source,v.vintage,cell].join('|');
+                    if(claimed.has(k))throw Error('Repeated survey cell '+k);
+                    claimed.add(k)
+                  }
                   used.add(id);
                   for(const q of tile.roster||tile.parts||[tile]){
                     if(places.has(q.p)||q.r[0]!==r[0]||areaQuestion(q.r)!==areaQuestion(r))
                       throw Error('Repeated or mixed observation '+q.p[6]+' '+start);
                     places.add(q.p)
+                  }
+                }
+                // Where separate returns meet a regional village survey,
+                // check the entire shared perimeter in drawing coordinates.
+                // Each year may have a different set of reporting neighbours.
+                if(!width&&!db.chapter){
+                  const national=tiles.filter(a=>mapTerritory(a)==='RO'&&
+                    !inRegionalSurvey(geometryID(a))&&a.outline.source==='GISCO'&&
+                    (a.parts||[a]).some(({p,r})=>localSource(p,r,boundaryFor(p,r))===geometryID(a)));
+                  const land=occupiedLand(national);
+                  for(const a of tiles){
+                    const id=geometryID(a);
+                    if(mapTerritory(a)!=='RO'||!inRegionalSurvey(id)||a.outline.source!=='GISta')continue;
+                    const paths=land.nearby(a.outline);
+                    if(paths.length&&landIntersection(a.outline,[{paths}],v=>v)>1e-8)
+                      throw Error('Survey crosses a neighbouring census boundary '+id+' '+start)
                   }
                 }
                 areaCount+=used.size;memberCount+=places.size

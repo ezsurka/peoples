@@ -13,6 +13,45 @@
   }
   for(const p of places)for(const r of p[5])inventoryRow(r);
   for(const rows of Object.values(db.communeReturns||{}))for(const r of Object.values(rows))inventoryRow(r);
+  // Compare the actual drawings across dates, filters, windows and table
+  // views. A dataset's geographic scope comes from the input crosswalk,
+  // never from the outline being tested. Keep each side of a frontier.
+  const grids=new Map();
+  function checkGrid(a,id,country){
+    const g=a.outline;
+    if(g.pointOnly){
+      check(historicTiles&&!g.paths.length&&g.base===fixedOutlines.get(id)&&
+        drawingVersion(g.base,a.r[0],a)?.cells.length===0,'Invalid location marker '+id);
+      return
+    }
+    check(g.paths.length>0&&g.source,'Missing tile geometry '+id);
+    const rows=a.roster?.length?a.roster:a.parts||[a];
+    let contributors=rows;
+    // At a junction one comparison can include returns from both
+    // datasets. A statistical link alone supplies no second polygon.
+    if(historicTiles&&g.localCells&&rows.length>1&&rows.some(q=>q.r[2]!==rows[0].r[2])){
+      const owners=rows.filter(q=>reportingCells(q.p,q.r).some(k=>g.localCells.includes(k)));
+      if(owners.length)contributors=owners
+    }
+    for(const {p,r} of contributors){
+      const scope=/^w?RO\d/.test(r[2])&&(historicTiles?inRegionalSurvey(id):
+        tilePlans.get(r)?.region.startsWith('v'))?'Transylvania':country;
+      const batch=[requestedStyle,country,scope,r[2],r[0]].join('|');
+      // Dated unions at the former Galicia border contain cells from
+      // each of two adjoining cadastral inventories. Check both by cell.
+      const sources=g.source.includes(' + ')&&g.localCells?
+        g.localCells.filter(k=>reportingCells(p,r).includes(k)).map(k=>comparisonOutline(k).source):[g.source];
+      for(const source of sources){
+        // The capital's 1900 district and its 1902 subdivision are the
+        // same polygon in the reconstructed Serbian district inventory.
+        const sharedCapital=r[2]==='xRS1910L'&&!historicTiles&&id==='DRS00_6'&&g.year===1900;
+        const grid=source+' '+(sharedCapital?1902:g.year);
+        const before=grids.get(batch);
+        check(!before||before.grid===grid,'Mixed grids '+batch+' '+before?.grid+' '+before?.id+' / '+grid+' '+id);
+        if(!before)grids.set(batch,{grid,id})
+      }
+    }
+  }
   function scan(field){
     const ids=new Set(),points=new Set(),addresses=new Set(),countries={};
     let population=0;
@@ -24,6 +63,7 @@
               'No overlapping namesake below land minimum '+id)
       }else check(!a.namesakeCoverage,'Unexpected namesake exception '+id);
       const country=mapTerritory(a);
+      if(mapStyle==='area')checkGrid(a,id,country);
       countries[country]=(countries[country]||0)+1;
       let total=0;
       for(const q of a.parts||[a]){
