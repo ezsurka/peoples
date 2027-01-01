@@ -165,7 +165,7 @@ function attach(){
    else{updateStyle();timeUI();legend();detail();requestMap(true)}
  };
  $('finer').onchange=()=>{
-   finerBorders=$('finer').checked;
+   historicBorders=$('finer').value;
    updateStyle();timeUI();detail();requestMap(true)
  };
  $('nameLanguage').onchange=e=>setNameLanguage(e.target.value);

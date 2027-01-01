@@ -41,8 +41,9 @@ with sync_playwright() as pw:
             detail=p.inner_text('#detail')
             assert f'{total:,}' in detail and label in detail,detail[:240]
             if view=='historic':
-                assert ('local tiles · 2011 INSTAT' if t==2011 else 'Fixed 2023 INSTAT county outline') in detail
-                assert ev("comparison.outline===selectedTile.outline&&comparison.profile[5].length===4")
+                assert ('local tiles · 2011 INSTAT' if t==2011 else 'Fixed 2023 INSTAT outline') in detail,detail[:280]
+                assert ev("""comparison.outline===selectedTile.outline&&
+                    comparison.profile[5].filter(r=>r[0]===2011||r[0]===2023).length===4""")
             if view=='area':
                 assert ev('comparison.profile[5].length===2')
             if view!='pie':

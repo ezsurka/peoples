@@ -18,8 +18,7 @@ with sync_playwright() as pw:
         p.goto(url+'#borod-1941-historic',timeout=120000)
         p.wait_for_selector('#loading',state='hidden',timeout=120000)
         ev=p.evaluate
-        # Exercise the optional survey layer explicitly.
-        ev("$('finer').click()")
+        assert ev("historicBorders==='auto'")
 
         def sync():
             wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding',timeout=30000)
@@ -33,7 +32,7 @@ with sync_playwright() as pw:
             sync()
             data=ev("""()=>[comparison.id,selectedTile?.r[0],selectedTile?.r[3],
                selectedTile?.outline.fineTiles?.length||0,grouped,windowSize,selectedTile===visibleTile,
-               comparison.outline===historicOutline(comparison.id,year,grouped),periodTitle()]""")
+               comparison.outline===historicOutline(comparison.id,selectedTile.r[0],selectedTile),periodTitle()]""")
             start=t//10*10
             assert data==[name,t,n,count,True,10,True,True,f'{start}–{start+10}'],data
             assert f'{n:,}' in p.inner_text('#detail')
@@ -91,7 +90,7 @@ with sync_playwright() as pw:
             click(f'#plot [aria-label^="{t} "]')
             check(borod,t,n,count)
         for count in (0,5):
-            click('#layers');click('#finer');click('#layers')
+            click('#layers');p.select_option('#finer','fixed' if count==0 else 'auto');click('#layers')
             check(borod,1941,7008,count)
         p.select_option('#jump','dobresti-1941')
         check('URO21_29154',1941,5894,0)
@@ -141,15 +140,14 @@ with sync_playwright() as pw:
                selectedTile?.outline.source,comparison.id,selectedTile?.r[3]]""")
             print(width,link,status,flush=True)
             if link in ('vojvodina-1931','prekmurje-1941'):
-                assert status[:3]==[t,t,None] and ev('selectedTile.outline.common'),status
-                continue
+                assert ev('selectedTile.outline.common'),status
             assert status[:4]==[t,t,tiles,'GISta'],status
             click('.edgeSource summary')
             assert score in p.inner_text('.edgeSource'),p.inner_text('.edgeSource')
             if not mobile:
-                click('#layers');click('#finer');click('#layers')
+                click('#layers');p.select_option('#finer','fixed');click('#layers')
                 check(status[4],t,status[5],0)
-                click('#layers');click('#finer');click('#layers')
+                click('#layers');p.select_option('#finer','auto');click('#layers')
                 check(status[4],t,status[5],tiles)
         assert not errors,errors
         p.context.close()

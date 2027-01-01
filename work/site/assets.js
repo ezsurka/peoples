@@ -190,7 +190,7 @@ function refreshGeometry(){
     if(repeatPlan){
       repeatPlan=false;
       recentLayouts.clear();comparison=null;
-      planDisplay();planSections();detail()
+      planDisplay();planSections();detail();finishTerritoryFocus()
     }else if(joinedTiles()){planSections();detail()}
     requestMap(true);
     refreshGeometry()

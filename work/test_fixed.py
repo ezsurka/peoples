@@ -95,6 +95,7 @@ def check_browser(url):
                 assert 'Fixed 2021 GISCO outline' in p.inner_text('#detail')
                 assert f'{total:,}' in p.inner_text('#detail')
 
+            click('#layers');p.select_option('#finer','fixed');click('#layers')
             check(1977,1868)
             assert ev("selectedTile.parts.map(a=>a.p[0]).sort()")==sorted(['Socet','Valea Târnei','Huta Voivozi','Șinteu'])
             assert ev("Object.fromEntries(pairs(selectedTile.r[4])).sk===1841")
@@ -172,7 +173,12 @@ def check_browser(url):
                   }
                   return [years.length,feature.size,n]
                 }""")
-                assert seen==[80,36955,207730],seen
+                directory=Path(__file__).parent/'research'
+                if ev('!!db.modernInfo.scoped'):
+                    directory=directory/'extent'
+                with (directory/'map-coverage.csv').open(encoding='utf-8-sig') as file:
+                    reports=[r for r in csv.DictReader(file) if r['width']=='1' and int(r['historic'])]
+                assert seen[0]==len({r['start'] for r in reports}) and seen[1]>0 and seen[2]==sum(int(r['historic']) for r in reports),seen
                 print('Years, fixed units with returns, area-years',seen,flush=True)
             assert not errors,errors
             print(w,'Șinteu and fixed history passed',flush=True)

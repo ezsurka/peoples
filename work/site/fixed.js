@@ -100,6 +100,7 @@ function initFixed(){
   }
   delete db.fixed.edits;delete db.official.unions;
   if(db.refinements){
+    indexGroupSurveys();
     indexHistoricLabels();
     delete db.refinements.areas
   }
@@ -124,7 +125,7 @@ function drawUnreported(c){
   c.lineCap='round';c.setLineDash([.34/z,2.95/z]);
   eachFixed(mapArea,g=>{
     if(!useReference(g)||tileByID.has(g.fixedID))return;
-    for(const f of historicOutline(g.fixedID,year,grouped).paths)if(intersects(f)&&!deferShape(f))c.stroke(f.p)
+    for(const f of unreportedOutline(g.fixedID).paths)if(intersects(f)&&!deferShape(f))c.stroke(f.p)
   });
   c.restore()
 }
@@ -133,7 +134,7 @@ function unreportedAt(lon,y){
   for(const ref of fixedCells.get(cell)||[]){
     const id=ref.fixedID;
     if(!useReference(ref)||tileByID.has(id)||!historicContributors.has(id))continue;
-    const g=historicOutline(id,year,grouped);
+    const g=unreportedOutline(id);
     if(g.paths.some(f=>lon>=f.a&&lon<=f.c&&y>=f.b&&y<=f.d&&!deferShape(f)&&queryPath.isPointInPath(f.p,lon,y,'evenodd'))){
       return {p:historicLabel(g),outline:g,empty:true}
     }

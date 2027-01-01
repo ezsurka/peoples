@@ -18,7 +18,7 @@ with sync_playwright() as pw:
         assert p.is_hidden('#loading'),(p.inner_text('#loading'),errors)
         ev=p.evaluate
         # Exercise the optional survey layer explicitly.
-        ev("$('finer').click()")
+        p.select_option('#finer','survey',force=True)
 
         def sync():
             wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding',timeout=30000)

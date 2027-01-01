@@ -161,7 +161,7 @@ function questionGroups(tiles){
   }
   return [...groups.values()].sort((a,b)=>areaPriority(a[0].r)-areaPriority(b[0].r))
 }
-function poolHistoric(tiles,windowYear=null,rejected=null){
+function poolHistoric(tiles,rejected=null){
   const groups=new Map(),eligible=[];
   for(const a of tiles){
     const id=historicID(geometryID(a),a.r),fixed=fixedOutlines.get(id);
@@ -199,7 +199,7 @@ function poolHistoric(tiles,windowYear=null,rejected=null){
       (tile.laterLinks??=new Map()).set(p,link);
       tile.fragment=true
     }
-    drawEdition(tile,windowYear)
+    drawEdition(tile)
   }
   return eligible
 }
@@ -351,17 +351,17 @@ function tileHistory(id,seed,historic){
   rows.sort((a,b)=>a.r[0]-b.r[0]||areaPriority(a.r)-areaPriority(b.r));
   const profile=Object.assign([...label],{x:label.x,y:label.y,nearby:[],areas:new Map(rows.map(a=>[a.r,a]))});
   profile[5]=rows.map(a=>a.r);
-  return {id,outline,profile,selected,austrianView,historic,officialFirst,finerBorders}
+  return {id,outline,profile,selected,austrianView,historic,officialFirst,historicBorders}
 }
 function syncTile(){
   if(regionalView()){syncRegion();return}
   selectedTile=visibleTile=null;
   if(mapStyle!=='area'||!selected){comparison=null;return}
-  if(comparison?.selected===selected&&historicTiles&&comparison.historic&&comparison.finerBorders!==finerBorders){
+  if(comparison?.selected===selected&&historicTiles&&comparison.historic&&comparison.historicBorders!==historicBorders){
     comparison=tileHistory(comparison.id,null,true)
   }
   if(comparison?.selected!==selected||comparison?.austrianView!==austrianView||
-     comparison?.historic!==historicTiles||comparison?.finerBorders!==finerBorders||comparison?.officialFirst!==officialFirst)comparison=null;
+     comparison?.historic!==historicTiles||comparison?.historicBorders!==historicBorders||comparison?.officialFirst!==officialFirst)comparison=null;
   if(!comparison){
     const first=historicTiles?
       tileByPlace.get(selected)||tileByID.get(selected[6])||municipalSelection(selected,tileByID,true):
@@ -374,7 +374,7 @@ function syncTile(){
   const {id,profile}=comparison;
   const direct=tileByID.get(id);
   if(direct)comparison.outline=direct.outline;
-  else if(historicTiles)comparison.outline=historicOutline(id,year,grouped);
+  else if(historicTiles)comparison.outline=unreportedOutline(id);
   if(!direct)return;
   visibleTile=selectedTile=direct;
   const row=profile[5].find(r=>r[0]===direct.r[0]&&areaQuestion(r)===areaQuestion(direct.r));
@@ -385,12 +385,12 @@ function syncTile(){
 }
 function comparisonLabel(a){
   const g=a.outline;
-  if(g.common)return 'Fixed '+g.year+' '+g.source+' outline';
   if(nativeCensus(g)){
     const n=g.fineTiles?.length||(g.annual?1:g.components.length);
     return (n>1?n+' local areas · ':'')+g.year+' '+g.source+' outline'
   }
-  if(g.fineTiles)return refinedLabel(g)+(a.edition!==a.r[0]?' · '+a.edition+' layer':'');
+  if(g.fineTiles)return refinedLabel(g);
+  if(g.common)return 'Fixed '+g.year+' '+g.source+' outline';
   const ref=g.year?g.year+' '+g.source:'Modern cadastre';
   if(db.chapter==='districts'&&g.components.length>1)return g.components.length+' districts · fixed '+ref+' outline';
   if(g.co==='SK'&&db.municipalGroups[g.fixedID])return db.municipalGroups[g.fixedID].length+' boroughs · fixed '+ref+' outline';

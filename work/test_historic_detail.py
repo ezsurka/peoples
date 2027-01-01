@@ -16,8 +16,7 @@ with sync_playwright() as pw:
         p.goto(url+'#santandrei-1910-historic',timeout=120000)
         p.wait_for_selector('#loading',state='hidden',timeout=120000)
         ev=p.evaluate
-        # Exercise the optional survey layer explicitly.
-        ev("$('finer').click()")
+        assert ev("historicBorders==='auto'")
         def sync():
             wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding',timeout=45000)
             assert not errors,errors
@@ -73,14 +72,16 @@ with sync_playwright() as pw:
             }""",[lon,north])
             assert stats[:3]==[date,0,True] and stats[3]>0,(lon,north,stats)
 
-        # Check both high-detail eastern sectors, including the public shortcut.
+        # The public extent omits some frontier sectors and the 1881 census.
+        scoped=ev("!!db.modernInfo.scoped")
         for zoom in (6000,10000):
             check_bend(1910,2573444,-5116647,zoom)
         ev("location.hash='carpathians-1890-areas'")
         p.wait_for_function("year===1890&&borderYear===1890&&activeArea==='carpathians'&&requestedStyle==='area'")
         sync()
         check_bend(1890,2573444,-5116647)
-        check_bend(1890,2019953,-5811660)
+        if not scoped:
+            check_bend(1890,2019953,-5811660)
         # A bend in the dated HistoGIS outline at the Danube. Check both the
         # focused year and the last census date used by an ordinary window.
         ev("openFeatured('danube-1890-areas')")
@@ -107,27 +108,26 @@ with sync_playwright() as pw:
               return [borderYear,vertices.has('2056091,-5028114'),vertices.has('2059418,-5040916'),oak]
             }""")
             assert stats[:3]==[date,True,False] and stats[3]>0,stats
-        for lon, north in [(2019953,-5811660), (1183274,-5239534), (691913,-5580216)]:
-            check_bend(1897,lon,north)
-        for date, points in [(1881, [(2573460,-5348765)]),
-                             (1931, [(2674274,-5862937), (2958886,-5309253)]),
-                             (1970, [(1004656,-6017675)])]:
+        dated=[(1931, [(2958886,-5309253)])]
+        if not scoped:
+            for lon,north in [(2019953,-5811660), (1183274,-5239534), (691913,-5580216)]:
+                check_bend(1897,lon,north)
+            dated.extend([(1881, [(2573460,-5348765)]), (1931, [(2674274,-5862937)]),
+                          (1970, [(1004656,-6017675)]), (1989, [(1005627,-6017569), (1315907,-6172927)])])
+        for date, points in dated:
             ev("t=>changeYear(t,false,true)",date)
             sync()
             for lon,north in points:
                 check_bend(date,lon,north)
-        p.evaluate("setMode('e');changeYear(1989)")
-        sync()
-        check_bend(1989,1005627,-6017569)
-        check_bend(1989,1315907,-6172927)
-        ev("changeYear(1990)")
-        sync()
-        assert ev("""()=>borderYear===1990&&!cPaths.some(f=>f.lo<=1990&&f.hi>=1990&&
-          visibleVertices(f,0).some((n,i,a)=>n===1005627&&a[i+1]===-6017569))""")
+        if not scoped:
+            ev("changeYear(1990,false,true)")
+            sync()
+            assert ev("""()=>borderYear===1990&&!cPaths.some(f=>f.lo<=1990&&f.hi>=1990&&
+              visibleVertices(f,0).some((n,i,a)=>n===1005627&&a[i+1]===-6017569))""")
         (p.tap if mobile else p.click)('#carto')
         p.wait_for_selector('#dialog[open]')
         assert all(t in p.inner_text('#dialog') for t in ['BKG','HistoGIS','GISta','Ostafin','RoHGIS','Atlas Fontium','CShapes'])
         assert p.locator('#dialog a[href$="historic-border-sources.csv"]').count()==1
         assert not errors,errors
-        print(w,'Sântandrei, Oradea and frontier detail from 1881 through reunification verified',flush=True)
+        print(w,'Sântandrei, Oradea and dated frontier detail verified',flush=True)
         p.context.close()

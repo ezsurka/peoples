@@ -40,6 +40,8 @@ function withDataIndex(tab,render){
   const placeholder=$('indexPending');
   queueMicrotask(async()=>{
     try{
+      // Offline links share the map's embedded index. Wait for it to decode.
+      if(!assetIndex)await startAtlas();
       const data=await readDataIndex();
       if(data&&placeholder.isConnected&&$('dialog').open)render(data)
     }catch(error){

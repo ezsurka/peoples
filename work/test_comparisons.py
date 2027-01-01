@@ -121,14 +121,16 @@ with sync_playwright() as pw:
    const ch=tileHistory(id,null,true),rows=[...ch.profile.areas.values()],years=new Set(rows.map(a=>a.r[0]));
    if(years.size<2)miss++;
    if(!rows.length){
-      // Boletice's sole reporting tile covers only 18% of the reference.
+      // The public extent retains only Koziarnia for this Polish area.
+      const expected=id==='UCZ21_545422'?[1910,.18046891]:
+        db.modernInfo.scoped&&id==='UPL21_1006181361204'?[1900,.11440053]:null;
       const parts=[];
       for(const p of historicContributors.get(id))for(const r of p[5]){
         if(historicID(resolvedID(p,r,boundaryFor(p,r),true),r)===id)parts.push({p,r})
       }
       const share=landShare(id,parts);
-      if(id!=='UCZ21_545422'||!parts.length||parts.some(a=>a.r[0]!==1910)||
-         Math.abs(share-.18046891)>1e-6||meetsLandMinimum(share))issues.push([id,'no records',share]);
+      if(!expected||!parts.length||parts.some(a=>a.r[0]!==expected[0])||
+         Math.abs(share-expected[1])>1e-6||meetsLandMinimum(share))issues.push([id,'no records',share]);
       excluded++;
       continue
    }
@@ -155,7 +157,8 @@ with sync_playwright() as pw:
   }
   return {counts,excluded,series,dates,places,partials,different,miss,duplicates,mixed,problems:issues.length,issues:issues.slice(0,8)}
  }""")
-            assert checks['excluded']==1 and checks['series']+checks['excluded']==ev('[...historicMembers.keys()].filter(k=>historicContributors.has(k)).length') and checks['different']>5000,checks
+            assert checks['excluded']==(2 if ev('db.modernInfo.scoped') else 1),checks
+            assert checks['series']+checks['excluded']==ev('[...historicMembers.keys()].filter(k=>historicContributors.has(k)).length') and checks['different']>5000,checks
             assert not any(checks[x] for x in ('duplicates','mixed','problems')),checks
             print('Disjoint, single-question histories',checks['series'],checks['dates'],checks['places'],flush=True)
         assert not errors,errors

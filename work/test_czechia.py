@@ -62,8 +62,10 @@ def check(pw, url, mobile, folder=None):
                 page.wait_for_function('([t,v])=>!grouped && year===t && requestedStyle===v', arg=[t, view])
                 verify(t, view)
                 if view == 'historic' and t in (1961, 1980):
-                    page.evaluate("$('finer').click()")
+                    page.select_option('#finer', 'survey', force=True)
                     verify(t, view, finer=True)
+                    page.select_option('#finer', 'auto', force=True)
+                    verify(t, view)
     page.context.close()
 
 

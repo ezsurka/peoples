@@ -69,9 +69,9 @@ with sync_playwright() as pw:
             assert min(int(r['year']) for r in rows)==1900
             assert all(float(r['historic_coverage_percent'])>=20 for r in rows)
             assert {r['fixed_area_id'] for r in rows}=={'URS21_belgrade'}
-        click('#layers');click('#finer');click('#layers')
-        assert ev("finerBorders&&!selectedTile&&Math.abs(rejectedAreas.get(comparison.id).share-.05440292)<1e-6")
-        click('#layers');click('#finer');click('#layers')
+        click('#layers');p.select_option('#finer','survey');click('#layers')
+        assert ev("historicBorders==='survey'&&!selectedTile&&Math.abs(rejectedAreas.get(comparison.id).share-.05440292)<1e-6")
+        click('#layers');p.select_option('#finer','auto');click('#layers')
         click('#areas')
         assert ev("tileByID.get('M4809003').r[3]===1044&&tileByID.get('M4809001').r[3]===1440")
         click('#pies')

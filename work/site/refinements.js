@@ -32,9 +32,8 @@ function indexVintages(g,dates,include){
   }
 }
 
-// Start comparisons on one reference grid. Dated surveys remain an
-// optional cartographic layer and do not change statistical membership.
-let finerBorders=false;
+// The drawing preference never changes statistical membership.
+let historicBorders=$('finer').value;
 const editionCache=new Map();
 const compoundEditions=new Map();
 
@@ -101,6 +100,30 @@ function indexRefinements(g,include){
     cellsIn({l:l/1e4,t:t/1e4,r:r/1e4,b:b/1e4},include)
   }
 }
+// A reviewed district can span many reference units. The anchor's own
+// edition is insufficient. Require a complete grid of the same vintage.
+function indexGroupSurveys(){
+  for(const [id,g] of fixedOutlines){
+    if(!g.common||g.components.length===1&&g.components[0]===id)continue;
+    g.groupSurveys=new Map();
+    const members=g.components.map(k=>fixedOutlines.get(k));
+    if(!members.every(ref=>ref?.editions))continue;
+    for(const [t,{source,vintage}] of members[0].editions){
+      if(!source)continue;
+      const versions=members.map(ref=>ref.editions.get(t));
+      if(!versions.every(v=>v?.source===source&&v.vintage===vintage))continue;
+      const cells=versions.flatMap(v=>v.cells);
+      g.territory=g.co;
+      g.groupSurveys.set(t,{source,vintage,cells,tiles:cells,members,cut:versions.some(v=>v.cut)})
+    }
+  }
+  // A dated member may extend beyond the fixed district at the edge of a
+  // viewport. Include its district in the timeline and hit-test index.
+  for(const refs of fixedCells.values())for(const ref of refs){
+    const group=fixedOutlines.get(commonID(ref.fixedID));
+    if(group?.groupSurveys?.size&&!refs.includes(group))refs.push(group)
+  }
+}
 function windowEdition(country,t){
   const start=firstYear(t);
   const table=db.refinements.calendars[country];
@@ -108,8 +131,7 @@ function windowEdition(country,t){
   if(preferredYear!=null&&firstYear(preferredYear)===start&&table[preferredYear])return preferredYear;
   const key=country+'|'+start+'|'+windowSize;
   if(editionCache.has(key))return editionCache.get(key);
-  // One regional edition per window. Prefer the most widely enumerated
-  // date so that a later isolated town cannot reset the whole region.
+  // Only an empty outline lacks a census date of its own.
   let date=start,most=0;
   for(let y=start;y<start+windowSize;y++){
     if(table[y]>=most){date=y;most=table[y]}
@@ -117,35 +139,80 @@ function windowEdition(country,t){
   editionCache.set(key,date);
   return date
 }
-function historicOutline(id,t,asWindow=false,fine=finerBorders){
-  const g=fixedOutlines.get(commonID(id));
-  if(g?.common)return g.display||g;
-  if(!fine||!g?.editions||referenceOnly.has(id))return g;
-  const stamp=asWindow?windowEdition(g.territory,t):t;
-  return surveyEdition(g,stamp)
+function surveyFit(territory,source,vintage,t){
+  return db.refinements.fits[[territory,source,vintage,t].join('|')]
+}
+function finerInventory(g,t,version,tile){
+  const cells=version.cells||version.shape?.fineTiles;
+  if(!cells)return false;
+  // Compare the same places on both grids. Keep shared survey edges,
+  // including one-cell neighbours, where the census uses that grid.
+  const fit=version.source&&surveyFit(g.territory,version.source,version.vintage,t);
+  const finer=fit&&fit[0]>fit[1];
+  if(!tile)return finer;
+  if(!finer&&cells.length<2)return false;
+  // A new inventory or a union of official units may lack a regional
+  // score. Two distinct reporting cells prove the gain locally. Several
+  // records on one cell or one return covering several parcels do not.
+  let first;
+  for(const {p,r} of tile.parts||[tile]){
+    const cell=reportingCells(p,r).find(k=>cells.includes(k));
+    if(!cell)continue;
+    if(finer||first&&cell!==first)return true;
+    first=cell
+  }
+  // Some censuses publish both a whole-area total and a finer local
+  // breakdown. Use the latter for geometry only, never add it to the total.
+  if(!finer||!g.common)return false;
+  const question=areaQuestion(tile.r);
+  return cells.some(k=>{
+    for(const p of localContributors.get(k)||[])for(const r of p[5]){
+      if(r[0]===t&&areaQuestion(r)===question&&!parallelReturns.has(r)&&
+         tableEligible(r,'area')&&resolutionVisible(r,'area')&&reportingCells(p,r).includes(k))return true
+    }
+    return false
+  })
+}
+function historicOutline(id,t,tile=null){
+  const g=fixedOutlines.get(commonID(id)),reference=g?.display||g;
+  const version=(g?.groupSurveys||g?.editions)?.get(t);
+  if(!version||historicBorders==='fixed'||referenceOnly.has(g.fixedID))return reference;
+  if(version.members?.some(ref=>referenceOnly.has(ref.fixedID)))return reference;
+  if(historicBorders==='auto'&&!finerInventory(g,t,version,tile))return reference;
+  return surveyEdition(g,t,version)
+}
+function unreportedOutline(id){
+  const g=fixedOutlines.get(id);
+  return historicOutline(id,grouped&&g.territory?windowEdition(g.territory,year):year)
 }
 // The Tiles background uses the actual local inventory, independently
 // of the comparison layer and its display preference.
-function surveyEdition(g,stamp){
+function surveyEdition(g,stamp,version=g.editions.get(stamp)){
   const id=g.fixedID;
-  const version=g.editions.get(stamp);
   if(!version)return g;
   if(!version.shape){
-    const {parts,source,vintage,tiles,cells,cut}=version;
-    const paths=parts?parts.map(rings=>polygon(rings,id)):areaShape(cells[0],[stamp]).paths;
+    const {parts,source,vintage,tiles,cells,cut,members}=version;
+    let paths;
+    if(members){
+      const shapes=members.map(ref=>surveyEdition(ref,stamp));
+      if(shapes.flatMap(s=>s.paths).filter(deferShape).length){
+        repeatPlan=true;
+        return g.display||g
+      }
+      paths=mapPolygons(id,polygonClipping.union(...shapes.map(s=>s.paths.map(clippingPolygon))))
+    }else paths=parts?parts.map(rings=>polygon(rings,id)):areaShape(cells[0],[stamp]).paths;
     version.shape={...g,base:g,source:source||g.source,year:source?vintage:g.year,
-      fineTiles:tiles,localCells:cells,paths,trimmed:cut};
+      fineTiles:tiles||(cells.length>1?cells:null),localCells:cells,paths,trimmed:cut};
     delete version.parts
   }
   return version.shape
 }
-function drawEdition(tile,windowYear){
-  const id=geometryID(tile);
-  const t=windowYear??tile.r[0];
-  const outline=historicOutline(id,t,windowYear!=null);
+function drawEdition(tile){
+  // Even within a window adjacent areas can have different census dates.
+  const t=tile.r[0],outline=historicOutline(tile.comparisonID,t,tile);
   tile.outline=outline;
   if(outline.common&&tile.landShare<.95)tile.partial=true;
-  if(outline.localCells||outline.annual)tile.edition=windowYear!=null?windowEdition(outline.territory,t):t;
+  if(outline.localCells||outline.annual)tile.edition=t;
   return tile
 }
 function refinedLabel(g){
@@ -159,8 +226,10 @@ function namesakeRule(km=db.refinements.namesakeKm){
 function refinedDescription(g,edition){
   const n=g.fineTiles.length;
   if(nativeCensus(g))return 'The outline combines '+n+' local boundaries from this census. The area ID follows the same group through splits and mergers.';
+  if(!g.base?.editions?.get(edition)?.source&&!g.base?.groupSurveys?.has(edition))
+    return nameLanguage==='en'?'The outline joins the local units for '+edition+'. Only recorded returns count toward the population.':tr('Historic Tiles join local boundaries.');
   if(nameLanguage!=='en')return tr('Historic Tiles join local boundaries.')+' '+namesakeRule();
-  const fit=db.refinements.fits[[g.territory,g.source,g.year,edition].join('|')];
+  const fit=surveyFit(g.territory,g.source,g.year,edition);
   const reason=fit?'Across this survey in '+edition+', the same places occupy '+fmt(fit[0])+' local tiles or '+fmt(fit[1])+' reference areas. ':'';
   const year=edition||'this census';
   return reason+'The outline joins the local cells from Tiles for '+year+'. '+namesakeRule()+' Each cell contributes land to one area. Only recorded returns count toward the population.'+

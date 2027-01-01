@@ -84,9 +84,9 @@ with sync_playwright() as pw:
           const {x,y:t}=byID.get("M6201009");
           return censusCoverage({l:x-.002,r:x+.002,t:t-.002,b:t+.002}).includes(1920)
         }""")
-        click('#layers');click('#finer');click('#layers')
-        assert ev("finerBorders&&selectedTile===tileByID.get('URO21_59327')&&selectedTile.r[3]===7055")
-        click('#layers');click('#finer');click('#layers')
+        click('#layers');p.select_option('#finer','fixed');click('#layers')
+        assert ev("historicBorders==='fixed'&&selectedTile===tileByID.get('URO21_59327')&&selectedTile.r[3]===7055")
+        click('#layers');p.select_option('#finer','auto');click('#layers')
         verify()
         click('#areas')
         assert ev("tileByID.get('M6201009').r[3]===1155&&tileByID.get('M6201015').r[3]===1041")
@@ -120,7 +120,7 @@ with sync_playwright() as pw:
         ev("""()=>{const a=tileByID.get('USK21_504637');select(a.p,true,a)}""")
         sync()
         assert ev("selectedTile===tileByID.get('USK21_504637')&&selectedTile.r[3]===1106")
-        click('#layers');click('#finer');click('#layers')
+        click('#layers');p.select_option('#finer','survey');click('#layers')
         # Compare with the names in the TK records, not the transposed
         # modern-name column of the historical geometry index.
         assert ev("""()=>['USK21_504637','USK21_504645'].map(k=>{

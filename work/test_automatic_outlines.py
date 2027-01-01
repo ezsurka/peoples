@@ -1,0 +1,114 @@
+"""Open Historic Tiles from Coverage and verify the actual census behind each edge."""
+import csv
+from pathlib import Path
+import sys
+
+from playwright.sync_api import sync_playwright
+from atlas_browser import atlas_page, wait_for_map
+
+
+def check(pw, url, mobile):
+    page = atlas_page(pw, url, viewport=dict(width=390 if mobile else 1440, height=920),
+                      is_mobile=mobile, has_touch=mobile, reduced_motion='reduce')
+    page.set_default_timeout(120000)
+    if url.startswith('file:'):
+        page.context.set_offline(True)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    ev = page.evaluate
+
+    def settle():
+        wait_for_map(page, "ready && $('loading').hidden && !motion && !drawId && !dirty && !timeTween && !sliding")
+        assert not errors, errors
+
+    def change(control):
+        page.click(control)
+        settle()
+
+    def borders(value):
+        change('#layers')
+        page.select_option('#finer', value)
+        settle()
+        change('#layers')
+
+    def visit(hash_id):
+        page.goto(url+'#'+hash_id)
+        page.wait_for_function('key=>location.hash==="#"+key && selectedTile && historicTiles && '
+                               'windowSize===+key.split("-")[3] && firstYear(year)===+key.split("-")[2]', arg=hash_id)
+        settle()
+
+    width, start = (20, 1900) if mobile else (10, 1910)
+    if url.startswith('file:') and mobile:
+        page.goto(url)
+        settle()
+        page.click('#data')
+        page.click('#coverageTab')
+    else:
+        page.goto(url+'#coverage')
+    page.wait_for_selector('#coverageDetail')
+    page.click(f'[data-width="{width}"]')
+    page.select_option('#coverageScope', 'historic')
+    page.click(f'#coverageScroll [data-code="SK"] [data-start="{start}"]')
+    page.click(f'#coverageDetail [data-map="local-SK-{start}-{width}-historic"]')
+    page.wait_for_function("ready && comparison?.id==='USK21_bratislava'")
+    settle()
+    assert ev("""()=>{
+      const sk=mapped.filter(a=>mapTerritory(a)==='SK'),a=selectedTile;
+      return historicBorders==='auto'&&$('finer').value==='auto'&&
+        sk.length===2772&&sk.filter(t=>t.edition===1910).length===2771&&
+        sk.filter(t=>t.outline.fineTiles?.length>1).length===452&&
+        a.r[3]===104896&&a.edition===1910&&a.outline.fineTiles.length===16&&
+        a.outline.fineTiles.every(k=>a.parts.some(q=>q.p[6]===k))&&
+        a.outline===comparison.outline&&areaHits.some(h=>h.a===a)
+    }""")
+    assert '16 local tiles' in page.inner_text('#detail')
+    assert ev("document.documentElement.scrollWidth<=innerWidth+1")
+    if not mobile:
+        change('#download')
+        with page.expect_download() as save:
+            change('#saveHistory')
+        with save.value.path().open(encoding='utf-8-sig') as file:
+            rows = list(csv.DictReader(file))
+        assert {r['fixed_area_id'] for r in rows} == {'USK21_bratislava'}
+        assert {r['boundary_edition'] for r in rows if r['year']=='1910'} == {'1910'}
+        assert {len(r['boundary_tiles'].split()) for r in rows if r['year']=='1910'} == {16}
+        assert {r['boundary_edition'] for r in rows if r['year']=='1970'} == {''}
+    borders('fixed')
+    assert ev("selectedTile.outline===fixedOutlines.get(comparison.id)&&selectedTile.r[3]===104896")
+    borders('auto')
+    assert ev("selectedTile.edition===1910&&comparison.outline.fineTiles.length===16")
+    change('#plot [aria-label^="1970 "]')
+    assert ev("""comparison.id==='USK21_bratislava'&&selectedTile.r[3]===305932&&
+        selectedTile.outline===fixedOutlines.get(comparison.id)&&
+        tileByID.get('USK21_508438').outline.fineTiles.length===16""")
+    change('#plot [aria-label^="1910 "]')
+    assert ev("selectedTile.edition===1910&&comparison.outline.fineTiles.length===16")
+    visit('local-SK-1980-20-historic')
+    assert ev("""()=>{
+      const sk=mapped.filter(a=>mapTerritory(a)==='SK');
+      const older=sk.filter(a=>a.r[0]===1980);
+      return older.length===11&&older.every(a=>a.edition===1980)&&sk.some(a=>a.r[0]===1991)&&
+        mapped.every(a=>a.edition==null||a.edition===a.r[0])
+    }""")
+    visit('local-RO-1940-10-historic')
+    assert ev("""()=>tileByID.get('URO21_27560').edition===1941&&
+      mapped.some(a=>a.r[0]===1948&&mapTerritory(a)==='RO')&&
+      mapped.every(a=>a.r[0]!==1948||mapTerritory(a)!=='RO'||!a.edition)""")
+    visit('local-BG-2010-10-historic')
+    assert ev("""()=>{
+      const districts=mapped.filter(a=>mapTerritory(a)==='BG');
+      const ids=districts.flatMap(a=>a.outline.fineTiles);
+      return districts.length===16&&districts.every(a=>a.edition===2011&&a.outline.common)&&
+        ids.length===4619&&new Set(ids).size===ids.length
+    }""")
+    assert not errors, errors
+    print('Mobile' if mobile else 'Desktop', 'Coverage, Slovakia, mixed windows, Romania and Bulgaria passed')
+    page.context.close()
+
+
+if __name__ == '__main__':
+    target = sys.argv[1] if len(sys.argv)>1 else '../index.html'
+    url = target if target.startswith('http') else Path(target).resolve().as_uri()
+    with sync_playwright() as pw:
+        for mobile in (False, True):
+            check(pw, url, mobile)

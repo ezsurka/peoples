@@ -182,12 +182,27 @@ function fitReportingUnits(rows){
   z=clamp(Math.min((W-70)/Math.max(.22,right-left),(H-header-footer)/Math.max(.18,bottom-top)),4,1500);
   cx=(left+right)/2;cy=(top+bottom)/2-(header-footer)/(2*z);
 }
+let pendingTerritory=null;
 function focusTerritory(code){
+  // A cold Historic Tiles link can have just a handful of areas until
+  // their reporting land is loaded. Fit and select from the complete list.
+  if(repeatPlan){
+    pendingTerritory={code,records:all,signature:recordSignature(),selected};
+    return
+  }
+  pendingTerritory=null;
   const rows=mapped.filter(a=>mapTerritory(a)===code);
   if(!rows.length)return;
   fitReportingUnits(rows);
   select(rows[0].p,false,mapStyle==='pie'?null:rows[0]);
   timeUI()
+}
+function finishTerritoryFocus(){
+  if(!pendingTerritory||repeatPlan)return;
+  const pending=pendingTerritory;
+  pendingTerritory=null;
+  if(pending.records===all&&pending.signature===recordSignature()&&pending.selected===selected)
+    focusTerritory(pending.code)
 }
 function openLocalMap(code,start,width,style){
   if(!localPeriod(db.dataIndex,code,width,start))return;
@@ -196,7 +211,7 @@ function openLocalMap(code,start,width,style){
   leaveRegions('pie');
   selected=comparison=priorView=preferredYear=null;key=coverageKey='';
   mode='c';basis='auto';austrianView='local';greekView='auto';requestedStyle=style;
-  officialFirst=true;$('reference').value='official';finerBorders=$('finer').checked=false;
+  officialFirst=true;$('reference').value='official';
   offsetYear=0;grouped=width>1;windowSize=grouped?width:10;
   year=years.filter(t=>t>=start&&t<start+width).at(-1);
   if(waitForSeries(requestedSeries(),()=>openFeatured(location.hash.slice(1))))return;

@@ -716,8 +716,8 @@ function styleControls(){
   $('finerRow').hidden=!historicTiles||!db.refinements;
   $('areaExplain').hidden=mode!=='c';
   $('areaExplain').textContent=surveyView()?'Each ring shows a reported percentage. Select it to check the source and population covered.':countryView()?'Each circle shows one return for a country or constituent territory. Use the date bar to compare periods.':regional?'Each region uses a published census total. Alternate territories have separate boundaries and histories. Blank outlines have no return for this date and measure.':historicTiles?
-    nameLanguage!=='en'?tr(finerBorders&&db.refinements?'Historic Tiles join local boundaries.':'Historic Tiles keep one reference outline.')+' '+tr('Coverage')+' ≥ '+minimumLandShare*100+'%':
-    (finerBorders&&db.refinements?`Historic Tiles join local boundaries. Reporting tiles must cover at least ${minimumLandShare*100}% of the full reference area.`:`Historic Tiles keep one reference outline. Reporting tiles must cover at least ${minimumLandShare*100}% of it.`):
+    nameLanguage!=='en'?tr(historicBorders!=='fixed'&&db.refinements?'Historic Tiles join local boundaries.':'Historic Tiles keep one reference outline.')+' '+tr('Coverage')+' ≥ '+minimumLandShare*100+'%':
+    (historicBorders!=='fixed'&&db.refinements?`Historic Tiles join local boundaries. Reporting tiles must cover at least ${minimumLandShare*100}% of the full reference area.`:`Historic Tiles keep one reference outline. Reporting tiles must cover at least ${minimumLandShare*100}% of it.`):
     !officialFirst?'Historical reference uses linked places, nearby names and then coordinates.':
     mapStyle==='pie'?'Pie Charts show individual returns with the same outlines as Tiles.':
     'Tiles keep published boundaries. Settlement grids aim to match at least 75% of places. Stripes show the historic area mix where a local return is missing.';

@@ -62,7 +62,7 @@ with sync_playwright() as pw:
           }
           let items=style==='pie'?rows:areaPlan(rows,historicTiles);
           const rejected=new Map();
-          if(historicTiles)items=poolHistoric(items,null,rejected);
+          if(historicTiles)items=poolHistoric(items,rejected);
           counts[style]=items.length;
           const entries=new Set(),ids=new Set();
           for(const a of items){
@@ -71,7 +71,8 @@ with sync_playwright() as pw:
             if(historicTiles){
               if(!meetsLandMinimum(a.landShare))throw Error('Insufficient coverage '+unit+' '+t);
               const reference=fixedOutlines.get(unit);
-              if(a.outline!==(reference.display||reference)||a.outline!==historicOutline(unit,t))
+              if((a.outline.base||a.outline)!==reference||a.outline!==historicOutline(unit,t,a)||
+                 a.edition!=null&&a.edition!==t)
                 throw Error('Wrong edition '+unit);
               if(a.roster&&(communeUnits.get(a.r)!==unit||a.parts||a.landShare!==1))
                 throw Error('Invalid published total '+unit+' '+t);

@@ -15,8 +15,7 @@ with sync_playwright() as pw:
         page.goto(url,timeout=90000)
         page.wait_for_selector('#loading',state='hidden',timeout=90000)
         ev=page.evaluate
-        # Exercise the optional survey layer explicitly.
-        ev("$('finer').click()")
+        assert ev("historicBorders==='auto'")
         def sync():
             wait_for_map(page, '!motion&&!drawId&&!dirty&&!sliding')
         def click(s):

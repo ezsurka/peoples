@@ -79,7 +79,7 @@ function censusCoverage(v){
     }
     const parts=areaPlan(rows);
     const tiles=asWindow?latestTiles(parts):parts;
-    const result=historicTiles?poolHistoric(tiles,asWindow?t:null):tiles;
+    const result=historicTiles?poolHistoric(tiles):tiles;
     seenGroups.set(key,result);
     return result
   }
@@ -97,7 +97,8 @@ function censusCoverage(v){
       if(!k)return false;
       const id=historicID(k,historicTiles&&r);
       if(historicTiles){
-        if(!touches(historicOutline(id,r[0],asWindow)))return false;
+        // The winning return determines both the date and the local grid.
+        // A fixed-outline prefilter would miss land on a dated edge.
         return visibleGroup(id,r[0],asWindow).some(a=>geometryID(a)===id&&touches(a.outline))
       }
       if(historicMembers.has(id)&&asWindow)return visibleGroup(id,r[0],true).some(a=>touches(a.outline));
@@ -133,7 +134,7 @@ function censusCoverage(v){
   if(historicTiles){
     eachFixed(v,g=>{
       const id=g.fixedID;
-      if(!g.editions&&!touches(g))return;
+      if(!g.editions&&!g.groupSurveys?.size&&!touches(g))return;
       for(const q of historicContributors.get(id)||[])visit(q);
     })
   }
@@ -196,7 +197,7 @@ function censusCoverage(v){
 // The timeline depends on the viewport, while a census layout covers all
 // places for a given date. Both use the same record and boundary settings.
 function recordSignature(){
-  return [mode,requestedStyle,regionLayout,mapStyle,historicTiles,finerBorders,activeTable,basis,austrianView,greekView,officialFirst,grouped,windowSize,offsetYear,preferredYear].join('/')
+  return [mode,requestedStyle,regionLayout,mapStyle,historicTiles,historicBorders,activeTable,basis,austrianView,greekView,officialFirst,grouped,windowSize,offsetYear,preferredYear].join('/')
 }
 const recentCoverage=new Map();
 function viewSignature(){return [recordSignature(),cx,cy,z,W,H].join('/')}

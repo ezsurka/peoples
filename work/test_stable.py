@@ -38,7 +38,7 @@ with sync_playwright() as pw:
             return list(csv.DictReader(file))
 
     sync()
-    assert ev("""historicTiles&&!finerBorders&&!$('finer').checked&&comparison.id==='URO21_21007'&&
+    assert ev("""historicTiles&&historicBorders==='auto'&&$('finer').value==='auto'&&comparison.id==='URO21_21007'&&
       selectedTile.r[3]===3573&&selectedTile.r[4][1]===3248&&selectedTile.r[4][0]==='ro'""")
     assert ev("""()=>{
       const agas=selectedTile,west=tileByID.get('URO21_83375');
@@ -55,9 +55,11 @@ with sync_playwright() as pw:
         if year >= 1992:
             assert ev("membersOf(selectedTile).includes('RO680614')&&membersOf(selectedTile).length===8")
     click('#layers')
-    click('#finer')
-    assert ev("finerBorders&&selectedTile.outline===fixedOutlines.get(comparison.id)")
-    click('#finer')
+    page.select_option('#finer', 'survey')
+    sync()
+    assert ev("historicBorders==='survey'&&selectedTile.outline===fixedOutlines.get(comparison.id)")
+    page.select_option('#finer', 'auto')
+    sync()
     click('#layers')
     click('#areas')
     assert ev("tileByID.get('M5205002').r[3]===622&&tileByID.get('M5205002').r[4][1]===621")
@@ -99,7 +101,8 @@ with sync_playwright() as pw:
         return a>=80&&b>=80&&commonID(district)===id&&area.components.every(k=>
           commonID(k)===id&&fixedOutlines.get(k).co===area.co)&&
           [...tileHistory(id,null,true).profile.areas.values()].every(row=>
-            row.outline===area&&row.landShare>=.2&&(!row.parts||
+            (row.outline===area||(row.outline.base===area&&row.edition===row.r[0]&&
+              area.groupSurveys?.get(row.edition)?.shape===row.outline))&&row.landShare>=.2&&(!row.parts||
             row.parts.every(q=>q.r[0]===row.r[0]&&areaQuestion(q.r)===areaQuestion(row.r))))
     })""")
     assert not errors, errors

@@ -49,7 +49,7 @@ def capture(file):
         page.wait_for_function('!drawId&&!dirty&&!motion&&!sliding')
         views, refs = page.evaluate("""()=>{
           initFixed();planTiling();basis='auto';mode='c';selected=null;preferredYear=null;comparison=null;
-          requestedStyle='historic';historicTiles=true;mapStyle='area';finerBorders=true;
+          requestedStyle='historic';historicTiles=true;mapStyle='area';historicBorders='survey';
           const shapes=[],refs=[],byOwner=new Map(),views=[];
           function shape(k,g){
             if(!byOwner.has(k))byOwner.set(k,new Map());
@@ -88,7 +88,7 @@ def capture(file):
                     !fixedOutlines.has(geometryID(a))||tileByID.get(geometryID(a))!==a))
                   throw Error('Unaccounted historic area in '+t);
                 for(const [k,g] of fixedOutlines){
-                  const a=tileByID.get(k),v=shape(k,a?.outline||historicOutline(k,t,grouped));
+                  const a=tileByID.get(k),v=shape(k,a?.outline||unreportedOutline(k));
                   (a?v.shown:rejectedAreas.has(k)?v.excluded:v.missing).push(j)
                 }
               }

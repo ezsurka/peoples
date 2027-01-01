@@ -18,8 +18,7 @@ with sync_playwright() as pw:
         p.goto(url+'#santandrei-1910-historic',timeout=90000)
         p.wait_for_selector('#loading',state='hidden',timeout=90000)
         ev = p.evaluate
-        # Exercise the optional survey layer explicitly.
-        ev("$('finer').click()")
+        assert ev("historicBorders==='auto'")
 
         def sync():
             wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding')
@@ -72,8 +71,8 @@ with sync_playwright() as pw:
         p.select_option('#nameLanguage','en')
         sync()
         for fine in (False,True):
-            click('#layers');click('#finer');click('#layers')
-            assert ev("finerBorders")==fine
+            click('#layers');p.select_option('#finer','auto' if fine else 'fixed');click('#layers')
+            assert ev("historicBorders!=='fixed'")==fine
             check(unit,1910,2524,2)
         bar(1956)
         assert p.inner_text('#detail h2')=='Sântandrei' and ev("selectedTile.r[3]")==2901

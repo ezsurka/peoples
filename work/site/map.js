@@ -83,7 +83,7 @@ function geometryDetails(g,r){
   if(db.additions?.[r[2]]?.geography)return db.additions[r[2]].geography;
   if(g.joined)return 'The '+r[0]+' return for '+anchorFor(g.joined[0])[0]+' includes '+g.joined.slice(1).map(k=>anchorFor(k)[0]).join(', ')+'. These places share one total.';
   if(g.divided)return 'The modern border divides the 1910 survey area. Each side has its own returns.';
-  if(g.fineTiles)return refinedDescription(g);
+  if(g.fineTiles)return refinedDescription(g,r[0]);
   if(g.unit?.startsWith('DGB'))return 'ONS · 2011 electoral ward '+g.code+'. Main language of residents aged three and over.';
   if(r[2]==='wTR1927L')return 'The 2010 Eurostat GISCO boundaries approximate the provinces in 1927. İstanbul and Çanakkale include only districts on the European mainland.';
   if(r[2]==='wBG1956N'||r[2]==='+BG1956N')return 'The 1951–1959 district map approximates the boundaries in 1956. The outer edge follows the atlas border.';

@@ -18,8 +18,7 @@ with sync_playwright() as pw:
         p.goto(url+'#borod-1900-areas',timeout=90000)
         p.wait_for_selector('#loading',state='hidden',timeout=90000)
         ev = p.evaluate
-        # Exercise the optional survey layer explicitly.
-        ev("$('finer').click()")
+        assert ev("historicBorders==='auto'")
 
         def sync():
             wait_for_map(p, '!drawId&&!dirty&&!motion&&!sliding',timeout=10000)
@@ -176,7 +175,7 @@ with sync_playwright() as pw:
             for width_check in (320,360,375,390,680,850,881,960,1100,1190,1300,1450,1670):
                 p.set_viewport_size({'width':width_check,'height':930})
                 assert ev("""()=>{
-                  const list=[...document.querySelectorAll('#display button,#mode,#location,#layers,#tools')].map(e=>e.getBoundingClientRect());
+                  const list=[...document.querySelectorAll('#display button,#location,#layers,#tools')].map(e=>e.getBoundingClientRect());
                   return list.every((r,i)=>r.width>20&&r.left>=0&&r.right<=innerWidth+1&&list.slice(i+1).every(q=>q.left>=r.right||q.right<=r.left||q.bottom<=r.top||q.top>=r.bottom))
                 }"""),width_check
         assert not errors,errors

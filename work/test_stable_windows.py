@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         page.evaluate("""()=>{
           initFixed();planTiling();basis='auto';mapStyle='area';requestedStyle='historic';
           historicTiles=true;preferredYear=null;offsetYear=0;
-          if(finerBorders)throw Error('Comparisons should start on the reference grid')
+          if(historicBorders!=='auto')throw Error('Automatic outlines should be the default')
         }""")
         for width in (0, 5, 10, 20):
             result = page.evaluate("""width=>{
@@ -34,11 +34,12 @@ with sync_playwright() as pw:
                 }
                 rows.sort((a,b)=>b.r[3]-a.r[3]);
                 const plan=areaPlan(rows),used=new Set(),places=new Set(),rejected=new Map();
-                const tiles=poolHistoric(grouped?latestTiles(plan):plan,grouped?year:null,rejected);
+                const tiles=poolHistoric(grouped?latestTiles(plan):plan,rejected);
                 for(const tile of tiles){
                   const id=geometryID(tile),ref=fixedOutlines.get(id),r=tile.r;
                   if(used.has(id)||rejected.has(id)||!interval.includes(r[0])||
-                     tile.outline!==(ref.display||ref)||tile.outline!==historicOutline(id,r[0])||
+                     (tile.outline.base||tile.outline)!==ref||tile.outline!==historicOutline(id,r[0],tile)||
+                     (tile.outline!==(ref.display||ref)&&(tile.edition!==r[0]||referenceOnly.has(id)))||
                      !meetsLandMinimum(tile.landShare))throw Error('Inconsistent comparison '+id+' '+start);
                   used.add(id);
                   for(const q of tile.roster||tile.parts||[tile]){
