@@ -89,7 +89,13 @@ with sync_playwright() as pw:
         for year,total in [(1900,195886),(1910,245691),(1921,183217),(1961,908879),(2022,1640529)]:
             click(f'#plot [aria-label^="{year} "]')
             assert ev("[selectedTile.r[0],selectedTile.r[3],meetsLandMinimum(selectedTile.landShare),grouped,windowSize]")==[year,total,True,True,10]
-            assert ev("comparison.id==='URS21_belgrade'&&selectedTile.outline===fixedOutlines.get(comparison.id)")
+            assert ev("""()=>{
+              const a=selectedTile;
+              return comparison.id==='URS21_belgrade'&&a.outline===comparison.outline&&
+                a.drawnFrom.length>0&&a.drawnFrom.every(q=>q.outline.source===a.outline.source)&&
+                (a.r[0]>1910||a.outline.source==='Serbia · reconstructed districts'&&
+                  a.outline.year===(a.r[0]===1910?1902:1900))
+            }""")
         print(w,'Belgrade coverage, original settlements and comparable years verified')
         p.select_option('#jump','banska-bystrica-1980')
         sync()
@@ -106,8 +112,11 @@ with sync_playwright() as pw:
             text=p.inner_text('#detail')
             assert '12.2%' in text and 'whole historic area' in text and 'No matching record' not in text,text
         bystrica()
-        assert ev("""grouped&&windowSize===10&&selectedTile.outline.fineTiles.length===16&&
-          selectedTile.outline===unreportedOutline(comparison.id)""")
+        # The namesake qualifies the census total. No striped context is
+        # shown in Tiles, so only the one reporting polygon supplies land.
+        assert ev("""grouped&&windowSize===10&&selectedTile.drawnFrom.length===1&&
+          selectedTile.outline.fineTiles.join()==='M2205000'&&
+          selectedTile.outline.paths===selectedTile.drawnFrom[0].outline.paths""")
         assert 'Name match' in p.get_attribute('#plot [aria-label^="1980 "]','title')
         click('#plot [aria-label^="1970 "]')
         click('#plot [aria-label^="1980 "]')

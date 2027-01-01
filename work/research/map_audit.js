@@ -19,7 +19,8 @@
     const g=a.outline;
     if(g.pointOnly){
       check(!g.paths.length&&!g.source&&(!historicTiles||g.base===fixedOutlines.get(id))&&
-        (a.grid?.name==='early'||historicTiles&&!drawingVersion(g.base,a.r[0],a)?.cells.length),
+        (a.grid?.name==='early'||historicTiles&&(a.drawnFrom?.length===0||
+          !drawingVersion(g.base,a.r[0],a)?.cells.length)),
         'Invalid location marker '+id);
       return
     }
@@ -59,7 +60,38 @@
       cells.set(key,id)
     }
   }
+  // Every audited period, filter and isolated table opens Tiles first.
+  // Compare against that separate display, including clipped context, so
+  // a second lookup on the same survey cannot pass by sharing a cell ID.
+  let visible;
+  const inputKey=a=>(a.context?'context/':'tile/')+geometryID(a);
+  function samePaths(a,b){
+    return a===b||a.length===b.length&&a.every((f,i)=>{
+      const g=b[i];
+      return f===g||f.rings.length===g.rings.length&&f.rings.every((r,j)=>
+        r.length===g.rings[j].length&&r.every((v,k)=>v===g.rings[j][k]))
+    })
+  }
+  function checkAssembly(a,id,used){
+    const parts=a.drawnFrom;
+    check(Array.isArray(parts)&&!!parts.length===!!a.outline.paths.length,'Unmatched historic outline '+id);
+    for(const part of parts){
+      const key=inputKey(part),shown=visible?.get(key);
+      check(!used.has(key),'Reused Tiles polygon '+key+' in '+id);
+      used.add(key);
+      check(shown&&shown.r[0]===part.r[0]&&shown.r[2]===part.r[2]&&
+        shown.outline.source===part.outline.source&&shown.outline.year===part.outline.year&&
+        (!part.context||part.comparisonID===id&&String(shown.context)===String(part.context))&&
+        samePaths(shown.outline.paths,part.outline.paths),'Different Tiles polygon '+key+' in '+id)
+    }
+    if(a.outline.fineTiles){
+      const cells=parts.flatMap(q=>q.context||q.outline.localCells||q.outline.joined||[geometryID(q)]);
+      check(cells.sort().join()===a.outline.fineTiles.slice().sort().join(),'Wrong contributing tiles '+id)
+    }
+  }
   function scan(field){
+    if(requestedStyle==='area')visible=new Map([...mapped,...gapTiles].map(a=>[inputKey(a),a]));
+    const used=new Set();
     const grids=new Map(),cells=new Map();
     const ids=new Set(),points=new Set(),addresses=new Set(),countries={};
     let population=0;
@@ -72,6 +104,7 @@
       }else check(!a.namesakeCoverage,'Unexpected namesake exception '+id);
       const country=mapTerritory(a);
       if(mapStyle==='area')checkGrid(a,id,country,grids,cells);
+      if(historicTiles&&historicBorders==='auto')checkAssembly(a,id,used);
       countries[country]=(countries[country]||0)+1;
       let total=0;
       for(const q of a.parts||[a]){

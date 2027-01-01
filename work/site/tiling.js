@@ -500,21 +500,21 @@ function selectedValue(r){
 }
 // A window may include a new administrative edition. Never fill gaps in
 // that edition with earlier, overlapping units in the same comparison.
-function latestTiles(tiles){
+function latestTiles(tiles,historic=historicTiles){
   const dates=new Map(),absorbed=new Set();
   function edition(a){
     return nativeCensus(a.outline)?a.r[2]:a.outline.shape?'Swiss':a.outline.unit?'local':'early'
   }
   for(const a of tiles){
-    const t=a.r[0],id=historicID(geometryID(a),historicTiles&&a.r),country=censusTerritory(a.r);
+    const t=a.r[0],id=historicID(geometryID(a),historic&&a.r),country=censusTerritory(a.r);
     if(country&&comparisonOutline(id)?.co&&country!==comparisonOutline(id).co)continue;
     if(dateRank(dates.get(id)?.t||0)<dateRank(t))dates.set(id,{t,edition:edition(a)})
   }
   const current=tiles.filter(a=>{
-    const id=historicID(geometryID(a),historicTiles&&a.r),country=censusTerritory(a.r);
-    if(country&&comparisonOutline(id)?.co&&country!==comparisonOutline(id).co)return !historicTiles;
+    const id=historicID(geometryID(a),historic&&a.r),country=censusTerritory(a.r);
+    if(country&&comparisonOutline(id)?.co&&country!==comparisonOutline(id).co)return !historic;
     const ref=dates.get(id);
-    return !ref||a.r[0]===ref.t||!historicTiles&&ref.t!==preferredYear&&edition(a)===ref.edition
+    return !ref||a.r[0]===ref.t||!historic&&ref.t!==preferredYear&&edition(a)===ref.edition
   });
   // A window can straddle a merger. An older constituent already
   // included by a selected seat cannot also appear independently.

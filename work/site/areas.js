@@ -140,13 +140,23 @@ function censusPool(dates){
 // never while hovering, drawing, panning or inspecting a different point.
 function tileRows(){
   const dates=shownYears();
-  if(mapStyle==='area'||!dates.some(t=>municipalDates.has(t)||[1907,1920,1928].includes(t)))return all;
+  if(!historicTiles&&(mapStyle==='area'||!dates.some(t=>municipalDates.has(t)||[1907,1920,1928].includes(t))))return all;
   const rows=[];
   for(const p of censusPool(dates)){
     const r=choose(p,year,grouped,'area');
     if(r)rows.push({p,r,outline:boundaryFor(p,r)})
   }
   return rows.sort((a,b)=>b.r[3]-a.r[3])
+}
+// Resolve the ordinary Tiles layer even on a direct link to Historic Tiles.
+// The historical census roster can differ from the local publication.
+function localLayout(){
+  const plan=areaPlan(tileRows(),false);
+  const tiles=grouped&&officialFirst?latestTiles(plan,false):plan;
+  drawLocalGrid(tiles);
+  tiles.sort((a,b)=>b.r[3]-a.r[3]);
+  const index=new Map(tiles.map(a=>[geometryID(a),a]));
+  return {tiles,index,gaps:planGaps(index)}
 }
 // When a national return replaces village rows, the municipality link
 // may be on a different table for the same place. Require one displayed
@@ -210,11 +220,20 @@ function planDisplay(){
     gapTiles=[];areaPaintOrder=[];
     syncRegion();return
   }
-  const plan=regionalView()?all:mode==='c'?areaPlan(tileRows()):[];
-  const edition=grouped&&officialFirst&&!regionalView()?latestTiles(plan):plan;
-  const tiles=historicTiles?poolHistoric(edition,rejectedAreas):edition;
-  if(!historicTiles&&officialFirst&&!regionalView())drawLocalGrid(tiles);
-  tiles.sort((a,b)=>b.r[3]-a.r[3]);
+  let tiles=[];
+  gapTiles=[];
+  if(regionalView())tiles=all;
+  else if(mode==='c'){
+    if(historicTiles){
+      const plan=areaPlan(all,true);
+      tiles=poolHistoric(grouped?latestTiles(plan,true):plan,rejectedAreas);
+      if(historicBorders==='auto')drawHistoricLayout(tiles,localLayout());
+      tiles.sort((a,b)=>b.r[3]-a.r[3])
+    }else{
+      const local=localLayout();
+      tiles=local.tiles;gapTiles=local.gaps;tileByID=local.index
+    }
+  }
   mapped=mapStyle==='pie'?all:tiles;
   for(const a of tiles){
     tileByID.set(geometryID(a),a);
@@ -223,7 +242,6 @@ function planDisplay(){
     if(a.roster)for(const part of a.roster)tileByPlace.set(part.p,a)
     if(a.outline.joined)for(const k of a.outline.joined)tileByPlace.set(anchorFor(k),a)
   }
-  gapTiles=planGaps();
   areaPaintOrder=[...(historicTiles?mapped:tiles),...gapTiles].sort((a,b)=>areaLevel(b.p[6])-areaLevel(a.p[6]));
   if(signature){
     recentLayouts.set(signature,{tiles,tileByPlace,tileByID,rejectedAreas,rejectedSeats,gapTiles,areaPaintOrder});

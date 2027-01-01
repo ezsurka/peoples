@@ -116,11 +116,11 @@ with sync_playwright() as pw:
     assert ev("""()=>{
       const a=selectedTile,b=tileByID.get('URO21_85760');
       const m=hit.find(q=>q.comparisonID===a.comparisonID);
-      return a.r[3]===4646&&a.outline.pointOnly&&!a.outline.paths.length&&
+      return a.r[3]===4646&&a.outline.pointOnly&&!a.outline.paths.length&&!a.drawnFrom.length&&
         b.r[3]===6050&&b.outline.fineTiles.join()==='M5201008'&&
         m&&m.radius>0&&at(m.x,m.y).comparisonID===a.comparisonID
     }""")
-    assert 'no separate survey boundary' in page.inner_text('#detail')
+    assert 'no matching area in Tiles' in page.inner_text('#detail')
     markers = [row for row in download() if row['year']=='1966']
     assert markers and all(not row['outline_id'] and not row['outline_source']
                            and row['fixed_area_id']=='URO21_83464' for row in markers)

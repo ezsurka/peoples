@@ -164,13 +164,13 @@ function surveyGap(g,grid){
   const f=enclosedGap(g.fixedID,seat,box,near,others);
   if(f)return {...g,base:g,source:grid.source,year:grid.year,paths:[f],inferred:true}
 }
-function planGaps(){
-  if(!officialFirst||historicTiles||regionalView()||mode!=='c'||!db.refinements)return [];
+function planGaps(local){
+  if(!officialFirst||regionalView()||mode!=='c'||!db.refinements)return [];
   initFixed();
-  const candidates=[],seen=new Set(),occupied=new Map(tileByID);
-  for(const a of tileByID.values())for(const k of a.outline.localCells||[])occupied.set(k,a);
+  const candidates=[],seen=new Set(),occupied=new Map(local);
+  for(const a of local.values())for(const k of a.outline.localCells||[])occupied.set(k,a);
   for(const id of incorporations.keys()){
-    const a=tileByID.get(id);
+    const a=local.get(id);
     for(const k of a?.outline.joined||[])occupied.set(k,a)
   }
   // Prefer one census per owner. The active local date selects the dated
@@ -194,7 +194,7 @@ function planGaps(){
     }
   }
   if(!candidates.length)return [];
-  const land=occupiedLand(tileByID.values()),result=[];
+  const land=occupiedLand(local.values()),result=[];
   for(const {tile,missing} of candidates){
     if(tile.grid?.name==='local')continue;
     const ref=fixedOutlines.get(tile.comparisonID);

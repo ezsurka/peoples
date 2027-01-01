@@ -371,6 +371,7 @@ function finerInventory(g,t,version,tile){
 function historicOutline(id,t,tile=null){
   const g=fixedOutlines.get(commonID(id)),reference=g?.display||g;
   if(historicBorders==='fixed')return reference;
+  if(historicBorders==='auto'&&tile?.drawnFrom)return tile.outline;
   const grid=tile?.grid;
   if(grid?.name==='local'&&historicBorders==='auto')return reference;
   if(grid?.name==='early')return gridOutline(g,grid);
@@ -380,9 +381,12 @@ function historicOutline(id,t,tile=null){
   return surveyOutline(g,t,version)
 }
 function surveyOutline(g,t,version){
-  const shape=surveyEdition(g,t,version),reference=g.display||g;
+  const shape=surveyEdition(g,t,version);
+  return version.source&&shape!==(g.display||g)?clipSurvey(g,t,shape):shape
+}
+function clipSurvey(g,t,shape){
   const edge=surveyPerimeters.get(g.co+'|'+t);
-  if(!edge||!version.source||!inRegionalSurvey(g.fixedID)||shape===reference||shape.pointOnly)return shape;
+  if(!edge||!inRegionalSurvey(g.fixedID)||shape.pointOnly)return shape;
   if(edge.cache.has(shape))return edge.cache.get(shape);
   const masks=edge.nearby(shape);
   if(!masks.length)return shape;
@@ -489,6 +493,147 @@ function drawEdition(tile,asWindow){
   if(outline.common&&tile.landShare<.95)tile.partial=true;
   if(outline.localCells||outline.annual||outline.inferred)tile.edition=tile.grid?.stamp??tile.annualStamp??t;
   return tile
+}
+// A crosswalk decides ownership. Only polygons in the ordinary Tiles
+// layout supply land. Keep the statistical roster and coverage unchanged.
+function drawnCells(a){
+  return a.context||a.outline.localCells||a.outline.joined||[geometryID(a)]
+}
+function drawnYear(part){
+  // The reconstructed Serbian capital is unchanged in the 1902 subdivision.
+  return part.r[2]==='xRS1910L'&&geometryID(part)==='DRS00_6'&&part.outline.year===1900?
+    1902:part.outline.year
+}
+function acceptsSurface(a,part){
+  const g=a.outline,q=part.outline;
+  // A town supplement may share a seat or a code with a village survey.
+  // It cannot supply an extra, incompatible footprint for that survey.
+  const first=a.drawnFrom[0];
+  if(g.pointOnly)return a.grid?.name==='early'&&a.grid.source===q.source&&a.grid.year===q.year;
+  if(!g.localCells&&!g.fineTiles)
+    return !first||first.outline.source===q.source&&drawnYear(first)===drawnYear(part);
+  return g.year===q.year&&(g.source===q.source||
+    q.source.split(' + ').every(s=>g.source.split(' + ').includes(s)))
+}
+function drawHistoricLayout(tiles,local){
+  const areas=new Map(),claims=new Map(),records=new Map();
+  for(const a of tiles){
+    const g=a.outline;
+    areas.set(a.comparisonID,a);
+    a.drawnFrom=[];
+    for(const k of g.localCells||g.fineTiles||g.components||[]){
+      if(!claims.has(k))claims.set(k,a);
+      else if(claims.get(k)!==a)claims.set(k,null)
+    }
+    for(const q of a.roster||a.parts||[a])records.set(q.r,a)
+  }
+  for(const a of local.tiles){
+    if(!a.outline.paths.length)continue;
+    const id=geometryID(a);
+    const owners=new Set();
+    for(const k of drawnCells(a)){
+      const owner=claims.get(k);
+      if(owner)owners.add(owner)
+    }
+    // A merger is one indivisible shape. Never paint it once per member.
+    if(owners.size>1)continue;
+    let owner=owners.values().next().value||areas.get(id);
+    if(!owner&&!owners.size){
+      // Some editions publish a whole district on the historic side and
+      // its subdivisions on the local side. Require a unique assignment.
+      for(const q of a.parts||[a])owners.add(records.get(q.r));
+      if(owners.size===1)owner=owners.values().next().value
+    }
+    if(owner&&acceptsSurface(owner,a))owner.drawnFrom.push(a)
+  }
+  // Striped areas are the actual clipped context shown by Tiles. A blank
+  // has no polygon here. A context polygon contributes no observation.
+  for(const a of local.gaps){
+    const owner=areas.get(a.comparisonID);
+    if(owner&&acceptsSurface(owner,a))owner.drawnFrom.push(a)
+  }
+  for(const a of tiles)applyDrawnOutline(a)
+}
+// Shared, oppositely directed survey edges cancel exactly. Keep the
+// original vertices so both sides retain the detailed survey line. Use
+// the polygon overlay for holes, split edges and disconnected pieces.
+function simplePerimeter(id,shapes){
+  const nodes=new Map();
+  function node(x,y){
+    const key=Number.isInteger(x)&&Number.isInteger(y)&&Math.abs(y)<2e6?
+      x*4e6+y:x+','+y;
+    let n=nodes.get(key);
+    if(!n){n={x,y,next:[]};nodes.set(key,n)}
+    return n
+  }
+  for(const shape of shapes)for(const f of shape.paths){
+    if(f.rings.length!==1)return;
+    const r=f.rings[0];
+    let area=r.at(-2)*r[1]-r[0]*r.at(-1);
+    for(let i=2;i<r.length;i+=2)area+=r[i-2]*r[i+1]-r[i]*r[i-1];
+    if(!area)return;
+    let prev=node(r.at(-2),r.at(-1));
+    for(let i=0;i<r.length;i+=2){
+      const curr=node(r[i],r[i+1]);
+      if(curr===prev)continue;
+      const from=area>0?prev:curr,to=area>0?curr:prev;
+      const reverse=to.next.indexOf(from);
+      if(reverse>=0)to.next.splice(reverse,1);
+      else from.next.push(to);
+      prev=curr
+    }
+  }
+  let first,n=0;
+  for(const v of nodes.values()){
+    if(v.next.length>1)return;
+    if(v.next.length){first=v;n++}
+  }
+  if(n<3)return;
+  const ring=[first.x,first.y];
+  let v=first;
+  do{
+    v=v.next.pop();
+    if(!v)return;
+    ring.push(v.x,v.y);n--
+  }while(v!==first);
+  if(!n)return [polygon([ring],id)]
+}
+const drawnUnions=new WeakMap();
+function applyDrawnOutline(a){
+  const parts=a.drawnFrom,g=a.outline,id=a.comparisonID,base=fixedOutlines.get(id);
+  if(!parts.length){
+    a.outline={...base,base,source:null,year:null,paths:[],pointOnly:true,unassigned:true};
+    delete a.edition;
+    return
+  }
+  const shapes=parts.map(q=>q.outline);
+  if(shapes.length===1&&g.paths===shapes[0].paths&&!parts[0].context)return;
+  if(!drawnUnions.has(g))drawnUnions.set(g,new Map());
+  const variants=drawnUnions.get(g);
+  const cells=[...new Set(parts.flatMap(drawnCells))].sort();
+  const key=shapes.map(q=>surfaceKey(q.paths)).sort((a,b)=>a-b).join('/')+'|'+cells.join(',');
+  if(!variants.has(key)){
+    let paths=shapes[0].paths;
+    if(shapes.length>1){
+      if(shapes.flatMap(q=>q.paths).filter(deferShape).length){
+        repeatPlan=true;
+        a.outline={...g,base,paths:[]};
+        return
+      }
+      paths=simplePerimeter(id,shapes)||
+        mapPolygons(id,polygonClipping.union(...shapes.map(q=>q.paths.map(clippingPolygon))))
+    }
+    const source=[...new Set(shapes.flatMap(q=>q.source.split(' + ')))].sort().join(' + ');
+    const year=drawnYear(parts[0]);
+    const fineTiles=g.fineTiles||cells.length>1||g.localCells?cells:null;
+    const shape={...g,base,paths,pointOnly:false,source,year,localCells:fineTiles,fineTiles,
+      inferred:parts.length===1&&shapes[0].inferred};
+    const result=g.localCells?clipSurvey(base,a.edition??a.r[0],shape):shape;
+    if(repeatPlan){a.outline=result;return}
+    variants.set(key,result)
+  }
+  a.outline=variants.get(key);
+  if(a.outline.localCells||a.outline.inferred)a.edition??=a.grid?.stamp??a.r[0]
 }
 function refinedLabel(g){
   const count=g.fineTiles.length;

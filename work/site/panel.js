@@ -323,11 +323,13 @@ function detail(){
     }
     if(historicTiles&&outline?.fineTiles){
       const ids=outline.fineTiles;
-      const names=ids.map(k=>db.refinements.cellNames?.[k]||anchorFor(k)?.[0]||swissGeometries.get(k)?.seat?.[0]||(k.startsWith('X')?'Unnamed tile '+k:k));
+      const names=ids.map(k=>db.refinements?.cellNames?.[k]||anchorFor(k)?.[0]||swissGeometries.get(k)?.seat?.[0]||(k.startsWith('X')?'Unnamed tile '+k:k));
       const grid=selectedTile.grid;
       const period=grid?.name==='early'&&nameLanguage==='en'?
         `In ${periodTitle()}, ${fmt(grid.matched)} of ${fmt(grid.total)} survey tiles in the reporting area have data (${formatShare(100*grid.matched/grid.total)}). The minimum for this grid is ${minimumCoverage*100}%. `:'';
-      out+=`<details class="edgeSource"><summary>How this outline was drawn</summary><p class="small">${esc(period+refinedDescription(outline,selectedTile.edition))}</p><p class="small" translate="no">${names.map(esc).join(' · ')}</p></details>`
+      const context=selectedTile.drawnFrom?.some(a=>a.context)&&nameLanguage==='en'?
+        ' The striped parts visible in Tiles contribute land only.':'';
+      out+=`<details class="edgeSource"><summary>How this outline was drawn</summary><p class="small">${esc(period+refinedDescription(outline,selectedTile.edition)+context)}</p><p class="small" translate="no">${names.map(esc).join(' · ')}</p></details>`
     }
     if(mapStyle==='area'&&!historicTiles&&outline?.trimmed)out+=`<p class="small">Follows the modern national border.</p>`;
     if(historicTiles&&selectedTile?.comparisonID==='URO21_31379'){
@@ -344,7 +346,7 @@ function detail(){
     if(selectedTile?.scopeNote)out+='<p class="small">'+esc(selectedTile.scopeNote)+'</p>';
     else if(!selectedTile?.namesakeCoverage){
       if(selectedTile?.fragment)out+='<p class="small">Partial coverage. This return covers only part of the area.</p>';
-      else if(selectedTile?.partial)out+='<p class="small">The full historic outline is shown. Only some component tiles have separate returns for this date.</p>';
+      else if(selectedTile?.partial)out+='<p class="small">Only some component tiles have separate returns for this date.</p>';
     }
     if(mapStyle==='area'&&!selectedTile)out+='<p class="small">This record has no area fill. Switch to Pie Charts for its location.</p>';
     let warning=cautions(selectedTile?.outline.labelPlace?selectedTile.p:p,r);

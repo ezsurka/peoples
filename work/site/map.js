@@ -73,6 +73,7 @@ function referenceFor(p,r){
 const hasArea=a=>!!a.outline;
 const borrowed=a=>hasArea(a)&&a.outline.year!==a.r[0];
 function geometryNote(g,r){
+  if(g?.unassigned)return 'Location only · no matching area in Tiles';
   if(g?.inferred)return 'Inferred boundary · '+g.year+' '+g.source;
   if(g?.pointOnly)return 'Location only · no separate survey boundary';
   if(g&&sovietRegion(r[2]))return 'Reconstructed reporting area · approximate boundary';
@@ -83,6 +84,7 @@ function geometryNote(g,r){
 }
 function geometryDetails(g,r){
   if(!g)return '';
+  if(g.unassigned)return 'Tiles has no separate polygon for this area in the selected period. The marker keeps its figures and history available.';
   if(g.inferred)return 'The surrounding survey tiles enclose a gap around this town. Their shared edges define its inferred boundary.';
   if(g.pointOnly)return 'The survey has no separate boundary for this area. The marker shows its location. Its census figures and history remain separate.';
   if(g.localCells?.length&&!g.fixedID)return 'The outline uses '+g.localCells.length+' local survey '+(g.localCells.length===1?'tile.':'tiles.')+' The census total stays with the reporting unit.';

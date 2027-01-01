@@ -95,6 +95,27 @@ with sync_playwright() as pw:
                     places.add(q.p)
                   }
                 }
+                // Check the final map as well as the reference crosswalk.
+                // Survey clipping at a frontier may remove land, but an
+                // automatic union must never add land outside its inputs.
+                drawHistoricLayout(tiles,localLayout());
+                const usedInputs=new Set();
+                for(const a of tiles){
+                  const parts=a.drawnFrom;
+                  for(const q of parts){
+                    if(usedInputs.has(q))throw Error('Reused input '+geometryID(q));
+                    usedInputs.add(q)
+                  }
+                  if(!parts.length){
+                    if(!a.outline.pointOnly||a.outline.paths.length)
+                      throw Error('Shape without inputs '+geometryID(a));
+                    continue
+                  }
+                  if(parts.length===1&&parts[0].outline.paths===a.outline.paths)continue;
+                  const share=landIntersection(a.outline,parts.map(q=>q.outline),v=>v);
+                  if(!(share>=.99999999))
+                    throw Error('Outside Tiles '+geometryID(a)+' '+start+' '+share)
+                }
                 // Where separate returns meet a regional village survey,
                 // check the entire shared perimeter in drawing coordinates.
                 // Each year may have a different set of reporting neighbours.
