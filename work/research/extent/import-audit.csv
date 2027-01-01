@@ -23,7 +23,7 @@
 1890,vms-commune,Municipality,1,1,auto,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,Árpád E. Varga · Mureș · p. 45,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/msetn02.pdf#page=45
 1890,vhr-commune,Municipality,6,6,auto,0,0,6,0,0,6,0,0,0,0,0,0,0,0,0,Árpád E. Varga · Harghita · p. 61,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/hretn02.pdf#page=61
 1890,h90,Settlement,12459,12459,auto,12459,12459,12403,12459,12459,12403,0,0,0,0,0,0,0,0,0,GISta Hungarorum · 1890,https://www.gistory.hu/g/en/gistory/otka
-1897,xRU1897L,County or equivalent,6,6,auto,6,6,6,6,6,6,0,0,0,0,0,0,6,6,6,Population Statistics · European Russia and Vistula provinces 1897,https://pop-stat.mashke.org/empire1897-lang-counties-cities.htm
+1897,xRU1897L,County or equivalent,764,764,auto,764,764,764,764,764,764,0,0,0,0,0,0,764,764,764,Population Statistics · Russian Empire 1897,https://pop-stat.mashke.org/empire1897-lang-counties-cities.htm
 1900,vms-commune,Municipality,1,1,auto,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,Árpád E. Varga · Mureș · p. 45,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/msetn02.pdf#page=45
 1900,vhr-commune,Municipality,7,7,auto,0,0,7,0,0,7,0,0,0,0,0,0,0,0,0,Árpád E. Varga · Harghita · p. 2,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/hretn02.pdf#page=2
 1900,h00,Settlement,3907,3907,auto,3907,3907,3881,3907,3907,3881,0,0,0,0,0,0,0,0,0,Hungarian census · 1900 · p. 95,https://web.archive.org/web/20241125182855id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wMDEucGRm#page=76
@@ -130,13 +130,20 @@
 1921,+SI1921L,Historic commune,563,563,auto,563,563,563,563,563,563,0,0,0,0,0,0,0,0,0,Population Statistics · Slovenia 1921,https://pop-stat.mashke.org/yugoslavia-lang-oldcomm1921.htm
 1921,+XK1921L,Historic commune,83,83,auto,83,83,83,83,83,83,0,0,0,0,0,0,0,0,0,Population Statistics · Kosovo 1921,https://pop-stat.mashke.org/yugoslavia-lang-oldcomm1921.htm
 1921,wPLslaskcieszynski,Historic commune / town,84,84,auto,84,84,84,0,0,0,84,84,84,0,0,0,0,0,0,Population Statistics · Poland · Slask Cieszynski 1921,https://pop-stat.mashke.org/poland-census-1921-ethnic/slask-cieszynski.htm
-1921,wPLlubelskie,Historic commune / town,1,1,auto,1,1,1,0,0,0,1,1,1,0,0,0,0,0,0,Population Statistics · Poland · Lubelskie 1921,https://pop-stat.mashke.org/poland-census-1921-ethnic/lubelskie.htm
-1921,wPLkieleckie,Historic commune / town,2,2,auto,2,2,2,0,0,0,2,2,2,0,0,0,0,0,0,Population Statistics · Poland · Kieleckie 1921,https://pop-stat.mashke.org/poland-census-1921-ethnic/kieleckie.htm
+1921,wPLwolynskie,Historic commune / town,56,56,auto,56,56,12,0,0,0,56,56,12,0,0,0,0,0,0,Population Statistics · Poland · Wolynskie 1921,https://pop-stat.mashke.org/poland-census-1921-ethnic/wolynskie.htm
+1921,wPLpoleskie,Historic commune / town,67,67,auto,67,67,57,0,0,0,67,67,57,0,0,0,0,0,0,Population Statistics · Poland · Poleskie 1921,https://pop-stat.mashke.org/poland-census-1921-ethnic/poleskie.htm
+1921,wPLlubelskie,Historic commune / town,242,242,auto,242,242,242,0,0,0,242,242,242,0,0,0,0,0,0,Population Statistics · Poland · Lubelskie 1921,https://pop-stat.mashke.org/poland-census-1921-ethnic/lubelskie.htm
+1921,wPLlodzkie,Historic commune / town,209,209,auto,209,209,209,0,0,0,209,209,209,0,0,0,0,0,0,Population Statistics · Poland · Lodzkie 1921,https://pop-stat.mashke.org/poland-census-1921-ethnic/lodzkie.htm
+1921,wPLkieleckie,Historic commune / town,276,276,auto,276,276,276,0,0,0,276,276,276,0,0,0,0,0,0,Population Statistics · Poland · Kieleckie 1921,https://pop-stat.mashke.org/poland-census-1921-ethnic/kieleckie.htm
+1921,wPLwarszawskie,Historic commune / town,262,262,auto,262,262,262,0,0,0,262,262,262,0,0,0,0,0,0,Population Statistics · Poland · Warszawskie 1921,https://pop-stat.mashke.org/poland-census-1921-ethnic/warszawskie.htm
+1921,wPLbialostockie,Historic commune / town,156,156,auto,156,156,156,0,0,0,156,156,156,0,0,0,0,0,0,Population Statistics · Poland · Bialostockie 1921,https://pop-stat.mashke.org/poland-census-1921-ethnic/bialostockie.htm
+1921,wPLnowogrodzkie,Historic commune / town,56,56,auto,56,56,56,0,0,0,56,56,56,0,0,0,0,0,0,Population Statistics · Poland · Nowogrodzkie 1921,https://pop-stat.mashke.org/poland-census-1921-ethnic/nowogrodzkie.htm
+1921,wPLziemiawilenska,Historic commune / town,37,37,auto,37,37,37,0,0,0,37,37,37,0,0,0,0,0,0,Population Statistics · Poland · Ziemia Wilenska 1921,https://pop-stat.mashke.org/poland-census-1921-ethnic/ziemia-wilenska.htm
 1923,wAT1923B,Federal state,1,1,auto,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,Kocsis et al. · Austria 1923,https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/tables/tbl_001_OST.html
 1923,wAT1923K,Federal state,1,1,auto,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,Carinthian provincial government · Austria 1923,https://www.nsks.at/images/downloads/408/2020_69a_bericht_de_web_%281%29.pdf#page=55
 1926,+BG1926N,City,15,15,auto,15,15,0,0,0,0,15,15,0,0,0,0,0,0,0,Population Statistics · Bulgaria 1926,https://pop-stat.mashke.org/bulgaria-ethnic1926.htm
 1926,xBG1926L,District subdivision,91,91,auto,0,0,91,91,91,91,0,0,0,0,0,0,91,91,91,Population Statistics · Bulgaria 1926,https://pop-stat.mashke.org/bulgaria-lang1926.htm
-1927,wTR1927L,District,21,21,auto,21,21,21,21,21,21,0,0,0,0,0,0,0,0,0,Population Statistics · Türkiye 1927,https://pop-stat.mashke.org/turkey-lang1927.htm
+1927,wTR1927L,District,391,391,auto,391,391,391,391,391,391,0,0,0,0,0,0,0,0,0,Population Statistics · Türkiye 1927,https://pop-stat.mashke.org/turkey-lang1927.htm
 1928,+GR1928L,Municipality,49,49,auto,49,0,0,49,0,0,0,0,0,0,0,0,0,0,0,Population Statistics · Greece 1928,https://pop-stat.mashke.org/greece-lang1928.htm
 1928,wGR1928,Prefecture group,34,34,auto,0,34,34,0,34,34,0,0,0,0,0,0,0,0,0,Population Statistics · Greece 1928,https://pop-stat.mashke.org/greece-lang1928.htm
 1930,vms-commune,Municipality,1,1,auto,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,Árpád E. Varga · Mureș · p. 45,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/msetn02.pdf#page=45
@@ -170,7 +177,7 @@
 1930,vbv,Settlement,276,276,auto,138,135,137,138,135,137,138,135,137,0,0,0,0,0,0,Árpád E. Varga · Brașov · p. 11,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/bvetn02.pdf#page=11
 1930,vhr,Settlement,334,334,auto,167,167,158,167,167,158,167,167,158,0,0,0,0,0,0,Árpád E. Varga · Harghita · p. 78,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/hretn02.pdf#page=78
 1930,vcv,Settlement,214,214,auto,107,107,107,107,107,107,107,107,107,0,0,0,0,0,0,Árpád E. Varga · Covasna · p. 44,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/cvetn02.pdf#page=44
-1930,wCZ1930N,Judicial district,329,329,auto,329,329,329,0,0,0,329,329,329,0,0,0,0,0,0,Charles University · Czechia 1930,https://services1.arcgis.com/LPm07959azIAvFRD/arcgis/rest/services/urrlab_historicky_gis_cesko/FeatureServer/4
+1930,wCZ1930N,Judicial district,330,330,auto,330,330,330,0,0,0,330,330,330,0,0,0,0,0,0,Charles University · Czechia 1930,https://services1.arcgis.com/LPm07959azIAvFRD/arcgis/rest/services/urrlab_historicky_gis_cesko/FeatureServer/4
 1931,tksi,Settlement,168,168,auto,168,168,168,168,168,168,0,0,0,0,0,0,0,0,0,László Sebők · Prekmurje · row 825,https://kisebbsegkutato.tk.elte.hu/adatbazis/muravidek-szlovenia-etnikai-statisztikaja-1870-2002#record-825
 1931,tkva,Settlement,272,272,auto,272,272,272,272,272,272,0,0,0,0,0,0,0,0,0,László Sebők · Vojvodina · row 5376,https://kisebbsegkutato.tk.elte.hu/adatbazis/vajdasag-adatbazis#record-5376
 1934,wAT1934,Federal state,5,5,auto,5,5,5,5,5,5,0,0,0,0,0,0,0,0,0,Statistisches Jahrbuch für das Deutsche Reich · Austria 1934,https://sbc.org.pl/Content/675776/PDF/iii5024-1938-00-0001.pdf#page=79
@@ -233,7 +240,7 @@
 1948,+XK1948N,Local committee,176,176,auto,176,176,176,0,0,0,176,176,176,0,0,0,0,0,0,Population Statistics · Kosovo 1948,https://pop-stat.mashke.org/yugoslavia-ethnic-oldcomm1948.htm
 1948,xYU1948N,District or city,426,426,table,0,0,0,0,0,0,0,0,0,0,0,0,426,426,426,Population Statistics · Yugoslavia 1948,https://pop-stat.mashke.org/yugoslavia-ethnic1948.htm
 1949,bk,Municipality,24,24,auto,24,24,24,24,24,24,0,0,0,0,0,0,0,0,0,Ella Kalmár · p. 313,https://real-j.mtak.hu/12916/1/EPA02120_TBM_30.pdf#page=315
-1950,wCZ1950N,District,181,181,auto,181,181,181,0,0,0,181,181,181,0,0,0,0,0,0,Charles University · Czechia 1950,https://services1.arcgis.com/LPm07959azIAvFRD/arcgis/rest/services/urrlab_historicky_gis_cesko/FeatureServer/6
+1950,wCZ1950N,District,182,182,auto,182,182,182,0,0,0,182,182,182,0,0,0,0,0,0,Charles University · Czechia 1950,https://services1.arcgis.com/LPm07959azIAvFRD/arcgis/rest/services/urrlab_historicky_gis_cesko/FeatureServer/6
 1951,wGR1951,Prefecture group,35,35,auto,35,35,35,35,35,35,0,0,0,0,0,0,0,0,0,Population Statistics · Greece 1951,https://pop-stat.mashke.org/greece-lang1951mt.htm
 1951,wAT1951B,Federal state,1,1,auto,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,Kocsis et al. · Austria 1951,https://hungarian-geography.hu/konyvtar/kiadv/etnika/ethnicMAP/tables/tbl_001_OST.html
 1951,wAT1951K,Federal state,1,1,auto,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,Carinthian provincial government · Austria 1951,https://www.nsks.at/images/downloads/408/2020_69a_bericht_de_web_%281%29.pdf#page=55
@@ -504,8 +511,8 @@
 2001,tksk3,Locality / municipality,72,72,auto,2,1,0,70,70,70,2,1,0,0,0,0,0,0,0,Gyurgyík & Sebők · Slovakia · row 11,https://kisebbsegkutato.tk.elte.hu/adatbazis/pozsonyi-kerulet-1870-2021#record-11
 2001,tksk10,Locality / municipality,456,456,auto,22,14,13,434,434,433,22,14,13,0,0,0,0,0,0,Gyurgyík & Sebők · Slovakia · row 346,https://kisebbsegkutato.tk.elte.hu/adatbazis/kassai-kerulet-1870-2021#record-346
 2001,tkuk,Settlement,425,425,auto,425,425,425,425,425,425,0,0,0,0,0,0,0,0,0,László Sebők · Transcarpathia · row 1572,https://kisebbsegkutato.tk.elte.hu/adatbazis/sebok-laszlo-karpatalja-telepuleseinek-etnikai-es-felekezeti-adatai-1870-2001#record-1572
-2001,wUA01,Settlement,3859,3859,auto,3859,3859,3846,3859,3859,3846,0,0,0,0,0,0,0,0,0,Datatowel · Ukraine 2001,https://datatowel.in.ua/langlomerator
-2001,CZ2001,Municipality,5998,5998,auto,5998,5998,5998,0,0,0,5998,5998,5998,0,0,0,0,0,0,Population Statistics · Czechia 2001,https://pop-stat.mashke.org/czechia-ethnic-loc2001.htm
+2001,wUA01,Settlement,29781,29781,auto,29186,29186,29186,29186,29186,29186,0,0,0,0,0,0,29781,29781,29781,Datatowel · Ukraine 2001,https://datatowel.in.ua/langlomerator
+2001,CZ2001,Municipality,6025,6025,auto,6025,6025,6025,0,0,0,6025,6025,6025,0,0,0,0,0,0,Population Statistics · Czechia 2001,https://pop-stat.mashke.org/czechia-ethnic-loc2001.htm
 2001,wAT012,Municipality,132,132,auto,132,132,132,132,132,132,0,0,0,0,0,0,0,0,0,Statistics Austria · Carinthia · Austria 2001,https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Kaernten.pdf#page=62
 2001,wAT016,Political district / statutory city,17,17,auto,17,17,16,17,17,16,0,0,0,0,0,0,0,0,0,Statistics Austria · Styria · Austria 2001,https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Steiermark.pdf#page=144
 2001,wIT2001,Municipality,116,116,auto,116,116,116,116,116,116,0,0,0,0,0,0,0,0,0,ASTAT / ISTAT · South Tyrol · Italy 2001,https://www.istat.it/it/files/2013/01/Volume-Bolzano-bilingue-completo-per-on-line.pdf#page=37
@@ -520,7 +527,7 @@
 2002,vhr-commune,Municipality,12,12,auto,0,0,6,0,0,6,0,0,6,0,0,0,0,0,0,Árpád E. Varga · Harghita · p. 61,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/hretn02.pdf#page=61
 2002,+SI2002L,Municipality,133,133,auto,35,35,35,133,133,133,0,0,0,0,0,0,0,0,0,Population Statistics · Slovenia 2002,https://pop-stat.mashke.org/slovenia-lang2002.htm
 2002,+SI2002N,Municipality,98,98,auto,98,98,98,0,0,0,98,98,98,0,0,0,0,0,0,Population Statistics · Slovenia 2002,https://pop-stat.mashke.org/slovenia-ethnic2002.htm
-2002,wPL02,Municipality,92,92,auto,92,92,92,0,0,0,92,92,92,0,0,0,0,0,0,Population Statistics · Poland 2002,https://pop-stat.mashke.org/poland-ethnic-comm2002.htm
+2002,wPL02,Municipality,758,758,auto,758,758,731,0,0,0,758,758,731,0,0,0,0,0,0,Population Statistics · Poland 2002,https://pop-stat.mashke.org/poland-ethnic-comm2002.htm
 2002,RS2002,Settlement,3197,3197,auto,3197,3197,3197,0,0,0,3197,3197,3197,0,0,0,0,0,0,Population Statistics · Serbia 2002,https://pop-stat.mashke.org/serbia-ethnic-loc2002.htm
 2002,+RS2002L,Settlement,3691,3691,auto,4,0,0,3691,3691,3691,0,0,0,0,0,0,0,0,0,Population Statistics · Serbia 2002,https://pop-stat.mashke.org/serbia-lang-loc2002.htm
 2002,tkva,Settlement,27,27,auto,27,27,27,0,0,0,27,27,27,0,0,0,0,0,0,László Sebők · Vojvodina · row 5662,https://kisebbsegkutato.tk.elte.hu/adatbazis/vajdasag-adatbazis#record-5662
@@ -575,7 +582,7 @@
 2011,RO2011,Settlement,13436,13436,auto,13436,13415,13404,0,0,0,13436,13415,13404,0,0,0,0,0,0,Population Statistics · Romania 2011,https://pop-stat.mashke.org/romania-ethnic-loc2011.htm
 2011,wRO2011L,Municipality / commune,423,423,lang,0,0,0,423,423,422,0,0,0,0,0,0,0,0,0,Population Statistics · Romania 2011,https://pop-stat.mashke.org/romania-lang-comm2011.htm
 2011,wRO2011N,Settlement,65,65,auto,65,64,64,0,0,0,65,64,64,0,0,0,0,0,0,Population Statistics · Romania 2011,https://pop-stat.mashke.org/romania-ethnic-loc2011.htm
-2011,CZ2011,Municipality,6124,6124,auto,6124,6124,6124,0,0,0,6124,6124,6124,0,0,0,0,0,0,Population Statistics · Czechia 2011,https://pop-stat.mashke.org/czechia-ethnic-loc2011.htm
+2011,CZ2011,Municipality,6151,6151,auto,6151,6151,6151,0,0,0,6151,6151,6151,0,0,0,0,0,0,Population Statistics · Czechia 2011,https://pop-stat.mashke.org/czechia-ethnic-loc2011.htm
 2011,+ME2011N,Settlement,704,704,auto,704,0,0,0,0,0,704,0,0,0,0,0,0,0,0,Population Statistics · Montenegro 2011,https://pop-stat.mashke.org/montenegro-ethnic-loc2011.htm
 2011,+ME2011L,Settlement,705,705,auto,5,0,0,705,0,0,0,0,0,0,0,0,0,0,0,Population Statistics · Montenegro 2011,https://pop-stat.mashke.org/montenegro-lang-loc2011.htm
 2011,+XK2011N,Settlement,888,888,auto,888,0,0,0,0,0,888,0,0,0,0,0,0,0,0,Population Statistics · Kosovo 2011,https://pop-stat.mashke.org/kosovo-ethnic-loc2011.htm
@@ -608,8 +615,8 @@
 2021,SK2021L,Municipality,2729,2729,lang,0,0,0,2729,2729,2729,0,0,0,0,0,0,0,0,0,Population Statistics · Slovakia 2021,https://pop-stat.mashke.org/slovakia-lang-loc2021.htm
 2021,tksk4,Locality / municipality,24,24,auto,12,8,8,12,8,8,12,8,8,0,0,0,0,0,0,Gyurgyík & Sebők · Slovakia · row 930,https://kisebbsegkutato.tk.elte.hu/adatbazis/nagyszombati-kerulet-1870-2021#record-930
 2021,tksk7,Locality / municipality,29,29,auto,15,12,12,15,12,12,14,11,11,0,0,0,0,0,0,Gyurgyík & Sebők · Slovakia · row 892,https://kisebbsegkutato.tk.elte.hu/adatbazis/zsolnai-kerulet-1870-2021#record-892
-2021,wPL21X,Municipality,355,355,auto,355,355,355,0,0,0,355,355,355,0,0,0,0,0,0,Statistics Poland · Poland 2021,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/6536/10/1/1/przynaleznosc_narodowo-etniczna_-_dane_nsp_2021_dla_kraju_i_jednostek_podzialu_terytorialnego_v2.xlsx
-2021,wPL21L,Municipality,355,355,lang,0,0,0,355,355,355,0,0,0,0,0,0,0,0,0,Statistics Poland · Poland 2021,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/6536/10/1/1/jezyk_uzywany_w_domu_-_dane_nsp_2021_dla_kraju_i_jednostek_podzialu_terytorialnego.xlsx
+2021,wPL21X,Municipality,2477,2477,auto,2477,2477,2477,0,0,0,2477,2477,2477,0,0,0,0,0,0,Statistics Poland · Poland 2021,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/6536/10/1/1/przynaleznosc_narodowo-etniczna_-_dane_nsp_2021_dla_kraju_i_jednostek_podzialu_terytorialnego_v2.xlsx
+2021,wPL21L,Municipality,2477,2477,lang,0,0,0,2477,2477,2477,0,0,0,0,0,0,0,0,0,Statistics Poland · Poland 2021,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/6536/10/1/1/jezyk_uzywany_w_domu_-_dane_nsp_2021_dla_kraju_i_jednostek_podzialu_terytorialnego.xlsx
 2021,tksk6,Locality / municipality,44,44,auto,22,14,14,22,14,14,22,14,14,0,0,0,0,0,0,Gyurgyík & Sebők · Slovakia · row 6455,https://kisebbsegkutato.tk.elte.hu/adatbazis/nyitrai-kerulet-1870-2021#record-6455
 2021,tksk8,Locality / municipality,72,72,auto,36,24,24,36,24,24,36,24,24,0,0,0,0,0,0,Gyurgyík & Sebők · Slovakia · row 8478,https://kisebbsegkutato.tk.elte.hu/adatbazis/besztercebanyai-kerulet-1870-2021#record-8478
 2021,tksk5,Locality / municipality,49,49,auto,25,10,10,25,10,10,24,10,10,0,0,0,0,0,0,Gyurgyík & Sebők · Slovakia · row 3346,https://kisebbsegkutato.tk.elte.hu/adatbazis/trencseni-kerulet-1870-2021#record-3346
@@ -619,8 +626,8 @@
 2021,RO2021,Municipality / commune,3087,3087,auto,3087,3087,3087,0,0,0,3087,3087,3087,0,0,0,0,0,0,Population Statistics · Romania 2021,https://pop-stat.mashke.org/romania-ethnic-comm2021.htm
 2021,wRO2021L,Municipality / commune,3181,3181,lang,0,0,0,3181,3181,3181,0,0,0,0,0,0,0,0,0,Population Statistics · Romania 2021,https://pop-stat.mashke.org/romania-lang-comm2021.htm
 2021,wRO2021N,Municipality / commune,94,94,auto,94,94,94,0,0,0,94,94,94,0,0,0,0,0,0,Population Statistics · Romania 2021,https://pop-stat.mashke.org/romania-ethnic-comm2021.htm
-2021,CZ2021,Municipality,6118,6118,auto,6118,6118,6118,0,0,0,6118,6118,6118,0,0,0,0,0,0,Population Statistics · Czechia 2021,https://pop-stat.mashke.org/czechia-ethnic-loc2021.htm
-2021,+CZ2021L,Municipality,6073,6073,auto,34,28,28,6073,6073,6073,0,0,0,0,0,0,0,0,0,Population Statistics · Czechia 2021,https://pop-stat.mashke.org/czechia-lang-loc2021.htm
+2021,CZ2021,Municipality,6145,6145,auto,6145,6145,6145,0,0,0,6145,6145,6145,0,0,0,0,0,0,Population Statistics · Czechia 2021,https://pop-stat.mashke.org/czechia-ethnic-loc2021.htm
+2021,+CZ2021L,Municipality,6100,6100,auto,34,28,28,6100,6100,6100,0,0,0,0,0,0,0,0,0,Population Statistics · Czechia 2021,https://pop-stat.mashke.org/czechia-lang-loc2021.htm
 2021,+MK2021N,Settlement,1380,1380,auto,1380,1380,0,0,0,0,1380,1380,0,0,0,0,0,0,0,Population Statistics · North Macedonia 2021,https://pop-stat.mashke.org/macedonia-ethnic-loc2021.htm
 2021,+BG2021N,Municipality,265,265,auto,265,265,265,0,0,0,265,265,265,0,0,0,0,0,0,Population Statistics · Bulgaria 2021,https://pop-stat.mashke.org/bulgaria-ethnic2021.htm
 2021,xBG2021L,Municipality,265,265,lang,0,0,0,265,265,265,0,0,0,0,0,0,265,265,265,Population Statistics · Bulgaria 2021,https://pop-stat.mashke.org/bulgaria-lang2021.htm

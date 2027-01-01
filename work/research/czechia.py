@@ -63,10 +63,9 @@ def district_rows():
 def district_note(year):
     if year == 1930:
         return ('People present. The census combined Czech and Slovak as Czechoslovak. '
-                'Russian and Ukrainian are also grouped. The Hlučín district lies outside the atlas selection.')
+                'Russian and Ukrainian are also grouped.')
     if year == 1950:
-        return ('People present. The census groups Ukrainian and Russian together. '
-                'The Hlučín district lies outside the atlas selection.')
+        return 'People present. The census groups Ukrainian and Russian together.'
     note = ('Resident population of each whole district, including land outside the visible frame. '
             'Historic Tiles use 1991 districts for comparison.')
     if year == 1961:
@@ -141,9 +140,6 @@ def verify_districts(measured, scoped):
                 vintage = 1991 if style == 'historic' and year >= 1961 else year
                 rows = expected[width, start, style] = []
                 for row in years[year]:
-                    if scoped and row['code'] in ('30312','50312'):
-                        assert row['name'] == 'Hlučín'
-                        continue
                     uid = unit_id(row['code'])
                     rows.append([year, int(row['code']), row['population'], uid, uid,
                                  None if style == 'pie' else vintage])

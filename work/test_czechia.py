@@ -24,7 +24,7 @@ def check(pw, url, mobile, folder=None):
         result = page.evaluate("""() => mapped.filter(a=>mapTerritory(a)==='CZ').map(a=>[
           a.p[6],a.r[0],a.r[3],a.r[2],historicTiles?'historic':mapStyle,a.outline?.year,
           (a.parts||[a]).length,a.outline?.paths.length])""")
-        expected = [r for r in census[year] if r['code'] not in ('30312','50312')]
+        expected = census[year]
         assert len(result) == len(expected), (year, view, len(result))
         assert {k:n for k,_,n,*_ in result} == {unit_id(r['code']):r['population'] for r in expected}
         for key, t, n, series, actual, vintage, units, paths in result:

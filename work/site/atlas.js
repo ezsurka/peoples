@@ -406,6 +406,7 @@ const regions={
  estonia:['Estonia',21.74,57.5,28.28,59.86],latvia:['Latvia',20.85,55.64,28.34,58.15],lithuania:['Lithuania',20.9,53.79,26.86,56.48],belarus:['Belarus',23.12,51.25,32.85,56.25],
  poland:['Poland',14.08,48.87,24.24,54.95],pol1921:['Interwar Poland',18.43,49.34,28.22,55.41],switzerland:['Switzerland',5.88,45.78,10.52,47.82],tyrol:['South Tyrol',10.34,46.19,12.58,47.13],italy:['Italy',6.58,36.57,18.65,47.13],
  ukraine:['Ukraine',22,44.22,40.31,52.46],moldova:['Moldova',26.52,45.42,30.23,48.57],baltic:['Baltic states',20.85,53.79,28.55,59.86],
+ turkey:['Türkiye',25.6,35.6,45,42.4],
  finland:['Finland',19.06,59.68,31.62,70.15],
  greece:['Greece',19.3,34.83,27.3,41.91],yugo:['Yugoslavia',13.37,40.8,23.2,46.92],southeast:['Balkans',13.2,39.4,28.8,46.6],adria:['Adriatic',12.23,41.64,19.5,46.63],
  croatia:['Croatia',13.37,42.28,19.5,46.6],

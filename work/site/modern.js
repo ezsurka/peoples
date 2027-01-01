@@ -148,8 +148,8 @@ function nameBoundaries(put){
   }
 }
 
-// Only the background extends beyond the census mask. The same paths are
-// used at rest, in the pan and zoom preview and in the high-resolution PNG.
+// The focus tint belongs to the background only. Selected census editions
+// may extend beyond it in the map, the motion preview and the PNG.
 const seaInk='#cee1e2';
 function drawBasemap(c,coast){
   if(db.modernInfo.scoped){

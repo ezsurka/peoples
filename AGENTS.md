@@ -10,6 +10,12 @@ Check `site/runtime.json` and the displayed total. Commit only the aggregate dat
 
 ## Census imports and coverage
 
+Select **whole datasets**. The focus is former Austria-Hungary at its greatest extent, Romania, Moldova and the Balkans including Slovenia, Greece and East Thrace. If any reporting territory intersects it, import the entire source edition at its published reporting level. Include every province file, question and outlying unit, even beyond the focus area. Check boundaries as well as coordinates. A capital or district seat can lie outside an intersecting territory. A shared location alone does not qualify another survey.
+
+Preserve the complete input roster and reconcile row identities, populations and category totals before and after selection. Document unmatched locations, missing cells and competing grids. Retain them as source evidence without fabricating coordinates, spreading totals or counting overlapping observations twice. Add an edition grouping or a source control when a new release is split across files. The focus may guide the initial view and background. Never clip a selected dataset's geometry, search results, coverage links or interactive areas to it.
+
+Run the import checks below and review `work/research/extent/dataset-audit.csv` for the main atlas, regional evidence and comparison maps. Every source-year must be selected in full or excluded in full. Resolve omissions at the importer and keep the original controls.
+
 For changes to census inputs, grouping or map selection, follow [the import checks](README.md#checking-imports-before-release). Verify the actual Pie charts, Tiles and Historic Tiles for the affected years and both window lengths. Report regional evidence separately from local map coverage. Check the territory, question, source roster and denominator before claiming complete coverage. Keep overlapping totals and alternate editions separate. Exercise a fresh load from Coverage on the hosted map.
 
 ## Production

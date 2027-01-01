@@ -95,13 +95,15 @@ with sync_playwright() as pw:
     assert ramp[0] == land[0] and ramp[-1] == sea[0] and ramp == sorted(set(ramp), reverse=True), ramp
     print('Caspian visible without optional water, in pan preview and PNG. Ural fade', ramp)
 
-    # New geographic context must never grow the census or its hit targets.
+    # Eastern Ukraine is now visible at the left of the wider Caspian view.
+    # Its reporting units may be selected, but the water must still be blank.
     for button in ['areas', 'pies', 'historic']:
         p.click('#' + button)
         sync()
         assert ev("button=>$(button).getAttribute('aria-pressed')==='true'", button)
         view(51, 42.4, 42)
-        assert pixel(51, 42) == caspian and ev('!at(W/2,H/2)&&!hit.length')
+        assert pixel(51, 42) == caspian and ev('!at(W/2,H/2)')
+        assert ev("hit.some(a=>a.r[2]==='wUA01'&&a.p[3]>37)")
         view(10, 36, 110)
         assert pixel(10, 36) == sea
         assert ev('!at(W/2,H/2)&&!hit.length')
@@ -109,7 +111,8 @@ with sync_playwright() as pw:
     assert pixel(14.43, 35.88) == land and ev('!at(W/2,H/2)')
     for size in [p.viewport_size, {'width': 390, 'height': 844}]:
         p.set_viewport_size(size)
-        view(50.85, 42.4, 42)
+        view(50.85, 42.4, 72)
+        assert ev('!at(W/2,H/2)&&!hit.length')
         assert ev("""()=>{
             const b=$('noData').getBoundingClientRect(),m=$('map').getBoundingClientRect();
             const x=m.left+W/2,y=m.top+H/2;

@@ -1,4 +1,4 @@
-"""Rebuild the national district table and the five East Thrace comparison areas."""
+"""Rebuild the national district table and its provincial comparison areas."""
 import csv
 import gzip
 import html
@@ -12,8 +12,8 @@ import pyproj
 import shapely as geo
 from shapely.geometry import Point, shape
 
-from .boundaries import MAP, decode, districts, equal_area, mercator, modern_land, parts, read, tile
-from ..thrace import COLUMNS, PROVINCES, SEATS, TABLE, district_rows
+from .boundaries import MAP, decode, districts, mercator, modern_land, parts, read, tile
+from ..thrace import COLUMNS, PROVINCES, TABLE, district_rows, group, seat_rows
 
 
 def transcribe(folder):
@@ -50,7 +50,8 @@ def transcribe(folder):
 
 def coordinates(folder, shapes):
     source = read(folder, 'TR.zip', 'https://download.geonames.org/export/dump/TR.zip')
-    ids = {str(seat):(code,name) for code,group in SEATS.items() for name,(_,seat) in group.items()}
+    ids = {r['geonames_id']:(group(r['nuts'],line),r['seat']) for line,r in seat_rows().items()}
+    assert len(ids)==391
     result = {}
     with zipfile.ZipFile(source).open('TR.txt') as stream:
         for record in stream:
@@ -58,10 +59,10 @@ def coordinates(folder, shapes):
             if pid not in ids:
                 continue
             code, expected = ids.pop(pid)
-            assert kind == 'P' and country == 'TR' and name == ('Istanbul' if expected=='İstanbul' else expected)
+            assert kind == 'P' and country == 'TR' and name == expected
             xy = [float(lon),float(lat)]
             point = mercator(Point(*xy))
-            assert [k for k,g in shapes.items() if g.covers(point)] == [code], (name,xy)
+            assert shapes[code].covers(point), (name,xy,code,shapes[code].distance(point))
             result[pid] = xy
     assert not ids
     return result
@@ -69,34 +70,49 @@ def coordinates(folder, shapes):
 
 def build(atlas, folder):
     transcribe(folder)
-    # LSIB and GISCO both separate the two straits. Keep only the mainland
-    # component from each province. Never join across water to reach a seat.
+    land = modern_land(atlas, 'TR')
     edirne = mercator(Point(26.56,41.68))
-    land, = [g for g in parts(modern_land(atlas, 'TR')) if g.covers(edirne)]
+    thrace, = [g for g in parts(land) if g.covers(edirne)]
     project = pyproj.Transformer.from_crs(3035,4326,always_xy=True).transform
-    shapes = {}
+    shapes, names = {}, {}
     for f in json.loads((atlas/'v14/raw/nut10').read_bytes())['features']:
         code = f['properties']['NUTS_ID']
-        if code in PROVINCES:
+        if code.startswith('TR') and len(code)==5:
             polygon = mercator(geo.transform(shape(f['geometry']), project, interleaved=False))
-            shapes[code], = [p for p in parts(polygon) if p.intersection(land).area > .98*p.area]
-    assert shapes.keys() == PROVINCES.keys()
+            shapes[code] = polygon
+            names[code] = f['properties']['NUTS_NAME']
+    assert len(shapes)==81
+    # GISCO excludes inland water such as Lake Van. Preserve those holes
+    # instead of distributing a lake among adjacent districts as a border gap.
+    footprint = geo.union_all(list(shapes.values()))
+    lakes = [geo.Polygon(h) for p in parts(footprint) for h in p.interiors
+             if geo.Polygon(h).area>.001]
+    land = geo.union_all(parts(land.difference(geo.union_all(lakes).difference(footprint))))
+    assert land.geom_type=='MultiPolygon' and land.is_valid
     layer = districts(shapes, land)
-    tiles = {code:tile(PROVINCES[code][1],2010,'TR',code,g) for code,g in layer.items()}
-    packed = {code:decode(t[-1]) for code,t in tiles.items()}
+    # The straits separate the European mainland from Anatolia and the islands.
+    # Split the two divided provinces without deleting either side.
+    for code,label in [('TR100','İstanbul (Asian side and islands)'),('TR222','Çanakkale (Asian side and islands)')]:
+        mainland, = [p for p in parts(layer[code]) if p.intersection(thrace).area > .98*p.area]
+        layer[code+'A'] = layer[code].difference(mainland)
+        layer[code] = mainland
+        names[code+'A'] = label
+        names[code] = PROVINCES[code][1]
+    packed = {code:decode(tile(names[code],2010,'TR',code,g)[-1]) for code,g in layer.items()}
     union = geo.union_all(list(packed.values()))
     overlap = abs(sum(g.area for g in packed.values())-union.area)
-    mismatch = union.symmetric_difference(land).area/land.area
-    land = geo.set_precision(land, 0)
-    share = equal_area(union.intersection(land))/equal_area(land)
-    print(f'{100*share:.5f}% land, {overlap} overlap, {mismatch} perimeter difference')
+    mismatch = union.symmetric_difference(geo.set_precision(land,0)).area/land.area
     assert geo.coverage_is_valid(list(packed.values()))
-    assert overlap < 1e-8 and mismatch < 1e-5 and share > .99999
+    assert overlap < 1e-8 and mismatch < 1e-5, (overlap,mismatch)
     seats = coordinates(folder, packed)
+    # No district seat in Yalova. Do not copy a neighboring count.
+    codes = {group(r['nuts'],line) for line,r in seat_rows().items()}
+    assert layer.keys()-codes == {'TR425'}
+    tiles = {code:tile(names[code],2010,'TR',code,layer[code]) for code in sorted(codes)}
     output = json.dumps(dict(tiles=tiles,seats=seats),ensure_ascii=False,sort_keys=True,separators=(',',':'))
     (MAP/'thrace1927.json.gz').write_bytes(gzip.compress(output.encode(),mtime=0))
     national, rows = district_rows()
-    print(sum(national), 'in Türkiye,', len(rows), 'mainland districts,', sum(sum(r[3]) for r in rows))
+    print(sum(national), 'in Türkiye,', len(rows), 'districts,', len(tiles), 'comparison areas')
 
 
 if __name__ == '__main__':

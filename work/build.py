@@ -78,13 +78,17 @@ from research.bulgaria import attach_bulgaria
 attach_bulgaria(data)
 from research.thrace import attach_thrace
 attach_thrace(data)
+from research.ukraine import attach_ukraine
+attach_ukraine(data)
 survey_catalogue = attach_surveys(data, country_roster)
 rate_catalogue = attach_rates(data, country_roster)
 data['regionGroups']=json.loads(Path('regional-groups.json').read_bytes())
 data['regionShapes']=json.loads(Path('regional-boundaries.json').read_bytes())
-modern=map_extent.reduce_map(data) if scoped else (built/'modern.bin').read_bytes()
+selection=[] if measuring and scoped else None
+modern=map_extent.reduce_map(data,selection) if scoped else (built/'modern.bin').read_bytes()
 data['dataIndex'] = data_index(country_roster, data)
-if scoped:map_extent.regional(data)
+if scoped:map_extent.regional(data,selection)
+if selection is not None:map_extent.write_audit(data, selection, Path(sys.argv[1]).with_suffix('.csv'))
 if not measuring:data['dataIndex'].update(map_audit.map_index(scoped))
 delta_encode(data['official']['tiles'])
 data['licenses']='\n'.join(f.read_text() for f in sorted(Path('fonts').glob('*.LICENSE')))
@@ -93,6 +97,7 @@ if '--web' in sys.argv:
  # cached across visits and retried individually on slow mobile connections.
  root=Path(sys.argv[2]) if len(sys.argv)>2 else Path('../public')
  (root/'assets').mkdir(parents=True,exist_ok=True)
+ shutil.copyfile('research/extent/dataset-audit.csv',root/'dataset-audit.csv')
  from research.publish import publish as publish_datasets
  publish_datasets(root, data['additions'])
  from research.countries.publish import publish as publish_countries

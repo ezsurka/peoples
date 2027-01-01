@@ -32,9 +32,10 @@ def publish(root, roster, catalogue, surveys, rates, data=None):
         # Keep downloadable coverage tables in step with the map's own links.
         index = data['dataIndex']
         roster = {k:v for k,v in roster.items() if k.split('-')[0] in index['names']}
-        catalogue = [r for r in catalogue if r[0] in data['countryReturns']]
-        surveys = [r for r in surveys if r[0] in data['countrySurveys']]
-        rates = [r for r in rates if r[0] in data['countryRates']]
+        sources = data['ext']
+        catalogue = [r for r in catalogue if f'CT{r[0]}{r[1]}{r[2]}' in sources]
+        surveys = [r for r in surveys if f'SV{r[0]}{r[1]}' in sources]
+        rates = [r for r in rates if f'CR{r[0]}{r[1]}' in sources]
     for name in ('austrian-districts.csv', 'austria-1890.csv', 'ober-ost-districts.csv',
                  'balkan-districts-1916.csv', 'southern-serbia-1921.csv', 'hungary-1890.csv',
                  'vojvodina-1880.csv', 'zeeland-1933-35.csv', 'san-marino-pupils.csv'):

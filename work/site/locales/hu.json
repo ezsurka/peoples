@@ -1422,7 +1422,7 @@
   "No Majority": "Nincs többség",
   "No local return. The color follows neighboring tiles. No population was added.": "Nincs helyi adat. A szín a szomszédos területek színét követi. A népességszám nem változott.",
   "Section boundaries": "Összefüggő területek határai",
-  "Tiles sharing an edge join when the same group has more than 50%. Gray means No Majority. A blank tile takes the surrounding color only if all its edges are covered by that majority and at most one gray tile. Select a place for its local figures.": "A közös határszakasszal rendelkező területek összeolvadnak, ha ugyanaz a csoport mindkét helyen 50% feletti. A szürke jelzi, ha nincs többség. Egy üres terület csak akkor kapja a környezete színét, ha minden oldalán azonos többségű területek és legfeljebb egy szürke terület határolják. A helyi adatokat a települést kiválasztva láthatja.",
+  "Tiles sharing an edge join when the same group has more than 50%. Gray means No Majority. Enclosed blanks take the same majority as all but at most one neighbor. Filling repeats until no more qualify. Select a place for its local figures.": "A közös határszakasszal rendelkező területek összeolvadnak, ha ugyanaz a csoport mindkét helyen 50% feletti. A szürke jelzi, ha nincs többség. A körülzárt üres területek a szomszédok színét kapják, ha legfeljebb egy kivétellel mindenhol ugyanaz a csoport van többségben. A kitöltés addig ismétlődik, amíg van megfelelő terület. A helyi adatokat a települést kiválasztva láthatja.",
   "inferred": "becsült",
   "tile": "terület",
   "tiles": "terület",

@@ -56,7 +56,7 @@
         if(start<=1927&&1927<start+width&&measure!=='eth'){
           const pie=style==='pie',totals=new Map(),lines=new Set();
           const rows=mapped.filter(a=>mapTerritory(a)==='TR');
-          check(rows.length===(pie?21:5),'East Thrace coverage');
+          check(rows.length===(pie?391:82),'Turkish coverage');
           for(const a of rows)for(const {p,r} of a.parts||[a]){
             check(r[0]===1927&&r[2]==='wTR1927L'&&!lines.has(r[5]),'Unexpected Turkish district');
             lines.add(r[5]);
@@ -64,7 +64,8 @@
             check(pie||geometryID(a)===id&&a.outline.year===2010,'Wrong Turkish outline '+id);
             totals.set(id,(totals.get(id)||0)+r[3])
           }
-          check(lines.size===21&&totals.size===5,'Incomplete East Thrace roster');
+          check(lines.size===391&&totals.size===82&&[...totals.values()].reduce((s,n)=>s+n,0)===13648270,
+                'Incomplete Turkish roster');
           for(const [id,n] of Object.entries({DTR100:623186,DTR211:131446,DTR212:150840,DTR213:108989,DTR222:19489}))
             check(totals.get(id)===n,'East Thrace population '+id)
         }

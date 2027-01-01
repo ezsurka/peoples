@@ -37,7 +37,7 @@ function makeContext(base,backdropOnly=false){
     c.setTransform(z*ratio,0,0,z*ratio,w+ratio*(W/2-cx*z),h+ratio*(H/2-cy*z));
     const coast=coastPaths(intersects,displayTolerance(z,c));
     drawBasemap(c,coast);
-    if(!backdropOnly)drawSurvey(c,coast.mask,previewBorders,c=>{
+    if(!backdropOnly)drawSurvey(c,c=>{
       if(mapStyle!=='area'){
         const marks=markerLayout(w/ratio,h/ratio);
         c.setTransform(ratio,0,0,ratio,w,h);

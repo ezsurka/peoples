@@ -35,14 +35,25 @@ def check_extent(data):
         assert not inside(x, y), (x, y)
     places = {p[6] for p in data['census']}
     assert {'MD618426', 'M3700001', 'RO686636', 'IT3181913'} <= places
-    assert not places.intersection({'PGB21_E02000883', 'UA703448', 'PL7531926', 'UA698740'})
+    assert {'UA703448', 'PL7531926', 'UA698740'} <= places
+    assert 'PGB21_E02000883' not in places
+    # Unreported historic outlines can still use an earlier local grid
+    # outside the opening view. The shape must resolve without its census.
+    shapes = (places | set(data['official']['tiles']) | set(data['fixed']['extra']) |
+              set(data['spatial']['anchors']) | set(data['frontiers']['divided']) |
+              {'RO56_'+k for k in data['communes']})
+    for key in data['fixed']['units']:
+        for entry in data['refinements']['areas'].get(key, []):
+            if not entry[4]:
+                assert entry[3][0] in shapes, (key, entry[3])
+    assert 'UEE11_0251' in shapes and 'wEE2011N' not in data['ext']
     assert set(data['mapMenu']) <= places
     assert 'MD618426' in data['mapMenu'] and 'moldova' in data['mapAreas']
     assert all(inside(p[1], p[2]) for p in data['cities'])
-    assert 'MD' in data['countryReturns'] and 'MD-MAS' not in data['countryReturns']
+    assert {'MD','MD-MAS','PL','UA','TR','RU'} <= data['countryReturns'].keys()
     assert {'PL-GAL','UA-GAL','UA-BUK'} <= set(data['countryReturns'])
-    for key in ('countryReturns','countryRates','countrySurveys'):
-        assert not {'UA','PL','IT','TR','CH','GB'}.intersection(data[key])
+    assert not {'CH','GB'}.intersection(data['countryReturns'])
+    assert {'UA','PL','IT','TR'} <= data['countrySurveys'].keys()
     assert len(places) == data['dataIndex']['places']
     assert sum(len(p[5]) for p in data['census']) == data['dataIndex']['records']
     print(len(places), 'places in selected geography,', len(data['dataIndex']['years']), 'dates')

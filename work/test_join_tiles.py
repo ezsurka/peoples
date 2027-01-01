@@ -32,9 +32,30 @@ GEOMETRY = """() => {
   check(all.sections[0].tiles.size===4&&all.sections[0].filled.size===1,'no invented return');
   const one=around(['ro','ro','ro',gray]);
   check(one.sections.length===2&&one.inferred[0].section.tiles.size===3,'one gray allowed');
-  for(const sides of [['ro','ro',gray,gray],['ro','ro','ro','hu'],['ro','ro','ro',null],[gray,gray,gray,gray]]){
+  const different=around(['ro','ro','ro','hu']);
+  check(different.inferred[0].group==='ro'&&different.sections.length===2,'one different majority');
+  for(const sides of [['ro','ro',gray,gray],['ro','ro','hu',gray],['ro','ro','hu','hu'],['ro','ro','ro',null],[gray,gray,gray,gray]]){
     check(!around(sides).inferred.length,'must leave blank '+sides)
   }
+  // Only the two ends of this corridor qualify initially. Five passes
+  // are required, even when both ends are processed in the same round.
+  const corridor=Array.from({length:9},(_,i)=>part('gap'+i,null,i,0));
+  const wall=[part('west','ro',-1,0),part('east','ro',9,0)];
+  for(let x=0;x<9;x++)wall.push(part('n'+x,'ro',x,-1),part('s'+x,'ro',x,1));
+  const wave=sectionEdges(wall,corridor);
+  const result=classifySections(wave);
+  check(result.inferred.length===9&&result.sections.length===1&&result.sections[0].tiles.size===20,'repeat to stability');
+  check(result.inferred.every(n=>n.group==='ro'&&!n.edge),'hide internal inferred edges');
+  wall[0].group=wall[1].group='hu';
+  check(!classifySections(wave).inferred.length,'clear stale colors when no seed remains');
+  wall[0].group='ro';
+  check(classifySections(wave).inferred.length===9,'one-sided propagation up to one exception');
+  check(joinSections(wall.reverse(),corridor.reverse()).inferred.length===9,'independent of input order');
+  const tie=part('band',null,0,0);
+  const border=part('border','hu',0,0,3,3);
+  border.f=polygon([border.f.rings[0],part('hole',null,1,1).f.rings[0]],'border');
+  tie.f=polygon([part('center',null,1,1).f.rings[0],part('core',null,1.25,1.25,.5,.5).f.rings[0]],'band');
+  check(!joinSections([border,part('core','ro',1.25,1.25,.5,.5)],[tie]).inferred.length,'two neighbors tied');
   const g=joinSections([part('a',gray,0,0),part('b',gray,1,0),part('c',gray,2,1)],[]);
   check(g.sections.length===2&&g.sections[0].tiles.size===2,'gray edges, no corner join');
   const main=part('main','hu',0,0,1,2),island=part('island','hu',8,3);
@@ -47,6 +68,11 @@ GEOMETRY = """() => {
   const split=joinSections([part('n','ro',0,-1,.5),part('ne','ro',.5,-1,.5),part('w','ro',-1,0),
     part('s','ro',0,1),part('e','ro',1,0)],[part('gap',null,0,0)]);
   check(split.inferred.length===1&&split.inferred[0].edge===null,'split edge around gap');
+  for(const [delta,expected] of [[.00006,1],[.0002,0]]){
+    const clipped=joinSections([part('n','ro',0,-1-delta),part('w','ro',-1,0),
+      part('s','ro',0,1),part('e','ro',1,0)],[part('gap',null,0,0)]);
+    check(clipped.inferred.length===expected,'only allow rounding within the source grid')
+  }
   const hollow=part('outer','hu',0,0,3,3);
   hollow.f=polygon([hollow.f.rings[0],part('hole',null,1,1).f.rings[0]],'outer');
   check(joinSections([hollow],[part('gap',null,1,1)]).inferred.length===1,'hole winding');
@@ -104,8 +130,25 @@ def check(pw, url):
     assert ev("requestedStyle==='area'&&!joinedTiles()&&!sectionMap&&$('areas').getAttribute('aria-pressed')==='true'")
     ev(GEOMETRY)
     ev("window.baseline=mapped.map(a=>[a.p[6],a.r[0],a.r[3]])")
+    # Compare the census fill only. Labels, hover and the animated selection
+    # are painted separately and can change between frames.
+    ev("""()=>{
+        window.tilePixels=()=>{
+          const c=document.createElement('canvas').getContext('2d');
+          c.canvas.width=W;c.canvas.height=H;
+          c.setTransform(z,0,0,z,W/2-cx*z,H/2-cy*z);
+          c.lineJoin=c.lineCap='round';
+          const old=areaHits;
+          try{fillAreas(c);return c.canvas.toDataURL()}finally{areaHits=old}
+        };
+        window.plainPixels=tilePixels()
+    }""")
     click('#joinTiles')
     assert ev("joinedTiles()&&requestedStyle==='area'&&sectionMap&&sectionMap.sections.length<mapped.length")
+    assert ev("sectionMap.inferred.length>0&&plainPixels!==tilePixels()")
+    click('#joinTiles')
+    assert ev("!sectionMap&&!sectionGraph&&plainPixels===tilePixels()&&areaHits.every(h=>!h.a.inferred)")
+    click('#joinTiles')
     assert ev("JSON.stringify(baseline)===JSON.stringify(mapped.map(a=>[a.p[6],a.r[0],a.r[3]]))")
     assert ev("sectionMap.sections.some(s=>s.group===noMajority&&s.tiles.size>1)&&$('keys').innerText.includes('No Majority')")
     print('Joined',ev("[year,mapped.length,sectionMap.sections.length,sectionMap.inferred.length]"),flush=True)
@@ -139,12 +182,19 @@ def check(pw, url):
     assert ev("classifySections(testEdges).sections.length===2")
     check_color()
     assert ev('sectionMap.sections.length===initialSections.sections.length&&tileSection(selectedTile).group===initialGroup')
+    # 1910 between Vésztő and Komádi. One outline has fractional clip vertices.
+    click('#blendOptions [value=de]')
+    assert ev("""sectionMap.inferred.some(n=>n.group==='hu'&&!n.a&&!n.edge&&
+        n.f.a<21.38&&n.f.c>21.38&&queryPath.isPointInPath(n.f.p,21.38,merc(46.965),'evenodd'))""")
+    click('#resetBlend')
     click('#legToggle')
     click('#keys [data-key=noMajority]')
     assert ev("sectionFocus===noMajority")
     click('#keys [data-key=noMajority]')
     click('#joinTiles')
     assert ev("!sectionMap&&!joinedTiles()&&!sectionFocus&&JSON.stringify(selectedTile.r)===initialRecord")
+    assert ev("!sectionGraph&&areaHits.every(h=>!h.a.inferred)")
+    ev("delete window.plainPixels;delete window.tilePixels")
     click('#joinTiles')
     for button in ['#pies','#historic','#regional']:
         click(button)

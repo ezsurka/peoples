@@ -123,7 +123,7 @@ def check(url):
         settled()
         assert ev("""year===2024 && mapStyle==='area' && !historicTiles && selected[6]==='MD618426' &&
                   mapped.filter(a=>mapTerritory(a)==='MD').length===35 &&
-                  !byID.has('PL7531926') && !byID.has('UA703448') && !byID.has('PGB21_E02000883')""")
+                  byID.has('PL7531926') && byID.has('UA703448') && !byID.has('PGB21_E02000883')""")
         for control, n in [('historic', 26), ('pies', 858)]:
             page.click('#'+control)
             settled()

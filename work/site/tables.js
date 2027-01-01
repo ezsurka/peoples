@@ -8,6 +8,7 @@ const languageTables=new Set(['xBG1926L','xBG2021L','xHR2001L','xHR2021L','xGB20
 function tableEligible(r,style=requestedStyle){
   const s=r[2];
   if(activeTable)return s===activeTable;
+  if(s==='wUA01'&&r[7]==='separate')return false;
   if(s[0]==='x'){
     if(s.startsWith('xYU')||comparisonTables.has(s))return false;
     // The 1926 ethnicity table covers cities alone. Let each historic
@@ -150,9 +151,8 @@ function tableControls(){
 // a regional marker or a clipped gap fill never creates another local unit.
 function mapTerritory(a){
   const q=a.parts?.[0]||a,s=q.r[2];
-  // The included 1897 districts are from the Russian imperial survey.
-  // Keep the source identity separate from their location in Moldova.
-  if(db.modernInfo.scoped&&s==='xRU1897L')return 'MD';
+  // Keep the imperial reporting grid separate from modern national totals.
+  if(s==='xRU1897L')return 'RU';
   const co=censusTerritory(q.r)||q.outline?.co||presentCountry(q.p);
   if(co)return co==='EL'?'GR':co;
   if(/^ksh\d+$/.test(s))return 'HU';
@@ -179,7 +179,8 @@ function fitReportingUnits(rows){
     }
   }
   const header=Math.min(H*.36,W<=840?166:116),footer=Math.min(H*.23,104);
-  z=clamp(Math.min((W-70)/Math.max(.22,right-left),(H-header-footer)/Math.max(.18,bottom-top)),4,1500);
+  // A phone can need less than four pixels per degree for the 1897 districts.
+  z=clamp(Math.min((W-70)/Math.max(.22,right-left),(H-header-footer)/Math.max(.18,bottom-top)),1,1500);
   cx=(left+right)/2;cy=(top+bottom)/2-(header-footer)/(2*z);
 }
 let pendingTerritory=null;

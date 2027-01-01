@@ -1,6 +1,6 @@
 # Additional European census datasets
 
-[Browse the catalogue](https://peoples-of-europe.vercel.app/additional-datasets.html) or open the accompanying HTML file offline. The inventory covers 59 tables and 25,216 place, year and question records. Eastern Europe and the Balkans account for 34 tables and 9,127 records. The 44 balanced tables have 20,565 rows. All 20,565 rows have both tile views under **Map layers → Census table**. The [boundary workflow](geometry/README.md) records the source editions and grouped areas. Eastern Europe and the Balkans account for 22 of those tables and 5,731 rows. The other 15 tables remain under review. The 20% reporting-land rule still applies.
+[Browse the catalogue](https://peoples-of-europe.vercel.app/additional-datasets.html) or open the accompanying HTML file offline. The inventory covers 59 tables and 25,391 place, year and question records. Eastern Europe and the Balkans account for 34 tables and 9,302 records. The 44 balanced tables have 20,740 rows. The full research build checks both tile views for these rows. The public **Map layers → Census table** menu includes editions that intersect the atlas focus. The [boundary workflow](geometry/README.md) records the source editions and grouped areas. Eastern Europe and the Balkans account for 22 of those tables and 5,906 rows. The other 15 tables remain under review. The 20% reporting-land rule still applies.
 
 ## Where to start
 
@@ -8,13 +8,15 @@
 | --- | --- | --- |
 | [Croatia 2021](https://dzs.gov.hr/print.aspx?id=88&url=print) and [2001](https://pop-stat.mashke.org/croatia-lang2001.htm) | All 556 and 546 municipal mother tongue rows balance and match the atlas ethnicity series by name and population. In 2021 all 17 Zagreb districts reproduce the city row group by group. | Use the period geography. Keep both questions available separately. |
 | [Bulgaria 2021](https://pop-stat.mashke.org/bulgaria-lang2021.htm) and [2011](https://pop-stat.mashke.org/bulgaria-lang2011.htm) | All 265 and 264 municipalities match existing census records. The 2021 breakdown balances. | 33 rows have unpublished cells in 2011. Sarnitsa and Velingrad need different geography in the two years. |
-| [1897 mother tongue](https://pop-stat.mashke.org/empire1897-lang-counties-cities.htm) | The European Russia and Vistula sections total 102,845,117 people in 589 county-level rows. 554 also match the [historical register](https://github.com/hadjek/ru_emp_adm). | The 1897 RIstat district layer supplies 589 distinct county outlines. Nested towns remain excluded from these totals. |
+| [1897 mother tongue](https://pop-stat.mashke.org/empire1897-lang-counties-cities.htm) | All five territorial sections total 125,640,021 people in 764 county-level returns. 711 match the [historical register](https://github.com/hadjek/ru_emp_adm) by name and population. | RIstat supplies 768 districts. Two returns each combine three subdivisions. Nested towns and a separate non-territorial supplement are outside the district sum. |
 | [Ukraine](https://pop-stat.mashke.org/ussr-ethnic1926-ukraine.htm) and [Belarus](https://pop-stat.mashke.org/ussr-ethnic1926-belarus.htm) in 1926 | Ethnicity and language each report 1,023 units in the Ukrainian SSR and 234 in the Byelorussian SSR. Names, administrative levels and population totals agree across both questions. | Only some categories are printed. Rural rows exclude the urban places. Keep them separate when assigning boundaries. |
 | [Montenegro 2023](https://pop-stat.mashke.org/montenegro-lang2023sl.htm) | 22 municipalities match atlas records individually. | Review Podgorica, Tuzi and Zeta against the older municipal geography. Preserve suppressed counts. Usual language and mother tongue are separate questions. |
 
 The catalogue has 36 tables for additional years within a series or territory, 11 for additional questions, seven for other geographic levels and five for comparison totals. The [mapped series catalogue](https://peoples-of-europe.vercel.app/census-coverage.csv) gains eight dates. They are 1881, 1891, 1901 and 1911 in Cyprus, 1897 in the European sections of the Russian Empire, 1940 and 1975 in Finland, and 1947 in the Dodecanese. Source URLs were checked for exact duplicates. The same population can still appear in another publication or at a different geographic level.
 
 ## Checking the 1897 counties
+
+The full table reconciles the language columns against all five territorial totals. The separate provincial checks below cover European Russia and the Vistula provinces only. That subset has 589 returns and 102,845,117 people. Of those, 554 match the register directly.
 
 The [60 provincial checks](https://peoples-of-europe.vercel.app/1897-provinces.csv) link to the [Demoscope Weekly census tables](https://www.demoscope.ru/weekly/ssp/rus_gub_97.php). For each province, take the total for each full county or equivalent, omitting embedded towns, rural remainders and subtotals. When a label repeats, keep the full territorial row with land area. The sum of the male counts, the sum of the female counts and the overall sum each reproduce their corresponding provincial totals.
 
@@ -56,8 +58,12 @@ python3 work/research/publish.py /tmp/census-review
 python3 work/research/integrate.py /tmp/census-review/data
 cd work
 python3 audit.py
+python3 build.py /tmp/map-audit-full.html --audit-input
+python3 research/test_map.py /tmp/map-audit-full.html
+python3 -m research.map_audit --refresh
+python3 -m research.rosters
+python3 test_whole_datasets.py
 python3 build.py ../index.html
-python3 research/test_map.py ../index.html
 python3 test_fixed.py ../index.html
 python3 view_audit.py ../index.html /tmp/map-audit
 python3 research/coverage_change.py /tmp/baseline/index.html ../index.html /tmp/coverage-change.csv

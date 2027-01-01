@@ -1,4 +1,4 @@
-"""Read the entire Turkish census table. Only mainland East Thrace enters the atlas."""
+"""Read the entire Turkish census table. Check East Thrace independently of the national roster."""
 from collections import Counter, defaultdict
 import csv
 
@@ -72,20 +72,35 @@ def census():
     return records[national][1], districts
 
 
+def seat_rows():
+    with (MAP/'turkey1927-seats.csv').open(encoding='utf8') as stream:
+        return {int(r['line']):r for r in csv.DictReader(stream)}
+
+
+def group(code,line):
+    # The published Thracian subtotal covers the European mainland only.
+    if code in ('TR100','TR222') and line not in (171,173,304,308,311,314):
+        return code+'A'
+    return code
+
+
 def district_rows():
     national, districts = census()
     seats = unpack('thrace1927')['seats']
-    selected = []
-    for code, (province, _, population) in PROVINCES.items():
-        total = 0
-        for name,(expected,seat) in SEATS[code].items():
-            line, counts = districts[province, name]
-            assert sum(counts) == expected
-            total += expected
-            selected.append((code, name, line, counts, seats.pop(str(seat))))
-        assert total == population
-    assert not seats and len(selected) == 21
-    assert tuple(map(sum, zip(*(r[3] for r in selected)))) == CONTROL and sum(CONTROL) == 1033950
+    refs = seat_rows()
+    selected, thrace = [], []
+    for (province,name),(line,counts) in districts.items():
+        ref = refs.pop(line)
+        assert [ref['province'],ref['district']]==[province,name]
+        code = group(ref['nuts'],line)
+        selected.append((code, name, line, counts, seats.pop(ref['geonames_id'])))
+        if code in PROVINCES:
+            assert province == PROVINCES[code][0]
+            assert SEATS[code][name] == (sum(counts), int(ref['geonames_id']))
+            thrace.append(counts)
+    assert not seats and not refs and len(selected)==391
+    assert len(thrace)==21 and tuple(map(sum, zip(*thrace)))==CONTROL
+    assert tuple(map(sum, zip(*(r[3] for r in selected))))==national
     return national, selected
 
 
@@ -97,21 +112,24 @@ def attach_thrace(data):
     assert dict(zip(control[4][::2], control[4][1::2])) == dict(zip(keys, national))
     assert SERIES not in data['ext']
     data['ext'][SERIES] = ['Population Statistics', 'Türkiye', 'District', TABLE, 'district',
-        'Each pie represents a whole 1927 district at its seat. Both tile views group the 21 mainland '
-        'districts of East Thrace into five areas on approximate 2010 provincial outlines.']
+        'Each pie represents a whole 1927 district. Tiles group all 391 districts by the location of their seats '
+        'on 2010 provincial outlines. The two sides of the straits are shown separately.']
     official = data['official']
     tiles = unpack('thrace1927')['tiles']
-    assert tiles.keys() == PROVINCES.keys()
+    assert tiles.keys() == {r[0] for r in rows}
     for code, tile in tiles.items():
         uid = 'D'+code
-        assert tile[0] == PROVINCES[code][1] and tile[3:6] == [2010,'TR',code]
+        assert tile[3:6] == [2010,'TR',code]
         assert uid not in official['tiles'] and uid not in data['fixed']['units']
         official['tiles'][uid] = tile
         data['fixed']['units'][uid] = [uid]
+    refs = seat_rows()
     for code, name, line, counts, point in rows:
         pid = 'TR27_'+str(line)
         assert pid not in official['links']
         official['links'][pid] = {SERIES:['D'+code,'census crosswalk']}
         values = [v for k,n in sorted(zip(keys,counts), key=lambda pair:-pair[1]) if n for v in (k,n)]
         row = [1927, 'L', SERIES, sum(counts), values, line, name]
-        data['census'].append([name, '', 'Türkiye', *point, [row], pid, ''])
+        ref = refs[line]
+        alias = ref['seat'] if ref['seat'] != name else ''
+        data['census'].append([name, alias, ref['province']+' · Türkiye', *point, [row], pid, ''])

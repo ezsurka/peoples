@@ -2,7 +2,7 @@
 // different years or questions, or assign a census record to a missing tile.
 const noMajority='noMajority';
 const joinedTiles=()=>mode==='c'&&requestedStyle==='area'&&$('joinTiles').checked;
-const joinHelp='Tiles sharing an edge join when the same group has more than 50%. Gray means No Majority. A blank tile takes the surrounding color only if all its edges are covered by that majority and at most one gray tile. Select a place for its local figures.';
+const joinHelp='Tiles sharing an edge join when the same group has more than 50%. Gray means No Majority. Enclosed blanks take the same majority as all but at most one neighbor. Filling repeats until no more qualify. Select a place for its local figures.';
 let sectionFocus='',sectionMap=null;
 let sectionLayouts=new WeakMap(),sectionGraph=null;
 function tileMajority(r){
@@ -92,15 +92,68 @@ function sectionEdges(reports,blanks){
     node.end=rings.length
   }
   for(const node of reports)index(node);
+  const reportSize=size;
+  for(const node of blanks)index(node);
   // Keep the index temporary and compact even in the densest census. Hash
   // integer supporting lines, then check actual overlap on opposite sides.
   // This includes split edges, and excludes corner contacts and duplicates.
   const buckets=new Uint32Array(2**Math.ceil(Math.log2(size)));
   const next=new Uint32Array(size),owner=new Uint32Array(size);
-  const full=new Uint32Array(size),split=[];
+  const full=new Uint32Array(reportSize),split=[];
   let used=0;
   const coord=v=>Math.round(v*100);
-  function match(k,i,blank){
+  // Clipping an outline can leave fractional vertices opposite an edge
+  // rounded to the source grid. Only retry incomplete blank edges. Require
+  // parallel, opposite-facing spans within one grid unit along their length.
+  let nearby;
+  function cells({a,b,c,d},visit){
+    cellsIn({l:(a-.0001)*10,t:(b-.0001)*10,r:(c+.0001)*10,b:(d+.0001)*10},visit)
+  }
+  function roundedMatch(ring,i,blank,from){
+    const {points:p,node}=ring,x=p[i],y=p[i+1],dx=p[i+2]-x,dy=p[i+3]-y;
+    const length=Math.hypot(dx,dy),ux=dx/length,uy=dy/length;
+    if(length<=1)return false;
+    if(!nearby){
+      nearby=new Map();
+      for(const other of rings)cells(other.node.f,k=>{
+        if(!nearby.has(k))nearby.set(k,[]);
+        nearby.get(k).push(other)
+      })
+    }
+    if(!blank.near){
+      const {a,b,c,d}=node.f;
+      blank.near=new Set();
+      cells(node.f,k=>{
+        for(const other of nearby.get(k)||[]){
+          const f=other.node.f;
+          if(other.node!==node&&f.a<=c+.0001&&f.b<=d+.0001&&f.c>=a-.0001&&f.d>=b-.0001)blank.near.add(other)
+        }
+      })
+    }
+    const spans=[];
+    for(const other of blank.near){
+      const q=other.points;
+      for(let t=0;t+2<q.length;t+=2){
+        const X=q[t]-x,Y=q[t+1]-y,U=q[t+2]-x,V=q[t+3]-y;
+        const c=X*ux+Y*uy,d=U*ux+V*uy;
+        const left=Math.max(0,Math.min(c,d)),right=Math.min(length,Math.max(c,d));
+        if(right-left<=1||(d>c?1:-1)*other.side===ring.side)continue;
+        const offset=Y*ux-X*uy,slope=((V-Y)*ux-(U-X)*uy)/(d-c);
+        if(Math.abs(slope)>.25||Math.abs(offset+(left-c)*slope)>1||Math.abs(offset+(right-c)*slope)>1)continue;
+        spans.push({j:ring.start+i/2,n:other.start+t/2,a:0,b:length,c,d,left,right,other:other.node})
+      }
+    }
+    let covered=0;
+    for(const span of spans.sort((a,b)=>a.left-b.left)){
+      if(span.left>covered+1)return false;
+      covered=Math.max(covered,span.right)
+    }
+    if(covered<length-1||!spans.length)return false;
+    blank.links.length=from;
+    blank.links.push(...spans);
+    return true
+  }
+  function match(k,i,blank,insertOnly){
     const ring=rings[k],{points:p,node}=ring,j=ring.start+i/2;
     const x=coord(p[i]),y=coord(p[i+1]),u=coord(p[i+2]),v=coord(p[i+3]);
     if(x===u&&y===v)return true;
@@ -110,6 +163,10 @@ function sectionEdges(reports,blanks){
     while(h){const r=g%h;g=h;h=r}
     const dx=(u-x)*forward/g,dy=(v-y)*forward/g,offset=dx*y-dy*x;
     const slot=(Math.imul(dx,73856093)^Math.imul(dy,19349663)^Math.imul(offset,83492791))&(buckets.length-1);
+    if(insertOnly){
+      next[j]=buckets[slot];buckets[slot]=j;owner[j]=k;
+      return true
+    }
     const from=blank?.links.length;
     for(let n=buckets[slot];n;n=next[n]){
       const other=rings[owner[n]],q=other.points,t=(n-other.start)*2;
@@ -121,12 +178,12 @@ function sectionEdges(reports,blanks){
       const left=Math.max(lo,low),right=Math.min(hi,high);
       if(right<=left)continue;
       if((c<d?1:-1)*other.side===forward*ring.side){
-        // A return on the same side already occupies this candidate.
+        // Competing outlines already occupy this candidate.
         if(blank)return false;
         continue
       }
       if(blank)blank.links.push({j,n,left,right,a,b,c,d,other:other.node});
-      else if(low===lo&&high===hi&&used+2<=size){
+      else if(low===lo&&high===hi&&used+2<=full.length){
         full[used++]=j;full[used++]=n
       }else split.push({j,n,left,right,a,b,c,d,node,other:other.node})
     }
@@ -135,35 +192,32 @@ function sectionEdges(reports,blanks){
       return true
     }
     const links=blank.links;
-    if(links.length===from)return false;
-    if(links.length===from+1)return links[from].left===lo&&links[from].right===hi;
+    if(links.length===from+1&&links[from].left===lo&&links[from].right===hi)return true;
     let covered=lo;
     for(const link of links.slice(from).sort((a,b)=>a.left-b.left)){
-      if(link.left>covered)return false;
+      if(link.left>covered)break;
       covered=Math.max(covered,link.right)
     }
-    return covered===hi
+    return covered===hi||roundedMatch(ring,i,blank,from)
   }
-  function scan(node,blank){
+  function scan(node,blank,insertOnly=false){
     for(let k=node.start;k<node.end;k++){
       const p=rings[k].points;
-      for(let i=0;i+2<p.length;i+=2)if(!match(k,i,blank))return false
+      for(let i=0;i+2<p.length;i+=2)if(!match(k,i,blank,insertOnly))return false
     }
     return true
   }
   for(const node of reports)scan(node,null);
-  // Never insert inferred edges into the index. Missing returns therefore
-  // cannot fill one another, even in a long chain of gaps.
+  // Index blanks separately so their shared edges can support later rounds.
+  // An uncovered stretch (including coastline) still rules out a candidate.
+  for(const node of blanks)scan(node,null,true);
   const enclosed=[];
   for(const node of blanks){
-    const blank={links:[]},start=size;
-    index(node);
-    if(!scan(node,blank)||!blank.links.length){
-      size=start;rings.length=node.start;
-      continue
-    }
+    const blank={links:[]};
+    if(!scan(node,blank)||!blank.links.length)continue;
     node.inferred=true;
     node.links=blank.links;
+    node.neighbors=[...new Set(node.links.map(link=>link.other))];
     enclosed.push(node)
   }
   return {rings,reports,enclosed,size,full:full.subarray(0,used),owner,split}
@@ -201,19 +255,41 @@ function classifySections({rings,reports,enclosed,size,full,owner,split}){
     hide(n,c,d,left,right)
   }
   for(const link of split)joinSpan(link.node,link);
-  const inferred=[],claimed=new Set();
+  // A Groups change reuses the geometry but invalidates every inference.
   for(const node of enclosed){
-    const groups=new Set(),gray=new Set();
-    for(const {other} of node.links){
-      if(other.group===noMajority)gray.add(other.a);
-      else groups.add(other.group)
+    node.group=null;node.parent=node;node.section=null
+  }
+  const inferred=[];
+  let candidates=enclosed;
+  while(candidates.length){
+    const round=[];
+    for(const node of candidates){
+      // Count distinct neighbors, including one possible exception of any
+      // kind. A tile sharing a long, subdivided edge still gets one vote.
+      const votes=new Map(),seen=new Set();
+      for(const other of node.neighbors){
+        const key=other.a||other;
+        if(seen.has(key))continue;
+        seen.add(key);
+        const g=other.group;
+        if(g&&g!==noMajority)votes.set(g,(votes.get(g)||0)+1)
+      }
+      for(const [g,n] of votes){
+        if(n>=seen.size-1&&(n>1||votes.size===1))round.push([node,g])
+      }
     }
-    if(groups.size!==1||gray.size>1||node.links.some(link=>claimed.has(link.n)))continue;
-    node.parent=node;node.section=null;node.group=groups.values().next().value;
-    inferred.push(node);
-    for(const link of node.links){
-      claimed.add(link.n);
-      joinSpan(node,link)
+    // Commit simultaneous decisions, then revisit only their blank neighbors.
+    const next=new Set();
+    for(const [node,g] of round){node.group=g;inferred.push(node)}
+    for(const [node] of round)for(const other of node.neighbors){
+      if(other.inferred&&!other.group)next.add(other)
+    }
+    candidates=[...next]
+  }
+  for(const node of inferred){
+    for(const link of node.links)if(link.other.a||node.start<link.other.start)joinSpan(node,link);
+    if(node.neighbors.every(other=>other.group===node.group)){
+      hidden.fill(1,rings[node.start].start,rings[node.end]?.start??size)
     }
   }
   // Render only the uncovered spans of each section's perimeter. Preserve

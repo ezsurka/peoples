@@ -13,12 +13,14 @@ import tempfile
 from .countries import WINDOWS
 from .czechia import verify_districts
 from .integrate import catalogue, series
+from . import ukraine
 
 HERE = Path(__file__).resolve().parent
 WORK = HERE.parent
 REPORTS = ('import-audit.csv', 'map-coverage.csv', 'table-coverage.csv')
 STAMP = HERE / 'map-audit.json'
 PUBLIC = HERE / 'extent'
+SELECTION = 'extent/dataset-audit.csv'
 VIEWS = ('pie', 'area', 'historic')
 FILTERS = ('auto', 'lang', 'eth', 'district', 'table')
 
@@ -28,15 +30,15 @@ def inputs():
     # actual imports and the code that chooses, loads and groups records.
     patterns = [
         'map_extent.py', 'extent/*', 'built/*.json', 'regional-groups.json', 'boundary-fit.csv', 'census-coverage.csv',
-        'build.py', 'collections_atlas.py', 'web_assets.py', 'research/map/*', 'research/additional-datasets.csv',
+        'build.py', 'study_pages.py', 'collections_atlas.py', 'web_assets.py', 'research/map/*', 'research/additional-datasets.csv',
         'research/austria-a1.csv', 'research/countries/*.csv', 'research/map_audit.js',
         'research/map_audit.py', 'research/austria.py', 'research/bulgaria.py', 'research/thrace.py', 'research/czechia.py', 'research/commune_returns.py',
-        'research/integrate.py', 'research/stable.py',
+        'research/integrate.py', 'research/stable.py', 'research/ukraine.py',
     ]
     patterns.extend('research/countries/' + name + '.py' for name in
                     ('__init__', 'rates', 'estimates', 'surveys', 'national', 'publish'))
     patterns.extend('site/' + name + '.js' for name in (
-        'atlas', 'tables', 'regions', 'names', 'fixed', 'refinements', 'linked', 'tiling',
+        'atlas', 'map', 'motion', 'modern', 'tables', 'regions', 'names', 'fixed', 'refinements', 'linked', 'tiling',
         'territory', 'areas', 'comparisons', 'gaps', 'communes', 'coverage', 'assets', 'start', 'updates', 'data'))
     digest = sha256()
     for path in sorted({p for pattern in patterns for p in WORK.glob(pattern) if p.is_file()}):
@@ -49,7 +51,7 @@ def verify():
     expected = json.loads(STAMP.read_text()) if STAMP.exists() else {}
     if expected.get('inputs') != inputs() or any(
             not (HERE / name).exists() or expected.get(name) != sha256((HERE / name).read_bytes()).hexdigest()
-            for name in (*REPORTS, *('extent/'+n for n in REPORTS))):
+            for name in (SELECTION,*REPORTS, *('extent/'+n for n in REPORTS))):
         raise ValueError('Stale map coverage. Run python3 -m research.map_audit --refresh '
                          'from work/ and review the coverage changes before building.')
 
@@ -117,9 +119,7 @@ def source_rows(result, scoped=False):
         if scoped and key not in observed:
             continue
         stats = observed.pop(key)
-        if scoped and stats['observations'] > int(row['observations']):
-            raise ValueError(f'Unexpected additional observations for {key}')
-        if not scoped and (stats['observations'] != int(row['observations']) or any(
+        if stats['observations'] != int(row['observations']) or (not scoped and any(
                 stats.get('auto_'+v, 0) != int(row[v]) for v in VIEWS)):
             raise ValueError(f'Contributor counts differ from census-coverage.csv for {key}: {stats}')
         # Slovenia's older 1991 ethnic subset is superseded by the complete
@@ -137,20 +137,17 @@ def source_rows(result, scoped=False):
 def table_rows(result, scoped=False):
     yield ['code', 'year', 'series', 'table', 'question', *VIEWS, 'map']
     expected = {series(row): row for row in catalogue()}
+    expected[ukraine.SERIES] = ukraine.CONTROL
     for table in sorted(result['tables'], key=lambda t: (t['year'], t['id'])):
         key, views = table['id'], table['views']
         row = expected.pop(key)
         meta = result['metadata'][key]
-        if scoped:
-            if meta['rows'] > int(row['rows']) or meta['population'] > int(row['control']):
-                raise ValueError(f'Unexpected larger subset of {key}')
-            if meta['rows']==int(row['rows']) and meta['population']!=int(row['control']):
-                raise ValueError(f'Wrong total for {key}')
+        rows,control = int(row['rows']),int(row['control'])
+        if (meta['rows'],meta['population']) != (rows,control):
+            raise ValueError(f'Changed source controls for {key}')
         for field, view in zip(('rows', 'tiles', 'historic'), views, strict=True):
-            rows = meta['rows'] if scoped else int(row['rows'])
-            control = meta['population'] if scoped else int(row['control'])
             if (view['rows'] != rows or view['population'] != control
-                    or (not scoped and view['units'] != meta[field]) or table['year'] != int(row['year'])):
+                    or view['units'] != meta[field] or table['year'] != int(row['year'])):
                 raise ValueError(f'Unbalanced {field} in {key}: {view}')
         for code in sorted(set().union(*(v['countries'] for v in views))):
             yield [code, table['year'], key, row['place'], row['question'],
@@ -190,6 +187,20 @@ def coverage_rows(result, scoped=False):
         yield [code, names.get(code, code), t, width, t+width, *periods[key], links[key], reviewed[key], tables[key]]
 
 
+def check_selection(result, path):
+    rows = read_csv(path)
+    if any(int(r['selected']) not in (0,int(r['imported'])) for r in rows):
+        raise ValueError('Partial dataset in selection report')
+    expected = {r['series']+'|'+r['year']:int(r['selected']) for r in rows
+                if r['layer'] in ('local','commune') and int(r['selected'])}
+    actual = {k:v['observations'] for k,v in result['sources'].items()}
+    if expected != actual:
+        raise ValueError(f'Browser roster differs from selected editions: {set(expected.items())^set(actual.items())}')
+    regional = sum(int(r['selected']) for r in rows if r['layer'].startswith('country'))
+    if len(result['links']) != regional:
+        raise ValueError(f'Expected {regional} regional links')
+
+
 def reports(result, scoped=False):
     verify_districts(result['districtRows'], scoped)
     for name, rows in zip(REPORTS, (source_rows, coverage_rows, table_rows), strict=True):
@@ -214,12 +225,16 @@ def main():
             for flag, prefix in [('--audit-input',''),('--scope-input','extent/')]:
                 subprocess.run([sys.executable, 'build.py', str(path), flag], check=True, cwd=WORK)
                 result = measure(path.as_uri())
+                if prefix:
+                    check_selection(result,path.with_suffix('.csv'))
+                    files[SELECTION] = path.with_suffix('.csv').read_bytes()
                 files.update({prefix+name: data for name,data in reports(result,bool(prefix))})
                 print(flag, len(result['sources']), 'source-years', len(result['tables']), 'tables')
     else:
         verify()
         url = args.check if args.check.startswith('http') else Path(args.check).resolve().as_uri()
         result = measure(url)
+        check_selection(result,HERE / SELECTION)
         files = dict(reports(result,True))
     if digest != inputs():
         raise ValueError('Imports changed during measurement')

@@ -69,9 +69,12 @@ def transcription(path, selection):
     entry_rows = []
     parent = section = ''
     if selection == 'empire':
-        # The two European sections, including the Vistula provinces.
-        assert [x[0] for x in controls[1:3]] == ['Европейская Россия', 'Привислинские губернии']
-        control = total([values(v) for v in controls[1:3]])
+        # Five mutually exclusive territorial sections. The separately
+        # printed supplement is outside the census denominator.
+        sections = {v[0]: values(v) for v in controls[1:-1]}
+        assert len(sections) == 5 and controls[-1][0] == 'Сверх того'
+        assert total(list(sections.values())) == control
+        checked = {section: [] for section in sections}
     if selection == 'malta':
         control = values(next(v for _, k, v in rows if k == 'dab' and v[0] == '- Maltese citizens:'))
     for i, kind, cells in rows:
@@ -83,7 +86,9 @@ def transcription(path, selection):
         keep = kind in selection.split()
         part = ''
         if selection == 'empire':
-            keep = kind == 'db' and section in (controls[1][0], controls[2][0])
+            keep = kind == 'db' and section in sections
+            if keep:
+                checked[section].append(values(cells))
         elif selection == 'soviet':
             keep = kind in ('d', 'da')
             part = 'urban' if kind == 'da' else 'rural district portion'
@@ -101,6 +106,8 @@ def transcription(path, selection):
         if not keep:
             continue
         entry_rows.append(Entry(i, parent, name, values(cells), cells[1] if limit == 2 else '', part=part))
+    if selection == 'empire':
+        assert len(entry_rows)==764 and all(total(checked[k])==v for k,v in sections.items())
     return Table(head[first+1:], control, entry_rows, 'HTML table 1')
 
 

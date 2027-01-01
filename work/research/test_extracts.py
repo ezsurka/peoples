@@ -28,8 +28,8 @@ assert not {s['url'].split('#')[0] for s in index} & old
 assert Counter(s['check'] for s in index) == {
     'Balanced': 44, 'Selected groups': 4, 'Excluded population': 2, 'Check totals': 5, 'Unpublished cells': 4,
 }
-assert sum(int(s['rows']) for s in index) == 25216
-assert sum(int(s['rows']) for s in index if s['region'] in ('Eastern Europe', 'Balkans')) == 9127
+assert sum(int(s['rows']) for s in index) == 25391
+assert sum(int(s['rows']) for s in index if s['region'] in ('Eastern Europe', 'Balkans')) == 9302
 
 
 def rows(filename):
@@ -53,8 +53,8 @@ for s in index:
             assert len(links) == len(selected)
     if s['register_matches']:
         hits = [e['register_row'] for e in selected if e['register_row']]
-        assert len(hits) == len(set(hits)) == 554
-        assert s['population'] == '102845117'
+        assert len(hits) == len(set(hits)) == 711
+        assert s['population'] == '125640021'
 
 # The geography repeats across questions. Even when totals agree, never sum them.
 for filenames in [
@@ -82,7 +82,12 @@ print('Dates outside current coverage', sorted({s['year'] for s in index} - {s['
 here = Path(__file__).parent
 provinces = read(here / '1897-provinces.csv')
 review = read(here / '1897-register-review.csv')
-counties = rows('empire1897-lang-counties-cities.htm')
+empire = rows('empire1897-lang-counties-cities.htm')
+# The independent Demoscope check covers two of the five sections.
+counties = [r for r in empire if int(r['source_row'])<2095]
+assert len(empire)==764 and len(counties)==589
+assert sum(int(r['population']) for r in counties)==102845117
+assert all(r['sum_minus_published']=='0' for r in controls if r['source']==empire[0]['source'])
 assert {e['parent'] for e in counties} == {p['province'] for p in provinces}
 assert len(provinces) == len({p['url'] for p in provinces}) == 60
 for p in provinces:

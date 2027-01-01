@@ -1223,7 +1223,7 @@
   "No Majority": "Fără majoritate",
   "No local return. The color follows neighboring tiles. No population was added.": "Lipsesc datele locale. Culoarea provine de la zonele învecinate. Nu s-au adăugat locuitori.",
   "Section boundaries": "Limitele zonelor continue",
-  "Tiles sharing an edge join when the same group has more than 50%. Gray means No Majority. A blank tile takes the surrounding color only if all its edges are covered by that majority and at most one gray tile. Select a place for its local figures.": "Zonele cu latură comună se unesc dacă același grup depășește 50%. Griul indică lipsa unei majorități. O zonă fără date preia culoarea vecinilor doar dacă este complet înconjurată de zone cu aceeași majoritate și cel mult o zonă gri. Selectați o localitate pentru datele locale.",
+  "Tiles sharing an edge join when the same group has more than 50%. Gray means No Majority. Enclosed blanks take the same majority as all but at most one neighbor. Filling repeats until no more qualify. Select a place for its local figures.": "Zonele cu latură comună se unesc dacă același grup depășește 50%. Griul indică lipsa unei majorități. Zonele goale complet înconjurate preiau majoritatea comună a tuturor vecinilor, cu cel mult o excepție. Procesul se repetă până când nu mai există zone eligibile. Selectați o localitate pentru datele locale.",
   "inferred": "deduse",
   "tile": "zonă",
   "tiles": "zone",

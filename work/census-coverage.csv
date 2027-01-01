@@ -29,7 +29,7 @@
 1890,h90,GISta Hungarorum · 1890,https://www.gistory.hu/g/en/gistory/otka,Settlement,12459,12459,12459,12396,12459,12459,0,0
 1890,xFI1890L,Population Statistics · Finland 1890,https://pop-stat.mashke.org/finland-lang1890.htm,Historical municipality,507,507,507,507,507,507,0,0
 1891,xCY1891L,Population Statistics · Cyprus 1891,https://pop-stat.mashke.org/cyprus-lang1891.htm,Subdistrict or town,15,15,15,15,15,15,0,0
-1897,xRU1897L,Population Statistics · European Russia and Vistula provinces 1897,https://pop-stat.mashke.org/empire1897-lang-counties-cities.htm,County or equivalent,589,589,589,589,589,589,0,0
+1897,xRU1897L,Population Statistics · Russian Empire 1897,https://pop-stat.mashke.org/empire1897-lang-counties-cities.htm,County or equivalent,764,764,764,764,764,764,0,0
 1900,vms-commune,Árpád E. Varga · Mureș · p. 45,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/msetn02.pdf#page=45,Municipality,1,0,0,1,0,1,0,0
 1900,vhr-commune,Árpád E. Varga · Harghita · p. 2,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/hretn02.pdf#page=2,Municipality,7,0,0,7,0,7,0,0
 1900,h00,Hungarian census · 1900 · p. 95,https://web.archive.org/web/20241125182855id_/http://www.kshkonyvtar.hu/file-download/L2hvbWUvc2lsaW5mby9hcHBsaWNhdGlvbi93b3JrZGlyL2NrZWRpdG9yQ3VzdG9tRmlsZXMvRsOpbnllcyBFbGVrIGRpZ2l0w6FsaXMgc3RhdGlzenRpa2FpIGvDtm55dnTDoXIvTWFneWFyIFN0YXRpc3p0aWthaSBLw7Z6bGVtw6lueWVrL01TS18wMDEucGRm#page=76,Settlement,3907,3907,3907,3881,3907,3907,0,0
@@ -161,7 +161,7 @@
 1925,wLV1925N,Population Statistics · Latvia 1925,https://pop-stat.mashke.org/latvia-ethnic-comm1925.htm,Town / parish,295,295,295,286,295,295,0,0
 1926,+BG1926N,Population Statistics · Bulgaria 1926,https://pop-stat.mashke.org/bulgaria-ethnic1926.htm,City,15,15,15,0,15,15,0,0
 1926,xBG1926L,Population Statistics · Bulgaria 1926,https://pop-stat.mashke.org/bulgaria-lang1926.htm,District subdivision,91,0,0,91,91,91,0,0
-1927,wTR1927L,Population Statistics · Türkiye 1927,https://pop-stat.mashke.org/turkey-lang1927.htm,District,21,21,21,21,21,21,0,0
+1927,wTR1927L,Population Statistics · Türkiye 1927,https://pop-stat.mashke.org/turkey-lang1927.htm,District,391,391,391,391,391,391,0,0
 1928,+GR1928L,Population Statistics · Greece 1928,https://pop-stat.mashke.org/greece-lang1928.htm,Municipality,49,49,0,0,49,0,0,0
 1928,wGR1928,Population Statistics · Greece 1928,https://pop-stat.mashke.org/greece-lang1928.htm,Prefecture group,34,0,34,34,34,34,0,0
 1930,vms-commune,Árpád E. Varga · Mureș · p. 45,https://www.kia.hu/kiakonyvtar/konyvtar/erdely/erd2002/msetn02.pdf#page=45,Municipality,1,0,0,1,0,1,0,0
@@ -564,7 +564,7 @@
 2001,tksk3,Gyurgyík & Sebők · Slovakia · row 11,https://kisebbsegkutato.tk.elte.hu/adatbazis/pozsonyi-kerulet-1870-2021#record-11,Locality / municipality,72,2,1,0,72,72,0,0
 2001,tksk10,Gyurgyík & Sebők · Slovakia · row 346,https://kisebbsegkutato.tk.elte.hu/adatbazis/kassai-kerulet-1870-2021#record-346,Locality / municipality,456,22,14,13,456,456,0,0
 2001,tkuk,László Sebők · Transcarpathia · row 1572,https://kisebbsegkutato.tk.elte.hu/adatbazis/sebok-laszlo-karpatalja-telepuleseinek-etnikai-es-felekezeti-adatai-1870-2001#record-1572,Settlement,425,425,425,425,425,425,0,0
-2001,wUA01,Datatowel · Ukraine 2001,https://datatowel.in.ua/langlomerator,Settlement,29186,29186,29186,29186,29186,29186,0,0
+2001,wUA01,Datatowel · Ukraine 2001,https://datatowel.in.ua/langlomerator,Settlement,29781,29186,29186,29186,29781,29781,0,0
 2001,CZ2001,Population Statistics · Czechia 2001,https://pop-stat.mashke.org/czechia-ethnic-loc2001.htm,Municipality,6025,6025,6025,6025,6025,6025,0,0
 2001,wAT012,Statistics Austria · Carinthia · Austria 2001,https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Kaernten.pdf#page=62,Municipality,132,132,132,132,132,132,0,0
 2001,wAT016,Statistics Austria · Styria · Austria 2001,https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Hauptergebnisse_I_-_Steiermark.pdf#page=144,Political district / statutory city,17,17,17,16,17,16,0,0

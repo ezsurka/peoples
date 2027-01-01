@@ -19,7 +19,7 @@ def series(s):
     country = {
         'Albania': 'AL', 'Kingdom of Serbia': 'RS', 'Bulgaria': 'BG', 'Croatia': 'HR',
         'Dodecanese, Greece': 'GR', 'North Macedonia': 'MK', 'Yugoslavia': 'YU',
-        'Slovenia': 'SI', 'European Russia and Vistula provinces': 'RU', 'Belarus': 'BY',
+        'Slovenia': 'SI', 'Russian Empire': 'RU', 'Belarus': 'BY',
         'Lithuania': 'LT', 'Slovakia': 'SK', 'Finland': 'FI', 'Cyprus': 'CY',
         'Malta': 'MT', 'Basque Country, Spain': 'ES', 'England and Wales': 'GB',
     }[s['place']]
@@ -220,7 +220,7 @@ def attach(data):
             assert max(refs.values()) == 1
         data['ext'][key] = [s['publisher'], s['place'], s['unit'], s['url'], 'catalogue']
         metadata[key] = dict(year=t, question=s['question'], note=map_note(key,s['note']),
-                             tiles=0 if '' in refs else len(refs), rows=len(rows))
+                             tiles=0 if '' in refs else len(refs), rows=len(rows), population=int(s['control']))
         roots = {data['fixed']['owners'].get(uid,uid) for uid in refs}
         metadata[key]['historic'] = len({parents.get(uid,uid) for uid in roots})
         if key in attached:
@@ -244,7 +244,7 @@ def attach(data):
             p[5].append([t, measure, key, total, counts, address, p[0]])
             p[5].sort(key=lambda r: (r[0], r[1] in ('L', 'U'), r[1] == 'U'))
     assert not tables and len(metadata) == 44
-    assert sum(m['rows'] for m in metadata.values()) == 20565
+    assert sum(m['rows'] for m in metadata.values()) == 20740
     assert all(m['tiles'] for m in metadata.values())
     settlement_links(data, by_id)
 

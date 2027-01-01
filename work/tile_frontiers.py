@@ -95,17 +95,20 @@ def line_index():
     return geo.STRtree(lines), sides
 
 
-def state_polygons(codes, database=gpkg):
+def state_polygons(codes, database=gpkg, *, whole=False):
     countries = {}
     with sqlite3.connect(database.resolve().as_uri()+'?mode=ro&immutable=1',uri=True) as db:
         for code,blob in db.execute('select GENC_2,geom from DoS_WP_11_4 order by fid'):
             if code not in codes:
                 continue
             g = geo.from_wkb(blob[40:])
-            if not geo.intersects(g,geo.box(2,34,41,62)):
-                continue
-            # Only the European part is needed for large transcontinental states.
-            g = projected(geo.clip_by_rect(g,0,31,43,65))
+            if not whole:
+                # The border repair mesh has a smaller working envelope.
+                # Full editions must retain all coastal and inland parts.
+                if not geo.intersects(g,geo.box(2,34,41,62)):
+                    continue
+                g = geo.clip_by_rect(g,0,31,43,65)
+            g = projected(g)
             countries[code] = clean(geo.union(countries[code],g)) if code in countries else g
     for g in countries.values():
         geo.prepare(g)

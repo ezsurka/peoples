@@ -1,5 +1,5 @@
 ﻿code,year,series,table,question,pie,area,historic,map
-MD,1897,xRU1897L,European Russia and Vistula provinces,Mother tongue,6,6,6,#table-xRU1897L-MD
+RU,1897,xRU1897L,Russian Empire,Mother tongue,764,764,764,#table-xRU1897L-RU
 RS,1900,xRS1900N,Kingdom of Serbia,Historical classification,17,17,16,#table-xRS1900N-RS
 RS,1910,xRS1910L,Kingdom of Serbia,Language,105,82,16,#table-xRS1910L-RS
 BG,1926,xBG1926L,Bulgaria,Language,91,16,16,#table-xBG1926L-BG
@@ -42,6 +42,7 @@ SI,1981,xYU1981N,Yugoslavia,Ethnic affiliation,60,1,1,#table-xYU1981N-SI
 XK,1981,xYU1981N,Yugoslavia,Ethnic affiliation,22,1,1,#table-xYU1981N-XK
 AL,1989,xAL1989N,Albania,Ethnic affiliation,26,26,12,#table-xAL1989N-AL
 SI,1991,xSI1991N,Slovenia,Ethnic affiliation,192,192,192,#table-xSI1991N-SI
+UA,2001,wUA01,Ukraine,Mother tongue,29781,10299,3766,#table-wUA01-UA
 HR,2001,xHR2001L,Croatia,Mother tongue,546,546,506,#table-xHR2001L-HR
 BG,2021,xBG2021L,Bulgaria,Mother tongue,265,265,16,#table-xBG2021L-BG
 HR,2021,xHR2021L,Croatia,Mother tongue,556,556,506,#table-xHR2021L-HR

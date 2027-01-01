@@ -8,8 +8,8 @@ root=sys.argv[1] if len(sys.argv)>1 else '../'
 web=root.startswith(('http://','https://'))
 expected={
     'Poland-1921-1931':{
-        1921:([88,7632595],[66,7632595],183706),
-        1931:([77,8671905],[66,8671905],219286)},
+        1921:([264,25384474],[204,25384474],183706),
+        1931:([260,31915779],[213,31915779],219286)},
     'Trentino-2001-2021':{
         2001:([11,10415],[10,10415],2860),
         2011:([11,11159],[10,11159],3345),
@@ -36,7 +36,7 @@ with sync_playwright() as pw:
             assert ev("!$('relief') && $('rivers').checked && hydroPaths.length && modernPaths.length && cPaths.length")
             click('#guide')
             assert ev("""[...document.querySelectorAll('#atlasGuide .guideSample')]
-                .map(sample=>sample.parentElement.dataset.tool)""")==['areas','pies','historic']
+                .map(sample=>sample.parentElement.dataset.tool)""")==['pies','areas','historic']
             assert not page.is_visible('#guideAuto')
             click('#openMap')
             assert ev('[years,steps]')==[list(rows),list(rows)]
@@ -78,13 +78,14 @@ with sync_playwright() as pw:
                     if pl and s=='historic' and t==1921:
                         assert ev("""()=>{
                           const a=tileByID.get('DHF_7328');
-                          return a.parts.length===10&&a.r[3]===695475&&!tileByID.has('DHF_8607')
+                          const b=tileByID.get('DHF_8607');
+                          return a.parts.length===10&&a.r[3]===695475&&b.parts.length===11&&b.r[3]===1298270
                         }""")
                     assert not errors,errors[:1]
             click('#historic')
             page.wait_for_function(ready)
             if pl:
-                assert ev("fixedOutlines.size===66 && !db.fixed.units['DHF_8401']")
+                assert ev("fixedOutlines.size===213 && !!db.fixed.units['DHF_8401']")
                 assert ev("tileByID.get('DHF_7312').r[3]===219286")
                 assert ev("tileByID.get('DHF_7328').parts.length===6")
             click('#data');click('#sources')

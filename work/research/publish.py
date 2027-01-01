@@ -1,4 +1,4 @@
-"""Publish only the checked source catalogue. No raw census downloads in a web build."""
+"""Publish the checked catalogue and the separate, on-demand source archive."""
 import csv
 from html import escape
 from pathlib import Path
@@ -45,7 +45,7 @@ def describe(r, mapped=None):
     if r['register_matches']:
         facts.append(f"{n('register_matches'):,} of {n('rows'):,} places matched in the "
                      + link('https://github.com/hadjek/ru_emp_adm', '1897 administrative register'))
-        facts.append('All 589 county populations agree with the figures published by Demoscope Weekly. '
+        facts.append('The 589 European Russia and Vistula county populations agree with the figures published by Demoscope Weekly. '
                      'This checks population totals only. '
                      '<a href="1897-provinces.csv" download>60 provincial checks (CSV)</a> · '
                      '<a href="1897-register-review.csv" download>35 register discrepancies (CSV)</a>')
@@ -88,6 +88,11 @@ def publish(root, mapped=None):
     (root / 'additional-datasets.html').write_text(page, encoding='utf-8')
     for filename in (CATALOGUE, '1897-provinces.csv', '1897-register-review.csv'):
         shutil.copyfile(HERE / filename, root / filename)
+    if mapped is not None:
+        from . import rosters
+        rosters.verify()
+        for path in (rosters.INDEX, rosters.ARCHIVE):
+            shutil.copyfile(path, root / path.name)
 
 
 if __name__ == '__main__':

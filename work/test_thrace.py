@@ -1,4 +1,4 @@
-"""Follow Coverage into the 1927 mainland districts and reconcile every language."""
+"""Follow Coverage into the 1927 national district roster and reconcile every language."""
 from collections import Counter, defaultdict
 from pathlib import Path
 import sys
@@ -33,7 +33,7 @@ def check(pw, url, mobile, folder=None):
             mapStyle==='pie'?a.p[6]:geometryID(a),a.r[2],a.r[3],Object.fromEntries(pairs(a.r[4])),
             a.r[0],(a.parts||[a]).map(q=>q.p[6]),a.outline?.paths.length])""")
         expected = pies if style == 'pie' else totals
-        assert len(rows) == len(expected) and sum(r[2] for r in rows) == 1033950
+        assert len(rows) == len(expected) and sum(r[2] for r in rows) == 13648270
         assert all(r[1]==SERIES and r[4]==1927 and (style=='pie' or r[6]) for r in rows)
         assert sorted(k for r in rows for k in r[5]) == sorted(pies)
         assert {r[0]:r[3] for r in rows} == expected
@@ -57,7 +57,7 @@ def check(pw, url, mobile, folder=None):
         page.evaluate('window.scrollTo(0,0)')
         page.wait_for_function('window.scrollY===0')
         verify(view)
-        assert page.evaluate("new Set(areaHits.filter(({a})=>mapTerritory(a)==='TR').map(({a})=>geometryID(a))).size")==5
+        assert page.evaluate("new Set(areaHits.filter(({a})=>mapTerritory(a)==='TR').map(({a})=>geometryID(a))).size")==len(totals)
         if folder:
             page.screenshot(path=str(folder/'thrace-mobile.png'))
     else:

@@ -81,7 +81,7 @@ def modern_land(path, code):
     """Use the atlas land mask on the supplemental tables' projection grid."""
     sys.path.append(str(ROOT.parents[1]))
     from tile_frontiers import state_polygons, scale
-    land = state_polygons({code}, path / 'earth/modern.gpkg')[code]
+    land = state_polygons({code}, path / 'earth/modern.gpkg', whole=True)[code]
     return geo.set_precision(geo.transform(land, lambda xy: xy / scale), .0001)
 
 

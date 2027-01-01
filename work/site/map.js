@@ -85,7 +85,7 @@ function geometryDetails(g,r){
   if(g.divided)return 'The modern border divides the 1910 survey area. Each side has its own returns.';
   if(g.fineTiles)return refinedDescription(g,r[0]);
   if(g.unit?.startsWith('DGB'))return 'ONS · 2011 electoral ward '+g.code+'. Main language of residents aged three and over.';
-  if(r[2]==='wTR1927L')return 'The 2010 Eurostat GISCO boundaries approximate the provinces in 1927. İstanbul and Çanakkale include only districts on the European mainland.';
+  if(r[2]==='wTR1927L')return 'District seats grouped on 2010 Eurostat GISCO outlines. The two sides of the straits are separate. These comparison areas can differ from the provinces in 1927.';
   if(r[2]==='wBG1956N'||r[2]==='+BG1956N')return 'The 1951–1959 district map approximates the boundaries in 1956. The outer edge follows the atlas border.';
   if(czechDistrict(r[2]))return g.year+' district geography · Charles University, URRlab. National edges follow the atlas border. Each symbol represents one whole reporting district.';
   if(nativeCensus(g))return g.year+' '+g.source+' · '+(g.co==='GB'?'Middle layer Super Output Area':'electoral division')+' '+g.code+'. Each symbol represents the whole statistical unit.';
@@ -348,18 +348,12 @@ function clearLayer(layer,ctx){
   c.setTransform(ctx.getTransform());c.lineJoin='round';c.lineCap='round';
   return c
 }
-// Clip the finished census image once. Clipping every fill, dashed outline
-// and river against the whole survey perimeter is particularly expensive.
-function drawSurvey(ctx,mask,layer,draw){
-  const c=db.modernInfo.scoped?clearLayer(layer,ctx):ctx;
+// The focus outline selects editions at build time. Their entire reporting
+// areas remain visible in both the stationary map and the motion preview.
+function drawSurvey(c,draw){
   c.save();
   draw(c);
-  if(c!==ctx){
-    c.globalAlpha=1;c.globalCompositeOperation='destination-in';
-    c.fillStyle='#000';c.fill(mask,'evenodd')
-  }
-  c.restore();
-  if(c!==ctx)overlayBorders(ctx,layer)
+  c.restore()
 }
 // Stroke the two line sets once on their own transparent surface. A wider
 // modern stroke erases only nearby historical segments, never the base map.
@@ -477,7 +471,6 @@ function drawWater(c,visible){
     }
   }
 }
-let visibleLand;
 function ground(c=bg,px=0,py=0,covered=null){
   const w=z*dpr;
   c.setTransform(w,0,0,w,dpr*(W/2-cx*z)+px,dpr*(H/2-cy*z)+py);
@@ -486,10 +479,8 @@ function ground(c=bg,px=0,py=0,covered=null){
   c.lineJoin=c.lineCap='round';
   const coast=coastPaths(intersects,displayTolerance(z,c));
   const exposed=covered?f=>intersects(f)&&!covered(f):intersects;
-  visibleLand=coast.mask;
   drawBasemap(c,coast);
-  // The border surface is free until makeBorders clears it below.
-  drawSurvey(c,coast.mask,borderCanvas,layer=>{
+  drawSurvey(c,layer=>{
     fillAreas(layer,covered);
     if(regionalView())drawRegionGaps(layer);else drawUnreported(layer);
     markBoundaries(layer,covered);
@@ -825,7 +816,7 @@ function preparePan(fromScreen=false){
     panCanvas.style.height=panCanvas.height/ratio+'px';
     const c=panCanvas.getContext('2d',{alpha:false,willReadFrequently:true});
     const marks=scene(c,px,py,(px+1)/ratio,(py+1)/ratio,origin,overlap);
-    panLayer={...viewNow(),px,py,origin,ratio,marks,areas:areaHits,land:visibleLand,
+    panLayer={...viewNow(),px,py,origin,ratio,marks,areas:areaHits,
       labelX:center.x,labelY:center.y};
     if(settings)recentFrames.push({settings,canvas:panCanvas,layer:panLayer})
   }finally{
@@ -891,7 +882,6 @@ function showPan(){
   }
   bg.resetTransform();
   bg.drawImage(panCanvas,x0,y0,w*v.ratio/dpr,h*v.ratio/dpr,0,0,w,h);
-  visibleLand=v.land;
   areaHits=v.areas.filter(({f})=>intersects(f));
   hit=[];
   for(const a of v.marks){
@@ -1004,9 +994,9 @@ function at(x,y){
     }else if(d<=a.radius*a.radius)return a;
     if(d<dd){best=a;dd=d}
   }
-  if(mapStyle==='area'&&(areaHits.length||sectionMap?.inferred.length)){
+  const inferred=joinedTiles()?sectionMap?.inferred:null;
+  if(mapStyle==='area'&&(areaHits.length||inferred?.length)){
     const lon=cx+(x-W/2)/z,my=cy+(y-H/2)/z;
-    if(db.modernInfo.scoped&&visibleLand&&!queryPath.isPointInPath(visibleLand,lon,my,'evenodd'))return null;
     const candidates=nearbyHits(areaHits,x,y,true);
     for(let i=candidates.length-1;i>=0;i--){
       const {f,a}=candidates[i];
@@ -1014,7 +1004,7 @@ function at(x,y){
         return joinedTiles()?{...a,pickedPart:f,originalTile:a}:a
       }
     }
-    for(const node of sectionMap?.inferred||[]){
+    for(const node of inferred||[]){
       const {f}=node;
       if(lon>=f.a&&lon<=f.c&&my>=f.b&&my<=f.d&&queryPath.isPointInPath(f.p,lon,my,'evenodd'))return node
     }
@@ -1067,7 +1057,8 @@ function events(){
    }else if(drag.pan||Math.hypot(x-drag.start[0],y-drag.start[1])>3){
      let prev=drag.pan?old:drag.start;drag.pan=true;
      if((motion||!panLayer)&&!dirty)beginMotion(true);
-     cx=clamp(cx+(prev[0]-x)/z,-24,65);cy=clamp(cy+(prev[1]-y)/z,-113,-34);
+     const [left,bottom,right,top]=db.panBounds||[-24,-34,65,-113];
+     cx=clamp(cx+(prev[0]-x)/z,left,right);cy=clamp(cy+(prev[1]-y)/z,top,bottom);
      if(activeArea!=='free')free();
      if(motion){pointers.set(e.pointerId,p);return}
      if(panLayer&&!dirty){

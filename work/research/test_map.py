@@ -1,4 +1,4 @@
-"""Exercise the actual layer selector and view controls, offline or on the public atlas."""
+"""Exercise the full research build, including the out-of-focus comparison tables."""
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     page.wait_for_function('window.document.querySelector("#loading").hidden', timeout=120000)
     settle()
     assert page.evaluate('activeTable') == 'xBY2019L'
-    assert page.locator('#censusTable option').count() == 45
+    assert page.locator('#censusTable option').count() == len(expected)+2  # automatic and Datatowel
     for code, (rows, control) in expected.items():
         page.evaluate('document.getElementById("layers").click()')
         page.select_option('#censusTable', code)

@@ -1,5 +1,10 @@
 [
   {
+    "at": "2027-01-01T08:36:00Z",
+    "title": "Whole census editions and joined tile gaps",
+    "note": "The atlas now keeps complete census editions that overlap its starting region. Explore Poland, Ukraine, all 391 Turkish districts in 1927 and 764 imperial districts in 1897. Only Join tiles fills enclosed gaps, repeating while all but at most one neighbour agree on a majority. Inferred colors add no population."
+  },
+  {
     "at": "2027-01-01T08:05:19Z",
     "title": "Automatic historic outlines",
     "note": "Historic Tiles now use smaller local tiles when the census for an area supports them. In Slovakia in 1930, 442 outlines combine multiple tiles. Choose Reference area in Map layers to keep boundaries fixed across years.",
